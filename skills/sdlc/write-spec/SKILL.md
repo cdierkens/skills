@@ -96,7 +96,7 @@ If no human can answer questions, gather what the repo can answer and stop with 
 
 ## Handoff
 
-Report the spec path, report path, a short summary, any unresolved decisions, and that `split-tickets` is the next stage once the spec is `active`. Do not edit source code or create tracker issues.
+Report the spec path, report path, a short summary, any unresolved decisions, and that a fresh `challenge-artifact` run on the `spec` checklist comes before H2, then `split-tickets` is next once the spec is `active`. Do not edit source code or create tracker issues.
 
 ## Done when
 

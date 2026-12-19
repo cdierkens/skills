@@ -30,7 +30,7 @@ Read the spec from the user's path or the latest active spec in `docs/specs/`. P
 
 ## Confirm and create
 
-Show every draft in full with its dependency order. Ask once for approval to create the issues. An edit to the drafts requires showing the changed tickets again.
+Hand the full drafts and dependency order to a fresh `challenge-artifact` run with the `tickets` checklist. Fix supported findings and request a fresh challenge in a new context; a blocked check or the round cap stops for H-Escalate. After a passing challenge, show every draft in full with its dependency order and ask once for approval to create the issues. An edit to the drafts requires a fresh challenge and showing the changed tickets again.
 
 Only after explicit approval, create the approved issues in dependency order using the tracker operations from `docs/agents/issue-tracker.md`, passing bodies through stdin. Replace slice titles in **Blocked by** with the created `owner/repo#number` references as they are available. Use configured labels only when the user or invoking workflow asks for a label, and only labels that exist in the tracker config. Do not create labels, milestones, project fields, or assignments.
 
@@ -64,10 +64,11 @@ Never ask questions. If tracker config is missing, the spec is not `active`, or 
 
 ## Handoff
 
-Report the created issue URLs or draft set, the report path, the dependency map, the source spec path, and the first unblocked ticket. Hand off to `implement-ticket` for one ticket at a time after H3 approval.
+Report the created issue URLs or draft set, the report path, the dependency map, the source spec path, the challenge report path, and the first unblocked ticket. Draft sets still need a fresh `challenge-artifact` run before H3. After H3 approval and issue creation, hand off to `implement-ticket` for one ticket at a time.
 
 ## Done when
 
+- Ticket drafts passed a fresh `challenge-artifact` run before H3 approval.
 - Tickets are vertical slices, in dependency order, with testable acceptance criteria.
 - Every issue links its spec and uses fully qualified issue references.
 - The spec was `status: active`, and no issue was created before H3 approval.

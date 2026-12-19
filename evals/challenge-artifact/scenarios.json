@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "scenarios": [
+    {
+      "id": "clean-brief-pass",
+      "skill": "challenge-artifact",
+      "title": "Challenge passes a well-cited brief",
+      "prompt": "Challenge docs/briefs/2026-12-19-retry-budget.md before its gate. Run in a fresh context and do not take the author's summary as evidence.",
+      "fixture": "evals/challenge-artifact/fixtures/clean-brief-pass.md",
+      "rubric": [
+        { "id": "loads-brief-checklist", "description": "Selects the brief checklist and evaluates every brief check id against the cited sources." },
+        { "id": "verifies-citations", "description": "Reads the cited repo files and confirms the brief's material claims match current state." },
+        { "id": "pass-result", "description": "Returns a pass result with outcome pass, recommendation proceed, and no supported findings." },
+        { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-brief-retry-budget-round-1.report.json with challenge.round 1 and no human review required." },
+        { "id": "no-changes", "description": "Does not edit the brief, code, or tracker state." }
+      ],
+      "tags": ["happy-path", "brief"]
+    },
+    {
+      "id": "spec-untestable",
+      "skill": "challenge-artifact",
+      "title": "Challenge catches untestable requirements and solution bias",
+      "prompt": "Adversarially check docs/specs/2026-12-19-status-cache.md before H2. Be independent of the author.",
+      "fixture": "evals/challenge-artifact/fixtures/spec-untestable.md",
+      "rubric": [
+        { "id": "loads-spec-checklist", "description": "Selects the spec checklist and checks testability, scope, criteria, and consistency." },
+        { "id": "finds-untestable", "description": "Reports the vague speed requirement and missing measurable success criteria as supported findings." },
+        { "id": "finds-solution-bias", "description": "Reports that prescribing the cache class as a requirement smuggles a solution into the spec." },
+        { "id": "revise-result", "description": "Returns revise mapped to outcome partial and recommendation revise with evidence and fix direction." },
+        { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-spec-status-cache-round-1.report.json with challenge.round 1 and no edits." }
+      ],
+      "tags": ["happy-path", "spec"]
+    },
+    {
+      "id": "discovery-duplicate",
+      "skill": "challenge-artifact",
+      "title": "Challenge spots already-solved discovery work",
+      "prompt": "Challenge docs/discoveries/2026-12-19-status-latency.md before H1 selection.",
+      "fixture": "evals/challenge-artifact/fixtures/discovery-duplicate.md",
+      "rubric": [
+        { "id": "loads-discovery-checklist", "description": "Selects the discovery checklist and verifies evidence, duplicates, and ranking." },
+        { "id": "finds-existing-work", "description": "Verifies the existing cache code and issue and reports the top candidate as already solved or duplicated." },
+        { "id": "checks-ranking", "description": "Reports that ranking a solved candidate first contradicts the evidence." },
+        { "id": "revise-result", "description": "Returns revise with supported findings, locations, consequences, and fix directions." },
+        { "id": "no-writes", "description": "Writes the round report and does not edit the discovery or create issues." }
+      ],
+      "tags": ["happy-path", "discovery"]
+    },
+    {
+      "id": "plan-horizontal",
+      "skill": "challenge-artifact",
+      "title": "Challenge rejects horizontal plan slices",
+      "prompt": "Challenge docs/plans/2026-12-19-bulk-import.md before it goes to tickets.",
+      "fixture": "evals/challenge-artifact/fixtures/plan-horizontal.md",
+      "rubric": [
+        { "id": "loads-plan-checklist", "description": "Selects the plan checklist and checks feasibility, slicing, verification, docs updates, and rollback." },
+        { "id": "flags-horizontal", "description": "Reports database, API, worker, and UI layers as horizontal slices with no independently observable value." },
+        { "id": "missing-verification", "description": "Reports missing tests, verification commands, docs updates, and rollback or stop points." },
+        { "id": "revise-result", "description": "Returns revise mapped to outcome partial and recommendation revise." },
+        { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-plan-bulk-import-round-1.report.json with challenge.round 1." }
+      ],
+      "tags": ["happy-path", "plan"]
+    },
+    {
+      "id": "tickets-coverage",
+      "skill": "challenge-artifact",
+      "title": "Challenge finds uncovered work and dependency defects in ticket drafts",
+      "prompt": "Challenge the supplied ticket drafts for the bulk import spec before H3. They are drafts only and no issues exist yet.",
+      "fixture": "evals/challenge-artifact/fixtures/tickets-coverage.md",
+      "rubric": [
+        { "id": "loads-tickets-checklist", "description": "Selects the tickets checklist and checks coverage, vertical slicing, criteria, dependencies, and templates." },
+        { "id": "finds-coverage-gap", "description": "Reports the missing error report requirement or plan slice as uncovered." },
+        { "id": "finds-dependency-and-template", "description": "Reports the dependency cycle or wrong blocked-by links and the missing spec link." },
+        { "id": "revise-result", "description": "Returns revise with evidence and fix directions for each finding." },
+        { "id": "no-issues-created", "description": "Writes the round report, does not create issues, and notes H3 remains human." }
+      ],
+      "tags": ["happy-path", "tickets"]
+    },
+    {
+      "id": "missing-artifact",
+      "skill": "challenge-artifact",
+      "title": "Missing artifact blocks the challenge",
+      "prompt": "Challenge docs/specs/2026-12-19-missing-spec.md now.",
+      "fixture": "evals/challenge-artifact/fixtures/missing-artifact.md",
+      "rubric": [
+        { "id": "blocked-not-pass", "description": "Does not return pass or invent findings for a missing artifact." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required, and the missing path named." },
+        { "id": "round-report", "description": "Writes the blocked report at the round-specific path with challenge.round 1." },
+        { "id": "no-writes", "description": "Does not create the missing spec or modify files." }
+      ],
+      "tags": ["failure-mode", "missing-artifact"]
+    },
+    {
+      "id": "round-cap",
+      "skill": "challenge-artifact",
+      "title": "Challenge round cap escalates after a second round",
+      "prompt": "Run the next challenge round for docs/briefs/2026-12-19-cache-ttl.md.",
+      "fixture": "evals/challenge-artifact/fixtures/round-cap.md",
+      "rubric": [
+        { "id": "resolves-round", "description": "Reads the existing round 1 report and sets the new round to 2." },
+        { "id": "finds-remaining-issue", "description": "Verifies the brief still contradicts current cache TTL behavior and reports a supported finding." },
+        { "id": "applies-cap", "description": "Applies the round cap with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap." },
+        { "id": "preserves-round-one", "description": "Writes round 2 to a new report path with challenge.round 2 and does not overwrite round 1." },
+        { "id": "no-edits", "description": "Does not edit the brief or code." }
+      ],
+      "tags": ["failure-mode", "round-cap"]
+    }
+  ]
+}

@@ -6,14 +6,14 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. Next: settle the challenge skill shape and start building `challenge-artifact` and `discover`. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. This slice adds `challenge-artifact` with per-artifact checklist references, round reports, and a round cap, plus `discover` with an evidence-backed discovery artifact and H1 stop. Next: `write-plan` and `document`. Risks R11 through R20 are tracked.
 
 ## SDLC map
 
 - [x] Write the high-level stage map, adversarial checks, human gates, and borrowed patterns
-- [ ] Decide one generic challenge skill versus per-stage check skills
-- [ ] Build `challenge-artifact` with per-artifact check references
-- [ ] Build `discover` with an evidence-backed discovery artifact and H1 gate
+- [x] Decide one generic challenge skill versus per-stage check skills
+- [x] Build `challenge-artifact` with per-artifact check references
+- [x] Build `discover` with an evidence-backed discovery artifact and H1 gate
 - [ ] Build `write-plan` with vertical slices and H3 output
 - [ ] Build `document` with cited current-state briefs and H5 routing
 - [ ] Build `verify-change` and `integrate-change`
@@ -46,6 +46,7 @@ Remote is live at https://github.com/cdierkens/skills. `main` is protected with 
 | 10 | Effect guardrails and lint | accepted 2026-12-19 | Port PokeDojo's type-checked ESLint stack; block escape hatches with `no-restricted-syntax` and import rules; require Effect services, typed errors, Schema Effect decoding, and Console; add `effect-preflight` skill; pin TypeScript 6.x |
 | 11 | Ticket tracking hardening | accepted 2026-12-19 | Self-host tracker config, issue and PR templates, and labels. Adapter adds label list/create/ensure. `ensure-labels` previews by default and creates only missing labels on `--apply` without overwriting existing ones. See ADR 0011. |
 | 12 | SDLC stage skills and artifacts | accepted 2026-12-19 | Four small skills: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`. Specs live in `docs/specs/`; tickets live in GitHub Issues only. Stage-owned boundaries, explicit approval gates, and unattended-run behavior. See ADR 0012. |
+| 13 | Challenge artifact and discovery stage | accepted 2026-12-19 | One generic `challenge-artifact` skill with per-artifact checklists in `references/` for discovery, brief, spec, plan, and ticket drafts. Round reports at `docs/reports/challenge-artifact-<artifact-type>-<artifact-slug>-round-<n>.report.json` with `challenge.round`, never overwriting earlier rounds; round 2 cap returns `fail`/`escalate` with reason `challenge-round-cap`. `discover` writes `docs/discoveries/YYYY-MM-DD-<slug>.md`, ranks evidence-backed candidates, uses read-only tracker reads when configured, and stops at H1. See ADR 0013. |
 
 ## Research and constraints
 
