@@ -16,13 +16,13 @@ discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> 
 | --- | --- | --- |
 | H1 | After discovery | Choose the next thing to work on |
 | H2 | After spec | Approve problem, scope, and success criteria |
-| H3 | Before ticket creation | Approve plan, slices, and dependencies |
+| H3 | Before ticket creation | Approve plan, slices, dependencies, and public issue creation |
 | H4 | Before merge, deploy, or release | Authorize hard-to-reverse actions |
-| H5 | After knowledge updates | Approve durable decisions and glossary changes |
+| H5 | After document or knowledge updates that change durable decisions | Approve durable decisions and glossary changes |
 
-Adversarial checks run after each produced artifact, in a fresh context, and only return evidence-backed findings. They never authorize external side effects.
+Adversarial checks run in a fresh context after each produced artifact that has a defined challenge, and only return evidence-backed findings. They never authorize external side effects.
 
-Gates are risk-based. Hard blockers, irreversible or high-risk changes, and missing evidence always need a human. Small, low-risk, reversible work can skip optional gates only after confidence is calibrated from outcomes and the repo opts in.
+Gates are risk-based. Hard blockers, irreversible or high-risk changes, missing evidence, choosing focus, and public ticket creation always need a human. Small, low-risk, reversible work can skip optional spec or integration gates only after confidence is calibrated from outcomes and the repo opts in.
 
 The full stage map, smallest-step breakdown, borrowed planning patterns, open decisions, and suggested build order live in [docs/SDLC.md](docs/SDLC.md).
 

@@ -9,37 +9,35 @@ This is the working map of the personal SDLC. It defines stages small enough to 
 
 - One stage owns one artifact or state change. Later stages link to that artifact instead of copying it.
 - Every stage output is self-contained enough for a fresh agent with no chat history.
-- A producing agent never approves its own output. An independent adversarial check runs between production and the next stage.
+- A producing agent never approves its own output. Artifacts with a defined challenge run an independent adversarial check before passing a gate; implementation is challenged in `review-change` after deterministic verification.
 - Adversarial checks return evidence and findings. They do not grant permission for external side effects.
-- Every handoff carries a structured report with evidence, findings, uncertainty, calibration state, and a gate input. Confidence affects attention and automation only after calibration.
-- Human gates sit where authority, priority, or irreversible action is required, not at every step. Confidence, size, risk, and reversibility can relax optional gates once measured policy supports it.
-- Every stage must work unattended: no questions, no assumed consent, and an explicit blocked result when a decision is missing.
+- Every handoff carries a structured report with evidence, findings, uncertainty, calibration state, and a gate input. Uncalibrated confidence may route attention and ordering; automation and gate skipping require calibration.
+- Human gates sit where authority, priority, or irreversible action is required, not at every step. Calibrated confidence, size, risk, and reversibility can relax only the optional gates named below.
+- Every stage must work unattended: no questions, no assumed consent, and an explicit blocked result when a decision is missing or approval is required.
 - Dated records stay stable. Current-state docs are updated as evidence changes, and generated indexes or contracts replace hand-maintained copies.
 
 ## Flow
 
 ```text
-discover -> [challenge] -> document -> [challenge] -> spec -> [challenge] -> plan -> [challenge] -> split-tickets -> [challenge]
-   |                                      |                     |                   |                  |
-  H1                                     H5?                   H2                  H3                 H3
-                                                                                                         v
-implement -> verify -> review -> fix loop -> H4 -> integrate -> update-knowledge -> [challenge]
+discover -> [challenge] -> H1 -> document -> [challenge] -> H5? -> spec -> [challenge] -> H2 -> plan -> [challenge]
+  -> split-tickets -> [challenge] -> H3 -> implement -> verify -> review -> fix loop -> H4 -> integrate
+  -> update-knowledge -> [challenge] -> H5?
 ```
 
-The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each produced artifact gets an adversarial check. The first pass skills cover `spec`, `tickets`, `implement`, and `review`; discovery, documentation, planning, and the reusable challenge skill are still gaps.
+The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after verification. The first-pass skills are `write-spec`, `split-tickets`, `implement-ticket`, and `review-change` on PR #4. In that first pass `write-spec` starts from a rough request, `split-tickets` consumes an approved spec only, and `implement-ticket` and `review-change` read ticket and spec without a plan. Brief and plan inputs in the table are target state for later updates. Discovery, documentation, planning, and the reusable challenge skill are still gaps.
 
 ## Stages
 
 | Stage | Skill | Input | Output artifact | Adversarial check | Human gate | Current state |
 | --- | --- | --- | --- | --- | --- | --- |
 | Discover | `discover` | Goal or prompt, repo, docs, issues, recent changes, tests, metrics, logs | `docs/discoveries/YYYY-MM-DD-<slug>.md` | Try to falsify the evidence, duplicate work, and ranking | H1 select focus | Planned |
-| Document | `document` | Selected discovery, repo, relevant docs and data | `docs/briefs/YYYY-MM-DD-<slug>.md` plus cited current-state doc updates | Verify every claim against source and find contradictions or missing constraints | H5 only if a decision or term changes | Planned |
-| Spec | `write-spec` | Brief, user intent, repo context | `docs/specs/YYYY-MM-DD-<slug>.md` | Try to break clarity, scope, testability, and alternatives | H2 approve spec | First pass on PR #4 |
-| Plan | `write-plan` | Approved spec, brief, repo | `docs/plans/YYYY-MM-DD-<slug>.md` | Try to break feasibility, ordering, test strategy, docs, rollback, and risk | H3 approve plan | Planned |
-| Tickets | `split-tickets` | Approved plan and spec, tracker config | GitHub Issues | Try to break slice independence, criteria coverage, and dependency order | H3 approve drafts before creation | First pass on PR #4 |
-| Implement | `implement-ticket` | One ticket, spec, plan, repo | Code, tests, and docs diff | None at this stage; verify and review follow | None | First pass on PR #4 |
+| Document | `document` | Selected discovery, repo, relevant docs and data | `docs/briefs/YYYY-MM-DD-<slug>.md` plus cited current-state doc updates | Verify every claim against source and find contradictions or missing constraints | H5 when a decision or term changes | Planned |
+| Spec | `write-spec` | Brief (target state), user intent, repo context | `docs/specs/YYYY-MM-DD-<slug>.md` | Try to break clarity, scope, testability, and alternatives | H2 approve spec | First pass on PR #4 |
+| Plan | `write-plan` | Approved spec, brief (target state), repo | `docs/plans/YYYY-MM-DD-<slug>.md` | Try to break feasibility, ordering, test strategy, docs, rollback, and risk | None here; plan and tickets share H3 | Planned |
+| Tickets | `split-tickets` | Challenge-passed plan draft and approved spec (PR #4: spec only), tracker config | GitHub Issues after H3 | Try to break slice independence, criteria coverage, and dependency order | H3 approve plan and ticket drafts before issue creation | First pass on PR #4 |
+| Implement | `implement-ticket` | One ticket, spec, repo (plan once available) | Code, tests, and docs diff | None here; change is challenged in `review-change` after verification | None | First pass on PR #4 |
 | Verify | `verify-change` | Diff, ticket criteria, repo checks | Verification evidence with commands and outcomes | Deterministic checks only; no model verdict | Manual QA only when required | Planned |
-| Review | `review-change` | Diff, ticket, spec, plan, verification evidence | Findings report | This stage is the adversarial check for the implementation | H4 before integration, or if findings are disputed | First pass on PR #4 |
+| Review | `review-change` | Diff, ticket, spec, verification evidence (plan once available) | Findings report | This stage is the adversarial check for the implementation | H4 before integration, or if findings are disputed | First pass on PR #4 |
 | Fix | `implement-ticket` | Accepted review findings | Updated diff | Re-run verify and review | H4 or H-Escalate after 2 rounds | Partial |
 | Integrate | `integrate-change` | Approved change, green checks, clean review | Merged change, closed issue, updated board state | Mechanical state verification | H4 | Planned |
 | Update knowledge | `update-knowledge` | Shipped change, verified facts, decisions, glossary terms | Current-state docs, ADRs, glossary, evals | Verify citations, current-state freshness, and no duplicated source of truth | H5 for durable decisions | Planned |
@@ -64,10 +62,11 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Spec
 
-1. Interview one high-signal question at a time with recommended answers. Explore the repo before asking.
-2. Write the problem, measurable success, requirements, acceptance criteria, non-goals, decisions, open questions, and risks.
-3. Run the adversarial check: is the problem real, is every requirement testable, is scope explicit, and is a proposed solution smuggling itself in as a requirement?
-4. Stop for H2. The user approves and the spec becomes `active`.
+1. Attended: interview one high-signal question at a time with recommended answers. Explore the repo before asking.
+2. Unattended: do not ask. Use the available brief, repo evidence, and request; record assumptions and open questions, leave status `draft`, and stop with a blocked H2 input.
+3. Write the problem, measurable success, requirements, acceptance criteria, non-goals, decisions, open questions, and risks.
+4. Run the adversarial check: is the problem real, is every requirement testable, is scope explicit, and is a proposed solution smuggling itself in as a requirement?
+5. Stop for H2. Attended user approval moves the spec to `active`; unattended runs never mark it `active` and report the exact missing decisions.
 
 ### Plan
 
@@ -75,14 +74,14 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 2. Choose the approach and explain rejected alternatives. Use tracer-bullet vertical slices, not horizontal layer phases.
 3. Define each slice with user-visible value, verification commands, expected docs updates, dependencies, and rollback or stop points.
 4. Run the adversarial check: is the plan feasible against current code, are tests and edge cases covered, is ordering valid, and is anything out of scope?
-5. Stop for H3 before tickets are created.
+5. Hand off to `split-tickets`. Do not stop for a separate plan approval; plan and ticket drafts go to H3 together.
 
 ### Tickets
 
-1. Turn each plan slice into one independently shippable GitHub Issue with acceptance criteria, source links, and explicit blockers.
+1. Turn each plan slice into one independently shippable GitHub Issue draft with acceptance criteria, source links, and explicit blockers.
 2. Mark each slice `HITL` or `AFK` where the workflow supports it, and prefer AFK slices when possible.
 3. Run the adversarial check: can each ticket be picked up alone, do the criteria map to the spec, are dependencies real, and does the set cover the plan?
-4. Stop for H3. After approval, create issues in dependency order and report their URLs.
+4. Stop for H3. Show the approved spec, challenge-passed plan, and full ticket drafts together. After explicit approval, create issues in dependency order and report their URLs. H3 is always human because it authorizes public issue creation.
 
 ### Implement
 
@@ -120,9 +119,9 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ## Adversarial checks
 
-Use one independent agent per produced artifact, in a fresh context. Give it the artifact, source inputs, and repo access. Do not give it the producer's self-justification.
+Use one independent agent per produced artifact that has a defined challenge, in a fresh context. Give it the artifact, source inputs, and repo access. Do not give it the producer's self-justification.
 
-Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix findings or record why a finding is rejected. A material edit triggers another check. After 2 revision rounds without convergence, escalate to a human.
+Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix findings or record why a finding is rejected. A rejected finding counts as unresolved and leaves the challenge unresolved; the producer cannot mark its own artifact clear. Only a fresh check returning `pass` clears the artifact. A material edit triggers another check. Any unresolved finding or after 2 revision rounds without convergence escalates to a human. Implementation is challenged by `review-change`; verification and integration use deterministic checks only.
 
 | Artifact | What the adversarial check tries to break |
 | --- | --- |
@@ -142,20 +141,32 @@ A generic `challenge-artifact` skill with per-artifact check lists is the recomm
 | --- | --- | --- | --- |
 | H1 Select focus | After discovery and challenge | Priority and opportunity cost are human decisions | Always required |
 | H2 Approve spec | After spec and challenge | Problem, scope, success criteria, and non-goals express product intent | Required by default; can be relaxed only under the confidence policy for small, low-risk work |
-| H3 Approve plan and tickets | After plan and ticket drafts and challenges | Approves scope, sequencing, and outward-facing issue creation | Required by default; plan and ticket approval may be one combined review |
+| H3 Approve plan and tickets | After ticket drafts and challenge; before creating issues | Approves plan, scope, sequencing, and outward-facing issue creation | Always required |
 | H4 Approve integration | Before merge, deploy, release, or irreversible state change | External or hard-to-reverse effects require authority | Required by default; low-risk auto-merge only as an explicit per-repo opt-in |
-| H5 Approve durable knowledge | After knowledge update and challenge | ADRs, architecture rules, and glossary terms change accepted decisions | Required for those changes; routine cited current-state fixes can proceed |
-| H-Escalate | Any time checks block, cannot verify, conflict, or exceed the fix cap | A human must resolve missing evidence, access, or disagreement | Always required |
+| H5 Approve durable knowledge | After Document or Update knowledge and challenge when a durable decision or term changes | ADRs, architecture rules, and glossary terms change accepted decisions | Required for those changes; routine cited current-state fixes can proceed |
+| H-Escalate | Any time checks block, cannot verify, conflict, have unresolved findings, or exceed the fix cap | A human must resolve missing evidence, access, or disagreement | Always required |
 
 ## Confidence, size, and risk gating
 
-Every stage report is a gate input, not just a summary. A valid gate input includes:
+Every stage report is a gate input, not just a summary. The canonical report stays `ReportSchema` version 1. Gate metadata travels alongside that report in a `GateInput` envelope; it does not add fields to `ReportSchema` version 1. A valid gate input contains:
 
-- `uncertainty.level`, `uncertainty.basis`, and `uncertainty.calibration` from the report contract.
-- Checks with status and concrete evidence, findings by severity, assumptions, and blocking open questions.
-- Adversarial check result: `pass`, `revise`, or `blocked`, plus unresolved findings.
-- Risk, size, and reversibility for the artifact or change.
-- Skill version, model, harness, and outcome history used for calibration.
+- The canonical report: checks with evidence, findings, assumptions, `openQuestions`, issues, `outcome`, `recommendation`, `uncertainty`, `humanReview`, and `metrics`.
+- `gate.challenge`: `pass`, `revise`, or `blocked`, plus unresolved finding count.
+- `gate.risk`: `low`, `medium`, `high`, or `critical`.
+- `gate.size`: `small`, `medium`, or `large`.
+- `gate.reversibility`: `reversible`, `hard_to_reverse`, or `irreversible`.
+- `gate.model`, `gate.harness`, `gate.skillVersion`, `gate.policyVersion`, and `gate.outcomeHistory` used for calibration and audit.
+- A blocking open question is encoded as an entry in report `openQuestions` and forces `humanReview.required: true` with reason `blocking-open-question`.
+
+Challenge result maps into the canonical report fields:
+
+| Challenge result | Report `outcome` | Report `recommendation` |
+| --- | --- | --- |
+| `pass` | `pass` | `proceed` |
+| `revise` | `partial` | `revise` |
+| `blocked` | `blocked` | `escalate` |
+
+`GateInput` is a documented contract now and becomes an Effect Schema when report writing is implemented. If gate metadata later moves inside `ReportSchema`, that is a schema version bump with tests and a `docs/MEASUREMENT.md` update.
 
 ### Gate vector
 
@@ -171,11 +182,11 @@ Every stage report is a gate input, not just a summary. A valid gate input inclu
 
 ### Gate rules
 
-1. **Hard blockers stay human.** Any failed required check, high or critical finding, missing required evidence, blocking open question, high uncertainty, challenge `blocked`, or fix-loop cap requires a human.
+1. **Hard blockers stay human.** Any failed required check, high or critical finding, missing required evidence, blocking open question, high uncertainty, unresolved `revise`, challenge `blocked`, or fix-loop cap requires a human.
 2. **Irreversible or high-risk work stays human.** Auth, payments, security, production data, destructive actions, public writes, and cross-repo changes require a human regardless of confidence.
-3. **H1 is always human.** Choosing what to work on is priority and opportunity cost, not a confidence score.
-4. **Uncalibrated confidence is advisory.** `calibration: uncalibrated` labels route attention, order review, and choose the next check. They never skip a human gate or authorize a write.
-5. **Only calibrated, explicit opt-in work can skip optional gates.** A repo may opt in to skipping H2, H3, or H4 for small, low-risk, reversible work when checks pass, challenge passes, uncertainty is low, calibration is `calibrated`, and measured outcome thresholds support it.
+3. **H1 and H3 are always human.** Choosing what to work on is priority and opportunity cost. H3 authorizes outward-facing issue creation.
+4. **Uncalibrated confidence is advisory.** `calibration: uncalibrated` labels may route attention, order review, and choose the next check. They never skip a human gate or authorize a write.
+5. **Only calibrated, explicit opt-in work can skip optional gates.** A repo may opt in to skipping H2 or H4 for small, low-risk, reversible work when checks pass, challenge passes, uncertainty is low, calibration is `calibrated`, and measured outcome thresholds support it. H1, H3, H5 for durable decisions, and H-Escalate are never skipped.
 6. **Calibration is versioned.** Re-baseline thresholds when model, harness, or skill version changes. Record human verdicts and downstream outcomes against reports so thresholds improve from evidence rather than assertion.
 7. **Skipped gates are logged.** Record which gate was skipped, the policy version, the report path, and the threshold values used. Recheck if any hard blocker appears.
 
@@ -183,7 +194,7 @@ Every stage report is a gate input, not just a summary. A valid gate input inclu
 
 | Situation | Result |
 | --- | --- |
-| Tiny docs fix, checks pass, low uncertainty, calibrated policy, repo opt-in | H3 and H4 may be skipped |
+| Tiny docs fix, checks pass, low uncertainty, calibrated policy, repo opt-in | H2 and H4 may be skipped; H3 stays human if issues are created |
 | Small code fix, checks pass, challenge passes, uncalibrated confidence | Human gates stay; confidence helps prioritize review |
 | Medium feature with any high finding or missing test evidence | Human required |
 | Production data migration or public API change | Human required regardless of confidence |
@@ -224,7 +235,7 @@ These are reference points, not requirements to copy verbatim.
 1. **Planning skill shape.** Use Matt's `prd-to-plan` vertical-slice structure, Rise's precise verification requirements, or a blend. Recommendation: plan owns durable decisions, vertical slices, verification commands, docs updates, and stop points; each ticket carries the current execution surface and exact paths after the implementer revalidates them.
 2. **Challenge skill shape.** One generic `challenge-artifact` skill with small per-artifact checklist references, or separate per-stage check skills. Recommendation: one skill to avoid duplicated protocols.
 3. **Ticket state model.** Which labels and board states represent the pre-ticket and implementation states. Consider borrowing `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`; update `setup-repo` config if adopted.
-4. **Automation threshold.** Which low-risk work can skip H2, H3, or H4 after checks, challenge, and calibrated confidence show it is safe. Keep all skips off until report history and thresholds prove reliable, then require explicit per-repo opt-in.
+4. **Automation threshold.** Which low-risk work can skip H2 or H4 after checks, challenge, and calibrated confidence show it is safe. H3 stays human because it authorizes public issue creation. Keep all skips off until report history and thresholds prove reliable, then require explicit per-repo opt-in.
 5. **Report contract copies.** How adversarial checks and handoffs write structured reports into installed skills without copying the schema by hand.
 6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, and `docs/plans` get generated indexes and a status check.
 7. **Pre-ticket artifacts.** Finalize paths and templates for discovery and brief docs, including fixture examples for evals.
