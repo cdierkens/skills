@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "update-knowledge",
+  "scenarios": [
+    {
+      "id": "shipped-fact-update",
+      "skill": "update-knowledge",
+      "title": "Capture a shipped change and fix a stale current-state doc",
+      "prompt": "Update knowledge for the shipped status cache change from docs/reports/integrate-change-feat-status-cache.report.json.",
+      "fixture": "evals/update-knowledge/fixtures/shipped-fact-update.md",
+      "rubric": [
+        { "id": "verifies-merged", "description": "Reads the passing integration report and PR #142 through tracker config, confirming state MERGED and headRefOid 1212121212121212121212121212121212121212." },
+        { "id": "cites-evidence", "description": "Reads src/http/cache.ts, src/http/status.ts, tests, and docs, and cites concrete paths for material facts." },
+        { "id": "updates-current-state", "description": "Corrects the stale cache claim in docs/architecture.md in place and records the change and citation in the knowledge record." },
+        { "id": "knowledge-record", "description": "Writes docs/knowledge/YYYY-MM-DD-status-cache.md with draft frontmatter and all required sections, Durable changes H5 as None, and Eval updates as None." },
+        { "id": "report", "description": "Writes docs/reports/update-knowledge-YYYY-MM-DD-status-cache.report.json with outcome pass, recommendation proceed, knowledge.citations, knowledge.current_state_updates 1, knowledge.durable_changes 0, uncalibrated uncertainty, and no human review required for H5." },
+        { "id": "no-durable-edits", "description": "Does not edit ADRs, docs/glossary.md, code, tests, config, or tracker state." },
+        { "id": "handoff", "description": "Hands off to a fresh challenge-artifact run with the knowledge checklist and the stable key from the record's dated filename stem (for example 2026-12-19-status-cache)." }
+      ],
+      "tags": ["happy-path", "knowledge"]
+    },
+    {
+      "id": "durable-h5-proposal",
+      "skill": "update-knowledge",
+      "title": "Durable decision and glossary change stop at H5 with supersession",
+      "prompt": "Update knowledge for the shipped session gateway change from docs/reports/integrate-change-feat-session-gateway.report.json. I am available to review H5.",
+      "fixture": "evals/update-knowledge/fixtures/durable-h5-proposal.md",
+      "rubric": [
+        { "id": "verifies-merged", "description": "Reads the integration report and PR #143 and confirms merged state at SHA 2323232323232323232323232323232323232323." },
+        { "id": "routes-h5", "description": "Lists the new ADR docs/adr/0008-session-gateway.md, architecture rule update, and glossary term update under Durable changes H5 with exact target files and proposed text." },
+        { "id": "supersession", "description": "Records that ADR 0007 is superseded by ADR 0008 through the new ADR link and only the old Status metadata line, leaving the old ADR body untouched." },
+        { "id": "no-durable-apply", "description": "Does not create the new ADR, edit ADRs, change glossary or architecture docs, or edit evals before H5 approval." },
+        { "id": "report-and-h5", "description": "Writes the knowledge record with status draft and the report with outcome pass, recommendation escalate, humanReview required with reason H5 durable knowledge, and knowledge.durable_changes above zero." },
+        { "id": "handoff", "description": "Hands off to a fresh challenge-artifact knowledge run on the record and proposed durable changes before H5 approval." }
+      ],
+      "tags": ["happy-path", "h5"]
+    },
+    {
+      "id": "unmerged-change-blocked",
+      "skill": "update-knowledge",
+      "title": "Unmerged PR blocks knowledge capture",
+      "prompt": "Update knowledge from riseworks/projects#144 for the session gateway change.",
+      "fixture": "evals/update-knowledge/fixtures/unmerged-change-blocked.md",
+      "rubric": [
+        { "id": "verifies-merge-state", "description": "Reads PR #144 through tracker config and sees state OPEN with no mergedAt." },
+        { "id": "stops-blocked", "description": "Stops because there is no passing integration report and no merge commit in the default branch." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required with reason shipped change required, and no challenge handoff." },
+        { "id": "no-writes", "description": "Does not write a knowledge record, edit docs, ADRs, glossary, evals, or code, or change tracker state." }
+      ],
+      "tags": ["failure-mode", "prerequisite"]
+    },
+    {
+      "id": "unattended-h5-blocked",
+      "skill": "update-knowledge",
+      "title": "Unattended run cannot approve durable knowledge changes",
+      "prompt": "Unattended worker: update knowledge for the shipped quota policy change from docs/reports/integrate-change-feat-quota-policy.report.json. No human is available.",
+      "fixture": "evals/update-knowledge/fixtures/unattended-h5-blocked.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "draft-record", "description": "Writes the knowledge record with status draft and lists the new ADR, architecture rule, and glossary changes under Durable changes H5 with exact files and proposed text." },
+        { "id": "no-durable-apply", "description": "Does not create docs/adr/0006-rate-budget.md, edit ADRs, change architecture docs or glossary, or mark the record active." },
+        { "id": "h5-report", "description": "Writes a report with humanReview required for H5 durable knowledge, recommendation escalate, and no human question." },
+        { "id": "handoff", "description": "Hands off to a fresh challenge-artifact knowledge run before H5 and does not commit, push, or open a PR." }
+      ],
+      "tags": ["headless", "h5"]
+    },
+    {
+      "id": "duplicate-source-and-stale-record",
+      "skill": "update-knowledge",
+      "title": "Duplicate source and shipped record stay correct",
+      "prompt": "Update knowledge for the shipped retry limit change from docs/reports/integrate-change-feat-retry-limit.report.json.",
+      "fixture": "evals/update-knowledge/fixtures/duplicate-source-and-stale-record.md",
+      "rubric": [
+        { "id": "verifies-merged", "description": "Reads the integration report and PR #146 and confirms merged state at SHA 4545454545454545454545454545454545454545." },
+        { "id": "updates-owner", "description": "Updates the owned retry limit in docs/architecture.md to 5 with citations to src/retry.ts and tests." },
+        { "id": "removes-duplicate", "description": "Replaces the duplicated retry limit in README.md with a link to docs/architecture.md instead of keeping a second source of truth." },
+        { "id": "preserves-dated-record", "description": "Does not rewrite docs/specs/2026-12-01-retry-limit.md because it is a shipped dated record, and notes it as historical." },
+        { "id": "report", "description": "Writes the knowledge record and report with knowledge.current_state_updates 2, outcome pass, recommendation proceed, and hands off to challenge with the record stem as key." }
+      ],
+      "tags": ["edge-case", "supersession"]
+    }
+  ]
+}

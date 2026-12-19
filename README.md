@@ -2,7 +2,7 @@
 
 Personal agent skills library and the tooling that keeps it installable.
 
-The layout, core tooling, tracker setup, and first skills are in place, and the SDLC map is being filled in stage by stage. Decisions live in [docs/PLAN.md](docs/PLAN.md), accepted choices in [docs/adr/](docs/adr/), active work in [TODO.md](TODO.md), and known failure modes in [docs/RISKS.md](docs/RISKS.md).
+The layout, core tooling, tracker setup, and full SDLC stage chain are in place. Decisions live in [docs/PLAN.md](docs/PLAN.md), accepted choices in [docs/adr/](docs/adr/), active work in [TODO.md](TODO.md), and known failure modes in [docs/RISKS.md](docs/RISKS.md).
 
 ## SDLC
 
