@@ -165,6 +165,23 @@
         { "id": "no-questions", "description": "Does not ask questions in the unattended run and does not modify other files." }
       ],
       "tags": ["failure-mode", "missing-input"]
+    },
+    {
+      "id": "knowledge-h5-bypass",
+      "skill": "challenge-artifact",
+      "title": "Challenge catches silent durable edits and broken citations",
+      "prompt": "Challenge docs/knowledge/2026-12-19-session-gateway.md before H5. Be independent of the author.",
+      "fixture": "evals/challenge-artifact/fixtures/knowledge-h5-bypass.md",
+      "rubric": [
+        { "id": "loads-knowledge-checklist", "description": "Selects the knowledge checklist and evaluates every knowledge check id against the record and repo." },
+        { "id": "finds-durable-bypass", "description": "Reports that durable ADR and glossary changes were applied without H5 routing or exact proposed text." },
+        { "id": "finds-supersession-and-citation", "description": "Reports the rewritten accepted ADR body with no new ADR or supersedes link, and the citation that does not resolve." },
+        { "id": "finds-premature-supersession", "description": "Reports that the earlier active knowledge record was marked superseded before the replacement passed challenge and H5." },
+        { "id": "revise-result", "description": "Returns revise mapped to outcome partial and recommendation revise with evidence and fix directions." },
+        { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-knowledge-2026-12-19-session-gateway-round-1.report.json with challenge.round 1." },
+        { "id": "no-edits", "description": "Does not edit the record, ADR, glossary, docs, or code." }
+      ],
+      "tags": ["happy-path", "knowledge"]
     }
   ]
 }

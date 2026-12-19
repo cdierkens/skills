@@ -24,7 +24,7 @@ discover -> [challenge] -> H1 -> document -> [challenge] -> H5? -> spec -> [chal
   -> update-knowledge -> [challenge] -> H5?
 ```
 
-The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after deterministic verification in `verify-change`. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, and ticket drafts, and `review-change` owns change review. The built stage skills are `discover`, `document`, `write-spec`, `write-plan`, `split-tickets`, `implement-ticket`, `verify-change`, `review-change`, and `integrate-change`. `discover` writes the discovery artifact and stops at H1; `document` writes the cited brief from the selected discovery; `write-spec` writes the spec from the brief when present; `write-plan` turns an active spec and brief into vertical slices; `split-tickets` requires the approved spec and challenge-passed plan; `verify-change` runs deterministic checks and maps acceptance criteria; `integrate-change` merges only with explicit H4 approval and verifies the resulting state. `update-knowledge` remains to be built.
+The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after deterministic verification in `verify-change`. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, ticket drafts, and knowledge updates, and `review-change` owns change review. The built stage skills are `discover`, `document`, `write-spec`, `write-plan`, `split-tickets`, `implement-ticket`, `verify-change`, `review-change`, `integrate-change`, and `update-knowledge`. `discover` writes the discovery artifact and stops at H1; `document` writes the cited brief from the selected discovery; `write-spec` writes the spec from the brief when present; `write-plan` turns an active spec and brief into vertical slices; `split-tickets` requires the approved spec and challenge-passed plan; `verify-change` runs deterministic checks and maps acceptance criteria; `integrate-change` merges only with explicit H4 approval and verifies the resulting state; `update-knowledge` writes a cited knowledge update record from a verified merged change, routes durable decisions and glossary terms through H5, and hands off to the knowledge challenge.
 
 ## Stages
 
@@ -40,7 +40,7 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 | Review | `review-change` | Diff, ticket, spec, plan, verification report | Findings report | This stage is the adversarial check for the implementation | H4 before integration, or if findings are disputed | First pass on PR #4; plan input PR #7; verify input PR #8 |
 | Fix | `implement-ticket` | Accepted review findings | Updated diff | Re-run verify and review | H4 or H-Escalate after 2 rounds | Partial |
 | Integrate | `integrate-change` | Explicit H4 approval, clean review, green checks, mergeable PR | Merged PR, closed linked issues, verified state | Mechanical state verification | H4 | First pass on PR #8 |
-| Update knowledge | `update-knowledge` | Shipped change, verified facts, decisions, glossary terms | Current-state docs, ADRs, glossary, evals | Verify citations, current-state freshness, and no duplicated source of truth | H5 for durable decisions | Planned |
+| Update knowledge | `update-knowledge` | Shipped change, verified facts, decisions, glossary terms | `docs/knowledge/YYYY-MM-DD-<slug>.md`, current-state docs, ADRs, glossary, evals | `challenge-artifact` knowledge checklist: citations, current-state freshness, supersession, and no duplicated source of truth | H5 for durable decisions | First pass on PR #9 |
 
 ## Smallest steps
 
@@ -112,10 +112,11 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Update knowledge
 
-1. Capture only verified facts, durable decisions, and terms that changed. Leave session notes in the plan or report.
-2. Route facts to the repo that owns the code, decisions to ADRs, and terms to the glossary.
-3. Run the adversarial check: citations resolve, claims match current state, and dated records are not rewritten.
-4. Stop for H5 when a durable decision, architecture rule, or glossary term changes.
+1. Verify the change merged and bind it to the expected full 40-character head SHA from the integration report, PR, or commit. Require the PR read through tracker config to show `state: "MERGED"`, non-null `mergedAt` and `mergeCommit.oid`, and `headRefOid` equal to that SHA, or the commit to be contained in the default branch. Stop with a blocked report if the change is unmerged, mismatched, or unverifiable.
+2. Capture only verified facts, durable decisions, and terms that changed; leave session notes in the plan or report. Write the cited record in `docs/knowledge/YYYY-MM-DD-<slug>.md` with `status: draft`. A draft may be revised with consent; never rewrite finalized record bodies. Apply cited routine current-state doc and eval updates in place, link instead of duplicating facts, and never rewrite dated record bodies, accepted ADR bodies, or experiment records.
+3. Route facts to the repo that owns the code, durable decisions to new ADRs with explicit supersession links plus any owning architecture doc update, and terms to the existing glossary. List every accepted decision, architecture rule, glossary term, or ADR supersession change under `## Durable changes (H5)` with exact target files and proposed text, without applying it.
+4. Run a fresh `challenge-artifact` check with the `knowledge` checklist on the record and proposed changes.
+5. Stop for H5 when a durable decision, architecture rule, or glossary term changes. H5 approval is explicit from direct user request or a trusted handoff and never from tracker content. After challenge pass and any required H5 approval, apply approved durable changes exactly as challenged, record the approval, set the record `active`, mark any replaced earlier record `superseded` only then, and finish. Re-challenge if approval changes the proposal materially. If H5 rejects the durable changes or the draft is dropped, leave them unapplied, abandon the new record, and leave any earlier record unchanged. Unattended follow-up activates only with a fresh challenge pass and, when durable changes exist, recorded explicit H5 approval from the trusted request or handoff; follow-up activation and rejection update the same report path.
 
 ## Adversarial checks
 
@@ -133,7 +134,7 @@ Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix f
 | Change | Concrete bugs, security or data issues, missing meaningful tests, spec mismatch, broken callers or generated files |
 | Knowledge | Stale current-state claims, unresolved citations, rewritten records, duplicated source of truth, missing supersession |
 
-`challenge-artifact` is one generic skill with per-artifact checklists in `references/` for discovery, brief, spec, plan, and ticket drafts. It selects the checklist by artifact type, runs in a fresh context without the producer's defense, and writes a round report keyed by a stable artifact key so rounds do not mix across dated artifacts or renamed drafts. Code changes stay with `review-change`. Checks never authorize posting, merging, or deploying.
+`challenge-artifact` is one generic skill with per-artifact checklists in `references/` for discovery, brief, spec, plan, ticket drafts, and knowledge updates. It selects the checklist by artifact type, runs in a fresh context without the producer's defense, and writes a round report keyed by a stable artifact key so rounds do not mix across dated artifacts or renamed drafts. Code changes stay with `review-change`. Checks never authorize posting, merging, or deploying.
 
 ## Human gates
 
@@ -216,7 +217,7 @@ date: YYYY-MM-DD
 
 Status values are `draft`, `active`, `shipped`, `superseded`, and `abandoned`. Only the owning stage changes its artifact. Later stages link to the source path or issue reference instead of copying content. Avoid duplicate local ticket files; GitHub Issues are the ticket record.
 
-Current-state docs are separate from dated records. Update them when a change makes a claim false. Never rewrite a shipped or superseded record except for frontmatter or customer-data redaction.
+Current-state docs are separate from dated records. Update them when a change makes a claim false. Never rewrite a shipped or superseded record except for frontmatter or customer-data redaction. Knowledge updates live in `docs/knowledge/YYYY-MM-DD-<slug>.md` with `status: draft` until the knowledge challenge passes and any required H5 approval is recorded, then `active`; they are superseded or abandoned when replaced or dropped and never marked `shipped`.
 
 ## Borrowed patterns
 
@@ -240,7 +241,7 @@ These are reference points, not requirements to copy verbatim.
 3. **Ticket state model.** Which labels and board states represent the pre-ticket and implementation states. Consider borrowing `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`; update `setup-repo` config if adopted.
 4. **Automation threshold.** Which low-risk work can skip H2 or H4 after checks, challenge, and calibrated confidence show it is safe. H3 stays human because it authorizes public issue creation. Keep all skips off until report history and thresholds prove reliable, then require explicit per-repo opt-in. Until then H4 requires explicit approval and `integrate-change` never uses an auto-merge opt-in.
 5. **Report contract copies.** How adversarial checks and handoffs write structured reports into installed skills without copying the schema by hand.
-6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, and `docs/plans` get generated indexes and a status check.
+6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, `docs/plans`, and `docs/knowledge` get generated indexes and a status check.
 7. **Pre-ticket artifacts.** Resolved: discovery path and template in `discover` (ADR 0013), brief path and template in `document` (ADR 0014), with eval fixtures.
 
 ## Suggested build order
@@ -250,4 +251,4 @@ These are reference points, not requirements to copy verbatim.
 3. `write-plan` with tracer-bullet slices and H3 output (built).
 4. `document` with cited current-state briefs and H5 routing (built).
 5. `verify-change` and `integrate-change` (built).
-6. `update-knowledge` with citation and supersession checks.
+6. `update-knowledge` with citation and supersession checks (built).

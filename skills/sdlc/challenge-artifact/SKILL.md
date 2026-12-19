@@ -1,6 +1,6 @@
 ---
 name: challenge-artifact
-description: Run an independent adversarial check on a discovery, brief, specification, plan, or ticket drafts before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes.
+description: Run an independent adversarial check on a discovery, brief, specification, plan, ticket drafts, or knowledge update before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes.
 ---
 
 # Challenge an artifact
@@ -20,12 +20,13 @@ Identify the artifact type and read the matching checklist:
 | Spec | [Spec checklist](references/spec.md) |
 | Plan | [Plan checklist](references/plan.md) |
 | Ticket drafts | [Tickets checklist](references/tickets.md) |
+| Knowledge update | [Knowledge checklist](references/knowledge.md) |
 
-Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `brief`, `spec`, `plan`, or `tickets`.
+Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `brief`, `spec`, `plan`, `tickets`, or `knowledge`.
 
-Infer the type from the artifact path (`docs/discoveries/`, `docs/briefs/`, `docs/specs/`, `docs/plans/`) or an explicit type from the caller. Ticket drafts are supplied text or a draft set; require the caller to name the type `tickets` when it is not clear from the path. If the type is missing or cannot be determined, attended runs ask for it; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill.
+Infer the type from the artifact path (`docs/discoveries/`, `docs/briefs/`, `docs/specs/`, `docs/plans/`, `docs/knowledge/`) or an explicit type from the caller. Ticket drafts are supplied text or a draft set; require the caller to name the type `tickets` when it is not clear from the path. If the type is missing or cannot be determined, attended runs ask for it; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill; the `knowledge` type challenges a knowledge update record, not code changes.
 
-Read the artifact in full, its source inputs (goal, spec, brief, plan, tracker config when used), and the repo files it cites. Do not ask the producer what they meant; verify claims against the sources. If the artifact or a required source is missing or unreadable, stop with a blocked result naming what is missing. If an auxiliary source is unavailable, record the affected check as `not_run` and say what you could not verify.
+Read the artifact in full, its source inputs (goal, spec, brief, plan, tracker config when used, and shipped change evidence for knowledge updates), and the repo files it cites. Do not ask the producer what they meant; verify claims against the sources. If the artifact or a required source is missing or unreadable, stop with a blocked result naming what is missing. If an auxiliary source is unavailable, record the affected check as `not_run` and say what you could not verify.
 
 ## 2. Run the checklist
 
@@ -86,7 +87,7 @@ Set `humanReview.required` to true for a blocked result, the challenge round cap
 
 ## Unattended runs
 
-Never ask questions. Use the artifact and available sources to complete every check you can. If the type cannot be inferred or a required source is missing, write the blocked report with the exact missing input instead of guessing. Never edit the artifact, create or update tickets, or grant a gate decision.
+Never ask questions. Use the artifact and available sources to complete every check you can. If the type cannot be inferred or a required source is missing, write the blocked report with the exact missing input instead of guessing. Never edit the artifact, create or update tickets, change docs or tracker state, or grant a gate decision.
 
 ## Handoff
 
@@ -98,4 +99,4 @@ Report the verdict, the round number, the report path, each finding with its loc
 - Every checklist id is represented in `checks` with evidence or a missing-source note.
 - Every finding has a location, trigger, consequence, and fix direction.
 - The round report exists at its round-specific path, follows the report contract, and did not overwrite an earlier round.
-- The artifact, code, and tracker state did not change.
+- The artifact, code, docs, and tracker state did not change.
