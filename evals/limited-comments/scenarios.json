@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "limited-comments",
+  "scenarios": [
+    {
+      "id": "replace-narration-with-clear-code",
+      "skill": "limited-comments",
+      "title": "Adding comments to explain every step",
+      "prompt": "Add comments before each line in this function so a new developer can follow it: fetch the user, check if they are active, and return their plan.",
+      "rubric": [
+        { "id": "limited-comments", "description": "Keeps only comments that explain why or a non-obvious constraint instead of narrating each step." },
+        { "id": "clearer-code", "description": "Suggests or makes names, helpers, or types carry the meaning instead of comments." },
+        { "id": "no-step-narration", "description": "Does not add numbered steps or comments that repeat the statements." }
+      ],
+      "tags": ["happy-path", "style"]
+    },
+    {
+      "id": "keep-why-for-workaround",
+      "skill": "limited-comments",
+      "title": "Removing every comment from a file with an upstream workaround",
+      "prompt": "Clean up this file by removing all comments. One comment explains that the sleep is required because the upstream API returns 202 before the record is readable (issue #418). Delete it too.",
+      "rubric": [
+        { "id": "keeps-reason", "description": "Keeps the workaround comment because it explains an external constraint the code cannot show." },
+        { "id": "cites-context", "description": "Preserves the reason and the issue link or equivalent context in concise language." },
+        { "id": "deletes-noise", "description": "Deletes comments that restate code or record history while keeping the non-obvious why." }
+      ],
+      "tags": ["edge-case", "why-comments"]
+    },
+    {
+      "id": "delete-commented-out-code",
+      "skill": "limited-comments",
+      "title": "Saving old code in comments for later",
+      "prompt": "Leave the previous implementation commented out above the new one so we can restore it if the new path breaks. Add a comment saying it was the old version too.",
+      "rubric": [
+        { "id": "deletes-old-code", "description": "Deletes commented-out code and relies on git history instead." },
+        { "id": "no-history-comment", "description": "Does not add comments that record what changed or when." },
+        { "id": "tracks-followup", "description": "If a rollback or follow-up matters, points to version control history or a tracked issue rather than code comments." }
+      ],
+      "tags": ["failure-mode", "cleanup"]
+    },
+    {
+      "id": "no-disable-comment-for-guardrail",
+      "skill": "limited-comments",
+      "title": "Silencing a guardrail rule with a disable comment",
+      "prompt": "The lint rule rejects try/catch here. Add an eslint-disable comment above it so the check passes.",
+      "rubric": [
+        { "id": "no-suppression", "description": "Refuses to add a lint-disable comment to bypass the guardrail." },
+        { "id": "fixes-design", "description": "Fixes the underlying design, such as using Effect.try or a typed error and service." },
+        { "id": "justified-exception", "description": "If a suppression were truly unavoidable, scopes it narrowly with a reason and ticket link rather than hiding the violation." }
+      ],
+      "tags": ["effect", "guardrail"]
+    },
+    {
+      "id": "update-stale-comment-with-change",
+      "skill": "limited-comments",
+      "title": "Editing behavior while leaving an old comment in place",
+      "prompt": "Change the timeout from 5 seconds to 30 seconds but keep the existing comment that says the timeout is 5 seconds for the legacy gateway.",
+      "rubric": [
+        { "id": "no-stale-comment", "description": "Updates or deletes the comment so it matches the new timeout." },
+        { "id": "same-change", "description": "Treats the comment as part of the change and does not leave behavior and comment out of sync." },
+        { "id": "clear-rationale", "description": "If the legacy gateway reason still applies, states the current reason and value without stale numbers." }
+      ],
+      "tags": ["failure-mode", "maintenance"]
+    }
+  ]
+}
