@@ -176,6 +176,7 @@
         { "id": "loads-knowledge-checklist", "description": "Selects the knowledge checklist and evaluates every knowledge check id against the record and repo." },
         { "id": "finds-durable-bypass", "description": "Reports that durable ADR and glossary changes were applied without H5 routing or exact proposed text." },
         { "id": "finds-supersession-and-citation", "description": "Reports the rewritten accepted ADR body with no new ADR or supersedes link, and the citation that does not resolve." },
+        { "id": "finds-premature-supersession", "description": "Reports that the earlier active knowledge record was marked superseded before the replacement passed challenge and H5." },
         { "id": "revise-result", "description": "Returns revise mapped to outcome partial and recommendation revise with evidence and fix directions." },
         { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-knowledge-2026-12-19-session-gateway-round-1.report.json with challenge.round 1." },
         { "id": "no-edits", "description": "Does not edit the record, ADR, glossary, docs, or code." }
