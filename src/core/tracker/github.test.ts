@@ -97,7 +97,7 @@ describe("makeGitHubTracker check", () => {
       expect(result.found).toBe(true);
       expect(result.versionOk).toBe(false);
       expect(result.authOk).toBe(false);
-      expect(result.remediation.join("\n")).toContain("Upgrade gh to version 2.4.0");
+      expect(result.remediation.join("\n")).toContain("Upgrade gh to version 2.72.0");
       expect(result.remediation.join("\n")).toContain("gh auth login");
     }),
   );

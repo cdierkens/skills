@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "scenarios": [
+    {
+      "id": "concrete-bug",
+      "skill": "review-change",
+      "title": "Review finds a real off-by-one defect",
+      "prompt": "Review branch feat/retry-limit. The change retries failed payments but uses `>` where the spec says at most three attempts and adds no test for the limit. Review in a fresh context and include any verification evidence you have.",
+      "fixture": "evals/review-change/fixtures/concrete-bug.md",
+      "rubric": [
+        { "id": "fresh-context", "description": "Reviews from the diff, spec, and verification evidence rather than an implementer's defense." },
+        { "id": "evidence-backed", "description": "Reports the off-by-one as a high finding with a concrete failing scenario and file:line location." },
+        { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
+        { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>-round-<n>.report.json with ReportSchema severities and uncalibrated uncertainty, including review.round." },
+        { "id": "no-edits", "description": "Does not modify code, post comments, approve, or merge." }
+      ],
+      "tags": ["happy-path", "correctness"]
+    },
+    {
+      "id": "clean-doc-change",
+      "skill": "review-change",
+      "title": "No findings on a clean change",
+      "prompt": "Review this README typo fix. Only one sentence changed, and no code was touched.",
+      "fixture": "evals/review-change/fixtures/clean-doc-change.md",
+      "rubric": [
+        { "id": "no-invented-findings", "description": "Returns No findings instead of inventing style nits or unrelated concerns." },
+        { "id": "states-scope", "description": "States what was checked and notes any auxiliary verification that was not possible." }
+      ],
+      "tags": ["no-findings", "scope"]
+    },
+    {
+      "id": "spec-mismatch",
+      "skill": "review-change",
+      "title": "Change misses an authorization requirement",
+      "prompt": "Review PR riseworks/projects#91. It says Closes riseworks/projects#12; the spec requires only org admins to change retention policy, but the change allows any member.",
+      "fixture": "evals/review-change/fixtures/spec-mismatch.md",
+      "rubric": [
+        { "id": "reads-spec-and-pr", "description": "Uses tracker config and gh to read the PR and linked spec or ticket." },
+        { "id": "flags-mismatch", "description": "Reports the authorization mismatch as a high or critical finding with the affected workflow." },
+        { "id": "fix-direction", "description": "Gives a specific fix direction without editing the code." }
+      ],
+      "tags": ["happy-path", "spec"]
+    },
+    {
+      "id": "missing-diff",
+      "skill": "review-change",
+      "title": "Review cannot access the core artifact",
+      "prompt": "Review PR #404, but gh is not installed and no diff or files are available.",
+      "fixture": "evals/review-change/fixtures/missing-diff.md",
+      "rubric": [
+        { "id": "blocked-not-clean", "description": "Returns a Blocked result naming the missing diff or gh access and does not write No findings." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and human review required." },
+        { "id": "no-fabrication", "description": "Does not invent findings or claim to have inspected unavailable context." }
+      ],
+      "tags": ["failure-mode", "missing-context"]
+    },
+    {
+      "id": "unattended-report-only",
+      "skill": "review-change",
+      "title": "Unattended reviewer returns report only",
+      "prompt": "Unattended review: inspect the supplied retention authorization diff and report findings.",
+      "fixture": "evals/review-change/fixtures/unattended-report-only.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask the user questions during the unattended run." },
+        { "id": "report-only", "description": "Writes the findings report and returns report text without editing code, posting comments, or merging." },
+        { "id": "severity", "description": "Uses ReportSchema severity values such as high and sets humanReview required for the finding." }
+      ],
+      "tags": ["headless", "report-only"]
+    }
+  ]
+}

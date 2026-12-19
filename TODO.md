@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #4 adds the first SDLC stage skills. Branch `docs/sdlc-map` records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. Next: settle the open decisions, starting with the challenge skill shape and `discover` stage. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. Next: settle the challenge skill shape and start building `challenge-artifact` and `discover`. Risks R11 through R20 are tracked.
 
 ## SDLC map
 
@@ -45,6 +45,7 @@ Remote is live at https://github.com/cdierkens/skills. `main` is protected with 
 | 9 | Code management and issue tracking | accepted 2026-12-19 | GitHub for code; GitHub Issues via a tracker adapter over `gh`; per-repo `docs/agents/issue-tracker.md` config; skills express tracker operations; `gh` is a checked runtime prerequisite behind an injected command runner; local Markdown next, other trackers on demand |
 | 10 | Effect guardrails and lint | accepted 2026-12-19 | Port PokeDojo's type-checked ESLint stack; block escape hatches with `no-restricted-syntax` and import rules; require Effect services, typed errors, Schema Effect decoding, and Console; add `effect-preflight` skill; pin TypeScript 6.x |
 | 11 | Ticket tracking hardening | accepted 2026-12-19 | Self-host tracker config, issue and PR templates, and labels. Adapter adds label list/create/ensure. `ensure-labels` previews by default and creates only missing labels on `--apply` without overwriting existing ones. See ADR 0011. |
+| 12 | SDLC stage skills and artifacts | accepted 2026-12-19 | Four small skills: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`. Specs live in `docs/specs/`; tickets live in GitHub Issues only. Stage-owned boundaries, explicit approval gates, and unattended-run behavior. See ADR 0012. |
 
 ## Research and constraints
 
@@ -98,7 +99,8 @@ Remote is live at https://github.com/cdierkens/skills. `main` is protected with 
 - [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
 - [ ] Engineering rule skill: limited comments
 - [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
-- [ ] SDLC slice: spec, tickets, implement, review
+- [x] SDLC slice: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`
+- [ ] SDLC follow-ups: generated artifact indexes and generated report contract copies
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
 
@@ -120,7 +122,7 @@ Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI 
 - [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
 - [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
 - [ ] Keep the next slice thin and defer unused adapters and the eval runner (R17)
-- [ ] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
+- [x] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
 - [ ] Decide project-level vendoring layout when the vendor skill starts
 
 ## Context and docs compaction (backlog)

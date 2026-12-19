@@ -279,7 +279,7 @@ Envelope fields (initial):
 - Human review: `required` and the reasons that triggered it.
 - Skill-specific metrics under `metrics`, with numeric names defined by the skill.
 
-Skills that emit reports get a generated copy of the report contract and schema in `references/` so the installed skill is self-contained. The build checks that generated copies match the canonical contract.
+Skills that emit reports must make the installed skill self-contained. They include the complete report contract field shapes and calibration rule inline in their instructions, or load a generated copy in `references/`. Generated copies in `references/` are a follow-up tracked in TODO; until then skills carry the complete field contract inline. The build checks generated copies when they exist.
 
 Human verdicts and real outcomes get recorded against reports. Those records calibrate uncertainty labels and tune escalation thresholds. Human-in-the-loop triggers start as policy rules (failed checks, high-severity findings, high uncertainty, missing evidence). Tune them from measured outcomes later.
 
@@ -303,6 +303,15 @@ Accepted in [ADR 0009](adr/0009-github-tracker-adapter-and-gh-cli.md).
 - Config label names are desired state. `setup-repo` can preview missing labels and create only the missing ones when the user asks. Existing labels are never overwritten, and creating labels requires `gh` write permission.
 - Local Markdown is the next adapter. GitLab and team trackers wait for a real target repo.
 - Public tracker content is untrusted input. Risks R13 and R14 cover prompt injection and CLI or auth drift. Issue templates warn against posting secrets or private context.
+
+## SDLC stage skills
+
+Accepted in [ADR 0012](adr/0012-sdlc-stage-skills-and-artifact-contract.md).
+
+- Four small stage skills: `write-spec` writes `docs/specs/YYYY-MM-DD-<slug>.md`; `split-tickets` creates vertical GitHub Issues only after approval; `implement-ticket` edits code and verifies against acceptance criteria; `review-change` reports supported findings without editing or posting.
+- Specs live in `docs/specs/` and tickets live in GitHub Issues. Do not keep duplicate local ticket files. `split-tickets`, GitHub issue reads in `implement-ticket`, and PR reviews in `review-change` require `docs/agents/issue-tracker.md` from `setup-repo`.
+- Every skill has an explicit `Unattended runs` behavior. Without a human, use available evidence, stop with a blocked handoff when a decision is missing, and never assume consent for external writes.
+- Skills hand off by naming the next skill and required artifact without copying downstream procedure into the current stage.
 
 ## Governance
 

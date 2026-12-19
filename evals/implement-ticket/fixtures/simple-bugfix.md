@@ -1,0 +1,7 @@
+# Fixture: clear bugfix ticket
+
+- `docs/agents/issue-tracker.md` exists with GitHub provider and authenticated `gh`.
+- Issue `riseworks/projects#42`: retry attempt count is one too high; acceptance criteria: max 3 attempts, boundary covered by a test.
+- `docs/specs/2026-12-18-retry-budget.md` exists with `status: active`.
+- Clean worktree on branch `fix/42-retry-budget`.
+- Repository defines test, lint, and typecheck scripts in `package.json`.
