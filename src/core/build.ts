@@ -1,67 +1,79 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { Effect } from "effect";
+import { Effect, FileSystem, Path, type PlatformError } from "effect";
 import { build } from "tsdown";
-import { collectScriptMappings } from "./script-mapping";
+
 import type { ValidationIssue } from "./discovery";
 
-export type BuildResult = {
-  built: Array<string>;
-  issues: Array<ValidationIssue>;
-};
+import { BuildError, errorMessage } from "./errors";
+import { collectScriptMappings } from "./script-mapping";
 
-export function buildSkillScripts(repoRoot: string): Effect.Effect<BuildResult> {
+export interface BuildResult {
+  built: string[];
+  issues: ValidationIssue[];
+}
+
+export function buildSkillScripts(
+  repoRoot: string,
+): Effect.Effect<
+  BuildResult,
+  PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> {
   return Effect.gen(function* () {
-    const root = resolve(repoRoot);
-    const { mappings, issues } = collectScriptMappings(root);
-    const built: Array<string> = [];
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const root = path.resolve(repoRoot);
+    const { issues, mappings } = yield* collectScriptMappings(root);
+    const built: string[] = [];
 
     for (const mapping of mappings) {
       const skillDir =
         mapping.tree === "skills"
-          ? join(root, "skills", mapping.bucket ?? "", mapping.id)
-          : join(root, "drafts", mapping.id);
-      if (!existsSync(join(skillDir, "SKILL.md"))) {
+          ? path.join(root, "skills", mapping.bucket ?? "", mapping.id)
+          : path.join(root, "drafts", mapping.id);
+      const skillExists = yield* fs.exists(path.join(skillDir, "SKILL.md"));
+      if (!skillExists) {
         issues.push({
+          message: `no matching skill directory ${path.relative(root, skillDir)}`,
           path: mapping.relativeSource,
-          message: `no matching skill directory ${relative(root, skillDir)}`,
         });
         continue;
       }
 
-      const outcome = yield* Effect.promise(async () => {
-        try {
-          mkdirSync(dirname(mapping.bundlePath), { recursive: true });
-          await build({
-            cwd: root,
-            config: false,
-            entry: { [mapping.name]: mapping.sourcePath },
-            outDir: dirname(mapping.bundlePath),
-            format: ["esm"],
-            platform: "node",
-            target: "node22",
-            fixedExtension: true,
-            clean: false,
-            dts: false,
-            sourcemap: false,
-            minify: true,
-            logLevel: "warn",
-            deps: { alwaysBundle: [/.*/], onlyBundle: false },
-            banner: `// GENERATED from ${mapping.relativeSource}. Do not edit by hand.\n`,
-          });
-          return { ok: true as const };
-        } catch (error) {
-          return {
-            ok: false as const,
-            message: error instanceof Error ? error.message : String(error),
-          };
-        }
+      yield* fs.makeDirectory(path.dirname(mapping.bundlePath), {
+        recursive: true,
       });
+      const outcome = yield* Effect.tryPromise({
+        catch: (error) => new BuildError({ message: errorMessage(error) }),
+        try: async () => {
+          await build({
+            banner: `// GENERATED from ${mapping.relativeSource}. Do not edit by hand.\n`,
+            clean: false,
+            config: false,
+            cwd: root,
+            deps: { alwaysBundle: [/.*/], onlyBundle: false },
+            dts: false,
+            entry: { [mapping.name]: mapping.sourcePath },
+            fixedExtension: true,
+            format: ["esm"],
+            logLevel: "warn",
+            minify: true,
+            outDir: path.dirname(mapping.bundlePath),
+            platform: "node",
+            sourcemap: false,
+            target: "node22",
+          });
+        },
+      }).pipe(
+        Effect.map(() => ({ message: "", ok: true as const })),
+        Effect.catch((error) =>
+          Effect.succeed({ message: error.message, ok: false as const }),
+        ),
+      );
 
       if (!outcome.ok) {
         issues.push({
-          path: mapping.relativeSource,
           message: `build failed: ${outcome.message}`,
+          path: mapping.relativeSource,
         });
         continue;
       }

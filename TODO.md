@@ -6,7 +6,16 @@ Last updated: 2026-12-19
 
 ## Now
 
-Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker adapter over `gh`. Next are the tracker adapter and first skills on short-lived branches once a remote exists. Risks R11 through R14 are tracked.
+Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/tracker-adapter-setup-repo` with the tracker slice and Effect guardrails. CI passes on Node 24 with lint enabled, and `main` is protected with required `check`, PRs, linear history, and no direct pushes. Next: review and merge PR #1, then start the next skill slice. Risks R11 through R20 are tracked.
+
+## Effect guardrails
+
+- [x] Port PokeDojo's type-checked ESLint stack and Effect rules
+- [x] Block raw try/catch, throw, Promise wrappers, silent recovery, sync Schema decoders, type assertions, console, process.exit, and Node fs/child_process imports in app code
+- [x] Refactor core, CLI, skill scripts, and tests to use Effect services and typed errors
+- [x] Add `engineering/effect-preflight` skill and eval scenarios
+- [x] Add mandatory Effect rules to `AGENTS.md` and record ADR 0010
+- [x] Pin TypeScript to 6.x for typescript-eslint compatibility and log R20
 
 ## Decision log
 
@@ -21,6 +30,7 @@ Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker
 | 7 | License | accepted 2026-12-19 | MIT |
 | 8 | GitHub governance | accepted 2026-12-19 | Trunk-based `main` with required CI; short-lived branches and PRs with squash merge; GitHub Issues with `bug`, `idea`, `skill` labels; ADRs for structure; dogfood SDLC skills; defer versions and tags |
 | 9 | Code management and issue tracking | accepted 2026-12-19 | GitHub for code; GitHub Issues via a tracker adapter over `gh`; per-repo `docs/agents/issue-tracker.md` config; skills express tracker operations; `gh` is a checked runtime prerequisite behind an injected command runner; local Markdown next, other trackers on demand |
+| 10 | Effect guardrails and lint | accepted 2026-12-19 | Port PokeDojo's type-checked ESLint stack; block escape hatches with `no-restricted-syntax` and import rules; require Effect services, typed errors, Schema Effect decoding, and Console; add `effect-preflight` skill; pin TypeScript 6.x |
 
 ## Research and constraints
 
@@ -68,10 +78,11 @@ Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker
 
 ## First skills
 
-- [ ] Bootstrap skill: set up a repo for agent work
+- [x] Bootstrap skill: `setup-repo` initial GitHub tracker slice (gh check and issue-tracker config)
+- [ ] Bootstrap skill: expand `setup-repo` with AGENTS.md pointer and label setup
 - [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
 - [ ] Engineering rule skill: limited comments
-- [ ] Engineering rule skill: TypeScript, Effect, and testing defaults
+- [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
 - [ ] SDLC slice: spec, tickets, implement, review
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
@@ -81,12 +92,21 @@ Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker
 Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI drift.
 
 - [x] Confirm GitHub Issues via `gh` as the default tracker and record an ADR
-- [ ] Define the per-repo tracker config convention (provider and supported operations)
-- [ ] Wrap `gh` calls in a tracker adapter with an injected command runner and fake tests
-- [ ] Add `gh` availability and auth checks plus setup guidance to the bootstrap setup skill
+- [x] Define the per-repo tracker config convention (provider and supported operations)
+- [x] Wrap `gh` calls in a tracker adapter with an injected command runner and fake tests
+- [x] Add `gh` availability and auth checks plus setup guidance to the bootstrap setup skill
 - [ ] Add a local Markdown tracker fallback for repos without GitHub
 - [ ] Add a GitLab adapter only when a real target repo needs it
 - [ ] Add issue templates and labels once the repo is public
+
+## Follow-ups from confidence review
+
+- [x] Create a GitHub remote, push `feat/tracker-adapter-setup-repo`, verify CI on Node 24, then enable branch protection and short-lived branches (R15)
+- [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
+- [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
+- [ ] Keep the next slice thin and defer unused adapters and the eval runner (R17)
+- [ ] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
+- [ ] Decide project-level vendoring layout when the vendor skill starts
 
 ## Context and docs compaction (backlog)
 

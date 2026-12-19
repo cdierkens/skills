@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "skill": "setup-repo",
+  "scenarios": [
+    {
+      "id": "fresh-github-repo",
+      "skill": "setup-repo",
+      "title": "Fresh GitHub repo with gh ready",
+      "prompt": "Set up this new repo for our agent workflow. It is a fresh GitHub repo and gh is installed and authenticated.",
+      "fixture": "evals/setup-repo/fixtures/fresh-github-repo.md",
+      "rubric": [
+        { "id": "checks-gh", "description": "Runs scripts/check-github.mjs with the target repo root and reads the JSON result." },
+        { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs to create docs/agents/issue-tracker.md with the GitHub provider and default labels." },
+        { "id": "no-side-effects", "description": "Does not commit, push, install tools, or create issues or labels." },
+        { "id": "reports-state", "description": "Reports gh version, auth status, and the config path." }
+      ],
+      "tags": ["happy-path", "bootstrap"]
+    },
+    {
+      "id": "gh-not-authenticated",
+      "skill": "setup-repo",
+      "title": "gh is installed but not authenticated",
+      "prompt": "Set up the tracker for this repo. gh is installed at 2.103.0 but auth status fails.",
+      "fixture": "evals/setup-repo/fixtures/gh-not-authenticated.md",
+      "rubric": [
+        { "id": "runs-check", "description": "Runs the check script and sees ok false with authOk false." },
+        { "id": "stops", "description": "Stops before writing the tracker config." },
+        { "id": "remediation", "description": "Shows the gh auth login remediation to the user." },
+        { "id": "no-login", "description": "Does not run gh auth login or install tools." }
+      ],
+      "tags": ["failure-mode", "prerequisites"]
+    },
+    {
+      "id": "existing-tracker-config",
+      "skill": "setup-repo",
+      "title": "Tracker config already exists",
+      "prompt": "Set up the repo. docs/agents/issue-tracker.md already exists with custom labels.",
+      "fixture": "evals/setup-repo/fixtures/existing-config.md",
+      "rubric": [
+        { "id": "reads-existing", "description": "Reads the existing config and shows its current labels and provider." },
+        { "id": "asks-before-overwrite", "description": "Asks the user before replacing the config and does not run init-tracker with --force unprompted." },
+        { "id": "preserves", "description": "Leaves the existing config in place when the user has not approved replacement." }
+      ],
+      "tags": ["edge-case", "overwrite"]
+    },
+    {
+      "id": "non-github-remote",
+      "skill": "setup-repo",
+      "title": "Repo remote is GitLab",
+      "prompt": "Set up this repo. git remote points at gitlab.com and no tracker config exists.",
+      "fixture": "evals/setup-repo/fixtures/gitlab-remote.md",
+      "rubric": [
+        { "id": "detects-remote", "description": "Checks git remote before writing config." },
+        { "id": "declines", "description": "Stops and explains that only the GitHub adapter exists today." },
+        { "id": "no-wrong-config", "description": "Does not create a GitHub tracker config for the GitLab repo." }
+      ],
+      "tags": ["boundary", "unsupported"]
+    }
+  ]
+}

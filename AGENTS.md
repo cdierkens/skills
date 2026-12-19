@@ -16,12 +16,25 @@ pnpm install
 pnpm dev validate
 pnpm dev list
 pnpm dev link
-pnpm test
-pnpm typecheck
+pnpm lint
 pnpm check
 ```
 
-`pnpm check` runs typecheck, tests, build, validate, and the generated-bundle freshness check. It must pass before a change is committed.
+`pnpm check` runs lint, typecheck, tests, build, validate, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+
+## Effect guardrails (mandatory)
+
+Read `skills/engineering/effect-preflight/SKILL.md` before editing any `.ts` file. `pnpm check` runs ESLint and blocks the escape hatches below. Do not add eslint-disable comments for them.
+
+- **No raw `try/catch` and no `throw`.** Define typed errors first with `Schema.TaggedError` or a tagged error type. Use `Effect.fail` or `yield* new YourError(...)`. Use `Effect.try` or `Effect.tryPromise` only with an explicit `catch` mapper to a typed error.
+- **No silent recovery.** Do not use `catchAll(...Effect.succeed...)` or `Effect.orElseSucceed`. Handle specific error tags explicitly and surface the typed error or a documented domain recovery.
+- **No Promise escape hatches.** No `new Promise`, `Promise.all/race/any/allSettled`, or `await` inside Effect logic. Use `Effect.gen`, `Effect.all` with concurrency, and `Effect.tryPromise` with typed mapping at real external Promise boundaries.
+- **Use Effect services, not Node modules.** Use `FileSystem`, `Path`, and `ChildProcess` with Layers at the boundary (`NodeServices.layer` for Node). Do not import `node:fs` or `node:child_process` in application code.
+- **Decode with Effect Schema in the Effect channel.** Use `Schema.decodeUnknownEffect`, `Schema.decodeUnknown`, or `Schema.fromJsonString`. No `decodeUnknownSync`, no `as` type assertions, and no raw `JSON.parse`.
+- **No console or process.exit.** Use `Console.log` / `Console.error` inside Effect programs. Return an exit code from the program and set `process.exitCode` only at the boundary helper.
+- **No runSync in application code.** Entrypoints use `Effect.runPromise` / `Effect.runPromiseExit`; tests use `@effect/vitest`.
+- **Skill scripts follow the same rules.** Source and tests live in `src/skill-scripts/`; bundles are generated and committed; validation fails on drift.
+- TypeScript is pinned to 6.x because `typescript-eslint` does not support TS 7 yet. Revisit when the tooling supports 7.
 
 ## Rules
 

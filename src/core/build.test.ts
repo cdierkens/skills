@@ -1,16 +1,24 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+
 import { buildSkillScripts } from "./build";
 
-const tempRoots: Array<string> = [];
+const tempRoots: string[] = [];
 
 afterEach(() => {
   while (tempRoots.length > 0) {
     const root = tempRoots.pop();
-    if (root) rmSync(root, { recursive: true, force: true });
+    if (root) rmSync(root, { force: true, recursive: true });
   }
 });
 
@@ -42,14 +50,18 @@ describe("buildSkillScripts", () => {
         'import { Effect } from "effect";\nexport const message = Effect.runSync(Effect.succeed("hello"));\nconsole.log(message);\n',
       );
 
-      const result = yield* buildSkillScripts(root);
+      const result = yield* buildSkillScripts(root).pipe(
+        Effect.provide(NodeServices.layer),
+      );
       expect(result.issues).toEqual([]);
       expect(result.built).toEqual(["skills/meta/demo-skill/scripts/hello.mjs"]);
       const bundlePath = join(root, "skills/meta/demo-skill/scripts/hello.mjs");
       expect(existsSync(bundlePath)).toBe(true);
       const bundle = readFileSync(bundlePath, "utf8");
-      expect(bundle).toContain("GENERATED from src/skill-scripts/meta/demo-skill/hello.ts");
+      expect(bundle).toContain(
+        "GENERATED from src/skill-scripts/meta/demo-skill/hello.ts",
+      );
       expect(bundle).not.toMatch(/^import\s+[^\n]*from\s+["']effect["']/m);
-    }).pipe(Effect.timeout("60 seconds")),
+    }),
   );
 });

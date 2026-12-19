@@ -72,4 +72,4 @@ An experiment records:
 - `normalQuantile`: inverse normal CDF for power calculations.
 - `planPairedSampleSize`: required scenario count for a paired mean test under the normal approximation.
 
-The normal approximation and 1.96 interval match the reference guidance and are reasonable with enough scenarios. For small samples, treat intervals as rough and prefer more scenarios or a later exact t-based helper.
+The normal approximation and 1.96 interval match the reference guidance and are reasonable with enough scenarios. For small samples, treat intervals as rough and prefer more scenarios or a later exact t-based helper. `pairedComparison` fails when fewer than two paired scenarios exist or when all paired differences are identical, because it cannot estimate a meaningful interval from zero spread.
