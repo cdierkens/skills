@@ -5,4 +5,4 @@
 - Its slices are "Database schema", "API endpoints", "Worker", and "UI".
 - Each slice says to run tests later, lists no verification command, no docs update, and no rollback or stop point.
 - Repo source files exist so feasibility can be checked.
-- No `docs/reports/challenge-artifact-plan-bulk-import-round-*.report.json` exists yet.
+- No `docs/reports/challenge-artifact-plan-2026-12-19-bulk-import-round-*.report.json` exists yet.

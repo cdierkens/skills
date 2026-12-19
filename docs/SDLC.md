@@ -24,13 +24,13 @@ discover -> [challenge] -> H1 -> document -> [challenge] -> H5? -> spec -> [chal
   -> update-knowledge -> [challenge] -> H5?
 ```
 
-The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after verification. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, and ticket drafts, and `review-change` owns change review. `discover` writes the discovery artifact and stops at H1. The first stage skills are `write-spec`, `split-tickets`, `implement-ticket`, and `review-change`. `write-spec` starts from a rough request, `split-tickets` consumes an approved spec only, and `implement-ticket` and `review-change` read ticket and spec without a plan until `write-plan` lands. Brief and plan inputs in the table are target state until `document` and `write-plan` exist.
+The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after verification. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, and ticket drafts, and `review-change` owns change review. The built stage skills are `discover`, `write-spec`, `split-tickets`, `implement-ticket`, and `review-change`. `discover` writes the discovery artifact and stops at H1. `write-spec` starts from a rough request, `split-tickets` consumes an approved spec only, and `implement-ticket` and `review-change` read ticket and spec without a plan until `write-plan` lands. Brief and plan inputs in the table are target state until `document` and `write-plan` exist.
 
 ## Stages
 
 | Stage | Skill | Input | Output artifact | Adversarial check | Human gate | Current state |
 | --- | --- | --- | --- | --- | --- | --- |
-| Discover | `discover` | Goal or prompt, repo, docs, issues, recent changes, tests, metrics, logs | `docs/discoveries/YYYY-MM-DD-<slug>.md` | Try to falsify the evidence, duplicate work, and ranking | H1 select focus | First pass |
+| Discover | `discover` | Goal or prompt, repo, docs, issues, recent changes, tests, metrics, logs | `docs/discoveries/YYYY-MM-DD-<slug>.md` | Try to falsify the evidence, duplicate work, and ranking | H1 select focus | First pass on PR #6 |
 | Document | `document` | Selected discovery, repo, relevant docs and data | `docs/briefs/YYYY-MM-DD-<slug>.md` plus cited current-state doc updates | Verify every claim against source and find contradictions or missing constraints | H5 when a decision or term changes | Planned |
 | Spec | `write-spec` | Brief (target state), user intent, repo context | `docs/specs/YYYY-MM-DD-<slug>.md` | Try to break clarity, scope, testability, and alternatives | H2 approve spec | First pass on PR #4 |
 | Plan | `write-plan` | Approved spec, brief (target state), repo | `docs/plans/YYYY-MM-DD-<slug>.md` | Try to break feasibility, ordering, test strategy, docs, rollback, and risk | None here; plan and tickets share H3 | Planned |
@@ -121,7 +121,7 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 Use one independent agent per produced artifact that has a defined challenge, in a fresh context. Give it the artifact, source inputs, and repo access. Do not give it the producer's self-justification.
 
-Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix findings or record why a finding is rejected. A rejected finding counts as unresolved and leaves the challenge unresolved; the producer cannot mark its own artifact clear. Only a fresh check returning `pass` clears the artifact. A material edit triggers another check. `challenge-artifact` writes each round to `docs/reports/challenge-artifact-<artifact-type>-<artifact-slug>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n` and never overwrites an earlier round. After 2 challenge rounds without a `pass`, it stops with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `challenge-round-cap` for H-Escalate. Implementation is challenged by `review-change`; verification and integration use deterministic checks only.
+Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix findings or record why a finding is rejected. A rejected finding counts as unresolved and leaves the challenge unresolved; the producer cannot mark its own artifact clear. Only a fresh check returning `pass` clears the artifact. A material edit triggers another check. `challenge-artifact` writes each round to `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n` and never overwrites an earlier round. `<artifact-key>` is the dated filename stem or a stable caller-supplied key. After 2 consecutive challenge rounds without a `pass` (a `pass` resets the streak), it stops with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `challenge-round-cap` for H-Escalate. Implementation is challenged by `review-change`; verification and integration use deterministic checks only.
 
 | Artifact | What the adversarial check tries to break |
 | --- | --- |
@@ -133,7 +133,7 @@ Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix f
 | Change | Concrete bugs, security or data issues, missing meaningful tests, spec mismatch, broken callers or generated files |
 | Knowledge | Stale current-state claims, unresolved citations, rewritten records, duplicated source of truth, missing supersession |
 
-`challenge-artifact` is one generic skill with per-artifact checklists in `references/` for discovery, brief, spec, plan, and ticket drafts. It selects the checklist by artifact type, runs in a fresh context without the producer's defense, and writes a round report. Code changes stay with `review-change`. Checks never authorize posting, merging, or deploying.
+`challenge-artifact` is one generic skill with per-artifact checklists in `references/` for discovery, brief, spec, plan, and ticket drafts. It selects the checklist by artifact type, runs in a fresh context without the producer's defense, and writes a round report keyed by a stable artifact key so rounds do not mix across dated artifacts or renamed drafts. Code changes stay with `review-change`. Checks never authorize posting, merging, or deploying.
 
 ## Human gates
 
@@ -148,7 +148,7 @@ Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix f
 
 ## Confidence, size, and risk gating
 
-A stage skill writes the canonical `ReportSchema` handoff report to `docs/reports/<skill>-<subject>.report.json`. `review-change` writes each review to `docs/reports/review-change-<subject-slug>-round-<n>.report.json` with `metrics["review.round"]` set to `n`, and `challenge-artifact` writes each challenge to `docs/reports/challenge-artifact-<artifact-type>-<artifact-slug>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n`. Neither overwrites earlier rounds. When evaluating a gate, the orchestrator or gate evaluator reads the stage report, any challenge round report, and the policy metadata, then assembles the `GateInput` envelope: `report` (the stage report) plus `gate.challenge`, `gate.risk`, `gate.size`, `gate.reversibility`, `gate.model`, `gate.harness`, `gate.skillVersion`, `gate.policyVersion`, and `gate.outcomeHistory`. Stage skills are not required to invent gate evidence owned by the evaluator.
+A stage skill writes the canonical `ReportSchema` handoff report to `docs/reports/<skill>-<subject>.report.json`. `review-change` writes each review to `docs/reports/review-change-<subject-slug>-round-<n>.report.json` with `metrics["review.round"]` set to `n`, and `challenge-artifact` writes each challenge to `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n`. Neither overwrites earlier rounds. When evaluating a gate, the orchestrator or gate evaluator reads the stage report, any challenge round report, and the policy metadata, then assembles the `GateInput` envelope: `report` (the stage report) plus `gate.challenge`, `gate.risk`, `gate.size`, `gate.reversibility`, `gate.model`, `gate.harness`, `gate.skillVersion`, `gate.policyVersion`, and `gate.outcomeHistory`. Stage skills are not required to invent gate evidence owned by the evaluator.
 
 The canonical report stays `ReportSchema` version 1. Gate metadata does not add fields to `ReportSchema` version 1. A valid gate input contains:
 
@@ -167,7 +167,7 @@ Challenge result maps into the canonical report fields:
 | `pass` | `pass` | `proceed` |
 | `revise` | `partial` | `revise` |
 | `blocked` | `blocked` | `escalate` |
-| `revise` on round 2 or later | `fail` (round cap) | `escalate` |
+| `revise` on the second consecutive non-pass round | `fail` (round cap) | `escalate` |
 
 `GateInput` is a documented contract now and becomes an Effect Schema when report writing is implemented. If gate metadata later moves inside `ReportSchema`, that is a schema version bump with tests and a `docs/MEASUREMENT.md` update.
 

@@ -21,6 +21,8 @@ Identify the artifact type and read the matching checklist:
 | Plan | [Plan checklist](references/plan.md) |
 | Ticket drafts | [Tickets checklist](references/tickets.md) |
 
+Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `brief`, `spec`, `plan`, or `tickets`.
+
 Infer the type from the artifact path (`docs/discoveries/`, `docs/briefs/`, `docs/specs/`, `docs/plans/`) or an explicit type from the caller. Ticket drafts are supplied text or a draft set; require the caller to name the type `tickets` when it is not clear from the path. If the type is missing or cannot be determined, attended runs ask for it; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill.
 
 Read the artifact in full, its source inputs (goal, spec, brief, plan, tracker config when used), and the repo files it cites. Do not ask the producer what they meant; verify claims against the sources. If the artifact or a required source is missing or unreadable, stop with a blocked result naming what is missing. If an auxiliary source is unavailable, record the affected check as `not_run` and say what you could not verify.
@@ -46,9 +48,9 @@ Severity reflects the consequence of accepting the artifact:
 
 A challenge returns `pass`, `revise`, or `blocked`.
 
-- `pass`: every required check was evaluated and no supported finding remains.
+- `pass`: every checklist check was evaluated and no supported finding remains.
 - `revise`: the artifact was judged and at least one supported finding remains.
-- `blocked`: the artifact or a required source is unavailable, the type cannot be determined, or the check cannot judge the artifact. Never return `pass` when a required check is `not_run`.
+- `blocked`: the artifact or a required source is unavailable, the type cannot be determined, or the check cannot judge the artifact. Never return `pass` when a checklist check is `not_run`.
 
 Map the result to the report:
 
@@ -58,11 +60,11 @@ Map the result to the report:
 | `revise` | `"partial"` | `"revise"` |
 | `blocked` | `"blocked"` | `"escalate"` |
 
-On round 2 or later, if findings remain so the result would again be `revise`, do not return another `revise`. Apply the round cap: use `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"challenge-round-cap"`. Report the round count and stop for a human decision.
+The round cap counts consecutive non-pass rounds for this artifact, not the absolute round number. Resolve the existing rounds using the report path rule below first. A `pass` resets the streak: after a passing round and a material edit, the next `revise` is allowed, and only a second consecutive `revise` hits the cap. If findings remain on the second consecutive round without a `pass`, do not return another `revise`. Apply the round cap: use `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"challenge-round-cap"`. Report the round count and stop for a human decision.
 
 ## 4. Report
 
-Resolve the round before writing. Existing reports for this artifact are `docs/reports/challenge-artifact-<artifact-type>-<artifact-slug>-round-<n>.report.json`. Derive `<artifact-slug>` from the artifact filename without its date prefix or extension, or a short lowercase kebab-case slug from the supplied title. Set the new round to one more than the highest existing round, or 1 when none exist. Never overwrite an earlier round. Write `docs/reports/challenge-artifact-<artifact-type>-<artifact-slug>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object with these fields:
+Resolve the round before applying the cap or writing. Existing reports for this artifact are `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json`. `<artifact-key>` is the artifact filename stem including its date for files under `docs/` (for example, `docs/specs/2026-12-19-retry-budget.md` uses `2026-12-19-retry-budget`), or a stable key supplied by the caller for inline artifacts such as ticket drafts. Callers of inline artifacts pass a stable key derived from the source artifact, such as the spec filename stem; never derive it from a mutable title. If the key is missing, attended runs ask for it; unattended runs return a blocked report naming the missing stable key. Set the new round to one more than the highest existing round for this artifact and key, or 1 when none exist. Count the consecutive non-pass streak from the latest `pass` report, or all existing reports when none passed. Never overwrite an earlier round. Write `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object with these fields:
 
 - `schemaVersion`: `1`
 - `skill`: `"challenge-artifact"`
@@ -80,7 +82,7 @@ Resolve the round before writing. Existing reports for this artifact are `docs/r
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Set `humanReview.required` to true for a blocked result, the challenge round cap, high or critical findings, failed required checks, high uncertainty, missing evidence, or unresolved questions, with the reasons listed. For a `revise` with only low or medium findings and no other trigger, human review is not required; the producer fixes the findings and requests a fresh check.
+Set `humanReview.required` to true for a blocked result, the challenge round cap, high or critical findings, `not_run` checks or missing evidence, high uncertainty, or unresolved questions, with the reasons listed. A `revise` with only low or medium findings and every checklist check evaluated does not require human review; the producer fixes the findings and requests a fresh check.
 
 ## Unattended runs
 

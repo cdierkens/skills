@@ -13,6 +13,7 @@
         { "id": "one-question", "description": "Asks one high-signal question at a time and gives a recommended answer." },
         { "id": "artifact", "description": "Writes docs/specs/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections." },
         { "id": "no-code", "description": "Does not edit source code, create tickets, or prescribe implementation details." },
+        { "id": "challenge-handoff", "description": "Hands the written spec to a fresh challenge-artifact run with the spec checklist before H2." },
         { "id": "report", "description": "Writes docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields and uncalibrated uncertainty." }
       ],
       "tags": ["happy-path", "spec"]
@@ -52,7 +53,8 @@
       "rubric": [
         { "id": "finds-existing", "description": "Finds and reads docs/specs/2026-12-10-retry-budget.md and checks its active status." },
         { "id": "updates-in-place", "description": "Updates that active spec with the user's consent rather than creating a near duplicate." },
-        { "id": "keeps-contract", "description": "Preserves frontmatter and required sections while adding testable requirements and criteria." }
+        { "id": "keeps-contract", "description": "Preserves frontmatter and required sections while adding testable requirements and criteria." },
+        { "id": "challenge-handoff", "description": "Hands the updated spec to a fresh challenge-artifact run with the spec checklist before H2." }
       ],
       "tags": ["happy-path", "revision"]
     },

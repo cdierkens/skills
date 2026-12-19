@@ -5,4 +5,4 @@
 - `docs/agents/issue-tracker.md` exists with GitHub provider; no issues have been created.
 - Two ticket drafts are supplied as text alongside the prompt: one bundles database and API work, and one covers UI with no spec link.
 - The drafts omit the error report slice, and each draft is marked blocked by the other.
-- No `docs/reports/challenge-artifact-tickets-bulk-import-round-*.report.json` exists yet.
+- No `docs/reports/challenge-artifact-tickets-2026-12-19-bulk-import-round-*.report.json` exists yet.

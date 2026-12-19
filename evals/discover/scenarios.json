@@ -25,7 +25,7 @@
       "prompt": "I think we should add retry limits to the upload job. Find the next thing to work on.",
       "fixture": "evals/discover/fixtures/duplicate-covered-work.md",
       "rubric": [
-        { "id": "scans-tracker", "description": "Reads open issues and pull requests through the configured tracker operations." },
+        { "id": "scans-tracker", "description": "Reads open issues and lists open pull requests through the configured tracker operations." },
         { "id": "finds-duplicate", "description": "Finds issue #73 and PR #74 and records the retry limits candidate as already covered rather than ranking it as new work." },
         { "id": "ranks-remaining", "description": "Ranks the remaining evidence-backed candidate or explains why none remain." },
         { "id": "evidence", "description": "Cites the issue, PR, branch, and repo files as evidence." }
