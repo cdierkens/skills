@@ -9,7 +9,7 @@ Turn an idea into a written spec another agent or engineer can execute without t
 
 ## Before writing
 
-1. Read `AGENTS.md`, related docs, existing files in `docs/specs/`, and any linked or named brief in `docs/briefs/`. When a brief is provided, parse its frontmatter and require `status: active`; if it is `draft`, `superseded`, or `abandoned`, stop and point to `document` or `challenge-artifact`. Use the brief's cited facts and constraints as starting context, verify them against the repo, and explore the codebase for facts instead of asking questions the repo can answer.
+1. Read `AGENTS.md`, related docs, existing files in `docs/specs/`, and any linked or named brief in `docs/briefs/`. When a brief is provided, parse its frontmatter and require `status: active`; if it is `draft`, `shipped`, `superseded`, or `abandoned`, stop and point to `document` or `challenge-artifact`. Use the brief's cited facts and constraints as starting context, verify them against the repo, and explore the codebase for facts instead of asking questions the repo can answer.
 2. Check whether a spec already covers this work. Read its frontmatter before editing. Update a `draft` or `active` spec with the user's consent instead of creating a near duplicate. Never rewrite a `shipped` or `superseded` spec body; create a new spec and note the older path in Decisions.
 3. Interview one question at a time. Every question includes your recommended answer. Walk the branches: problem, users, measurable success, scope boundaries, constraints, failure states, rollout or migration, and non-goals.
 4. Ask for concrete evidence when an answer is vague ("slow", "confusing", "unreliable"). Do not accept vague answers as requirements.

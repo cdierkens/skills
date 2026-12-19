@@ -67,11 +67,11 @@ Questions that block planning or need H5, or `None`.
 
 ## Current-state docs and H5
 
-- Update current-state docs in place only when a cited fact or term is stale or false, and record each file and change in the brief. Never rewrite dated records in `docs/discoveries/`, `docs/briefs/`, `docs/specs/`, `docs/plans/`, or accepted `docs/adr/`.
-- When a proposed change alters an accepted decision, architecture rule, or glossary term, list it under `## Durable changes (H5)` with exact target files and proposed text. Do not apply that change, rewrite an accepted ADR, or edit the glossary until a human approves H5. After explicit H5 approval, apply the approved current-state doc and glossary edits, record them in the brief, and note any needed ADR supersession for `update-knowledge`.
+- Update current-state docs in place only when a cited non-durable fact is stale or false and the correction does not change an accepted decision, architecture rule, or glossary term. Record each file and change in the brief. Never rewrite dated records in `docs/discoveries/`, `docs/briefs/`, `docs/specs/`, `docs/plans/`, or accepted `docs/adr/`.
+- When a proposed change alters an accepted decision, architecture rule, or glossary term, list it under `## Durable changes (H5)` with exact target files and proposed text. Do not apply that change, rewrite an accepted ADR, or edit the glossary until a human approves H5. Run the fresh brief challenge on that proposal first. After challenge pass and explicit H5 approval, apply the approved current-state doc and glossary edits, record the approval and changes in the brief, and note any needed ADR supersession for `update-knowledge`. If the approved edits differ materially from the challenged proposal, update the brief and run another fresh challenge before activation.
 - Do not edit code, tests, config, specs, plans, tickets, or labels. Leave new durable decisions to their owning knowledge stage.
 
-Set `status: draft`. Leave it `draft` while unknowns or H5-gated changes remain. After a fresh `challenge-artifact` run on the `brief` checklist returns `pass` and any required H5 approval is recorded, set `status: active` in a follow-up update and hand off to `write-spec`. Use `superseded` or `abandoned` when replaced or dropped. Never set `shipped`.
+Set `status: draft`. Leave it `draft` while blocking open questions remain or required H5 approval is pending; non-blocking unknowns and unverified claims recorded in the brief do not block activation once the challenge passes and any required H5 approval is recorded. After a fresh `challenge-artifact` run on the `brief` checklist returns `pass` and any required H5 approval is recorded, set `status: active` in a follow-up update and hand off to `write-spec`. If approved edits alter anything material the challenge reviewed, run another fresh challenge before setting `active`. Use `superseded` or `abandoned` when replaced or dropped. Never set `shipped`.
 
 ## Report
 
@@ -93,7 +93,7 @@ Write `docs/reports/document-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` 
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Use `outcome: "pass"` when the brief is complete with cited evidence, current-state updates or a clear `None`, and durable changes routed, `"partial"` when unverified sources or open questions limit confidence, and `"blocked"` when the discovery or selection is missing, not active, or the repo is unreadable. Set `recommendation` to `proceed` when ready for a fresh `challenge-artifact` run and H5 if needed, `revise` when more evidence can close a gap, and `escalate` when blocked or H5 approval is required. Set `humanReview.required` to true for a blocked result or missing H1 selection (reason `"H1 selection"`), H5 durable knowledge changes (reason `"H5 durable knowledge"`), blocking open questions, missing evidence, `not_run` checks, high uncertainty, or high or critical findings, with the reasons listed.
+Use `outcome: "pass"` when the brief is complete with cited evidence, current-state updates or a clear `None`, and durable changes routed, `"partial"` when unverified sources or open questions limit confidence, and `"blocked"` when the discovery or selection is missing, not active, or the repo is unreadable. Set `recommendation` to `proceed` when the brief is ready for a fresh `challenge-artifact` run and no H5 approval is required, `revise` when more evidence can close a gap, and `escalate` when blocked or H5 approval is required. Set `humanReview.required` to true for a blocked result or missing H1 selection (reason `"H1 selection"`), H5 durable knowledge changes (reason `"H5 durable knowledge"`), blocking open questions, missing evidence, `not_run` checks, high uncertainty, or high or critical findings, with the reasons listed.
 
 ## Unattended runs
 
@@ -101,7 +101,7 @@ Never ask questions. Use available repo evidence, record assumptions and unverif
 
 ## Handoff
 
-Report the brief path, report path, current-state docs updated, unverified claims, any H5 changes, and the challenge report path when one exists. Hand off to a fresh `challenge-artifact` run with the `brief` checklist. After it returns `pass` and any required H5 approval is recorded, set the brief `active` and hand off to `write-spec`. Do not write the spec.
+Report the brief path, report path, current-state docs updated, unverified claims, any H5 changes, and the challenge report path when one exists. Hand off to a fresh `challenge-artifact` run with the `brief` checklist. When H5 durable changes are required, run that challenge on the proposed durable changes, then stop for H5 approval; if the approved edits differ materially from what the challenge reviewed, run another fresh challenge. After challenge `pass` and any required H5 approval is recorded, set the brief `active` and hand off to `write-spec`. Do not write the spec.
 
 ## Done when
 

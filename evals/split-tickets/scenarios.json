@@ -41,7 +41,7 @@
       "rubric": [
         { "id": "vertical", "description": "Explains why layer-based tickets are not shippable slices and proposes vertical alternatives from the plan." },
         { "id": "complete", "description": "Each proposed slice includes outcome, acceptance criteria, and dependencies." },
-        { "id": "bounded", "description": "Keeps the breakdown to at most 8 tickets and recommends splitting the plan or spec if it needs more." }
+        { "id": "bounded", "description": "Keeps the breakdown to at most 8 tickets and recommends splitting the plan or deferring later slices if it needs more." }
       ],
       "tags": ["edge-case", "slicing"]
     },

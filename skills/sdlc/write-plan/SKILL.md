@@ -10,7 +10,7 @@ Turn an active spec into an executable plan in `docs/plans/YYYY-MM-DD-<slug>.md`
 ## Before writing
 
 1. Read `AGENTS.md`, repo docs, and the spec from the user's path or the latest active spec in `docs/specs/`. Parse frontmatter and require `status: active`. If it is `draft`, `abandoned`, `shipped`, or `superseded`, stop: attended runs explain that H2 approval or a new spec is required; unattended runs return a blocked report. If blocking open questions remain, stop and name them.
-2. Read the linked brief from `docs/briefs/` when present or named, plus the linked discovery and repo context. If the brief is missing, proceed from the spec and repo and note that gap; do not invent a brief.
+2. Read the linked brief from `docs/briefs/` when present or named, plus the linked discovery and repo context. When a brief is present, parse its frontmatter and require `status: active`; if it is `draft`, `shipped`, `superseded`, or `abandoned`, stop and point to `document` or `challenge-artifact`. If no brief is present, proceed from the spec and repo and note that gap; do not invent a brief.
 3. Check for an existing plan on the same spec or focus. Read its frontmatter. Update a `draft` plan only with consent; never rewrite an active, shipped, superseded, or abandoned plan. Create a new dated file and note the older path when it supersedes one.
 4. Research the actual files, callers, tests, scripts, data, and patterns the spec touches. Cite repo facts so each slice is feasible. If a spec assumption contradicts current code, record the discrepancy and stop when it blocks the plan instead of building on a guess.
 5. If a material user decision blocks the approach and the spec or repo does not settle it, attended runs ask one question with a recommended answer; unattended runs choose the conservative reversible default only when it does not change scope, record it as an assumption and open question, and stop with a blocked report if it would change scope.
@@ -67,7 +67,7 @@ Risks, unknowns, and conditions that require a human decision or stop.
 What the plan does not change.
 ```
 
-Keep to the smallest useful set of slices, usually 1 to 8. If the work needs more, recommend splitting or trimming the spec. Do not smuggle work beyond the spec. Set `status: draft`. Leave it `draft` while challenge findings or open questions remain. After a fresh `challenge-artifact` run on the `plan` checklist returns `pass`, record the challenge report path and set `status: active` in a follow-up `write-plan` update; `split-tickets` requires an active plan with a passing challenge. Use `superseded` or `abandoned` when replaced or dropped; a later integration stage sets `shipped` when the work lands, and `write-plan` never sets `shipped`.
+Keep to the smallest useful set of slices, usually 1 to 8. If the work needs more, recommend splitting or trimming the spec. Do not smuggle work beyond the spec. Set `status: draft`. Leave it `draft` while challenge findings or blocking open questions remain; non-blocking assumptions or open questions recorded in the plan do not block activation once the challenge passes. After a fresh `challenge-artifact` run on the `plan` checklist returns `pass`, record the challenge report path and set `status: active` in a follow-up `write-plan` update; `split-tickets` requires an active plan with a passing challenge. Use `superseded` or `abandoned` when replaced or dropped; a later integration stage sets `shipped` when the work lands, and `write-plan` never sets `shipped`.
 
 ## Report
 

@@ -57,8 +57,8 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 1. Require an active discovery with an H1 selection. Gather the verified current state for the selected candidate: behavior, constraints, prior art, callers, and unknowns.
 2. Cite code, docs, data, or session evidence for every material claim. Record what could not be verified.
 3. Write the brief in `docs/briefs/` with `status: draft`. Update current-state docs only when a cited fact is false, never rewrite dated records, and list durable changes for H5 instead of applying them early.
-4. Run the adversarial check with `challenge-artifact` on the `brief` checklist. After it passes and any required H5 approval is recorded, set the brief `active` and hand off to `write-spec`.
-5. Stop for H5 only when the brief changes an accepted decision, architecture rule, or glossary term.
+4. Run the adversarial check with `challenge-artifact` on the `brief` checklist, including any proposed durable changes. After it passes and any required H5 approval is recorded, apply approved edits, re-challenge if the approved edits differ materially from the challenged proposal, set the brief `active`, and hand off to `write-spec`.
+5. Stop for H5 only when the brief changes an accepted decision, architecture rule, or glossary term. Non-blocking unknowns do not block activation once challenge and H5 pass.
 
 ### Spec
 

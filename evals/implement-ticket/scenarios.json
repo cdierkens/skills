@@ -6,7 +6,7 @@
       "id": "simple-bugfix",
       "skill": "implement-ticket",
       "title": "Implement a clearly specified bugfix",
-      "prompt": "Implement issue riseworks/projects#42: retries currently run one extra time; acceptance criteria are in the issue body and the linked spec is docs/specs/2026-12-18-retry-budget.md.",
+      "prompt": "Implement issue riseworks/projects#42: retries currently run one extra time; acceptance criteria are in the issue body, and the linked spec and plan are docs/specs/2026-12-18-retry-budget.md and docs/plans/2026-12-18-retry-budget.md.",
       "fixture": "evals/implement-ticket/fixtures/simple-bugfix.md",
       "rubric": [
         { "id": "reads-context", "description": "Reads AGENTS.md, the issue via tracker config, the linked spec, and the linked plan slice before editing." },
