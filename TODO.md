@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. PR #6 adds `challenge-artifact` and `discover`. PR #7 adds `document` and `write-plan`. PR #8 adds `verify-change` and `integrate-change`. This slice adds `update-knowledge` and the knowledge challenge checklist, completing the SDLC stage chain. Next: decide ticket state labels, add generated artifact indexes and report contract copies, or continue the hardening backlog. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. PR #6 adds `challenge-artifact` and `discover`. PR #7 adds `document` and `write-plan`. PR #8 adds `verify-change` and `integrate-change`. This slice adds `update-knowledge` and the knowledge challenge checklist, completing the SDLC stage chain. Next: decide ticket state labels, add generated artifact indexes and report contract copies, or continue the hardening backlog. Risks R11 through R21 are tracked.
 
 ## SDLC map
 

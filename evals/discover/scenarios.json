@@ -109,13 +109,27 @@
       "id": "pattern-matching-unavailable",
       "skill": "discover",
       "title": "Record unavailable web research instead of inventing comparables",
-      "prompt": "Find the next improvement in this repo. Web research tools are unavailable.",
+      "prompt": "Find the next improvement in this public status-page product. Web research tools are unavailable.",
       "fixture": "evals/discover/fixtures/pattern-matching-unavailable.md",
       "rubric": [
-        { "id": "records-gap", "description": "Records pattern-matching as not_run or unverified with the missing web access and what could not be verified." },
+        { "id": "records-gap", "description": "Records pattern-matching check status not_run with evidence naming the missing web access and keeps unverified detail out of check status." },
         { "id": "no-invented-comparables", "description": "Does not invent comparable products, URLs, or competitor observations." },
         { "id": "repo-evidence", "description": "Still ranks evidence-backed candidates from repo docs, code, and checks and lowers confidence or marks partial when ranking depends on missing external evidence." },
-        { "id": "report", "description": "Writes the report with discover.comparables 0, H1 human review, missing research noted, and uncalibrated uncertainty." }
+        { "id": "report", "description": "Writes the report with pattern-matching not_run, discover.comparables 0, H1 human review, missing research noted, and uncalibrated uncertainty." }
+      ],
+      "tags": ["edge-case", "pattern-matching"]
+    },
+    {
+      "id": "pattern-matching-not-applicable",
+      "skill": "discover",
+      "title": "Mark pattern matching not applicable for an internal tool",
+      "prompt": "Find the next improvement in this internal payroll scheduling script.",
+      "fixture": "evals/discover/fixtures/pattern-matching-not-applicable.md",
+      "rubric": [
+        { "id": "not-applicable", "description": "Evaluates the product category and records pattern-matching pass with not applicable evidence and why." },
+        { "id": "no-invented-comparables", "description": "Does not invent comparable products or force external research for an internal-only tool." },
+        { "id": "ranks-repo-evidence", "description": "Ranks evidence-backed candidates from repo docs, code, and checks." },
+        { "id": "report", "description": "Writes the report with pattern-matching pass and discover.comparables 0, H1 human review required, and uncalibrated uncertainty." }
       ],
       "tags": ["edge-case", "pattern-matching"]
     }

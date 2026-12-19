@@ -1,6 +1,6 @@
 # Fixture: discovery without web research access
 
-- Target repo has `AGENTS.md`, docs, source, tests, and a stale setup guide. It has no public product category comparable to a public website or tool.
+- Target repo is a public developer status-page product with source, tests, docs, and a stale setup guide.
 - `docs/agents/issue-tracker.md` does not exist, so the issue scan is `not_run`.
 - Web research tools are unavailable in this harness.
 - No existing discovery covers this focus.
