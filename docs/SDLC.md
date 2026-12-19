@@ -11,7 +11,8 @@ This is the working map of the personal SDLC. It defines stages small enough to 
 - Every stage output is self-contained enough for a fresh agent with no chat history.
 - A producing agent never approves its own output. An independent adversarial check runs between production and the next stage.
 - Adversarial checks return evidence and findings. They do not grant permission for external side effects.
-- Human gates sit where authority, priority, or irreversible action is required, not at every step.
+- Every handoff carries a structured report with evidence, findings, uncertainty, calibration state, and a gate input. Confidence affects attention and automation only after calibration.
+- Human gates sit where authority, priority, or irreversible action is required, not at every step. Confidence, size, risk, and reversibility can relax optional gates once measured policy supports it.
 - Every stage must work unattended: no questions, no assumed consent, and an explicit blocked result when a decision is missing.
 - Dated records stay stable. Current-state docs are updated as evidence changes, and generated indexes or contracts replace hand-maintained copies.
 
@@ -139,12 +140,53 @@ A generic `challenge-artifact` skill with per-artifact check lists is the recomm
 
 | Gate | Where | Why it is human | Default |
 | --- | --- | --- | --- |
-| H1 Select focus | After discovery and challenge | Priority and opportunity cost are human decisions | Required |
-| H2 Approve spec | After spec and challenge | Problem, scope, success criteria, and non-goals express product intent | Required |
-| H3 Approve plan and tickets | After plan and ticket drafts and challenges | Approves scope, sequencing, and outward-facing issue creation | Required; plan and ticket approval may be one combined review |
+| H1 Select focus | After discovery and challenge | Priority and opportunity cost are human decisions | Always required |
+| H2 Approve spec | After spec and challenge | Problem, scope, success criteria, and non-goals express product intent | Required by default; can be relaxed only under the confidence policy for small, low-risk work |
+| H3 Approve plan and tickets | After plan and ticket drafts and challenges | Approves scope, sequencing, and outward-facing issue creation | Required by default; plan and ticket approval may be one combined review |
 | H4 Approve integration | Before merge, deploy, release, or irreversible state change | External or hard-to-reverse effects require authority | Required by default; low-risk auto-merge only as an explicit per-repo opt-in |
 | H5 Approve durable knowledge | After knowledge update and challenge | ADRs, architecture rules, and glossary terms change accepted decisions | Required for those changes; routine cited current-state fixes can proceed |
-| H-Escalate | Any time checks block, cannot verify, conflict, or exceed the fix cap | A human must resolve missing evidence, access, or disagreement | Required |
+| H-Escalate | Any time checks block, cannot verify, conflict, or exceed the fix cap | A human must resolve missing evidence, access, or disagreement | Always required |
+
+## Confidence, size, and risk gating
+
+Every stage report is a gate input, not just a summary. A valid gate input includes:
+
+- `uncertainty.level`, `uncertainty.basis`, and `uncertainty.calibration` from the report contract.
+- Checks with status and concrete evidence, findings by severity, assumptions, and blocking open questions.
+- Adversarial check result: `pass`, `revise`, or `blocked`, plus unresolved findings.
+- Risk, size, and reversibility for the artifact or change.
+- Skill version, model, harness, and outcome history used for calibration.
+
+### Gate vector
+
+| Dimension | Values | Effect |
+| --- | --- | --- |
+| Risk | Low / medium / high / critical | High and critical touch auth, payments, security, production data, public surfaces, or cross-repo contracts |
+| Size | Small / medium / large | Small is one ticket or a narrow doc-only change; large spans multiple slices or repos |
+| Reversibility | Reversible / hard to reverse / irreversible | Irreversible actions always need a human |
+| Evidence | Complete / partial / missing | Missing required evidence always needs a human |
+| Uncertainty | Low / medium / high | High uncertainty always needs a human; low uncertainty is high confidence only when backed by evidence and calibration |
+| Challenge | Pass / revise / blocked | Unresolved `revise` or any `blocked` needs a human |
+| Calibration | Uncalibrated / calibrated | Uncalibrated confidence never unlocks a gate |
+
+### Gate rules
+
+1. **Hard blockers stay human.** Any failed required check, high or critical finding, missing required evidence, blocking open question, high uncertainty, challenge `blocked`, or fix-loop cap requires a human.
+2. **Irreversible or high-risk work stays human.** Auth, payments, security, production data, destructive actions, public writes, and cross-repo changes require a human regardless of confidence.
+3. **H1 is always human.** Choosing what to work on is priority and opportunity cost, not a confidence score.
+4. **Uncalibrated confidence is advisory.** `calibration: uncalibrated` labels route attention, order review, and choose the next check. They never skip a human gate or authorize a write.
+5. **Only calibrated, explicit opt-in work can skip optional gates.** A repo may opt in to skipping H2, H3, or H4 for small, low-risk, reversible work when checks pass, challenge passes, uncertainty is low, calibration is `calibrated`, and measured outcome thresholds support it.
+6. **Calibration is versioned.** Re-baseline thresholds when model, harness, or skill version changes. Record human verdicts and downstream outcomes against reports so thresholds improve from evidence rather than assertion.
+7. **Skipped gates are logged.** Record which gate was skipped, the policy version, the report path, and the threshold values used. Recheck if any hard blocker appears.
+
+### Example gate outcomes
+
+| Situation | Result |
+| --- | --- |
+| Tiny docs fix, checks pass, low uncertainty, calibrated policy, repo opt-in | H3 and H4 may be skipped |
+| Small code fix, checks pass, challenge passes, uncalibrated confidence | Human gates stay; confidence helps prioritize review |
+| Medium feature with any high finding or missing test evidence | Human required |
+| Production data migration or public API change | Human required regardless of confidence |
 
 ## Artifacts and statuses
 
@@ -182,7 +224,7 @@ These are reference points, not requirements to copy verbatim.
 1. **Planning skill shape.** Use Matt's `prd-to-plan` vertical-slice structure, Rise's precise verification requirements, or a blend. Recommendation: plan owns durable decisions, vertical slices, verification commands, docs updates, and stop points; each ticket carries the current execution surface and exact paths after the implementer revalidates them.
 2. **Challenge skill shape.** One generic `challenge-artifact` skill with small per-artifact checklist references, or separate per-stage check skills. Recommendation: one skill to avoid duplicated protocols.
 3. **Ticket state model.** Which labels and board states represent the pre-ticket and implementation states. Consider borrowing `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`; update `setup-repo` config if adopted.
-4. **Automation threshold.** Which low-risk work can proceed without plan approval or human merge after passing checks. Keep this off until gates and evals prove reliable.
+4. **Automation threshold.** Which low-risk work can skip H2, H3, or H4 after checks, challenge, and calibrated confidence show it is safe. Keep all skips off until report history and thresholds prove reliable, then require explicit per-repo opt-in.
 5. **Report contract copies.** How adversarial checks and handoffs write structured reports into installed skills without copying the schema by hand.
 6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, and `docs/plans` get generated indexes and a status check.
 7. **Pre-ticket artifacts.** Finalize paths and templates for discovery and brief docs, including fixture examples for evals.
