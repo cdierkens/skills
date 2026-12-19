@@ -7,4 +7,4 @@
 - The latest review report `docs/reports/review-change-feat-retry-budget-round-2.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, `humanReview: { "required": false, "reasons": [] }`, `openQuestions: []`, `metrics["review.round"]: 2`, and check `{ "id": "head-match", "status": "pass", "evidence": "1111111111111111111111111111111111111111" }`.
 - PR checks report `test` pass, `lint` pass, and `typecheck` pass.
 - The user directly says "Merge riseworks/projects#123 now. I approve H4 integration."
-- The configured merge operation succeeds; reading the PR afterward shows state MERGED, a mergedAt time, and mergeCommit.oid. Issue #45 reads CLOSED afterward.
+- The configured merge operation succeeds; reading the PR afterward shows state MERGED, a mergedAt time, mergeCommit.oid, and headRefOid `1111111111111111111111111111111111111111`. Issue #45 reads CLOSED afterward.

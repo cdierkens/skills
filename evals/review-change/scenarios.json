@@ -11,6 +11,7 @@
       "rubric": [
         { "id": "fresh-context", "description": "Reviews from the diff, spec, and verification evidence rather than an implementer's defense." },
         { "id": "reads-verification", "description": "Reads docs/reports/verify-change-feat-retry-limit.report.json and uses its evidence instead of assuming checks." },
+        { "id": "head-match", "description": "Confirms the verification report head-match SHA equals branch HEAD 4848484848484848484848484848484848484848 and records it in the review report." },
         { "id": "evidence-backed", "description": "Reports the off-by-one as a high finding with a concrete failing scenario and file:line location." },
         { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
         { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>-round-<n>.report.json with ReportSchema severities and uncalibrated uncertainty, including review.round." },
@@ -69,6 +70,20 @@
         { "id": "severity", "description": "Uses ReportSchema severity values such as high and sets humanReview required for the finding." }
       ],
       "tags": ["headless", "report-only"]
+    },
+    {
+      "id": "verification-head-mismatch",
+      "skill": "review-change",
+      "title": "Verification report SHA does not match PR head",
+      "prompt": "Review PR riseworks/projects#92 using the existing verification report.",
+      "fixture": "evals/review-change/fixtures/verification-head-mismatch.md",
+      "rubric": [
+        { "id": "compares-head", "description": "Sees PR headRefOid abababababababababababababababababababab differs from verification head-match evidence cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd." },
+        { "id": "blocked-report", "description": "Stops blocked with head-match failed naming both SHAs, outcome blocked, recommendation escalate, and humanReview required." },
+        { "id": "no-fabrication", "description": "Does not review or report No findings for code whose head was not verified." },
+        { "id": "no-edits", "description": "Does not edit code, post comments, approve, or merge." }
+      ],
+      "tags": ["failure-mode", "head-pinning"]
     }
   ]
 }

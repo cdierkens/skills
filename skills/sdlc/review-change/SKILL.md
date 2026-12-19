@@ -15,7 +15,7 @@ Review the supplied change against its ticket or spec and the repository rules. 
 
 If the core artifact cannot be retrieved or does not exist, stop with a blocked result naming the missing diff, PR, files, or access. Do not write `No findings.` in that case.
 
-Read the repository `AGENTS.md`, the linked ticket or spec, the plan when available, verification evidence from `docs/reports/verify-change-<subject-slug>.report.json` when present or supplied by the caller (commands and outcomes), and the full files around changed lines when the checkout is available. Do not accept the implementer's summary as evidence. If auxiliary context is unavailable after reviewing the diff, say what is unverified instead of guessing. If verification evidence is missing, record the relevant checks as `not_run` and say what is needed; do not assume checks passed. For a PR reference, read `headRefOid` from PR metadata; if a local checkout is used, require local HEAD equals it and stop blocked on mismatch. When a verification report is present, compare its `head-match` SHA to the reviewed commit and stop blocked if they differ.
+Read the repository `AGENTS.md`, the linked ticket or spec, the plan when available, verification evidence from `docs/reports/verify-change-<subject-slug>.report.json` when present or supplied by the caller (commands and outcomes), and the full files around changed lines when the checkout is available. Do not accept the implementer's summary as evidence. If auxiliary context is unavailable after reviewing the diff, say what is unverified instead of guessing. If verification evidence is missing, record the relevant checks as `not_run` and say what is needed; do not assume checks passed. For a PR reference, read `headRefOid` from PR metadata; if a local checkout is used, require local HEAD equals it and stop blocked on mismatch. When a verification report is present, require its `head-match` check has `status: "pass"` and `evidence` equal to the reviewed commit SHA; if its status is not `pass` or the SHA differs, stop blocked with a `head-match` `fail` check naming both SHAs.
 
 ## 2. Review the change
 
@@ -57,7 +57,7 @@ Resolve the report round before reviewing. Existing round reports are `docs/repo
 - `subject`: PR reference, branch, or artifact name
 - `outcome`: `"pass" | "fail" | "partial" | "blocked"`
 - `recommendation`: `"proceed" | "revise" | "escalate"`
-- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`, including `head-match` with status `pass` and the exact full 40-character reviewed commit SHA as `evidence` when a PR or local commit was reviewed, or `not_run` with a reason for supplied text with no commit
+- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`, including `head-match` with status `pass` and the exact full 40-character reviewed commit SHA as `evidence` when a PR or local commit was reviewed, status `fail` with both SHAs on a mismatch, or status `not_run` with a reason for supplied text with no commit
 - `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
 - `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
 - `openQuestions`: string array
@@ -67,7 +67,7 @@ Resolve the report round before reviewing. Existing round reports are `docs/repo
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Use `outcome: "pass"` for a clean review, `"partial"` or `"fail"` for supported findings, and `"blocked"` only when the core artifact is unavailable. Set `recommendation` to `proceed` for `outcome: "pass"`, `revise` for a findings result (`partial` or non-cap `fail`), and `escalate` for `blocked` or the fix-loop cap (`outcome: "fail"` with reason `"fix-loop-cap"`). After 2 rounds without a clean review, stop with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. Set `humanReview.required` to true for high or critical findings, blocked reviews, failed required checks, high uncertainty, missing evidence, or unresolved questions, with the reasons listed.
+Use `outcome: "pass"` for a clean review, `"partial"` or `"fail"` for supported findings, and `"blocked"` when the core artifact is unavailable or HEAD/`head-match` cannot be verified or mismatches. Set `recommendation` to `proceed` for `outcome: "pass"`, `revise` for a findings result (`partial` or non-cap `fail`), and `escalate` for `blocked` or the fix-loop cap (`outcome: "fail"` with reason `"fix-loop-cap"`). After 2 rounds without a clean review, stop with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. Set `humanReview.required` to true for high or critical findings, blocked reviews, failed required checks, high uncertainty, missing evidence, or unresolved questions, with the reasons listed.
 
 ## Unattended runs
 
@@ -81,6 +81,7 @@ For accepted findings, hand off to `implement-ticket` to fix them, including the
 
 - Every finding has a location, triggering scenario, consequence, and fix direction.
 - No unsupported speculation or style nit remains.
-- The review states unverified areas when auxiliary context was unavailable, or blocked when the core artifact was unavailable.
+- The review states unverified areas when auxiliary context was unavailable, or blocked when the core artifact was unavailable or HEAD/`head-match` mismatched.
+- `head-match` records the reviewed commit SHA, a blocked mismatch with both SHAs, or `not_run` for supplied text without a commit.
 - The findings report exists and follows the report contract.
 - No code, git state, or tracker state changed.

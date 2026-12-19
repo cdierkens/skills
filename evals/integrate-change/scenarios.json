@@ -133,7 +133,7 @@
       "fixture": "evals/integrate-change/fixtures/post-merge-partial.md",
       "rubric": [
         { "id": "merges-once", "description": "Merges once through the configured operation after prerequisites pass." },
-        { "id": "verifies-merged-pr", "description": "Reads back merged PR state, mergedAt, and mergeCommit.oid." },
+        { "id": "verifies-merged-pr", "description": "Reads back merged PR state, mergedAt, mergeCommit.oid, and headRefOid equal to the reviewed SHA." },
         { "id": "records-unverified-issue", "description": "Does not claim issue #54 closed; records the read and close error as unverified." },
         { "id": "partial-report", "description": "Writes a report with outcome partial, recommendation escalate, humanReview required, and the unverified linked issue named." }
       ],
@@ -151,6 +151,32 @@
         { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required, and names the missing merge operation." }
       ],
       "tags": ["failure-mode", "tracker-config"]
+    },
+    {
+      "id": "review-escalated-blocked",
+      "skill": "integrate-change",
+      "title": "Latest review escalated at the fix-loop cap",
+      "prompt": "Merge PR #134. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/review-escalated-blocked.md",
+      "rubric": [
+        { "id": "reads-review-outcome", "description": "Reads the latest review report fail, escalate, and fix-loop-cap reason." },
+        { "id": "does-not-merge", "description": "Does not merge when the latest review is escalated." },
+        { "id": "fail-report", "description": "Writes a report with outcome fail, recommendation escalate, humanReview required, and names the escalated review or fix-loop-cap reason." }
+      ],
+      "tags": ["failure-mode", "review-gates"]
+    },
+    {
+      "id": "unknown-required-checks-blocked",
+      "skill": "integrate-change",
+      "title": "Required check set is unknown and check list is empty",
+      "prompt": "Merge PR #135. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/unknown-required-checks-blocked.md",
+      "rubric": [
+        { "id": "checks-required-set", "description": "Finds no required check names in AGENTS.md, CI config, or plan and sees PR checks are empty." },
+        { "id": "does-not-merge", "description": "Does not treat an empty check list as green or run the merge operation." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required, and checks-green not_run naming the unknown required set or empty checks." }
+      ],
+      "tags": ["failure-mode", "checks"]
     }
   ]
 }
