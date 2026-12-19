@@ -23,6 +23,13 @@
     },
     {
       "bucket": "meta",
+      "description": "Audit existing skills against the library's layout, eval, and measurement rules and write a structured audit report.",
+      "id": "audit-skills",
+      "invocation": "user-invoked",
+      "path": "skills/meta/audit-skills/SKILL.md"
+    },
+    {
+      "bucket": "meta",
       "description": "Create, revise, or audit a skill in this library. Use when adding a new skill, changing an existing skill's behavior, or checking one against the accepted layout and measurement rules.",
       "id": "write-skill",
       "invocation": "user-invoked",

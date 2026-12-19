@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "skill": "broken-skill",
+  "scenarios": [
+    {
+      "id": "duplicate-rubric",
+      "skill": "broken-skill",
+      "title": "Broken scenario",
+      "prompt": "Run the broken skill.",
+      "fixture": "evals/broken-skill/fixtures/missing.md",
+      "rubric": [
+        { "id": "same", "description": "First item." },
+        { "id": "same", "description": "Second item." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "empty-fields",
+      "skill": "broken-skill",
+      "title": "",
+      "prompt": "",
+      "rubric": [],
+      "tags": []
+    }
+  ]
+}

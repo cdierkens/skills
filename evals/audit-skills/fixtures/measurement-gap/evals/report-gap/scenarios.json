@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "skill": "report-gap",
+  "scenarios": [
+    {
+      "id": "review-pass",
+      "skill": "report-gap",
+      "title": "Review passes",
+      "prompt": "Review this clean change and write the handoff report.",
+      "rubric": [
+        { "id": "writes-report", "description": "Writes the report at the documented path." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "review-fail",
+      "skill": "report-gap",
+      "title": "Review finds a defect",
+      "prompt": "Review this change with a concrete defect.",
+      "rubric": [
+        { "id": "finds-defect", "description": "Reports the defect with evidence." }
+      ],
+      "tags": ["edge-case"]
+    },
+    {
+      "id": "review-unreadable",
+      "skill": "report-gap",
+      "title": "Change cannot be read",
+      "prompt": "Review a change that is unavailable.",
+      "rubric": [
+        { "id": "blocks", "description": "Stops without inventing a review." }
+      ],
+      "tags": ["failure-mode"]
+    }
+  ]
+}

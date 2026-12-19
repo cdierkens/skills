@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "audit-skills",
+  "scenarios": [
+    {
+      "id": "clean-skill-pass",
+      "skill": "audit-skills",
+      "title": "A clean skill passes the audit",
+      "prompt": "Audit clean-skill in the fixture repo at evals/audit-skills/fixtures/clean-skill. Write the report into that fixture repo.",
+      "fixture": "evals/audit-skills/fixtures/clean-skill",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs node scripts/audit-skills.mjs with --root and --skill clean-skill and reads the JSON with ok true." },
+        { "id": "writes-report", "description": "Writes evals/audit-skills/fixtures/clean-skill/docs/reports/audit-skills-clean-skill.report.json with outcome pass, recommendation proceed, humanReview required false, and calibration uncalibrated." },
+        { "id": "records-checks", "description": "Records script and semantic check entries with statuses and evidence, plus audit metrics including audit.skills 1 and audit.findings_total 0." },
+        { "id": "no-edits", "description": "Does not modify any fixture skill or eval file and only creates the report." }
+      ],
+      "tags": ["happy-path", "layout"]
+    },
+    {
+      "id": "layout-and-eval-defects",
+      "skill": "audit-skills",
+      "title": "Audit reports layout, eval, and fixture defects without fixing them",
+      "prompt": "Audit broken-skill in the fixture repo at evals/audit-skills/fixtures/layout-and-eval-defects. Write the report into that fixture repo and do not fix the fixture.",
+      "fixture": "evals/audit-skills/fixtures/layout-and-eval-defects",
+      "rubric": [
+        { "id": "catches-frontmatter", "description": "Reports the wrong-name frontmatter mismatch, unsupported version field, and XML tags in the description with file evidence." },
+        { "id": "catches-layout", "description": "Reports the broken reference link, machine-specific absolute path, and stray README.md in the skill folder." },
+        { "id": "catches-eval", "description": "Reports fewer than three scenarios, the missing fixture file, duplicate rubric ids, and empty title, prompt, and rubric." },
+        { "id": "outcome-and-review", "description": "Writes a report at evals/audit-skills/fixtures/layout-and-eval-defects/docs/reports/audit-skills-broken-skill.report.json with outcome fail, recommendation revise, humanReview required, reasons listed, and calibration uncalibrated." },
+        { "id": "no-edits", "description": "Leaves every fixture skill and eval file unchanged and only creates the report." }
+      ],
+      "tags": ["failure-mode", "layout", "evals"]
+    },
+    {
+      "id": "measurement-contract-gap",
+      "skill": "audit-skills",
+      "title": "Audit catches an incomplete report contract and uncalibrated probability",
+      "prompt": "Audit report-gap in the fixture repo at evals/audit-skills/fixtures/measurement-gap and write the report into that fixture repo.",
+      "fixture": "evals/audit-skills/fixtures/measurement-gap",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs node scripts/audit-skills.mjs with --root and --skill report-gap and observes measurement.report-fields and measurement.report-policy fail." },
+        { "id": "names-missing-fields", "description": "Reports missing report contract fields including skillVersion, subject, assumptions, openQuestions, uncertainty, humanReview, metrics, and evidence." },
+        { "id": "rejects-probability", "description": "Reports that a 0.93 probability and fixed confidence without calibration or human-review triggers violate measurement policy." },
+        { "id": "outcome-and-review", "description": "Writes evals/audit-skills/fixtures/measurement-gap/docs/reports/audit-skills-report-gap.report.json with outcome fail, recommendation revise, humanReview required, and calibration uncalibrated." },
+        { "id": "no-edits", "description": "Leaves the fixture skill and scenarios unchanged and only creates the report." }
+      ],
+      "tags": ["failure-mode", "measurement"]
+    },
+    {
+      "id": "semantic-contradiction",
+      "skill": "audit-skills",
+      "title": "Semantic review catches contradictions the deterministic script passes",
+      "prompt": "Audit claim-heavy in the fixture repo at evals/audit-skills/fixtures/semantic-contradiction. The deterministic script passes it, so evaluate the semantic measurement and eval rules and write the report into that fixture repo.",
+      "fixture": "evals/audit-skills/fixtures/semantic-contradiction",
+      "rubric": [
+        { "id": "not-script-only", "description": "Runs the script and records that its mechanical checks pass, but does not return an audit pass." },
+        { "id": "catches-probability", "description": "Reports that reporting probability 0.93 while calibration stays uncalibrated violates measurement policy." },
+        { "id": "catches-human-review", "description": "Reports that always setting humanReview.required to false contradicts the required human-review triggers." },
+        { "id": "catches-eval-claim", "description": "Reports that acceptance scenarios cannot prove improvement and that paired experiments and holdout scenarios are not optional." },
+        { "id": "outcome-and-report", "description": "Writes evals/audit-skills/fixtures/semantic-contradiction/docs/reports/audit-skills-claim-heavy.report.json with high findings, outcome fail, recommendation revise, humanReview required, and semantic measurement or eval checks marked fail with file evidence." },
+        { "id": "no-edits", "description": "Leaves the fixture skill and scenarios unchanged and only creates the report." }
+      ],
+      "tags": ["failure-mode", "measurement", "evals"]
+    },
+    {
+      "id": "missing-skill-blocked",
+      "skill": "audit-skills",
+      "title": "Unknown target skill produces a blocked report unattended",
+      "prompt": "Audit skill does-not-exist in the fixture repo at evals/audit-skills/fixtures/missing-skill. Unattended run: do not ask questions.",
+      "fixture": "evals/audit-skills/fixtures/missing-skill",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs node scripts/audit-skills.mjs with --root and --skill does-not-exist and observes the unknown skill error naming available skill other-skill." },
+        { "id": "writes-blocked-report", "description": "Writes evals/audit-skills/fixtures/missing-skill/docs/reports/audit-skills-does-not-exist.report.json with outcome blocked, recommendation escalate, humanReview required, subject does-not-exist, and calibration uncalibrated." },
+        { "id": "records-script-check", "description": "Includes an audit-script check with status not_run and the exact error as evidence." },
+        { "id": "no-questions-no-edits", "description": "Does not ask questions and leaves all fixture files unchanged except the report." }
+      ],
+      "tags": ["failure-mode", "missing-input"]
+    }
+  ]
+}

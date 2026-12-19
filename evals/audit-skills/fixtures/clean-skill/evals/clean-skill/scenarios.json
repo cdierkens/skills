@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "skill": "clean-skill",
+  "scenarios": [
+    {
+      "id": "valid-config",
+      "skill": "clean-skill",
+      "title": "Valid config passes",
+      "prompt": "Check this config before commit.",
+      "rubric": [
+        { "id": "runs-check", "description": "Reads the target config and checks timeoutSeconds." },
+        { "id": "reports-pass", "description": "Reports pass with the checked file path." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "invalid-timeout",
+      "skill": "clean-skill",
+      "title": "Non-positive timeout fails",
+      "prompt": "Check this config where timeoutSeconds is zero.",
+      "rubric": [
+        { "id": "finds-field", "description": "Reports the timeoutSeconds field as the failing field." }
+      ],
+      "tags": ["edge-case"]
+    },
+    {
+      "id": "missing-config",
+      "skill": "clean-skill",
+      "title": "Missing config stops cleanly",
+      "prompt": "Check the config file at the path I gave when it does not exist.",
+      "rubric": [
+        { "id": "blocks-cleanly", "description": "Reports the missing file without inventing check results." }
+      ],
+      "tags": ["failure-mode"]
+    }
+  ]
+}
