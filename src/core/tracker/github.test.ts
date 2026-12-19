@@ -5,6 +5,7 @@ import type { CommandOptions, CommandResult, CommandRunner } from "./types";
 
 import { defaultGitHubTrackerConfig } from "./config";
 import { compareSemver, makeGitHubTracker } from "./github";
+import { labelsForConfig } from "./labels";
 
 interface Call {
   args: readonly string[];
@@ -253,6 +254,100 @@ describe("makeGitHubTracker issue operations", () => {
       mode = "schema";
       error = yield* Effect.flip(tracker.getIssue(1));
       expect(error.code).toBe("invalid_output");
+    }),
+  );
+});
+
+describe("makeGitHubTracker label operations", () => {
+  it.effect("lists labels and creates only missing ones without overwriting", () =>
+    Effect.gen(function* () {
+      const { calls, run } = fakeRunner((call) => {
+        if (call.args[1] === "list") {
+          return ok(
+            JSON.stringify([
+              {
+                color: "d73a4a",
+                description: "Something isn't working",
+                name: "bug",
+              },
+            ]),
+          );
+        }
+        return ok();
+      });
+      const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
+      const current = yield* tracker.listLabels();
+      expect(current).toEqual([
+        {
+          color: "d73a4a",
+          description: "Something isn't working",
+          name: "bug",
+        },
+      ]);
+      const result = yield* tracker.ensureLabels(
+        labelsForConfig(defaultGitHubTrackerConfig),
+      );
+      expect(result).toEqual({
+        created: ["idea", "skill"],
+        existing: ["bug"],
+      });
+      expect(calls[0]?.args).toEqual([
+        "label",
+        "list",
+        "--json",
+        "name,description,color",
+        "--limit",
+        "1000",
+      ]);
+      expect(calls[1]?.args).toEqual([
+        "label",
+        "list",
+        "--json",
+        "name,description,color",
+        "--limit",
+        "1000",
+      ]);
+      expect(calls[2]?.args).toEqual([
+        "label",
+        "create",
+        "idea",
+        "--description",
+        "New idea or improvement",
+        "--color",
+        "1d76db",
+      ]);
+      expect(calls[3]?.args).toEqual([
+        "label",
+        "create",
+        "skill",
+        "--description",
+        "New or updated skill",
+        "--color",
+        "5319e7",
+      ]);
+      expect(calls.every((call) => !call.args.includes("--force"))).toBe(true);
+    }),
+  );
+
+  it.effect("maps label command failures and invalid label JSON into typed errors", () =>
+    Effect.gen(function* () {
+      let mode: "failed" | "invalid" = "invalid";
+      const { run } = fakeRunner(() => {
+        if (mode === "invalid") return ok("not json");
+        return {
+          exitCode: 1,
+          stderr: "HTTP 403: Resource not accessible by integration",
+          stdout: "",
+        };
+      });
+      const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
+      let error = yield* Effect.flip(tracker.listLabels());
+      expect(error.code).toBe("invalid_output");
+      mode = "failed";
+      error = yield* Effect.flip(
+        tracker.createLabel({ name: "idea" }),
+      );
+      expect(error.code).toBe("command_failed");
     }),
   );
 });

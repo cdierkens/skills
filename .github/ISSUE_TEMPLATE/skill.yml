@@ -1,0 +1,29 @@
+name: Skill request
+description: Propose a new skill or a change to an existing skill.
+title: "skill: "
+labels: ["skill"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include tokens, secrets, or private context in issues."
+  - type: textarea
+    id: skill
+    attributes:
+      label: Skill and outcome
+      description: Name the skill or workflow and the outcome it should produce.
+    validations:
+      required: true
+  - type: textarea
+    id: trigger
+    attributes:
+      label: When to use it
+      description: What request or repo state should trigger this skill?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: What files, scenarios, or checks make this issue closable?
+    validations:
+      required: true

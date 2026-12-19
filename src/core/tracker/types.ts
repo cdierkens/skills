@@ -26,6 +26,11 @@ export interface CreateIssueInput {
   readonly title: string;
 }
 
+export interface EnsureLabelsResult {
+  readonly created: readonly string[];
+  readonly existing: readonly string[];
+}
+
 export interface IssueListOptions {
   readonly labels?: readonly string[];
   readonly limit?: number;
@@ -50,12 +55,19 @@ export interface TrackerAdapter<R = never> {
   readonly createIssue: (
     input: CreateIssueInput,
   ) => Effect.Effect<TrackerIssue, TrackerError, R>;
+  readonly createLabel: (
+    label: TrackerLabelInput,
+  ) => Effect.Effect<void, TrackerError, R>;
+  readonly ensureLabels: (
+    labels: readonly TrackerLabelInput[],
+  ) => Effect.Effect<EnsureLabelsResult, TrackerError, R>;
   readonly getIssue: (
     issueNumber: number,
   ) => Effect.Effect<TrackerIssue, TrackerError, R>;
   readonly listIssues: (
     options?: IssueListOptions,
   ) => Effect.Effect<readonly TrackerIssue[], TrackerError, R>;
+  readonly listLabels: () => Effect.Effect<readonly TrackerLabel[], TrackerError, R>;
   readonly updateIssue: (
     issueNumber: number,
     update: IssueUpdate,
@@ -101,6 +113,18 @@ export interface TrackerIssue {
 }
 
 export type TrackerIssueState = "closed" | "open";
+
+export interface TrackerLabel {
+  readonly color: string;
+  readonly description: string;
+  readonly name: string;
+}
+
+export interface TrackerLabelInput {
+  readonly color?: string;
+  readonly description?: string;
+  readonly name: string;
+}
 
 export function trackerError(
   code: TrackerErrorCode,

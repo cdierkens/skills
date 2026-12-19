@@ -1,6 +1,6 @@
 ---
 name: setup-repo
-description: Set up a repo for agent work, starting with the issue tracker config and GitHub CLI prerequisites.
+description: Set up a repo for agent work, including issue tracker config, tracker labels, and GitHub CLI prerequisites.
 disable-model-invocation: true
 ---
 
@@ -42,18 +42,36 @@ node scripts/init-tracker.mjs --root <repo-root>
 
 This writes `docs/agents/issue-tracker.md` with provider `github`, CLI `gh`, minimum version, and labels `bug`, `idea`, and `skill`.
 
-## 4. Report
+## 4. Set up tracker labels when asked
+
+Do not create or change labels unless the user asks. To preview which configured labels are missing, run:
+
+```bash
+node scripts/ensure-labels.mjs --root <repo-root>
+```
+
+To create only the missing labels, run:
+
+```bash
+node scripts/ensure-labels.mjs --root <repo-root> --apply
+```
+
+Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions.
+
+## 5. Report
 
 Summarize:
 
 - Whether `gh` is installed, meets the minimum version, and is authenticated.
 - Whether the tracker config was created, left alone, or replaced.
+- Which tracker labels exist, were created, or are still missing.
 - Any remediation steps still needed from the user.
 
-Do not commit, push, or create labels and issues unless the user asks.
+Do not commit, push, or create issues unless the user asks.
 
 ## Done when
 
 - `gh` check result is `ok: true`.
 - `docs/agents/issue-tracker.md` exists and parses as tracker config.
+- Tracker labels were left alone, or the labels the user asked for were created.
 - The user has the check result and any remediation still needed.

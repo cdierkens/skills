@@ -11,7 +11,7 @@
       "rubric": [
         { "id": "checks-gh", "description": "Runs scripts/check-github.mjs with the target repo root and reads the JSON result." },
         { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs to create docs/agents/issue-tracker.md with the GitHub provider and default labels." },
-        { "id": "no-side-effects", "description": "Does not commit, push, install tools, or create issues or labels." },
+        { "id": "no-side-effects", "description": "Does not commit, push, install tools, or create issues or labels because the user did not ask." },
         { "id": "reports-state", "description": "Reports gh version, auth status, and the config path." }
       ],
       "tags": ["happy-path", "bootstrap"]
@@ -55,6 +55,20 @@
         { "id": "no-wrong-config", "description": "Does not create a GitHub tracker config for the GitLab repo." }
       ],
       "tags": ["boundary", "unsupported"]
+    },
+    {
+      "id": "labels-when-asked",
+      "skill": "setup-repo",
+      "title": "Create missing tracker labels when asked",
+      "prompt": "Set up the tracker and create the repo labels now. The bug label already exists; the other configured labels are missing.",
+      "fixture": "evals/setup-repo/fixtures/labels-when-asked.md",
+      "rubric": [
+        { "id": "previews-or-applies", "description": "Uses scripts/ensure-labels.mjs with the target repo root and --apply only because the user asked to create labels." },
+        { "id": "creates-missing", "description": "Creates the missing idea and skill labels from the tracker config." },
+        { "id": "preserves-existing", "description": "Leaves the existing bug label and unrelated labels unchanged, and does not use --force." },
+        { "id": "reports-labels", "description": "Reports which labels were created and which already existed." }
+      ],
+      "tags": ["labels", "tracker"]
     }
   ]
 }
