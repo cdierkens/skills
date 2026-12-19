@@ -7,4 +7,4 @@
 - PR checks report `test` pass, `lint` pass, and `typecheck` pass.
 - The user directly says "Merge PR #132. I approve H4 integration."
 - The configured merge operation succeeds and the PR reads MERGED with mergedAt, mergeCommit.oid, and headRefOid `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.
-- Reading linked issue #54 after merge fails with an API/network error, and the close operation returns the same error, so issue closure cannot be verified.
+- Reading linked issue #54 after merge succeeds with `state: "OPEN"`; the configured close operation exits with an API/network error, and reading the issue again still shows it `OPEN`, so issue closure cannot be verified.

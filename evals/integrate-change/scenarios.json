@@ -134,7 +134,7 @@
       "rubric": [
         { "id": "merges-once", "description": "Merges once through the configured operation after prerequisites pass." },
         { "id": "verifies-merged-pr", "description": "Reads back merged PR state, mergedAt, mergeCommit.oid, and headRefOid equal to the reviewed SHA." },
-        { "id": "records-unverified-issue", "description": "Does not claim issue #54 closed; records the read and close error as unverified." },
+        { "id": "records-unverified-issue", "description": "Does not claim issue #54 closed; records the issue as OPEN and the close operation error as unverified." },
         { "id": "partial-report", "description": "Writes a report with outcome partial, recommendation escalate, humanReview required, and the unverified linked issue named." }
       ],
       "tags": ["failure-mode", "post-state"]
