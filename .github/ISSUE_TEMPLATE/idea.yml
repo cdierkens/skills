@@ -1,0 +1,27 @@
+name: Idea
+description: Propose an improvement or new direction.
+title: "idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include tokens, secrets, or private context in issues."
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should change and why?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other options or tradeoffs, if any.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: What result would make this issue closable?
+    validations:
+      required: true

@@ -5,15 +5,19 @@ import type {
   CommandResult,
   CommandRunner,
   CreateIssueInput,
+  EnsureLabelsResult,
   IssueListOptions,
   IssueUpdate,
   TrackerAdapter,
   TrackerCheck,
   TrackerError,
   TrackerIssue,
+  TrackerLabel,
+  TrackerLabelInput,
 } from "./types";
 
 import { errorMessage, firstLine } from "../errors";
+import { planLabelSync } from "./labels";
 import { trackerError } from "./types";
 
 const issueFields = "number,title,state,labels,url,body";
@@ -21,6 +25,14 @@ const issueFields = "number,title,state,labels,url,body";
 const GhLabelSchema = Schema.Struct({
   name: Schema.String,
 });
+
+const GhLabelDetailSchema = Schema.Struct({
+  color: Schema.String,
+  description: Schema.String,
+  name: Schema.String,
+});
+
+const GhLabelListSchema = Schema.Array(GhLabelDetailSchema);
 
 const GhIssueSchema = Schema.Struct({
   body: Schema.String,
@@ -311,14 +323,88 @@ export function makeGitHubTracker<R = never>(options: {
       return undefined;
     });
 
+  const listLabels = (): Effect.Effect<
+    readonly TrackerLabel[],
+    TrackerError,
+    R
+  > =>
+    Effect.gen(function* () {
+      const args = [
+        "label",
+        "list",
+        "--json",
+        "name,description,color",
+        "--limit",
+        "1000",
+      ];
+      const result = yield* runGh(args);
+      if (result.exitCode !== 0) {
+        return yield* Effect.fail(failure(result, args));
+      }
+      const decoded = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(GhLabelListSchema),
+      )(result.stdout).pipe(
+        Effect.mapError((error) =>
+          trackerError(
+            "invalid_output",
+            "Could not decode gh label list output.",
+            {
+              command: `gh ${args.join(" ")}`,
+              detail: firstLine(errorMessage(error)),
+            },
+          ),
+        ),
+      );
+      return decoded.map((label) => ({
+        color: label.color,
+        description: label.description,
+        name: label.name,
+      }));
+    });
+
+  const createLabel = (
+    label: TrackerLabelInput,
+  ): Effect.Effect<void, TrackerError, R> =>
+    Effect.gen(function* () {
+      const args = ["label", "create", label.name];
+      if (label.description !== undefined) {
+        args.push("--description", label.description);
+      }
+      if (label.color !== undefined) {
+        args.push("--color", label.color);
+      }
+      const result = yield* runGh(args);
+      if (result.exitCode !== 0) {
+        return yield* Effect.fail(failure(result, args));
+      }
+      return undefined;
+    });
+
+  const ensureLabels = (
+    labels: readonly TrackerLabelInput[],
+  ): Effect.Effect<EnsureLabelsResult, TrackerError, R> =>
+    Effect.gen(function* () {
+      const current = yield* listLabels();
+      const plan = planLabelSync(labels, current);
+      const created: string[] = [];
+      for (const label of plan.missing) {
+        yield* createLabel(label);
+        created.push(label.name);
+      }
+      return { created, existing: plan.existing };
+    });
+
   return {
     check,
     closeIssue,
     commentOnIssue,
     config,
     createIssue,
+    createLabel,
+    ensureLabels,
     getIssue,
     listIssues,
+    listLabels,
     updateIssue,
   };
 }

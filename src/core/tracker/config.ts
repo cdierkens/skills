@@ -117,6 +117,13 @@ ${Object.entries(config.labels)
   .map(([kind, label]) => `- ${kind}: \`${label}\` labels carry ${kind} work.`)
   .join("\n")}
 
+## Ticket rules
+
+- One issue per unit of work. Label issues with the configured label that matches the work type.
+- Use the repo issue templates when available, and write done criteria in the issue body before work starts.
+- Link pull requests with closing keywords such as \`Closes #12\` so issues close when the PR merges.
+- Keep tokens, secrets, and private context out of public issues and PRs.
+
 ## Operations
 
 SDLC skills describe tracker operations. The GitHub adapter maps them to \`gh\`:

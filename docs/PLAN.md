@@ -300,14 +300,15 @@ Accepted in [ADR 0009](adr/0009-github-tracker-adapter-and-gh-cli.md).
 - Skills express tracker operations, not vendor commands. A per-repo `docs/agents/issue-tracker.md` config records the provider, auth prerequisite, label mapping, and operation mapping.
 - The first adapter wraps `gh` behind a tracker service with an injected command runner. Tests use a fake runner. Calls are non-interactive and read explicit `--json` fields only.
 - `gh` is a runtime prerequisite with version and auth checks plus exact remediation. It is never auto-installed or logged in by a skill.
+- Config label names are desired state. `setup-repo` can preview missing labels and create only the missing ones when the user asks. Existing labels are never overwritten, and creating labels requires `gh` write permission.
 - Local Markdown is the next adapter. GitLab and team trackers wait for a real target repo.
-- Public tracker content is untrusted input. Risks R13 and R14 cover prompt injection and CLI or auth drift.
+- Public tracker content is untrusted input. Risks R13 and R14 cover prompt injection and CLI or auth drift. Issue templates warn against posting secrets or private context.
 
 ## Governance
 
 - Unit tests live beside tooling and skill script source. Effect tests use `@effect/vitest`.
 - Repo work is trunk-based on `main`. `main` stays green and CI is required. Changes go through short-lived branches and pull requests, even solo, and merge by squash.
-- GitHub Issues are the backlog. Labels start as `bug`, `idea`, and `skill`. Add bug and idea issue templates once the repo is public. No project board or milestones until the issue list stops being readable.
+- GitHub Issues are the backlog. Labels start as `bug`, `idea`, and `skill`, with issue forms for each in `.github/ISSUE_TEMPLATE/`. No project board or milestones until the issue list stops being readable.
 - Structural decisions go in ADRs under `docs/adr/`.
 - Dogfood the SDLC skills as they appear. This repo is the first test bed for them.
 - No changesets, release versions, or tags until a distribution path needs them. Tag when needed.
