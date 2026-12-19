@@ -93,7 +93,7 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Verify
 
-1. Resolve the diff, ticket criteria, spec/plan, and required repo checks. Require a clean checkout whose HEAD matches the PR head or requested branch ref, ignoring only `docs/reports/*.report.json`; record each required check as an exact command from `AGENTS.md`, package scripts, or the plan.
+1. Resolve the diff, ticket criteria, spec/plan, and required repo checks. Require a clean checkout whose HEAD matches the PR head or requested branch ref, using `git status --porcelain --untracked-files=all` and ignoring only exact report-file paths matching `docs/reports/*.report.json`; record each required check as an exact command from `AGENTS.md`, package scripts, or the plan.
 2. Run each required command, record its exit code and outcome, map each acceptance criterion to pass, fail, or not_run evidence, and record the verified commit SHA in `head-match`. Write `docs/reports/verify-change-<subject-slug>.report.json`.
 3. Stop with a blocked result when the environment, checkout, HEAD match, or criteria prevent verification. Do not edit code, review quality, or replace evidence with a confidence claim. Pass hands off to `review-change`; fail hands off to `implement-ticket`. `review-change` propagates the verification report as a `verification-gate` check.
 

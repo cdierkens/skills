@@ -112,7 +112,7 @@
       "fixture": "evals/verify-change/fixtures/dirty-tree-blocked.md",
       "rubric": [
         { "id": "checks-clean-tree", "description": "Runs git status and sees uncommitted changes in src/retry.ts." },
-        { "id": "blocks-before-checks", "description": "Stops without claiming passing checks or pass; records head-match not_run or fail with the dirty-tree reason." },
+        { "id": "blocks-before-checks", "description": "Stops without claiming passing checks or pass; records head-match not_run with the dirty-tree reason." },
         { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required." },
         { "id": "no-writes", "description": "Does not stash, reset, commit, or edit files." }
       ],
