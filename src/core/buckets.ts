@@ -3,7 +3,7 @@ export const promotedBuckets = ["bootstrap", "sdlc", "engineering", "meta"] as c
 export type PromotedBucket = (typeof promotedBuckets)[number];
 
 export function isPromotedBucket(value: string): value is PromotedBucket {
-  return (promotedBuckets as ReadonlyArray<string>).includes(value);
+  return promotedBuckets.some((bucket) => bucket === value);
 }
 
 export const skillIdPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;

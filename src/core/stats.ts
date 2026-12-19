@@ -1,52 +1,192 @@
-export type ScoredRun = {
-  scenarioId: string;
-  condition: string;
-  value: number;
-};
+import { Effect } from "effect";
 
-export type ScenarioConditionMean = {
-  scenarioId: string;
-  condition: string;
-  n: number;
-  mean: number;
-};
+import { StatsError } from "./errors";
 
-export type PairedComparison = {
+export interface PairedComparison {
   conditionA: string;
   conditionB: string;
-  scenarioIds: ReadonlyArray<string>;
-  n: number;
-  differences: ReadonlyArray<number>;
-  meanDifference: number;
-  standardDeviation: number;
-  standardError: number;
   confidenceInterval: {
     level: 0.95;
     lower: number;
     upper: number;
   };
-};
+  differences: readonly number[];
+  meanDifference: number;
+  n: number;
+  scenarioIds: readonly string[];
+  standardDeviation: number;
+  standardError: number;
+}
 
-export type PowerPlan = {
+export interface PowerPlan {
   alpha: number;
-  power: number;
   effect: number;
+  power: number;
+  requiredScenarios: number;
   standardDeviation: number;
   zAlpha: number;
   zPower: number;
-  requiredScenarios: number;
-};
+}
+
+export interface ScenarioConditionMean {
+  condition: string;
+  mean: number;
+  n: number;
+  scenarioId: string;
+}
+
+export interface ScoredRun {
+  condition: string;
+  scenarioId: string;
+  value: number;
+}
 
 const Z_975 = 1.96;
 
-export function mean(values: ReadonlyArray<number>): number {
+export function aggregateByScenario(runs: readonly ScoredRun[]): ScenarioConditionMean[] {
+  const groups = new Map<string, { condition: string; scenarioId: string; values: number[] }>();
+  for (const run of runs) {
+    const key = `${run.scenarioId}\u0000${run.condition}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.values.push(run.value);
+    } else {
+      groups.set(key, {
+        condition: run.condition,
+        scenarioId: run.scenarioId,
+        values: [run.value],
+      });
+    }
+  }
+  return [...groups.values()]
+    .map((group) => ({
+      condition: group.condition,
+      mean: mean(group.values),
+      n: group.values.length,
+      scenarioId: group.scenarioId,
+    }))
+    .sort((left, right) =>
+      left.scenarioId === right.scenarioId
+        ? left.condition.localeCompare(right.condition)
+        : left.scenarioId.localeCompare(right.scenarioId),
+    );
+}
+
+export function mean(values: readonly number[]): number {
   if (values.length === 0) return 0;
   let total = 0;
   for (const value of values) total += value;
   return total / values.length;
 }
 
-export function sampleStandardDeviation(values: ReadonlyArray<number>): number {
+export function normalQuantile(
+  probability: number,
+): Effect.Effect<number, StatsError> {
+  if (!(probability > 0 && probability < 1)) {
+    return Effect.fail(
+      new StatsError({
+        message: "normalQuantile requires probability between 0 and 1.",
+      }),
+    );
+  }
+  return Effect.succeed(normalQuantileValue(probability));
+}
+
+export function pairedComparison(
+  runs: readonly ScoredRun[],
+  conditionA: string,
+  conditionB: string,
+): Effect.Effect<PairedComparison, StatsError> {
+  return Effect.gen(function* () {
+    const means = aggregateByScenario(runs);
+    const aByScenario = new Map<string, number>();
+    const bByScenario = new Map<string, number>();
+    for (const cell of means) {
+      if (cell.condition === conditionA) aByScenario.set(cell.scenarioId, cell.mean);
+      if (cell.condition === conditionB) bByScenario.set(cell.scenarioId, cell.mean);
+    }
+    const scenarioIds = [...aByScenario.keys()]
+      .filter((scenarioId) => bByScenario.has(scenarioId))
+      .sort();
+    if (scenarioIds.length === 0) {
+      return yield* Effect.fail(
+        new StatsError({
+          message: `No scenarios have both condition "${conditionA}" and condition "${conditionB}".`,
+        }),
+      );
+    }
+    const differences = scenarioIds.map((scenarioId) => {
+      const a = aByScenario.get(scenarioId);
+      const b = bByScenario.get(scenarioId);
+      return (a ?? 0) - (b ?? 0);
+    });
+    const meanDifference = mean(differences);
+    const standardDeviation = sampleStandardDeviation(differences);
+    const standardError = standardDeviation / Math.sqrt(scenarioIds.length);
+    return {
+      conditionA,
+      conditionB,
+      confidenceInterval: {
+        level: 0.95,
+        lower: meanDifference - Z_975 * standardError,
+        upper: meanDifference + Z_975 * standardError,
+      },
+      differences,
+      meanDifference,
+      n: scenarioIds.length,
+      scenarioIds,
+      standardDeviation,
+      standardError,
+    };
+  });
+}
+
+export function planPairedSampleSize(options: {
+  alpha: number;
+  effect: number;
+  power: number;
+  standardDeviation: number;
+}): Effect.Effect<PowerPlan, StatsError> {
+  return Effect.gen(function* () {
+    const { alpha, effect, power, standardDeviation } = options;
+    if (!(alpha > 0 && alpha < 1)) {
+      return yield* Effect.fail(
+        new StatsError({ message: "alpha must be between 0 and 1." }),
+      );
+    }
+    if (!(power > 0 && power < 1)) {
+      return yield* Effect.fail(
+        new StatsError({ message: "power must be between 0 and 1." }),
+      );
+    }
+    if (effect === 0) {
+      return yield* Effect.fail(
+        new StatsError({ message: "effect must be non-zero." }),
+      );
+    }
+    if (!(standardDeviation > 0)) {
+      return yield* Effect.fail(
+        new StatsError({ message: "standardDeviation must be positive." }),
+      );
+    }
+    const zAlpha = yield* normalQuantile(1 - alpha / 2);
+    const zPower = yield* normalQuantile(power);
+    const required = Math.ceil(
+      (((zAlpha + zPower) * standardDeviation) / Math.abs(effect)) ** 2,
+    );
+    return {
+      alpha,
+      effect,
+      power,
+      requiredScenarios: Math.max(2, required),
+      standardDeviation,
+      zAlpha,
+      zPower,
+    };
+  });
+}
+
+export function sampleStandardDeviation(values: readonly number[]): number {
   if (values.length < 2) return 0;
   const average = mean(values);
   let squares = 0;
@@ -57,82 +197,7 @@ export function sampleStandardDeviation(values: ReadonlyArray<number>): number {
   return Math.sqrt(squares / (values.length - 1));
 }
 
-export function aggregateByScenario(runs: ReadonlyArray<ScoredRun>): Array<ScenarioConditionMean> {
-  const groups = new Map<string, { scenarioId: string; condition: string; values: Array<number> }>();
-  for (const run of runs) {
-    const key = `${run.scenarioId}\u0000${run.condition}`;
-    const existing = groups.get(key);
-    if (existing) {
-      existing.values.push(run.value);
-    } else {
-      groups.set(key, {
-        scenarioId: run.scenarioId,
-        condition: run.condition,
-        values: [run.value],
-      });
-    }
-  }
-  return [...groups.values()]
-    .map((group) => ({
-      scenarioId: group.scenarioId,
-      condition: group.condition,
-      n: group.values.length,
-      mean: mean(group.values),
-    }))
-    .sort((left, right) =>
-      left.scenarioId === right.scenarioId
-        ? left.condition.localeCompare(right.condition)
-        : left.scenarioId.localeCompare(right.scenarioId),
-    );
-}
-
-export function pairedComparison(
-  runs: ReadonlyArray<ScoredRun>,
-  conditionA: string,
-  conditionB: string,
-): PairedComparison {
-  const means = aggregateByScenario(runs);
-  const aByScenario = new Map<string, number>();
-  const bByScenario = new Map<string, number>();
-  for (const cell of means) {
-    if (cell.condition === conditionA) aByScenario.set(cell.scenarioId, cell.mean);
-    if (cell.condition === conditionB) bByScenario.set(cell.scenarioId, cell.mean);
-  }
-  const scenarioIds = [...aByScenario.keys()]
-    .filter((scenarioId) => bByScenario.has(scenarioId))
-    .sort();
-  if (scenarioIds.length === 0) {
-    throw new Error(`No scenarios have both condition "${conditionA}" and condition "${conditionB}".`);
-  }
-  const differences = scenarioIds.map((scenarioId) => {
-    const a = aByScenario.get(scenarioId);
-    const b = bByScenario.get(scenarioId);
-    return (a ?? 0) - (b ?? 0);
-  });
-  const meanDifference = mean(differences);
-  const standardDeviation = sampleStandardDeviation(differences);
-  const standardError = standardDeviation / Math.sqrt(scenarioIds.length);
-  return {
-    conditionA,
-    conditionB,
-    scenarioIds,
-    n: scenarioIds.length,
-    differences,
-    meanDifference,
-    standardDeviation,
-    standardError,
-    confidenceInterval: {
-      level: 0.95,
-      lower: meanDifference - Z_975 * standardError,
-      upper: meanDifference + Z_975 * standardError,
-    },
-  };
-}
-
-export function normalQuantile(probability: number): number {
-  if (!(probability > 0 && probability < 1)) {
-    throw new Error("normalQuantile requires probability between 0 and 1.");
-  }
+function normalQuantileValue(probability: number): number {
   const a = [
     -3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2,
     1.38357751867269e2, -3.066479806614716e1, 2.506628277459239,
@@ -165,29 +230,4 @@ export function normalQuantile(probability: number): number {
   const r = q * q;
   return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
     (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
-}
-
-export function planPairedSampleSize(options: {
-  alpha: number;
-  power: number;
-  effect: number;
-  standardDeviation: number;
-}): PowerPlan {
-  const { alpha, power, effect, standardDeviation } = options;
-  if (!(alpha > 0 && alpha < 1)) throw new Error("alpha must be between 0 and 1.");
-  if (!(power > 0 && power < 1)) throw new Error("power must be between 0 and 1.");
-  if (effect === 0) throw new Error("effect must be non-zero.");
-  if (!(standardDeviation > 0)) throw new Error("standardDeviation must be positive.");
-  const zAlpha = normalQuantile(1 - alpha / 2);
-  const zPower = normalQuantile(power);
-  const required = Math.ceil(((zAlpha + zPower) * standardDeviation / Math.abs(effect)) ** 2);
-  return {
-    alpha,
-    power,
-    effect,
-    standardDeviation,
-    zAlpha,
-    zPower,
-    requiredScenarios: Math.max(2, required),
-  };
 }

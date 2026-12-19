@@ -1,58 +1,77 @@
-import { resolve } from "node:path";
-import { Effect } from "effect";
+import { Console, Effect, Path } from "effect";
+
+import { CliError } from "../../../core/errors";
+import { runCli } from "../../../core/run-cli";
 import { writeTrackerConfigFile } from "../../../core/tracker";
 
-function parseArgs(argv: ReadonlyArray<string>): { root: string; force: boolean } {
-  let root: string | undefined;
-  let force = false;
-  for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index] ?? "";
-    if (arg === "--root") {
-      const value = argv[index + 1];
-      if (value === undefined) throw new Error("--root requires a path");
-      index += 1;
-      root = value;
-    } else if (arg.startsWith("--root=")) {
-      root = arg.slice("--root=".length);
-    } else if (arg === "--force") {
-      force = true;
-    } else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node scripts/init-tracker.mjs [--root <repo-root>] [--force]");
-      process.exit(0);
-    } else {
-      throw new Error(`Unknown option "${arg}"`);
+interface ParsedArgs {
+  force: boolean;
+  help: boolean;
+  root: string | undefined;
+}
+
+function parseArgs(argv: readonly string[]): Effect.Effect<ParsedArgs, CliError> {
+  return Effect.gen(function* () {
+    let root: string | undefined;
+    let force = false;
+    let help = false;
+    for (let index = 0; index < argv.length; index += 1) {
+      const arg = argv[index] ?? "";
+      if (arg === "--root") {
+        const value = argv[index + 1];
+        if (value === undefined) {
+          return yield* Effect.fail(
+            new CliError({ message: "--root requires a path" }),
+          );
+        }
+        index += 1;
+        root = value;
+      } else if (arg.startsWith("--root=")) {
+        root = arg.slice("--root=".length);
+      } else if (arg === "--force") {
+        force = true;
+      } else if (arg === "--help" || arg === "-h") {
+        help = true;
+      } else {
+        return yield* Effect.fail(
+          new CliError({ message: `Unknown option "${arg}"` }),
+        );
+      }
     }
-  }
-  return { root: resolve(root ?? process.cwd()), force };
+    return { force, help, root };
+  });
 }
 
 const program = Effect.gen(function* () {
-  const args = yield* Effect.try({
-    try: () => parseArgs(process.argv.slice(2)),
-    catch: (error) => new Error(error instanceof Error ? error.message : String(error)),
+  const path = yield* Path.Path;
+  const args = yield* parseArgs(process.argv.slice(2));
+  if (args.help) {
+    yield* Console.log(
+      "Usage: node scripts/init-tracker.mjs [--root <repo-root>] [--force]",
+    );
+    return 0;
+  }
+  const root = path.resolve(args.root ?? process.cwd());
+  const result = yield* writeTrackerConfigFile({
+    root,
+    ...(args.force ? { force: true } : {}),
   });
-  const result = yield* Effect.try({
-    try: () => writeTrackerConfigFile({ root: args.root, force: args.force }),
-    catch: (error) => new Error(error instanceof Error ? error.message : String(error)),
-  });
-  console.log(
+  yield* Console.log(
     JSON.stringify(
       {
+        cli: result.config.cli,
+        created: result.created,
+        labels: result.config.labels,
+        minVersion: result.config.minVersion,
         ok: true,
         path: result.path,
-        created: result.created,
         provider: result.config.provider,
-        cli: result.config.cli,
-        minVersion: result.config.minVersion,
-        labels: result.config.labels,
       },
       null,
       2,
     ),
   );
+  return 0;
 });
 
-Effect.runPromise(program).catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
-});
+runCli(program);

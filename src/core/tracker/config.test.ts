@@ -1,7 +1,10 @@
+import { NodeServices } from "@effect/platform-node";
+import { afterEach, describe, expect, it } from "@effect/vitest";
+import { Effect } from "effect";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "@effect/vitest";
+
 import {
   defaultGitHubTrackerConfig,
   parseTrackerConfigMarkdown,
@@ -11,14 +14,20 @@ import {
   writeTrackerConfigFile,
 } from "./config";
 
-const tempRoots: Array<string> = [];
+const tempRoots: string[] = [];
 
 afterEach(() => {
   while (tempRoots.length > 0) {
     const root = tempRoots.pop();
-    if (root) rmSync(root, { recursive: true, force: true });
+    if (root) rmSync(root, { force: true, recursive: true });
   }
 });
+
+function live<A, E>(
+  effect: Effect.Effect<A, E, NodeServices.NodeServices>,
+): Effect.Effect<A, E> {
+  return Effect.provide(effect, NodeServices.layer);
+}
 
 function tempRoot(): string {
   const root = mkdtempSync(join(tmpdir(), "chris-skills-tracker-"));
@@ -27,44 +36,67 @@ function tempRoot(): string {
 }
 
 describe("tracker config", () => {
-  it("round trips the default GitHub config through Markdown frontmatter", () => {
-    const markdown = renderTrackerConfigMarkdown();
-    expect(markdown).toContain("# Issue Tracker");
-    expect(markdown).toContain("gh issue list --json number,title,state,labels,url,body");
-    const parsed = parseTrackerConfigMarkdown(markdown);
-    expect(parsed).toEqual(defaultGitHubTrackerConfig);
-  });
+  it.effect("round trips the default GitHub config through Markdown frontmatter", () =>
+    Effect.gen(function* () {
+      const markdown = renderTrackerConfigMarkdown();
+      expect(markdown).toContain("# Issue Tracker");
+      expect(markdown).toContain("gh issue list --json number,title,state,labels,url,body");
+      const parsed = yield* parseTrackerConfigMarkdown(markdown);
+      expect(parsed).toEqual(defaultGitHubTrackerConfig);
+    }),
+  );
 
-  it("writes the config once and requires force to replace it", () => {
-    const root = tempRoot();
-    const first = writeTrackerConfigFile({ root });
-    expect(first.created).toBe(true);
-    expect(first.path).toBe(trackerConfigPath(root));
-    expect(existsSync(first.path)).toBe(true);
-    expect(readTrackerConfigFile(root)).toEqual(defaultGitHubTrackerConfig);
+  it.effect("writes the config once and requires force to replace it", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      const first = yield* live(writeTrackerConfigFile({ root }));
+      expect(first.created).toBe(true);
+      expect(first.path).toBe(yield* live(trackerConfigPath(root)));
+      expect(existsSync(first.path)).toBe(true);
+      expect(yield* live(readTrackerConfigFile(root))).toEqual(
+        defaultGitHubTrackerConfig,
+      );
 
-    expect(() => writeTrackerConfigFile({ root })).toThrow(/already exists/);
+      const duplicate = yield* Effect.flip(
+        live(writeTrackerConfigFile({ root })),
+      );
+      expect(duplicate.message).toContain("already exists");
 
-    const changed = writeTrackerConfigFile({
-      root,
-      force: true,
-      config: {
-        ...defaultGitHubTrackerConfig,
-        labels: { ...defaultGitHubTrackerConfig.labels, docs: "docs" },
-      },
-    });
-    expect(readTrackerConfigFile(root).labels.docs).toBe("docs");
-    expect(changed.created).toBe(true);
-    expect(readFileSync(first.path, "utf8")).toContain("docs: docs");
-  });
+      const changed = yield* live(
+        writeTrackerConfigFile({
+          config: {
+            ...defaultGitHubTrackerConfig,
+            labels: { ...defaultGitHubTrackerConfig.labels, docs: "docs" },
+          },
+          force: true,
+          root,
+        }),
+      );
+      const reread = yield* live(readTrackerConfigFile(root));
+      expect(reread.labels.docs).toBe("docs");
+      expect(changed.created).toBe(true);
+      expect(readFileSync(first.path, "utf8")).toContain("docs: docs");
+    }),
+  );
 
-  it("rejects missing frontmatter, bad YAML, and unsupported config values", () => {
-    expect(() => parseTrackerConfigMarkdown("# No frontmatter")).toThrow(/missing YAML frontmatter/);
-    expect(() => parseTrackerConfigMarkdown("---\nprovider: [unclosed\n---\n")).toThrow(/invalid tracker config YAML/);
-    expect(() =>
-      parseTrackerConfigMarkdown(
-        "---\nschemaVersion: 1\nprovider: gitlab\ncli: gh\nminVersion: 2.4.0\nlabels: {}\n---\n",
-      ),
-    ).toThrow(/invalid tracker config/);
-  });
+  it.effect("rejects missing frontmatter, bad YAML, and unsupported config values", () =>
+    Effect.gen(function* () {
+      const missing = yield* Effect.flip(
+        parseTrackerConfigMarkdown("# No frontmatter"),
+      );
+      expect(missing.message).toContain("missing YAML frontmatter");
+
+      const badYaml = yield* Effect.flip(
+        parseTrackerConfigMarkdown("---\nprovider: [unclosed\n---\n"),
+      );
+      expect(badYaml.message).toContain("invalid tracker config YAML");
+
+      const unsupported = yield* Effect.flip(
+        parseTrackerConfigMarkdown(
+          "---\nschemaVersion: 1\nprovider: gitlab\ncli: gh\nminVersion: 2.4.0\nlabels: {}\n---\n",
+        ),
+      );
+      expect(unsupported.message).toContain("invalid tracker config");
+    }),
+  );
 });

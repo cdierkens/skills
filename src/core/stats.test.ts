@@ -1,4 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
+import { Effect } from "effect";
+
 import {
   aggregateByScenario,
   mean,
@@ -18,71 +20,87 @@ describe("stats", () => {
 
   it("aggregates repeated epochs per scenario and condition", () => {
     const aggregated = aggregateByScenario([
-      { scenarioId: "s1", condition: "on", value: 1 },
-      { scenarioId: "s1", condition: "on", value: 3 },
-      { scenarioId: "s1", condition: "off", value: 2 },
-      { scenarioId: "s2", condition: "on", value: 0 },
-      { scenarioId: "s2", condition: "off", value: 4 },
-      { scenarioId: "s2", condition: "off", value: 4 },
+      { condition: "on", scenarioId: "s1", value: 1 },
+      { condition: "on", scenarioId: "s1", value: 3 },
+      { condition: "off", scenarioId: "s1", value: 2 },
+      { condition: "on", scenarioId: "s2", value: 0 },
+      { condition: "off", scenarioId: "s2", value: 4 },
+      { condition: "off", scenarioId: "s2", value: 4 },
     ]);
     expect(aggregated).toEqual([
-      { scenarioId: "s1", condition: "off", n: 1, mean: 2 },
-      { scenarioId: "s1", condition: "on", n: 2, mean: 2 },
-      { scenarioId: "s2", condition: "off", n: 2, mean: 4 },
-      { scenarioId: "s2", condition: "on", n: 1, mean: 0 },
+      { condition: "off", mean: 2, n: 1, scenarioId: "s1" },
+      { condition: "on", mean: 2, n: 2, scenarioId: "s1" },
+      { condition: "off", mean: 4, n: 2, scenarioId: "s2" },
+      { condition: "on", mean: 0, n: 1, scenarioId: "s2" },
     ]);
   });
 
-  it("computes a paired comparison clustered by scenario", () => {
-    const result = pairedComparison(
-      [
-        { scenarioId: "s1", condition: "on", value: 1 },
-        { scenarioId: "s1", condition: "on", value: 3 },
-        { scenarioId: "s1", condition: "off", value: 0 },
-        { scenarioId: "s1", condition: "off", value: 0 },
-        { scenarioId: "s2", condition: "on", value: 4 },
-        { scenarioId: "s2", condition: "on", value: 4 },
-        { scenarioId: "s2", condition: "off", value: 0 },
-        { scenarioId: "s2", condition: "off", value: 0 },
-      ],
-      "on",
-      "off",
-    );
-    expect(result.n).toBe(2);
-    expect(result.differences).toEqual([2, 4]);
-    expect(result.meanDifference).toBe(3);
-    expect(result.standardDeviation).toBeCloseTo(Math.SQRT2, 10);
-    expect(result.standardError).toBeCloseTo(1, 10);
-    expect(result.confidenceInterval.lower).toBeCloseTo(1.04, 10);
-    expect(result.confidenceInterval.upper).toBeCloseTo(4.96, 10);
-  });
+  it.effect("computes a paired comparison clustered by scenario", () =>
+    Effect.gen(function* () {
+      const result = yield* pairedComparison(
+        [
+          { condition: "on", scenarioId: "s1", value: 1 },
+          { condition: "on", scenarioId: "s1", value: 3 },
+          { condition: "off", scenarioId: "s1", value: 0 },
+          { condition: "off", scenarioId: "s1", value: 0 },
+          { condition: "on", scenarioId: "s2", value: 4 },
+          { condition: "on", scenarioId: "s2", value: 4 },
+          { condition: "off", scenarioId: "s2", value: 0 },
+          { condition: "off", scenarioId: "s2", value: 0 },
+        ],
+        "on",
+        "off",
+      );
+      expect(result.n).toBe(2);
+      expect(result.differences).toEqual([2, 4]);
+      expect(result.meanDifference).toBe(3);
+      expect(result.standardDeviation).toBeCloseTo(Math.SQRT2, 10);
+      expect(result.standardError).toBeCloseTo(1, 10);
+      expect(result.confidenceInterval.lower).toBeCloseTo(1.04, 10);
+      expect(result.confidenceInterval.upper).toBeCloseTo(4.96, 10);
+    }),
+  );
 
-  it("throws when no scenario has both conditions", () => {
-    expect(() =>
-      pairedComparison([{ scenarioId: "s1", condition: "on", value: 1 }], "on", "off"),
-    ).toThrow(/No scenarios/);
-  });
+  it.effect("fails when no scenario has both conditions", () =>
+    Effect.gen(function* () {
+      const error = yield* Effect.flip(
+        pairedComparison(
+          [{ condition: "on", scenarioId: "s1", value: 1 }],
+          "on",
+          "off",
+        ),
+      );
+      expect(error.message).toContain("No scenarios");
+    }),
+  );
 
-  it("computes normal quantiles", () => {
-    expect(normalQuantile(0.5)).toBeCloseTo(0, 8);
-    expect(normalQuantile(0.975)).toBeCloseTo(1.959964, 5);
-    expect(normalQuantile(0.8)).toBeCloseTo(0.841621, 5);
-    expect(normalQuantile(0.025)).toBeCloseTo(-1.959964, 5);
-  });
+  it.effect("computes normal quantiles", () =>
+    Effect.gen(function* () {
+      expect(yield* normalQuantile(0.5)).toBeCloseTo(0, 8);
+      expect(yield* normalQuantile(0.975)).toBeCloseTo(1.959964, 5);
+      expect(yield* normalQuantile(0.8)).toBeCloseTo(0.841621, 5);
+      expect(yield* normalQuantile(0.025)).toBeCloseTo(-1.959964, 5);
+    }),
+  );
 
-  it("plans a paired sample size", () => {
-    const plan = planPairedSampleSize({
-      alpha: 0.05,
-      power: 0.8,
-      effect: 1,
-      standardDeviation: 1,
-    });
-    expect(plan.requiredScenarios).toBe(8);
-    expect(plan.zAlpha).toBeCloseTo(1.959964, 5);
-    expect(plan.zPower).toBeCloseTo(0.841621, 5);
-    expect(
-      planPairedSampleSize({ alpha: 0.05, power: 0.8, effect: 0.5, standardDeviation: 1 })
-        .requiredScenarios,
-    ).toBe(32);
-  });
+  it.effect("plans a paired sample size", () =>
+    Effect.gen(function* () {
+      const plan = yield* planPairedSampleSize({
+        alpha: 0.05,
+        effect: 1,
+        power: 0.8,
+        standardDeviation: 1,
+      });
+      expect(plan.requiredScenarios).toBe(8);
+      expect(plan.zAlpha).toBeCloseTo(1.959964, 5);
+      expect(plan.zPower).toBeCloseTo(0.841621, 5);
+      const tighter = yield* planPairedSampleSize({
+        alpha: 0.05,
+        effect: 0.5,
+        power: 0.8,
+        standardDeviation: 1,
+      });
+      expect(tighter.requiredScenarios).toBe(32);
+    }),
+  );
 });

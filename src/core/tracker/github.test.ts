@@ -1,56 +1,58 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { defaultGitHubTrackerConfig } from "./config";
-import { compareSemver, makeGitHubTracker } from "./github";
+
 import type { CommandOptions, CommandResult, CommandRunner } from "./types";
 
-type Call = {
+import { defaultGitHubTrackerConfig } from "./config";
+import { compareSemver, makeGitHubTracker } from "./github";
+
+interface Call {
+  args: readonly string[];
   command: string;
-  args: ReadonlyArray<string>;
   options?: CommandOptions;
-};
+}
 
 function fakeRunner(
   respond: (call: Call) => CommandResult,
-): { run: CommandRunner; calls: Array<Call> } {
-  const calls: Array<Call> = [];
+): { calls: Call[]; run: CommandRunner; } {
+  const calls: Call[] = [];
   const run: CommandRunner = (command, args, options) =>
     Effect.sync(() => {
       const call: Call = {
-        command,
         args: [...args],
+        command,
         ...(options !== undefined ? { options } : {}),
       };
       calls.push(call);
       return respond(call);
     });
-  return { run, calls };
+  return { calls, run };
 }
 
 const versionOutput = "gh version 2.103.2 (2026-10-23)\nhttps://github.com/cli/cli/releases/tag/v2.103.2\n";
 const authOutput = "github.com\n  ✓ Logged in to github.com account cdierkens (keyring)\n";
 const issueJson = {
-  number: 12,
-  title: "Add setup-repo skill",
-  state: "OPEN",
-  labels: [{ name: "skill" }, { name: "idea" }],
-  url: "https://github.com/cdierkens/skills/issues/12",
   body: "Do the thing.",
+  labels: [{ name: "skill" }, { name: "idea" }],
+  number: 12,
+  state: "OPEN",
+  title: "Add setup-repo skill",
+  url: "https://github.com/cdierkens/skills/issues/12",
 };
-const ok = (stdout = ""): CommandResult => ({ exitCode: 0, stdout, stderr: "" });
+const ok = (stdout = ""): CommandResult => ({ exitCode: 0, stderr: "", stdout });
 
 describe("makeGitHubTracker check", () => {
   it.effect("reports ok and passes non-interactive env and cwd", () =>
     Effect.gen(function* () {
-      const { run, calls } = fakeRunner((call) => {
+      const { calls, run } = fakeRunner((call) => {
         if (call.args[0] === "--version") return ok(versionOutput);
         if (call.args[0] === "auth") return ok(authOutput);
-        return { exitCode: 1, stdout: "", stderr: "unexpected" };
+        return { exitCode: 1, stderr: "unexpected", stdout: "" };
       });
       const tracker = makeGitHubTracker({
         config: defaultGitHubTrackerConfig,
-        run,
         cwd: "/tmp/project",
+        run,
       });
       const result = yield* tracker.check();
       expect(result.ok).toBe(true);
@@ -69,8 +71,8 @@ describe("makeGitHubTracker check", () => {
     Effect.gen(function* () {
       const { run } = fakeRunner(() => ({
         exitCode: 127,
-        stdout: "",
         stderr: "spawn gh ENOENT",
+        stdout: "",
       }));
       const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
       const result = yield* tracker.check();
@@ -86,7 +88,7 @@ describe("makeGitHubTracker check", () => {
         if (call.args[0] === "--version") {
           return ok("gh version 2.3.0 (2023-01-01)\n");
         }
-        return { exitCode: 1, stdout: "", stderr: "You are not logged into any GitHub hosts." };
+        return { exitCode: 1, stderr: "You are not logged into any GitHub hosts.", stdout: "" };
       });
       const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
       const result = yield* tracker.check();
@@ -103,17 +105,17 @@ describe("makeGitHubTracker check", () => {
 describe("makeGitHubTracker issue operations", () => {
   it.effect("lists issues with explicit JSON fields and filters", () =>
     Effect.gen(function* () {
-      const { run, calls } = fakeRunner(() => ok(JSON.stringify([issueJson])));
+      const { calls, run } = fakeRunner(() => ok(JSON.stringify([issueJson])));
       const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
-      const issues = yield* tracker.listIssues({ state: "open", labels: ["skill"], limit: 5 });
+      const issues = yield* tracker.listIssues({ labels: ["skill"], limit: 5, state: "open" });
       expect(issues).toEqual([
         {
-          number: 12,
-          title: "Add setup-repo skill",
-          state: "open",
-          labels: ["skill", "idea"],
-          url: "https://github.com/cdierkens/skills/issues/12",
           body: "Do the thing.",
+          labels: ["skill", "idea"],
+          number: 12,
+          state: "open",
+          title: "Add setup-repo skill",
+          url: "https://github.com/cdierkens/skills/issues/12",
         },
       ]);
       expect(calls[0]?.args).toEqual([
@@ -143,21 +145,21 @@ describe("makeGitHubTracker issue operations", () => {
 
   it.effect("creates an issue through stdin and returns its number and URL", () =>
     Effect.gen(function* () {
-      const { run, calls } = fakeRunner(() =>
+      const { calls, run } = fakeRunner(() =>
         ok("https://github.com/cdierkens/skills/issues/42\n"),
       );
       const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
       const issue = yield* tracker.createIssue({
-        title: "New skill",
         body: "Body text",
         labels: ["skill"],
+        title: "New skill",
       });
       expect(issue).toMatchObject({
-        number: 42,
-        title: "New skill",
-        state: "open",
-        labels: ["skill"],
         body: "Body text",
+        labels: ["skill"],
+        number: 42,
+        state: "open",
+        title: "New skill",
         url: "https://github.com/cdierkens/skills/issues/42",
       });
       expect(calls[0]?.args).toEqual([
@@ -176,17 +178,17 @@ describe("makeGitHubTracker issue operations", () => {
 
   it.effect("comments, updates, and closes issues non-interactively", () =>
     Effect.gen(function* () {
-      const { run, calls } = fakeRunner((call) => {
+      const { calls, run } = fakeRunner((call) => {
         if (call.args[1] === "view") return ok(JSON.stringify(issueJson));
         return ok();
       });
       const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
       yield* tracker.commentOnIssue(12, "Looks good");
       const updated = yield* tracker.updateIssue(12, {
-        title: "Renamed",
-        body: "New body",
         addLabels: ["ready"],
+        body: "New body",
         removeLabels: ["idea"],
+        title: "Renamed",
       });
       yield* tracker.closeIssue(12);
       expect(updated.number).toBe(12);
@@ -213,13 +215,13 @@ describe("makeGitHubTracker issue operations", () => {
 
   it.effect("maps auth, rate limit, invalid output, and invalid JSON into typed errors", () =>
     Effect.gen(function* () {
-      let mode: "auth" | "rate" | "json" | "schema" = "auth";
+      let mode: "auth" | "json" | "rate" | "schema" = "auth";
       const { run } = fakeRunner(() => {
         if (mode === "auth") {
-          return { exitCode: 1, stdout: "", stderr: "To get started with GitHub CLI, run gh auth login" };
+          return { exitCode: 1, stderr: "To get started with GitHub CLI, run gh auth login", stdout: "" };
         }
         if (mode === "rate") {
-          return { exitCode: 1, stdout: "", stderr: "API rate limit exceeded" };
+          return { exitCode: 1, stderr: "API rate limit exceeded", stdout: "" };
         }
         if (mode === "json") return ok("not json");
         return ok(JSON.stringify({ unexpected: true }));

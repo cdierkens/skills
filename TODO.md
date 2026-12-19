@@ -6,7 +6,16 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/tracker-adapter-setup-repo` with the first tracker slice. CI passes on Node 24, and `main` is protected with required `check`, PRs, linear history, and no direct pushes. Next: review and merge PR #1, then start the next skill slice. Risks R11 through R19 are tracked.
+Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/tracker-adapter-setup-repo` with the tracker slice and Effect guardrails. Next: commit and push the guardrail refactor to PR #1, then review and merge. Risks R11 through R20 are tracked.
+
+## Effect guardrails
+
+- [x] Port PokeDojo's type-checked ESLint stack and Effect rules
+- [x] Block raw try/catch, throw, Promise wrappers, silent recovery, sync Schema decoders, type assertions, console, process.exit, and Node fs/child_process imports in app code
+- [x] Refactor core, CLI, skill scripts, and tests to use Effect services and typed errors
+- [x] Add `engineering/effect-preflight` skill and eval scenarios
+- [x] Add mandatory Effect rules to `AGENTS.md` and record ADR 0010
+- [x] Pin TypeScript to 6.x for typescript-eslint compatibility and log R20
 
 ## Decision log
 
@@ -21,6 +30,7 @@ Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/
 | 7 | License | accepted 2026-12-19 | MIT |
 | 8 | GitHub governance | accepted 2026-12-19 | Trunk-based `main` with required CI; short-lived branches and PRs with squash merge; GitHub Issues with `bug`, `idea`, `skill` labels; ADRs for structure; dogfood SDLC skills; defer versions and tags |
 | 9 | Code management and issue tracking | accepted 2026-12-19 | GitHub for code; GitHub Issues via a tracker adapter over `gh`; per-repo `docs/agents/issue-tracker.md` config; skills express tracker operations; `gh` is a checked runtime prerequisite behind an injected command runner; local Markdown next, other trackers on demand |
+| 10 | Effect guardrails and lint | accepted 2026-12-19 | Port PokeDojo's type-checked ESLint stack; block escape hatches with `no-restricted-syntax` and import rules; require Effect services, typed errors, Schema Effect decoding, and Console; add `effect-preflight` skill; pin TypeScript 6.x |
 
 ## Research and constraints
 
@@ -72,7 +82,7 @@ Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/
 - [ ] Bootstrap skill: expand `setup-repo` with AGENTS.md pointer and label setup
 - [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
 - [ ] Engineering rule skill: limited comments
-- [ ] Engineering rule skill: TypeScript, Effect, and testing defaults
+- [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
 - [ ] SDLC slice: spec, tickets, implement, review
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [ ] Meta skill: audit existing skills against layout, eval, and measurement rules

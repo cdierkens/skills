@@ -1,65 +1,88 @@
+import { Effect, Schema } from "effect";
 import { parseDocument } from "yaml";
 
-export type SkillFrontmatter = {
-  name: string;
+import { errorMessage, firstLine, FrontmatterError } from "./errors";
+
+const FrontmatterSchema = Schema.Struct({
+  description: Schema.String,
+  "disable-model-invocation": Schema.optionalKey(Schema.Boolean),
+  name: Schema.String,
+});
+
+export interface ParsedSkill {
+  body: string;
+  data: SkillFrontmatter;
+}
+
+export interface SkillFrontmatter {
   description: string;
   disableModelInvocation?: boolean;
-};
-
-export type FrontmatterResult =
-  | { ok: true; data: SkillFrontmatter; body: string }
-  | { ok: false; error: string };
-
-export function parseFrontmatter(raw: string): FrontmatterResult {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
-  if (!match) {
-    return { ok: false, error: "missing YAML frontmatter block delimited by ---" };
-  }
-  const yamlSource = match[1] ?? "";
-  const body = match[2] ?? "";
-  let doc;
-  try {
-    doc = parseDocument(yamlSource, { strict: true, uniqueKeys: true });
-  } catch (error) {
-    return { ok: false, error: `invalid YAML: ${errorMessage(error)}` };
-  }
-  if (doc.errors.length > 0) {
-    return { ok: false, error: `invalid YAML: ${firstLine(doc.errors[0]?.message ?? "parse error")}` };
-  }
-  let data: unknown;
-  try {
-    data = doc.toJS();
-  } catch (error) {
-    return { ok: false, error: `invalid YAML: ${errorMessage(error)}` };
-  }
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
-    return { ok: false, error: "frontmatter must be a YAML mapping" };
-  }
-  const record = data as Record<string, unknown>;
-  const name = record.name;
-  const description = record.description;
-  if (typeof name !== "string" || name.trim() === "") {
-    return { ok: false, error: "frontmatter name must be a non-empty string" };
-  }
-  if (typeof description !== "string" || description.trim() === "") {
-    return { ok: false, error: "frontmatter description must be a non-empty string" };
-  }
-  const disable = record["disable-model-invocation"];
-  if (disable !== undefined && typeof disable !== "boolean") {
-    return { ok: false, error: "disable-model-invocation must be a boolean" };
-  }
-  const dataOut: SkillFrontmatter = {
-    name: name.trim(),
-    description: description.trim(),
-  };
-  if (disable !== undefined) dataOut.disableModelInvocation = disable;
-  return { ok: true, data: dataOut, body };
+  name: string;
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function firstLine(text: string): string {
-  return text.split("\n")[0] ?? text;
+export function parseFrontmatter(
+  raw: string,
+): Effect.Effect<ParsedSkill, FrontmatterError> {
+  return Effect.gen(function* () {
+    const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(raw);
+    if (!match) {
+      return yield* Effect.fail(
+        new FrontmatterError({
+          message: "missing YAML frontmatter block delimited by ---",
+        }),
+      );
+    }
+    const document = parseDocument(match[1] ?? "", {
+      strict: true,
+      uniqueKeys: true,
+    });
+    const yamlError = document.errors[0];
+    if (yamlError !== undefined) {
+      return yield* Effect.fail(
+        new FrontmatterError({
+          message: `invalid YAML: ${firstLine(yamlError.message)}`,
+        }),
+      );
+    }
+    const rawData = yield* Effect.try({
+      catch: (error) =>
+        new FrontmatterError({
+          message: `invalid YAML: ${errorMessage(error)}`,
+        }),
+      try: () => document.toJS(),
+    });
+    const decoded = yield* Schema.decodeUnknownEffect(FrontmatterSchema)(
+      rawData,
+    ).pipe(
+      Effect.mapError(
+        (error) =>
+          new FrontmatterError({
+            message: `invalid frontmatter: ${firstLine(errorMessage(error))}`,
+          }),
+      ),
+    );
+    const name = decoded.name.trim();
+    const description = decoded.description.trim();
+    if (name === "") {
+      return yield* Effect.fail(
+        new FrontmatterError({
+          message: "frontmatter name must be a non-empty string",
+        }),
+      );
+    }
+    if (description === "") {
+      return yield* Effect.fail(
+        new FrontmatterError({
+          message: "frontmatter description must be a non-empty string",
+        }),
+      );
+    }
+    const disableModelInvocation = decoded["disable-model-invocation"];
+    const data: SkillFrontmatter = {
+      description,
+      name,
+      ...(disableModelInvocation !== undefined ? { disableModelInvocation } : {}),
+    };
+    return { body: match[2] ?? "", data };
+  });
 }

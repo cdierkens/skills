@@ -1,18 +1,16 @@
+export { nodeCommandRunner } from "./command-runner";
 export {
-  TrackerConfigSchema,
   defaultGitHubTrackerConfig,
   parseTrackerConfigMarkdown,
   readTrackerConfigFile,
   renderTrackerConfigMarkdown,
-  trackerConfigPath,
-  trackerConfigRelativePath,
-  writeTrackerConfigFile,
   type TrackerConfig,
+  trackerConfigPath,
+  TrackerConfigSchema,
+  writeTrackerConfigFile,
 } from "./config";
-export { nodeCommandRunner } from "./command-runner";
 export { compareSemver, makeGitHubTracker } from "./github";
 export {
-  trackerError,
   type CommandOptions,
   type CommandResult,
   type CommandRunner,
@@ -21,6 +19,7 @@ export {
   type IssueUpdate,
   type TrackerAdapter,
   type TrackerCheck,
+  trackerError,
   type TrackerError,
   type TrackerErrorCode,
   type TrackerIssue,

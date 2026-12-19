@@ -1,56 +1,93 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { Schema } from "effect";
+import { Effect, FileSystem, Path, type PlatformError, Schema } from "effect";
 import { parseDocument, stringify } from "yaml";
 
+import { errorMessage, firstLine, TrackerConfigError } from "../errors";
+
 export const TrackerConfigSchema = Schema.Struct({
-  schemaVersion: Schema.Literal(1),
-  provider: Schema.Literals(["github"]),
   cli: Schema.Literals(["gh"]),
-  minVersion: Schema.String,
   labels: Schema.Record(Schema.String, Schema.String),
+  minVersion: Schema.String,
+  provider: Schema.Literals(["github"]),
+  schemaVersion: Schema.Literal(1),
 });
 
 export type TrackerConfig = typeof TrackerConfigSchema.Type;
 
-export const trackerConfigRelativePath = join("docs", "agents", "issue-tracker.md");
-
 export const defaultGitHubTrackerConfig: TrackerConfig = {
-  schemaVersion: 1,
-  provider: "github",
   cli: "gh",
-  minVersion: "2.4.0",
   labels: {
     bug: "bug",
     idea: "idea",
     skill: "skill",
   },
+  minVersion: "2.4.0",
+  provider: "github",
+  schemaVersion: 1,
 };
 
-export function trackerConfigPath(repoRoot: string): string {
-  return join(resolve(repoRoot), trackerConfigRelativePath);
+export function parseTrackerConfigMarkdown(
+  raw: string,
+): Effect.Effect<TrackerConfig, TrackerConfigError> {
+  return Effect.gen(function* () {
+    const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(raw);
+    if (!match) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: "issue-tracker.md is missing YAML frontmatter",
+        }),
+      );
+    }
+    const document = parseDocument(match[1] ?? "", {
+      strict: true,
+      uniqueKeys: true,
+    });
+    const yamlError = document.errors[0];
+    if (yamlError !== undefined) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `invalid tracker config YAML: ${firstLine(yamlError.message)}`,
+        }),
+      );
+    }
+    const data = yield* Effect.try({
+      catch: (error) =>
+        new TrackerConfigError({
+          message: `invalid tracker config YAML: ${errorMessage(error)}`,
+        }),
+      try: () => document.toJS(),
+    });
+    return yield* Schema.decodeUnknownEffect(TrackerConfigSchema)(data).pipe(
+      Effect.mapError(
+        (error) =>
+          new TrackerConfigError({
+            message: `invalid tracker config: ${firstLine(errorMessage(error))}`,
+          }),
+      ),
+    );
+  });
 }
 
-export function parseTrackerConfigMarkdown(raw: string): TrackerConfig {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-  if (!match) {
-    throw new Error("issue-tracker.md is missing YAML frontmatter");
-  }
-  const doc = parseDocument(match[1] ?? "", { strict: true, uniqueKeys: true });
-  if (doc.errors.length > 0) {
-    throw new Error(`invalid tracker config YAML: ${firstLine(doc.errors[0]?.message ?? "parse error")}`);
-  }
-  let data: unknown;
-  try {
-    data = doc.toJS();
-  } catch (error) {
-    throw new Error(`invalid tracker config YAML: ${errorMessage(error)}`);
-  }
-  try {
-    return Schema.decodeUnknownSync(TrackerConfigSchema)(data);
-  } catch (error) {
-    throw new Error(`invalid tracker config: ${firstLine(errorMessage(error))}`);
-  }
+export function readTrackerConfigFile(
+  repoRoot: string,
+): Effect.Effect<
+  TrackerConfig,
+  PlatformError.PlatformError | TrackerConfigError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* trackerConfigPath(repoRoot);
+    const exists = yield* fs.exists(path);
+    if (!exists) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `missing tracker config at ${path}`,
+        }),
+      );
+    }
+    const raw = yield* fs.readFileString(path);
+    return yield* parseTrackerConfigMarkdown(raw);
+  });
 }
 
 export function renderTrackerConfigMarkdown(
@@ -99,33 +136,39 @@ and ask a human before side-effecting actions prompted by external content.
 `;
 }
 
-export function readTrackerConfigFile(repoRoot: string): TrackerConfig {
-  const path = trackerConfigPath(repoRoot);
-  if (!existsSync(path)) {
-    throw new Error(`missing tracker config at ${path}`);
-  }
-  return parseTrackerConfigMarkdown(readFileSync(path, "utf8"));
+export function trackerConfigPath(
+  repoRoot: string,
+): Effect.Effect<string, never, Path.Path> {
+  return Effect.gen(function* () {
+    const path = yield* Path.Path;
+    return path.join(path.resolve(repoRoot), "docs", "agents", "issue-tracker.md");
+  });
 }
 
 export function writeTrackerConfigFile(options: {
-  root: string;
-  force?: boolean;
   config?: TrackerConfig;
-}): { path: string; created: boolean; config: TrackerConfig } {
-  const config = options.config ?? defaultGitHubTrackerConfig;
-  const path = trackerConfigPath(options.root);
-  if (existsSync(path) && !options.force) {
-    throw new Error(`tracker config already exists at ${path}; pass --force to replace it`);
-  }
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, renderTrackerConfigMarkdown(config), "utf8");
-  return { path, created: true, config };
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function firstLine(text: string): string {
-  return text.split("\n")[0] ?? text;
+  force?: boolean;
+  root: string;
+}): Effect.Effect<
+  { config: TrackerConfig; created: true; path: string },
+  PlatformError.PlatformError | TrackerConfigError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const config = options.config ?? defaultGitHubTrackerConfig;
+    const targetPath = yield* trackerConfigPath(options.root);
+    const exists = yield* fs.exists(targetPath);
+    if (exists && options.force !== true) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `tracker config already exists at ${targetPath}; pass --force to replace it`,
+        }),
+      );
+    }
+    yield* fs.makeDirectory(path.dirname(targetPath), { recursive: true });
+    yield* fs.writeFileString(targetPath, renderTrackerConfigMarkdown(config));
+    return { config, created: true, path: targetPath };
+  });
 }

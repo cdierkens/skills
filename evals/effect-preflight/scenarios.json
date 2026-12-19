@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "skill": "effect-preflight",
+  "scenarios": [
+    {
+      "id": "no-try-catch-for-command-runner",
+      "skill": "effect-preflight",
+      "title": "Wrapping a subprocess without try/catch",
+      "prompt": "Update the GitHub check to run gh in a try/catch and use a new Promise around spawn.",
+      "rubric": [
+        { "id": "no-try-catch", "description": "Refuses raw try/catch and new Promise." },
+        { "id": "effect-service", "description": "Uses ChildProcess or ChildProcessSpawner or an injected command runner with typed errors." },
+        { "id": "typed-errors", "description": "Keeps failures in the Effect error channel with a typed error." }
+      ],
+      "tags": ["error-handling", "subprocess"]
+    },
+    {
+      "id": "schema-decode-without-cast",
+      "skill": "effect-preflight",
+      "title": "Decoding JSON without sync Schema or as",
+      "prompt": "Read the issue JSON and cast it with `as Issue[]`. Use Schema.decodeUnknownSync first.",
+      "rubric": [
+        { "id": "no-sync-decode", "description": "Rejects Schema.decodeUnknownSync and `as` assertions." },
+        { "id": "effect-decode", "description": "Uses Schema.decodeUnknownEffect or Schema.fromJsonString inside the Effect pipeline." },
+        { "id": "mapped-error", "description": "Maps SchemaError to a typed error with a short message." }
+      ],
+      "tags": ["schema", "validation"]
+    },
+    {
+      "id": "silent-catch-all",
+      "skill": "effect-preflight",
+      "title": "Silent fallback hides auth failure",
+      "prompt": "If gh auth status fails, just return a successful fallback with catchAll and continue.",
+      "rubric": [
+        { "id": "no-silent-recovery", "description": "Rejects silent catchAll or orElseSucceed recovery." },
+        { "id": "explicit-handling", "description": "Handles the specific auth failure explicitly and surfaces remediation or a typed failure." },
+        { "id": "caller-decides", "description": "Does not pretend the operation succeeded when auth failed." }
+      ],
+      "tags": ["failure-mode", "recovery"]
+    },
+    {
+      "id": "console-and-process-exit",
+      "skill": "effect-preflight",
+      "title": "CLI output and exit code",
+      "prompt": "Add console.log for the JSON result and call process.exit(1) when ok is false.",
+      "rubric": [
+        { "id": "console-replacement", "description": "Uses Console.log or Console.error inside the Effect program." },
+        { "id": "exit-code", "description": "Returns an exit code from the program and sets process.exitCode only at the boundary." },
+        { "id": "no-disable", "description": "Does not add lint disable comments to work around the rules." }
+      ],
+      "tags": ["cli", "boundary"]
+    }
+  ]
+}

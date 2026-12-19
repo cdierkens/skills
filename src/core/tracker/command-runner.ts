@@ -1,58 +1,34 @@
-import { spawn } from "node:child_process";
-import { Effect } from "effect";
-import type { CommandOptions, CommandResult, CommandRunner } from "./types";
+import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
-export const nodeCommandRunner: CommandRunner = (
+import { Effect, Stream } from "effect";
+import { ChildProcess } from "effect/process";
+
+import type { CommandOptions, CommandRunner } from "./types";
+
+export const nodeCommandRunner: CommandRunner<ChildProcessSpawner> = (
   command: string,
-  args: ReadonlyArray<string>,
+  args: readonly string[],
   options: CommandOptions = {},
 ) =>
-  Effect.promise(
-    () =>
-      new Promise<CommandResult>((resolve) => {
-        let child;
-        try {
-          child = spawn(command, [...args], {
-            cwd: options.cwd,
-            env: { ...process.env, ...(options.env ?? {}) },
-            stdio: ["pipe", "pipe", "pipe"],
-          });
-        } catch (error) {
-          resolve({
-            exitCode: 127,
-            stdout: "",
-            stderr: error instanceof Error ? error.message : String(error),
-          });
-          return;
-        }
-        let stdout = "";
-        let stderr = "";
-        let settled = false;
-        const finish = (result: CommandResult) => {
-          if (settled) return;
-          settled = true;
-          resolve(result);
-        };
-        child.stdout?.on("data", (chunk: Buffer | string) => {
-          stdout += chunk.toString();
-        });
-        child.stderr?.on("data", (chunk: Buffer | string) => {
-          stderr += chunk.toString();
-        });
-        child.on("error", (error: NodeJS.ErrnoException) => {
-          finish({
-            exitCode: error.code === "ENOENT" ? 127 : 1,
-            stdout,
-            stderr: error.message,
-          });
-        });
-        child.on("close", (code) => {
-          finish({ exitCode: code ?? 1, stdout, stderr });
-        });
-        if (options.input !== undefined) {
-          child.stdin?.end(options.input);
-        } else {
-          child.stdin?.end();
-        }
-      }),
+  Effect.scoped(
+    Effect.gen(function* () {
+      const handle = yield* ChildProcess.make(command, [...args], {
+        ...(options.cwd !== undefined ? { cwd: options.cwd } : {}),
+        ...(options.env !== undefined
+          ? { env: { ...options.env }, extendEnv: true }
+          : {}),
+        ...(options.input !== undefined
+          ? { stdin: Stream.encodeText(Stream.make(options.input)) }
+          : {}),
+      });
+      const [stdout, stderr, exitCode] = yield* Effect.all(
+        [
+          Stream.mkString(Stream.decodeText(handle.stdout)),
+          Stream.mkString(Stream.decodeText(handle.stderr)),
+          handle.exitCode,
+        ],
+        { concurrency: "unbounded" },
+      );
+      return { exitCode: Number(exitCode), stderr, stdout };
+    }),
   );
