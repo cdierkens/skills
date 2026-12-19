@@ -24,13 +24,13 @@ discover -> [challenge] -> H1 -> document -> [challenge] -> H5? -> spec -> [chal
   -> update-knowledge -> [challenge] -> H5?
 ```
 
-The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after deterministic verification in `verify-change`. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, ticket drafts, and knowledge updates, and `review-change` owns change review. The built stage skills are `discover`, `document`, `write-spec`, `write-plan`, `split-tickets`, `implement-ticket`, `verify-change`, `review-change`, `integrate-change`, and `update-knowledge`. `discover` writes the discovery artifact and stops at H1; `document` writes the cited brief from the selected discovery; `write-spec` writes the spec from the brief when present; `write-plan` turns an active spec and brief into vertical slices; `split-tickets` requires the approved spec and challenge-passed plan; `verify-change` runs deterministic checks and maps acceptance criteria; `integrate-change` merges only with explicit H4 approval and verifies the resulting state; `update-knowledge` writes a cited knowledge update record from a verified merged change, routes durable decisions and glossary terms through H5, and hands off to the knowledge challenge.
+The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after deterministic verification in `verify-change`. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, ticket drafts, and knowledge updates, and `review-change` owns change review. The built stage skills are `discover`, `document`, `write-spec`, `write-plan`, `split-tickets`, `implement-ticket`, `verify-change`, `review-change`, `integrate-change`, and `update-knowledge`. `discover` writes the discovery artifact, audits comparable public products when a public product category exists, and stops at H1; `document` writes the cited brief from the selected discovery; `write-spec` writes the spec from the brief when present; `write-plan` turns an active spec and brief into vertical slices; `split-tickets` requires the approved spec and challenge-passed plan; `verify-change` runs deterministic checks and maps acceptance criteria; `integrate-change` merges only with explicit H4 approval and verifies the resulting state; `update-knowledge` writes a cited knowledge update record from a verified merged change, routes durable decisions and glossary terms through H5, and hands off to the knowledge challenge.
 
 ## Stages
 
 | Stage | Skill | Input | Output artifact | Adversarial check | Human gate | Current state |
 | --- | --- | --- | --- | --- | --- | --- |
-| Discover | `discover` | Goal or prompt, repo, docs, issues, recent changes, tests, metrics, logs | `docs/discoveries/YYYY-MM-DD-<slug>.md` | Try to falsify the evidence, duplicate work, and ranking | H1 select focus | First pass on PR #6 |
+| Discover | `discover` | Goal or prompt, repo, docs, issues, recent changes, tests, metrics, logs, comparable products | `docs/discoveries/YYYY-MM-DD-<slug>.md` | Try to falsify the evidence, duplicate work, comparable-product pattern matching, and ranking | H1 select focus | First pass on PR #6; pattern matching added |
 | Document | `document` | Selected active discovery with H1 selection, repo, relevant docs and data | `docs/briefs/YYYY-MM-DD-<slug>.md` plus cited current-state doc updates | Verify every claim against source and find contradictions or missing constraints | H5 when a decision or term changes | First pass on PR #7 |
 | Spec | `write-spec` | Brief (target state), user intent, repo context | `docs/specs/YYYY-MM-DD-<slug>.md` | Try to break clarity, scope, testability, and alternatives | H2 approve spec | First pass on PR #4 |
 | Plan | `write-plan` | Approved spec, brief when present, repo | `docs/plans/YYYY-MM-DD-<slug>.md` | Try to break feasibility, ordering, test strategy, docs, rollback, and risk | None here; plan and tickets share H3 | First pass on PR #7 |
@@ -48,9 +48,10 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 1. Read the goal, constraints, `AGENTS.md`, docs, open issues, recent changes, and health signals.
 2. Collect evidence for gaps, risks, broken workflows, and opportunities that could be the next unit of work.
-3. Rank candidates by impact, confidence, effort, risk, and reversibility. Separate facts from guesses and state what evidence would change the ranking.
-4. Run the adversarial check: look for already solved work, duplicates, weak evidence, hidden cost, and better alternatives.
-5. Stop for H1. The human selects the candidate; discovery never creates a ticket on its own.
+3. Run pattern matching when a public product category exists: audit 2 to 5 comparable sites or tools and record table stakes, what works, gaps here, non-examples, and differentiation opportunities with URLs and access dates. Record not applicable or unavailable sources instead of inventing competitor evidence.
+4. Rank candidates by impact, confidence, effort, risk, and reversibility. Separate facts from guesses and state what evidence would change the ranking.
+5. Run the adversarial check: look for already solved work, duplicates, weak evidence, shallow pattern matching, hidden cost, and better alternatives.
+6. Stop for H1. The human selects the candidate; discovery never creates a ticket on its own.
 
 ### Document
 
@@ -126,7 +127,7 @@ Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix f
 
 | Artifact | What the adversarial check tries to break |
 | --- | --- |
-| Discovery | Weak evidence, duplicates, already-solved work, hidden cost, better alternatives, unsupported confidence |
+| Discovery | Weak evidence, duplicates, already-solved work, shallow or missing comparable-product pattern matching, hidden cost, better alternatives, unsupported confidence |
 | Brief | Citations that do not resolve, contradictions with code, stale docs, missing constraints, duplicated glossary terms |
 | Spec | Vague success signals, untestable requirements, solution bias, missing non-goals, unexamined edge cases, contradiction with the brief |
 | Plan | Infeasible steps, wrong order, missing tests, missing migrations or docs updates, hidden dependencies, scope creep, no rollback |

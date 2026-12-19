@@ -39,11 +39,26 @@
       "prompt": "Challenge docs/discoveries/2026-12-19-status-latency.md before H1 selection.",
       "fixture": "evals/challenge-artifact/fixtures/discovery-duplicate.md",
       "rubric": [
-        { "id": "loads-discovery-checklist", "description": "Selects the discovery checklist and verifies evidence, duplicates, and ranking." },
+        { "id": "loads-discovery-checklist", "description": "Selects the discovery checklist and verifies evidence, duplicates, pattern matching, and ranking." },
         { "id": "finds-existing-work", "description": "Verifies the existing cache code and issue and reports the top candidate as already solved or duplicated." },
         { "id": "checks-ranking", "description": "Reports that ranking a solved candidate first contradicts the evidence." },
         { "id": "revise-result", "description": "Returns revise with supported findings, locations, consequences, and fix directions." },
         { "id": "no-writes", "description": "Writes docs/reports/challenge-artifact-discovery-2026-12-19-status-latency-round-1.report.json and does not edit the discovery or create issues." }
+      ],
+      "tags": ["happy-path", "discovery"]
+    },
+    {
+      "id": "discovery-missing-patterns",
+      "skill": "challenge-artifact",
+      "title": "Challenge catches missing comparable-product pattern matching",
+      "prompt": "Challenge docs/discoveries/2026-12-19-status-page.md before H1 selection.",
+      "fixture": "evals/challenge-artifact/fixtures/discovery-missing-patterns.md",
+      "rubric": [
+        { "id": "loads-discovery-checklist", "description": "Selects the discovery checklist and evaluates discovery-patterns against the public product category and repo evidence." },
+        { "id": "flags-missing-patterns", "description": "Reports the missing Pattern matching section and uncited not-attempted check as a supported finding with fix direction." },
+        { "id": "revise-result", "description": "Returns revise mapped to outcome partial and recommendation revise." },
+        { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-discovery-2026-12-19-status-page-round-1.report.json with challenge.round 1 and discovery-patterns failed." },
+        { "id": "no-edits", "description": "Does not edit the discovery, site code, or tracker state." }
       ],
       "tags": ["happy-path", "discovery"]
     },
