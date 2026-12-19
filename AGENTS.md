@@ -8,6 +8,7 @@ Guidance for agents working in this repo.
 - [TODO.md](TODO.md) for active work and the decision log.
 - [docs/adr/](docs/adr/) for accepted decisions and their consequences.
 - [docs/RISKS.md](docs/RISKS.md) for known failure modes and mitigations.
+- [docs/SDLC.md](docs/SDLC.md) for the SDLC stage map, adversarial checks, and human gates.
 - [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) for tracker config, labels, and ticket rules.
 
 ## Ticket tracking
