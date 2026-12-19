@@ -6,7 +6,20 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. PR #1 merged as `4517308`; `main` is protected with required `check`, PRs, linear history, and no direct pushes. Branch `feat/harden-ticket-tracking` self-hosts `docs/agents/issue-tracker.md`, adds issue and PR templates, creates the missing repo labels, and adds label preview and setup to `setup-repo`. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #4 adds the first SDLC stage skills. Branch `docs/sdlc-map` records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. Next: settle the open decisions, starting with the challenge skill shape and `discover` stage. Risks R11 through R20 are tracked.
+
+## SDLC map
+
+- [x] Write the high-level stage map, adversarial checks, human gates, and borrowed patterns
+- [ ] Decide one generic challenge skill versus per-stage check skills
+- [ ] Build `challenge-artifact` with per-artifact check references
+- [ ] Build `discover` with an evidence-backed discovery artifact and H1 gate
+- [ ] Build `write-plan` with vertical slices and H3 output
+- [ ] Build `document` with cited current-state briefs and H5 routing
+- [ ] Build `verify-change` and `integrate-change`
+- [ ] Build `update-knowledge` with citation and supersession checks
+- [ ] Decide ticket state labels and update `setup-repo` config if adopted
+- [ ] Add generated artifact indexes and structured report contract copies
 
 ## Effect guardrails
 
