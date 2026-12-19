@@ -1,6 +1,8 @@
 import perfectionist from "eslint-plugin-perfectionist";
 import tseslint from "typescript-eslint";
 
+import { noSilentRecovery } from "./eslint-rules/no-silent-recovery.js";
+
 export default tseslint.config(
   {
     ignores: [
@@ -12,6 +14,7 @@ export default tseslint.config(
       "deprecated/**",
       "evals/**",
       "eslint.config.js",
+      "eslint-rules/**",
       ".tmp-build-*/",
     ],
   },
@@ -69,12 +72,6 @@ export default tseslint.config(
         },
         {
           message:
-            "Silent recovery is banned. Do not swallow errors with catchAll returning Effect.succeed/void. Surface a typed error and recover only where the domain allows it.",
-          selector:
-            "CallExpression[callee.property.name=/^(catchAll|catchAllCause|catchAllDefect)$/]:has(ArrowFunctionExpression > CallExpression[callee.object.name='Effect'][callee.property.name=/^(succeed|succeedNone|void)$/])",
-        },
-        {
-          message:
             "Silent recovery is banned. Do not use Effect.orElseSucceed. Handle the typed error explicitly or let the caller decide.",
           selector:
             "CallExpression[callee.object.name='Effect'][callee.property.name='orElseSucceed']",
@@ -102,6 +99,19 @@ export default tseslint.config(
           selector: "CallExpression[callee.object.name='process'][callee.property.name='exit']",
         },
       ],
+    },
+  },
+  {
+    files: ["**/*.ts"],
+    plugins: {
+      local: {
+        rules: {
+          "no-silent-recovery": noSilentRecovery,
+        },
+      },
+    },
+    rules: {
+      "local/no-silent-recovery": "error",
     },
   },
   {

@@ -115,6 +115,13 @@ export function pairedComparison(
         }),
       );
     }
+    if (scenarioIds.length < 2) {
+      return yield* Effect.fail(
+        new StatsError({
+          message: `pairedComparison requires at least 2 paired scenarios (got ${scenarioIds.length}).`,
+        }),
+      );
+    }
     const differences = scenarioIds.map((scenarioId) => {
       const a = aByScenario.get(scenarioId);
       const b = bByScenario.get(scenarioId);
@@ -122,6 +129,14 @@ export function pairedComparison(
     });
     const meanDifference = mean(differences);
     const standardDeviation = sampleStandardDeviation(differences);
+    if (standardDeviation === 0) {
+      return yield* Effect.fail(
+        new StatsError({
+          message:
+            "pairedComparison cannot estimate a confidence interval because all paired differences are identical.",
+        }),
+      );
+    }
     const standardError = standardDeviation / Math.sqrt(scenarioIds.length);
     return {
       conditionA,

@@ -354,11 +354,7 @@ function failure(
       detail,
     });
   }
-  if (
-    lower.includes("rate limit") ||
-    lower.includes("api rate limit") ||
-    lower.includes("http 403")
-  ) {
+  if (lower.includes("rate limit") || lower.includes("abuse detection")) {
     return trackerError("rate_limited", "GitHub API rate limit reached.", {
       command,
       detail,

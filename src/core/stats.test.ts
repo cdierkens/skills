@@ -74,6 +74,36 @@ describe("stats", () => {
     }),
   );
 
+  it.effect("fails with fewer than two paired scenarios or zero variance", () =>
+    Effect.gen(function* () {
+      const single = yield* Effect.flip(
+        pairedComparison(
+          [
+            { condition: "on", scenarioId: "s1", value: 1 },
+            { condition: "off", scenarioId: "s1", value: 0 },
+          ],
+          "on",
+          "off",
+        ),
+      );
+      expect(single.message).toContain("at least 2 paired scenarios");
+
+      const identical = yield* Effect.flip(
+        pairedComparison(
+          [
+            { condition: "on", scenarioId: "s1", value: 2 },
+            { condition: "off", scenarioId: "s1", value: 0 },
+            { condition: "on", scenarioId: "s2", value: 3 },
+            { condition: "off", scenarioId: "s2", value: 1 },
+          ],
+          "on",
+          "off",
+        ),
+      );
+      expect(identical.message).toContain("all paired differences are identical");
+    }),
+  );
+
   it.effect("computes normal quantiles", () =>
     Effect.gen(function* () {
       expect(yield* normalQuantile(0.5)).toBeCloseTo(0, 8);

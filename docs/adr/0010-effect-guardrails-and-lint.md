@@ -16,7 +16,7 @@ This repo runs Effect 4 and must keep the same enforcement strength without copy
   - `throw`
   - `new Promise`
   - `Promise.all/race/any/allSettled`
-  - silent `catchAll*` recovery returning `Effect.succeed/void`
+  - silent `catchAll*` recovery returning `Effect.succeed`, `succeedNone`, `void`, or `sync`, including block-bodied handlers, enforced by a tested local ESLint rule (`eslint-rules/no-silent-recovery.js`)
   - `Effect.orElseSucceed`
   - `Effect.runSync` / `Effect.runSyncExit`
   - synchronous, Either, Promise, and Exit Schema decoders

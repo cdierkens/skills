@@ -213,12 +213,19 @@ describe("makeGitHubTracker issue operations", () => {
     }),
   );
 
-  it.effect("maps auth, rate limit, invalid output, and invalid JSON into typed errors", () =>
+  it.effect("maps auth, forbidden, rate limit, invalid output, and invalid JSON into typed errors", () =>
     Effect.gen(function* () {
-      let mode: "auth" | "json" | "rate" | "schema" = "auth";
+      let mode: "auth" | "forbidden" | "json" | "rate" | "schema" = "auth";
       const { run } = fakeRunner(() => {
         if (mode === "auth") {
           return { exitCode: 1, stderr: "To get started with GitHub CLI, run gh auth login", stdout: "" };
+        }
+        if (mode === "forbidden") {
+          return {
+            exitCode: 1,
+            stderr: "HTTP 403: Resource not accessible by integration",
+            stdout: "",
+          };
         }
         if (mode === "rate") {
           return { exitCode: 1, stderr: "API rate limit exceeded", stdout: "" };
@@ -230,6 +237,10 @@ describe("makeGitHubTracker issue operations", () => {
 
       let error = yield* Effect.flip(tracker.listIssues());
       expect(error.code).toBe("auth_failed");
+
+      mode = "forbidden";
+      error = yield* Effect.flip(tracker.getIssue(1));
+      expect(error.code).toBe("command_failed");
 
       mode = "rate";
       error = yield* Effect.flip(tracker.getIssue(1));

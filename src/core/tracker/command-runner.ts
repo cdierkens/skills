@@ -17,9 +17,10 @@ export const nodeCommandRunner: CommandRunner<ChildProcessSpawner> = (
         ...(options.env !== undefined
           ? { env: { ...options.env }, extendEnv: true }
           : {}),
-        ...(options.input !== undefined
-          ? { stdin: Stream.encodeText(Stream.make(options.input)) }
-          : {}),
+        stdin:
+          options.input !== undefined
+            ? Stream.encodeText(Stream.make(options.input))
+            : "ignore",
       });
       const [stdout, stderr, exitCode] = yield* Effect.all(
         [
