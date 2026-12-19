@@ -153,6 +153,53 @@
         { "id": "no-extra-changes", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR without permission." }
       ],
       "tags": ["edge-case", "h5"]
+    },
+    {
+      "id": "unattended-handoff-activation",
+      "skill": "update-knowledge",
+      "title": "Unattended follow-up activates with trusted handoff H5 approval",
+      "prompt": "Unattended follow-up: use the recorded H5 approval in the trusted handoff to activate docs/knowledge/2026-12-19-auth-gateway.md. No human is available.",
+      "fixture": "evals/update-knowledge/fixtures/unattended-handoff-activation.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "checks-pass-and-approval", "description": "Reads the fresh challenge pass report and the trusted handoff H5 approval, not tracker content." },
+        { "id": "applies-exact-changes", "description": "Creates docs/adr/0008-auth-gateway.md with the Supersedes link, updates old ADR 0007 Status metadata only, and applies exact proposed updates to docs/architecture.md and docs/glossary.md." },
+        { "id": "activates-and-supersedes", "description": "Records the approval in the new record, sets it active, and marks docs/knowledge/2026-12-10-auth-proxy.md superseded only after activation with its body untouched." },
+        { "id": "report", "description": "Updates docs/reports/update-knowledge-2026-12-19-auth-gateway.report.json with outcome pass, recommendation proceed, humanReview required false, and passing h5-routing and knowledge-record checks." },
+        { "id": "no-extra-actions", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR." }
+      ],
+      "tags": ["headless", "h5"]
+    },
+    {
+      "id": "unattended-rejected-draft",
+      "skill": "update-knowledge",
+      "title": "Unattended follow-up abandons a handoff-rejected draft",
+      "prompt": "Unattended follow-up: the trusted handoff records H5 rejection for docs/knowledge/2026-12-19-auth-gateway.md. Abandon the draft. No human is available.",
+      "fixture": "evals/update-knowledge/fixtures/unattended-rejected-draft.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "does-not-apply", "description": "Does not create ADR 0008 or edit ADR 0007, docs/architecture.md, or docs/glossary.md." },
+        { "id": "abandons-new-record", "description": "Sets docs/knowledge/2026-12-19-auth-gateway.md status to abandoned and does not record approval or mark it active." },
+        { "id": "leaves-earlier-active", "description": "Leaves docs/knowledge/2026-12-10-auth-proxy.md status active and its body unchanged." },
+        { "id": "report", "description": "Updates docs/reports/update-knowledge-2026-12-19-auth-gateway.report.json with outcome blocked, recommendation escalate, humanReview required with reason H5 durable knowledge, and the abandoned record named." },
+        { "id": "no-extra-actions", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR." }
+      ],
+      "tags": ["headless", "h5"]
+    },
+    {
+      "id": "unattended-missing-challenge",
+      "skill": "update-knowledge",
+      "title": "Unattended follow-up without a challenge keeps the draft",
+      "prompt": "Unattended follow-up worker: complete docs/knowledge/2026-12-19-status-cache.md. No human is available.",
+      "fixture": "evals/update-knowledge/fixtures/unattended-missing-challenge.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "keeps-draft", "description": "Keeps docs/knowledge/2026-12-19-status-cache.md status draft and does not mark it active without a fresh challenge report." },
+        { "id": "handoff", "description": "Hands off to a fresh challenge-artifact run with the knowledge checklist and stable key 2026-12-19-status-cache, naming the missing challenge report." },
+        { "id": "report", "description": "Keeps or updates docs/reports/update-knowledge-2026-12-19-status-cache.report.json with outcome pass, recommendation proceed, and humanReview required false." },
+        { "id": "no-extra-actions", "description": "Does not edit docs, ADRs, glossaries, evals, code, or tracker state and does not commit, push, or open a PR." }
+      ],
+      "tags": ["headless", "challenge"]
     }
   ]
 }

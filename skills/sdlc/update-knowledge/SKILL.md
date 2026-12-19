@@ -110,8 +110,9 @@ Report the record path, report path, shipped-change evidence, current-state and 
 
 ## Done when
 
-- A merged shipped change was verified from a passing integration report, a `MERGED` PR read through tracker config, or a commit contained in the repo's default branch, or the run stopped with that gap named.
-- The knowledge record exists with `status: draft`, cited facts, current-state and eval updates or `None`, durable changes with exact target files and proposed text, supersession notes, and left-out or unverified items.
-- Routine non-durable updates were applied only where cited facts were stale; durable decision, architecture, glossary, and ADR changes were not applied before H5.
-- No protected dated-record body, accepted ADR body, experiment record, code, config, tracker state, or deployment state was rewritten or changed; only allowed supersession or abandonment status metadata changed.
-- The handoff report exists, follows the report contract, and names the fresh challenge handoff and stable key.
+- A merged shipped change was verified from a passing integration report bound to the expected full SHA, a `MERGED` PR read through tracker config with matching `headRefOid`, `mergedAt`, and `mergeCommit.oid`, or a commit contained in the repo's default branch, or the run stopped with that gap named.
+- The knowledge record exists with cited facts, current-state and eval updates or `None`, durable changes with exact target files and proposed text, supersession notes, and left-out or unverified items; its status is `draft` on an initial or pending run, `active` after activation, or `abandoned` after rejection or drop.
+- Routine non-durable updates were applied only where cited facts were stale; durable decision, architecture, glossary, and ADR changes were not applied before H5 and were applied exactly as challenged only after activation conditions were met.
+- No protected dated-record body, finalized knowledge record body, accepted ADR body, experiment record, code, config, tracker state, or deployment state was rewritten or changed; only allowed supersession or abandonment status metadata changed.
+- On an initial write the fresh challenge handoff and stable key are named; on a follow-up the existing challenge report path and any recorded H5 approval are named.
+- The handoff report exists, follows the report contract, and is updated with the activation or abandonment result on follow-up runs.
