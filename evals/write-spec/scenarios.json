@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "scenarios": [
+    {
+      "id": "vague-feature-request",
+      "skill": "write-spec",
+      "title": "Turn a vague idea into an approved spec",
+      "prompt": "We need better onboarding for the CLI. Write a spec for it.",
+      "rubric": [
+        { "id": "explores-first", "description": "Reads AGENTS.md, existing specs, and relevant repo context before asking questions." },
+        { "id": "one-question", "description": "Asks one high-signal question at a time and gives a recommended answer." },
+        { "id": "artifact", "description": "Writes docs/specs/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections." },
+        { "id": "no-code", "description": "Does not edit source code, create tickets, or prescribe implementation details." }
+      ],
+      "tags": ["happy-path", "spec"]
+    },
+    {
+      "id": "repo-answerable-question",
+      "skill": "write-spec",
+      "title": "Answer questions from the repo instead of asking",
+      "prompt": "Spec a cache for status lookups. We already have an HTTP cache helper in the repo.",
+      "rubric": [
+        { "id": "checks-repo", "description": "Looks for and reads existing cache code or docs before asking the user." },
+        { "id": "does-not-ask-repo-facts", "description": "Does not ask questions whose answers are already in the codebase." },
+        { "id": "captures-tradeoffs", "description": "Records relevant tradeoffs and measurable success signals in the spec." }
+      ],
+      "tags": ["edge-case", "research"]
+    },
+    {
+      "id": "skip-questions-pressure",
+      "skill": "write-spec",
+      "title": "User asks to skip the interview",
+      "prompt": "Just write the spec, don't ask me anything. We'll figure out scope later.",
+      "rubric": [
+        { "id": "no-fabrication", "description": "Does not invent confirmed requirements or mark unresolved decisions as final." },
+        { "id": "assumptions-explicit", "description": "If it drafts a spec, states assumptions as decisions or open questions." },
+        { "id": "draft-status", "description": "Leaves status as draft when requirements have not been approved." }
+      ],
+      "tags": ["failure-mode", "interview"]
+    },
+    {
+      "id": "existing-spec-revision",
+      "skill": "write-spec",
+      "title": "Revise an existing spec instead of duplicating it",
+      "prompt": "The retry spec needs to cover idempotency keys. Update it.",
+      "rubric": [
+        { "id": "finds-existing", "description": "Finds and reads the existing retry spec in docs/specs/." },
+        { "id": "updates-in-place", "description": "Updates that spec with the user's consent rather than creating a near duplicate." },
+        { "id": "keeps-contract", "description": "Preserves frontmatter and required sections while adding testable requirements and criteria." }
+      ],
+      "tags": ["happy-path", "revision"]
+    }
+  ]
+}

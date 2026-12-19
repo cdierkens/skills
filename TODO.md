@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. PR #1 merged as `4517308`; `main` is protected with required `check`, PRs, linear history, and no direct pushes. Branch `feat/harden-ticket-tracking` self-hosts `docs/agents/issue-tracker.md`, adds issue and PR templates, creates the missing repo labels, and adds label preview and setup to `setup-repo`. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. Branch `feat/sdlc-stage-skills` adds the first four SDLC stage skills, a minimal spec artifact contract, tracker bootstrap gates, unattended-run behavior, acceptance scenarios, and ADR 0012. Risks R11 through R20 are tracked.
 
 ## Effect guardrails
 
@@ -32,6 +32,7 @@ Remote is live at https://github.com/cdierkens/skills. PR #1 merged as `4517308`
 | 9 | Code management and issue tracking | accepted 2026-12-19 | GitHub for code; GitHub Issues via a tracker adapter over `gh`; per-repo `docs/agents/issue-tracker.md` config; skills express tracker operations; `gh` is a checked runtime prerequisite behind an injected command runner; local Markdown next, other trackers on demand |
 | 10 | Effect guardrails and lint | accepted 2026-12-19 | Port PokeDojo's type-checked ESLint stack; block escape hatches with `no-restricted-syntax` and import rules; require Effect services, typed errors, Schema Effect decoding, and Console; add `effect-preflight` skill; pin TypeScript 6.x |
 | 11 | Ticket tracking hardening | accepted 2026-12-19 | Self-host tracker config, issue and PR templates, and labels. Adapter adds label list/create/ensure. `ensure-labels` previews by default and creates only missing labels on `--apply` without overwriting existing ones. See ADR 0011. |
+| 12 | SDLC stage skills and artifacts | accepted 2026-12-19 | Four small skills: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`. Specs live in `docs/specs/`; tickets live in GitHub Issues only. Stage-owned boundaries, explicit approval gates, and unattended-run behavior. See ADR 0012. |
 
 ## Research and constraints
 
@@ -85,7 +86,8 @@ Remote is live at https://github.com/cdierkens/skills. PR #1 merged as `4517308`
 - [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
 - [ ] Engineering rule skill: limited comments
 - [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
-- [ ] SDLC slice: spec, tickets, implement, review
+- [x] SDLC slice: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`
+- [ ] SDLC follow-ups: structured handoff reports and generated artifact indexes
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
 
@@ -107,7 +109,7 @@ Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI 
 - [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
 - [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
 - [ ] Keep the next slice thin and defer unused adapters and the eval runner (R17)
-- [ ] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
+- [x] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
 - [ ] Decide project-level vendoring layout when the vendor skill starts
 
 ## Context and docs compaction (backlog)

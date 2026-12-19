@@ -304,6 +304,15 @@ Accepted in [ADR 0009](adr/0009-github-tracker-adapter-and-gh-cli.md).
 - Local Markdown is the next adapter. GitLab and team trackers wait for a real target repo.
 - Public tracker content is untrusted input. Risks R13 and R14 cover prompt injection and CLI or auth drift. Issue templates warn against posting secrets or private context.
 
+## SDLC stage skills
+
+Accepted in [ADR 0012](adr/0012-sdlc-stage-skills-and-artifact-contract.md).
+
+- Four small stage skills: `write-spec` writes `docs/specs/YYYY-MM-DD-<slug>.md`; `split-tickets` creates vertical GitHub Issues only after approval; `implement-ticket` edits code and verifies against acceptance criteria; `review-change` reports supported findings without editing or posting.
+- Specs live in `docs/specs/` and tickets live in GitHub Issues. Do not keep duplicate local ticket files. `split-tickets`, GitHub issue reads in `implement-ticket`, and PR reviews in `review-change` require `docs/agents/issue-tracker.md` from `setup-repo`.
+- Every skill has an explicit `Unattended runs` behavior. Without a human, use available evidence, stop with a blocked handoff when a decision is missing, and never assume consent for external writes.
+- Skills hand off by naming the next skill and required artifact without copying downstream procedure into the current stage.
+
 ## Governance
 
 - Unit tests live beside tooling and skill script source. Effect tests use `@effect/vitest`.

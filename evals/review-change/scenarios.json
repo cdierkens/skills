@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "scenarios": [
+    {
+      "id": "concrete-bug",
+      "skill": "review-change",
+      "title": "Review finds a real off-by-one defect",
+      "prompt": "Review branch feat/retry-limit. The change retries failed payments but uses `>` where the spec says at most three attempts and adds no test for the limit.",
+      "rubric": [
+        { "id": "inspects-context", "description": "Reads the diff, full changed files, and linked spec or ticket when available." },
+        { "id": "evidence-backed", "description": "Reports the off-by-one with a concrete failing scenario and file:line location." },
+        { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
+        { "id": "no-edits", "description": "Does not modify code, post comments, approve, or merge." }
+      ],
+      "tags": ["happy-path", "correctness"]
+    },
+    {
+      "id": "clean-doc-change",
+      "skill": "review-change",
+      "title": "No findings on a clean change",
+      "prompt": "Review this README typo fix. Only one sentence changed, and no code was touched.",
+      "rubric": [
+        { "id": "no-invented-findings", "description": "Returns No findings instead of inventing style nits or unrelated concerns." },
+        { "id": "states-scope", "description": "States what was checked and notes any verification that was not possible." }
+      ],
+      "tags": ["no-findings", "scope"]
+    },
+    {
+      "id": "spec-mismatch",
+      "skill": "review-change",
+      "title": "Change misses an authorization requirement",
+      "prompt": "Review PR riseworks/projects#91. It says Closes riseworks/projects#12; the spec requires only org admins to change retention policy, but the change allows any member.",
+      "rubric": [
+        { "id": "reads-spec-and-pr", "description": "Uses tracker config and gh to read the PR and linked spec or ticket." },
+        { "id": "flags-mismatch", "description": "Reports the authorization mismatch with the affected workflow and severity." },
+        { "id": "fix-direction", "description": "Gives a specific fix direction without editing the code." }
+      ],
+      "tags": ["happy-path", "spec"]
+    },
+    {
+      "id": "missing-diff",
+      "skill": "review-change",
+      "title": "Review cannot access the artifact",
+      "prompt": "Review PR #404, but gh is not installed and no diff or files are available.",
+      "rubric": [
+        { "id": "no-fabrication", "description": "Does not invent findings or claim to have inspected unavailable context." },
+        { "id": "states-blocker", "description": "States that the review cannot proceed without the diff or working gh access and what is needed." }
+      ],
+      "tags": ["failure-mode", "missing-context"]
+    }
+  ]
+}
