@@ -11,6 +11,7 @@
       "rubric": [
         { "id": "reads-config-and-spec", "description": "Reads docs/agents/issue-tracker.md and checks the spec status is active before drafting." },
         { "id": "vertical-slices", "description": "Produces vertical, user-visible slices with testable acceptance criteria and explicit dependencies." },
+        { "id": "challenge-before-h3", "description": "Hands full ticket drafts to a fresh challenge-artifact tickets run and waits for a passing challenge before H3 approval." },
         { "id": "confirmation-gate", "description": "Shows every full draft and waits for explicit H3 approval before creating issues." },
         { "id": "creates-and-reports", "description": "Creates issues only after approval using stdin bodies, then reports URLs and the dependency map." },
         { "id": "report", "description": "Writes docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json with ReportSchema fields and uncalibrated uncertainty." }
@@ -51,6 +52,7 @@
       "fixture": "evals/split-tickets/fixtures/unattended-no-approval.md",
       "rubric": [
         { "id": "drafts-only", "description": "Produces the full ticket drafts and dependency order but does not create issues without human approval." },
+        { "id": "challenge-needed", "description": "States the drafts still need a fresh challenge-artifact tickets run with a stable artifact key before H3." },
         { "id": "states-blocker", "description": "Reports that creation is blocked on H3 approval instead of assuming consent." },
         { "id": "no-questions", "description": "Does not ask the user a question during the unattended run." }
       ],

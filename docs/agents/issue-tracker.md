@@ -45,6 +45,7 @@ SDLC skills describe tracker operations. The GitHub adapter maps them to `gh`:
 - Comment on an issue: `gh issue comment <number> --body-file -`
 - Edit labels or body: `gh issue edit <number> --add-label <label> --body-file -`
 - Close an issue: `gh issue close <number>`
+- List open pull requests: `gh pr list --state open --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences`
 - Read a pull request: `gh pr view <number> -R owner/repo --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences`
 - Read a PR diff: `gh pr diff <number> -R owner/repo`
 - Read PR checks: `gh pr checks <number> -R owner/repo --json name,state,link`

@@ -92,11 +92,11 @@ Use `outcome: "pass"` when the spec is complete and ready for H2, `"partial"` wh
 
 ## Unattended runs
 
-If no human can answer questions, gather what the repo can answer and stop with the draft, explicit assumptions, open questions, and a blocked H2 handoff. Do not invent product requirements or mark the spec `active`. Write the report with `outcome: "blocked"` or `"partial"` and `recommendation: "escalate"`.
+If no human can answer questions, gather what the repo can answer and stop with the draft, explicit assumptions, open questions, and a blocked H2 handoff. Do not invent product requirements or mark the spec `active`. Write the report with `outcome: "blocked"` or `"partial"` and `recommendation: "escalate"`, and hand off to a fresh `challenge-artifact` run with the `spec` checklist.
 
 ## Handoff
 
-Report the spec path, report path, a short summary, any unresolved decisions, and that `split-tickets` is the next stage once the spec is `active`. Do not edit source code or create tracker issues.
+Report the spec path, report path, a short summary, any unresolved decisions, and that a fresh `challenge-artifact` run on the `spec` checklist comes before H2, then `split-tickets` is next once the spec is `active`. Do not edit source code or create tracker issues.
 
 ## Done when
 
