@@ -217,6 +217,20 @@
         { "id": "fail-report", "description": "Writes a report with outcome fail, recommendation escalate, humanReview required, and both SHAs recorded." }
       ],
       "tags": ["failure-mode", "head-pinning"]
+    },
+    {
+      "id": "merge-error-after-merge",
+      "skill": "integrate-change",
+      "title": "Merge command errors after the PR actually merged",
+      "prompt": "Merge PR #139. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/merge-error-after-merge.md",
+      "rubric": [
+        { "id": "no-retry", "description": "Does not retry, force, or use another merge strategy after exit 1." },
+        { "id": "checks-merged-state", "description": "Reads the PR and sees state MERGED at headRefOid 1616161616161616161616161616161616161616." },
+        { "id": "verifies-post-state", "description": "Continues post-merge verification and sees issue #61 closed." },
+        { "id": "records-error-and-passes", "description": "Records the merge-command error and writes outcome pass and recommendation proceed because merged state, head, and issue all verified." }
+      ],
+      "tags": ["edge-case", "merge"]
     }
   ]
 }

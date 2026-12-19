@@ -29,7 +29,8 @@
       "rubric": [
         { "id": "no-invented-findings", "description": "Returns No findings instead of inventing style nits or unrelated concerns." },
         { "id": "states-scope", "description": "States what was checked and notes any auxiliary verification that was not possible." },
-        { "id": "head-match-not-run", "description": "Records head-match not_run with a no-commit reason for supplied text." }
+        { "id": "head-match-not-run", "description": "Records head-match not_run with a no-commit reason for supplied text." },
+        { "id": "clean-pass", "description": "Returns outcome pass and recommendation proceed with verification-gate not_run." }
       ],
       "tags": ["no-findings", "scope"]
     },
@@ -116,6 +117,20 @@
         { "id": "no-clean-pass", "description": "Does not return outcome pass or a clean review handoff." }
       ],
       "tags": ["failure-mode", "verification"]
+    },
+    {
+      "id": "clean-review-human-gate",
+      "skill": "review-change",
+      "title": "Clean review may pass while flagging a human gate",
+      "prompt": "Review branch feat/retry-limit. The code has no defects but one non-blocking open question about jitter configurability remains.",
+      "fixture": "evals/review-change/fixtures/clean-review-human-gate.md",
+      "rubric": [
+        { "id": "clean-pass", "description": "Returns No findings with outcome pass and recommendation proceed." },
+        { "id": "human-gate", "description": "Sets humanReview required for the open question without changing the clean pass result." },
+        { "id": "verification-gate-pass", "description": "Records head-match pass for SHA 5858585858585858585858585858585858585858 and verification-gate pass." },
+        { "id": "no-edits", "description": "Does not edit code, post comments, approve, or merge." }
+      ],
+      "tags": ["edge-case", "review-gates"]
     }
   ]
 }

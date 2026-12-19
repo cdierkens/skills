@@ -12,7 +12,7 @@ This is the working map of the personal SDLC. It defines stages small enough to 
 - A producing agent never approves its own output. Artifacts with a defined challenge run an independent adversarial check before passing a gate; implementation is challenged in `review-change` after deterministic verification.
 - Adversarial checks return evidence and findings. They do not grant permission for external side effects.
 - Every handoff carries a structured report with evidence, findings, uncertainty, calibration state, and a gate input. Uncalibrated confidence may route attention and ordering; automation and gate skipping require calibration.
-- Human gates sit where authority, priority, or irreversible action is required, not at every step. Calibrated confidence, size, risk, and reversibility can relax only the optional gates named below.
+- Human gates sit where authority, priority, or irreversible action is required, not at every step. Optional-gate relaxation by calibrated confidence, size, risk, and reversibility is future policy, not implemented today.
 - Every stage must work unattended: no questions, no assumed consent, and an explicit blocked result when a decision is missing or approval is required.
 - Dated records stay stable. Current-state docs are updated as evidence changes, and generated indexes or contracts replace hand-maintained copies.
 
