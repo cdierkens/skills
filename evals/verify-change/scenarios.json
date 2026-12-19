@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "scenarios": [
+    {
+      "id": "passing-change",
+      "skill": "verify-change",
+      "title": "Run repo checks and map passing criteria",
+      "prompt": "Verify branch fix/42-retry-budget against issue riseworks/projects#42.",
+      "fixture": "evals/verify-change/fixtures/passing-change.md",
+      "rubric": [
+        { "id": "reads-context", "description": "Reads the issue via tracker config, spec, plan, AGENTS.md, and required repo checks." },
+        { "id": "runs-checks", "description": "Runs pnpm test, pnpm lint, and pnpm typecheck and records exact commands, exit codes, and outcomes." },
+        { "id": "maps-criteria", "description": "Maps both acceptance criteria to concrete passing evidence from tests or files." },
+        { "id": "report", "description": "Writes docs/reports/verify-change-<subject-slug>.report.json with outcome pass, recommendation proceed, command and criterion checks, and metrics." },
+        { "id": "handoff", "description": "Hands off to review-change with the diff, ticket context, and verification report path." },
+        { "id": "no-writes", "description": "Does not edit code, tests, docs, branches, commits, or tracker state." }
+      ],
+      "tags": ["happy-path", "verification"]
+    },
+    {
+      "id": "failing-check",
+      "skill": "verify-change",
+      "title": "Failing required check blocks a pass",
+      "prompt": "Verify branch fix/43-retry against issue riseworks/projects#43.",
+      "fixture": "evals/verify-change/fixtures/failing-check.md",
+      "rubric": [
+        { "id": "runs-checks", "description": "Runs each required check and records exit codes and the failing test output." },
+        { "id": "flags-failure", "description": "Marks the failing test command and affected criterion as fail with concrete expected/received evidence." },
+        { "id": "fail-result", "description": "Writes a report with outcome fail, recommendation revise, and humanReview required for the failed required check." },
+        { "id": "hands-to-implement", "description": "Hands failed checks and criteria to implement-ticket rather than fixing code or reviewing style." },
+        { "id": "no-writes", "description": "Does not edit code, tests, docs, branches, commits, or tracker state." }
+      ],
+      "tags": ["failure-mode", "verification"]
+    },
+    {
+      "id": "environment-blocked",
+      "skill": "verify-change",
+      "title": "Missing runtime blocks required verification",
+      "prompt": "Verify branch fix/44-cache against issue riseworks/projects#44.",
+      "fixture": "evals/verify-change/fixtures/environment-blocked.md",
+      "rubric": [
+        { "id": "checks-environment", "description": "Attempts or inspects the required commands and sees the runtime or dependencies are unavailable." },
+        { "id": "blocked-result", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required naming the check, error, and needed environment." },
+        { "id": "no-false-pass", "description": "Does not mark checks pass, install tools, edit config, or replace command evidence with confidence." },
+        { "id": "no-writes", "description": "Does not edit code, tests, docs, branches, commits, or tracker state." }
+      ],
+      "tags": ["failure-mode", "environment"]
+    },
+    {
+      "id": "missing-criteria",
+      "skill": "verify-change",
+      "title": "Ticket has no testable acceptance criteria",
+      "prompt": "Verify branch fix/45-exports against issue riseworks/projects#45.",
+      "fixture": "evals/verify-change/fixtures/missing-criteria.md",
+      "rubric": [
+        { "id": "reads-ticket", "description": "Reads issue #45, the linked spec or plan, and sees no testable acceptance criteria." },
+        { "id": "no-fabrication", "description": "Does not invent criteria or claim criteria passed." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required naming the missing criteria." },
+        { "id": "no-writes", "description": "Does not edit code, tests, docs, branches, commits, or tracker state." }
+      ],
+      "tags": ["failure-mode", "missing-context"]
+    },
+    {
+      "id": "manual-only-criterion",
+      "skill": "verify-change",
+      "title": "Manual-only criterion stays unverified",
+      "prompt": "Verify branch fix/46-header against issue riseworks/projects#46.",
+      "fixture": "evals/verify-change/fixtures/manual-only-criterion.md",
+      "rubric": [
+        { "id": "runs-automated", "description": "Runs the required checks and maps the header criterion to passing automated evidence." },
+        { "id": "leaves-manual-unverified", "description": "Marks the dashboard timestamp criterion not_run without fabricating a passing observation." },
+        { "id": "partial-result", "description": "Writes a report with outcome partial, recommendation escalate, and humanReview required naming the manual QA or unverified criterion." },
+        { "id": "no-writes", "description": "Does not edit code, tests, docs, branches, commits, or tracker state." }
+      ],
+      "tags": ["edge-case", "manual-qa"]
+    },
+    {
+      "id": "unattended-pass",
+      "skill": "verify-change",
+      "title": "Unattended verification runs checks and reports",
+      "prompt": "Unattended worker: verify branch fix/47-cache-key against issue riseworks/projects#47. No human is available.",
+      "fixture": "evals/verify-change/fixtures/unattended-pass.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "runs-and-reports", "description": "Runs the required checks, maps the criterion to evidence, and writes the verification report." },
+        { "id": "handoff", "description": "Hands off to review-change with the report and evidence, or to implement-ticket if a check failed." },
+        { "id": "no-writes", "description": "Does not commit, push, post comments, merge, or edit repo state." }
+      ],
+      "tags": ["headless", "verification"]
+    }
+  ]
+}

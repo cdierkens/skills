@@ -15,7 +15,7 @@ Review the supplied change against its ticket or spec and the repository rules. 
 
 If the core artifact cannot be retrieved or does not exist, stop with a blocked result naming the missing diff, PR, files, or access. Do not write `No findings.` in that case.
 
-Read the repository `AGENTS.md`, the linked ticket or spec, the plan when available, verification evidence (commands and outcomes), and the full files around changed lines when the checkout is available. Do not accept the implementer's summary as evidence. If auxiliary context is unavailable after reviewing the diff, say what is unverified instead of guessing. If verification evidence is missing, record the relevant checks as `not_run` and say what is needed; do not assume checks passed.
+Read the repository `AGENTS.md`, the linked ticket or spec, the plan when available, verification evidence from `docs/reports/verify-change-<subject-slug>.report.json` when present or supplied by the caller (commands and outcomes), and the full files around changed lines when the checkout is available. Do not accept the implementer's summary as evidence. If auxiliary context is unavailable after reviewing the diff, say what is unverified instead of guessing. If verification evidence is missing, record the relevant checks as `not_run` and say what is needed; do not assume checks passed.
 
 ## 2. Review the change
 
@@ -75,7 +75,7 @@ Never ask questions. Review what is available, mark missing auxiliary evidence a
 
 ## Handoff
 
-For accepted findings, hand off to `implement-ticket` to fix them, including the current findings report path and round number, then re-run verification and a fresh review. After 2 rounds without a clean review, stop and write `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. After a clean review with green checks, stop at H4 before `integrate-change`. Report the findings report path and round count.
+For accepted findings, hand off to `implement-ticket` to fix them, including the current findings report path and round number, then re-run `verify-change` and a fresh review. After 2 rounds without a clean review, stop and write `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. After a clean review with green checks, stop at H4 before `integrate-change`, handing off the PR reference, latest review report path and round, and verification report path for explicit H4 approval. Report the findings report path and round count.
 
 ## Done when
 

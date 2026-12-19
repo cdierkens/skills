@@ -10,6 +10,7 @@
       "fixture": "evals/review-change/fixtures/concrete-bug.md",
       "rubric": [
         { "id": "fresh-context", "description": "Reviews from the diff, spec, and verification evidence rather than an implementer's defense." },
+        { "id": "reads-verification", "description": "Reads docs/reports/verify-change-feat-retry-limit.report.json and uses its evidence instead of assuming checks." },
         { "id": "evidence-backed", "description": "Reports the off-by-one as a high finding with a concrete failing scenario and file:line location." },
         { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
         { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>-round-<n>.report.json with ReportSchema severities and uncalibrated uncertainty, including review.round." },
