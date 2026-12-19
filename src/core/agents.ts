@@ -1,0 +1,104 @@
+import { Effect, FileSystem, Path, type PlatformError } from "effect";
+
+import { AgentsPointerError } from "./errors";
+import { trackerConfigPath } from "./tracker";
+
+export const agentsPointerHeading = "## Agent skills";
+export const agentsPointerTarget = "docs/agents/issue-tracker.md";
+
+export type AgentsPointerAction = "created" | "unchanged" | "updated";
+
+export interface AgentsPointerMerge {
+  action: AgentsPointerAction;
+  content: string;
+}
+
+export function agentsFilePath(
+  repoRoot: string,
+): Effect.Effect<string, never, Path.Path> {
+  return Effect.gen(function* () {
+    const path = yield* Path.Path;
+    return path.join(path.resolve(repoRoot), "AGENTS.md");
+  });
+}
+
+export function mergeAgentsPointer(
+  raw: string | undefined,
+): AgentsPointerMerge {
+  if (raw === undefined) {
+    return {
+      action: "created",
+      content: `# AGENTS.md\n\nGuidance for agents working in this repo.\n\n${renderAgentsPointerSection()}`,
+    };
+  }
+  if (raw.trim().length === 0) {
+    return {
+      action: "updated",
+      content: `# AGENTS.md\n\nGuidance for agents working in this repo.\n\n${renderAgentsPointerSection()}`,
+    };
+  }
+  if (raw.includes(agentsPointerTarget)) {
+    return { action: "unchanged", content: raw };
+  }
+
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+  const lines = raw.split(/\r?\n/);
+  const headingIndex = lines.findIndex(
+    (line) => line.trim() === agentsPointerHeading,
+  );
+  if (headingIndex !== -1) {
+    const before = lines.slice(0, headingIndex + 1);
+    const after = lines.slice(headingIndex + 1);
+    const rest = after[0]?.trim() === "" ? after.slice(1) : after;
+    const merged = [...before, "", pointerLine(), ...rest];
+    return { action: "updated", content: merged.join(eol) };
+  }
+
+  const trimmed = raw.replace(/\r?\n+$/, "");
+  const section = renderAgentsPointerSection().replace(/\n/g, eol);
+  return { action: "updated", content: `${trimmed}${eol}${eol}${section}` };
+}
+
+export function renderAgentsPointerSection(): string {
+  return `${agentsPointerHeading}\n\n${pointerLine()}\n`;
+}
+
+export function writeAgentsPointerFile(options: {
+  root: string;
+}): Effect.Effect<
+  { action: AgentsPointerAction; path: string; pointer: string },
+  AgentsPointerError | PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const root = path.resolve(options.root);
+    const trackerPath = yield* trackerConfigPath(root);
+    const trackerExists = yield* fs.exists(trackerPath);
+    if (!trackerExists) {
+      return yield* Effect.fail(
+        new AgentsPointerError({
+          message: `missing tracker config at ${trackerPath}; run init-tracker.mjs first`,
+        }),
+      );
+    }
+
+    const targetPath = yield* agentsFilePath(root);
+    const exists = yield* fs.exists(targetPath);
+    const raw = exists ? yield* fs.readFileString(targetPath) : undefined;
+    const merged = mergeAgentsPointer(raw);
+    if (merged.action !== "unchanged") {
+      yield* fs.writeFileString(targetPath, merged.content);
+    }
+    return {
+      action: merged.action,
+      path: targetPath,
+      pointer: agentsPointerTarget,
+    };
+  });
+}
+
+function pointerLine(): string {
+  return `Read [${agentsPointerTarget}](${agentsPointerTarget}) for tracker config, labels, and ticket rules.`;
+}

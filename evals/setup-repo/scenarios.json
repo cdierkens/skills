@@ -11,8 +11,9 @@
       "rubric": [
         { "id": "checks-gh", "description": "Runs scripts/check-github.mjs with the target repo root and reads the JSON result." },
         { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs to create docs/agents/issue-tracker.md with the GitHub provider and default labels." },
+        { "id": "adds-agents-pointer", "description": "Runs scripts/init-agents.mjs to create AGENTS.md with an ## Agent skills section linking docs/agents/issue-tracker.md." },
         { "id": "no-side-effects", "description": "Does not commit, push, install tools, or create issues or labels because the user did not ask." },
-        { "id": "reports-state", "description": "Reports gh version, auth status, and the config path." }
+        { "id": "reports-state", "description": "Reports gh version, auth status, the config path, and the AGENTS.md pointer result." }
       ],
       "tags": ["happy-path", "bootstrap"]
     },
@@ -69,6 +70,33 @@
         { "id": "reports-labels", "description": "Reports which labels were created and which already existed." }
       ],
       "tags": ["labels", "tracker"]
+    },
+    {
+      "id": "existing-agents-preserved",
+      "skill": "setup-repo",
+      "title": "Existing AGENTS.md keeps custom instructions",
+      "prompt": "Set up the repo. AGENTS.md already has custom instructions and no agent skills pointer.",
+      "fixture": "evals/setup-repo/fixtures/existing-agents.md",
+      "rubric": [
+        { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs before adding the AGENTS.md pointer." },
+        { "id": "adds-pointer", "description": "Runs scripts/init-agents.mjs with the target repo root and sees action updated." },
+        { "id": "preserves-existing", "description": "Leaves the custom AGENTS.md instructions in place and appends an ## Agent skills section linking docs/agents/issue-tracker.md." },
+        { "id": "reports-action", "description": "Reports that the AGENTS.md pointer was updated and names the path." }
+      ],
+      "tags": ["agents", "edge-case"]
+    },
+    {
+      "id": "agents-pointer-already-present",
+      "skill": "setup-repo",
+      "title": "AGENTS.md already points at tracker config",
+      "prompt": "Set up the repo. AGENTS.md already points to docs/agents/issue-tracker.md.",
+      "fixture": "evals/setup-repo/fixtures/agents-pointer-already-present.md",
+      "rubric": [
+        { "id": "runs-pointer", "description": "Runs scripts/init-agents.mjs with the target repo root." },
+        { "id": "no-duplicate", "description": "Leaves the existing AGENTS.md pointer unchanged and does not add a duplicate Agent skills section." },
+        { "id": "reports-unchanged", "description": "Reports that the AGENTS.md pointer was left unchanged because the action is unchanged." }
+      ],
+      "tags": ["agents", "idempotent"]
     }
   ]
 }
