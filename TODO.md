@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. This slice adds `challenge-artifact` with per-artifact checklist references, round reports, and a round cap, plus `discover` with an evidence-backed discovery artifact and H1 stop. Next: `write-plan` and `document`. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. PR #6 adds `challenge-artifact` and `discover`. This slice adds `document` and `write-plan` with cited current-state briefs, H5 routing, vertical-slice plans, and `split-tickets` plan prerequisites. Next: `verify-change` and `integrate-change`, then `update-knowledge`. Risks R11 through R20 are tracked.
 
 ## SDLC map
 
@@ -14,8 +14,8 @@ Remote is live at https://github.com/cdierkens/skills. `main` is protected with 
 - [x] Decide one generic challenge skill versus per-stage check skills
 - [x] Build `challenge-artifact` with per-artifact check references
 - [x] Build `discover` with an evidence-backed discovery artifact and H1 gate
-- [ ] Build `write-plan` with vertical slices and H3 output
-- [ ] Build `document` with cited current-state briefs and H5 routing
+- [x] Build `write-plan` with vertical slices and H3 output
+- [x] Build `document` with cited current-state briefs and H5 routing
 - [ ] Build `verify-change` and `integrate-change`
 - [ ] Build `update-knowledge` with citation and supersession checks
 - [ ] Decide ticket state labels and update `setup-repo` config if adopted
@@ -47,6 +47,7 @@ Remote is live at https://github.com/cdierkens/skills. `main` is protected with 
 | 11 | Ticket tracking hardening | accepted 2026-12-19 | Self-host tracker config, issue and PR templates, and labels. Adapter adds label list/create/ensure. `ensure-labels` previews by default and creates only missing labels on `--apply` without overwriting existing ones. See ADR 0011. |
 | 12 | SDLC stage skills and artifacts | accepted 2026-12-19 | Four small skills: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`. Specs live in `docs/specs/`; tickets live in GitHub Issues only. Stage-owned boundaries, explicit approval gates, and unattended-run behavior. See ADR 0012. |
 | 13 | Challenge artifact and discovery stage | accepted 2026-12-19 | One generic `challenge-artifact` skill with per-artifact checklists in `references/` for discovery, brief, spec, plan, and ticket drafts. Round reports at `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` with `challenge.round`, never overwriting earlier rounds. Cap counts consecutive `revise` rounds; a `pass` or `blocked` resets the streak, `blocked` always maps to `blocked`/`escalate`, and the second consecutive `revise` returns `fail`/`escalate` with reason `challenge-round-cap`. `discover` writes `docs/discoveries/YYYY-MM-DD-<slug>.md`, ranks evidence-backed candidates, uses read-only tracker reads when configured (including `gh pr list` for open PRs), and stops at H1. See ADR 0013. |
+| 14 | Document and plan stage skills | accepted 2026-12-19 | `document` requires an active discovery with H1 selection, writes `docs/briefs/YYYY-MM-DD-<slug>.md` with cited current state, applies routine current-state fixes, and routes durable decisions/terms to H5 with exact proposed edits. `write-plan` requires an active spec, reads the brief when present, writes `docs/plans/YYYY-MM-DD-<slug>.md` with tracer-bullet vertical slices, verification commands, docs updates, dependencies, and rollback, then leaves `draft` until a fresh `challenge-artifact` plan pass sets `active`. `split-tickets` requires the challenge-passed active plan and active spec, and plan and tickets share H3. See ADR 0014. |
 
 ## Research and constraints
 

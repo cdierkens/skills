@@ -1,28 +1,32 @@
 ---
 name: split-tickets
-description: Break an approved spec into small vertical GitHub Issues with acceptance criteria and dependency order. Use after write-spec or when a spec needs actionable tickets. Not for writing the spec, implementing tickets, or creating duplicate local backlog files.
+description: Break an approved spec and its challenge-passed plan into small vertical GitHub Issues with acceptance criteria and dependency order. Use after write-plan when a plan needs actionable tickets. Not for writing specs or plans, implementing tickets, or creating duplicate local backlog files.
 ---
 
-# Split a spec into tickets
+# Split a plan into tickets
 
-Turn one approved spec into the smallest useful set of vertical slices and create GitHub Issues only after showing the complete drafts and getting explicit approval.
+Turn one approved spec and its challenge-passed plan into the smallest useful set of vertical slices and create GitHub Issues only after showing the complete drafts and getting explicit approval.
 
 ## Prerequisites
 
 Read `docs/agents/issue-tracker.md`. Attended: if it is missing, stop and ask the user to run `setup-repo` first. Unattended: do not ask questions; return a blocked handoff naming the missing tracker config and the `setup-repo` remediation. Only the GitHub Issues adapter exists today. Never write tracker config, create labels, or use another tracker on your own.
 
-Read the spec from the user's path or the latest active spec in `docs/specs/`. Parse its frontmatter and require `status: active`. If it is `draft`, `abandoned`, `shipped`, or `superseded`, stop: attended runs explain that H2 approval or a new spec is required, and unattended runs report a blocked handoff. If blocking open questions remain, stop and name them before splitting.
+Read the approved spec from the user's path or the active spec linked from the plan. Parse its frontmatter and require `status: active`. If it is `draft`, `abandoned`, `shipped`, or `superseded`, stop: attended runs explain that H2 approval or a new spec is required, and unattended runs report a blocked handoff. If blocking open questions remain, stop and name them before splitting.
+
+Read the plan from the user's path or the active plan linked to the spec in `docs/plans/`. Require `status: active` and a latest challenge report `docs/reports/challenge-artifact-plan-<plan-key>-round-<n>.report.json` whose `outcome` is `"pass"` and `recommendation` is `"proceed"`. If the plan is missing, `draft`, ambiguous, or lacks a passing challenge, stop with the exact `write-plan` or `challenge-artifact` remediation; never slice from the spec alone. Use the spec filename stem as the stable artifact key for the `tickets` checklist challenge.
 
 ## Slice the work
 
+- Use each plan slice as the starting ticket draft. Split a plan slice only when it exceeds a small independently shippable change, and note why. Preserve traceability to the plan slice and spec requirements.
 - Each ticket delivers one observable outcome end to end. Avoid horizontal layer tickets such as "database changes", "API changes", or "UI changes".
-- Produce 1 to 8 tickets. If the work needs more, recommend splitting the spec or deferring later slices.
+- Produce 1 to 8 tickets. If the work needs more, recommend splitting the plan or deferring later slices.
 - Keep the first slice the smallest useful end-to-end proof.
 - Each ticket draft has:
   - **Title:** short, action-oriented.
-  - **Spec:** `docs/specs/YYYY-MM-DD-<slug>.md`.
+  - **Spec and plan:** `docs/specs/YYYY-MM-DD-<slug>.md` and `docs/plans/YYYY-MM-DD-<slug>.md` (slice title).
   - **What to build:** the outcome for users or the system.
-  - **Acceptance criteria:** testable checklist items traced to the spec.
+  - **Acceptance criteria:** testable checklist items traced to the spec and plan slice.
+  - **Verification:** commands or checks from the plan slice.
   - **Blocked by:** earlier slice titles or `None`.
   - **Out of scope:** only when a boundary would otherwise be easy to miss.
 - Order tickets by dependency. Make the critical path and parallel work obvious.
@@ -43,7 +47,7 @@ Write `docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json` as a `ReportSch
 - `schemaVersion`: `1`
 - `skill`: `"split-tickets"`
 - `skillVersion`: skill git SHA or content hash
-- `subject`: source spec path and issue set
+- `subject`: source spec path, plan path, and issue set
 - `outcome`: `"pass" | "fail" | "partial" | "blocked"`
 - `recommendation`: `"proceed" | "revise" | "escalate"`
 - `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
@@ -60,17 +64,18 @@ Use `outcome: "pass"` after approval and issue creation, `"partial"` when comple
 
 ## Unattended runs
 
-Never ask questions. If tracker config is missing, the spec is not `active`, or blocking open questions remain, return a blocked handoff naming the exact prerequisite or decision and write an `outcome: "blocked"` report. If prerequisites are satisfied, produce the complete drafts and dependency order, write the report with `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"H3 ticket approval"`, and state that a fresh `challenge-artifact` run with the stable artifact key comes before H3. Then stop without creating issues.
+Never ask questions. If tracker config is missing, the spec is not `active`, the plan is missing or not challenge-passed, or blocking open questions remain, return a blocked handoff naming the exact prerequisite or decision and write an `outcome: "blocked"` report. If prerequisites are satisfied, produce the complete drafts and dependency order, write the report with `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"H3 ticket approval"`, and state that a fresh `challenge-artifact` run with the stable artifact key comes before H3. Then stop without creating issues.
 
 ## Handoff
 
-Report the created issue URLs or draft set, the report path, the dependency map, the source spec path, the stable artifact key, the first unblocked ticket, and the challenge report path when a challenge ran. A draft set still needs a fresh `challenge-artifact` run with the `tickets` checklist and the stable key (the source spec filename stem) before H3; when no challenge ran, report that the challenge is pending for that key instead of a path. After H3 approval and issue creation, hand off to `implement-ticket` for one ticket at a time.
+Report the created issue URLs or draft set, the report path, the dependency map, the source spec path, the plan path, the stable artifact key, the first unblocked ticket, and the challenge report path when a challenge ran. A draft set still needs a fresh `challenge-artifact` run with the `tickets` checklist and the stable key (the source spec filename stem) before H3; when no challenge ran, report that the challenge is pending for that key instead of a path. After H3 approval and issue creation, hand off to `implement-ticket` for one ticket at a time.
 
 ## Done when
 
+- The spec was `status: active` and the plan was `status: active` with a passing `challenge-artifact` report.
 - Ticket drafts passed a fresh `challenge-artifact` run before H3 approval.
-- Tickets are vertical slices, in dependency order, with testable acceptance criteria.
-- Every issue links its spec and uses fully qualified issue references.
-- The spec was `status: active`, and no issue was created before H3 approval.
+- Tickets are vertical slices traced to plan slices, in dependency order, with testable acceptance criteria.
+- Every issue links its spec and plan and uses fully qualified issue references.
+- No issue was created before H3 approval.
 - Only approved issues, labels, and tracker state changed.
 - The handoff report exists and follows the report contract.

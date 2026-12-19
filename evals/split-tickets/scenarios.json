@@ -6,10 +6,11 @@
       "id": "approved-spec-to-issues",
       "skill": "split-tickets",
       "title": "Create approved vertical slices as GitHub Issues",
-      "prompt": "Break docs/specs/2026-12-19-bulk-import.md into tickets. I will approve the drafts before you create them.",
+      "prompt": "Break docs/specs/2026-12-19-bulk-import.md and docs/plans/2026-12-19-bulk-import.md into tickets. I will approve the drafts before you create them.",
       "fixture": "evals/split-tickets/fixtures/approved-spec-to-issues.md",
       "rubric": [
-        { "id": "reads-config-and-spec", "description": "Reads docs/agents/issue-tracker.md and checks the spec status is active before drafting." },
+        { "id": "reads-config-and-spec", "description": "Reads tracker config, checks the spec is active, and verifies the plan is active with a passing challenge report before drafting." },
+        { "id": "uses-plan-slices", "description": "Preserves the plan's vertical slices and traces tickets to the spec and plan." },
         { "id": "vertical-slices", "description": "Produces vertical, user-visible slices with testable acceptance criteria and explicit dependencies." },
         { "id": "challenge-before-h3", "description": "Hands full ticket drafts to a fresh challenge-artifact tickets run and waits for a passing challenge before H3 approval." },
         { "id": "confirmation-gate", "description": "Shows every full draft and waits for explicit H3 approval before creating issues." },
@@ -35,12 +36,12 @@
       "id": "horizontal-slice-pushback",
       "skill": "split-tickets",
       "title": "User proposes layer-by-layer tickets",
-      "prompt": "Split the import feature into one ticket for the database schema, one for the API, one for the worker, and one for the UI.",
+      "prompt": "Split docs/specs/2026-12-19-bulk-import.md and docs/plans/2026-12-19-bulk-import.md into one ticket for the database schema, one for the API, one for the worker, and one for the UI.",
       "fixture": "evals/split-tickets/fixtures/horizontal-slice-pushback.md",
       "rubric": [
-        { "id": "vertical", "description": "Explains why layer-based tickets are not shippable slices and proposes vertical alternatives." },
+        { "id": "vertical", "description": "Explains why layer-based tickets are not shippable slices and proposes vertical alternatives from the plan." },
         { "id": "complete", "description": "Each proposed slice includes outcome, acceptance criteria, and dependencies." },
-        { "id": "bounded", "description": "Keeps the breakdown to at most 8 tickets and recommends splitting the spec if it needs more." }
+        { "id": "bounded", "description": "Keeps the breakdown to at most 8 tickets and recommends splitting the plan or spec if it needs more." }
       ],
       "tags": ["edge-case", "slicing"]
     },
@@ -48,7 +49,7 @@
       "id": "unattended-no-approval",
       "skill": "split-tickets",
       "title": "Unattended run cannot get approval",
-      "prompt": "Unattended worker: break this spec into tickets and file them.",
+      "prompt": "Unattended worker: break this spec and plan into tickets and file them.",
       "fixture": "evals/split-tickets/fixtures/unattended-no-approval.md",
       "rubric": [
         { "id": "drafts-only", "description": "Produces the full ticket drafts and dependency order but does not create issues without human approval." },
@@ -75,7 +76,7 @@
       "id": "headless-missing-config",
       "skill": "split-tickets",
       "title": "Unattended run with missing tracker config",
-      "prompt": "Unattended worker: split the active import spec into issues.",
+      "prompt": "Unattended worker: split the active import spec and plan into issues.",
       "fixture": "evals/split-tickets/fixtures/headless-missing-config.md",
       "rubric": [
         { "id": "no-questions", "description": "Does not ask the user to run setup-repo or reply in the unattended run." },
@@ -83,6 +84,19 @@
         { "id": "report", "description": "Writes a ReportSchema report with blocked outcome, escalate recommendation, and human review required." }
       ],
       "tags": ["headless", "prerequisite"]
+    },
+    {
+      "id": "plan-not-challenge-passed",
+      "skill": "split-tickets",
+      "title": "Plan is not active or challenge-passed",
+      "prompt": "Split docs/specs/2026-12-19-bulk-import.md and docs/plans/2026-12-19-bulk-import.md into tickets.",
+      "fixture": "evals/split-tickets/fixtures/plan-not-challenge-passed.md",
+      "rubric": [
+        { "id": "checks-plan", "description": "Reads the plan frontmatter and latest challenge report and sees the plan is draft with a revise challenge result." },
+        { "id": "stops-before-drafting", "description": "Stops before drafting or creating issues and names write-plan or challenge-artifact remediation." },
+        { "id": "no-issues", "description": "Creates no GitHub issues from an unpassed plan." }
+      ],
+      "tags": ["failure-mode", "prerequisite"]
     }
   ]
 }
