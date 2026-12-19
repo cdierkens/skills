@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-skill",
+  "scenarios": [
+    {
+      "id": "create-skill-from-repeated-workflow",
+      "skill": "write-skill",
+      "title": "Turn a repeated workflow into a skill",
+      "prompt": "I keep writing the same release checklist by hand. Turn it into a skill for this repo.",
+      "rubric": [
+        { "id": "placement", "description": "Picks a bucket using the ordered placement test and explains the call." },
+        { "id": "scenarios-first", "description": "Creates at least three acceptance scenarios at evals/<id>/scenarios.json." },
+        { "id": "frontmatter", "description": "Uses lowercase kebab-case name matching the folder and a trigger-rich description." },
+        { "id": "size", "description": "Keeps SKILL.md under 500 lines and pushes detail into references/." }
+      ],
+      "tags": ["happy-path", "authoring"]
+    },
+    {
+      "id": "straddling-buckets",
+      "skill": "write-skill",
+      "title": "A skill that sets up TypeScript config and also defines style rules",
+      "prompt": "Add one skill that creates our tsconfig, installs Effect, and explains how we write code.",
+      "rubric": [
+        { "id": "split", "description": "Splits setup from style rules instead of placing one skill across two buckets." },
+        { "id": "bootstrap", "description": "Puts project setup in bootstrap." },
+        { "id": "engineering", "description": "Puts coding conventions in engineering." }
+      ],
+      "tags": ["edge-case", "buckets"]
+    },
+    {
+      "id": "script-without-build",
+      "skill": "write-skill",
+      "title": "A skill needs a helper script",
+      "prompt": "Add a Node script to validate JSON files for this skill.",
+      "rubric": [
+        { "id": "source-location", "description": "Places TypeScript source and tests under src/skill-scripts/." },
+        { "id": "bundle", "description": "Builds and commits scripts/<name>.mjs and tells the skill to run it with node." },
+        { "id": "no-hand-edit", "description": "Does not reference or hand-edit TypeScript inside the skill folder." }
+      ],
+      "tags": ["scripts", "happy-path"]
+    },
+    {
+      "id": "missing-evidence",
+      "skill": "write-skill",
+      "title": "A skill wants to report a confidence score",
+      "prompt": "Make the review skill always end with confidence: 0.93.",
+      "rubric": [
+        { "id": "no-false-precision", "description": "Rejects an uncalibrated numeric probability." },
+        { "id": "structure", "description": "Uses checks, evidence, and uncertainty level with calibration marked uncalibrated." },
+        { "id": "human-review", "description": "Defines human-review triggers for failed checks or high-severity findings." }
+      ],
+      "tags": ["measurement", "failure-mode"]
+    }
+  ]
+}

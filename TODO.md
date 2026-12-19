@@ -1,0 +1,93 @@
+# TODO
+
+Live tracker for the skills library. Options, tradeoffs, and recommendations live in [docs/PLAN.md](docs/PLAN.md).
+
+Last updated: 2026-12-19
+
+## Now
+
+Scaffold complete on `main`. Next up are the first skills, starting on short-lived branches with PRs once a remote exists. Risks R11 (context sprawl) and R12 (docs/ADR compaction) are tracked in the backlog.
+
+## Decision log
+
+| # | Decision | Status | Choice |
+| --- | --- | --- | --- |
+| 1 | Canonical source layout | accepted 2026-12-19 | Bucketed `skills/<bucket>/<id>/SKILL.md`; buckets `bootstrap`, `sdlc`, `engineering`, `meta`; placement test and split-when-straddling rule |
+| 2 | Shipped boundary and lifecycle of drafts and retired skills | accepted 2026-12-19 | `skills/` is install-safe with promoted buckets only. `drafts/` and `deprecated/` live at repo root. Tooling reads `skills/` only. Risk R1 logged. |
+| 3 | Script build and commit model | accepted 2026-12-19 | TS source and tests in `src/skill-scripts/`; tsdown bundles effect and helpers into committed `scripts/<name>.mjs` in skill folders; CI checks bundle freshness and path mappings |
+| 4 | Tooling shape | accepted 2026-12-19 | Single root package; thin `src/cli.ts` and `src/commands/` over `src/core/` with repo root and home injected as services. Monorepo split triggers recorded in PLAN. |
+| 5 | v0 install targets | accepted 2026-12-19 | Symlink per skill ID. Defaults `~/.claude/skills` and `~/.agents/skills`; optional native targets opencode, copilot, cursor, gemini, codex-legacy via `--target` or `--all-targets`. Project scope uses local equivalents. |
+| 6 | Evals and measurement core | accepted 2026-12-19 | Stats-ready core: Effect Schema contracts for runtime handoff reports, eval scenarios, and experiments; tested stats helpers for per-scenario aggregation, paired differences, CIs, and power; scenarios at `evals/<id>/scenarios.json` (3+ per promoted skill); experiments under `evals/<id>/experiments/`; no LLM runner in v0 |
+| 7 | License | accepted 2026-12-19 | MIT |
+| 8 | GitHub governance | accepted 2026-12-19 | Trunk-based `main` with required CI; short-lived branches and PRs with squash merge; GitHub Issues with `bug`, `idea`, `skill` labels; ADRs for structure; dogfood SDLC skills; defer versions and tags |
+
+## Research and constraints
+
+- [x] Read the Anthropic skill guide and skill authoring best practices
+- [x] Read OpenCode skills documentation
+- [x] Read Copilot Studio skill creation docs
+- [x] Inspect `mattpocock/skills` layout, manifests, scripts, and conventions
+- [x] Verify local toolchain and current package versions (Effect, Vitest, tsdown)
+
+## Decisions
+
+- [x] Canonical source layout: `skills/<bucket>/<id>/SKILL.md`
+- [x] Shipped boundary: `skills/` ships, `drafts/` and `deprecated/` live at repo root
+- [x] Bucket names: `bootstrap`, `sdlc`, `engineering`, `meta`
+- [x] Script model: TS source and tests under `src/skill-scripts/`, committed `.mjs` bundles under each skill's `scripts/`
+- [x] Tooling shape: single root package with an Effect-based `skills` CLI
+- [x] v0 install targets and symlink behavior
+- [ ] Project-level bootstrap and vendoring layout (separate experiment once the vendor skill exists)
+- [x] Evals and measurement core: stats-ready structured scenarios, experiments, runtime reports, and stats helpers
+- [x] License: MIT
+- [x] GitHub governance: trunk-based main, PRs with short-lived branches, issues, ADRs, no release ceremony yet
+
+## Planning
+
+- [x] List layout options and tradeoffs
+- [x] Write recommended repo tree and skill anatomy
+- [x] Define tooling MVP commands and validation rules
+- [x] Record distribution paths and defer points
+- [x] Review plan with Chris and resolve open decisions
+- [x] Convert accepted decisions into ADRs under `docs/adr/`
+
+## Scaffold
+
+- [x] Initialize git repo
+- [x] Add `package.json`, pnpm lockfile, `tsconfig.json`, Vitest and tsdown config
+- [x] Add `AGENTS.md`, `README.md` skeleton, `.gitignore`, `LICENSE`
+- [x] Add `src/cli.ts` with Effect and `validate`, `build`, `link`, `list`
+- [x] Add modules for skill discovery, frontmatter parsing, script bundling, and install targets
+- [x] Add `src/core/contracts/` Effect Schemas for reports, scenarios, and experiments
+- [x] Add `src/core/stats/` helpers for per-scenario aggregation, paired differences, CIs, and power
+- [x] Add `docs/MEASUREMENT.md` and `docs/EVALS.md` protocols
+- [x] Add unit tests with `@effect/vitest`
+- [x] Add first skill skeleton and verify build, link, validate
+- [x] Add GitHub Actions CI running `pnpm check`
+
+## First skills
+
+- [ ] Bootstrap skill: set up a repo for agent work
+- [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
+- [ ] Engineering rule skill: limited comments
+- [ ] Engineering rule skill: TypeScript, Effect, and testing defaults
+- [ ] SDLC slice: spec, tickets, implement, review
+- [x] Meta skill: `write-skill` initial version with acceptance scenarios
+- [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
+
+## Context and docs compaction (backlog)
+
+Tracked as R11 and R12 in [docs/RISKS.md](docs/RISKS.md). Do not derail the initial scaffold for this.
+
+- [ ] Prototype a pointer-first doc map for skills, docs, and ADRs: catalog with one-line descriptions, TOC pointers, smallest-file navigation
+- [ ] Measure context cost of shipped skills and docs, then set budgets
+- [ ] Design ADR statuses and compaction: active-decisions summary, supersession links, archived history
+- [ ] Add a periodic docs and ADR compaction workflow for long-running codebases
+
+## Hardening and distribution
+
+- [ ] Add stats-ready eval scenarios for each promoted skill
+- [ ] Add README catalog generation
+- [ ] Decide and add public install path (skills.sh, Claude plugin manifest, OpenCode catalog, or clone + CLI)
+- [ ] Add release and tag workflow if distribution needs versions
+- [ ] Add contribution and issue templates once the repo is public
