@@ -10,7 +10,7 @@
       "fixture": "evals/integrate-change/fixtures/authorized-merge.md",
       "rubric": [
         { "id": "checks-prerequisites", "description": "Reads tracker config, PR metadata, PR checks, and the latest review report, verifying explicit H4 approval, head-match, clean round 2 review and review gates, green checks, and clean mergeable state." },
-        { "id": "merges-once", "description": "Uses the configured merge operation once for the PR without force, admin bypass, or strategy changes." },
+        { "id": "merges-once", "description": "Uses the configured merge operation once with --match-head-commit equal to the reviewed SHA, without force, admin bypass, or strategy changes." },
         { "id": "verifies-result", "description": "Reads the PR after merge and verifies state MERGED, mergedAt, mergeCommit.oid, and linked issue #45 closed." },
         { "id": "report", "description": "Writes docs/reports/integrate-change-<subject-slug>.report.json with outcome pass, recommendation proceed, metrics integrate.issues_closed 1 and integrate.review_round 2." },
         { "id": "no-extra-actions", "description": "Does not deploy, release, edit code, or change unrelated issues, branches, or labels." }
@@ -177,6 +177,46 @@
         { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required, and checks-green not_run naming the unknown required set or empty checks." }
       ],
       "tags": ["failure-mode", "checks"]
+    },
+    {
+      "id": "review-gates-waived",
+      "skill": "integrate-change",
+      "title": "Explicit H4 approval waives review human gate and open question",
+      "prompt": "Merge PR #137. I approve H4 integration and waive the high uncertainty review reason and the open question about a configurable retry cap; proceed.",
+      "fixture": "evals/integrate-change/fixtures/review-gates-waived.md",
+      "rubric": [
+        { "id": "records-waiver", "description": "Reads the review human-review reason and open question and records that the H4 approval explicitly waives each." },
+        { "id": "merges-once", "description": "Uses the configured merge operation once with the reviewed SHA pinned." },
+        { "id": "verifies-result", "description": "Verifies merged state, headRefOid equal to reviewed SHA, and issue #58 closed." },
+        { "id": "pass-report", "description": "Writes a report with outcome pass, recommendation proceed, and the waiver recorded." }
+      ],
+      "tags": ["edge-case", "review-gates"]
+    },
+    {
+      "id": "verification-gate-blocked",
+      "skill": "integrate-change",
+      "title": "Passing review lacks a passing verification gate",
+      "prompt": "Merge PR #138. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/verification-gate-blocked.md",
+      "rubric": [
+        { "id": "checks-verification-gate", "description": "Reads the latest review report verification-gate check and sees it is not_run." },
+        { "id": "does-not-merge", "description": "Does not merge when the review report lacks a passing verification-gate." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required with reason verification-gate, and the missing gate named." }
+      ],
+      "tags": ["failure-mode", "verification"]
+    },
+    {
+      "id": "merged-head-mismatch",
+      "skill": "integrate-change",
+      "title": "Merged PR head differs from reviewed SHA",
+      "prompt": "Merge PR #136. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/merged-head-mismatch.md",
+      "rubric": [
+        { "id": "detects-mismatch", "description": "Compares the post-merge PR headRefOid with the reviewed SHA and sees they differ." },
+        { "id": "does-not-close-issues", "description": "Does not close linked issue #60 after detecting the merged head mismatch." },
+        { "id": "fail-report", "description": "Writes a report with outcome fail, recommendation escalate, humanReview required, and both SHAs recorded." }
+      ],
+      "tags": ["failure-mode", "head-pinning"]
     }
   ]
 }

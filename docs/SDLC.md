@@ -93,9 +93,9 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Verify
 
-1. Resolve the diff, ticket criteria, spec/plan, and required repo checks. Record each required check as an exact command from `AGENTS.md`, package scripts, or the plan.
-2. Run each required command, record its exit code and outcome, and map each acceptance criterion to pass, fail, or not_run evidence. Write `docs/reports/verify-change-<subject-slug>.report.json`.
-3. Stop with a blocked result when the environment prevents verification. Do not edit code, review quality, or replace evidence with a confidence claim. Pass hands off to `review-change`; fail hands off to `implement-ticket`.
+1. Resolve the diff, ticket criteria, spec/plan, and required repo checks. Require a clean checkout whose HEAD matches the PR head or requested branch ref, ignoring only `docs/reports/*.report.json`; record each required check as an exact command from `AGENTS.md`, package scripts, or the plan.
+2. Run each required command, record its exit code and outcome, map each acceptance criterion to pass, fail, or not_run evidence, and record the verified commit SHA in `head-match`. Write `docs/reports/verify-change-<subject-slug>.report.json`.
+3. Stop with a blocked result when the environment, checkout, HEAD match, or criteria prevent verification. Do not edit code, review quality, or replace evidence with a confidence claim. Pass hands off to `review-change`; fail hands off to `implement-ticket`. `review-change` propagates the verification report as a `verification-gate` check.
 
 ### Review
 
@@ -106,9 +106,9 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Integrate
 
-1. Require explicit H4 approval, a latest review report with `outcome: "pass"` and `recommendation: "proceed"`, green required PR checks, a mergeable clean PR, tracker config, and the configured merge, check, and issue operations. Never assume auto-merge consent; no calibrated opt-in policy exists.
-2. Merge the PR once through the configured operation without force or protection bypasses, then read back `state: "MERGED"`, `mergedAt`, and `mergeCommit.oid`.
-3. Verify linked issues are closed, closing any still-open linked issue through the configured operation, and report the final state. Update a board or release record only when configured and approved; do not deploy or release.
+1. Require explicit H4 approval, a latest review report with `outcome: "pass"`, `recommendation: "proceed"`, a head match to the PR head, a passing `verification-gate`, and no unwaived review human-review or open-question gates; green required PR checks from a known required set; a mergeable clean PR; tracker config; and configured merge, check, and issue operations. Never assume auto-merge consent; no calibrated opt-in policy exists.
+2. Merge the PR once through the configured operation with `--match-head-commit` set to the reviewed SHA, without force or protection bypasses, then read back `state: "MERGED"`, `mergedAt`, `mergeCommit.oid`, and `headRefOid` equal to the reviewed SHA.
+3. Verify `closingIssuesReferences` issues plus any issues the approval explicitly names as closed by this PR are closed, closing still-open approved issues through the configured operation, and report the final state. Never close follow-up or merely mentioned issues. Update a board or release record only when configured and approved; do not deploy or release.
 
 ### Update knowledge
 

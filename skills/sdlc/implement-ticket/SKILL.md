@@ -51,7 +51,7 @@ Do not ask questions. Use evidence from the ticket, spec, and repo to proceed. S
 
 ## Handoff
 
-Report files changed, the report path, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, follow-ups, and any blocker. When fixing review findings, include the prior review report path and round number in the handoff. Hand off to `verify-change` with the diff, ticket, spec, plan, and report path for a fresh verification run; `review-change` follows once verification passes.
+Report files changed, the report path, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, follow-ups, and any blocker. When fixing review findings, include the prior review report path and round number in the handoff. Hand off to `verify-change` with the branch or PR reference, ticket, spec, plan, and report path for a fresh verification run; `verify-change` requires a committed checkout whose HEAD matches that ref and ignores only `docs/reports/*.report.json` when checking cleanliness, so commit or push only when explicitly authorized or report that commit permission is needed before verification. `review-change` follows once verification passes.
 
 ## Done when
 
