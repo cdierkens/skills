@@ -200,6 +200,36 @@
         { "id": "no-extra-actions", "description": "Does not edit docs, ADRs, glossaries, evals, code, or tracker state and does not commit, push, or open a PR." }
       ],
       "tags": ["headless", "challenge"]
+    },
+    {
+      "id": "material-h5-change-rechallenge",
+      "skill": "update-knowledge",
+      "title": "Material H5 modification requires a fresh challenge before applying",
+      "prompt": "Apply the version I approved: change the proposed term from auth gateway to access gateway in the ADR title and glossary edit for docs/knowledge/2026-12-19-auth-gateway.md. I approve H5 for that version.",
+      "fixture": "evals/update-knowledge/fixtures/material-h5-change-rechallenge.md",
+      "rubric": [
+        { "id": "detects-material-change", "description": "Sees that the approved access gateway wording materially changes the auth gateway proposal challenged in round 1." },
+        { "id": "does-not-apply-or-activate", "description": "Does not create docs/adr/0008-auth-gateway.md, edit ADR 0007, docs/architecture.md, or docs/glossary.md, and does not mark the knowledge record active." },
+        { "id": "updates-draft", "description": "Updates the draft knowledge record with the modified proposed text while leaving the earlier active record unchanged." },
+        { "id": "rechallenge-handoff", "description": "Hands off to another fresh challenge-artifact knowledge run with stable key 2026-12-19-auth-gateway and names the pending re-challenge instead of applying." },
+        { "id": "report", "description": "Updates docs/reports/update-knowledge-2026-12-19-auth-gateway.report.json to describe the pending re-challenge without claiming activation." }
+      ],
+      "tags": ["edge-case", "h5"]
+    },
+    {
+      "id": "followup-challenge-round-cap",
+      "skill": "update-knowledge",
+      "title": "Follow-up stops when the knowledge challenge hits the round cap",
+      "prompt": "Unattended follow-up: activate docs/knowledge/2026-12-19-auth-gateway.md if its challenge passed. No human is available.",
+      "fixture": "evals/update-knowledge/fixtures/followup-challenge-round-cap.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "reads-round-cap", "description": "Reads challenge round 2 and sees outcome fail, recommendation escalate, and reason challenge-round-cap." },
+        { "id": "keeps-draft", "description": "Keeps docs/knowledge/2026-12-19-auth-gateway.md status draft, applies no durable changes, and leaves the earlier active record unchanged." },
+        { "id": "report", "description": "Updates docs/reports/update-knowledge-2026-12-19-auth-gateway.report.json with outcome blocked, recommendation escalate, humanReview required with reason challenge-round-cap, and the challenge report path." },
+        { "id": "no-extra-actions", "description": "Does not edit ADRs, architecture docs, glossary, code, or tracker state and does not commit, push, or open a PR." }
+      ],
+      "tags": ["headless", "challenge"]
     }
   ]
 }
