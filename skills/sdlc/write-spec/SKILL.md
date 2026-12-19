@@ -10,7 +10,7 @@ Turn an idea into a written spec another agent or engineer can execute without t
 ## Before writing
 
 1. Read the repo `AGENTS.md`, related docs, and existing files in `docs/specs/`. Explore the codebase for facts instead of asking questions the repo can answer.
-2. Check whether a spec already covers this work. Update it with the user's consent instead of creating a near duplicate.
+2. Check whether a spec already covers this work. Read its frontmatter before editing. Update a `draft` or `active` spec with the user's consent instead of creating a near duplicate. Never rewrite a `shipped` or `superseded` spec body; create a new spec and note the older path in Decisions.
 3. Interview one question at a time. Every question includes your recommended answer. Walk the branches: problem, users, measurable success, scope boundaries, constraints, failure states, rollout or migration, and non-goals.
 4. Ask for concrete evidence when an answer is vague ("slow", "confusing", "unreliable"). Do not accept vague answers as requirements.
 5. If the user says "just decide" or "skip the questions", state the assumptions you would make, record them as decisions or open questions, and still produce the spec.
@@ -66,20 +66,27 @@ Questions that still block confidence, or `None`.
 Failure modes, dependencies, and how to back out.
 ```
 
-Set `status: draft` while requirements are still being discussed. Change it to `active` only after the user approves the requirements. Set `status: abandoned` if dropped. Use `status: superseded` when another spec replaces it.
+Set `status: draft` while requirements are still being discussed. Change it to `active` only after the user approves the requirements. Set `status: abandoned` if dropped. Use `status: superseded` when another spec replaces it. A later integration stage sets `shipped` when the implementation lands; `write-spec` never sets `shipped`.
+
+## Report
+
+Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as valid `ReportSchema` JSON. Include `schemaVersion: 1`, `skill: "write-spec"`, `skillVersion`, `subject` set to the spec path, `outcome`, `recommendation`, `checks`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+
+Use `outcome: "pass"` when the spec is complete and ready for H2, `"partial"` when open questions remain, and `"blocked"` when the spec cannot be written. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for H2 approval, blocking open questions, or missing evidence, with the reasons listed.
 
 ## Unattended runs
 
-If no human can answer questions, gather what the repo can answer and stop with the draft and explicit open questions. Do not invent product requirements or mark the spec `active`.
+If no human can answer questions, gather what the repo can answer and stop with the draft, explicit assumptions, open questions, and a blocked H2 handoff. Do not invent product requirements or mark the spec `active`. Write the report with `outcome: "blocked"` or `"partial"` and `recommendation: "escalate"`.
 
 ## Handoff
 
-Report the spec path, a short summary, any unresolved decisions, and that `split-tickets` is the next stage once the spec is `active`. Do not edit source code or create tracker issues.
+Report the spec path, report path, a short summary, any unresolved decisions, and that `split-tickets` is the next stage once the spec is `active`. Do not edit source code or create tracker issues.
 
 ## Done when
 
 - The spec exists at the right path with required frontmatter and sections.
 - Every requirement is singular and testable, with acceptance criteria.
 - Decisions, assumptions, and open questions are explicit.
-- `status` matches reality.
+- `status` matches reality, and existing shipped or superseded specs were not rewritten.
+- The handoff report exists and follows the report contract.
 - No source files or tracker state changed.

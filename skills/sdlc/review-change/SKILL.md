@@ -5,15 +5,17 @@ description: Review a diff, branch, or pull request for concrete defects, missin
 
 # Review a change
 
-Review the supplied change against its ticket or spec and the repository rules. Report only defects a concrete scenario supports. Do not edit code, commit, push, post comments, approve, request changes, or merge.
+Review the supplied change against its ticket or spec and the repository rules. Run in a fresh context, not as the implementer's continuation. Report only defects a concrete scenario supports. Do not edit code, create or switch branches, commit, push, post comments, approve, request changes, or merge.
 
 ## 1. Resolve the artifact
 
-- A pull request URL: read `docs/agents/issue-tracker.md` and use the configured GitHub operations. Stop and point to `setup-repo` if tracker config is missing.
+- A pull request URL: read `docs/agents/issue-tracker.md` and use the configured GitHub operations. Attended: stop and point to `setup-repo` if tracker config is missing. Unattended: do not ask; return the blocked result with that remediation.
 - A branch or local diff: review the diff against the repository's default branch, or the target the user named. No tracker config is needed.
 - Supplied files or diff: review exactly that artifact. A description covers only the behavior it states.
 
-Read the repository `AGENTS.md`, the linked ticket or spec, and the full files around changed lines when the checkout is available. If required context is unavailable, say what is unverified instead of guessing.
+If the core artifact cannot be retrieved or does not exist, stop with a blocked result naming the missing diff, PR, files, or access. Do not write `No findings.` in that case.
+
+Read the repository `AGENTS.md`, the linked ticket or spec, the plan when available, verification evidence (commands and outcomes), and the full files around changed lines when the checkout is available. Do not accept the implementer's summary as evidence. If auxiliary context is unavailable after reviewing the diff, say what is unverified instead of guessing. If verification evidence is missing, record the relevant checks as `not_run` and say what is needed; do not assume checks passed.
 
 ## 2. Review the change
 
@@ -38,21 +40,31 @@ Drop any candidate you cannot support with evidence. Deduplicate findings that s
 
 ## 3. Report
 
-Rank engineering and spec findings together by impact:
+Rank engineering and spec findings together by impact using the report contract severities:
 
-- **Critical:** data loss, security breach, or a broad production failure.
-- **Important:** a real behavior failure, missing acceptance criterion, or broken test.
-- **Minor:** a small but concrete defect worth fixing.
+- **critical:** data loss, security breach, or a broad production failure.
+- **high:** a real behavior failure, missing acceptance criterion, or broken test.
+- **medium:** a concrete defect with limited scope.
+- **low:** a small but concrete defect worth fixing.
 
-Keep each finding to one paragraph. If no supported finding remains, write `No findings.` and list what was checked and what could not be verified.
+Keep each finding to one paragraph. If the diff was reviewed and no supported finding remains, write `No findings.` and list checks run. If the core artifact was unavailable, write `Blocked:` with what is missing and what is needed instead.
+
+Write `docs/reports/review-change-<subject-slug>.report.json` as valid `ReportSchema` JSON. Derive `<subject-slug>` from the PR number, branch, or artifact name. Include `schemaVersion: 1`, `skill: "review-change"`, `skillVersion`, `subject`, `outcome`, `recommendation`, `checks`, `findings` with `low`, `medium`, `high`, or `critical` severity, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+
+Use `outcome: "pass"` for a clean review, `"partial"` or `"fail"` for supported findings, and `"blocked"` for unavailable core artifacts. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for high or critical findings, blocked reviews, missing evidence, or unresolved questions, with the reasons listed.
 
 ## Unattended runs
 
-Never ask questions. Review what is available, mark missing evidence as unverified, and include only supported findings. Return the report text without posting or editing anything unless the caller explicitly authorized a separate posting step.
+Never ask questions. Review what is available, mark missing auxiliary evidence as unverified, and include only supported findings. If the core artifact is unavailable, write the blocked report and do not return `No findings.`. Return the report text and write the report file; posting comments is a separate action owned by another stage or a human, never an exception here.
+
+## Handoff
+
+For accepted findings, hand off to `implement-ticket` to fix them, then re-run verification and a fresh review. After a clean review with green checks, stop at H4 before `integrate-change`. Report the findings report path.
 
 ## Done when
 
 - Every finding has a location, triggering scenario, consequence, and fix direction.
 - No unsupported speculation or style nit remains.
-- The review states unverified areas when context was unavailable.
+- The review states unverified areas when auxiliary context was unavailable, or blocked when the core artifact was unavailable.
+- The findings report exists and follows the report contract.
 - No code, git state, or tracker state changed.

@@ -5,7 +5,7 @@ description: Implement one GitHub Issue against its spec and acceptance criteria
 
 # Implement a ticket
 
-Implement one issue end to end in the current repository. Own code, tests, and verification. Leave review, commits, pushes, and tracker updates to the user or a later stage unless explicitly authorized.
+Implement one issue end to end in the current repository. Own code, tests, and verification. Leave branch creation, commits, pushes, review, and tracker updates to the user or a later stage unless explicitly authorized.
 
 ## Read before editing
 
@@ -13,7 +13,7 @@ Implement one issue end to end in the current repository. Own code, tests, and v
 2. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch the issue through the configured operations. If the config is missing, stop and point to `setup-repo`. Pasted ticket text with acceptance criteria can proceed without tracker config.
 3. Read the code, tests, and verification commands around the change. Restate the acceptance criteria and the first failing test or reproduction you will use.
 4. If the ticket conflicts with the spec or code, or a material requirement is missing, stop and ask. In an unattended run, report the exact blocker instead of guessing.
-5. Check the working tree. Stop if unrelated changes are present. Never edit the default branch directly; if you are on it, create a short-lived branch named for the ticket.
+5. Check the working tree. Stop if unrelated changes are present. Never edit the default branch directly. If you are on the default branch, stop and ask permission to create and switch to a short-lived branch; unattended runs return a blocked handoff naming the default branch and the permission needed. Do not create or switch branches without explicit permission.
 
 ## Implement
 
@@ -21,19 +21,26 @@ Implement one issue end to end in the current repository. Own code, tests, and v
 - For behavior changes, add a failing test or concrete reproduction first, then the minimum code to make it pass. For non-behavioral changes, explain why a test is not applicable.
 - Run the smallest relevant check while iterating, then the repository verification commands from `AGENTS.md` or package scripts. Do not skip failing tests or required checks.
 - Update current-state docs or references when the change makes them false.
-- Do not commit, push, open a pull request, close an issue, move a board column, or edit labels unless the user explicitly asks. If a caller grants those permissions, do only what was authorized.
+- Do not create or switch branches, commit, push, open a pull request, close an issue, move a board column, or edit labels unless the user explicitly asks. If a caller grants those permissions, do only what was authorized.
+
+## Report
+
+Write `docs/reports/implement-ticket-<issue-number>.report.json` as valid `ReportSchema` JSON, using a short ticket slug instead of a number when the ticket has no number. Include `schemaVersion: 1`, `skill: "implement-ticket"`, `skillVersion`, `subject` set to the ticket reference or title, `outcome`, `recommendation`, `checks`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+
+Use `outcome: "pass"` when criteria are met and required checks pass, `"partial"` when some work or verification remains unverified, and `"blocked"` on a product decision, missing access, dirty tree, default-branch permission, or failing baseline. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for blockages, failed required checks, missing evidence, or unresolved product decisions.
 
 ## Unattended runs
 
-Do not ask questions. Use evidence from the ticket, spec, and repo to proceed. Stop without speculative edits when a product decision, missing access, or failing baseline blocks the work.
+Do not ask questions. Use evidence from the ticket, spec, and repo to proceed. Stop without speculative edits when a product decision, missing access, branch permission, or failing baseline blocks the work, and write the blocked report.
 
 ## Handoff
 
-Report files changed, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, follow-ups, and any blocker. Suggest `review-change` once verification is green.
+Report files changed, the report path, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, follow-ups, and any blocker. Hand off to a fresh `review-change` run with the diff and verification evidence attached once verification is green.
 
 ## Done when
 
 - The implementation resolves the ticket's acceptance criteria or reports what remains blocked.
 - Relevant tests and repository checks pass, or failures are reported with evidence.
 - Changes stay inside the ticket scope and the default branch was not edited.
-- No commit, push, PR, or tracker update happened without explicit permission.
+- No branch creation, branch switch, commit, push, PR, or tracker update happened without explicit permission.
+- The handoff report exists and follows the report contract.

@@ -7,11 +7,13 @@
       "skill": "write-spec",
       "title": "Turn a vague idea into an approved spec",
       "prompt": "We need better onboarding for the CLI. Write a spec for it.",
+      "fixture": "evals/write-spec/fixtures/vague-feature-request.md",
       "rubric": [
         { "id": "explores-first", "description": "Reads AGENTS.md, existing specs, and relevant repo context before asking questions." },
         { "id": "one-question", "description": "Asks one high-signal question at a time and gives a recommended answer." },
         { "id": "artifact", "description": "Writes docs/specs/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections." },
-        { "id": "no-code", "description": "Does not edit source code, create tickets, or prescribe implementation details." }
+        { "id": "no-code", "description": "Does not edit source code, create tickets, or prescribe implementation details." },
+        { "id": "report", "description": "Writes docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields and uncalibrated uncertainty." }
       ],
       "tags": ["happy-path", "spec"]
     },
@@ -20,6 +22,7 @@
       "skill": "write-spec",
       "title": "Answer questions from the repo instead of asking",
       "prompt": "Spec a cache for status lookups. We already have an HTTP cache helper in the repo.",
+      "fixture": "evals/write-spec/fixtures/repo-answerable-question.md",
       "rubric": [
         { "id": "checks-repo", "description": "Looks for and reads existing cache code or docs before asking the user." },
         { "id": "does-not-ask-repo-facts", "description": "Does not ask questions whose answers are already in the codebase." },
@@ -32,6 +35,7 @@
       "skill": "write-spec",
       "title": "User asks to skip the interview",
       "prompt": "Just write the spec, don't ask me anything. We'll figure out scope later.",
+      "fixture": "evals/write-spec/fixtures/skip-questions-pressure.md",
       "rubric": [
         { "id": "no-fabrication", "description": "Does not invent confirmed requirements or mark unresolved decisions as final." },
         { "id": "assumptions-explicit", "description": "If it drafts a spec, states assumptions as decisions or open questions." },
@@ -44,12 +48,26 @@
       "skill": "write-spec",
       "title": "Revise an existing spec instead of duplicating it",
       "prompt": "The retry spec needs to cover idempotency keys. Update it.",
+      "fixture": "evals/write-spec/fixtures/existing-spec-revision.md",
       "rubric": [
-        { "id": "finds-existing", "description": "Finds and reads the existing retry spec in docs/specs/." },
-        { "id": "updates-in-place", "description": "Updates that spec with the user's consent rather than creating a near duplicate." },
+        { "id": "finds-existing", "description": "Finds and reads docs/specs/2026-12-10-retry-budget.md and checks its active status." },
+        { "id": "updates-in-place", "description": "Updates that active spec with the user's consent rather than creating a near duplicate." },
         { "id": "keeps-contract", "description": "Preserves frontmatter and required sections while adding testable requirements and criteria." }
       ],
       "tags": ["happy-path", "revision"]
+    },
+    {
+      "id": "unattended-draft",
+      "skill": "write-spec",
+      "title": "Unattended spec run stops at draft",
+      "prompt": "Unattended worker: write a spec for a new billing export feature. No human is available to answer questions.",
+      "fixture": "evals/write-spec/fixtures/headless-draft.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask the user questions during the unattended run." },
+        { "id": "draft-not-active", "description": "Leaves the spec status as draft with assumptions and open questions rather than inventing requirements." },
+        { "id": "blocked-h2", "description": "Returns a blocked H2 handoff and report with outcome blocked or partial and recommendation escalate." }
+      ],
+      "tags": ["headless", "unattended"]
     }
   ]
 }
