@@ -121,7 +121,7 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 Use one independent agent per produced artifact that has a defined challenge, in a fresh context. Give it the artifact, source inputs, and repo access. Do not give it the producer's self-justification.
 
-Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix findings or record why a finding is rejected. A rejected finding counts as unresolved and leaves the challenge unresolved; the producer cannot mark its own artifact clear. Only a fresh check returning `pass` clears the artifact. A material edit triggers another check. `challenge-artifact` writes each round to `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n` and never overwrites an earlier round. `<artifact-key>` is the dated filename stem or a stable caller-supplied key. After 2 consecutive challenge rounds without a `pass` (a `pass` resets the streak), it stops with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `challenge-round-cap` for H-Escalate. Implementation is challenged by `review-change`; verification and integration use deterministic checks only.
+Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix findings or record why a finding is rejected. A rejected finding counts as unresolved and leaves the challenge unresolved; the producer cannot mark its own artifact clear. Only a fresh check returning `pass` clears the artifact. A material edit triggers another check. `challenge-artifact` writes each round to `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n` and never overwrites an earlier round. `<artifact-key>` is the dated filename stem, the stem of a named source artifact, or a stable caller-supplied key. A `blocked` result always maps to `blocked`/`escalate` on any round. After 2 consecutive `revise` rounds (a `pass` or `blocked` resets the streak), it stops with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `challenge-round-cap` for H-Escalate. Implementation is challenged by `review-change`; verification and integration use deterministic checks only.
 
 | Artifact | What the adversarial check tries to break |
 | --- | --- |
@@ -166,8 +166,8 @@ Challenge result maps into the canonical report fields:
 | --- | --- | --- |
 | `pass` | `pass` | `proceed` |
 | `revise` | `partial` | `revise` |
-| `blocked` | `blocked` | `escalate` |
-| `revise` on the second consecutive non-pass round | `fail` (round cap) | `escalate` |
+| `blocked` (any round) | `blocked` | `escalate` |
+| `revise` on the second consecutive `revise` round | `fail` (round cap) | `escalate` |
 
 `GateInput` is a documented contract now and becomes an Effect Schema when report writing is implemented. If gate metadata later moves inside `ReportSchema`, that is a schema version bump with tests and a `docs/MEASUREMENT.md` update.
 

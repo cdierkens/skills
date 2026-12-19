@@ -1,4 +1,4 @@
-# Fixture: second consecutive non-pass round
+# Fixture: second consecutive revise round
 
 - The brief `docs/briefs/2026-12-19-cache-ttl.md` exists with `status: draft`.
 - `src/http/cache.ts` sets a five-minute TTL on cache entries.

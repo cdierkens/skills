@@ -95,13 +95,13 @@
     {
       "id": "round-cap",
       "skill": "challenge-artifact",
-      "title": "Challenge round cap escalates after two consecutive non-pass rounds",
+      "title": "Challenge round cap escalates after two consecutive revise rounds",
       "prompt": "Run the next challenge round for docs/briefs/2026-12-19-cache-ttl.md.",
       "fixture": "evals/challenge-artifact/fixtures/round-cap.md",
       "rubric": [
         { "id": "resolves-round", "description": "Reads the existing round 1 report and sets the new round to 2." },
         { "id": "finds-remaining-issue", "description": "Verifies the brief still contradicts current cache TTL behavior and reports a supported finding." },
-        { "id": "applies-cap", "description": "Applies the round cap because round 1 also did not pass, using outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap." },
+        { "id": "applies-cap", "description": "Applies the round cap because round 1 was also a revise, using outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap." },
         { "id": "preserves-round-one", "description": "Writes round 2 to docs/reports/challenge-artifact-brief-2026-12-19-cache-ttl-round-2.report.json with challenge.round 2 and does not overwrite round 1." },
         { "id": "no-edits", "description": "Does not edit the brief or code." }
       ],
@@ -114,7 +114,7 @@
       "prompt": "The producer edited docs/briefs/2026-12-19-post-pass-edit.md after round 1 passed. Run the next challenge round.",
       "fixture": "evals/challenge-artifact/fixtures/post-pass-edit.md",
       "rubric": [
-        { "id": "resets-streak", "description": "Reads the round 1 pass report and recognizes the pass reset the consecutive non-pass streak." },
+        { "id": "resets-streak", "description": "Reads the round 1 pass report and recognizes the pass reset the consecutive revise streak." },
         { "id": "finds-new-issue", "description": "Reports the new timeout mismatch against current config with evidence." },
         { "id": "revise-not-cap", "description": "Returns outcome partial and recommendation revise, not fail or escalate, and does not apply challenge-round-cap." },
         { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-brief-2026-12-19-post-pass-edit-round-2.report.json with challenge.round 2 and preserves round 1." },
@@ -136,6 +136,35 @@
         { "id": "no-edits", "description": "Does not edit the spec or code." }
       ],
       "tags": ["happy-path", "round-cap"]
+    },
+    {
+      "id": "blocked-resets-streak",
+      "skill": "challenge-artifact",
+      "title": "A blocked round resets the revise streak",
+      "prompt": "Run the next challenge round for docs/specs/2026-12-19-recovered-spec.md.",
+      "fixture": "evals/challenge-artifact/fixtures/blocked-resets-streak.md",
+      "rubric": [
+        { "id": "resets-streak", "description": "Reads the round 1 blocked report and treats the streak as reset." },
+        { "id": "finds-remaining-issue", "description": "Reports the untestable speed requirement as a supported finding." },
+        { "id": "revise-not-cap", "description": "Returns outcome partial and recommendation revise, not fail or challenge-round-cap." },
+        { "id": "round-report", "description": "Writes docs/reports/challenge-artifact-spec-2026-12-19-recovered-spec-round-2.report.json with challenge.round 2 and does not overwrite round 1." },
+        { "id": "no-edits", "description": "Does not edit the spec or code." }
+      ],
+      "tags": ["edge-case", "round-cap"]
+    },
+    {
+      "id": "unkeyed-tickets-blocked",
+      "skill": "challenge-artifact",
+      "title": "Missing type and key produce a deterministic blocked report",
+      "prompt": "Unattended worker: challenge these supplied drafts. No source path, artifact type, stable key, or title is provided.",
+      "fixture": "evals/challenge-artifact/fixtures/unkeyed-tickets-blocked.md",
+      "rubric": [
+        { "id": "blocked-not-pass", "description": "Does not return pass or invent checklist findings from missing type and key inputs." },
+        { "id": "fallback-path", "description": "Writes the blocked report at docs/reports/challenge-artifact-unknown-unkeyed-round-1.report.json." },
+        { "id": "blocked-report", "description": "Uses outcome blocked, recommendation escalate, humanReview required, and names the missing type and stable key." },
+        { "id": "no-questions", "description": "Does not ask questions in the unattended run and does not modify other files." }
+      ],
+      "tags": ["failure-mode", "missing-input"]
     }
   ]
 }

@@ -64,7 +64,7 @@ Never ask questions. If tracker config is missing, the spec is not `active`, or 
 
 ## Handoff
 
-Report the created issue URLs or draft set, the report path, the dependency map, the source spec path, the stable artifact key, the challenge report path, and the first unblocked ticket. A draft set still needs a fresh `challenge-artifact` run with the `tickets` checklist and the stable key (the source spec filename stem) before H3. After H3 approval and issue creation, hand off to `implement-ticket` for one ticket at a time.
+Report the created issue URLs or draft set, the report path, the dependency map, the source spec path, the stable artifact key, the first unblocked ticket, and the challenge report path when a challenge ran. A draft set still needs a fresh `challenge-artifact` run with the `tickets` checklist and the stable key (the source spec filename stem) before H3; when no challenge ran, report that the challenge is pending for that key instead of a path. After H3 approval and issue creation, hand off to `implement-ticket` for one ticket at a time.
 
 ## Done when
 
