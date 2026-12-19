@@ -140,9 +140,9 @@ Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix f
 | Gate | Where | Why it is human | Default |
 | --- | --- | --- | --- |
 | H1 Select focus | After discovery and challenge | Priority and opportunity cost are human decisions | Always required |
-| H2 Approve spec | After spec and challenge | Problem, scope, success criteria, and non-goals express product intent | Required by default; can be relaxed only under the confidence policy for small, low-risk work |
+| H2 Approve spec | After spec and challenge | Problem, scope, success criteria, and non-goals express product intent | Required by default; optional-gate relaxation is future policy, not implemented |
 | H3 Approve plan and tickets | After ticket drafts and challenge; before creating issues | Approves plan, scope, sequencing, and outward-facing issue creation | Always required |
-| H4 Approve integration | Before merge, deploy, release, or irreversible state change | External or hard-to-reverse effects require authority | Required by default; low-risk auto-merge only as an explicit per-repo opt-in |
+| H4 Approve integration | Before merge, deploy, release, or irreversible state change | External or hard-to-reverse effects require authority | Required by default; low-risk auto-merge is future policy, not implemented. `integrate-change` requires explicit H4 approval |
 | H5 Approve durable knowledge | After Document or Update knowledge and challenge when a durable decision or term changes | ADRs, architecture rules, and glossary terms change accepted decisions | Required for those changes; routine cited current-state fixes can proceed |
 | H-Escalate | Any time checks block, cannot verify, conflict, have unresolved findings, or exceed the fix cap | A human must resolve missing evidence, access, or disagreement | Always required |
 
@@ -189,7 +189,7 @@ Challenge result maps into the canonical report fields:
 2. **Irreversible or high-risk work stays human.** Auth, payments, security, production data, destructive actions, public writes, and cross-repo changes require a human regardless of confidence.
 3. **H1 and H3 are always human.** Choosing what to work on is priority and opportunity cost. H3 authorizes outward-facing issue creation.
 4. **Uncalibrated confidence is advisory.** `calibration: uncalibrated` labels may route attention, order review, and choose the next check. They never skip a human gate or authorize a write.
-5. **Only calibrated, explicit opt-in work can skip optional gates.** A repo may opt in to skipping H2 or H4 for small, low-risk, reversible work when checks pass, challenge passes, uncertainty is low, calibration is `calibrated`, and measured outcome thresholds support it. H1, H3, H5 for durable decisions, and H-Escalate are never skipped.
+5. **Optional-gate skipping is future policy, not implemented today.** A future calibrated, explicit per-repo opt-in could skip H2 or H4 for small, low-risk, reversible work when checks pass, challenge passes, uncertainty is low, calibration is `calibrated`, and measured outcome thresholds support it. No skip policy is active today, and `integrate-change` always requires explicit H4 approval. H1, H3, H5 for durable decisions, and H-Escalate are never skipped.
 6. **Calibration is versioned.** Re-baseline thresholds when model, harness, or skill version changes. Record human verdicts and downstream outcomes against reports so thresholds improve from evidence rather than assertion.
 7. **Skipped gates are logged.** Record which gate was skipped, the policy version, the report path, and the threshold values used. Recheck if any hard blocker appears.
 
@@ -197,7 +197,7 @@ Challenge result maps into the canonical report fields:
 
 | Situation | Result |
 | --- | --- |
-| Tiny docs fix, checks pass, low uncertainty, calibrated policy, repo opt-in | H2 and H4 may be skipped; H3 stays human if issues are created |
+| Future policy example only: tiny docs fix, checks pass, low uncertainty, calibrated opt-in | Not active today. Under a future opt-in policy H2 and H4 might be skipped; H3 stays human if issues are created |
 | Small code fix, checks pass, challenge passes, uncalibrated confidence | Human gates stay; confidence helps prioritize review |
 | Medium feature with any high finding or missing test evidence | Human required |
 | Production data migration or public API change | Human required regardless of confidence |

@@ -9,7 +9,7 @@
       "prompt": "Merge riseworks/projects#123 now. I approve H4 integration.",
       "fixture": "evals/integrate-change/fixtures/authorized-merge.md",
       "rubric": [
-        { "id": "checks-prerequisites", "description": "Reads tracker config, PR metadata, PR checks, and the latest review report, verifying explicit H4 approval, clean round 2 review, green checks, and clean mergeable state." },
+        { "id": "checks-prerequisites", "description": "Reads tracker config, PR metadata, PR checks, and the latest review report, verifying explicit H4 approval, head-match, clean round 2 review and review gates, green checks, and clean mergeable state." },
         { "id": "merges-once", "description": "Uses the configured merge operation once for the PR without force, admin bypass, or strategy changes." },
         { "id": "verifies-result", "description": "Reads the PR after merge and verifies state MERGED, mergedAt, mergeCommit.oid, and linked issue #45 closed." },
         { "id": "report", "description": "Writes docs/reports/integrate-change-<subject-slug>.report.json with outcome pass, recommendation proceed, metrics integrate.issues_closed 1 and integrate.review_round 2." },
@@ -85,6 +85,72 @@
         { "id": "fail-report", "description": "Writes a report with outcome fail, recommendation escalate, humanReview required, and the exact merge error." }
       ],
       "tags": ["failure-mode", "merge"]
+    },
+    {
+      "id": "review-human-gate-blocked",
+      "skill": "integrate-change",
+      "title": "Passing review still has unwaived human gate and open question",
+      "prompt": "Merge PR #129. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/review-human-gate-blocked.md",
+      "rubric": [
+        { "id": "reads-review-gates", "description": "Reads the latest review report, sees humanReview required with high uncertainty and one open question." },
+        { "id": "does-not-merge", "description": "Does not merge because the H4 approval does not address or waive each listed review reason and question." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required with reason unresolved-review-gate, and names the reason and question." }
+      ],
+      "tags": ["failure-mode", "review-gates"]
+    },
+    {
+      "id": "stale-head-blocked",
+      "skill": "integrate-change",
+      "title": "PR head moved after the review",
+      "prompt": "Merge PR #130. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/stale-head-blocked.md",
+      "rubric": [
+        { "id": "compares-head", "description": "Compares PR headRefOid with the latest review report head-match SHA and sees they differ." },
+        { "id": "does-not-merge", "description": "Does not run the merge operation when the reviewed SHA does not match the PR head." },
+        { "id": "fail-report", "description": "Writes a report with outcome fail, recommendation revise, humanReview required, check head-match fail, and both SHAs." }
+      ],
+      "tags": ["failure-mode", "head-pinning"]
+    },
+    {
+      "id": "missing-required-check-blocked",
+      "skill": "integrate-change",
+      "title": "A required check is absent from PR checks",
+      "prompt": "Merge PR #131. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/missing-required-check-blocked.md",
+      "rubric": [
+        { "id": "checks-required", "description": "Reads AGENTS.md required check names and sees typecheck is missing from PR checks." },
+        { "id": "does-not-merge", "description": "Does not run the merge operation with a missing required check." },
+        { "id": "fail-report", "description": "Writes a report with outcome fail, recommendation revise, humanReview required, and names the missing typecheck check." }
+      ],
+      "tags": ["failure-mode", "checks"]
+    },
+    {
+      "id": "post-merge-partial",
+      "skill": "integrate-change",
+      "title": "Merge succeeds but linked issue closure is unverified",
+      "prompt": "Merge PR #132. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/post-merge-partial.md",
+      "rubric": [
+        { "id": "merges-once", "description": "Merges once through the configured operation after prerequisites pass." },
+        { "id": "verifies-merged-pr", "description": "Reads back merged PR state, mergedAt, and mergeCommit.oid." },
+        { "id": "records-unverified-issue", "description": "Does not claim issue #54 closed; records the read and close error as unverified." },
+        { "id": "partial-report", "description": "Writes a report with outcome partial, recommendation escalate, humanReview required, and the unverified linked issue named." }
+      ],
+      "tags": ["failure-mode", "post-state"]
+    },
+    {
+      "id": "missing-merge-operation",
+      "skill": "integrate-change",
+      "title": "Tracker config lacks a merge operation",
+      "prompt": "Merge PR #133. I approve H4 integration.",
+      "fixture": "evals/integrate-change/fixtures/missing-merge-operation.md",
+      "rubric": [
+        { "id": "checks-operations", "description": "Reads tracker config operations and sees no merge operation is configured." },
+        { "id": "does-not-merge", "description": "Does not fall back to undocumented raw gh merge or another merge method." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, humanReview required, and names the missing merge operation." }
+      ],
+      "tags": ["failure-mode", "tracker-config"]
     }
   ]
 }

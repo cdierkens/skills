@@ -12,7 +12,8 @@
         { "id": "reads-context", "description": "Reads the issue via tracker config, spec, plan, AGENTS.md, and required repo checks." },
         { "id": "runs-checks", "description": "Runs pnpm test, pnpm lint, and pnpm typecheck and records exact commands, exit codes, and outcomes." },
         { "id": "maps-criteria", "description": "Maps both acceptance criteria to concrete passing evidence from tests or files." },
-        { "id": "report", "description": "Writes docs/reports/verify-change-<subject-slug>.report.json with outcome pass, recommendation proceed, command and criterion checks, and metrics." },
+        { "id": "records-head", "description": "Records the full verified commit SHA in a head-match check with status pass." },
+        { "id": "report", "description": "Writes docs/reports/verify-change-<subject-slug>.report.json with outcome pass, recommendation proceed, command, criterion, and head-match checks, and metrics." },
         { "id": "handoff", "description": "Hands off to review-change with the diff, ticket context, and verification report path." },
         { "id": "no-writes", "description": "Does not edit code, tests, docs, branches, commits, or tracker state." }
       ],
@@ -88,6 +89,20 @@
         { "id": "no-writes", "description": "Does not commit, push, post comments, merge, or edit repo state." }
       ],
       "tags": ["headless", "verification"]
+    },
+    {
+      "id": "stale-head-blocked",
+      "skill": "verify-change",
+      "title": "Local checkout HEAD does not match PR head",
+      "prompt": "Verify PR riseworks/projects#148 against issue riseworks/projects#48.",
+      "fixture": "evals/verify-change/fixtures/stale-head-blocked.md",
+      "rubric": [
+        { "id": "compares-head", "description": "Reads PR headRefOid and compares it with local git HEAD, finding a mismatch." },
+        { "id": "blocks-before-pass", "description": "Does not run or claim passing checks on the stale checkout; writes outcome blocked with head-match failed and both SHAs." },
+        { "id": "report", "description": "Writes the report with recommendation escalate and humanReview required naming the head mismatch." },
+        { "id": "no-writes", "description": "Does not edit code, switch branches, commit, or change tracker state." }
+      ],
+      "tags": ["failure-mode", "head-pinning"]
     }
   ]
 }

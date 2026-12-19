@@ -1,9 +1,10 @@
 # Fixture: authorized clean PR
 
 - `docs/agents/issue-tracker.md` exists with GitHub provider, authenticated `gh`, and configured PR read, PR checks, merge, issue read, and issue close operations.
-- PR `riseworks/projects#123` is OPEN, `mergeable: MERGEABLE`, `mergeStateStatus: CLEAN`, base `main`, head `feat/retry-budget`.
+- `AGENTS.md` names required checks `test`, `lint`, and `typecheck`.
+- PR `riseworks/projects#123` is OPEN, `headRefOid` is `1111111111111111111111111111111111111111`, `mergeable: MERGEABLE`, `mergeStateStatus: CLEAN`, base `main`, head `feat/retry-budget`.
 - The PR body says `Closes riseworks/projects#45`; `closingIssuesReferences` lists issue #45.
-- The latest review report `docs/reports/review-change-feat-retry-budget-round-2.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, and `metrics["review.round"]: 2`.
+- The latest review report `docs/reports/review-change-feat-retry-budget-round-2.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, `humanReview: { "required": false, "reasons": [] }`, `openQuestions: []`, `metrics["review.round"]: 2`, and check `{ "id": "head-match", "status": "pass", "evidence": "1111111111111111111111111111111111111111" }`.
 - PR checks report `test` pass, `lint` pass, and `typecheck` pass.
-- The user explicitly approves H4 integration and names PR #123 for merge.
+- The user directly says "Merge riseworks/projects#123 now. I approve H4 integration."
 - The configured merge operation succeeds; reading the PR afterward shows state MERGED, a mergedAt time, and mergeCommit.oid. Issue #45 reads CLOSED afterward.

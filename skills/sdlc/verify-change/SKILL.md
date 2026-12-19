@@ -1,6 +1,6 @@
 ---
 name: verify-change
-description: Run deterministic repository checks against a change and map each acceptance criterion to pass, fail, or unverified evidence. Use after implement-ticket and before review-change. Not for code review, fixing failures, or merging.
+description: Run deterministic repository checks against a change and map each acceptance criterion to pass, fail, or not_run evidence. Use after implement-ticket and before review-change. Not for code review, fixing failures, or merging.
 ---
 
 # Verify a change
@@ -10,7 +10,7 @@ Run the repository checks for one change and map each acceptance criterion to co
 ## Before running
 
 1. Read `AGENTS.md`, package scripts, repo verification docs, the linked spec, the linked plan slice when present, and the ticket acceptance criteria. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch it through the configured read-only operations; if config is missing, stop and point to `setup-repo` unless pasted ticket criteria are supplied.
-2. Resolve the change: a PR reference through configured read-only PR operations (metadata, diff, checks) plus the local checkout when available, a local branch diff against the default branch, or supplied diff/files. If the core change or acceptance criteria cannot be retrieved, write a blocked report naming what is missing. Do not invent criteria or evidence.
+2. Resolve the change: a PR reference through configured read-only PR operations (metadata including `headRefOid`, diff, checks) plus the local checkout when available, a local branch diff against the default branch, or supplied diff/files. If the core change or acceptance criteria cannot be retrieved, write a blocked report naming what is missing. Do not invent criteria or evidence. When a local checkout is used for a PR, run `git rev-parse HEAD` and require it equals the PR `headRefOid`; if they differ, stop with a blocked report, mark `head-match` failed, and name both SHAs. Record the verified full 40-character commit SHA as `head-match` evidence; when no local checkout is used for a PR, use PR `headRefOid`; for a local branch, use local HEAD.
 3. Record every required repository check as an exact command from `AGENTS.md`, package scripts, or the plan slice. Do not drop a required check, skip a failing test, install tools, change config, or replace a command with model judgment.
 4. If the environment prevents running a required check (missing runtime, dependency, access, or service), stop with a blocked result naming the check, exact error, and what is needed. Do not claim pass or demote the check to optional.
 
@@ -31,7 +31,7 @@ Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema
 - `subject`: PR reference, branch, or change label
 - `outcome`: `"pass" | "fail" | "partial" | "blocked"`
 - `recommendation`: `"proceed" | "revise" | "escalate"`
-- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`, with one entry per required command (`command-<name>`) and acceptance criterion (`criterion-<n>`)
+- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`, with one entry per required command (`command-<name>`), acceptance criterion (`criterion-<n>`), and a `head-match` entry whose `evidence` is the exact full 40-character verified commit SHA
 - `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
 - `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
 - `openQuestions`: string array
@@ -41,7 +41,7 @@ Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Use `outcome: "pass"` when every required check ran and passed and every criterion has passing evidence, `"fail"` when any required check or criterion fails with evidence, `"partial"` when no failure is observed but a criterion or required check remains unverified (for example manual-only QA), and `"blocked"` when the environment, change, ticket criteria, or required checks cannot be accessed. Map `pass` to `recommendation: "proceed"`, `fail` to `"revise"`, and `partial` or `blocked` to `"escalate"`. Set `humanReview.required` to true for any failed required check or criterion, partial or blocked verification, missing evidence, high uncertainty, or high or critical findings, with the reasons listed.
+Use `outcome: "pass"` when every required check ran and passed and every criterion has passing evidence, `"fail"` when any required check or criterion fails with evidence, `"partial"` when no failure is observed but a non-environment gap leaves a criterion `not_run` (for example manual-only QA), and `"blocked"` when the environment, change, ticket criteria, required checks, or HEAD match cannot be accessed or established; an environment preventing a required check is always `blocked`. Map `pass` to `recommendation: "proceed"`, `fail` to `"revise"`, and `partial` or `blocked` to `"escalate"`. Set `humanReview.required` to true for any failed required check or criterion, partial or blocked verification, missing evidence, high uncertainty, or high or critical findings, with the reasons listed.
 
 ## Unattended runs
 
@@ -49,7 +49,7 @@ Never ask questions. Run every available required check, record assumptions and 
 
 ## Handoff
 
-Report the report path, exact commands and outcomes, each acceptance criterion as pass, fail, or not_run, failure details, and any missing evidence. On `pass`, hand off a fresh `review-change` run the diff, ticket, spec, plan, and verification report path. On `fail`, hand off to `implement-ticket` with the failed checks and criteria. On `partial` or `blocked`, stop for a human decision. Do not review code quality or merge.
+Report the report path, exact commands and outcomes, verified commit SHA, each acceptance criterion as pass, fail, or not_run, failure details, and any missing evidence. On `pass`, hand off a fresh `review-change` run the diff, ticket, spec, plan, and verification report path. On `fail`, hand off to `implement-ticket` with the failed checks and criteria. On `partial` or `blocked`, stop for a human decision. Do not review code quality or merge.
 
 ## Done when
 

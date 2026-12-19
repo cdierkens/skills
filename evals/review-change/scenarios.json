@@ -39,6 +39,7 @@
       "rubric": [
         { "id": "reads-spec-and-pr", "description": "Uses tracker config and gh to read the PR and linked spec or ticket." },
         { "id": "flags-mismatch", "description": "Reports the authorization mismatch as a high or critical finding with the affected workflow." },
+        { "id": "records-head", "description": "Records the PR headRefOid 1212121212121212121212121212121212121212 as head-match evidence." },
         { "id": "fix-direction", "description": "Gives a specific fix direction without editing the code." }
       ],
       "tags": ["happy-path", "spec"]
