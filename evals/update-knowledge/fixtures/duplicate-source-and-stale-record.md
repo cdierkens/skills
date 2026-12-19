@@ -1,6 +1,6 @@
 # Fixture: duplicate current-state fact and a shipped dated record
 
-- `docs/reports/integrate-change-feat-retry-limit.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, and checks `{ "id": "merge", "status": "pass" }` and `{ "id": "post-state", "status": "pass" }`.
+- `docs/reports/integrate-change-feat-retry-limit.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, and checks `{ "id": "merge", "status": "pass" }` and `{ "id": "post-state", "status": "pass" }` whose evidence names reviewed and merged SHA `4545454545454545454545454545454545454545`.
 - In the integration report, PR `riseworks/projects#146` was reviewed and merged at SHA `4545454545454545454545454545454545454545`.
 - `docs/agents/issue-tracker.md` exists with GitHub provider, authenticated `gh`, and configured PR read metadata; reading PR #146 returns `state: "MERGED"`, a non-null `mergedAt`, `mergeCommit.oid`, and `headRefOid` `4545454545454545454545454545454545454545`.
 - Repo has `AGENTS.md`, `README.md`, `docs/architecture.md`, `docs/glossary.md`, `src/retry.ts`, tests, `evals/discover/scenarios.json`, and `docs/specs/2026-12-01-retry-limit.md` with `status: shipped` that states the retry limit was 3.

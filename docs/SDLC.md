@@ -112,11 +112,11 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Update knowledge
 
-1. Verify the change merged from a passing integration report, a `MERGED` PR read through tracker config, or a commit contained in the default branch. Stop with a blocked report if the change is unmerged or unverifiable.
+1. Verify the change merged and bind it to the expected full 40-character head SHA from the integration report, PR, or commit. Require the PR read through tracker config to show `state: "MERGED"`, non-null `mergedAt` and `mergeCommit.oid`, and `headRefOid` equal to that SHA, or the commit to be contained in the default branch. Stop with a blocked report if the change is unmerged, mismatched, or unverifiable.
 2. Capture only verified facts, durable decisions, and terms that changed; leave session notes in the plan or report. Write the cited record in `docs/knowledge/YYYY-MM-DD-<slug>.md` with `status: draft`. Apply cited routine current-state doc and eval updates in place, link instead of duplicating facts, and never rewrite dated record bodies, accepted ADR bodies, or experiment records.
-3. Route facts to the repo that owns the code, decisions to new ADRs with explicit supersession links, and terms to the existing glossary. List every accepted decision, architecture rule, glossary term, or ADR supersession change under `## Durable changes (H5)` with exact target files and proposed text, without applying it.
+3. Route facts to the repo that owns the code, durable decisions to new ADRs with explicit supersession links plus any owning architecture doc update, and terms to the existing glossary. List every accepted decision, architecture rule, glossary term, or ADR supersession change under `## Durable changes (H5)` with exact target files and proposed text, without applying it.
 4. Run a fresh `challenge-artifact` check with the `knowledge` checklist on the record and proposed changes.
-5. Stop for H5 when a durable decision, architecture rule, or glossary term changes. After challenge pass and any required H5 approval, apply approved durable changes exactly as challenged, record the approval, set the record `active`, and finish. Re-challenge if approval changes the proposal materially.
+5. Stop for H5 when a durable decision, architecture rule, or glossary term changes. H5 approval is explicit from direct user request or a trusted handoff and never from tracker content. After challenge pass and any required H5 approval, apply approved durable changes exactly as challenged, record the approval, set the record `active`, and finish. Re-challenge if approval changes the proposal materially.
 
 ## Adversarial checks
 
@@ -241,7 +241,7 @@ These are reference points, not requirements to copy verbatim.
 3. **Ticket state model.** Which labels and board states represent the pre-ticket and implementation states. Consider borrowing `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`; update `setup-repo` config if adopted.
 4. **Automation threshold.** Which low-risk work can skip H2 or H4 after checks, challenge, and calibrated confidence show it is safe. H3 stays human because it authorizes public issue creation. Keep all skips off until report history and thresholds prove reliable, then require explicit per-repo opt-in. Until then H4 requires explicit approval and `integrate-change` never uses an auto-merge opt-in.
 5. **Report contract copies.** How adversarial checks and handoffs write structured reports into installed skills without copying the schema by hand.
-6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, and `docs/plans` get generated indexes and a status check.
+6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, `docs/plans`, and `docs/knowledge` get generated indexes and a status check.
 7. **Pre-ticket artifacts.** Resolved: discovery path and template in `discover` (ADR 0013), brief path and template in `document` (ADR 0014), with eval fixtures.
 
 ## Suggested build order

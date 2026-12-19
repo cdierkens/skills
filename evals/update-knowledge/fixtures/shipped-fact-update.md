@@ -1,6 +1,6 @@
 # Fixture: shipped change makes an architecture doc stale
 
-- `docs/reports/integrate-change-feat-status-cache.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, and checks `{ "id": "merge", "status": "pass" }` and `{ "id": "post-state", "status": "pass" }`.
+- `docs/reports/integrate-change-feat-status-cache.report.json` exists with `outcome: "pass"`, `recommendation: "proceed"`, and checks `{ "id": "merge", "status": "pass" }` and `{ "id": "post-state", "status": "pass" }` whose evidence names reviewed and merged SHA `1212121212121212121212121212121212121212`.
 - In the integration report, PR `riseworks/projects#142` was reviewed and merged at SHA `1212121212121212121212121212121212121212`.
 - `docs/agents/issue-tracker.md` exists with GitHub provider, authenticated `gh`, and configured PR read metadata; reading PR #142 returns `state: "MERGED"`, a non-null `mergedAt`, `mergeCommit.oid`, and `headRefOid` `1212121212121212121212121212121212121212`.
 - Linked artifacts `docs/specs/2026-12-19-status-cache.md` and `docs/plans/2026-12-19-status-cache.md` exist.

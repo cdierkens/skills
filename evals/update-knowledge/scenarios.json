@@ -57,6 +57,7 @@
       "fixture": "evals/update-knowledge/fixtures/unattended-h5-blocked.md",
       "rubric": [
         { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "verifies-merged", "description": "Reads the integration report and PR #145 through tracker config and confirms merged state at SHA 3434343434343434343434343434343434343434." },
         { "id": "draft-record", "description": "Writes the knowledge record with status draft and lists the new ADR, architecture rule, and glossary changes under Durable changes H5 with exact files and proposed text." },
         { "id": "no-durable-apply", "description": "Does not create docs/adr/0006-rate-budget.md, edit ADRs, change architecture docs or glossary, or mark the record active." },
         { "id": "h5-report", "description": "Writes a report with humanReview required for H5 durable knowledge, recommendation escalate, and no human question." },
