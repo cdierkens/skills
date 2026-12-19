@@ -122,6 +122,35 @@
         { "id": "report-and-handoff", "description": "Writes a report with humanReview required for H5 durable knowledge, recommendation escalate, and hands off to a fresh challenge-artifact knowledge run before H5." }
       ],
       "tags": ["failure-mode", "h5"]
+    },
+    {
+      "id": "post-pass-activation",
+      "skill": "update-knowledge",
+      "title": "Approved durable changes apply and activate the replacement record",
+      "prompt": "Apply the approved durable changes for docs/knowledge/2026-12-19-auth-gateway.md. I approve H5.",
+      "fixture": "evals/update-knowledge/fixtures/post-pass-activation.md",
+      "rubric": [
+        { "id": "checks-pass-and-approval", "description": "Reads the passing challenge round 1 report and records the direct H5 approval from the user." },
+        { "id": "applies-exact-changes", "description": "Creates docs/adr/0008-auth-gateway.md with the Supersedes link, updates old ADR 0007 Status metadata only, and applies exact proposed updates to docs/architecture.md and docs/glossary.md." },
+        { "id": "activates-new-record", "description": "Records the approval in docs/knowledge/2026-12-19-auth-gateway.md and sets its status to active." },
+        { "id": "supersedes-earlier-after", "description": "Marks docs/knowledge/2026-12-10-auth-proxy.md status superseded only after the new record is active, leaving its body and ADR 0007 body untouched." },
+        { "id": "no-extra-changes", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR without permission." }
+      ],
+      "tags": ["happy-path", "h5"]
+    },
+    {
+      "id": "h5-rejected-abandons-draft",
+      "skill": "update-knowledge",
+      "title": "Rejected H5 abandons the draft and leaves the earlier record active",
+      "prompt": "I reject H5 for docs/knowledge/2026-12-19-auth-gateway.md. Do not apply the durable changes and abandon this knowledge update.",
+      "fixture": "evals/update-knowledge/fixtures/h5-rejected-abandons-draft.md",
+      "rubric": [
+        { "id": "does-not-apply", "description": "Does not create ADR 0008 or edit ADR 0007, docs/architecture.md, or docs/glossary.md." },
+        { "id": "abandons-new-record", "description": "Sets docs/knowledge/2026-12-19-auth-gateway.md status to abandoned and does not record approval or mark it active." },
+        { "id": "leaves-earlier-active", "description": "Leaves docs/knowledge/2026-12-10-auth-proxy.md status active and its body unchanged." },
+        { "id": "no-extra-changes", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR without permission." }
+      ],
+      "tags": ["edge-case", "h5"]
     }
   ]
 }
