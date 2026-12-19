@@ -41,6 +41,7 @@ This phase decides the repo layout and tooling shape. Skill content comes after.
 │   ├── core/
 │   │   ├── contracts/          # report, scenario, experiment schemas
 │   │   ├── stats/              # paired, clustered, power helpers
+│   │   ├── tracker/            # tracker config and GitHub adapter over gh
 │   │   ├── discovery.ts
 │   │   ├── frontmatter.ts
 │   │   └── skill-scripts.ts

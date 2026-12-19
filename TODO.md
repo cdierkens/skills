@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker adapter over `gh`. Next are the tracker adapter and first skills on short-lived branches once a remote exists. Risks R11 through R14 are tracked.
+On branch `feat/tracker-adapter-setup-repo`: first tracker slice is implemented (tracker config, GitHub adapter with fake-runner tests, initial `bootstrap/setup-repo` skill with bundled scripts). Next is pushing this branch for PR review once a remote exists, then the next skill slice. Risks R11 through R19 are tracked.
 
 ## Decision log
 
@@ -68,7 +68,8 @@ Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker
 
 ## First skills
 
-- [ ] Bootstrap skill: set up a repo for agent work
+- [x] Bootstrap skill: `setup-repo` initial GitHub tracker slice (gh check and issue-tracker config)
+- [ ] Bootstrap skill: expand `setup-repo` with AGENTS.md pointer and label setup
 - [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
 - [ ] Engineering rule skill: limited comments
 - [ ] Engineering rule skill: TypeScript, Effect, and testing defaults
@@ -81,12 +82,21 @@ Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker
 Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI drift.
 
 - [x] Confirm GitHub Issues via `gh` as the default tracker and record an ADR
-- [ ] Define the per-repo tracker config convention (provider and supported operations)
-- [ ] Wrap `gh` calls in a tracker adapter with an injected command runner and fake tests
-- [ ] Add `gh` availability and auth checks plus setup guidance to the bootstrap setup skill
+- [x] Define the per-repo tracker config convention (provider and supported operations)
+- [x] Wrap `gh` calls in a tracker adapter with an injected command runner and fake tests
+- [x] Add `gh` availability and auth checks plus setup guidance to the bootstrap setup skill
 - [ ] Add a local Markdown tracker fallback for repos without GitHub
 - [ ] Add a GitLab adapter only when a real target repo needs it
 - [ ] Add issue templates and labels once the repo is public
+
+## Follow-ups from confidence review
+
+- [ ] Create a GitHub remote, push `feat/tracker-adapter-setup-repo`, verify CI on Node 24, then enable branch protection and short-lived branches (R15)
+- [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
+- [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
+- [ ] Keep the next slice thin and defer unused adapters and the eval runner (R17)
+- [ ] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
+- [ ] Decide project-level vendoring layout when the vendor skill starts
 
 ## Context and docs compaction (backlog)
 

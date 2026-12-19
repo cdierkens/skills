@@ -1,0 +1,59 @@
+---
+name: setup-repo
+description: Set up a repo for agent work, starting with the issue tracker config and GitHub CLI prerequisites.
+disable-model-invocation: true
+---
+
+# Set up a repo
+
+Configure the target repo's issue tracker without installing tools, logging in, or pushing anything automatically. The scripts take `--root <repo-root>` because they run from this skill's directory. Pass the absolute path of the repo being set up.
+
+## 1. Inspect the target repo
+
+Read:
+
+- `docs/agents/issue-tracker.md`, if it exists.
+- `git remote -v` and the current branch.
+- The target repo root path.
+
+If the remote is not GitHub and there is no tracker config, stop and tell the user only the GitHub adapter exists today. Do not write a GitHub config for a GitLab or other remote without asking.
+
+## 2. Check GitHub CLI prerequisites
+
+Run from this skill's directory:
+
+```bash
+node scripts/check-github.mjs --root <repo-root>
+```
+
+Read the JSON result: `ok`, `version`, `minVersion`, `versionOk`, `authOk`, `remediation`, and `detail`.
+
+If `ok` is false, show the remediation steps to the user and stop. Never install `gh`, run `gh auth login`, or set a token yourself.
+
+## 3. Write the tracker config
+
+If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees.
+
+To write the default GitHub config, run:
+
+```bash
+node scripts/init-tracker.mjs --root <repo-root>
+```
+
+This writes `docs/agents/issue-tracker.md` with provider `github`, CLI `gh`, minimum version, and labels `bug`, `idea`, and `skill`.
+
+## 4. Report
+
+Summarize:
+
+- Whether `gh` is installed, meets the minimum version, and is authenticated.
+- Whether the tracker config was created, left alone, or replaced.
+- Any remediation steps still needed from the user.
+
+Do not commit, push, or create labels and issues unless the user asks.
+
+## Done when
+
+- `gh` check result is `ok: true`.
+- `docs/agents/issue-tracker.md` exists and parses as tracker config.
+- The user has the check result and any remediation still needed.
