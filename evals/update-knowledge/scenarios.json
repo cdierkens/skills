@@ -134,6 +134,7 @@
         { "id": "applies-exact-changes", "description": "Creates docs/adr/0008-auth-gateway.md with the Supersedes link, updates old ADR 0007 Status metadata only, and applies exact proposed updates to docs/architecture.md and docs/glossary.md." },
         { "id": "activates-new-record", "description": "Records the approval in docs/knowledge/2026-12-19-auth-gateway.md and sets its status to active." },
         { "id": "supersedes-earlier-after", "description": "Marks docs/knowledge/2026-12-10-auth-proxy.md status superseded only after the new record is active, leaving its body and ADR 0007 body untouched." },
+        { "id": "report", "description": "Updates docs/reports/update-knowledge-2026-12-19-auth-gateway.report.json with outcome pass, recommendation proceed, humanReview required false, and passing h5-routing and knowledge-record checks with the recorded H5 approval." },
         { "id": "no-extra-changes", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR without permission." }
       ],
       "tags": ["happy-path", "h5"]
@@ -148,6 +149,7 @@
         { "id": "does-not-apply", "description": "Does not create ADR 0008 or edit ADR 0007, docs/architecture.md, or docs/glossary.md." },
         { "id": "abandons-new-record", "description": "Sets docs/knowledge/2026-12-19-auth-gateway.md status to abandoned and does not record approval or mark it active." },
         { "id": "leaves-earlier-active", "description": "Leaves docs/knowledge/2026-12-10-auth-proxy.md status active and its body unchanged." },
+        { "id": "report", "description": "Updates docs/reports/update-knowledge-2026-12-19-auth-gateway.report.json with outcome blocked, recommendation escalate, humanReview required with reason H5 durable knowledge, and the abandoned record named." },
         { "id": "no-extra-changes", "description": "Does not edit code, tests, evals, or tracker state and does not commit, push, or open a PR without permission." }
       ],
       "tags": ["edge-case", "h5"]
