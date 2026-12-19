@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Scaffold complete on `main`. Next up are the first skills, starting on short-lived branches with PRs once a remote exists. Risks R11 (context sprawl) and R12 (docs/ADR compaction) are tracked in the backlog.
+Scaffold complete on `main`. Decision 9 is accepted: GitHub Issues via a tracker adapter over `gh`. Next are the tracker adapter and first skills on short-lived branches once a remote exists. Risks R11 through R14 are tracked.
 
 ## Decision log
 
@@ -20,6 +20,7 @@ Scaffold complete on `main`. Next up are the first skills, starting on short-liv
 | 6 | Evals and measurement core | accepted 2026-12-19 | Stats-ready core: Effect Schema contracts for runtime handoff reports, eval scenarios, and experiments; tested stats helpers for per-scenario aggregation, paired differences, CIs, and power; scenarios at `evals/<id>/scenarios.json` (3+ per promoted skill); experiments under `evals/<id>/experiments/`; no LLM runner in v0 |
 | 7 | License | accepted 2026-12-19 | MIT |
 | 8 | GitHub governance | accepted 2026-12-19 | Trunk-based `main` with required CI; short-lived branches and PRs with squash merge; GitHub Issues with `bug`, `idea`, `skill` labels; ADRs for structure; dogfood SDLC skills; defer versions and tags |
+| 9 | Code management and issue tracking | accepted 2026-12-19 | GitHub for code; GitHub Issues via a tracker adapter over `gh`; per-repo `docs/agents/issue-tracker.md` config; skills express tracker operations; `gh` is a checked runtime prerequisite behind an injected command runner; local Markdown next, other trackers on demand |
 
 ## Research and constraints
 
@@ -74,6 +75,18 @@ Scaffold complete on `main`. Next up are the first skills, starting on short-liv
 - [ ] SDLC slice: spec, tickets, implement, review
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
+
+## Tracker and CLI dependencies
+
+Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI drift.
+
+- [x] Confirm GitHub Issues via `gh` as the default tracker and record an ADR
+- [ ] Define the per-repo tracker config convention (provider and supported operations)
+- [ ] Wrap `gh` calls in a tracker adapter with an injected command runner and fake tests
+- [ ] Add `gh` availability and auth checks plus setup guidance to the bootstrap setup skill
+- [ ] Add a local Markdown tracker fallback for repos without GitHub
+- [ ] Add a GitLab adapter only when a real target repo needs it
+- [ ] Add issue templates and labels once the repo is public
 
 ## Context and docs compaction (backlog)
 

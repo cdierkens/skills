@@ -291,6 +291,17 @@ Human verdicts and real outcomes get recorded against reports. Those records cal
 - Acceptance scenarios catch broken wiring and trigger regressions. They are not evidence that a skill change improves outcomes. Only the paired experiment protocol supports that claim.
 - `docs/EVALS.md` and `docs/MEASUREMENT.md` hold the protocols and templates. No LLM runner in v0.
 
+## Issue tracking and CLI dependencies
+
+Accepted in [ADR 0009](adr/0009-github-tracker-adapter-and-gh-cli.md).
+
+- This repo defaults to GitHub Issues via `gh`. `git` handles code history; `gh` handles PRs, checks, issues, and releases.
+- Skills express tracker operations, not vendor commands. A per-repo `docs/agents/issue-tracker.md` config records the provider, auth prerequisite, label mapping, and operation mapping.
+- The first adapter wraps `gh` behind a tracker service with an injected command runner. Tests use a fake runner. Calls are non-interactive and read explicit `--json` fields only.
+- `gh` is a runtime prerequisite with version and auth checks plus exact remediation. It is never auto-installed or logged in by a skill.
+- Local Markdown is the next adapter. GitLab and team trackers wait for a real target repo.
+- Public tracker content is untrusted input. Risks R13 and R14 cover prompt injection and CLI or auth drift.
+
 ## Governance
 
 - Unit tests live beside tooling and skill script source. Effect tests use `@effect/vitest`.
