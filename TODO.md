@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-On branch `feat/tracker-adapter-setup-repo`: first tracker slice is implemented (tracker config, GitHub adapter with fake-runner tests, initial `bootstrap/setup-repo` skill with bundled scripts). Next is pushing this branch for PR review once a remote exists, then the next skill slice. Risks R11 through R19 are tracked.
+Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/tracker-adapter-setup-repo` with the first tracker slice. CI passes on Node 24, and `main` is protected with required `check`, PRs, linear history, and no direct pushes. Next: review and merge PR #1, then start the next skill slice. Risks R11 through R19 are tracked.
 
 ## Decision log
 
@@ -91,7 +91,7 @@ Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI 
 
 ## Follow-ups from confidence review
 
-- [ ] Create a GitHub remote, push `feat/tracker-adapter-setup-repo`, verify CI on Node 24, then enable branch protection and short-lived branches (R15)
+- [x] Create a GitHub remote, push `feat/tracker-adapter-setup-repo`, verify CI on Node 24, then enable branch protection and short-lived branches (R15)
 - [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
 - [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
 - [ ] Keep the next slice thin and defer unused adapters and the eval runner (R17)
