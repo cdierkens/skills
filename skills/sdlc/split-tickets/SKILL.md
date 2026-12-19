@@ -38,13 +38,29 @@ If a creation fails, stop and report which issues were created and which draft f
 
 ## Report
 
-Write `docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json` as valid `ReportSchema` JSON. Include `schemaVersion: 1`, `skill: "split-tickets"`, `skillVersion`, `subject` set to the source spec path and issue set, `outcome`, `recommendation`, `checks`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+Write `docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with these fields:
 
-Use `outcome: "pass"` after approval and issue creation, `"partial"` when complete drafts await H3, and `"blocked"` when tracker config, spec status, or decisions block the work. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for H3 approval, missing prerequisites, or blocking open questions, with the reasons listed.
+- `schemaVersion`: `1`
+- `skill`: `"split-tickets"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: source spec path and issue set
+- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
+- `recommendation`: `"proceed" | "revise" | "escalate"`
+- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
+- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
+- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
+- `openQuestions`: string array
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `humanReview`: `{ "required": boolean, "reasons": string[] }`
+- `metrics`: object mapping namespaced strings to numbers
+
+Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
+
+Use `outcome: "pass"` after approval and issue creation, `"partial"` when complete drafts await H3, and `"blocked"` when prerequisites block drafting. If some issues were created and a later creation fails, use `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"partial-issue-creation"`. Set `humanReview.required` to true for H3 approval, missing prerequisites, or blocking open questions, with the reasons listed.
 
 ## Unattended runs
 
-Never ask questions. If tracker config is missing, the spec is not `active`, blocking open questions remain, or approval is missing, return a blocked handoff naming the exact prerequisite or decision. Otherwise produce the complete drafts and dependency order, write the report with `outcome: "partial"` or `"blocked"` as appropriate, and stop without creating issues.
+Never ask questions. If tracker config is missing, the spec is not `active`, or blocking open questions remain, return a blocked handoff naming the exact prerequisite or decision and write an `outcome: "blocked"` report. If prerequisites are satisfied, produce the complete drafts and dependency order, write the report with `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"H3 ticket approval"`, then stop without creating issues.
 
 ## Handoff
 

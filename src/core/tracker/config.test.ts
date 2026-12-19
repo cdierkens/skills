@@ -41,6 +41,9 @@ describe("tracker config", () => {
       const markdown = renderTrackerConfigMarkdown();
       expect(markdown).toContain("# Issue Tracker");
       expect(markdown).toContain("gh issue list --json number,title,state,labels,url,body");
+      expect(markdown).toContain("gh pr view <number> --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences");
+      expect(markdown).toContain("gh pr diff <number>");
+      expect(markdown).toContain("gh pr checks <number> --json name,state,link");
       const parsed = yield* parseTrackerConfigMarkdown(markdown);
       expect(parsed).toEqual(defaultGitHubTrackerConfig);
     }),

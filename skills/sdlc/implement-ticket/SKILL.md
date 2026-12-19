@@ -25,7 +25,23 @@ Implement one issue end to end in the current repository. Own code, tests, and v
 
 ## Report
 
-Write `docs/reports/implement-ticket-<issue-number>.report.json` as valid `ReportSchema` JSON, using a short ticket slug instead of a number when the ticket has no number. Include `schemaVersion: 1`, `skill: "implement-ticket"`, `skillVersion`, `subject` set to the ticket reference or title, `outcome`, `recommendation`, `checks`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+Write `docs/reports/implement-ticket-<issue-number>.report.json` as a `ReportSchema` version 1 JSON object, using a short ticket slug instead of a number when the ticket has no number:
+
+- `schemaVersion`: `1`
+- `skill`: `"implement-ticket"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: ticket reference or title
+- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
+- `recommendation`: `"proceed" | "revise" | "escalate"`
+- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
+- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
+- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
+- `openQuestions`: string array
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `humanReview`: `{ "required": boolean, "reasons": string[] }`
+- `metrics`: object mapping namespaced strings to numbers
+
+Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
 Use `outcome: "pass"` when criteria are met and required checks pass, `"partial"` when some work or verification remains unverified, and `"blocked"` on a product decision, missing access, dirty tree, default-branch permission, or failing baseline. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for blockages, failed required checks, missing evidence, or unresolved product decisions.
 

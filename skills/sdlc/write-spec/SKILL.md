@@ -70,7 +70,23 @@ Set `status: draft` while requirements are still being discussed. Change it to `
 
 ## Report
 
-Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as valid `ReportSchema` JSON. Include `schemaVersion: 1`, `skill: "write-spec"`, `skillVersion`, `subject` set to the spec path, `outcome`, `recommendation`, `checks`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with these fields:
+
+- `schemaVersion`: `1`
+- `skill`: `"write-spec"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: spec path
+- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
+- `recommendation`: `"proceed" | "revise" | "escalate"`
+- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
+- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
+- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
+- `openQuestions`: string array
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `humanReview`: `{ "required": boolean, "reasons": string[] }`
+- `metrics`: object mapping namespaced strings to numbers
+
+Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
 Use `outcome: "pass"` when the spec is complete and ready for H2, `"partial"` when open questions remain, and `"blocked"` when the spec cannot be written. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for H2 approval, blocking open questions, or missing evidence, with the reasons listed.
 

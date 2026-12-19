@@ -230,6 +230,9 @@ SDLC skills describe tracker operations. The GitHub adapter maps them to \`gh\`:
 - Comment on an issue: \`gh issue comment <number> --body-file -\`
 - Edit labels or body: \`gh issue edit <number> --add-label <label> --body-file -\`
 - Close an issue: \`gh issue close <number>\`
+- Read a pull request: \`gh pr view <number> --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences\`
+- Read a PR diff: \`gh pr diff <number>\`
+- Read PR checks: \`gh pr checks <number> --json name,state,link\`
 
 Run these commands non-interactively, pass bodies through stdin, and read only explicit
 JSON fields. Link pull requests with closing keywords in the PR body.

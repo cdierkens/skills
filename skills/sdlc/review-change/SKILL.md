@@ -9,7 +9,7 @@ Review the supplied change against its ticket or spec and the repository rules. 
 
 ## 1. Resolve the artifact
 
-- A pull request URL: read `docs/agents/issue-tracker.md` and use the configured GitHub operations. Attended: stop and point to `setup-repo` if tracker config is missing. Unattended: do not ask; return the blocked result with that remediation.
+- A pull request URL or reference (`owner/repo#number`, or `#number` resolved to the current repo): read `docs/agents/issue-tracker.md` and use the configured read-only PR operations for PR metadata, diff, linked issues, and checks. Attended: stop and point to `setup-repo` if tracker config is missing. Unattended: do not ask; return the blocked result with that remediation.
 - A branch or local diff: review the diff against the repository's default branch, or the target the user named. No tracker config is needed.
 - Supplied files or diff: review exactly that artifact. A description covers only the behavior it states.
 
@@ -49,7 +49,23 @@ Rank engineering and spec findings together by impact using the report contract 
 
 Keep each finding to one paragraph. If the diff was reviewed and no supported finding remains, write `No findings.` and list checks run. If the core artifact was unavailable, write `Blocked:` with what is missing and what is needed instead.
 
-Write `docs/reports/review-change-<subject-slug>.report.json` as valid `ReportSchema` JSON. Derive `<subject-slug>` from the PR number, branch, or artifact name. Include `schemaVersion: 1`, `skill: "review-change"`, `skillVersion`, `subject`, `outcome`, `recommendation`, `checks`, `findings` with `low`, `medium`, `high`, or `critical` severity, `assumptions`, `openQuestions`, `uncertainty` with `level`, `basis`, and `calibration: "uncalibrated"` unless calibration data exists, `humanReview`, and `metrics`.
+Write `docs/reports/review-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object. Derive `<subject-slug>` from the PR number, branch, or artifact name. Use these fields:
+
+- `schemaVersion`: `1`
+- `skill`: `"review-change"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: PR reference, branch, or artifact name
+- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
+- `recommendation`: `"proceed" | "revise" | "escalate"`
+- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
+- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
+- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
+- `openQuestions`: string array
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `humanReview`: `{ "required": boolean, "reasons": string[] }`
+- `metrics`: object mapping namespaced strings to numbers
+
+Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
 Use `outcome: "pass"` for a clean review, `"partial"` or `"fail"` for supported findings, and `"blocked"` for unavailable core artifacts. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for high or critical findings, blocked reviews, missing evidence, or unresolved questions, with the reasons listed.
 
@@ -59,7 +75,7 @@ Never ask questions. Review what is available, mark missing auxiliary evidence a
 
 ## Handoff
 
-For accepted findings, hand off to `implement-ticket` to fix them, then re-run verification and a fresh review. After a clean review with green checks, stop at H4 before `integrate-change`. Report the findings report path.
+For accepted findings, hand off to `implement-ticket` to fix them, then re-run verification and a fresh review. Track the review round count in `metrics` (for example `review.round`). After 2 rounds without a clean review, stop and escalate with a blocked report, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. After a clean review with green checks, stop at H4 before `integrate-change`. Report the findings report path and round count.
 
 ## Done when
 

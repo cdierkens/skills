@@ -279,7 +279,7 @@ Envelope fields (initial):
 - Human review: `required` and the reasons that triggered it.
 - Skill-specific metrics under `metrics`, with numeric names defined by the skill.
 
-Skills that emit reports get a generated copy of the report contract and schema in `references/` so the installed skill is self-contained. The build checks that generated copies match the canonical contract.
+Skills that emit reports must make the installed skill self-contained. They include the complete report contract field shapes and calibration rule inline in their instructions, or load a generated copy in `references/`. Generated copies in `references/` are a follow-up tracked in TODO; until then skills carry the complete field contract inline. The build checks generated copies when they exist.
 
 Human verdicts and real outcomes get recorded against reports. Those records calibrate uncertainty labels and tune escalation thresholds. Human-in-the-loop triggers start as policy rules (failed checks, high-severity findings, high uncertainty, missing evidence). Tune them from measured outcomes later.
 
