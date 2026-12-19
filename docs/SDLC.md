@@ -148,7 +148,7 @@ A generic `challenge-artifact` skill with per-artifact check lists is the recomm
 
 ## Confidence, size, and risk gating
 
-A stage skill writes the canonical `ReportSchema` handoff report to `docs/reports/<skill>-<subject>.report.json`. The adversarial check writes its own canonical report. When evaluating a gate, the orchestrator or gate evaluator reads both reports and the policy metadata, then assembles the `GateInput` envelope: `report` (the stage report) plus `gate.challenge`, `gate.risk`, `gate.size`, `gate.reversibility`, `gate.model`, `gate.harness`, `gate.skillVersion`, `gate.policyVersion`, and `gate.outcomeHistory`. Stage skills are not required to invent gate evidence owned by the evaluator.
+A stage skill writes the canonical `ReportSchema` handoff report to `docs/reports/<skill>-<subject>.report.json`. `review-change` writes each review to `docs/reports/review-change-<subject-slug>-round-<n>.report.json` with `metrics["review.round"]` set to `n`, never overwriting earlier rounds. The adversarial check writes its own canonical report. When evaluating a gate, the orchestrator or gate evaluator reads both reports and the policy metadata, then assembles the `GateInput` envelope: `report` (the stage report) plus `gate.challenge`, `gate.risk`, `gate.size`, `gate.reversibility`, `gate.model`, `gate.harness`, `gate.skillVersion`, `gate.policyVersion`, and `gate.outcomeHistory`. Stage skills are not required to invent gate evidence owned by the evaluator.
 
 The canonical report stays `ReportSchema` version 1. Gate metadata does not add fields to `ReportSchema` version 1. A valid gate input contains:
 

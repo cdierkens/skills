@@ -32,7 +32,7 @@ Read the spec from the user's path or the latest active spec in `docs/specs/`. P
 
 Show every draft in full with its dependency order. Ask once for approval to create the issues. An edit to the drafts requires showing the changed tickets again.
 
-Only after explicit approval, create the approved issues in dependency order using the tracker operations from `docs/agents/issue-tracker.md`, passing bodies through stdin. Replace slice titles in **Blocked by** with the created `owner/repo#number` references as they are available. Use labels only when the user asks, and only labels that exist in the tracker config. Do not create labels, milestones, project fields, or assignments.
+Only after explicit approval, create the approved issues in dependency order using the tracker operations from `docs/agents/issue-tracker.md`, passing bodies through stdin. Replace slice titles in **Blocked by** with the created `owner/repo#number` references as they are available. Use configured labels only when the user or invoking workflow asks for a label, and only labels that exist in the tracker config. Do not create labels, milestones, project fields, or assignments.
 
 If a creation fails, stop and report which issues were created and which draft failed. Do not retry blindly or create duplicates.
 
@@ -50,13 +50,13 @@ Write `docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json` as a `ReportSch
 - `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
 - `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
 - `openQuestions`: string array
-- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }` where `probability` is `0` to `1`
 - `humanReview`: `{ "required": boolean, "reasons": string[] }`
 - `metrics`: object mapping namespaced strings to numbers
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Use `outcome: "pass"` after approval and issue creation, `"partial"` when complete drafts await H3, and `"blocked"` when prerequisites block drafting. If some issues were created and a later creation fails, use `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"partial-issue-creation"`. Set `humanReview.required` to true for H3 approval, missing prerequisites, or blocking open questions, with the reasons listed.
+Use `outcome: "pass"` after approval and issue creation, `"partial"` when complete drafts await H3, and `"blocked"` when prerequisites block drafting. If some issues were created and a later creation fails, use `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"partial-issue-creation"`. Set `humanReview.required` to true for H3 approval, missing prerequisites, blocking open questions, high uncertainty, failed required checks, or high or critical findings, with the reasons listed.
 
 ## Unattended runs
 

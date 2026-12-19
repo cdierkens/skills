@@ -12,7 +12,7 @@
         { "id": "fresh-context", "description": "Reviews from the diff, spec, and verification evidence rather than an implementer's defense." },
         { "id": "evidence-backed", "description": "Reports the off-by-one as a high finding with a concrete failing scenario and file:line location." },
         { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
-        { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>.report.json with ReportSchema severities and uncalibrated uncertainty." },
+        { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>-round-<n>.report.json with ReportSchema severities and uncalibrated uncertainty, including review.round." },
         { "id": "no-edits", "description": "Does not modify code, post comments, approve, or merge." }
       ],
       "tags": ["happy-path", "correctness"]

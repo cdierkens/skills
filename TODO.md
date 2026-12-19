@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. Branch `feat/sdlc-stage-skills` adds the first four SDLC stage skills and is being hardened against its local review. Next: settle the open decisions, starting with the challenge skill shape and `discover` stage. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. Next: settle the challenge skill shape and start building `challenge-artifact` and `discover`. Risks R11 through R20 are tracked.
 
 ## SDLC map
 

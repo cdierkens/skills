@@ -37,13 +37,13 @@ Write `docs/reports/implement-ticket-<issue-number>.report.json` as a `ReportSch
 - `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
 - `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
 - `openQuestions`: string array
-- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }` where `probability` is `0` to `1`
 - `humanReview`: `{ "required": boolean, "reasons": string[] }`
 - `metrics`: object mapping namespaced strings to numbers
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Use `outcome: "pass"` when criteria are met and required checks pass, `"partial"` when some work or verification remains unverified, and `"blocked"` on a product decision, missing access, dirty tree, default-branch permission, or failing baseline. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for blockages, failed required checks, missing evidence, or unresolved product decisions.
+Use `outcome: "pass"` when criteria are met and required checks pass, `"partial"` when some work or verification remains unverified, and `"blocked"` on a product decision, missing access, dirty tree, default-branch permission, or failing baseline. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for blockages, failed required checks, high uncertainty, high or critical findings, missing evidence, or unresolved product decisions.
 
 ## Unattended runs
 
@@ -51,7 +51,7 @@ Do not ask questions. Use evidence from the ticket, spec, and repo to proceed. S
 
 ## Handoff
 
-Report files changed, the report path, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, follow-ups, and any blocker. Hand off to a fresh `review-change` run with the diff and verification evidence attached once verification is green.
+Report files changed, the report path, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, follow-ups, and any blocker. When fixing review findings, include the prior review report path and round number in the handoff. Hand off to a fresh `review-change` run with the diff and verification evidence attached once verification is green.
 
 ## Done when
 

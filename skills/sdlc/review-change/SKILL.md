@@ -47,9 +47,9 @@ Rank engineering and spec findings together by impact using the report contract 
 - **medium:** a concrete defect with limited scope.
 - **low:** a small but concrete defect worth fixing.
 
-Keep each finding to one paragraph. If the diff was reviewed and no supported finding remains, write `No findings.` and list checks run. If the core artifact was unavailable, write `Blocked:` with what is missing and what is needed instead.
+Keep each finding to one paragraph. Put the triggering scenario, consequence, and fix direction in `summary`; use `evidence` for `file:line` or the observed artifact and `location` for the affected file or section. If the diff was reviewed and no supported finding remains, write `No findings.` and list checks run. If the core artifact was unavailable, write `Blocked:` with what is missing and what is needed instead.
 
-Write `docs/reports/review-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object. Derive `<subject-slug>` from the PR number, branch, or artifact name. Use these fields:
+Resolve the report round before reviewing. Existing round reports are `docs/reports/review-change-<subject-slug>-round-<n>.report.json`. Set the new round to one more than the highest existing round, or 1 when none exist. Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object, never overwriting an earlier round. Use these fields:
 
 - `schemaVersion`: `1`
 - `skill`: `"review-change"`
@@ -61,13 +61,13 @@ Write `docs/reports/review-change-<subject-slug>.report.json` as a `ReportSchema
 - `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
 - `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
 - `openQuestions`: string array
-- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }`
+- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }` where `probability` is `0` to `1`
 - `humanReview`: `{ "required": boolean, "reasons": string[] }`
-- `metrics`: object mapping namespaced strings to numbers
+- `metrics`: object mapping namespaced strings to numbers, including `review.round` set to `<n>`
 
 Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
 
-Use `outcome: "pass"` for a clean review, `"partial"` or `"fail"` for supported findings, and `"blocked"` for unavailable core artifacts. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for high or critical findings, blocked reviews, missing evidence, or unresolved questions, with the reasons listed.
+Use `outcome: "pass"` for a clean review, `"partial"` or `"fail"` for supported findings, and `"blocked"` only when the core artifact is unavailable. After 2 rounds without a clean review, stop with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. Set `humanReview.required` to true for high or critical findings, blocked reviews, failed required checks, high uncertainty, missing evidence, or unresolved questions, with the reasons listed.
 
 ## Unattended runs
 
@@ -75,7 +75,7 @@ Never ask questions. Review what is available, mark missing auxiliary evidence a
 
 ## Handoff
 
-For accepted findings, hand off to `implement-ticket` to fix them, then re-run verification and a fresh review. Track the review round count in `metrics` (for example `review.round`). After 2 rounds without a clean review, stop and escalate with a blocked report, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. After a clean review with green checks, stop at H4 before `integrate-change`. Report the findings report path and round count.
+For accepted findings, hand off to `implement-ticket` to fix them, including the current findings report path and round number, then re-run verification and a fresh review. After 2 rounds without a clean review, stop and write `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. After a clean review with green checks, stop at H4 before `integrate-change`. Report the findings report path and round count.
 
 ## Done when
 
