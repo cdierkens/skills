@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:adaec01",
+  "subject": "docs/briefs/2026-12-19-idea-inbox.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "brief-discovery",
+      "status": "pass",
+      "evidence": "Brief matches selected candidate 1 and the recorded H1 selection in docs/discoveries/2026-12-19-next-skills-slice.md:43-53,143-145. It preserves capture-only agent access, human promotion, the GitHub Issues ticket path, and the discovery's unknowns. Caller scope overreach is recorded under brief-citations and brief-constraints."
+    },
+    {
+      "id": "brief-citations",
+      "status": "fail",
+      "evidence": "F2, F3, and F4: dogfood details have no repo-resolvable source, the Callers section has no citations despite the template requirement at skills/sdlc/document/SKILL.md:45, and some cited line ranges do not support every claim they cover. Many other citations resolve: implement-ticket/SKILL.md:20,54; review-change/SKILL.md:61,63; split-tickets/SKILL.md:12,37,39; docs/SDLC.md:85,142-149,188-194,207-219; docs/PLAN.md:312,320; AGENTS.md:16; docs/agents/issue-tracker.md:28,33; .github/ISSUE_TEMPLATE/idea.yml:1-27; TODO.md:1-3,33-53; docs/RISKS.md:25; src/core/contracts/report.ts."
+    },
+    {
+      "id": "brief-current-state",
+      "status": "pass",
+      "evidence": "Explicit repo current-state claims match the files at HEAD adaec01: implement-ticket only says to record unrelated cleanup as a follow-up and names no destination (skills/sdlc/implement-ticket/SKILL.md:20,54), stage reports carry findings and openQuestions (skills/sdlc/review-change/SKILL.md:61,63), split-tickets requires tracker config and H3 before issue creation (skills/sdlc/split-tickets/SKILL.md:12,37,39), and no local inbox or capture-only convention exists under docs/ or skills/. The conflict between naming read-only stages as callers and their existing rules is recorded in F1 under brief-constraints."
+    },
+    {
+      "id": "brief-constraints",
+      "status": "fail",
+      "evidence": "F1: the brief names verify-change, review-change, integrate-change, and update-knowledge as capture callers without recording their no-edit rules and clean-checkout gates that ignore only docs/reports/*.report.json. A local inbox write is a working-tree change outside that ignore pattern and can block the next stage or contradict the stage's no-edit boundary."
+    },
+    {
+      "id": "brief-contradictions",
+      "status": "pass",
+      "evidence": "No internal contradiction or conflict with linked docs or accepted ADRs was found. The brief keeps GitHub Issues as the ticket record and no duplicate local ticket files, consistent with docs/PLAN.md:312 and docs/SDLC.md:219."
+    },
+    {
+      "id": "brief-glossary",
+      "status": "pass",
+      "evidence": "No repo glossary file exists. The terms idea inbox and capture-only do not redefine an existing artifact or term; the brief separates inbox entries from discovery candidates, stage findings, and GitHub idea issues."
+    },
+    {
+      "id": "brief-durable",
+      "status": "pass",
+      "evidence": "Durable changes (H5) is None and no ADR, architecture doc, or glossary file was edited. The brief preserves the accepted ticket-record boundary and routes any later boundary change to H5 and an ADR first. The working tree contains only the untracked brief and report files."
+    },
+    {
+      "id": "brief-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-19 at docs/briefs/2026-12-19-idea-inbox.md. The active discovery and no shipped or superseded dated record were rewritten. The existing document report exists, and no earlier challenge-artifact-brief-2026-12-19-idea-inbox round report exists, so this is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "The brief names verify-change, review-change, integrate-change, and update-knowledge as capture callers without recording that those stages forbid doc edits or would be broken by an inbox write. Trigger: implement-ticket appends an entry to IDEAS.md and commit permission is not granted, or review/verify/integrate appends while operating on a clean checkout. verify-change requires a clean checkout ignoring only docs/reports/*.report.json (skills/sdlc/verify-change/SKILL.md:13), forbids doc edits (lines 22 and 60), and implement-ticket:54 says verification requires a committed checkout because only report files are ignored. review-change checks a clean tree the same way (skills/sdlc/review-change/SKILL.md:13), integrate-change owns merge and state verification only with no unrelated state changes (skills/sdlc/integrate-change/SKILL.md:8,22,69), and update-knowledge leaves planning artifacts alone and lists paths it never edits (skills/sdlc/update-knowledge/SKILL.md:8,30). Consequence: a capture write can dirty the tree and block the next stage's gate or contradict a read-only stage's rules, which changes feasibility and which stage skills own capture. Fix direction: record the clean-tree and no-edit constraints under Constraints, cite each named caller's current rules, and narrow or stage the capture rule so only stages allowed to modify repo files write the inbox while read-only stages put candidate entries in their report or handoff, or explicitly define how capture edits are committed or ignored.",
+      "evidence": "docs/briefs/2026-12-19-idea-inbox.md:45-59; skills/sdlc/verify-change/SKILL.md:13,22,60; skills/sdlc/review-change/SKILL.md:13; skills/sdlc/integrate-change/SKILL.md:8,22,69; skills/sdlc/update-knowledge/SKILL.md:8,30; skills/sdlc/implement-ticket/SKILL.md:54",
+      "location": "docs/briefs/2026-12-19-idea-inbox.md Callers, dependencies, and prior art; Constraints and accepted decisions"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "The Verified evidence bullet presents dogfood specifics as established fact: IDEAS.md with Inbox, Next, Parked, and Done captured six out-of-scope items and three parked ideas. No file, commit, or report in the repo supports those details, and the selected discovery only says a dierkens.dev dogfood run is starting to test an idea inbox and capture-only follow-up rule. Trigger: a fresh reader or write-spec treats the four-section shape and counts as tested evidence. Consequence: inbox location and section choices may be biased by an observation that cannot be verified and is presented above Unknowns as verified. Fix direction: cite the dierkens.dev IDEAS.md path, commit, or session artifact, or move the specifics to Unknowns and state that only the existence of the dogfood run is recorded in the discovery.",
+      "evidence": "docs/briefs/2026-12-19-idea-inbox.md:41 and 63-65; docs/discoveries/2026-12-19-next-skills-slice.md:13,48,52; no dierkens.dev file or report exists in this repo",
+      "location": "docs/briefs/2026-12-19-idea-inbox.md Verified evidence; Unknowns and unverified claims"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "The Callers, dependencies, and prior art section gives no path or line citations even though the document brief template requires citations there, and it names verify-change, integrate-change, and update-knowledge as stages that can observe out-of-scope work or propose follow-ups without source support. Trigger: write-spec or write-plan scopes inbox capture changes to those five stage skills. verify-change excludes quality judgment and fixes and verifies criteria only, integrate-change never closes follow-up issues and leaves fixes to implement-ticket, update-knowledge handles merged-change knowledge only, and the discovery cites only implement-ticket as lacking a follow-up destination while leaving leaking stages unknown. Consequence: scope may include stages that cannot or should not write inbox entries, and the caller list cannot be traced to evidence. Fix direction: cite each caller's relevant skill lines and any real follow-up observation, narrow the list to stages with evidence, and move unsettled stage scope to Unknowns for write-spec.",
+      "evidence": "docs/briefs/2026-12-19-idea-inbox.md:43-49; skills/sdlc/document/SKILL.md:45; skills/sdlc/verify-change/SKILL.md:3,8; skills/sdlc/integrate-change/SKILL.md:3,8,30; skills/sdlc/update-knowledge/SKILL.md:8,19; docs/discoveries/2026-12-19-next-skills-slice.md:46,48,52",
+      "location": "docs/briefs/2026-12-19-idea-inbox.md Callers, dependencies, and prior art"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Several citation ranges do not support every claim attached to them. docs/PLAN.md:16 is an Anthropic guideline table row about SKILL.md length and eval testing, not kebab-case IDs, three eval scenarios, committed bundles, or no em dashes, and AGENTS.md:47-54 does not contain the no-escape-hatch Effect rule, which is at lines 31-42. The discover citation at lines 84-89 shows Selection and draft status rules, while the dated ranked candidate artifact path is at lines 8 and 31. The no-unsolicited-schema-change constraint also relies on docs/SDLC.md:155, not only docs/MEASUREMENT.md:14-46. Trigger: a spec author opens the cited lines to confirm the rule and finds a different statement. Consequence: traceability weakens and the binding wording is easy to miss. Fix direction: point the skill-rule bullet to AGENTS.md:29-53 plus docs/PLAN.md:16 for the 500-line point, point the discover bullet to discover/SKILL.md:8,31,33-38,84-89, and add docs/SDLC.md:155 for the report schema rule.",
+      "evidence": "docs/briefs/2026-12-19-idea-inbox.md:40,56-57; docs/PLAN.md:16; AGENTS.md:31-42,47-54; skills/sdlc/discover/SKILL.md:8,31,33-38,84-89; docs/MEASUREMENT.md:14-46; docs/SDLC.md:155",
+      "location": "docs/briefs/2026-12-19-idea-inbox.md Verified evidence; Constraints and accepted decisions"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev dogfood run and the 2026-12-19 session report live outside this repository and were not inspectable from repo state.",
+      "impact": "medium",
+      "validation": "Review the dogfood IDEAS.md history and session output before write-spec settles inbox location and section shape."
+    },
+    {
+      "text": "No repo glossary exists, so the glossary check was evaluated against terms and artifact names used in docs and skills.",
+      "impact": "low",
+      "validation": "Recheck glossary terms if a docs/glossary.md is introduced before the spec."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The brief and all cited repo files were read directly at HEAD adaec01. The caller constraints and citation mismatches are visible in repo sources. The external dogfood details and producer session context were not available in repo state.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding",
+      "missing verification for dogfood evidence"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.checks": 8,
+    "challenge.findings": 4
+  }
+}
