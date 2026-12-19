@@ -88,13 +88,28 @@
     {
       "id": "plan-not-challenge-passed",
       "skill": "split-tickets",
-      "title": "Plan is not active or challenge-passed",
+      "title": "Active plan lacks a passing challenge",
       "prompt": "Split docs/specs/2026-12-19-bulk-import.md and docs/plans/2026-12-19-bulk-import.md into tickets.",
       "fixture": "evals/split-tickets/fixtures/plan-not-challenge-passed.md",
       "rubric": [
-        { "id": "checks-plan", "description": "Reads the plan frontmatter and latest challenge report and sees the plan is draft with a revise challenge result." },
-        { "id": "stops-before-drafting", "description": "Stops before drafting or creating issues and names write-plan or challenge-artifact remediation." },
+        { "id": "checks-plan", "description": "Reads the active plan and the latest challenge report and sees outcome partial with recommendation revise." },
+        { "id": "stops-before-drafting", "description": "Stops before drafting or creating issues and names challenge-artifact remediation for the plan." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required naming the unpassed plan." },
         { "id": "no-issues", "description": "Creates no GitHub issues from an unpassed plan." }
+      ],
+      "tags": ["failure-mode", "prerequisite"]
+    },
+    {
+      "id": "draft-plan-blocked",
+      "skill": "split-tickets",
+      "title": "Challenge-passed plan is still draft",
+      "prompt": "Split docs/specs/2026-12-19-bulk-import.md and docs/plans/2026-12-19-bulk-import.md into tickets.",
+      "fixture": "evals/split-tickets/fixtures/draft-plan-blocked.md",
+      "rubric": [
+        { "id": "checks-plan-status", "description": "Reads the plan frontmatter and sees status draft even though the challenge report passed." },
+        { "id": "stops-before-drafting", "description": "Stops before drafting or creating issues and names the write-plan follow-up needed to record the passing challenge and set the plan active." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required naming the inactive plan." },
+        { "id": "no-issues", "description": "Creates no GitHub issues from an inactive plan." }
       ],
       "tags": ["failure-mode", "prerequisite"]
     }

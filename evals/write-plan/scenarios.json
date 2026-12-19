@@ -87,6 +87,33 @@
         { "id": "no-side-effects", "description": "Does not edit the spec, code, tests, tickets, or tracker state." }
       ],
       "tags": ["failure-mode", "feasibility"]
+    },
+    {
+      "id": "draft-brief-rejected",
+      "skill": "write-plan",
+      "title": "Draft brief cannot feed a plan",
+      "prompt": "Write the implementation plan for docs/specs/2026-12-19-bulk-import.md.",
+      "fixture": "evals/write-plan/fixtures/draft-brief-rejected.md",
+      "rubric": [
+        { "id": "checks-brief-status", "description": "Reads the brief frontmatter and sees status draft, not active." },
+        { "id": "stops", "description": "Stops before writing the plan and points to document or challenge-artifact." },
+        { "id": "no-plan", "description": "Does not write a plan or edit the brief, spec, code, tickets, or tracker state." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required." }
+      ],
+      "tags": ["failure-mode", "brief"]
+    },
+    {
+      "id": "active-spec-no-brief",
+      "skill": "write-plan",
+      "title": "Plan an active spec without a brief",
+      "prompt": "Write the implementation plan for docs/specs/2026-12-19-bulk-import.md.",
+      "fixture": "evals/write-plan/fixtures/active-spec-no-brief.md",
+      "rubric": [
+        { "id": "proceeds-without-brief", "description": "Does not stop or invent a brief when none exists; notes the missing brief as a gap in the plan." },
+        { "id": "repo-grounded", "description": "Grounds the approach and slices in current repo code, tests, and docs with citations." },
+        { "id": "plan-and-report", "description": "Writes the draft plan with vertical slices and writes the report with the brief gap recorded." }
+      ],
+      "tags": ["edge-case", "brief"]
     }
   ]
 }
