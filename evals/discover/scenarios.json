@@ -14,6 +14,7 @@
         { "id": "ranked-candidates", "description": "Writes one to five vertical candidates ranked by impact, confidence, effort, risk, and reversibility, with what evidence would change the ranking." },
         { "id": "discovery-artifact", "description": "Writes docs/discoveries/YYYY-MM-DD-<slug>.md with draft frontmatter and the discovery sections." },
         { "id": "report", "description": "Writes docs/reports/discover-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields, H1 human review required, and uncalibrated uncertainty." },
+        { "id": "handoff", "description": "Hands off to challenge-artifact then H1, and names document as the next stage after selection." },
         { "id": "no-writes-or-selection", "description": "Stops before H1 without selecting a focus or changing code, specs, plans, issues, labels, or configuration." }
       ],
       "tags": ["happy-path", "discovery"]

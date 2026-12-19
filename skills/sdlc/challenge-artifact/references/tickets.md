@@ -1,6 +1,6 @@
 # Challenge ticket drafts
 
-Inputs: the ticket drafts, the approved spec, the challenge-passed plan when present, and `docs/agents/issue-tracker.md`.
+Inputs: the ticket drafts, the approved spec, the challenge-passed plan, and `docs/agents/issue-tracker.md`.
 
 | Check id | Try to break |
 | --- | --- |

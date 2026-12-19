@@ -1,6 +1,6 @@
 ---
 name: implement-ticket
-description: Implement one GitHub Issue against its spec and acceptance criteria with tests and a verification pass. Use when picking up a ticket for code changes. Not for splitting specs, reviewing existing diffs, or committing and pushing unless asked.
+description: Implement one GitHub Issue against its spec, linked plan, and acceptance criteria with tests and a verification pass. Use when picking up a ticket for code changes. Not for splitting specs, reviewing existing diffs, or committing and pushing unless asked.
 ---
 
 # Implement a ticket
@@ -9,7 +9,7 @@ Implement one issue end to end in the current repository. Own code, tests, and v
 
 ## Read before editing
 
-1. Read the repo `AGENTS.md` and the linked spec, usually `docs/specs/YYYY-MM-DD-<slug>.md`.
+1. Read the repo `AGENTS.md`, the linked spec, usually `docs/specs/YYYY-MM-DD-<slug>.md`, and the linked plan slice when the ticket or spec links one.
 2. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch the issue through the configured operations. If the config is missing, stop and point to `setup-repo`. Pasted ticket text with acceptance criteria can proceed without tracker config.
 3. Read the code, tests, and verification commands around the change. Restate the acceptance criteria and the first failing test or reproduction you will use.
 4. If the ticket conflicts with the spec or code, or a material requirement is missing, stop and ask. In an unattended run, report the exact blocker instead of guessing.

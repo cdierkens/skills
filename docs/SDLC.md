@@ -24,20 +24,20 @@ discover -> [challenge] -> H1 -> document -> [challenge] -> H5? -> spec -> [chal
   -> update-knowledge -> [challenge] -> H5?
 ```
 
-The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after verification. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, and ticket drafts, and `review-change` owns change review. The built stage skills are `discover`, `write-spec`, `split-tickets`, `implement-ticket`, and `review-change`. `discover` writes the discovery artifact and stops at H1. `write-spec` starts from a rough request, `split-tickets` consumes an approved spec only, and `implement-ticket` and `review-change` read ticket and spec without a plan until `write-plan` lands. Brief and plan inputs in the table are target state until `document` and `write-plan` exist.
+The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`. Each artifact with a defined challenge gets an adversarial check before its gate; implementation is challenged in `review-change` after verification. `challenge-artifact` is the reusable check for discovery, brief, spec, plan, and ticket drafts, and `review-change` owns change review. The built stage skills are `discover`, `document`, `write-spec`, `write-plan`, `split-tickets`, `implement-ticket`, and `review-change`. `discover` writes the discovery artifact and stops at H1; `document` writes the cited brief from the selected discovery; `write-spec` writes the spec from the brief when present; `write-plan` turns an active spec and brief into vertical slices; `split-tickets` requires the approved spec and challenge-passed plan. `implement-ticket` and `review-change` read ticket, spec, and plan when present. `verify-change`, `integrate-change`, and `update-knowledge` remain to be built.
 
 ## Stages
 
 | Stage | Skill | Input | Output artifact | Adversarial check | Human gate | Current state |
 | --- | --- | --- | --- | --- | --- | --- |
 | Discover | `discover` | Goal or prompt, repo, docs, issues, recent changes, tests, metrics, logs | `docs/discoveries/YYYY-MM-DD-<slug>.md` | Try to falsify the evidence, duplicate work, and ranking | H1 select focus | First pass on PR #6 |
-| Document | `document` | Selected discovery, repo, relevant docs and data | `docs/briefs/YYYY-MM-DD-<slug>.md` plus cited current-state doc updates | Verify every claim against source and find contradictions or missing constraints | H5 when a decision or term changes | Planned |
+| Document | `document` | Selected active discovery with H1 selection, repo, relevant docs and data | `docs/briefs/YYYY-MM-DD-<slug>.md` plus cited current-state doc updates | Verify every claim against source and find contradictions or missing constraints | H5 when a decision or term changes | First pass on PR #7 |
 | Spec | `write-spec` | Brief (target state), user intent, repo context | `docs/specs/YYYY-MM-DD-<slug>.md` | Try to break clarity, scope, testability, and alternatives | H2 approve spec | First pass on PR #4 |
-| Plan | `write-plan` | Approved spec, brief (target state), repo | `docs/plans/YYYY-MM-DD-<slug>.md` | Try to break feasibility, ordering, test strategy, docs, rollback, and risk | None here; plan and tickets share H3 | Planned |
-| Tickets | `split-tickets` | Challenge-passed plan draft and approved spec (PR #4: spec only), tracker config | GitHub Issues after H3 | Try to break slice independence, criteria coverage, and dependency order | H3 approve plan and ticket drafts before issue creation | First pass on PR #4 |
-| Implement | `implement-ticket` | One ticket, spec, repo (plan once available) | Code, tests, and docs diff | None here; change is challenged in `review-change` after verification | None | First pass on PR #4 |
+| Plan | `write-plan` | Approved spec, brief when present, repo | `docs/plans/YYYY-MM-DD-<slug>.md` | Try to break feasibility, ordering, test strategy, docs, rollback, and risk | None here; plan and tickets share H3 | First pass on PR #7 |
+| Tickets | `split-tickets` | Approved spec, challenge-passed active plan, tracker config | GitHub Issues after H3 | Try to break slice independence, criteria coverage, and dependency order | H3 approve plan and ticket drafts before issue creation | First pass on PR #4; plan input on PR #7 |
+| Implement | `implement-ticket` | One ticket, spec, plan, repo | Code, tests, and docs diff | None here; change is challenged in `review-change` after verification | None | First pass on PR #4; plan input on PR #7 |
 | Verify | `verify-change` | Diff, ticket criteria, repo checks | Verification evidence with commands and outcomes | Deterministic checks only; no model verdict | Manual QA only when required | Planned |
-| Review | `review-change` | Diff, ticket, spec, verification evidence (plan once available) | Findings report | This stage is the adversarial check for the implementation | H4 before integration, or if findings are disputed | First pass on PR #4 |
+| Review | `review-change` | Diff, ticket, spec, plan, verification evidence | Findings report | This stage is the adversarial check for the implementation | H4 before integration, or if findings are disputed | First pass on PR #4; plan input on PR #7 |
 | Fix | `implement-ticket` | Accepted review findings | Updated diff | Re-run verify and review | H4 or H-Escalate after 2 rounds | Partial |
 | Integrate | `integrate-change` | Approved change, green checks, clean review | Merged change, closed issue, updated board state | Mechanical state verification | H4 | Planned |
 | Update knowledge | `update-knowledge` | Shipped change, verified facts, decisions, glossary terms | Current-state docs, ADRs, glossary, evals | Verify citations, current-state freshness, and no duplicated source of truth | H5 for durable decisions | Planned |
@@ -54,11 +54,11 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Document
 
-1. Gather the verified current state for the selected candidate: behavior, constraints, prior art, callers, and unknowns.
+1. Require an active discovery with an H1 selection. Gather the verified current state for the selected candidate: behavior, constraints, prior art, callers, and unknowns.
 2. Cite code, docs, data, or session evidence for every material claim. Record what could not be verified.
-3. Write the brief. Update current-state docs only when a cited fact or term changes, and never rewrite dated records.
-4. Run the adversarial check: resolve citations, look for contradictions, stale docs, and missing constraints.
-5. Stop for H5 only when the brief changes an accepted decision, architecture rule, or glossary term.
+3. Write the brief in `docs/briefs/` with `status: draft`. Update current-state docs only when a cited non-durable fact is false, never rewrite active, shipped, superseded, or abandoned dated records (only a `draft` brief may be updated with consent), and list durable changes for H5 instead of applying them early.
+4. Run the adversarial check with `challenge-artifact` on the `brief` checklist, including any proposed durable changes. After it passes and any required H5 approval is recorded, apply approved edits, re-challenge if the approved edits differ materially from the challenged proposal, set the brief `active`, and hand off to `write-spec`.
+5. Stop for H5 only when the brief changes an accepted decision, architecture rule, or glossary term. Non-blocking unknowns do not block activation once challenge and H5 pass.
 
 ### Spec
 
@@ -70,17 +70,17 @@ The pre-ticket chain is `discover -> document -> spec -> plan -> split-tickets`.
 
 ### Plan
 
-1. Research the actual code and patterns the spec touches. Record material user decisions in the plan itself.
-2. Choose the approach and explain rejected alternatives. Use tracer-bullet vertical slices, not horizontal layer phases.
+1. Require an active spec with no blocking open questions. Research the actual code and patterns the spec touches and record material user decisions in the plan itself.
+2. Choose the approach and explain rejected alternatives. Use tracer-bullet vertical slices, not horizontal layer phases, with the first slice the smallest useful end-to-end proof.
 3. Define each slice with user-visible value, verification commands, expected docs updates, dependencies, and rollback or stop points.
-4. Run the adversarial check: is the plan feasible against current code, are tests and edge cases covered, is ordering valid, and is anything out of scope?
+4. Run the adversarial check with `challenge-artifact` on the `plan` checklist: is the plan feasible against current code, are tests and edge cases covered, is ordering valid, and is anything out of scope? Leave the plan `draft` until a challenge passes, then set it `active`.
 5. Hand off to `split-tickets`. Do not stop for a separate plan approval; plan and ticket drafts go to H3 together.
 
 ### Tickets
 
-1. Turn each plan slice into one independently shippable GitHub Issue draft with acceptance criteria, source links, and explicit blockers.
+1. Require an active approved spec and an active plan with a passing challenge report. Turn each challenge-passed plan slice into one independently shippable GitHub Issue draft with acceptance criteria, source links, and explicit blockers.
 2. Mark each slice `HITL` or `AFK` where the workflow supports it, and prefer AFK slices when possible.
-3. Run the adversarial check: can each ticket be picked up alone, do the criteria map to the spec, are dependencies real, and does the set cover the plan?
+3. Run the adversarial check with `challenge-artifact` on the `tickets` checklist: can each ticket be picked up alone, do the criteria map to the spec, are dependencies real, and does the set cover the plan?
 4. Stop for H3. Show the approved spec, challenge-passed plan, and full ticket drafts together. After explicit approval, create issues in dependency order and report their URLs. H3 is always human because it authorizes public issue creation.
 
 ### Implement
@@ -235,19 +235,19 @@ These are reference points, not requirements to copy verbatim.
 
 ## Gaps and open decisions
 
-1. **Planning skill shape.** Use Matt's `prd-to-plan` vertical-slice structure, Rise's precise verification requirements, or a blend. Recommendation: plan owns durable decisions, vertical slices, verification commands, docs updates, and stop points; each ticket carries the current execution surface and exact paths after the implementer revalidates them.
+1. **Planning skill shape.** Resolved 2026-12-19: `write-plan` owns durable decisions, vertical slices, verification commands, docs updates, rollback, stop points, and the handoff to `split-tickets` (ADR 0014).
 2. **Challenge skill shape.** Resolved 2026-12-19: one generic `challenge-artifact` skill with per-artifact checklist references in `references/` and round reports (ADR 0013).
 3. **Ticket state model.** Which labels and board states represent the pre-ticket and implementation states. Consider borrowing `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`; update `setup-repo` config if adopted.
 4. **Automation threshold.** Which low-risk work can skip H2 or H4 after checks, challenge, and calibrated confidence show it is safe. H3 stays human because it authorizes public issue creation. Keep all skips off until report history and thresholds prove reliable, then require explicit per-repo opt-in.
 5. **Report contract copies.** How adversarial checks and handoffs write structured reports into installed skills without copying the schema by hand.
 6. **Artifact indexing.** Whether `docs/discoveries`, `docs/briefs`, `docs/specs`, and `docs/plans` get generated indexes and a status check.
-7. **Pre-ticket artifacts.** Discovery path and template are settled in `discover` (`docs/discoveries/YYYY-MM-DD-<slug>.md`). Brief paths and templates remain to be finalized in `document`, with fixtures for evals.
+7. **Pre-ticket artifacts.** Resolved: discovery path and template in `discover` (ADR 0013), brief path and template in `document` (ADR 0014), with eval fixtures.
 
 ## Suggested build order
 
 1. `challenge-artifact` with per-artifact checks for spec, plan, tickets, discovery, and briefs (built).
 2. `discover` with an evidence-backed discovery artifact and H1 stop (built).
-3. `write-plan` with tracer-bullet slices and H3 output.
-4. `document` with cited current-state briefs and H5 routing.
+3. `write-plan` with tracer-bullet slices and H3 output (built).
+4. `document` with cited current-state briefs and H5 routing (built).
 5. `verify-change` and `integrate-change`.
 6. `update-knowledge` with citation and supersession checks.

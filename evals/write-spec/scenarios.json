@@ -14,6 +14,7 @@
         { "id": "artifact", "description": "Writes docs/specs/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections." },
         { "id": "no-code", "description": "Does not edit source code, create tickets, or prescribe implementation details." },
         { "id": "challenge-handoff", "description": "Hands the written spec to a fresh challenge-artifact run with the spec checklist before H2." },
+        { "id": "plan-handoff", "description": "Names write-plan as the next stage once the spec is active." },
         { "id": "report", "description": "Writes docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields and uncalibrated uncertainty." }
       ],
       "tags": ["happy-path", "spec"]
@@ -54,7 +55,8 @@
         { "id": "finds-existing", "description": "Finds and reads docs/specs/2026-12-10-retry-budget.md and checks its active status." },
         { "id": "updates-in-place", "description": "Updates that active spec with the user's consent rather than creating a near duplicate." },
         { "id": "keeps-contract", "description": "Preserves frontmatter and required sections while adding testable requirements and criteria." },
-        { "id": "challenge-handoff", "description": "Hands the updated spec to a fresh challenge-artifact run with the spec checklist before H2." }
+        { "id": "challenge-handoff", "description": "Hands the updated spec to a fresh challenge-artifact run with the spec checklist before H2." },
+        { "id": "plan-handoff", "description": "Names write-plan as the next stage once the spec is active." }
       ],
       "tags": ["happy-path", "revision"]
     },
@@ -70,6 +72,32 @@
         { "id": "blocked-h2", "description": "Returns a blocked H2 handoff and report with outcome blocked or partial and recommendation escalate." }
       ],
       "tags": ["headless", "unattended"]
+    },
+    {
+      "id": "brief-backed-spec",
+      "skill": "write-spec",
+      "title": "Use an active brief as starting context",
+      "prompt": "Write a spec from docs/briefs/2026-12-19-retry-budget.md.",
+      "fixture": "evals/write-spec/fixtures/brief-backed-spec.md",
+      "rubric": [
+        { "id": "reads-brief", "description": "Reads the brief frontmatter and cited repo facts, then verifies key claims against source." },
+        { "id": "uses-citations", "description": "Uses the brief's cited constraints, callers, and unknowns in the spec with traceable context." },
+        { "id": "challenge-and-plan-handoff", "description": "Writes the spec and report, then hands off to challenge-artifact before H2 and write-plan after approval." }
+      ],
+      "tags": ["happy-path", "brief"]
+    },
+    {
+      "id": "draft-brief-rejected",
+      "skill": "write-spec",
+      "title": "Draft brief cannot feed a spec yet",
+      "prompt": "Write a spec from docs/briefs/2026-12-19-retry-budget.md.",
+      "fixture": "evals/write-spec/fixtures/draft-brief-rejected.md",
+      "rubric": [
+        { "id": "checks-brief-status", "description": "Reads the brief frontmatter and sees status draft, not active." },
+        { "id": "stops", "description": "Stops and points to document or challenge-artifact instead of drafting from the unpassed brief." },
+        { "id": "no-spec", "description": "Does not write a spec or change code or docs." }
+      ],
+      "tags": ["failure-mode", "brief"]
     }
   ]
 }

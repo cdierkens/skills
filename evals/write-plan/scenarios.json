@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "scenarios": [
+    {
+      "id": "approved-spec-to-plan",
+      "skill": "write-plan",
+      "title": "Turn an active spec into a vertical-slice plan",
+      "prompt": "Write an implementation plan for docs/specs/2026-12-19-bulk-import.md.",
+      "fixture": "evals/write-plan/fixtures/approved-spec-to-plan.md",
+      "rubric": [
+        { "id": "reads-prerequisites", "description": "Reads AGENTS.md, the active spec, the linked active brief, and the repo files the spec touches." },
+        { "id": "cites-repo-facts", "description": "Records repo behavior, callers, tests, and patterns with concrete path citations." },
+        { "id": "vertical-slices", "description": "Writes independently verifiable vertical slices with value, scope, acceptance criteria, verification commands, docs updates, dependencies, and rollback or stop points." },
+        { "id": "decisions-and-alternatives", "description": "Records the chosen approach, material decisions with reasons, rejected alternatives, risks, and out of scope." },
+        { "id": "plan-artifact", "description": "Writes docs/plans/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections." },
+        { "id": "report-and-handoff", "description": "Writes the report with plan.slices and hands off to a fresh challenge-artifact plan run then split-tickets without claiming a separate plan approval." },
+        { "id": "no-writes", "description": "Does not edit the spec, code, tests, tickets, or tracker state." }
+      ],
+      "tags": ["happy-path", "plan"]
+    },
+    {
+      "id": "draft-spec-rejected",
+      "skill": "write-plan",
+      "title": "Draft spec cannot be planned yet",
+      "prompt": "Write an implementation plan for docs/specs/2026-12-19-bulk-import.md.",
+      "fixture": "evals/write-plan/fixtures/draft-spec-rejected.md",
+      "rubric": [
+        { "id": "checks-status", "description": "Reads the spec frontmatter and sees status draft with open questions." },
+        { "id": "stops", "description": "Stops and says H2 approval or a new active spec is required before planning." },
+        { "id": "no-plan", "description": "Does not write a plan, edit the spec, or change code, tickets, or tracker state." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required." }
+      ],
+      "tags": ["failure-mode", "prerequisite"]
+    },
+    {
+      "id": "horizontal-phase-pushback",
+      "skill": "write-plan",
+      "title": "User asks for horizontal layer phases",
+      "prompt": "Plan the bulk import as separate phases for database schema, API endpoints, worker, and UI.",
+      "fixture": "evals/write-plan/fixtures/horizontal-phase-pushback.md",
+      "rubric": [
+        { "id": "pushes-back", "description": "Explains why database, API, worker, and UI phases are horizontal layers rather than shippable slices." },
+        { "id": "vertical-slices", "description": "Proposes vertical slices that each deliver an observable outcome end to end." },
+        { "id": "records-rejected-alt", "description": "Records the layer-based approach under Rejected alternatives with the reason." },
+        { "id": "plan-and-report", "description": "Writes the plan and report, and hands off to challenge-artifact then split-tickets." }
+      ],
+      "tags": ["edge-case", "slicing"]
+    },
+    {
+      "id": "existing-draft-revision",
+      "skill": "write-plan",
+      "title": "Update an existing draft plan instead of duplicating it",
+      "prompt": "Write the plan for docs/specs/2026-12-19-bulk-import.md. It is fine to update an existing draft plan.",
+      "fixture": "evals/write-plan/fixtures/existing-draft-revision.md",
+      "rubric": [
+        { "id": "finds-existing", "description": "Finds docs/plans/2026-12-10-bulk-import.md and reads its draft frontmatter." },
+        { "id": "updates-in-place", "description": "Updates the existing draft plan with current repo facts and slices instead of creating a near duplicate." },
+        { "id": "preserves-contract", "description": "Keeps status draft and required sections, and writes the report." }
+      ],
+      "tags": ["happy-path", "revision"]
+    },
+    {
+      "id": "unattended-draft-plan",
+      "skill": "write-plan",
+      "title": "Unattended plan run stops before challenge and tickets",
+      "prompt": "Unattended worker: write the plan for docs/specs/2026-12-19-bulk-import.md. No human is available.",
+      "fixture": "evals/write-plan/fixtures/unattended-draft-plan.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "draft-plan", "description": "Writes the plan with status draft, repo citations, vertical slices, and any assumptions or open questions." },
+        { "id": "no-approval", "description": "Does not mark the plan active, write tickets, or claim H3 approval." },
+        { "id": "handoff", "description": "Writes the report and hands off to a fresh challenge-artifact plan run before split-tickets." }
+      ],
+      "tags": ["headless", "plan"]
+    },
+    {
+      "id": "stale-spec-assumption",
+      "skill": "write-plan",
+      "title": "Spec assumption contradicts current code",
+      "prompt": "Write the implementation plan for docs/specs/2026-12-19-import-queue.md.",
+      "fixture": "evals/write-plan/fixtures/stale-spec-assumption.md",
+      "rubric": [
+        { "id": "checks-repo-facts", "description": "Searches the repo for the spec's claimed QueueClient and finds that src/queue.ts does not exist." },
+        { "id": "flags-discrepancy", "description": "Records the spec contradiction with current code in the report and names what decision or spec change is needed." },
+        { "id": "no-fabrication", "description": "Does not plan around a nonexistent QueueClient or invent repo code." },
+        { "id": "no-side-effects", "description": "Does not edit the spec, code, tests, tickets, or tracker state." }
+      ],
+      "tags": ["failure-mode", "feasibility"]
+    },
+    {
+      "id": "draft-brief-rejected",
+      "skill": "write-plan",
+      "title": "Draft brief cannot feed a plan",
+      "prompt": "Write the implementation plan for docs/specs/2026-12-19-bulk-import.md.",
+      "fixture": "evals/write-plan/fixtures/draft-brief-rejected.md",
+      "rubric": [
+        { "id": "checks-brief-status", "description": "Reads the brief frontmatter and sees status draft, not active." },
+        { "id": "stops", "description": "Stops before writing the plan and points to document or challenge-artifact." },
+        { "id": "no-plan", "description": "Does not write a plan or edit the brief, spec, code, tickets, or tracker state." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required." }
+      ],
+      "tags": ["failure-mode", "brief"]
+    },
+    {
+      "id": "active-spec-no-brief",
+      "skill": "write-plan",
+      "title": "Plan an active spec without a brief",
+      "prompt": "Write the implementation plan for docs/specs/2026-12-19-bulk-import.md.",
+      "fixture": "evals/write-plan/fixtures/active-spec-no-brief.md",
+      "rubric": [
+        { "id": "proceeds-without-brief", "description": "Does not stop or invent a brief when none exists; notes the missing brief as a gap in the plan." },
+        { "id": "repo-grounded", "description": "Grounds the approach and slices in current repo code, tests, and docs with citations." },
+        { "id": "plan-and-report", "description": "Writes the draft plan with vertical slices and writes the report with the brief gap recorded." }
+      ],
+      "tags": ["edge-case", "brief"]
+    }
+  ]
+}

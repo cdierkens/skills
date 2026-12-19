@@ -111,7 +111,7 @@ Never ask questions. Use available repo evidence, record assumptions and missing
 
 ## Handoff
 
-Report the discovery path, report path, ranked candidates, evidence gaps, and open questions. Hand off to a fresh `challenge-artifact` run with the `discovery` checklist, then H1 human selection. Do not select a focus, write a spec, or start `document`.
+Report the discovery path, report path, ranked candidates, evidence gaps, and open questions. Hand off to a fresh `challenge-artifact` run with the `discovery` checklist, then H1 human selection. After H1, hand the selected active discovery to `document`. Do not select a focus, write a spec, or start `document` yourself.
 
 ## Done when
 

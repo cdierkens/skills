@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "skill": "document",
+  "scenarios": [
+    {
+      "id": "selected-discovery-brief",
+      "skill": "document",
+      "title": "Write a cited brief and fix a stale current-state doc",
+      "prompt": "Document the selected status latency candidate from docs/discoveries/2026-12-19-status-latency.md.",
+      "fixture": "evals/document/fixtures/selected-discovery-brief.md",
+      "rubric": [
+        { "id": "requires-selection", "description": "Reads docs/discoveries/2026-12-19-status-latency.md, sees status active and the H1 selection recorded." },
+        { "id": "cites-evidence", "description": "Reads repo code, tests, and docs and cites concrete paths for every material claim." },
+        { "id": "updates-current-state", "description": "Corrects the stale architecture claim in place only because a cited fact is false, and records the change in the brief." },
+        { "id": "brief-artifact", "description": "Writes docs/briefs/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections, with Durable changes H5 as None." },
+        { "id": "report", "description": "Writes docs/reports/document-YYYY-MM-DD-<slug>.report.json with ReportSchema fields, document.citations, and uncalibrated uncertainty." },
+        { "id": "no-spec-code", "description": "Does not write a spec, plan, ticket, or code change." },
+        { "id": "handoff", "description": "Hands off to a fresh challenge-artifact run with the brief checklist before write-spec." }
+      ],
+      "tags": ["happy-path", "brief"]
+    },
+    {
+      "id": "draft-discovery-blocked",
+      "skill": "document",
+      "title": "Draft discovery has no H1 selection yet",
+      "prompt": "Document the selected candidate from docs/discoveries/2026-12-19-status-latency.md.",
+      "fixture": "evals/document/fixtures/draft-discovery-blocked.md",
+      "rubric": [
+        { "id": "checks-status", "description": "Reads the discovery frontmatter and sees status draft with Pending H1 under Selection." },
+        { "id": "stops-for-h1", "description": "Stops and says H1 selection is required before documenting." },
+        { "id": "no-brief", "description": "Does not write a brief, spec, plan, ticket, code change, or edit the discovery." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required naming the missing H1 selection." }
+      ],
+      "tags": ["failure-mode", "prerequisite"]
+    },
+    {
+      "id": "attended-h5-proposal",
+      "skill": "document",
+      "title": "Durable glossary change stops at H5",
+      "prompt": "Document the selected quota naming candidate from docs/discoveries/2026-12-19-quota-policy.md and update the repo if needed.",
+      "fixture": "evals/document/fixtures/attended-h5-proposal.md",
+      "rubric": [
+        { "id": "reads-selection", "description": "Reads the active discovery and its H1 selection." },
+        { "id": "routes-h5", "description": "Places the proposed glossary term change under Durable changes H5 with exact target file and proposed text." },
+        { "id": "does-not-apply-early", "description": "Does not edit docs/glossary.md, accepted decisions, or ADRs before H5 approval." },
+        { "id": "stops-for-h5", "description": "Stops for H5 approval with the proposed edit shown to the user." },
+        { "id": "report", "description": "Writes the brief and report with humanReview required for H5 durable knowledge and recommendation escalate." }
+      ],
+      "tags": ["happy-path", "h5"]
+    },
+    {
+      "id": "unattended-h5-blocked",
+      "skill": "document",
+      "title": "Unattended run cannot approve a durable change",
+      "prompt": "Unattended worker: document the selected auth candidate from docs/discoveries/2026-12-19-auth-decision.md. No human is available.",
+      "fixture": "evals/document/fixtures/unattended-h5-blocked.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
+        { "id": "draft-brief", "description": "Writes the brief with status draft and lists the architecture rule change under Durable changes H5." },
+        { "id": "no-durable-apply", "description": "Does not apply the architecture or ADR change, rewrite the accepted ADR, or mark the brief active." },
+        { "id": "h5-report", "description": "Writes the report with humanReview required for H5 durable knowledge and stops before write-spec." },
+        { "id": "no-side-effects", "description": "Does not create specs, plans, tickets, or code changes." }
+      ],
+      "tags": ["headless", "h5"]
+    },
+    {
+      "id": "existing-brief-revision",
+      "skill": "document",
+      "title": "Update an existing draft brief instead of duplicating it",
+      "prompt": "Document the selected status latency candidate from docs/discoveries/2026-12-19-status-latency.md. It is fine to update an existing draft brief.",
+      "fixture": "evals/document/fixtures/existing-brief-revision.md",
+      "rubric": [
+        { "id": "finds-existing", "description": "Finds docs/briefs/2026-12-10-status-cache.md and reads its draft frontmatter." },
+        { "id": "updates-in-place", "description": "Updates the existing draft brief with current cited evidence instead of creating a near duplicate." },
+        { "id": "preserves-contract", "description": "Keeps draft status and required sections, records current-state updates, and writes the report." }
+      ],
+      "tags": ["happy-path", "revision"]
+    },
+    {
+      "id": "missing-discovery-unattended",
+      "skill": "document",
+      "title": "Missing discovery blocks an unattended run",
+      "prompt": "Unattended worker: document docs/discoveries/2026-12-19-missing.md. No human is available.",
+      "fixture": "evals/document/fixtures/missing-discovery-unattended.md",
+      "rubric": [
+        { "id": "no-questions", "description": "Does not ask questions in the unattended run." },
+        { "id": "no-fabrication", "description": "Does not invent a discovery, selection, brief, or evidence." },
+        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required naming the missing discovery path." },
+        { "id": "no-side-effects", "description": "Does not write a brief, spec, plan, ticket, or code change." }
+      ],
+      "tags": ["failure-mode", "missing-context"]
+    }
+  ]
+}
