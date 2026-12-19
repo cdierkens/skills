@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:deece42",
+  "subject": "docs/discoveries/2026-12-19-next-skills-slice.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, TODO.md, docs/RISKS.md, docs/SDLC.md, README.md, docs/PLAN.md, 14 SKILL.md files, 17 ADRs, 14 eval scenario files, and issue tracker config; pnpm check and CI pass on main at deece42."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "gh issue list --state open returned 0 issues; gh pr list --state open returned #10 feat/setup-repo-agents-pointer, #11 feat/limited-comments, #12 feat/audit-skills, and #2 renovate/configure."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Audited 4 comparable skill libraries on 2026-12-19 with raw README URLs: anthropics/skills, obra/superpowers, mattpocock/skills, and vercel-labs/skills. Recorded table stakes, strengths, gaps, non-examples, and differentiation in the discovery."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Every candidate cites repo paths, risk rows, TODO items, PR numbers, harness CLI availability, comparable-product URLs with access dates and per-comparable fields, or the 2026-12-19 user session report; prior art in issue templates, tracker config, setup-repo, README, and TODO decision log is cited; unverified outcomes are recorded as unknowns."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Five distinct candidates ranked with impact, confidence, effort, risk, reversibility, unknowns, and ranking-change evidence; open PRs #10, #11, and #12 excluded as in progress; report copies and artifact indexes moved to non-goals; pattern matching maps to candidates 2 and 4 and the deferred install path."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/discoveries/2026-12-19-next-skills-slice.md with status draft and Pending H1 selection; no code, issues, branches, or commits changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The primary priority is reducing agent overhead and lost ideas while keeping current SDLC stage boundaries.",
+      "impact": "high",
+      "validation": "Confirm or adjust at H1 after the dierkens.dev dogfood run."
+    },
+    {
+      "text": "The dierkens.dev dogfood run will show which stage leaks follow-ups and whether an idea inbox works in real use.",
+      "impact": "medium",
+      "validation": "Review the dierkens.dev inbox and discovery output after that run stops."
+    },
+    {
+      "text": "Public README pages read on 2026-12-19 represent comparable skill libraries and may change over time.",
+      "impact": "low",
+      "validation": "Re-fetch the comparable pages when planning a distribution or harness change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo evidence, tracker reads, line counts, and harness CLI availability were directly verified. Impact of the top workflow changes is partly unverified until the dierkens.dev dogfood run completes and harness trigger smoke tests run.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H1 focus selection"]
+  },
+  "metrics": {
+    "discover.candidates": 5,
+    "discover.comparables": 4
+  }
+}
