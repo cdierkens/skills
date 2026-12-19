@@ -6,7 +6,20 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. Branch `feat/sdlc-stage-skills` adds the first four SDLC stage skills, a minimal spec artifact contract, tracker bootstrap gates, unattended-run behavior, acceptance scenarios, and ADR 0012. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. Branch `feat/sdlc-stage-skills` adds the first four SDLC stage skills and is being hardened against its local review. Next: settle the open decisions, starting with the challenge skill shape and `discover` stage. Risks R11 through R20 are tracked.
+
+## SDLC map
+
+- [x] Write the high-level stage map, adversarial checks, human gates, and borrowed patterns
+- [ ] Decide one generic challenge skill versus per-stage check skills
+- [ ] Build `challenge-artifact` with per-artifact check references
+- [ ] Build `discover` with an evidence-backed discovery artifact and H1 gate
+- [ ] Build `write-plan` with vertical slices and H3 output
+- [ ] Build `document` with cited current-state briefs and H5 routing
+- [ ] Build `verify-change` and `integrate-change`
+- [ ] Build `update-knowledge` with citation and supersession checks
+- [ ] Decide ticket state labels and update `setup-repo` config if adopted
+- [ ] Add generated artifact indexes and structured report contract copies
 
 ## Effect guardrails
 
@@ -87,7 +100,7 @@ Remote is live at https://github.com/cdierkens/skills. `main` is protected with 
 - [ ] Engineering rule skill: limited comments
 - [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
 - [x] SDLC slice: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`
-- [ ] SDLC follow-ups: structured handoff reports and generated artifact indexes
+- [ ] SDLC follow-ups: generated artifact indexes and generated report contract copies
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
 

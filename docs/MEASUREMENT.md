@@ -99,5 +99,6 @@ Thresholds become data-driven after enough reports are paired with human verdict
 ## Related docs
 
 - [EVALS.md](EVALS.md) for offline scenarios and paired experiments.
+- [SDLC.md](SDLC.md) for the gate vector and confidence-based gate policy.
 - [RISKS.md](RISKS.md), risks R7 through R10.
 - [ADR 0006](adr/0006-stats-ready-measurement-core.md).
