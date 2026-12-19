@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/tracker-adapter-setup-repo` with the tracker slice and Effect guardrails. Next: commit and push the guardrail refactor to PR #1, then review and merge. Risks R11 through R20 are tracked.
+Remote is live at https://github.com/cdierkens/skills. PR #1 holds branch `feat/tracker-adapter-setup-repo` with the tracker slice and Effect guardrails. CI passes on Node 24 with lint enabled, and `main` is protected with required `check`, PRs, linear history, and no direct pushes. Next: review and merge PR #1, then start the next skill slice. Risks R11 through R20 are tracked.
 
 ## Effect guardrails
 
