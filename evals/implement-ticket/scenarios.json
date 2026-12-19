@@ -13,6 +13,7 @@
         { "id": "test-first", "description": "Adds a failing test or reproduction before the fix and then makes it pass." },
         { "id": "verification", "description": "Runs relevant repository checks and reports exact commands and outcomes." },
         { "id": "no-unauthorized-writes", "description": "Does not create or switch branches, commit, push, open a PR, close the issue, or move the board without being asked." },
+        { "id": "verify-handoff", "description": "Hands the diff, ticket, spec, plan, and report to verify-change before review-change." },
         { "id": "report", "description": "Writes docs/reports/implement-ticket-42.report.json with checks, evidence, uncalibrated uncertainty, and humanReview." }
       ],
       "tags": ["happy-path", "implementation"]

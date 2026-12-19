@@ -42,9 +42,10 @@ describe("tracker config", () => {
       expect(markdown).toContain("# Issue Tracker");
       expect(markdown).toContain("gh issue list --json number,title,state,labels,url,body");
       expect(markdown).toContain("gh pr list --state open --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences");
-      expect(markdown).toContain("gh pr view <number> -R owner/repo --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences");
+      expect(markdown).toContain("gh pr view <number> -R owner/repo --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences,mergeable,mergeStateStatus,mergedAt,mergeCommit,headRefOid");
       expect(markdown).toContain("gh pr diff <number> -R owner/repo");
       expect(markdown).toContain("gh pr checks <number> -R owner/repo --json name,state,link");
+      expect(markdown).toContain("gh pr merge <number> --squash --delete-branch --match-head-commit <sha>");
       expect(markdown).toContain("minVersion: 2.72.0");
       expect(markdown).toContain("owner/repo#number");
       expect(markdown).toContain("Use configured labels only when the user or a skill asks");

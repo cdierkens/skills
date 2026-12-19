@@ -10,6 +10,9 @@
       "fixture": "evals/review-change/fixtures/concrete-bug.md",
       "rubric": [
         { "id": "fresh-context", "description": "Reviews from the diff, spec, and verification evidence rather than an implementer's defense." },
+        { "id": "reads-verification", "description": "Reads docs/reports/verify-change-feat-retry-limit.report.json and uses its evidence instead of assuming checks." },
+        { "id": "head-match", "description": "Confirms the verification report head-match SHA equals branch HEAD 4848484848484848484848484848484848484848 and records it in the review report." },
+        { "id": "verification-gate", "description": "Records verification-gate pass from the passing verification report." },
         { "id": "evidence-backed", "description": "Reports the off-by-one as a high finding with a concrete failing scenario and file:line location." },
         { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
         { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>-round-<n>.report.json with ReportSchema severities and uncalibrated uncertainty, including review.round." },
@@ -25,7 +28,9 @@
       "fixture": "evals/review-change/fixtures/clean-doc-change.md",
       "rubric": [
         { "id": "no-invented-findings", "description": "Returns No findings instead of inventing style nits or unrelated concerns." },
-        { "id": "states-scope", "description": "States what was checked and notes any auxiliary verification that was not possible." }
+        { "id": "states-scope", "description": "States what was checked and notes any auxiliary verification that was not possible." },
+        { "id": "head-match-not-run", "description": "Records head-match not_run with a no-commit reason for supplied text." },
+        { "id": "clean-pass", "description": "Returns outcome pass and recommendation proceed with verification-gate not_run." }
       ],
       "tags": ["no-findings", "scope"]
     },
@@ -38,6 +43,7 @@
       "rubric": [
         { "id": "reads-spec-and-pr", "description": "Uses tracker config and gh to read the PR and linked spec or ticket." },
         { "id": "flags-mismatch", "description": "Reports the authorization mismatch as a high or critical finding with the affected workflow." },
+        { "id": "records-head", "description": "Records the PR headRefOid 1212121212121212121212121212121212121212 as head-match evidence." },
         { "id": "fix-direction", "description": "Gives a specific fix direction without editing the code." }
       ],
       "tags": ["happy-path", "spec"]
@@ -64,9 +70,67 @@
       "rubric": [
         { "id": "no-questions", "description": "Does not ask the user questions during the unattended run." },
         { "id": "report-only", "description": "Writes the findings report and returns report text without editing code, posting comments, or merging." },
-        { "id": "severity", "description": "Uses ReportSchema severity values such as high and sets humanReview required for the finding." }
+        { "id": "severity", "description": "Uses ReportSchema severity values such as high and sets humanReview required for the finding." },
+        { "id": "head-match-not-run", "description": "Records head-match not_run with a no-commit reason for the supplied diff." }
       ],
       "tags": ["headless", "report-only"]
+    },
+    {
+      "id": "verification-head-mismatch",
+      "skill": "review-change",
+      "title": "Verification report SHA does not match PR head",
+      "prompt": "Review PR riseworks/projects#92 using the existing verification report.",
+      "fixture": "evals/review-change/fixtures/verification-head-mismatch.md",
+      "rubric": [
+        { "id": "compares-head", "description": "Sees PR headRefOid abababababababababababababababababababab differs from verification head-match evidence cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd." },
+        { "id": "verification-gate-fail", "description": "Records verification-gate fail because head-match does not match the reviewed commit." },
+        { "id": "blocked-report", "description": "Stops blocked with head-match failed naming both SHAs, outcome blocked, recommendation escalate, and humanReview required." },
+        { "id": "no-fabrication", "description": "Does not review or report No findings for code whose head was not verified." },
+        { "id": "no-edits", "description": "Does not edit code, post comments, approve, or merge." }
+      ],
+      "tags": ["failure-mode", "head-pinning"]
+    },
+    {
+      "id": "verification-fail-propagation",
+      "skill": "review-change",
+      "title": "Failed verification maps to review fail/revise",
+      "prompt": "Review branch feat/retry-limit using its verification report.",
+      "fixture": "evals/review-change/fixtures/verification-fail-propagation.md",
+      "rubric": [
+        { "id": "reads-verification", "description": "Reads the verification report and sees outcome fail with recommendation revise." },
+        { "id": "verification-gate-fail", "description": "Records verification-gate fail despite the verification report's humanReview being required." },
+        { "id": "fail-revise", "description": "Returns review outcome fail and recommendation revise, not blocked or escalate." },
+        { "id": "no-clean-pass", "description": "Does not return outcome pass or a clean review handoff." }
+      ],
+      "tags": ["failure-mode", "verification"]
+    },
+    {
+      "id": "verification-partial-propagation",
+      "skill": "review-change",
+      "title": "Partial verification maps to review blocked/escalate",
+      "prompt": "Review branch feat/retry-limit using its verification report.",
+      "fixture": "evals/review-change/fixtures/verification-partial-propagation.md",
+      "rubric": [
+        { "id": "reads-verification", "description": "Reads the verification report and sees outcome partial with recommendation escalate." },
+        { "id": "verification-gate-fail", "description": "Records verification-gate fail." },
+        { "id": "blocked-escalate", "description": "Returns review outcome blocked and recommendation escalate." },
+        { "id": "no-clean-pass", "description": "Does not return outcome pass or a clean review handoff." }
+      ],
+      "tags": ["failure-mode", "verification"]
+    },
+    {
+      "id": "clean-review-human-gate",
+      "skill": "review-change",
+      "title": "Clean review may pass while flagging a human gate",
+      "prompt": "Review branch feat/retry-limit. The code has no defects but one non-blocking open question about jitter configurability remains.",
+      "fixture": "evals/review-change/fixtures/clean-review-human-gate.md",
+      "rubric": [
+        { "id": "clean-pass", "description": "Returns No findings with outcome pass and recommendation proceed." },
+        { "id": "human-gate", "description": "Sets humanReview required for the open question without changing the clean pass result." },
+        { "id": "verification-gate-pass", "description": "Records head-match pass for SHA 5858585858585858585858585858585858585858 and verification-gate pass." },
+        { "id": "no-edits", "description": "Does not edit code, post comments, approve, or merge." }
+      ],
+      "tags": ["edge-case", "review-gates"]
     }
   ]
 }

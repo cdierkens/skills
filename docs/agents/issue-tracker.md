@@ -46,9 +46,10 @@ SDLC skills describe tracker operations. The GitHub adapter maps them to `gh`:
 - Edit labels or body: `gh issue edit <number> --add-label <label> --body-file -`
 - Close an issue: `gh issue close <number>`
 - List open pull requests: `gh pr list --state open --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences`
-- Read a pull request: `gh pr view <number> -R owner/repo --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences`
+- Read a pull request: `gh pr view <number> -R owner/repo --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences,mergeable,mergeStateStatus,mergedAt,mergeCommit,headRefOid`
 - Read a PR diff: `gh pr diff <number> -R owner/repo`
 - Read PR checks: `gh pr checks <number> -R owner/repo --json name,state,link`
+- Merge a pull request: `gh pr merge <number> --squash --delete-branch --match-head-commit <sha>`
 
 Run these commands non-interactively, pass bodies through stdin, and read only explicit
 JSON fields. Commands in this repo omit `-R`; for a qualified reference `owner/repo#number`, resolve it as `gh <command> <number> -R owner/repo` rather than passing `owner/repo#number` directly to `gh`. Link pull requests with closing keywords in the PR body.

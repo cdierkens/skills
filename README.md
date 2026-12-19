@@ -22,7 +22,7 @@ discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> 
 
 Adversarial checks run in a fresh context after each produced artifact that has a defined challenge, and only return evidence-backed findings. They never authorize external side effects.
 
-Gates are risk-based. Hard blockers, irreversible or high-risk changes, missing evidence, choosing focus, and public ticket creation always need a human. Small, low-risk, reversible work can skip optional spec or integration gates only after confidence is calibrated from outcomes and the repo opts in.
+Gates are risk-based. Hard blockers, irreversible or high-risk changes, missing evidence, choosing focus, and public ticket creation always need a human. Optional-gate skipping is future policy and not implemented today; H4 always requires explicit approval.
 
 The full stage map, smallest-step breakdown, borrowed planning patterns, open decisions, and suggested build order live in [docs/SDLC.md](docs/SDLC.md).
 
