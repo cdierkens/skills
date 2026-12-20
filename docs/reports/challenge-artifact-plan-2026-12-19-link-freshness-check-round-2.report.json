@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/plans/2026-12-19-link-freshness-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-spec-fit",
+      "status": "pass",
+      "evidence": "Both slices trace to the active spec. Slice 1 covers Spec Requirements 1-18 and 20 (plan:49-70; spec:32-51), and Slice 2 covers Requirement 19 and its acceptance criterion for rollout and the manual validation note (plan:74-91; spec:50,71). Required scope is present: read-only behavior, missing-directory drift, all classification and ownership cases, exact summary lines and detail ordering, target flag parity and duplicate/all-targets precedence, --check --force rejection, stderr routing for read and CLI errors, no repair hints, README repair guidance, temp-dir tests including injected read errors, unchanged mutating link behavior, local-only exclusion, and manual rollout evidence. Harness discovery, trigger checks, R16 resolution claims, and supported-harness matrices remain excluded (plan:30,99,103-104; spec:51,72,76)."
+    },
+    {
+      "id": "plan-feasibility",
+      "status": "pass",
+      "evidence": "All cited repository facts verify at HEAD 9e2bad2. src/cli.ts:16-32 lists the commands and link options, 34-80 has parseLinkArgs, and 156-185 wires link output and exit codes. src/core/link.ts:5-40 defines seven target names and paths, 67-221 is the mutating link path with ownership checks at 130-133 and 188-190, 79 calls getShippedSkills, and 223-233 resolves target directories. src/core/link.test.ts:58-191 has the three temp-dir tests. package.json:12-25 matches the stated scripts and has no link-check integration, README.md:39-52 matches the command and link docs, docs/PLAN.md:160-171 matches the tooling synopsis and behavior bullets, and ADR 0005:12-23 matches the target and symlink rules. The repo root has no .claude directory, so the planned missing-project-target verification is meaningful, and .github/workflows/ci.yml exists for the no-diff guard. Live state matches the plan snapshot: pnpm dev validate reports 15 skills, both default target directories hold 14 repo-owned symlinks with no idea-inbox, claude 2.1.326, opencode v2.6.5, copilot 1.0.129, and gemini 0.42.0 are installed, and codex and cursor are absent. Effect FileSystem exposes readDirectoryEntries, lstat, and readLink, so a read-only probe seam and core runLinkCommand result carrying lines and exit code are feasible."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 delivers an independently shippable observable outcome: the read-only pnpm dev link --check command with deterministic output, tests, README docs, and current-state docs/PLAN.md update (plan:49-72). Slice 2 delivers the spec-required manual rollout outcome and validation note only after the command exists (plan:74-91). Neither slice is a horizontal layer, and both have observable value and verification."
+    },
+    {
+      "id": "plan-ordering",
+      "status": "pass",
+      "evidence": "Slice 1 declares Depends on None (plan:71) and Slice 2 declares Depends on Slice 1 (plan:90). The rollout cannot verify check output before the check command exists, so the sequential dependency is correct. There are no cycles or unclear critical-path dependencies, and the within-slice checks are ordered sensibly: targeted tests, lint/typecheck/build/validate, full pnpm check, help and missing-dir command probe, then package/CI diff guard (plan:64-69)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Round 1 findings F1, F2, and F3 are fixed. Read-error coverage now includes a read-only filesystem probe seam, explicit directory, lstat, and readLink failure cases with stderr evidence and no-write proof, and a risk stop point (plan:20,54,58,59,60,65,97; spec:37,41,62). The primary targeted test command now runs link.test.ts, link-check.test.ts, and link-command.test.ts together (plan:65). Exact stdout/stderr lines, streams, exit codes, and unchanged mutating link behavior now have a named core seam with parseLinkArgs, runLinkCommand, and mutating regression cases for link, prune, collision, force, and second run (plan:18,57,60; spec:49,62-64,70). Verification also checks help output, a repo-root missing-project-target run without creating .claude/skills, and no package/CI diff (plan:66-69). Test scope covers clean targets, missing directories, all drift categories, dangling links, skills-root equality, ignored entries, draft/deprecated exclusion, flags and defaults, duplicate collapse and --all-targets precedence, --check --force, read errors, and no-write snapshots (plan:59-60,65)."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Round 1 finding F4 is fixed. Slice 1 now updates README.md command and link sections for pnpm dev link --check, local-only read-only behavior, exit codes, output categories and line shapes, repair through pnpm dev link, collision resolution, and clearing read errors (plan:61,70; spec:45,47,66,68). It also updates docs/PLAN.md:160-171 link synopsis and behavior bullets in scope, touches, and docs updates (plan:61,62,70). docs/PLAN.md lines 163 and 170-171 currently lack --check, so the update is real and assigned. Slice 2 adds the new manual validation note under docs/reports without rewriting dated active records or ADR 0005 (plan:81,89,107)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Rejected alternatives have explicit reasons (plan:24-32). Risks and stop points cover shared-helper regression of mutating link, exact output and stream brittleness, read-error and dangling-link misclassification, rollout collisions or changed shipped counts, and keeping R16 open without harness claims (plan:95-99). Slice 1 rollback removes the option, helper, tests, and docs while preserving mutating behavior, with stop conditions on behavior regression or inability to test without real home directories (plan:72). Slice 2 rollback preserves reversible links, removes the manual note if abandoned, refuses force overwrite, and forbids target-path, native-target, or setup-repo changes during rollout (plan:91). Spec risks and rollback align (spec:99-103)."
+    },
+    {
+      "id": "plan-scope",
+      "status": "pass",
+      "evidence": "Out of scope (plan:101-107) matches the spec non-goals and R20: no harness discovery or trigger smoke checks, no session diagnostic skill or supported-harness matrix, no JSON output, auto-repair, dry-run mutation plan, or new package script, no check integration in pnpm check, CI, pre-commit hooks, or package.json, no change to target names, paths, symlink-only install, copy or snapshot installs, lockfiles, or public distribution, and no setup-repo, ReportSchema, tracker, existing dated artifact, or ADR 0005 changes. Slice 2 is explicitly Spec Requirement 19 rollout rather than smuggled scope (plan:76-83)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan follows the active spec decisions at spec:84-91: check mode lives on skills link --check, reuses shared target and ownership rules, stays local-only outside pnpm check and CI, is strictly read-only with missing directories as drift and --check --force rejected, emits deterministic text only, and has an explicit manual rollout. No material user decision is missing or contradicted, and the rejected alternatives align with the active brief and spec (plan:24-32,49-91; brief:54-64)."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-19-link-freshness-check.md is a new untracked draft plan with title, status: draft, and date: 2026-12-19, which is correct before the plan gate sets active. The write-plan report at docs/reports/write-plan-2026-12-19-link-freshness-check.report.json has a matching subject and pass/proceed outcome. Round 1 challenge report docs/reports/challenge-artifact-plan-2026-12-19-link-freshness-check-round-1.report.json remains untouched, no round 2 report existed before this run, and git status shows no edits to pre-existing specs, briefs, discoveries, ADRs, code, configuration, or dated artifacts. This challenge writes only the round 2 report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Rollout snapshot state (15 shipped skills, 14 repo-owned links in each default target, missing idea-inbox, no collisions, and local harness CLI availability) may change before Slice 2 runs.",
+      "impact": "low",
+      "validation": "Run pnpm dev validate, pnpm dev list --markdown, and pnpm dev link --check before rollout, record the observed shipped count and IDs in docs/reports/manual-validation-link-freshness-check.md, and resolve any real collision by hand."
+    },
+    {
+      "text": "A read-only probe seam and core runLinkCommand seam can preserve exact mutating link output and inject directory, lstat, and readLink failures deterministically against temp directories.",
+      "impact": "medium",
+      "validation": "Confirm in Slice 1 tests that link-command.test.ts matches current mutating link stdout, stderr, and exit behavior and that link-check.test.ts proves read-error stderr evidence and no-write snapshots; use the plan stop point if the seam cannot do so without touching real home directories."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The draft plan, round 1 challenge report, write-plan report, active spec, active brief, active discovery, ADR 0005, README.md, docs/PLAN.md, AGENTS.md, package.json, .github/workflows/ci.yml, src/cli.ts, src/core/link.ts, src/core/link.test.ts, src/core/discovery.ts, src/core/run-cli.ts, git status, live symlink listings, and pnpm dev validate/help output were read directly at HEAD 9e2bad2. All four round 1 findings are addressed in plan lines 18, 54-65, 70, and 97, and no supported finding remains. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 10
+  }
+}

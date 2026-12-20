@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "cdierkens/skills#22 Add read-only installed link freshness check",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "acceptance-criteria",
+      "status": "pass",
+      "evidence": "Implemented all 11 ticket acceptance criteria on branch feat/link-check: read-only `link --check` with shared target and ownership rules, missing-directory drift, missing/mismatched/stale/collision classification, strict no-write probe path, deterministic stdout/stderr output and ordering, `--check --force` rejection, local-only behavior, README and docs/PLAN updates, temp-directory tests with injected directory/lstat/readLink failures, and unchanged mutating link behavior."
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "`pnpm exec vitest run src/core/link.test.ts src/core/link-check.test.ts src/core/link-command.test.ts` passed 14 tests across 3 files. `pnpm check` passed 13 test files and 71 Vitest tests plus the ESLint rule test."
+    },
+    {
+      "id": "lint-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm lint` and `pnpm typecheck` passed with no Effect guardrail exceptions after moving link option parsing and command output into typed core modules."
+    },
+    {
+      "id": "build-validate",
+      "status": "pass",
+      "evidence": "`pnpm build` built the CLI and 4 skill script bundles; `pnpm dev validate` reported 15 skills, 0 drafts, and 0 deprecated."
+    },
+    {
+      "id": "repo-check",
+      "status": "pass",
+      "evidence": "`pnpm check` passed lint, typecheck, tests, build, validate, and generated-bundle freshness. `git diff --exit-code -- package.json .github/workflows/ci.yml` exited 0, proving no check or CI integration was added."
+    },
+    {
+      "id": "cli-smoke",
+      "status": "pass",
+      "evidence": "`pnpm dev --help` showed `--check`; `pnpm dev link --check --target claude --project` exited 1 with 15 missing entries and left `.claude/skills` absent, proving project-scope drift reporting without directory creation."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Branch creation for ticket #22 was explicitly approved by the user as feat/link-check; no commit, push, PR, issue close, or tracker mutation was performed.",
+      "impact": "medium",
+      "validation": "Authorization is recorded in the session question answer; review and integration remain for later stages and explicit permission."
+    },
+    {
+      "text": "Check-mode no-write snapshots plus the read-only LinkCheckProbe boundary prove the command does not invoke the mutating link path.",
+      "impact": "low",
+      "validation": "Tests assert identical filesystem snapshots for clean, drift, collision, missing-directory, and injected read-error cases, and `runLinkCommand` returns through `checkLinks` for `--check` without calling `linkSkills`."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ticket behavior is implemented and directly verified by focused tests, CLI smoke checks, and full pnpm check. Real home-directory refresh remains ticket #23 and was intentionally not run during T1.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "ticket.criteria_passed": 11,
+    "tests.new": 11,
+    "tests.total": 14
+  }
+}

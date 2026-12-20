@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/plans/2026-12-19-link-freshness-check.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-spec-fit",
+      "status": "pass",
+      "evidence": "Both slices trace to the active spec. Slice 1 maps to Spec Requirements 1-18 and 20 (plan:45-66; spec:32-51), and Slice 2 maps to Requirement 19 and its acceptance criterion for the real rollout and manual validation note (plan:68-85; spec:50,71). No required scope is dropped: check-only read-only behavior, flag compatibility, classification and output rules, README docs, temp-dir tests, unchanged mutating link behavior, and explicit rollout all appear. Harness discovery and trigger smoke work remain excluded per Requirement 20."
+    },
+    {
+      "id": "plan-feasibility",
+      "status": "pass",
+      "evidence": "The cited files and APIs exist and support the approach. src/cli.ts:34-80 has parseLinkArgs and src/cli.ts:156-185 wires link; src/core/link.ts:5-40,67-233 has target names, defaults, resolveTargetDir, getShippedSkills use, ownership checks, and mutating operations; src/core/link.test.ts:58-191 already uses temp repo, home, and project directories with @effect/vitest; package.json:12-25 has the stated scripts; README.md:39-52 and docs/adr/0005-symlink-install-targets.md:12-23 match the plan's repo facts. Effect FileSystem exposes the needed read-only operations. Test seam gaps are recorded under plan-verification rather than blocking implementation feasibility."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 delivers an end-to-end observable outcome: a working read-only `link --check` command with deterministic output, tests, and README documentation that can ship on its own. Slice 2 delivers the spec-required manual rollout outcome and manual validation note only after the command exists. Neither slice is a horizontal layer with no observable value."
+    },
+    {
+      "id": "plan-ordering",
+      "status": "pass",
+      "evidence": "Slice 1 depends on None and Slice 2 depends on Slice 1 (plan:65,84). The rollout cannot run before the check command exists, so the dependency is correct; there are no cycles or unclear critical path. Only two slices are sequential by necessity."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 verification has three concrete gaps: read-error tests and failure injection are missing from the enumerated coverage (plan:50,54,57,59,91 vs spec:37,41,62); the primary test command runs only src/core/link.test.ts while the plan permits a sibling test file (plan:54,56,59); and exact stdout/stderr and exit-code testing, including unchanged mutating link output counts and exit codes, has no named test seam or regression check (plan:18,51-59 vs src/cli.ts:156-185,194 and src/core/link.test.ts:58-191; spec:49,70)."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "README.md updates cover Spec Requirement 16 and the repair guidance in Requirement 14 (plan:55,64). However, docs/PLAN.md:163 and 170-171 are current-state tooling docs that list the `link` command options and describe link behavior without `--check`; the plan updates neither those lines nor assigns them to update-knowledge. A low finding records the stale current-state doc gap."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Approach records rejected alternatives with reasons (plan:22-28). Risks and stop points cover shared-helper regression, exact output ordering and streams, read-error classification, rollout collisions or count changes, and keeping R16 open (plan:87-93). Rollback is specified for both slices, with links refreshed again through `pnpm dev link` and the manual note removable if rollout is abandoned (plan:66,85)."
+    },
+    {
+      "id": "plan-scope",
+      "status": "pass",
+      "evidence": "Out of scope (plan:95-101) mirrors the spec non-goals: no harness discovery or trigger smoke tests, no supported-harness matrix, no JSON output or auto-repair, no new package script, no pnpm check, CI, or hook integration, no target or path layout changes, no distribution changes, no setup-repo or ReportSchema changes, no tracker state changes, and no ADR 0005 rewrites. Slice 2 is explicitly the Requirement 19 manual rollout, not smuggled work."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan follows the active spec decisions: `skills link --check`, shared target and ownership rules, local-only placement outside pnpm check and CI, strict read-only behavior with `--check --force` rejection, text-only deterministic output, and explicit manual rollout (spec:84-91). No material user decision is left open or contradicted, and the rejected alternatives match the spec and brief."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-19-link-freshness-check.md is a new untracked plan with correct frontmatter (`title`, `status: draft`, `date: 2026-12-19`), matching write-plan rules before a passing challenge. The write-plan report is at docs/reports/write-plan-2026-12-19-link-freshness-check.report.json with subject matching the plan. git status shows no edits to pre-existing specs, briefs, discoveries, ADRs, code, configuration, or dated artifacts; this challenge wrote only this round 1 report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Plan lines 50, 54, 57, 59, and 91 require directory, lstat, and readLink failures to be read errors and claim Spec Requirements 1-18 pass, but Slice 1's enumerated tests omit read-error cases and the plan names no way to induce or inject each failure type in temporary directories. Accepting the plan as written leaves the required stderr path or operation text, exit 1, summary behavior, and no-write behavior for read errors unverified and partly undefined, so implementation can pass slice verification while missing the acceptance criterion at spec line 62. Fix: add explicit directory-read, lstat, and readLink failure tests using a documented Effect FileSystem wrapper or permission-fixture strategy, define the stdout summary and stderr text for read errors, and include those checks in Slice 1 Verification.",
+      "evidence": "Spec R6 (docs/specs/2026-12-19-link-freshness-check.md:37), R10 (line 41), and AC line 62 require directory, lstat, and readLink failures to be read errors reported with path or operation on stderr and exit 1. Plan scope line 50 states the classification, test list lines 54 does not mention read errors, acceptance line 57 cites Requirements 1-18 without naming read-error proof, verification lines 58-63 has no read-error check, and risk line 91 only says to stop if tests cannot distinguish them. Existing tests in src/core/link.test.ts:58-191 call linkSkills without injecting platform failures; the core reads FileSystem from Effect context, so injection or documented fixtures are needed.",
+      "location": "docs/plans/2026-12-19-link-freshness-check.md:50,54,57,59,91"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Plan lines 54 and 56 allow extending src/core/link.test.ts or adding a small sibling link test file, but Slice 1 Verification at line 59 runs only `pnpm exec vitest run src/core/link.test.ts`. If the implementer chooses the allowed sibling file, the slice verification command can pass without executing any new check-mode tests, leaving the slice proof incomplete until the later `pnpm check`. Fix: either require all new tests to live in src/core/link.test.ts or change the verification command to include the named sibling test file (or run `pnpm test`).",
+      "evidence": "Plan Touches line 56 explicitly includes `src/core/link.test.ts and any new sibling link test file`, Scope line 54 says `Extend src/core/link.test.ts or add a small sibling test file`, and Verification line 59 only names `src/core/link.test.ts`. package.json:19 runs all Vitest tests under `pnpm check`, but the slice-specific command would skip a sibling file.",
+      "location": "docs/plans/2026-12-19-link-freshness-check.md:54,56,59"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Plan lines 18 and 51-59 move only option parsing into a core helper and leave exact stdout/stderr rendering and exit-code selection in the side-effecting src/cli.ts wiring. Slice 1 promises tests for exact stdout/stderr lines, exit codes, and unchanged mutating flags, and Spec R18 requires mutating link output counts and exit codes unchanged, but the plan names no core formatter or command-result seam and no subprocess test strategy, while existing link tests call linkSkills directly. Accepting this risks tests being unable to exercise exact CLI output and exit codes without importing the side-effecting entrypoint, and leaves the R18 CLI output and exit-code claim unverified. Fix: name an exported core helper that returns stdout lines, stderr lines, and exit code for check and mutating link, or add a subprocess harness, and add assertions for unchanged mutating link summary and exit code.",
+      "evidence": "src/cli.ts:156-185 formats link stdout/stderr and computes the exit code inline, and src/cli.ts:194 executes runCli at module scope. src/core/link.test.ts:17 imports only linkSkills and asserts report arrays, not CLI streams or exit codes. Plan Approach line 18 only moves option parsing, while tests line 54 require exact stdout/stderr lines and exit codes and Spec R18 (docs/specs/2026-12-19-link-freshness-check.md:49) plus AC line 70 require mutating output counts and exit codes unchanged.",
+      "location": "docs/plans/2026-12-19-link-freshness-check.md:18,51-59"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Plan lines 55, 56, and 64 update only README.md, but docs/PLAN.md:163 and 170-171 are current-state tooling docs that list the link command options and behavior without `--check`. After Slice 1 those lines become stale about the new option and local-only check mode. Spec Requirement 16 only requires README, so this is a traceability and current-state docs gap rather than a scope violation. Fix: add docs/PLAN.md tooling lines to Slice 1 Scope, Touches, and Docs updates, or explicitly defer that edit to update-knowledge.",
+      "evidence": "docs/PLAN.md:163 lists `pnpm skills link [--target <name>]... [--all-targets] [--project]` and lines 170-171 describe link behavior without `--check`. Plan Docs updates line 64 names only README.md Link/Commands sections, and Touches line 56 omits docs/PLAN.md. AGENTS.md:7 identifies docs/PLAN.md as accepted layout and tooling design, and update-knowledge skill guidance treats docs under docs/ as current-state docs.",
+      "location": "docs/plans/2026-12-19-link-freshness-check.md:55,56,64"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 15-skill shipped count, 14-symlink installed target state, and open PR #12 state are 2026-12-19 snapshots. The rollout may see a different shipped count or a real collision.",
+      "impact": "low",
+      "validation": "Run `pnpm dev validate`, `pnpm dev list --markdown`, and `pnpm dev link --check` before rollout, record the actual count and IDs, and resolve any collision by hand."
+    },
+    {
+      "text": "The Effect FileSystem service in the read-only core path can be wrapped or overridden in @effect/vitest tests to inject directory, lstat, and readLink failures without touching real home directories.",
+      "impact": "medium",
+      "validation": "Confirm the injection approach during Slice 1 test implementation; if it is impractical, use documented permission-based temp fixtures or stop per the plan's read-error stop point."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten plan checklist items were evaluated against the draft plan, write-plan report, active spec, active brief, selected discovery, ADR 0005, src/cli.ts, src/core/link.ts, src/core/link.test.ts, docs/PLAN.md, README.md, package.json, AGENTS.md, git history and status, live installed link listings, and `pnpm dev --help` output. The four findings are directly supported by the cited plan and repository text. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 4,
+    "challenge.checks": 10
+  }
+}

@@ -43,6 +43,7 @@ pnpm install
 pnpm dev validate
 pnpm dev list
 pnpm dev link
+pnpm dev link --check
 pnpm lint
 pnpm check
 ```
@@ -50,6 +51,8 @@ pnpm check
 `pnpm check` runs lint, typecheck, tests, build, validate, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 Link targets default to `~/.claude/skills` and `~/.agents/skills`. Use `--target opencode`, `--target copilot`, `--target cursor`, `--target gemini`, or `--target codex-legacy` for native directories, or `--project` for repo-local links.
+
+`pnpm dev link --check` is a local-only, read-only diagnostic for installed links and is not run by `pnpm check` or CI. It accepts the same target flags and defaults as `link`, cannot be combined with `--force`, and never creates target directories or changes files or symlinks. It prints one summary line per selected target in the shape `claude ~/.claude/skills: 15 current, 0 missing, 0 mismatched, 0 stale, 0 collisions`, followed immediately by `missing <id> at <path>`, `mismatched <id> at <path>`, `stale <id> at <path>`, or `collision <id> at <path>: <reason>` detail lines for non-current entries. Detail lines follow category order `missing`, `mismatched`, `stale`, `collision`, sorted by ID within category; read errors go to stderr. Check exits 0 only when every selected target is clean and exits 1 for missing, mismatched, or stale entries, collisions, missing target directories, or read errors. Run `pnpm dev link` to repair missing, mismatched, or stale repo-owned links, resolve collisions by hand at the conflicting path, and clear read errors before re-running the check.
 
 ## License
 

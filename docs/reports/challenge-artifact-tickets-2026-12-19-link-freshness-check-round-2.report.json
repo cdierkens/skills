@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "Ticket drafts for docs/specs/2026-12-19-link-freshness-check.md (supplied text, revised round 2)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "tickets-vertical",
+      "status": "pass",
+      "evidence": "T1 maps to plan Slice 1 and delivers an independently observable end-to-end outcome: the read-only pnpm dev link --check command with deterministic output, temp-dir tests, README docs, and docs/PLAN.md updates (draft T1; plan:49-72). T2 maps to plan Slice 2 and delivers the explicit manual rollout outcome: refreshed default targets, verified links including idea-inbox, and the manual validation note (draft T2; plan:74-91). Neither ticket is a horizontal layer, and neither bundles unrelated work."
+    },
+    {
+      "id": "tickets-criteria",
+      "status": "pass",
+      "evidence": "T1 acceptance criteria are observable, testable, and trace to spec requirements and plan Slice 1: help or docs and no new script or check/CI integration, target flag and default parity, duplicate collapse, --all-targets precedence, unknown target/option rejection, --check --force rejection with no writes, strict read-only snapshots, explicit non-invocation of the mutating link path with a test or call-boundary proof, missing target directory all-missing drift without creation, classification cases including dangling links, skills-root equality, elsewhere-in-repo collisions, unrelated outside entries, and draft/deprecated exclusion, exit codes and injected directory/lstat/readLink read errors on stderr, exact summary and detail output shapes and ordering with no repair hint and all-current fixture line, temp-dir tests plus unchanged mutating link tests and pnpm check, unchanged mutating link behavior, and README/docs/PLAN.md documentation with R16 left open (draft T1; spec:32-51,55-72; plan:54-71). T2 acceptance criteria cover pre-link check evidence and unchanged targets, hand collision resolution without force overwrite or blocked reporting, one pnpm dev link run with recorded output, post-link clean check exit 0 with rollout-time count current for claude and agents, all shipped skills including idea-inbox linked in both default targets with the count from pnpm dev validate and IDs from pnpm dev list --markdown recorded, the manual validation note path and contents including no real-home test dependency, pnpm check green with no source or generated file changes, and no rewritten active records or ADRs (draft T2; spec:50,71; plan:78-90). Round 1 finding F1 is resolved by T1 acceptance criterion 4 and the call-boundary proof requirement, and F2 is resolved because T2 now distinguishes the validate count from the list --markdown IDs and adds pnpm dev list --markdown to Verification."
+    },
+    {
+      "id": "tickets-coverage",
+      "status": "pass",
+      "evidence": "All plan slices and spec requirements are assigned without overlap: T1 covers Spec Requirements 1-18 and 20 through its What to build, acceptance criteria, and docs updates, and T2 covers Requirement 19 and the manual validation note (draft T1, T2; spec:30-72; plan:49-91). T1 now explicitly covers the Spec Requirement 3 and AC1 clause that check mode never invokes or falls back to the mutating link path (draft T1 AC4; spec:34,55). T2 now covers the plan Slice 2 pnpm dev list --markdown ID confirmation and distinguishes it from pnpm dev validate counts (draft T2 What to build, AC5, Verification; plan:79). No requirement is uncovered, duplicated, or split into overlapping work."
+    },
+    {
+      "id": "tickets-dependencies",
+      "status": "pass",
+      "evidence": "T1 declares Blocked by None. T2 declares Blocked by Add read-only installed link freshness check, matching the T1 title exactly and the plan Slice 2 Depends on Slice 1 entry (draft T1, T2; plan:71,90). The dependency order is acyclic, the critical path is explicit, and no hidden prerequisite is missing."
+    },
+    {
+      "id": "tickets-independent",
+      "status": "pass",
+      "evidence": "Each draft carries its own spec and plan paths with slice title, a When to use it trigger, outcome through What to build, testable acceptance criteria, verification commands, blockers, and out-of-scope boundaries. With T1 complete, T2 can be picked up without context that exists only in this conversation."
+    },
+    {
+      "id": "tickets-scope",
+      "status": "pass",
+      "evidence": "Boundaries match the spec and plan. T1 excludes harness discovery, trigger smoke checks, JSON output, auto-repair, a new command or package script, target path or symlink-only install changes, distribution changes, setup-repo, ReportSchema, tracker state, and ADR or spec edits, and keeps R16 open (draft T1; spec:51,72,74-82; plan:99,101-107). T2 excludes source or test changes unless a defect returns to T1, default target path changes, native harness targets, force overwrites, setup-repo edits, harness trigger checks, and rewriting dated active records or ADRs (draft T2; plan:83,90,92,101-107). The T1 verification command names the plan's test files, which is direct traceability to plan Slice 1 verification and not prescriptive internal design in the ticket outcome (plan:66). No ticket includes out-of-scope work."
+    },
+    {
+      "id": "tickets-template",
+      "status": "pass",
+      "evidence": "Each draft includes a short action-oriented title, Spec and plan paths, When to use it, outcome via What to build, Done criteria via acceptance criteria and verification, Blocked by, and Out of scope. They map to the repo skill issue form fields Skill and outcome, When to use it, and Done when (.github/ISSUE_TEMPLATE/skill.yml:12-27; docs/agents/issue-tracker.md:31-35), do not request labels, and assume no approval to create issues. This draft set remains supplied text with no issues created."
+    },
+    {
+      "id": "tickets-execution",
+      "status": "pass",
+      "evidence": "The repo split-tickets workflow uses no HITL or AFK turn markers in its ticket draft fields (skills/sdlc/split-tickets/SKILL.md:24-33). T1 is implementable and verifiable without a human gate. T2's real home-directory rollout and hand collision resolution are explicitly required by Spec Requirement 19 and plan Slice 2, not needless human-only steps (spec:50,71; plan:76-92). No draft assumes issue creation approval."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The rollout-time shipped skill count may change from the current 15 before T2 runs, since new skills could merge while T1 is in flight.",
+      "impact": "low",
+      "validation": "Record the actual pnpm dev validate count and pnpm dev list --markdown IDs at rollout time in docs/reports/manual-validation-link-freshness-check.md, as T2 already requires."
+    },
+    {
+      "text": "These implementation tickets map to the .github/ISSUE_TEMPLATE/skill.yml form rather than the bug or idea form.",
+      "impact": "low",
+      "validation": "Confirm at H3 which template or label the invoking workflow requests, and apply the configured template fields without inventing labels."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Read the supplied revised ticket drafts, active spec docs/specs/2026-12-19-link-freshness-check.md, active plan docs/plans/2026-12-19-link-freshness-check.md with its passing round-2 challenge report, active brief docs/briefs/2026-12-19-link-freshness-and-harness-checks.md, docs/agents/issue-tracker.md, .github/ISSUE_TEMPLATE/skill.yml and the other issue forms, skills/sdlc/split-tickets/SKILL.md, README.md, docs/PLAN.md, package.json, src/cli.ts, src/core/link.ts, and the round-1 tickets challenge report at HEAD 9e2bad2. Round 1 was the only prior tickets report for artifact key 2026-12-19-link-freshness-check and returned partial/revise with low findings F1 and F2; the revised drafts resolve both findings and no new supported finding remains, so this is round 2 and no round cap applies. All checklist checks were evaluated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.checks": 8,
+    "challenge.checks_failed": 0,
+    "challenge.findings": 0
+  }
+}

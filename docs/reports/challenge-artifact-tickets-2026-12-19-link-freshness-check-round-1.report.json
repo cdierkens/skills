@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "Ticket drafts for docs/specs/2026-12-19-link-freshness-check.md (supplied text)",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "tickets-vertical",
+      "status": "pass",
+      "evidence": "T1 maps to plan Slice 1 and delivers an independently observable end-to-end outcome: the read-only pnpm dev link --check command with deterministic output, temp-dir tests, README docs, and docs/PLAN.md updates (draft T1; plan:49-72). T2 maps to plan Slice 2 and delivers the explicit manual rollout outcome: refreshed default targets, verified links including idea-inbox, and the manual validation note (draft T2; plan:74-91). Neither is a horizontal layer, and neither bundles unrelated work."
+    },
+    {
+      "id": "tickets-criteria",
+      "status": "fail",
+      "evidence": "Most criteria are observable, testable, and trace to spec requirements and plan slice criteria: T1 covers target flags, defaults, duplicate collapse, --all-targets precedence, --check --force, read-only no-write snapshots, missing target directories, classification cases, exact summary and detail output ordering and streams, read-error injection, exit codes, unchanged mutating link behavior, local-only integration, and docs (draft T1; spec:32-50,56-72; plan:54-70). T2 covers pre-link check evidence, hand collision handling without force, one link run, post-link clean check, linked IDs including idea-inbox, the manual validation note, and pnpm check stability (draft T2; spec:50,71; plan:84-89). However, T1 omits the Spec Requirement 3 and acceptance criterion clause that check mode never invokes the mutating link path, and T2 attributes recorded IDs to pnpm dev validate even though that command prints only counts. See F1 and F2."
+    },
+    {
+      "id": "tickets-coverage",
+      "status": "fail",
+      "evidence": "All plan slices and spec requirements are broadly assigned: T1 owns Spec Requirements 1-18 and 20, and T2 owns Requirement 19 and its manual validation note (draft T1, T2; spec:30-72; plan:49-91). No work is duplicated and no plan slice is missing. T1 does not explicitly cover the Spec Requirement 3 and acceptance criterion 1 clause that check mode never calls the mutating link path, leaving that clause to inference from read-only behavior. T2 also omits the plan Slice 2 command pnpm dev list --markdown used to confirm shipped skill IDs (plan:79). See F1 and F2."
+    },
+    {
+      "id": "tickets-dependencies",
+      "status": "pass",
+      "evidence": "T1 declares Blocked by None. T2 declares Blocked by Add read-only installed link freshness check, matching the T1 title exactly and the plan Slice 2 Depends on Slice 1 entry (draft T1, T2; plan:71,90). The order is acyclic, the critical path is explicit, and no hidden prerequisite is missing."
+    },
+    {
+      "id": "tickets-independent",
+      "status": "pass",
+      "evidence": "Each draft carries its own Spec and plan paths with slice title, outcome, acceptance criteria, verification commands, blockers, and out-of-scope boundaries. With T1 complete, T2 requires no context that exists only in this conversation. F2 makes the ID evidence source ambiguous but does not make T2 depend on conversational context."
+    },
+    {
+      "id": "tickets-scope",
+      "status": "pass",
+      "evidence": "Boundaries match the spec and plan. T1 excludes harness discovery, trigger smoke checks, JSON output, auto-repair, new commands or package scripts, target path or symlink install changes, distribution changes, setup-repo, ReportSchema, tracker state, and ADR/spec edits, and keeps R16 open (draft T1; spec:51,72,74-82; plan:99,101-107). T2 excludes source and test changes unless a defect returns to T1, default target path changes, native harness targets, force overwrites, setup-repo edits, harness trigger checks, and rewriting dated active records or ADRs (draft T2; plan:83,90,92,101-107). No ticket includes out-of-scope work."
+    },
+    {
+      "id": "tickets-template",
+      "status": "pass",
+      "evidence": "Each draft includes a short action-oriented title, Spec and plan paths, a When to use it trigger, outcome via What to build, Done criteria via acceptance criteria and verification, and Out of scope boundaries. They map to the repo skill issue form fields Skill and outcome, When to use it, and Done when (.github/ISSUE_TEMPLATE/skill.yml:12-27; docs/agents/issue-tracker.md:31-35), do not request labels, and assume no approval to create issues. This draft set remains supplied text with no issues created."
+    },
+    {
+      "id": "tickets-execution",
+      "status": "pass",
+      "evidence": "The repo split-tickets workflow uses no HITL or AFK turn markers in its ticket draft fields (skills/sdlc/split-tickets/SKILL.md:24-33). T1 is implementable and verifiable without a human gate. T2's real home-directory rollout and hand collision resolution are explicitly required by Spec Requirement 19 and plan Slice 2, not needless human-only steps (spec:50,71; plan:76-92). No draft assumes issue creation approval."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location ticket draft T1 What to build and acceptance criterion 3. Trigger: Spec Requirement 3 says check mode never creates target directories, never creates, updates, or removes symlinks or files, and never calls the mutating link path, and Spec AC1 requires it to run without invoking the mutating link path (spec:34,55). T1 states that check mode never creates directories or modifies files/symlinks and that snapshots match before and after, but it never says check mode must not invoke the mutating link path or require a test or structural check for that clause (draft T1 What to build and AC 3). Consequence: an implementation that routes --check through the existing mutating link path with branch guards can satisfy every listed acceptance criterion and snapshot test while still violating the spec's separate non-invocation requirement and coupling check behavior to mutation code. Fix direction: add an explicit T1 acceptance criterion that check mode uses a read-only path and never invokes the mutating link command path, and require a test or call-boundary proof for it in T1 verification.",
+      "evidence": "Supplied draft T1 What to build and acceptance criterion 3; docs/specs/2026-12-19-link-freshness-check.md:34,55; docs/plans/2026-12-19-link-freshness-check.md:17,54,57.",
+      "location": "Ticket draft T1 acceptance criterion 3 and What to build"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location ticket draft T2 What to build, acceptance criterion 5, and Verification. Trigger: T2 requires recording the actual count and IDs from pnpm dev validate, but pnpm dev validate prints only Validated <n> skill(s), <n> draft(s), <n> deprecated and never prints skill IDs (src/cli.ts:114-116). The challenge-passed plan explicitly says to confirm shipped skill count and IDs with pnpm dev validate and pnpm dev list --markdown (plan:79; docs/PLAN.md:172; README.md:44). T2's verification lists pnpm dev validate and readlink only for idea-inbox and omits pnpm dev list --markdown. Consequence: the implementer has no stated source for the rollout-time ID list and may record an incomplete manual validation note, failing T2 acceptance criterion 5 and Spec AC19 evidence during verification. Fix direction: state that the count comes from pnpm dev validate and the IDs come from pnpm dev list --markdown (or target-directory inspection), add pnpm dev list --markdown to T2 Verification, and have the acceptance criterion cite the actual rollout-time IDs including idea-inbox.",
+      "evidence": "Supplied draft T2 What to build, acceptance criterion 5, and Verification; src/cli.ts:104-122 validate output prints counts only; docs/plans/2026-12-19-link-freshness-check.md:79; docs/PLAN.md:172; README.md:44; docs/specs/2026-12-19-link-freshness-check.md:50,71.",
+      "location": "Ticket draft T2 acceptance criterion 5 and Verification"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The rollout-time shipped skill count may change from the current 15 before T2 runs, since new skills could merge while T1 is in flight.",
+      "impact": "low",
+      "validation": "Record the actual pnpm dev validate count and pnpm dev list --markdown IDs at rollout time in docs/reports/manual-validation-link-freshness-check.md, as T2 already requires."
+    },
+    {
+      "text": "These implementation tickets map to the .github/ISSUE_TEMPLATE/skill.yml form rather than the bug or idea form.",
+      "impact": "low",
+      "validation": "Confirm at H3 which template or label the invoking workflow requests, and apply the configured template fields without inventing labels."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Read the supplied ticket drafts, active spec docs/specs/2026-12-19-link-freshness-check.md, active plan docs/plans/2026-12-19-link-freshness-check.md with its passing round-2 challenge report, active brief docs/briefs/2026-12-19-link-freshness-and-harness-checks.md, docs/agents/issue-tracker.md, .github/ISSUE_TEMPLATE/skill.yml, skills/sdlc/split-tickets/SKILL.md, README.md, docs/PLAN.md, package.json, src/cli.ts, src/core/link.ts, and src/core/contracts/report.ts at HEAD 9e2bad2. No earlier ticket challenge reports exist for artifact key 2026-12-19-link-freshness-check, so this is round 1. Both findings are direct omissions or inaccuracies in the drafts against cited spec, plan, and CLI output; all checklist checks were evaluated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.checks": 8,
+    "challenge.checks_failed": 2,
+    "challenge.findings": 2
+  }
+}

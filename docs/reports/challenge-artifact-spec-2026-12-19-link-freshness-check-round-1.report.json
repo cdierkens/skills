@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/specs/2026-12-19-link-freshness-check.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "Problem (lines 9-13) is grounded in verified repository and local state: pnpm dev validate reports 15 shipped skills with 0 drafts and 0 deprecated, pnpm dev list includes model-invoked idea-inbox, ~/.agents/skills and ~/.claude/skills each hold 14 repo symlinks dated Dec 19 17:45 with no idea-inbox link, src/cli.ts:16-32 has only link flags --target, --all-targets, --project, --force, and src/core/link.ts has no check mode. It names the maintainer and affected session and why missing links matter."
+    },
+    {
+      "id": "spec-success",
+      "status": "fail",
+      "evidence": "Most success signals are measurable (exit codes, snapshots, exact summary lines), but line 20 promises that after pnpm dev link repairs drift, pnpm dev link --check exits 0, which is false while collisions or read errors remain (F1)."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "Requirements are mostly singular and testable, but detail-line category order, placement relative to summaries, and output stream are unspecified (F3); requirement 14 conflicts with the exact-output requirements over what error guidance appears (F4); dangling symlink handling and skills-root equality ownership are ambiguous (F6); and duplicate-target / --all-targets precedence and ordering are unstated (F8)."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "All 20 requirements have matching criteria, but AC line 63 requires all-zero counts on empty targets, contradicting requirements 5, 6, and 10 (F2); line 60 narrows collision scope to outside the repo instead of outside skills root (F7); line 71 hardcodes 15 shipped skills (F5); and line 64 inherits the unspecified detail ordering (F3)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is bounded to the deterministic link freshness check and local rollout, with clear non-goals excluding harness discovery, trigger smoke checks, supported-harness matrix, JSON output, auto-repair, pnpm check/CI integration, new scripts, distribution changes, setup-repo, ReportSchema, and tracker state. This matches brief candidate 1 and the discovery thin-slice ranking; no work beyond the problem is included."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions state chosen options, rejected alternatives, and reasons: check-only slice deferred from harness checks, link --check interface sharing existing flags and ownership, local-only placement because CI homes have no targets, strict read-only with missing target directories as drift, text output until an automation consumer exists, and explicit manual rollout. Risks cover helper refactoring, noisy unrelated entries, read errors, real collision rollout, and reversible rollback, though F6 notes one risk sentence needs precision."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions is None, and the spec records decisions for every brief open question (slice scope, harnesses, placement in pnpm check vs local, trigger cost, and rollout). Verification relies on the write-spec report's claim that the user interview settled these; that interview record is not independently observable in the repository and is recorded as an assumption."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "Internal contradictions exist between success signal line 20 and requirements 8/14 (F1), between AC line 63 and requirements 5/6/10 (F2), between AC line 60 and requirement 8 (F7), and between requirement 13's same-as-link rules and unstated duplicate target semantics (F8). ADR 0005, ADR 0004, RISKS R16, package.json, and README citation claims do not contradict the spec otherwise."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "The spec stays at interface and policy level: flag names, exit codes, classification rules, output shape, read-only guarantee, and rollout evidence. It does not prescribe module structure, function names, or an implementation plan; shared-helper and read-only constraints are compatibility requirements for existing link behavior. Exact-output ambiguities are requirement defects covered under spec-requirements rather than excess implementation detail."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md is a new untracked file with title, status: draft, and date: 2026-12-19, matching write-spec rules before H2. No shipped or superseded spec was rewritten and git status shows no modifications to pre-existing files."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Success signal line 20 claims running pnpm dev link repairs missing, mismatched, and stale links 'after which pnpm dev link --check exits 0', and AC line 66 repeats repair guidance without a collision condition. Trigger: a selected target contains a real file or directory at a shipped ID or an external symlink, so mutating link reports a collision and refuses to replace it without --force (src/core/link.ts:168-175,191-198); read errors also leave exit code 1. Consequence: a still-failing check after pnpm dev link looks like a check-mode bug, and rollout expectations promise an exit 0 that collisions make impossible. Fix: qualify line 20 and AC line 66 to 'once collisions are resolved by hand and read errors are cleared, pnpm dev link --check exits 0', keeping collision handling separate from link repair.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:20,45,66,102; src/core/link.ts:168-175,191-198; specs requirements 8 and 14.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md lines 20 and 66"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "AC line 63 requires the summary line to include '0 current, 0 missing, 0 mismatched, 0 stale, 0 collisions' on empty targets. Trigger: an existing empty temp target directory with the current 15 shipped skills; requirements 5, 6, and 10 classify every shipped skill path as missing and exit 1, so the summary is '0 current, 15 missing, 0 mismatched, 0 stale, 0 collisions'. Only a repo with zero shipped skills (or unrelated ignored entries) can show all zeros. Consequence: a test derived from this criterion contradicts requirements 6, 10, and 11 and cannot pass against a conforming implementation. Fix: replace 'on empty targets' with an all-current target fixture (for example '15 current, 0 missing, 0 mismatched, 0 stale, 0 collisions') or explicitly state a zero-shipped-skills fixture if that was intended.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:36-37,41,63; src/core/discovery.ts:140-159; pnpm dev validate reported 15 skills.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md line 63"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Requirement 12 and AC line 64 fix target grouping and ID sorting within each category but leave category order (missing, mismatched, stale, collision), placement of detail lines relative to summary lines (after each target summary or after all summaries), and output stream for summary and detail lines unspecified; only read errors are assigned to stderr. Trigger: two conforming implementations can emit different byte output, for example all summaries first versus summary-then-details per target, or collision lines before missing lines. Consequence: the deterministic output tests, README examples, and fresh implementation can disagree even when both satisfy the written requirement. Fix: state the exact category order, per-target emission order relative to summary lines, and that summaries and detail lines go to stdout while read errors and CLI failures go to stderr.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:42-43,47,64; src/cli.ts:167-180 shows existing link prints summaries to stdout and collisions/errors to stderr.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md lines 42-43 and 64"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Requirement 14 says 'Documentation and error guidance direct the user to pnpm dev link for repair and state that collisions require resolving the conflicting path before linking', while requirements 11-12 and AC lines 63-64 define exact output lines with no guidance line for drift or collision exit 1. Trigger: a check run that finds drift or a collision exits 1; the implementer may print a repair hint that breaks exact output, or omit it and arguably miss 'error guidance'. Consequence: exact-output tests and requirement 14 can conflict, and the intended local output is ambiguous. Fix: state whether check mode prints a guidance line on drift/collision; if yes, give its exact wording, stream, and position, or narrow requirement 14 to README and invalid-usage errors.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:42-45,63-64,66.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md lines 45 and 66"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Goal line 21, requirement 19, and AC line 71 hardcode 'the 15 shipped skills'. Trigger: shipped skills are discovered dynamically by src/core/discovery.ts getShippedSkills, and open PR #12 adds skills/meta/audit-skills (discovery lines 29 and 117), so a merge before implementation or rollout changes the count. Consequence: the rollout criterion and manual validation note can conflict with pnpm dev validate count or demand the wrong set. Fix: say 'all shipped skills at rollout time (currently 15, including idea-inbox)' and record the validate count in the note.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:21,50,71; src/core/discovery.ts:140-159; docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md:29,117.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md lines 21, 50, and 71"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Requirements 7 and 8 classify a repo-owned symlink whose resolved target is inside skills root as mismatched (or collision outside), including a dangling link whose destination was deleted or moved, while risk line 101 lumps broken symlinks with unreadable directories and says to treat read errors as failed checks. Also mutating link treats a resolved target equal to skillsRoot itself as owned (src/core/link.ts:131-133,188-190), which 'inside' and 'outside' do not explicitly cover. Trigger: a shipped-ID symlink pointing to a removed path under skills/, or a link resolving exactly to the skills root directory. Consequence: an implementer could report a dangling link as an exit-1 read error instead of mismatched, or check mode could ignore a root-pointing link that mutating link owns and repairs, violating requirement 13. Fix: state that lstat/readLink failures are read errors while dangling symlinks are classified by resolved target as mismatched, collision, or stale, and make ownership wording match link.ts including equality with skillsRoot.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:38-39,44,99,101; src/core/link.ts:131-133,188-190.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md lines 38-39 and 101"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "AC line 60 says a shipped symlink 'pointing outside the repo' is a collision, while requirement 8 and src/core/link.ts:188-190 classify as collision any shipped-ID symlink resolving outside this repo's skills root. Trigger: a shipped-ID symlink pointing to another in-repo path outside skills/, such as drafts/idea-inbox or a repo-root file; it is inside the repo but outside skills root and must be a collision. Consequence: a test written from AC line 60 may only cover an external temp path and miss the real boundary, or reject the correct implementation. Fix: change AC line 60 to 'pointing outside this repo's skills root'.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:39,60; src/core/link.ts:188-198.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md line 60"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "summary": "Requirements 2, 11, and 13 say check mode accepts the same target flags and reports targets in 'target selection order', but the spec does not state mutating link's precedence and duplicate rules: parseLinkArgs lets --all-targets replace any --target list (src/cli.ts:76) and linkSkills deduplicates targets preserving first occurrence (src/core/link.ts:82-85). Trigger: '--check --target claude --target claude' or '--check --target opencode --all-targets'. Consequence: an implementer may print duplicate summary lines or combine flags differently from mutating link, causing test mismatch and breaking the same-selection rule. Fix: specify that duplicate targets collapse preserving first occurrence and --all-targets replaces explicit targets, matching parseLinkArgs and linkSkills.",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md:33,42,44,56; src/cli.ts:76-78; src/core/link.ts:82-85.",
+      "location": "docs/specs/2026-12-19-link-freshness-check.md lines 33, 42, 44, and 56"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The write-spec report's claim that user interview decisions settled check-only scope, link --check interface, local-only placement outside pnpm check and CI, text-only output, --check --force rejection, and explicit rollout reflects actual user answers; this is not independently verifiable from repository files.",
+      "impact": "medium",
+      "validation": "Confirm the decisions at H2 or against the session record; reopen any decision the user did not actually answer."
+    },
+    {
+      "text": "The 15-skill shipped count, 14-link installed target state, and open PR #12 state are 2026-12-19 snapshots and can change before implementation or rollout.",
+      "impact": "low",
+      "validation": "Re-run pnpm dev validate, pnpm dev list, and inspect installed targets before planning and before the manual rollout."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist items were evaluated against the draft spec, write-spec report, active brief, selected discovery and H1 selection, repository source (src/cli.ts, src/core/link.ts, src/core/link.test.ts, src/core/discovery.ts, src/core/run-cli.ts), ADR 0005, docs/RISKS.md, package.json, README.md, and live pnpm dev validate/list and installed-link inspection on 2026-12-19. The main unresolvable item is the user interview record, recorded as an assumption rather than a finding. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 8,
+    "challenge.checks": 10
+  }
+}

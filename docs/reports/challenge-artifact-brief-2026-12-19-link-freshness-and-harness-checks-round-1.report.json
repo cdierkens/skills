@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/briefs/2026-12-19-link-freshness-and-harness-checks.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "brief-discovery",
+      "status": "pass",
+      "evidence": "Compared the brief with docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md candidate 1 and its Selection at line 150. The brief preserves the selected candidate's outcome (report and repair installed symlink drift plus harness discovery proof), the stale 14-link baseline, the missing check-only mode, the two-pattern prior art, and the split between deterministic link freshness work and model-backed trigger checks. It leaves candidate 2's stale TODO and SDLC rows out of scope and does not broaden into lockfiles, copy installs, or other discovery candidates."
+    },
+    {
+      "id": "brief-citations",
+      "status": "fail",
+      "evidence": "Re-checked each cited file and line range against HEAD 9e2bad2. Most citations resolve exactly (cli.ts:16-32,156-185; link.ts:5-40,42-65,67-221,223-233; link.test.ts:58-124,126-191; ADR 0005:12-17,21-24; RISKS.md:9,11-12,24,25; TODO.md:41,127; README.md:52; AGENTS.md:20-27,31-43,47-54; package.json:12-25; PLAN.md:94,170-171,204-218,234-250,248). However src/core/list.ts:16-41 covers listSkills (invocation derivation) but not the catalog formatting claim; renderListMarkdown is at lines 47-61. See F2."
+    },
+    {
+      "id": "brief-current-state",
+      "status": "fail",
+      "evidence": "Verified current state on HEAD 9e2bad2993146a597d51336f3031af21b1c9b73d: `pnpm check` passes lint, typecheck, 60 Vitest tests, the ESLint rule test, 4 skill bundles, validation of 15 skills, and generated freshness; `pnpm dev validate` reports 15 skills, 0 drafts, 0 deprecated; `pnpm dev list --markdown` lists idea-inbox as model-invoked; ~/.agents/skills and ~/.claude/skills each hold 14 repo symlinks dated 17:45 on 2026-12-19 with no idea-inbox, and ~/.claude/skills also holds .trash, seo, slack, and synced; claude 2.1.326, opencode v2.6.5, copilot 1.0.129, and gemini 0.42.0 are installed while codex and cursor are absent and ~/.codex, ~/.cursor, and ~/.config/opencode/skills are absent; no agents/openai.yaml exists. But line 50 calls R1's temp-home smoke test missing even though src/core/link.test.ts:59-124 implements it. See F1."
+    },
+    {
+      "id": "brief-constraints",
+      "status": "pass",
+      "evidence": "The brief records the material constraints and unknowns: ADR 0005 symlink-only v0 and default/native/project targets, skills/ shipped boundary excluding drafts and deprecated, ADR 0004 single-package Effect CLI with injected repo and home paths, AGENTS.md Effect guardrails, pnpm check as the CI quality gate (.github/workflows/ci.yml runs pnpm check), R3/R4 collision and stale-link rules, R17 thin-slice limit, R16 mitigation, no em dashes, missing Codex/Cursor environments, unverified cross-harness trigger behavior, auth/cost, and the open decision on CLI subcommand/script placement and CI inclusion. No hidden dependency or caller is omitted that changes scope or feasibility."
+    },
+    {
+      "id": "brief-contradictions",
+      "status": "fail",
+      "evidence": "Line 50 says existing docs name the missing tests including R1's temp-home smoke test, while lines 31 and 36 describe that same temp-home promoted-only linking test as present in src/core/link.test.ts:58-124. The brief therefore disagrees with itself and with the test file. See F1."
+    },
+    {
+      "id": "brief-glossary",
+      "status": "pass",
+      "evidence": "No glossary file exists in the repository. Terms used by the brief (skill ID, target, harness, link freshness, harness matrix, trigger smoke check, model-invoked/user-invoked) match docs/PLAN.md, ADR 0005, and docs/RISKS.md without redefining or duplicating an existing term."
+    },
+    {
+      "id": "brief-durable",
+      "status": "pass",
+      "evidence": "Durable changes is None. The brief preserves ADR 0005's accepted target list, default directories, one-symlink-per-ID rule, symlink-only v0 install, and ADR 0004's single-package CLI architecture, user/model invocation split, and harness compatibility claims, and explicitly routes any future change that supersedes those decisions to H5 with a new or superseding ADR."
+    },
+    {
+      "id": "brief-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-19, matching docs/briefs/2026-12-19-link-freshness-and-harness-checks.md and all required document sections. The file is new and untracked; git status showed no modification to dated records, docs, code, or config from this challenge."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Line 50 lists R1's temp-home smoke test among the missing tests, but that test already exists in src/core/link.test.ts:59-124 (it creates skills/meta/demo-skill plus drafts/experiment and deprecated/old-skill, links into temp claude and agents homes, prunes a stale repo-owned link, and asserts only the promoted skill is installed), and brief lines 31 and 36 describe the same test. Accepting the brief could make write-spec or write-plan schedule work for a test that already exists and leaves docs/RISKS.md:9's R1 wording treated as an unimplemented requirement. Fix: remove R1's temp-home smoke test from the missing-tests list, state that it is covered by src/core/link.test.ts:59-124, and keep only R16/TODO.md:127 as the missing real-harness proof; if docs/RISKS.md:9 R1 is considered stale current-state text, record that under Current-state doc updates or explain why the row stays open.",
+      "evidence": "src/core/link.test.ts:59-124 asserts promoted-only linking in temp homes and prunes stale links; docs/RISKS.md:9 asks to 'Add a smoke test that links into a temp home and asserts only promoted skill IDs exist'; docs/briefs/2026-12-19-link-freshness-and-harness-checks.md:31,36,50.",
+      "location": "docs/briefs/2026-12-19-link-freshness-and-harness-checks.md:50 (compare :31, :36)"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Line 48 cites src/core/list.ts:16-41 for the claim that list.ts 'derives invocation from frontmatter and formats a catalog'. Lines 16-41 cover only listSkills (frontmatter and invocation derivation); catalog formatting is renderListMarkdown at lines 47-61. The file-level claim is true, but the cited range does not resolve to the formatting portion. Fix: cite src/core/list.ts:16-61 or split the citation so listSkills covers invocation derivation and renderListMarkdown (47-61) covers catalog formatting.",
+      "evidence": "src/core/list.ts:16-41 defines listSkills and ListedSkill; renderListMarkdown is at src/core/list.ts:47-61.",
+      "location": "docs/briefs/2026-12-19-link-freshness-and-harness-checks.md:48"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The recorded H1 selection of candidate 1 and the passed discovery challenge report are real history as recorded in the discovery and report files; they cannot be independently reconstructed from repository code.",
+      "impact": "low",
+      "validation": "Confirm the recorded H1 selection before handing the brief to write-spec."
+    },
+    {
+      "text": "Installed symlink paths, timestamps, and local harness CLI availability are a 2026-12-19 snapshot; re-checking during this challenge matched the brief, but they may change after running pnpm dev link or installing harnesses.",
+      "impact": "low",
+      "validation": "Re-check installed links and harness binaries before planning implementation and rollout."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All eight brief checklist items were evaluated directly against the brief, its document report, the selected discovery and H1 selection, repository source and tests at HEAD 9e2bad2993146a597d51336f3031af21b1c9b73d, docs, package scripts, CI workflow, and local installed symlink/CLI state on 2026-12-19. External harness trigger behavior and model-run cost remain unverified in the brief itself and are explicitly recorded as unknowns there. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 2,
+    "challenge.checks": 8
+  }
+}

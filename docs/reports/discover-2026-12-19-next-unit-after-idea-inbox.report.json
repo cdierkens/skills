@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, README.md, TODO.md, docs/PLAN.md, docs/SDLC.md, docs/RISKS.md, docs/EVALS.md, docs/MEASUREMENT.md, docs/adr/0013-0017, all 15 SKILL.md files, source and tests under src/, existing discovery, brief, spec, plan, and reports; pnpm check passed on main 9e2bad2 with 60 tests, 4 built bundles, 15 validated skills, and clean generated bundles."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "gh auth status succeeded; gh issue list --state all showed 0 open issues and 3 closed idea-inbox issues; gh pr list --state all and gh pr view confirmed open PRs #10, #11, #12, and #2, merged PRs #17, #19, #20, and #21, and passing check runs for #10, #11, #12, and #2. Open PR file lists were read and excluded."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Framed the skill library category and audited 4 comparable raw GitHub READMEs accessed 2026-12-19: anthropics/skills, obra/superpowers, mattpocock/skills, and vercel-labs/skills. Recorded URLs, access dates, table stakes, what works, gaps, non-examples, differentiation, and pages not audited in the discovery."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Every candidate cites repo paths, risk rows, TODO items, PR references, command outcomes, installed symlink state, CLI versions, gh auth scopes, or comparable-product URLs with access dates. Observed facts such as stale links, missing docs/knowledge, stale TODO and SDLC rows, and legacy dierkens.dev diagnostics are separated from unverified trigger behavior, context cost, and credential exposure recorded under unknowns and assumptions."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Five distinct candidates are ranked with impact, confidence, effort, risk, reversibility, unknowns, and ranking-change evidence. Open PRs #10, #11, #12, and #2 are excluded. The previously shipped idea-inbox slice is excluded as already solved, unselected prior candidates are carried forward with new evidence, and report copies, artifact indexes, ticket labels, external inbox rollout, eval runner, public install, and vendor work are recorded as alternatives or non-goals."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md with status draft and Selection Pending H1, and wrote this report. No code, tracker state, branches, commits, or pre-existing docs were changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The primary priority remains reducing agent overhead and lost ideas while keeping current SDLC stage boundaries.",
+      "impact": "high",
+      "validation": "Confirm or adjust at H1; if public distribution or outside adoption becomes the goal, re-rank the deferred distribution work."
+    },
+    {
+      "text": "Raw GitHub README snapshots accessed 2026-12-19 represent the comparable skill libraries and may change.",
+      "impact": "low",
+      "validation": "Re-fetch the comparable pages before planning a harness or distribution change."
+    },
+    {
+      "text": "Harness CLI availability and auth on this machine are a snapshot, and model-backed trigger checks may need paid access or extra auth.",
+      "impact": "medium",
+      "validation": "Validate per-harness invocation and cost before committing to automated trigger tests; install or authenticate missing codex and cursor only if selected."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, test status, open PRs, installed symlink set, CLI availability, gh auth scopes, stale docs, and comparable READMEs were directly verified. Cross-harness trigger behavior, context cost, navigation failures, and credential exposure are unmeasured. This is advisory and uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H1 focus selection"]
+  },
+  "metrics": {
+    "discover.candidates": 5,
+    "discover.comparables": 4
+  }
+}

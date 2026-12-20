@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/specs/2026-12-19-link-freshness-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "Problem lines 9-13 are grounded in verified repository and local state: pnpm dev validate reports 15 skills, 0 drafts, and 0 deprecated; pnpm dev list --markdown lists idea-inbox as model-invoked; this session's available skill list omits idea-inbox; ~/.agents/skills and ~/.claude/skills each hold 14 repo-owned symlinks dated Dec 19 17:45 pointing under /Users/chris/Code/Personal/skills/skills/ with no idea-inbox link; src/cli.ts:16-32 has only --target, --all-targets, --project, and --force for link; src/core/link.ts:67-233 always mutates and has no check path; package.json:24-25 shows pnpm check has no link freshness step. The affected maintainer, session, and consequence are explicit."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Goals and success signals lines 17-22 are measurable: read-only reporting, exit 0 for clean targets and exit 1 for every drift category, missing target directory treated as drift without creation, repair through pnpm dev link, post-rollout link presence in both default targets, manual validation note recording before and after counts, and temp-dir-only tests. Round 1 F1 is resolved: line 20 now conditions exit 0 on resolving collisions by hand and clearing read errors, matching src/core/link.ts:168-198, and requirement 19 and AC 71 carry the same condition. Line 21 and requirement 19 now say all shipped skills at rollout time (currently 15), resolving F5."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "pass",
+      "evidence": "Requirements 1-20 (lines 32-51) are singular and testable and align with the code. Round 1 F3 is resolved: requirement 12 now fixes per-target placement immediately after each summary and before the next target's summary, category order missing, mismatched, stale, collision, ID sort within category, non-empty collision reason, and stdout versus stderr streams. Round 1 F4 is resolved: requirement 14 removes repair guidance from check output and assigns repair, collision resolution, and clearing read errors to README and invalid-usage errors to stderr, consistent with requirements 11-12 and AC 63-64 and 66. Round 1 F6 is resolved: requirement 6 classifies symlinks by resolved target even when dangling and treats directory read, lstat, and readLink failures as read errors; requirements 7-8 make ownership include equality with this repo's skills root or resolution under it, classify other shipped symlinks including in-repo paths outside skills/ as collision, and ignore non-repo-owned entries, matching src/core/link.ts:130-133 and 188-198. Round 1 F8 is resolved: requirement 2 states duplicate targets collapse preserving first occurrence and --all-targets replaces explicit targets, matching src/cli.ts:76-78 and src/core/link.ts:82-85."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "pass",
+      "evidence": "Acceptance criteria lines 55-72 cover all 20 requirements with testable conditions. Round 1 F2 is resolved: AC 63 now requires the summary shape `<current> current, 0 missing, 0 mismatched, 0 stale, 0 collisions` for an all-current target fixture with the fixture's shipped count, removing the contradiction with requirements 5, 6, and 10. Round 1 F7 is resolved: AC 60 now says shipped symlinks pointing outside this repo's skills root (including elsewhere in the repo) are collisions, matching requirement 8 and src/core/link.ts:188-190. AC 60 also covers dangling destinations under the skills root as mismatched and links resolving exactly to the skills root as owned, matching round 1 F6. AC 64 inherits the fixed ordering and stream rules from requirement 12."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays on the deterministic link freshness check and local rollout, matching brief candidate 1 and the discovery thin-slice ranking. Non-goals lines 76-82 exclude harness discovery, model-backed trigger checks, supported-harness matrix, JSON output, auto-repair, pnpm check/CI integration, new package scripts, distribution changes, setup-repo, ReportSchema, and tracker state. Requirement 20 and AC 72 keep R16 open and forbid discovery or trigger smoke claims. No work beyond the problem is included."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions lines 86-91 state chosen options, rejected alternatives, and reasons for each major choice: deterministic slice before harness checks, link --check interface sharing existing flags and ownership rules, local-only placement outside pnpm check because CI has no installed targets, strict read-only with missing target directories as drift and --check --force rejection, text output until an automation consumer exists, and explicit manual rollout. Risks and rollback lines 99-103 cover shared-helper regression, noisy unrelated entries, read error handling with dangling symlinks classified by resolved target, real local collisions, and reversible rollback. The ownership and dangling-link wording now matches src/core/link.ts and AC 60."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions is None and the spec settles every brief open question: check-only first slice, no harness verification now, local-only command outside pnpm check and CI, no trigger auth or model cost, and rollout including idea-inbox refresh. The write-spec report states the user interview settled these; that interview record is not independently observable in the repository and remains recorded as an assumption rather than a finding, consistent with round 1. No unresolved product intent is presented as settled."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "pass",
+      "evidence": "All round 1 internal contradictions are fixed: success line 20 and requirements 8, 14, and 19 agree on collision and read-error conditions; AC 63 agrees with requirements 5, 6, 10, and 11; AC 60 agrees with requirements 7-8 on outside-skills-root collisions and skills-root equality ownership; requirements 2, 11, and 13 agree on duplicate collapse, --all-targets precedence, and selection order; requirement 14 and requirements 11-12 agree that drift output is only summary and detail lines with no repair hint. The spec matches the active brief, ADR 0005 symlink-only targets and rules, ADR 0004 architecture constraints, docs/RISKS.md R16, package.json scripts, and AGENTS.md guardrails, and adds no new target names or path layouts."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "The spec remains at interface and policy level: CLI flag and parsing semantics, target selection and path resolution compatibility, read-only guarantee, classification rules, exit codes, exact text output and streams, docs, tests, rollout evidence, and rollback. It does not prescribe module layout, function names, or algorithms beyond the compatibility requirement to share existing target and ownership rules and keep mutating link behavior unchanged. Requirements 11-12 and AC 63-64 define observable behavior without excess implementation detail."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-link-freshness-check.md is a new untracked file with frontmatter title, status: draft, and date: 2026-12-19, matching write-spec conventions before H2. git status and git diff --stat show no modifications to pre-existing files, shipped or superseded records, ADRs, docs, code, or config. This challenge wrote only this round 2 report and did not overwrite the round 1 report or any other file."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The write-spec report's claim that user interview decisions settled check-only scope, link --check interface, local-only placement outside pnpm check and CI, text-only output, --check --force rejection, and explicit rollout reflects actual user answers; the interview record is not independently verifiable from repository files.",
+      "impact": "medium",
+      "validation": "Confirm the decisions at H2 or against the session record; reopen any decision the user did not actually answer."
+    },
+    {
+      "text": "The 15-skill shipped count, 14-link installed target state, and open PR #12 state are 2026-12-19 snapshots and can change before implementation or rollout.",
+      "impact": "low",
+      "validation": "Re-run pnpm dev validate, pnpm dev list, and inspect installed targets before planning and before the manual rollout."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist items were evaluated against the draft spec, write-spec report, round 1 challenge report, active brief, selected discovery and H1 selection, repository source (src/cli.ts, src/core/link.ts, src/core/link.test.ts, src/core/discovery.ts, src/core/run-cli.ts), ADR 0005, docs/RISKS.md, docs/PLAN.md, package.json, README.md, AGENTS.md, git status, and live pnpm dev validate/list and installed-link inspection on 2026-12-19. All eight round 1 findings were re-checked and are resolved in the spec text. The only unresolvable item is the user interview record, recorded as an assumption. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 10
+  }
+}
