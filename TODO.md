@@ -6,7 +6,7 @@ Last updated: 2026-12-20
 
 ## Now
 
-The docs site and README slice is implemented and merged: PR #30 added the generated skill catalog and public README for issue #27; PR #31 added the Effect UI static docs site and check integration for issue #28; issue #29 prepares the Alchemy Cloudflare.Website.EffectUI stack and deploy/rollback documentation for skills.dierkens.dev without a live deploy. Earlier SDLC work remains: PR #5 records stage map and human gates in `docs/SDLC.md`, PR #6 adds `challenge-artifact` and `discover`, PR #7 adds `document` and `write-plan`, PR #8 adds `verify-change` and `integrate-change`, and PR #9 adds `update-knowledge`. Next: provide explicit Cloudflare credentials and H4 approval for a live deploy, add generated artifact indexes and report contract copies, or continue the hardening backlog. Risks R11 through R21 are tracked.
+The docs site and README slice is implemented and merged: PR #30 added the generated skill catalog and public README for issue #27; PR #31 added the Effect UI static docs site and check integration for issue #28; PR #32 prepares the Alchemy Cloudflare.Website.EffectUI stack and deploy/rollback documentation for skills.dierkens.dev without a live deploy. Earlier SDLC work remains: PR #5 records stage map and human gates in `docs/SDLC.md`, PR #6 adds `challenge-artifact` and `discover`, PR #7 adds `document` and `write-plan`, PR #8 adds `verify-change` and `integrate-change`, and PR #9 adds `update-knowledge`. The older skill PRs are merged too: PR #10 adds the `setup-repo` AGENTS.md pointer, PR #11 adds `limited-comments`, and PR #12 adds `audit-skills`. Next: run the harness discovery smoke test for R16, or provide explicit Cloudflare credentials and H4 approval for a live deploy. Risks R11 through R21 are tracked.
 
 ## SDLC map
 
@@ -107,7 +107,6 @@ The docs site and README slice is implemented and merged: PR #30 added the gener
 - [x] Engineering rule skill: limited comments
 - [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
 - [x] SDLC slice: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`
-- [ ] SDLC follow-ups: generated artifact indexes and generated report contract copies
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
 - [x] Meta skill: audit existing skills against layout, eval, and measurement rules
 
@@ -128,9 +127,7 @@ Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI 
 - [x] Create a GitHub remote, push `feat/tracker-adapter-setup-repo`, verify CI on Node 24, then enable branch protection and short-lived branches (R15)
 - [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
 - [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
-- [ ] Keep the next slice thin and defer unused adapters and the eval runner (R17)
 - [x] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
-- [ ] Decide project-level vendoring layout when the vendor skill starts
 
 ## Context and docs compaction (backlog)
 
@@ -143,7 +140,7 @@ Tracked as R11 and R12 in [docs/RISKS.md](docs/RISKS.md). Do not derail the init
 
 ## Hardening and distribution
 
-- [ ] Add stats-ready eval scenarios for each promoted skill
+- [x] Add stats-ready eval scenarios for each promoted skill
 - [x] Add README catalog generation
 - [ ] Decide and add public install path (skills.sh, Claude plugin manifest, OpenCode catalog, or clone + CLI)
 - [ ] Add release and tag workflow if distribution needs versions
