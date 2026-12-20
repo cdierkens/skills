@@ -35,7 +35,7 @@ export function FaqPage<M>(h: Html.H<M>) {
         "The default claude and agents targets cover Claude Code, Codex, OpenCode, Cursor, Copilot, and Gemini CLI through their documented alias directories. Optional native targets are opencode, copilot, cursor, gemini, and codex-legacy. Use --target <name>, --all-targets, or --project for repo-local links, which are local dev links and should not be committed.",
       ),
       h.p(
-        "Symlink discovery has not yet been smoke-tested in every harness; that remains open risk R16. Verify the target in your harness before assuming it loads. Success check: pnpm dev link --check exits 0 for the target you use, and the harness lists the expected shipped skill IDs.",
+        "OpenCode model-invoked skill discovery and the limited-comments trigger were smoke-tested on 2026-12-20 with opencode-go. Other harnesses have not been smoke-tested, so risk R16 remains open. Verify the target in your harness before assuming it loads. Success check: pnpm dev link --check exits 0 for the target you use, and the harness lists the expected shipped skill IDs.",
       ),
     ),
     h.section.children(

@@ -6,7 +6,7 @@ Last updated: 2026-12-20
 
 ## Now
 
-The docs site and README slice is implemented and merged: PR #30 added the generated skill catalog and public README for issue #27; PR #31 added the Effect UI static docs site and check integration for issue #28; PR #32 prepares the Alchemy Cloudflare.Website.EffectUI stack and deploy/rollback documentation for skills.dierkens.dev without a live deploy. Earlier SDLC work remains: PR #5 records stage map and human gates in `docs/SDLC.md`, PR #6 adds `challenge-artifact` and `discover`, PR #7 adds `document` and `write-plan`, PR #8 adds `verify-change` and `integrate-change`, and PR #9 adds `update-knowledge`. The older skill PRs are merged too: PR #10 adds the `setup-repo` AGENTS.md pointer, PR #11 adds `limited-comments`, and PR #12 adds `audit-skills`. Next: run the harness discovery smoke test for R16, or provide explicit Cloudflare credentials and H4 approval for a live deploy. Risks R11 through R21 are tracked.
+The docs site and README slice is implemented and merged: PR #30 added the generated skill catalog and public README for issue #27; PR #31 added the Effect UI static docs site and check integration for issue #28; PR #32 prepares the Alchemy Cloudflare.Website.EffectUI stack and deploy/rollback documentation for skills.dierkens.dev without a live deploy. Earlier SDLC work remains: PR #5 records stage map and human gates in `docs/SDLC.md`, PR #6 adds `challenge-artifact` and `discover`, PR #7 adds `document` and `write-plan`, PR #8 adds `verify-change` and `integrate-change`, and PR #9 adds `update-knowledge`. The older skill PRs are merged too: PR #10 adds the `setup-repo` AGENTS.md pointer, PR #11 adds `limited-comments`, and PR #12 adds `audit-skills`. OpenCode v2.6.6 model-invoked discovery and the `limited-comments` trigger were smoke-tested with `opencode-go`; other harnesses remain unverified for R16. Next: smoke-test discovery in other accessible harnesses, or provide explicit Cloudflare credentials and H4 approval for a live deploy. Risks R11 through R21 are tracked.
 
 ## SDLC map
 
@@ -125,7 +125,8 @@ Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI 
 ## Follow-ups from confidence review
 
 - [x] Create a GitHub remote, push `feat/tracker-adapter-setup-repo`, verify CI on Node 24, then enable branch protection and short-lived branches (R15)
-- [ ] Smoke-test skill discovery in OpenCode, Claude Code, Codex, and one compatibility harness (R16)
+- [x] Smoke-test OpenCode model-invoked discovery and `limited-comments` trigger with `opencode-go` (R16)
+- [ ] Smoke-test skill discovery in Claude Code, Codex, and one compatibility harness (R16)
 - [ ] Decide whether agent work needs a narrower fine-grained `gh` token than the current auth (R18)
 - [x] Decide how specs and tickets map onto GitHub Issues before building the SDLC skills
 
