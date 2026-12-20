@@ -38,16 +38,17 @@ Before normalization:
 
 Manual normalization through the documented path:
 
-- Replaced the two Inbox checklist lines with `IDEA-001` and `IDEA-002`, using `date: 2026-12-19`, `source: manual-normalization`, and titles `Rework About page` and `Add project case studies`.
+- Kept the existing structured Done entry `IDEA-001` titled `Rework About page`.
+- Replaced the two Inbox checklist lines with `IDEA-002` titled `Rework About page` and `IDEA-003` titled `Add project case studies`, using `date: 2026-12-19` and `source: session:2026-12-19`.
 
 Observed results after normalization:
 
 - `check` exited 0 with `IDEAS.md: ok`.
-- `list` returned 2 Inbox entries.
-- `show IDEA-001` displayed the preserved title and empty body.
-- `search About` matched both entries and returned compact fields.
+- `list --format json` returned 3 entries: 2 Inbox and 1 Done (`IDEA-002`, `IDEA-003`, `IDEA-001`).
+- `show IDEA-002` displayed the preserved title `Rework About page`, source `session:2026-12-19`, and empty body.
+- `search "project case"` matched `IDEA-003` with preserved title `Add project case studies`.
 - The original fixture stayed byte-for-byte unchanged.
-- The checked-in normalized fixture `evals/idea-inbox/fixtures/legacy-ideas-normalized.md` also passed `check` with exit 0, 3 entries, and preserved text for both legacy items.
+- The checked-in normalized fixture `evals/idea-inbox/fixtures/legacy-ideas-normalized.md` matched the normalized copy and passed `check` with exit 0, 3 entries, and preserved text for both legacy items.
 
 ## Stop conditions
 
