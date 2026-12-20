@@ -7,6 +7,10 @@ description: Break an approved spec and its challenge-passed plan into small ver
 
 Turn one approved spec and its challenge-passed plan into the smallest useful set of vertical slices and create GitHub Issues only after showing the complete drafts and getting explicit approval.
 
+## Route check
+
+Use on the Full route. Quick work stays a single issue or direct request and does not need a ticket breakdown.
+
 ## Prerequisites
 
 Read `docs/agents/issue-tracker.md`. Attended: if it is missing, stop and ask the user to run `setup-repo` first. Unattended: do not ask questions; return a blocked handoff naming the missing tracker config and the `setup-repo` remediation. Only the GitHub Issues adapter exists today. Never write tracker config, create labels, or use another tracker on your own.

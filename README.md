@@ -2,27 +2,30 @@
 
 Personal agent skills library and the tooling that keeps it installable.
 
-The layout, core tooling, tracker setup, and full SDLC stage chain are in place. Decisions live in [docs/PLAN.md](docs/PLAN.md), accepted choices in [docs/adr/](docs/adr/), active work in [TODO.md](TODO.md), and known failure modes in [docs/RISKS.md](docs/RISKS.md).
+The layout, core tooling, tracker setup, and right-sized SDLC stage chain are in place. Decisions live in [docs/PLAN.md](docs/PLAN.md), accepted choices in [docs/adr/](docs/adr/), active work in [TODO.md](TODO.md), and known failure modes in [docs/RISKS.md](docs/RISKS.md).
 
 ## SDLC
 
 Delivery is a chain of small stages. Each stage owns one artifact, an independent adversarial check tries to break that artifact, and human gates sit at decisions that need authority or priority.
 
 ```text
-discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> review -> integrate -> update knowledge
+Quick: implement -> verify -> review -> integrate
+Full:  discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> review -> integrate -> update knowledge
 ```
+
+Work is right-sized before it starts. Clear, low-risk, reversible changes use the Quick route: implement directly from the issue or request, verify, run a fresh review, then one H4 decision before merge; no discovery, brief, spec, plan, or ticket artifacts. The Full route keeps the chain above for unclear direction, multiple slices, higher risk, cross-repo work, or durable decisions. Implementation requests authorize a local short-lived branch, worktree use per declared preference, and local commits without separate permission prompts. See [docs/SDLC.md](docs/SDLC.md) and [ADR 0018](docs/adr/0018-right-sized-routes-and-operational-authority.md).
 
 | Gate | Where | Why |
 | --- | --- | --- |
-| H1 | After discovery | Choose the next thing to work on |
-| H2 | After spec | Approve problem, scope, and success criteria |
-| H3 | Before ticket creation | Approve plan, slices, dependencies, and public issue creation |
-| H4 | Before merge, deploy, or release | Authorize hard-to-reverse actions |
-| H5 | After document or knowledge updates that change durable decisions | Approve durable decisions and glossary changes |
+| H1 | After discovery on the Full route | Choose the next thing to work on |
+| H2 | After spec on the Full route | Approve problem, scope, and success criteria |
+| H3 | Before Full-route ticket creation | Approve plan, slices, dependencies, and public issue creation |
+| H4 | Before merge, deploy, or release on every route | Authorize hard-to-reverse actions |
+| H5 | After document or knowledge updates that change durable decisions on any route | Approve durable decisions and glossary changes |
 
-Adversarial checks run in a fresh context after each produced artifact that has a defined challenge, and only return evidence-backed findings. They never authorize external side effects.
+Adversarial checks run in a fresh context after each Full-route artifact that has a defined challenge and for code review on every route, and only return evidence-backed findings. They never authorize external side effects.
 
-Gates are risk-based. Hard blockers, irreversible or high-risk changes, missing evidence, choosing focus, and public ticket creation always need a human. Optional-gate skipping is future policy and not implemented today; H4 always requires explicit approval.
+Gates are risk-based. Quick work skips discovery and planning gates; hard blockers, irreversible or high-risk changes, H4 before merge, H5 for durable decisions, and public ticket creation always need a human. H4 always requires explicit approval on every route.
 
 The full stage map, smallest-step breakdown, borrowed planning patterns, open decisions, and suggested build order live in [docs/SDLC.md](docs/SDLC.md).
 

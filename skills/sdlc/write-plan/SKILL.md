@@ -7,6 +7,10 @@ description: Turn an approved spec into a vertical-slice implementation plan wit
 
 Turn an active spec into an executable plan in `docs/plans/YYYY-MM-DD-<slug>.md`. Own the approach, tracer-bullet slices, verification, and risks. Leave the spec, tickets, and code to other stages, and hand off to `split-tickets` without a separate plan approval gate.
 
+## Route check
+
+Skip on the Quick route when the issue or request done criteria and a straightforward change do not need vertical slices. Use on the Full route after an active spec or when scope, ordering, or risk needs an explicit plan.
+
 ## Before writing
 
 1. Read `AGENTS.md`, repo docs, and the spec from the user's path or the latest active spec in `docs/specs/`. Parse frontmatter and require `status: active`. If it is `draft`, `abandoned`, `shipped`, or `superseded`, stop: attended runs explain that H2 approval or a new spec is required; unattended runs return a blocked report. If blocking open questions remain, stop and name them.

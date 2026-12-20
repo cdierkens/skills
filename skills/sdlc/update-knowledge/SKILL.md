@@ -7,6 +7,10 @@ description: Capture verified facts, durable decisions, and glossary terms after
 
 After a change ships, turn its verified facts, decisions, and terms into a cited record in `docs/knowledge/YYYY-MM-DD-<slug>.md` and route the resulting updates to their owning docs, ADRs, glossary, and evals. Own knowledge capture only. Leave code, tests, planning artifacts, tracker state, and deployment alone.
 
+## Route check
+
+Run after a merged change when verified facts, durable decisions, glossary terms, or stale current-state docs need capture. Quick-route changes with nothing beyond the shipped diff to record may skip the knowledge record. Durable decisions, architecture rules, or glossary changes still stop for H5 on every route.
+
 ## Prerequisites
 
 1. Read `AGENTS.md`, repo docs, `docs/adr/`, any existing glossary, `evals/`, and any linked discovery, brief, spec, or plan. Explore the repo for facts before writing.
