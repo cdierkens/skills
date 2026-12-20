@@ -87,6 +87,24 @@ function readPage(file: string): string {
   return readFileSync(full, "utf8");
 }
 
+function sectionFor(html: string, heading: string): string {
+  const marker = `<h2>${heading}</h2>`;
+  const start = html.indexOf(marker);
+  expect(start).toBeGreaterThan(-1);
+  const end = html.indexOf("</section>", start);
+  expect(end).toBeGreaterThan(-1);
+  return html.slice(start, end);
+}
+
+function targetRowFor(html: string, target: string): string {
+  const marker = `data-target="${target}"`;
+  const start = html.indexOf(marker);
+  expect(start).toBeGreaterThan(-1);
+  const end = html.indexOf("</tr>", start);
+  expect(end).toBeGreaterThan(-1);
+  return html.slice(start, end);
+}
+
 describe("docs site", () => {
   it.effect("builds all six prerendered pages with shared navigation and canonical metadata", () =>
     Effect.gen(function* () {
@@ -183,9 +201,28 @@ describe("docs site", () => {
       "gemini",
       "codex-legacy",
       "Success check",
+      "Default targets: claude and agents.",
+      "Optional targets: opencode, copilot, cursor, gemini, and codex-legacy.",
     ]) {
       expect(html).toContain(text);
     }
+    expect(targetRowFor(html, "claude")).toContain("Default");
+    expect(targetRowFor(html, "agents")).toContain("Default");
+    for (const optionalTarget of [
+      "opencode",
+      "copilot",
+      "cursor",
+      "gemini",
+      "codex-legacy",
+    ]) {
+      expect(targetRowFor(html, optionalTarget)).toContain("Optional");
+    }
+    const projectSection = sectionFor(html, "Project scope");
+    expect(projectSection).toContain("--project");
+    expect(projectSection).toContain("project-local directories");
+    expect(projectSection).toContain("local dev links");
+    expect(projectSection).toContain("should not be committed");
+    expect(projectSection).toContain("--target with --project");
   });
 
   it.effect("renders the generated skills catalog grouped by bucket for all 15 skills", () =>

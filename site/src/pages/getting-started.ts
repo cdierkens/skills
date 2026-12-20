@@ -3,13 +3,13 @@ import { Html } from "effect/ui/html";
 import { githubDocUrl } from "../config";
 
 const targets = [
-  { flag: "--target claude", global: "~/.claude/skills", name: "claude", project: ".claude/skills" },
-  { flag: "--target agents", global: "~/.agents/skills", name: "agents", project: ".agents/skills" },
-  { flag: "--target opencode", global: "~/.config/opencode/skills", name: "opencode", project: ".opencode/skills" },
-  { flag: "--target copilot", global: "~/.copilot/skills", name: "copilot", project: ".github/skills" },
-  { flag: "--target cursor", global: "~/.cursor/skills", name: "cursor", project: ".cursor/skills" },
-  { flag: "--target gemini", global: "~/.gemini/skills", name: "gemini", project: ".gemini/skills" },
-  { flag: "--target codex-legacy", global: "~/.codex/skills", name: "codex-legacy", project: ".codex/skills" },
+  { flag: "--target claude", global: "~/.claude/skills", name: "claude", project: ".claude/skills", scope: "Default" },
+  { flag: "--target agents", global: "~/.agents/skills", name: "agents", project: ".agents/skills", scope: "Default" },
+  { flag: "--target opencode", global: "~/.config/opencode/skills", name: "opencode", project: ".opencode/skills", scope: "Optional" },
+  { flag: "--target copilot", global: "~/.copilot/skills", name: "copilot", project: ".github/skills", scope: "Optional" },
+  { flag: "--target cursor", global: "~/.cursor/skills", name: "cursor", project: ".cursor/skills", scope: "Optional" },
+  { flag: "--target gemini", global: "~/.gemini/skills", name: "gemini", project: ".gemini/skills", scope: "Optional" },
+  { flag: "--target codex-legacy", global: "~/.codex/skills", name: "codex-legacy", project: ".codex/skills", scope: "Optional" },
 ] as const;
 
 export function GettingStartedPage<M>(h: Html.H<M>) {
@@ -49,13 +49,14 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("Targets and options"),
       h.p(
-        "Use --target <name> (repeatable or comma-separated) for native harness directories, --all-targets to select every known target, or --project for repo-local links. --force replaces a symlink that points outside this repo. --check uses the same targets and defaults as link, cannot be combined with --force, and never creates target directories or changes files or symlinks.",
+        "Default targets: claude and agents. Optional targets: opencode, copilot, cursor, gemini, and codex-legacy. Use --target <name> (repeatable or comma-separated) for native harness directories, --all-targets to select every known target, or --project for repo-local links. --force replaces a symlink that points outside this repo. --check uses the same targets and defaults as link, cannot be combined with --force, and never creates target directories or changes files or symlinks.",
       ),
       h.div.class("table-wrap").children(
         h.table(
           h.thead(
             h.tr(
               h.th("Target"),
+              h.th("Scope"),
               h.th("Flag"),
               h.th("Global path"),
               h.th("Project path (--project)"),
@@ -63,12 +64,16 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
           ),
           h.tbody(
             targets.map((target) =>
-              h.tr.key(target.name).children(
-                h.td(h.code(target.name)),
-                h.td(h.code(target.flag)),
-                h.td(h.code(target.global)),
-                h.td(h.code(target.project)),
-              ),
+              h.tr
+                .key(target.name)
+                .attr("data-target", target.name)
+                .children(
+                  h.td(h.code(target.name)),
+                  h.td(target.scope),
+                  h.td(h.code(target.flag)),
+                  h.td(h.code(target.global)),
+                  h.td(h.code(target.project)),
+                ),
             ),
           ),
         ),

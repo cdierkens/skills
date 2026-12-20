@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skill": "implement-ticket",
   "skillVersion": "git:169d73e71a644dba050cd0b9cde007a06410d345",
-  "subject": "cdierkens/skills#28 Build Effect UI static docs site and integrate checks (review round 1 fixes)",
+  "subject": "cdierkens/skills#28 Build Effect UI static docs site and integrate checks (review rounds 1 and 2 fixes)",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
@@ -14,7 +14,7 @@
     {
       "id": "review-fixes",
       "status": "pass",
-      "evidence": "Addresses review-change-docs-site-28-round-1 findings: F1 docs-site test builds fresh output via Vite createBuilder into a temp outDir and `pnpm test` passes with site/dist absent; F2 derives canonical/repository URLs from site/src/config.ts in docs-site and README tests; F3 parses skills.html per data-bucket section and per-skill card to verify bucket membership, invocation, description, and source link."
+      "evidence": "Addresses review round 1 findings F1 (docs-site test builds fresh temp output and passes without site/dist), F2 (tests derive canonical/repository URLs from site/src/config.ts), and F3 (per-skill bucket/invocation/card assertions). Addresses round 2 findings R2-F1 (Getting started table marks claude and agents as Default scope and others Optional, with explicit default/optional text) and R2-F2 (test asserts actual Project scope section content and optional target rows)."
     },
     {
       "id": "tests",
