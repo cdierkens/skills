@@ -3,12 +3,8 @@ import { homedir } from "node:os";
 
 import { buildSkillScripts } from "./core/build";
 import { CliError } from "./core/errors";
-import {
-  defaultTargetNames,
-  linkSkills,
-  type TargetName,
-  targetNames,
-} from "./core/link";
+import { defaultTargetNames, targetNames } from "./core/link";
+import { runLinkCommand } from "./core/link-command";
 import { listSkills, renderListJson, renderListMarkdown } from "./core/list";
 import { runCli } from "./core/run-cli";
 import { validateRepo } from "./core/validate";
@@ -19,9 +15,10 @@ Commands:
   validate                 Check skills, frontmatter, links, eval scenarios, and script mappings
   build                    Bundle skill script sources into committed .mjs bundles
   list [--json|--markdown] List shipped skills
-  link [options]           Symlink shipped skills into harness skill directories
+  link [--check] [options]   Symlink shipped skills or check installed links
 
 Link options:
+  --check                  Report installed link freshness without changing anything (local only)
   --target <name>          Add a target (repeatable or comma-separated):
                            ${targetNames.join(", ")}
   --all-targets            Link every known target
@@ -30,64 +27,6 @@ Link options:
 
 Default targets: ${defaultTargetNames.join(", ")}
 `;
-
-function parseLinkArgs(args: readonly string[]): Effect.Effect<
-  {
-    force: boolean;
-    project: boolean;
-    targets: TargetName[];
-  },
-  CliError
-> {
-  return Effect.gen(function* () {
-    let targets: TargetName[] = [];
-    let project = false;
-    let force = false;
-    let allTargets = false;
-    for (let index = 0; index < args.length; index += 1) {
-      const arg = args[index] ?? "";
-      if (arg === "--project") {
-        project = true;
-      } else if (arg === "--force") {
-        force = true;
-      } else if (arg === "--all-targets") {
-        allTargets = true;
-      } else if (arg === "--target") {
-        const value = args[index + 1];
-        if (value === undefined) {
-          return yield* Effect.fail(
-            new CliError({ message: "--target requires a value" }),
-          );
-        }
-        index += 1;
-        for (const part of value.split(",")) {
-          targets.push(yield* parseTarget(part.trim()));
-        }
-      } else if (arg.startsWith("--target=")) {
-        for (const part of arg.slice("--target=".length).split(",")) {
-          targets.push(yield* parseTarget(part.trim()));
-        }
-      } else {
-        return yield* Effect.fail(
-          new CliError({ message: `Unknown option "${arg}"` }),
-        );
-      }
-    }
-    if (allTargets) targets = [...targetNames];
-    if (targets.length === 0) targets = [...defaultTargetNames];
-    return { force, project, targets };
-  });
-}
-
-function parseTarget(value: string): Effect.Effect<TargetName, CliError> {
-  const match = targetNames.find((name) => name === value);
-  if (match !== undefined) return Effect.succeed(match);
-  return Effect.fail(
-    new CliError({
-      message: `Unknown target "${value}". Known targets: ${targetNames.join(", ")}`,
-    }),
-  );
-}
 
 const program = Effect.gen(function* () {
   const [command, ...args] = process.argv.slice(2);
@@ -154,34 +93,20 @@ const program = Effect.gen(function* () {
   }
 
   if (command === "link") {
-    const parsed = yield* parseLinkArgs(args);
-    const report = yield* linkSkills({
+    const result = yield* runLinkCommand({
+      args,
       homeDir: homedir(),
-      project: parsed.project,
       projectRoot: process.cwd(),
       repoRoot: process.cwd(),
-      targets: parsed.targets,
-      ...(parsed.force ? { force: true } : {}),
     });
-    let collisionCount = 0;
-    for (const target of report.targets) {
-      yield* Console.log(
-        `${target.target} ${target.dir}: ${target.linked.length} linked, ${target.updated.length} updated, ${target.unchanged.length} unchanged, ${target.removed.length} removed`,
-      );
-      for (const collision of target.collisions) {
-        collisionCount += 1;
-        yield* Console.error(
-          `collision ${collision.id} at ${collision.path}: ${collision.reason}`,
-        );
+    for (const event of result.events) {
+      if (event.stream === "stdout") {
+        yield* Console.log(event.line);
+      } else {
+        yield* Console.error(event.line);
       }
     }
-    for (const error of report.errors) {
-      yield* Console.error(error);
-    }
-    yield* Console.log(
-      `Installed ${report.installedIds.length} skill(s) into ${report.targets.length} target(s).`,
-    );
-    return collisionCount > 0 || report.errors.length > 0 ? 1 : 0;
+    return result.exitCode;
   }
 
   return yield* Effect.fail(

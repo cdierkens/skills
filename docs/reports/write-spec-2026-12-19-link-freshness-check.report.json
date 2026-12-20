@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/specs/2026-12-19-link-freshness-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "brief-prerequisite",
+      "status": "pass",
+      "evidence": "docs/briefs/2026-12-19-link-freshness-and-harness-checks.md is active and passed challenge round 2 at docs/reports/challenge-artifact-brief-2026-12-19-link-freshness-and-harness-checks-round-2.report.json; its constraints and citations are carried into the spec."
+    },
+    {
+      "id": "spec-structure",
+      "status": "pass",
+      "evidence": "Wrote docs/specs/2026-12-19-link-freshness-check.md with draft frontmatter and Problem, Goals and success signals, Users and use cases, Requirements, Acceptance criteria, Non-goals, Decisions, Open questions, and Risks and rollback."
+    },
+    {
+      "id": "testability",
+      "status": "pass",
+      "evidence": "20 requirements are singular and testable, with 18 acceptance criteria covering CLI flag parsing, target selection, read-only no-write snapshots, missing target dirs, classification, exit codes, exact text output, shared target rules, local-only integration, docs, temp-dir tests, link regression, rollout, and R16 boundary."
+    },
+    {
+      "id": "scope-and-decisions",
+      "status": "pass",
+      "evidence": "Interview decisions settle deterministic freshness only, link --check interface, local-only command outside pnpm check and CI, text-only output, strict read-only and missing-dir drift rules, --check with --force rejection, repair through pnpm dev link, and explicit manual rollout. Non-goals exclude harness and trigger checks, JSON, auto-repair, and distribution changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The local-only check is useful enough as a manual diagnostic without CI enforcement or a JSON consumer in this slice.",
+      "impact": "medium",
+      "validation": "Use pnpm dev link --check during the manual rollout and review whether human-readable text is sufficient."
+    },
+    {
+      "text": "Shared target and ownership helpers can be reused for read-only checking without changing mutating link behavior or accepted ADR 0005 paths.",
+      "impact": "high",
+      "validation": "Keep existing link tests and add regression checks for link without --check."
+    },
+    {
+      "text": "Real home-directory rollout can refresh default targets without collisions or force overwrites, or any real collision can be resolved manually.",
+      "impact": "medium",
+      "validation": "Record pre-link drift and check results, run pnpm dev link, and verify check exits 0 with all 15 shipped skills linked."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The active brief, repo source, existing link tests, ADR 0005 constraints, and explicit user interview decisions define the check scope, interface, edge rules, output, and rollout directly. Implementation-level refactoring remains validated by tests.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H2 approval"]
+  },
+  "metrics": {
+    "spec.requirements": 20,
+    "spec.acceptance_criteria": 18
+  }
+}

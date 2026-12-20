@@ -160,7 +160,7 @@ One private root package, no workspace yet. One lockfile, one install, one CLI.
 ```text
 pnpm skills validate
 pnpm skills build
-pnpm skills link [--target <name>]... [--all-targets] [--project]
+pnpm skills link [--check] [--target <name>]... [--all-targets] [--project]
 pnpm skills list [--json | --markdown]
 pnpm check
 ```
@@ -169,6 +169,7 @@ pnpm check
 - `build` bundles the CLI into `dist/` and every skill script source under `src/skill-scripts/` into its matching committed `.mjs`. `dist/` is gitignored.
 - `link` reads only `skills/`. It never sees or installs `drafts/` or `deprecated/`. It creates one symlink per skill ID in each selected target directory and prunes stale repo-owned symlinks. Default targets are `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`), which covers Claude Code, Codex, OpenCode, Cursor, Copilot, and Gemini CLI through their documented alias directories. Optional native targets are `opencode` (`~/.config/opencode/skills`), `copilot` (`~/.copilot/skills`), `cursor` (`~/.cursor/skills`), `gemini` (`~/.gemini/skills`), and `codex-legacy` (`~/.codex/skills`). `--all-targets` links every target. `--project` uses project-local equivalents: `.claude/skills`, `.agents/skills`, `.opencode/skills`, `.github/skills`, `.cursor/skills`, and `.gemini/skills`. Project links are local dev links and should not be committed.
 - `link` prints every target directory it wrote and the installed skill count. It replaces symlinks that point into this repo and removes repo-owned symlinks whose skill no longer exists. It refuses to overwrite real files or directories unless forced, and it reports ID collisions from other sources. v0 is symlink-only; copy and snapshot installs come with the public distribution path.
+- `link --check` is a local-only, read-only diagnostic and never creates target directories or changes links or files. It accepts the same target flags and defaults as `link` but cannot be combined with `--force`. It prints one summary line per selected target (`<target> <dir>: <current> current, <missing> missing, <mismatched> mismatched, <stale> stale, <collisions> collisions`) followed immediately by `missing`, `mismatched`, `stale`, and `collision` detail lines in that category order and sorted by ID within category; read errors and CLI failures go to stderr. It exits 0 only when every selected target is clean and exits 1 for drift, missing target directories, collisions, or read errors. `pnpm check` and CI do not run this check, and mutating `link` remains the repair path.
 - `list` walks `skills/` only. It feeds README catalog generation and any future plugin or HTTP catalog manifest.
 - `pnpm check` runs typecheck, tests, build, validate, and a clean-diff check for generated bundles. CI runs the same command.
 

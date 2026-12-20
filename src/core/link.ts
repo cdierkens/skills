@@ -39,6 +39,43 @@ const projectPaths: Record<TargetName, readonly string[]> = {
   opencode: [".opencode", "skills"],
 };
 
+export interface LinkCheckCollision extends LinkCheckEntry {
+  reason: string;
+}
+
+export interface LinkCheckEntry {
+  id: string;
+  path: string;
+}
+
+export interface LinkCheckOptions {
+  homeDir: string;
+  probe?: LinkCheckProbe;
+  project: boolean;
+  projectRoot: string;
+  repoRoot: string;
+  targets: readonly TargetName[];
+}
+
+export interface LinkCheckProbe {
+  lstat: (targetPath: string) => Effect.Effect<
+    { readonly type: string },
+    PlatformError.PlatformError
+  >;
+  readDirectoryEntries: (dir: string) => Effect.Effect<
+    readonly { readonly name: string; readonly type: string }[],
+    PlatformError.PlatformError
+  >;
+  readLink: (targetPath: string) => Effect.Effect<
+    string,
+    PlatformError.PlatformError
+  >;
+}
+
+export interface LinkCheckReport {
+  targets: TargetLinkCheckReport[];
+}
+
 export interface LinkOptions {
   force?: boolean;
   homeDir: string;
@@ -54,6 +91,18 @@ export interface LinkReport {
   targets: TargetLinkReport[];
 }
 
+export interface TargetLinkCheckReport {
+  collisions: LinkCheckCollision[];
+  current: string[];
+  dir: string;
+  errors: string[];
+  mismatched: LinkCheckEntry[];
+  missing: LinkCheckEntry[];
+  missingDirectory: boolean;
+  stale: LinkCheckEntry[];
+  target: TargetName;
+}
+
 export interface TargetLinkReport {
   collisions: { id: string; path: string; reason: string }[];
   dir: string;
@@ -62,6 +111,159 @@ export interface TargetLinkReport {
   target: TargetName;
   unchanged: string[];
   updated: string[];
+}
+
+const isRepoOwnedPath = (
+  resolvedLink: string,
+  skillsRoot: string,
+  pathSeparator: string,
+): boolean =>
+  resolvedLink === skillsRoot ||
+  resolvedLink.startsWith(`${skillsRoot}${pathSeparator}`);
+
+const probeFromFileSystem = (fs: FileSystem.FileSystem): LinkCheckProbe => ({
+  lstat: (targetPath) => fs.lstat(targetPath),
+  readDirectoryEntries: (dir) => fs.readDirectoryEntries(dir),
+  readLink: (targetPath) => fs.readLink(targetPath),
+});
+
+export function checkLinks(
+  options: LinkCheckOptions,
+): Effect.Effect<
+  LinkCheckReport,
+  PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const repoRoot = path.resolve(options.repoRoot);
+    const skillsRoot = path.join(repoRoot, "skills");
+    const shipped = yield* getShippedSkills(repoRoot);
+    const installedIds = shipped.map((record) => record.id);
+    const validIds = new Set(installedIds);
+    const selected =
+      options.targets.length > 0
+        ? [...new Set(options.targets)]
+        : [...defaultTargetNames];
+    const probe = options.probe ?? probeFromFileSystem(fs);
+    const report: LinkCheckReport = { targets: [] };
+
+    const attempt = <A>(
+      effect: Effect.Effect<A, PlatformError.PlatformError>,
+    ): Effect.Effect<
+      { error: PlatformError.PlatformError; ok: false } | { ok: true; value: A }
+    > =>
+      effect.pipe(
+        Effect.map((value) => ({ ok: true as const, value })),
+        Effect.catch((error) => Effect.succeed({ error, ok: false as const })),
+      );
+
+    for (const target of selected) {
+      const dir = yield* resolveTargetDir(target, options);
+      const targetReport: TargetLinkCheckReport = {
+        collisions: [],
+        current: [],
+        dir,
+        errors: [],
+        mismatched: [],
+        missing: [],
+        missingDirectory: false,
+        stale: [],
+        target,
+      };
+      const directory = yield* attempt(probe.readDirectoryEntries(dir));
+      if (!directory.ok) {
+        if (directory.error.reason._tag === "NotFound") {
+          targetReport.missingDirectory = true;
+          for (const id of installedIds) {
+            targetReport.missing.push({ id, path: path.join(dir, id) });
+          }
+        } else {
+          targetReport.errors.push(
+            `Could not read ${dir}: ${directory.error.message}`,
+          );
+        }
+        report.targets.push(targetReport);
+        continue;
+      }
+
+      const entries = [...directory.value].sort((left, right) =>
+        left.name.localeCompare(right.name),
+      );
+      for (const entry of entries) {
+        if (validIds.has(entry.name)) continue;
+        const entryPath = path.join(dir, entry.name);
+        const stat = yield* attempt(probe.lstat(entryPath));
+        if (!stat.ok) {
+          targetReport.errors.push(
+            `Could not inspect ${entryPath}: ${stat.error.message}`,
+          );
+          continue;
+        }
+        if (stat.value.type !== "SymbolicLink") continue;
+        const link = yield* attempt(probe.readLink(entryPath));
+        if (!link.ok) {
+          targetReport.errors.push(
+            `Could not read link ${entryPath}: ${link.error.message}`,
+          );
+          continue;
+        }
+        const resolvedLink = path.resolve(dir, link.value);
+        if (isRepoOwnedPath(resolvedLink, skillsRoot, path.sep)) {
+          targetReport.stale.push({ id: entry.name, path: entryPath });
+        }
+      }
+
+      for (const record of shipped) {
+        const source = path.resolve(record.dir);
+        const targetPath = path.join(dir, record.id);
+        const stat = yield* attempt(probe.lstat(targetPath));
+        if (!stat.ok) {
+          if (stat.error.reason._tag === "NotFound") {
+            targetReport.missing.push({ id: record.id, path: targetPath });
+          } else {
+            targetReport.errors.push(
+              `Could not inspect ${targetPath}: ${stat.error.message}`,
+            );
+          }
+          continue;
+        }
+        if (stat.value.type !== "SymbolicLink") {
+          targetReport.collisions.push({
+            id: record.id,
+            path: targetPath,
+            reason: "path exists and is not a symlink",
+          });
+          continue;
+        }
+        const current = yield* attempt(probe.readLink(targetPath));
+        if (!current.ok) {
+          targetReport.errors.push(
+            `Could not read link ${targetPath}: ${current.error.message}`,
+          );
+          continue;
+        }
+        const currentTarget = path.resolve(dir, current.value);
+        if (currentTarget === source) {
+          targetReport.current.push(record.id);
+          continue;
+        }
+        if (isRepoOwnedPath(currentTarget, skillsRoot, path.sep)) {
+          targetReport.mismatched.push({ id: record.id, path: targetPath });
+          continue;
+        }
+        targetReport.collisions.push({
+          id: record.id,
+          path: targetPath,
+          reason: `symlink points outside this repo (${currentTarget})`,
+        });
+      }
+      report.targets.push(targetReport);
+    }
+
+    return report;
+  });
 }
 
 export function linkSkills(
@@ -128,9 +330,7 @@ export function linkSkills(
             continue;
           }
           const resolvedLink = path.resolve(dir, link.value);
-          const owned =
-            resolvedLink === skillsRoot ||
-            resolvedLink.startsWith(`${skillsRoot}${path.sep}`);
+          const owned = isRepoOwnedPath(resolvedLink, skillsRoot, path.sep);
           if (owned && !validIds.has(entry.name)) {
             const removed = yield* attempt(fs.remove(entryPath));
             if (removed.ok) {
@@ -185,9 +385,7 @@ export function linkSkills(
           targetReport.unchanged.push(record.id);
           continue;
         }
-        const owned =
-          currentTarget === skillsRoot ||
-          currentTarget.startsWith(`${skillsRoot}${path.sep}`);
+        const owned = isRepoOwnedPath(currentTarget, skillsRoot, path.sep);
         if (!owned && options.force !== true) {
           targetReport.collisions.push({
             id: record.id,

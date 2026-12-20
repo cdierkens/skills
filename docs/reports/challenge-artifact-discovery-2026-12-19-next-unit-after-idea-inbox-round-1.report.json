@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2",
+  "subject": "docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "The discovery states the lack of a separate priority lens as an assumption and uses repo health plus unresolved prior-discovery items, consistent with the discover skill and confirmed by H1 selection of candidate 1. Five candidates advance library reliability in real harnesses, knowledge-stage dogfooding, token risk reduction, navigation, and decision freshness. Constraints keep work small and reversible, respect R17, exclude open PRs #10, #11, #12, and #2, and created no issues or code; `git status --short --untracked-files=all` showed only the untracked discovery and discover report."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Re-verified on main 9e2bad2: `pnpm check` passes with 60 Vitest tests, the ESLint rule test, 4 skill script bundles, 15 validated skills, and clean generated bundles. Symlink state matches: `~/.agents/skills` and `~/.claude/skills` each hold 14 repo symlinks dated 17:45 on 2026-12-19 with no `idea-inbox`; this session's available skill list also omits `idea-inbox`, while `pnpm dev list --markdown` lists it as model-invoked. CLI versions match (claude 2.1.326, opencode v2.6.5, copilot 1.0.129, gemini 0.42.0; codex and cursor absent, ~/.codex, ~/.cursor, and ~/.config/opencode/skills absent). `gh auth status` shows the cited scopes; `gh issue list --state open` returns 0 issues; open PRs are #10, #11, #12, and #2 with passing checks, and PR #12's file list has no report-contract or link-check files. Cited docs resolve: TODO.md:9,127,137-139,145; docs/SDLC.md:260 and 10 'First pass on PR' rows; docs/PLAN.md:172,282; docs/RISKS.md:19-20,24,26; ADR 0006:16, 0012:38, 0016:24,27; plans/2026-12-19-idea-inbox.md:101; 15 SKILL.md files totaling 1,565 lines, 811 lines of top-level docs/*.md, 17 accepted ADRs, 11 SKILL.md files with schemaVersion blocks, 7 reference files, 45 tracked .report.json files (17 challenge reports), no docs/knowledge directory or git history, no evals/*/experiments, and 3 link tests over temp homes. `ideas.mjs check --root /Users/chris/Code/Personal/dierkens.dev` exits 1 with 24 legacy-entry diagnostics. Counts and line totals match the artifact."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Tracker reads confirm 0 open issues and open PRs #10, #11, #12, #2 excluded with file-level evidence. Merged PRs #17, #19, #20, and #21 cover the prior idea-inbox slice, and integrate-change reports 17, 19, and 20 exist. The artifact records partial prior art for every candidate: link.ts/link.test.ts and `pnpm dev link` for candidate 1, PR #9 update-knowledge implementation without any docs/knowledge output for candidate 2, R18 for candidate 3, `list --markdown`/README/AGENTS pointers for candidate 4, and the TODO.md decision log for candidate 5. The dierkens.dev legacy file is identified as an external rollout step, not a new library unit."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Pattern matching frames the product category and user job and audits 4 comparables with raw GitHub URLs and 2026-12-19 access dates: anthropics/skills, obra/superpowers, mattpocock/skills, and vercel-labs/skills. All four raw READMEs were re-fetched on 2026-12-19 and support the recorded table stakes, strengths, gaps, non-examples, and differentiation, including superpowers' fresh-session brainstorming verification, diagnosing-superpowers, Quorum evals, and .version-bump.json; vercel-labs' command set, 74 more agents, skills-lock.json v2 computedHash, and check/frozen-lockfile behavior; mattpocock's user/model invocation split, ask-matt router, setup skill, exact-commit lockfile note, triage/retro, and glossary/ADR conventions; and anthropics' spec, template, plugin marketplace, and API install paths. Cross-comparable findings and pages not audited are recorded."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking is explicit from 1 to 5. Each candidate includes impact, confidence with evidence basis marked uncalibrated, effort, risk, reversibility, unknowns, and what evidence would change the ranking. The order follows the directly observed stale installed links that hide the newest shipped skill, followed by low-risk knowledge dogfooding, token risk reduction, and growing-library maintenance. Excluded PRs and shipped idea-inbox work are absent from the ranking."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 1 records home-directory read noise and CI failure risk, separates the small deterministic check from model-backed trigger checks that add per-harness auth, invocation, and cost, and names missing codex/cursor tooling. Candidate 2 records update-knowledge fixture/doc work and possible H5 discussion. Candidate 3 records auth coordination and breakage risk from a narrow token. Candidates 4 and 5 record drift risk from a second index or decision summary."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals cover generated report contract references, artifact indexes, ticket state labels, dierkens.dev rollout, local Markdown tracker, eval runner and experiments, public install/tags/manifests/lockfiles, vendor layout, periodic ADR compaction, and Renovate PR #2/TypeScript 7, each with current citations. Candidate 1 states the deterministic link freshness slice can ship first if paid model-backed trigger checks are not acceptable now, avoiding an unmentioned bundled commitment."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Every candidate records unknowns and ranking-change evidence. Cross-harness symlink/disable-model-invocation behavior, Codex need, auth and cost for trigger runs, and subcommand versus repo script are open for candidate 1; ADR-worthiness and H5 timing for candidate 2; shared auth usage and least-privilege modes for candidate 3; session loading and index location for candidate 4; summary source and archive scope for candidate 5. Assumptions record the priority-lens choice, README snapshot volatility, and machine snapshot limits. Open questions list no blocking item."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, `status: active`, and `date: 2026-12-19`, valid under the discover skill after H1. The Selection section records H1 selected candidate 1 on 2026-12-19. The prior active discovery remains untouched, no duplicate path exists, and no tracked repository file changed during this challenge; only the new discovery, discover report, and this round report are untracked."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The H1 selection of candidate 1 was a real human decision; the artifact records it and the caller confirms it, but it is not independently verifiable from repository state.",
+      "impact": "low",
+      "validation": "Confirm the recorded H1 selection before handing the active discovery to document."
+    },
+    {
+      "text": "Local machine state (installed symlinks, harness CLI versions, gh auth scopes) and the four comparable README snapshots are dated 2026-12-19 and may change after that date.",
+      "impact": "low",
+      "validation": "Re-check installed links and re-fetch comparables when planning or implementing the selected slice."
+    },
+    {
+      "text": "Cross-harness trigger behavior, per-harness auth and cost, and the external dierkens.dev rollout outcome are not present in repository state and were not run during this challenge.",
+      "impact": "medium",
+      "validation": "Validate each harness and its cost model before committing to automated trigger checks, and treat the dierkens.dev normalization as a separate rollout step."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, `pnpm check`, tracker reads, installed symlink state, CLI versions, gh scopes, legacy inbox diagnostics, cited docs, line counts, and the four comparable raw READMEs were directly verified on 2026-12-19. Cross-harness trigger behavior, model-run cost, and external rollout outcomes remain unverified and are recorded as unknowns in the artifact.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 0,
+    "challenge.checks": 9
+  }
+}

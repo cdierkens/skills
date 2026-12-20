@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "document",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/briefs/2026-12-19-link-freshness-and-harness-checks.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-selection",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md is status active with H1 selecting candidate 1 on 2026-12-19, and its fresh discovery challenge report challenge-artifact-discovery-2026-12-19-next-unit-after-idea-inbox-round-1.report.json passed in round 1."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "The brief cites 20 material evidence claims covering the shipped idea-inbox skill, passing pnpm check and validation, stale 14-link targets, OpenCode missing the skill, CLI link arguments and mutation path, link core behavior, tests, ADR 0005, risks R1/R3/R4/R16, TODO evidence, README/AGENTS/package scripts, PLAN install and compatibility rules, local CLI availability, and comparable README observations. Unverified trigger, cost, and missing-harness claims are explicit."
+    },
+    {
+      "id": "current-state",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, README.md, TODO.md, package.json, docs/PLAN.md, docs/RISKS.md, ADR 0004 and ADR 0005, src/cli.ts, src/core/link.ts, src/core/link.test.ts, src/core/list.ts, and the selected discovery. Existing docs match current link behavior and open R16, so Current-state doc updates is None; stale TODO/SDLC lines for unselected candidate 2 are left untouched."
+    },
+    {
+      "id": "brief",
+      "status": "pass",
+      "evidence": "Wrote docs/briefs/2026-12-19-link-freshness-and-harness-checks.md with status draft, all required sections, cited evidence, callers and dependencies, constraints, unknowns, current-state routing, H5 routing, and open questions."
+    },
+    {
+      "id": "h5-routing",
+      "status": "pass",
+      "evidence": "Durable changes H5 is None. The brief preserves ADR 0005 symlink targets and v0 symlink-only behavior and ADR 0004 single-package CLI architecture, and notes that changing supported harness claims, distribution mode, or defaults in a way that supersedes those decisions must route through H5."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The deterministic link freshness check can ship before any model-backed trigger smoke tests, without waiting for per-harness auth or cost decisions.",
+      "impact": "high",
+      "validation": "Confirm the first-slice boundary in write-spec with the user."
+    },
+    {
+      "text": "The observed symlink set, OpenCode skill list, and CLI availability from 2026-12-19 represent the current local setup but may change after refreshing links or installing tools.",
+      "impact": "medium",
+      "validation": "Re-check installed links and harness binaries before planning implementation and rollout."
+    },
+    {
+      "text": "Model-backed harness trigger checks may require additional auth or paid model access, and Codex and Cursor cannot be verified locally without install or auth.",
+      "impact": "medium",
+      "validation": "Record available harnesses, auth prerequisites, and acceptable cost in the spec and plan, or mark unavailable harnesses as unverified."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo source, tests, docs, command outcomes, observed installed symlink state, OpenCode session omission of idea-inbox, and local CLI availability were directly verified on 2026-12-19. Real cross-harness discovery and trigger behavior, auth and cost for model-backed checks, and missing Codex and Cursor environments remain unverified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "document.citations": 20
+  }
+}

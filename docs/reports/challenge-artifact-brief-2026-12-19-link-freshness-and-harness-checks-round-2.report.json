@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/briefs/2026-12-19-link-freshness-and-harness-checks.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "brief-discovery",
+      "status": "pass",
+      "evidence": "Compared every section of the brief with docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md candidate 1 (lines 46-56) and its Selection at line 150. The brief preserves the selected outcome (report and repair installed symlink drift plus documented harness discovery proof starting with idea-inbox), the stale 14-link baseline, the missing check-only mode, the verifiable-locally versus model-backed split, the two external patterns from the discovery pattern matching, and the R17 thin-slice limits. It keeps candidate 2's stale TODO.md:9 and docs/SDLC.md stage rows out of scope and does not broaden into lockfiles, copy installs, eval runners, or other candidates. No discovery claim was dropped or contradicted."
+    },
+    {
+      "id": "brief-citations",
+      "status": "pass",
+      "evidence": "Re-checked every citation against HEAD 9e2bad2993146a597d51336f3031af21b1c9b73d. Round 1 F2 is fixed: line 48 now cites src/core/list.ts:16-61, where listSkills (16-41) derives invocation from frontmatter and renderListMarkdown (47-61) formats the catalog. All other citations resolve: skills/sdlc/idea-inbox/SKILL.md:1-7; src/cli.ts:16-32 and 156-185; src/core/link.ts:5-40, 42-65, 67-221, 223-233, and getShippedSkills at 3 and 79; src/core/link.test.ts:58-124 and 126-191; docs/adr/0005-symlink-install-targets.md:12-17 and 21-24; docs/RISKS.md:9, 11-12, 24, 25; TODO.md:41 and 127; README.md:52; AGENTS.md:20-29, 31-43, 47-54; package.json:12-25; docs/PLAN.md:94, 170-171, 204-218, 234-250, 246-250, 248; docs/adr/0004-single-package-effect-cli.md exists and matches; the discovery pattern matching section (lines 35-38) supports the four README observations."
+    },
+    {
+      "id": "brief-current-state",
+      "status": "pass",
+      "evidence": "Independently re-ran the checks on HEAD 9e2bad2: pnpm check passed lint, typecheck, 60 Vitest tests across 11 files, the ESLint rule test, build of 4 skill script bundles, validate of 15 skills, and generated-bundle freshness; pnpm dev validate reported 15 skills, 0 drafts, 0 deprecated; pnpm dev list --markdown lists idea-inbox as model-invoked. ~/.agents/skills and ~/.claude/skills each hold 14 repo symlinks dated Dec 19 17:45 pointing under /Users/chris/Code/Personal/skills/skills/ with no idea-inbox link, and ~/.claude/skills also holds .trash, seo, slack, and synced. This fresh OpenCode session's available skill list exposes discover, document, implement-ticket, and verify-change but omits idea-inbox, corroborating the brief's session observation. claude 2.1.326, opencode v2.6.5, copilot 1.0.129, and gemini 0.42.0 are installed; codex and cursor are absent; ~/.codex, ~/.cursor, and ~/.config/opencode/skills are absent; no agents/openai.yaml exists under skills, drafts, or deprecated. Round 1 F1 is fixed: line 50 now states src/core/link.test.ts:59-124 already covers R1's temp-home smoke test and identifies only R16's real-harness smoke test at TODO.md:127 as missing, consistent with line 78's explanation that R1 stays open for other leak paths. The stale TODO.md:9 line and docs/SDLC.md First pass on PR rows exist and belong to unselected candidate 2."
+    },
+    {
+      "id": "brief-constraints",
+      "status": "pass",
+      "evidence": "The brief records the material constraints, callers, dependencies, and unknowns: ADR 0005 symlink-only v0, one symlink per skill ID, default claude and agents targets, optional native targets, project-local targets, prune and collision rules; skills/ shipped boundary excluding drafts and deprecated; ADR 0004 single-package Effect CLI with injected repo root and home directory; AGENTS.md Effect guardrails and tests with @effect/vitest; pnpm check as the required quality gate run in CI (.github/workflows/ci.yml line 19); R3/R4 collision and stale-link rules; R17 thin-slice scope; R16 mitigation; no em dashes; missing Codex and Cursor environments; unverified cross-harness discovery and trigger behavior; auth, model cost, and runtime gaps; and the undecided placement of a freshness check across CLI, script, local workflow, or CI. No hidden dependency or caller that changes feasibility or scope is missing."
+    },
+    {
+      "id": "brief-contradictions",
+      "status": "pass",
+      "evidence": "The brief is internally consistent after the round 1 revision. Line 50, lines 31 and 36, and line 78 now agree that the temp-home promoted-only test exists at src/core/link.test.ts:59-124 and that only real-harness discovery proof is missing. Line 48 matches src/core/list.ts. The bare summary in lines 15-19 is fully consistent with the detailed citations in lines 23-42 and the constraints in lines 56-64. No conflict with ADR 0004, ADR 0005, docs/PLAN.md, docs/RISKS.md, or TODO.md is left unnamed."
+    },
+    {
+      "id": "brief-glossary",
+      "status": "pass",
+      "evidence": "No glossary file exists in the repository. Terms used by the brief (skill ID, target, harness, link freshness, harness matrix, trigger smoke check, model-invoked, user-invoked, shipped tree) align with docs/PLAN.md, docs/adr/0005-symlink-install-targets.md, and docs/RISKS.md without redefining or duplicating an existing term."
+    },
+    {
+      "id": "brief-durable",
+      "status": "pass",
+      "evidence": "Durable changes is None. The brief preserves ADR 0005's accepted target list, default directories, one-symlink-per-ID rule, pruning and collision behavior, and symlink-only v0 install, and preserves ADR 0004's single-package CLI architecture and injected repo and home paths. It explicitly routes any later spec or plan change that alters supported harness claims, distribution install mode, or default targets through H5 with a new or superseding ADR."
+    },
+    {
+      "id": "brief-status",
+      "status": "pass",
+      "evidence": "Frontmatter contains title, status: draft, and date: 2026-12-19, matching the brief filename and all required brief sections. The brief is a new untracked file. git status and git diff --stat show no modifications to dated records, accepted ADRs, docs, code, tests, or config. This challenge edited no pre-existing files and did not overwrite the round 1 report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The recorded H1 selection of candidate 1 and the passed discovery challenge report are historical facts recorded in the discovery and report files; they cannot be reconstructed from repository code alone.",
+      "impact": "low",
+      "validation": "Confirm the recorded H1 selection before handing the brief to write-spec."
+    },
+    {
+      "text": "Installed symlink paths, timestamps, local harness CLI availability, and the prior OpenCode session observation are a 2026-12-19 snapshot; re-checking during this challenge matched the brief and the current session skill list also omitted idea-inbox, but state may change after running pnpm dev link or installing harnesses.",
+      "impact": "low",
+      "validation": "Re-check installed links and harness binaries before planning implementation and rollout."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All eight brief checklist items were evaluated directly against the brief, its document report, the round 1 report, the selected discovery and H1 selection, repository source and tests at HEAD 9e2bad2993146a597d51336f3031af21b1c9b73d, docs, package scripts, CI workflow, and local installed symlink, CLI, and session state on 2026-12-19. Both round 1 findings are resolved. Real cross-harness discovery and model trigger behavior, auth, and model cost remain unverified in the brief itself and are explicitly recorded as unknowns there. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 8
+  }
+}

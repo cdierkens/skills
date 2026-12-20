@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/plans/2026-12-19-link-freshness-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Spec docs/specs/2026-12-19-link-freshness-check.md is status active after H2 approval, its challenge passed round 2, and active brief docs/briefs/2026-12-19-link-freshness-and-harness-checks.md passed challenge round 2; no blocking open questions remain."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Plan cites src/cli.ts help and parseLinkArgs behavior, link command wiring and streams, src/core/link.ts target maps, ownership rules, mutating operations, getShippedSkills use, existing temp-dir tests, package scripts, AGENTS guardrails, README link docs, docs/PLAN.md tooling synopsis, ADR 0005 install rules, and observed local link and harness state."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Wrote a draft plan with 2 vertical slices: Slice 1 delivers the complete read-only link --check command, deterministic output, tests, and README docs; Slice 2 delivers the manual rollout refresh and validation note. Each slice has value, scope, touches, acceptance criteria, verification, docs updates, dependencies, and rollback or stop points."
+    },
+    {
+      "id": "plan-artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/plans/2026-12-19-link-freshness-check.md with draft frontmatter, Source, Approach and decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Out of scope. No spec, code, tickets, tracker state, or configuration changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "A core link command seam returning ordered stdout and stderr lines plus exit code, together with a read-only filesystem probe seam for injected read errors, can cover CLI output, exit behavior, and failure paths without touching real home directories.",
+      "impact": "medium",
+      "validation": "Confirm during Slice 1 tests that runLinkCommand matches existing mutating link output and exit codes and that injected directory, lstat, and readLink failures produce deterministic stderr evidence and no writes."
+    },
+    {
+      "text": "The rollout-time shipped skill count may differ from the current 15 if another PR merges first; the manual note will record the actual count and IDs from pnpm dev validate.",
+      "impact": "low",
+      "validation": "Run pnpm dev validate before rollout and record the observed shipped count in docs/reports/manual-validation-link-freshness-check.md."
+    },
+    {
+      "text": "Real default targets have no unexpected collisions requiring hand resolution before pnpm dev link can produce a clean check.",
+      "impact": "medium",
+      "validation": "Run pre-link pnpm dev link --check, inspect drift details, resolve any collision by hand, and record the outcome before running pnpm dev link."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec requirements, active brief, source behavior, existing tests, ADR 0005 constraints, and observed local state are directly cited. Implementation refactoring and real rollout collisions remain to be validated in the slices.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 2
+  }
+}

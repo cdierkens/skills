@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "skill": "split-tickets",
+  "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
+  "subject": "docs/specs/2026-12-19-link-freshness-check.md, docs/plans/2026-12-19-link-freshness-check.md, cdierkens/skills#22, cdierkens/skills#23",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Spec docs/specs/2026-12-19-link-freshness-check.md is status active after H2 approval, plan docs/plans/2026-12-19-link-freshness-check.md is status active with passing challenge round 2 report at docs/reports/challenge-artifact-plan-2026-12-19-link-freshness-check-round-2.report.json, and tracker config exists at docs/agents/issue-tracker.md."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two ticket drafts map one-to-one to plan slices 1-2 in dependency order T1 -> T2. Each has title, spec and plan links, When to use it, What to build, acceptance criteria, verification, blocked-by, and out-of-scope."
+    },
+    {
+      "id": "ticket-challenge",
+      "status": "pass",
+      "evidence": "Fresh tickets challenge round 2 passed with no findings at docs/reports/challenge-artifact-tickets-2026-12-19-link-freshness-check-round-2.report.json; round 1 findings on explicit read-only call-boundary proof and separating validate counts from list IDs were resolved."
+    },
+    {
+      "id": "issue-creation",
+      "status": "pass",
+      "evidence": "H3 approved by direct user reply on 2026-12-19; created cdierkens/skills#22 (https://github.com/cdierkens/skills/issues/22) then cdierkens/skills#23 (https://github.com/cdierkens/skills/issues/23) using configured gh issue create through stdin, with T2 blocked by cdierkens/skills#22. No labels, milestones, project fields, assignments, code, branches, or PRs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "No labels, milestones, project fields, or assignments were requested, so issue creation would use the configured tracker operations without them.",
+      "impact": "low",
+      "validation": "Create issues without labels, milestones, or assignments only after explicit H3 approval, unless the user asks for configured labels."
+    },
+    {
+      "text": "The rollout-time shipped skill count may differ from the current 15 if another PR merges before T2 runs; T2 records the actual count from pnpm dev validate and IDs from pnpm dev list --markdown.",
+      "impact": "low",
+      "validation": "Run pnpm dev validate and pnpm dev list --markdown during the T2 rollout and record the observed count and IDs."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Active spec and plan, passing plan and ticket challenges, complete draft coverage, and tracker config are verified. Only human H3 approval and issue creation remain.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "tickets.created": 2,
+    "tickets.drafted": 2
+  }
+}
