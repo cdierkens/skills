@@ -43,6 +43,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` when a clean checkout with a passing `head-match` was verified, every required check ran and passed, and every criterion has passing evidence; `"fail"` when any required check or criterion fails with evidence; `"partial"` when no failure is observed but a non-environment gap leaves a criterion `not_run` (for example manual-only QA) or supplied diff/files have no commit (`head-match` `not_run`); and `"blocked"` when the environment, change, clean checkout, HEAD match, ticket criteria, required checks, or required evidence cannot be established. An environment preventing a required check, missing or dirty checkout, missing checkout for a PR, or HEAD mismatch is always `blocked`. Map `pass` to `recommendation: "proceed"`, `fail` to `"revise"`, and `partial` or `blocked` to `"escalate"`. Set `humanReview.required` to true for any failed required check or criterion, partial or blocked verification, missing evidence, high uncertainty, or high or critical findings, with the reasons listed.
 
+## Gate briefs
+
+When verification is partial, blocked, or missing a runtime, access, or criterion decision and needs H-Escalate, present a decision brief before the question:
+
+- **Decision:** the exact verification gap or choice requested.
+- **Recommendation:** supply the missing environment, revise the change, or accept a specific waiver, with why.
+- **If approved:** the concrete next command or handoff to run.
+- **Not included:** no code edits, fixes, reviews, commits, or tracker writes.
+- **Evidence:** links to the verification report, diff, criteria, exact commands, exit codes, and missing checks.
+- **Risks and unknowns:** unverified criteria, environment limits, and uncertainty.
+- **Alternatives:** fix the environment, revise the change, waive a named criterion, or stop.
+- **Default:** no answer leaves the report partial or blocked and stops.
+- **Answer:** `provide <runtime or access>`, `revise <change>`, `waive <criterion and reason>`, or `stop`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. Run every available required check, record assumptions and unverified items, and write the report. If the environment, change, criteria, or required checks prevent verification, write the blocked or partial report naming the exact gap and do not mark pass. On a clean pass, hand off to `review-change`; on failure, hand off to `implement-ticket`. Do not edit code, commit, push, post comments, or merge.

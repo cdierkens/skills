@@ -96,6 +96,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` when the record is complete with verified shipped-change evidence, cited facts, current-state and eval updates or a clear `None`, supersession, and durable changes routed, or on a follow-up after the record activates. Use `"partial"` when unverified auxiliary sources or open questions limit the record's conclusions, and `"blocked"` when shipped-change evidence is missing, unmerged, mismatched, or unverifiable, tracker config or access needed to verify it is missing, the repo is unreadable, H5 rejects durable knowledge changes, or a follow-up challenge is blocked or at the round cap. Set `recommendation` to `proceed` when the record is ready for a fresh `challenge-artifact` run or after activation, and no H5 approval is required, `revise` when more evidence can close a gap, and `escalate` when blocked or H5 approval is required. Set `humanReview.required` to true for a blocked result or missing, unmerged, or mismatched shipped-change evidence (reason `"shipped change required"`), H5 durable knowledge changes including rejection (reason `"H5 durable knowledge"`), blocking open questions, missing required evidence for a material claim that blocks the record's conclusions, a `not_run` check the conclusions depend on, high uncertainty, or high or critical findings, with the reasons listed. On a follow-up activation, update the same report to `outcome: "pass"`, `recommendation: "proceed"`, and `humanReview.required: false` unless another trigger above applies, with the recorded H5 approval when required. On H5 rejection or a dropped draft, update the same report to `outcome: "blocked"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"H5 durable knowledge"`, naming the abandoned record. On a follow-up whose fresh challenge report is blocked or at the round cap, update the same report to `outcome: "blocked"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"challenge-blocked"` or `"challenge-round-cap"` and the challenge report path, leaving the record `draft` and durable changes unapplied. On a follow-up where H5 approval materially changes the challenged proposal, update the draft record and run a fresh challenge before applying or activating; update the same report to `outcome: "pass"`, `recommendation: "proceed"`, and `humanReview.required: false` unless another trigger applies, recording the H5 approval and pending fresh challenge. Non-blocking unverified claims and unessential `not_run` checks stay advisory in the record and report and do not by themselves require human review once a fresh challenge passes; do not mark the record `partial` only because such advisory unknowns were recorded.
 
+## Gate briefs
+
+When asking for H5 approval, present a decision brief before the question:
+
+- **Decision:** H5 approval of the durable knowledge changes and exact choice requested.
+- **Recommendation:** approve, revise, reject, or abandon, with why.
+- **If approved:** apply the exact proposed ADR, architecture, and glossary changes, record approval, activate the record, and supersede earlier records only then.
+- **Not included:** no code, tracker, deployment, or unrelated doc changes.
+- **Evidence:** links to the knowledge record and report, challenge report, citations, and exact proposed text under Durable changes H5.
+- **Risks and unknowns:** superseded decisions, glossary impact, unverified claims, and reversibility.
+- **Alternatives:** revise specific text and re-challenge, reject H5, or abandon the draft.
+- **Default:** no answer leaves the record draft with durable changes unapplied.
+- **Answer:** `approve H5`, `revise <changes>`, `reject`, or `abandon`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. On an initial run, use available repo evidence and write the record with `status: draft`. If the shipped change is unverified or mismatched or the repo is unreadable, write a blocked report naming the missing prerequisite or both SHAs and do not write a record or edit docs or evals. If durable changes are needed, list them under `## Durable changes (H5)` without applying them, set `humanReview.required: true` with reason `"H5 durable knowledge"`, and stop.

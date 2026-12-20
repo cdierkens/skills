@@ -69,6 +69,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` for a clean review when any present verification report also passes (`verification-gate` passes) and no supported findings remain, or for supplied text or files with no commit and no verification report when `head-match` and `verification-gate` are both `not_run`; review-level `humanReview.required: true` (for example high uncertainty, missing evidence, or open questions) may coexist with `pass` and `recommendation: "proceed"` and is resolved or waived at H4. Use `"partial"` or `"fail"` for supported findings. Use `"blocked"` only when the core artifact is unavailable, a committed PR or branch has a HEAD/`head-match` mismatch, dirty tree, missing checkout, or missing verification report, or a present verification report blocks or requires escalation. Set `recommendation` to `proceed` for `outcome: "pass"`, `revise` for a findings result (`partial` or non-cap `fail`), and `escalate` for `blocked` or the fix-loop cap (`outcome: "fail"` with reason `"fix-loop-cap"`). After 2 rounds without a clean review, stop with `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`. Set `humanReview.required` to true for high or critical findings, blocked reviews, failed required checks or verification gate, high uncertainty, missing evidence, or unresolved questions, with the reasons listed.
 
+## Gate briefs
+
+When the fix-loop cap or an H-Escalate blocker needs a human decision, present a decision brief before the question:
+
+- **Decision:** the review outcome or fix-loop decision and exact choice requested.
+- **Recommendation:** fix specific findings, accept a documented risk, or stop, with why.
+- **If approved:** the concrete next action, such as routing accepted findings to implement-ticket and re-running verify and review.
+- **Not included:** no code edits, commits, approvals, PR comments, or merges by this skill.
+- **Evidence:** links to the diff, latest review report, verification report, findings, and round count.
+- **Risks and unknowns:** unresolved defects, severity, verification gaps, and remaining review budget.
+- **Alternatives:** fix named findings, dispute a finding with evidence, accept risk with reason, or stop.
+- **Default:** no answer leaves the change unmerged and stops.
+- **Answer:** `fix <finding ids>`, `dispute <finding id with evidence>`, `accept risk <reason>`, or `stop`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. Review what is available, mark missing auxiliary evidence as unverified, and include only supported findings. If the core artifact is unavailable, write the blocked report and do not return `No findings.`. Return the report text and write the report file; posting comments is a separate action owned by another stage or a human, never an exception here.

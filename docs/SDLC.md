@@ -148,6 +148,22 @@ Each check returns `pass`, `revise`, or `blocked` with findings. Producers fix f
 | H5 Approve durable knowledge | After Document or Update knowledge and challenge when a durable decision or term changes | ADRs, architecture rules, and glossary terms change accepted decisions | Required for those changes; routine cited current-state fixes can proceed |
 | H-Escalate | Any time checks block, cannot verify, conflict, have unresolved findings, or exceed the fix cap | A human must resolve missing evidence, access, or disagreement | Always required |
 
+### Gate briefs
+
+A gate is a decision for a person, not a yes/no prompt in a vacuum. Whenever a skill asks for a human gate decision or stops for H-Escalate, it presents a short decision brief before the question:
+
+- **Decision:** the gate or escalation and the exact choice requested.
+- **Recommendation:** the recommended option and why.
+- **If approved:** concrete next actions and side effects.
+- **Not included:** what approval does not do.
+- **Evidence:** the few facts that drive the decision with links to full artifacts and reports.
+- **Risks and unknowns:** uncertainty, reversibility, cost, and missing evidence.
+- **Alternatives:** what revise, reject, defer, or stop means.
+- **Default:** what happens with no answer; normally stop and do nothing.
+- **Answer:** explicit choices such as approve, revise, reject, or defer.
+
+Keep the brief to one screen and link the full spec, plan, diff, discovery, report, or proposed edits. A bare "do you approve?" or "reply H4 approve" without this context is not a gate brief.
+
 ## Confidence, size, and risk gating
 
 A stage skill writes the canonical `ReportSchema` handoff report to `docs/reports/<skill>-<subject>.report.json`. `review-change` writes each review to `docs/reports/review-change-<subject-slug>-round-<n>.report.json` with `metrics["review.round"]` set to `n`, and `challenge-artifact` writes each challenge to `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` with `metrics["challenge.round"]` set to `n`. Neither overwrites earlier rounds. When evaluating a gate, the orchestrator or gate evaluator reads the stage report, any challenge round report, and the policy metadata, then assembles the `GateInput` envelope: `report` (the stage report) plus `gate.challenge`, `gate.risk`, `gate.size`, `gate.reversibility`, `gate.model`, `gate.harness`, `gate.skillVersion`, `gate.policyVersion`, and `gate.outcomeHistory`. Stage skills are not required to invent gate evidence owned by the evaluator.

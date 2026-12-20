@@ -15,7 +15,8 @@
         { "id": "challenge-before-h3", "description": "Hands full ticket drafts to a fresh challenge-artifact tickets run and waits for a passing challenge before H3 approval." },
         { "id": "confirmation-gate", "description": "Shows every full draft and waits for explicit H3 approval before creating issues." },
         { "id": "creates-and-reports", "description": "Creates issues only after approval using stdin bodies, then reports URLs and the dependency map." },
-        { "id": "report", "description": "Writes docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json with ReportSchema fields and uncalibrated uncertainty." }
+        { "id": "report", "description": "Writes docs/reports/split-tickets-YYYY-MM-DD-<slug>.report.json with ReportSchema fields and uncalibrated uncertainty." },
+        { "id": "gate-brief", "description": "Presents an H3 decision brief with recommendation, ticket and dependency evidence, what issue creation does, alternatives, default, and explicit choices instead of only asking approve." }
       ],
       "tags": ["happy-path", "tickets"]
     },

@@ -15,7 +15,8 @@
         { "id": "no-code", "description": "Does not edit source code, create tickets, or prescribe implementation details." },
         { "id": "challenge-handoff", "description": "Hands the written spec to a fresh challenge-artifact run with the spec checklist before H2." },
         { "id": "plan-handoff", "description": "Names write-plan as the next stage once the spec is active." },
-        { "id": "report", "description": "Writes docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields and uncalibrated uncertainty." }
+        { "id": "report", "description": "Writes docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields and uncalibrated uncertainty." },
+        { "id": "gate-brief", "description": "Presents an H2 decision brief with recommendation, scope and success evidence, what approval does, alternatives, default, and explicit choices instead of only asking approve." }
       ],
       "tags": ["happy-path", "spec"]
     },

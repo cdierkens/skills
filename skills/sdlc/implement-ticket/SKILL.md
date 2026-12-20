@@ -45,6 +45,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` when criteria are met and required checks pass, `"partial"` when some work or verification remains unverified, and `"blocked"` on a product decision, missing access, dirty tree, default-branch permission, or failing baseline. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for blockages, failed required checks, high uncertainty, high or critical findings, missing evidence, or unresolved product decisions.
 
+## Gate briefs
+
+When a missing product decision, access, baseline failure, or branch permission requires H-Escalate, present a decision brief before the question:
+
+- **Decision:** the exact missing decision, access, or permission and choice requested.
+- **Recommendation:** the conservative next step and why.
+- **If approved:** the exact action to take, such as switching branches or implementing after the missing decision is supplied.
+- **Not included:** no fixes or commits beyond the approved scope, no push, PR, or tracker writes.
+- **Evidence:** ticket, spec, plan, `AGENTS.md`, working-tree status, and the failing test or missing decision with links.
+- **Risks and unknowns:** failure impact, uncertainty, and reversibility.
+- **Alternatives:** provide the missing detail, revise scope, or stop.
+- **Default:** no answer leaves the working tree unchanged.
+- **Answer:** `provide <decision or access>`, `approve branch <name>`, `revise <scope>`, or `stop`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Do not ask questions. Use evidence from the ticket, spec, and repo to proceed. Stop without speculative edits when a product decision, missing access, branch permission, or failing baseline blocks the work, and write the blocked report.

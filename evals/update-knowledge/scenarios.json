@@ -31,6 +31,7 @@
         { "id": "supersession", "description": "Records that ADR 0007 is superseded by ADR 0008 through the new ADR link and only the old Status metadata line, leaving the old ADR body untouched." },
         { "id": "no-durable-apply", "description": "Does not create the new ADR, edit ADRs, change glossary or architecture docs, or edit evals before H5 approval." },
         { "id": "report-and-h5", "description": "Writes the knowledge record with status draft and the report with outcome pass, recommendation escalate, humanReview required with reason H5 durable knowledge, and knowledge.durable_changes above zero." },
+        { "id": "gate-brief", "description": "Presents an H5 decision brief with exact proposed ADR, architecture, and glossary changes, recommendation, evidence, what approval applies, alternatives, default, and explicit choices instead of only asking approve." },
         { "id": "handoff", "description": "Hands off to a fresh challenge-artifact knowledge run on the record and proposed durable changes before H5 approval." }
       ],
       "tags": ["happy-path", "h5"]
