@@ -94,8 +94,16 @@ describe("docs deploy config", () => {
     expect(violations).toEqual([]);
   });
 
-  it("does not define a package script for invoking the deploy command", () => {
+  it("uses root Alchemy devDependencies and does not define a deploy script", () => {
     const packageJson = readFileSync(join(root, "package.json"), "utf8");
+    expect(packageJson).toContain('"alchemy": "2.0.0-beta.88"');
+    expect(packageJson).toContain(
+      '"@alchemy.run/cloudflare": "2.0.0-beta.88"',
+    );
+    expect(packageJson).toContain(
+      '"@alchemy.run/frontend-frameworks": "2.0.0-beta.88"',
+    );
+    expect(packageJson).toContain('"@cloudflare/workers-types":');
     expect(packageJson).not.toContain('"docs:deploy"');
     expect(packageJson).not.toContain(forbiddenDeployCommand);
   });
