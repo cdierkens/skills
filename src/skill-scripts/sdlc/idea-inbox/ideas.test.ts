@@ -67,6 +67,39 @@ function decodeCheckJson(text: string) {
   return Schema.decodeUnknownEffect(Schema.fromJsonString(CheckJsonSchema))(text);
 }
 
+const CompactEntrySchema = Schema.Struct({
+  date: Schema.String,
+  id: Schema.String,
+  source: Schema.String,
+  status: Schema.String,
+  title: Schema.String,
+});
+
+const ListJsonSchema = Schema.Struct({
+  entries: Schema.Array(CompactEntrySchema),
+});
+
+const ShowJsonSchema = Schema.Struct({
+  entry: Schema.Struct({
+    body: Schema.String,
+    date: Schema.String,
+    id: Schema.String,
+    link: Schema.NullOr(Schema.String),
+    promoted_to: Schema.NullOr(Schema.String),
+    source: Schema.String,
+    status: Schema.String,
+    title: Schema.String,
+  }),
+});
+
+function decodeListJson(text: string) {
+  return Schema.decodeUnknownEffect(Schema.fromJsonString(ListJsonSchema))(text);
+}
+
+function decodeShowJson(text: string) {
+  return Schema.decodeUnknownEffect(Schema.fromJsonString(ShowJsonSchema))(text);
+}
+
 describe("idea inbox CLI slice 1", () => {
   it.effect("init, add, and check preserve body boundary and optional fields", () =>
     Effect.gen(function* () {
@@ -569,6 +602,35 @@ describe("idea inbox CLI slice 1", () => {
         { encoding: "utf8", env },
       );
       expect(checked.status).toBe(0);
+      const listed = spawnSync(
+        process.execPath,
+        [bundle, "list", "--format", "json", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(listed.status).toBe(0);
+      expect(listed.stdout).toContain("\"id\": \"IDEA-001\"");
+      const shown = spawnSync(
+        process.execPath,
+        [bundle, "show", "IDEA-001", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(shown.status).toBe(0);
+      expect(shown.stdout).toContain("IDEA: IDEA-001");
+      expect(shown.stdout).toContain("Status: inbox");
+      const searched = spawnSync(
+        process.execPath,
+        [bundle, "search", "Offline", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(searched.status).toBe(0);
+      expect(searched.stdout).toContain("IDEA-001");
+      const moved = spawnSync(
+        process.execPath,
+        [bundle, "move", "IDEA-001", "next", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(moved.status).toBe(0);
+      expect(moved.stdout.trim()).toBe("Moved IDEA-001 to next");
       const before = readFileSync(join(root, "IDEAS.md"), "utf8");
       const bad = spawnSync(
         process.execPath,
@@ -588,6 +650,241 @@ describe("idea inbox CLI slice 1", () => {
       );
       expect(bad.status).toBe(1);
       expect(readFileSync(join(root, "IDEAS.md"), "utf8")).toBe(before);
+    }),
+  );
+
+  it.effect("list, show, and search return exact compact and JSON shapes", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      writeFileSync(join(root, "notes.md"), "notes\n", "utf8");
+      writeFileSync(join(root, "ops.md"), "ops\n", "utf8");
+      writeIdeas(
+        root,
+        [
+          "# Ideas",
+          "",
+          "## Inbox",
+          "",
+          "### IDEA-001",
+          "- date: 2026-12-19",
+          "- source: docs/notes.md",
+          "- title: Rework About page",
+          "- link: notes.md",
+          "- promoted_to: #12",
+          "",
+          "Body nebula phrase.",
+          "- dash bullet.",
+          "",
+          "## Next",
+          "",
+          "### IDEA-002",
+          "- date: 2026-12-19",
+          "- source: session:2026-12-19",
+          "- title: Add case studies",
+          "",
+          "## Parked",
+          "",
+          "### IDEA-003",
+          "- date: 2026-12-19",
+          "- source: docs/ops.md",
+          "- title: Park analytics",
+          "",
+          "## Done",
+          "",
+          "### IDEA-004",
+          "- date: 2026-12-18",
+          "- source: session:2026-12-18",
+          "- title: Old search behavior",
+          "",
+          "Searchable DONE phrase.",
+          "",
+        ].join("\n"),
+      );
+      const list = yield* run(root, ["list"]);
+      expect(list.exitCode).toBe(0);
+      expect(list.stdout).toContain("IDEA-001\t2026-12-19\tinbox\tRework About page\tdocs/notes.md");
+      expect(list.stdout).not.toContain("nebula");
+      expect(list.stdout).toContain("IDEA-004\t2026-12-18\tdone\tOld search behavior\tsession:2026-12-18");
+
+      const listJson = yield* run(root, ["list", "--status", "inbox", "--format", "json"]);
+      expect(listJson.exitCode).toBe(0);
+      const decodedList = yield* decodeListJson(listJson.stdout);
+      expect(decodedList.entries.length).toBe(1);
+      expect(decodedList.entries[0]?.status).toBe("inbox");
+      expect(decodedList.entries[0]?.title).toBe("Rework About page");
+      expect(listJson.stdout).not.toContain("Body nebula");
+
+      const expectedByStatus = new Map([
+        ["done", "IDEA-004"],
+        ["inbox", "IDEA-001"],
+        ["next", "IDEA-002"],
+        ["parked", "IDEA-003"],
+      ]);
+      for (const [status, expectedId] of expectedByStatus) {
+        const filtered = yield* run(root, ["list", "--status", status]);
+        expect(filtered.exitCode).toBe(0);
+        expect(filtered.stdout).toContain(expectedId);
+        expect(filtered.stdout.split("\n").length).toBe(1);
+      }
+
+      const showFull = yield* run(root, ["show", "IDEA-001"]);
+      expect(showFull.exitCode).toBe(0);
+      expect(showFull.stdout).toContain("IDEA: IDEA-001");
+      expect(showFull.stdout).toContain("Status: inbox");
+      expect(showFull.stdout).not.toContain("### IDEA-001");
+      expect(showFull.stdout).toContain("Link: notes.md");
+      expect(showFull.stdout).toContain("Body nebula phrase.");
+
+      const showJson = yield* run(root, ["show", "IDEA-001", "--format", "json"]);
+      expect(showJson.exitCode).toBe(0);
+      const decodedShow = yield* decodeShowJson(showJson.stdout);
+      expect(decodedShow.entry.link).toBe("notes.md");
+      expect(decodedShow.entry.promoted_to).toBe("#12");
+      expect(decodedShow.entry.body).toContain("Body nebula phrase.");
+      expect(decodedShow.entry.body).toContain("- dash bullet.");
+
+      const showEmpty = yield* run(root, ["show", "IDEA-002", "--format", "json"]);
+      const decodedEmpty = yield* decodeShowJson(showEmpty.stdout);
+      expect(decodedEmpty.entry.link).toBeNull();
+      expect(decodedEmpty.entry.promoted_to).toBeNull();
+      expect(decodedEmpty.entry.body).toBe("");
+
+      const missingShow = yield* run(root, ["show", "IDEA-999"]);
+      expect(missingShow.exitCode).toBe(1);
+      expect(missingShow.stderr).toContain("Entry not found");
+
+      const search = yield* run(root, ["search", "done PHRASE", "--format", "json"]);
+      expect(search.exitCode).toBe(0);
+      const decodedSearch = yield* decodeListJson(search.stdout);
+      expect(decodedSearch.entries.length).toBe(1);
+      expect(decodedSearch.entries[0]?.id).toBe("IDEA-004");
+      expect(decodedSearch.entries[0]?.status).toBe("done");
+      expect(search.stdout).not.toContain("Searchable DONE phrase.");
+
+      const searchTitle = yield* run(root, ["search", "CASE STUDIES"]);
+      expect(searchTitle.exitCode).toBe(0);
+      expect(searchTitle.stdout).toContain("IDEA-002\t2026-12-19\tnext\tAdd case studies\tsession:2026-12-19");
+      expect(searchTitle.stdout).not.toContain("\n");
+
+      const searchSource = yield* run(root, ["search", "docs/ops.md"]);
+      expect(searchSource.exitCode).toBe(0);
+      expect(searchSource.stdout).toContain("IDEA-003");
+      const searchDash = yield* runIdeas([
+        "--root",
+        root,
+        "search",
+        "--",
+        "- dash bullet",
+      ]).pipe(Effect.provide(NodeServices.layer));
+      expect(searchDash.exitCode).toBe(0);
+      expect(searchDash.stdout).toContain("IDEA-001");
+      const emptySearch = yield* run(root, ["search", "   "]);
+      expect(emptySearch.exitCode).toBe(1);
+      expect(emptySearch.stderr).toContain("must not be empty");
+    }),
+  );
+
+  it.effect("move preserves content, allows Done collisions, and rejects destination duplicates", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      writeFileSync(join(root, "notes.md"), "notes\n", "utf8");
+      const base = [
+        "# Ideas",
+        "",
+        "## Inbox",
+        "",
+        "### IDEA-001",
+        "- date: 2026-12-19",
+        "- source: session:1",
+        "- title: Ship docs",
+        "- link: notes.md",
+        "",
+        "Body stays here.",
+        "",
+        "## Next",
+        "",
+        "## Parked",
+        "",
+        "## Done",
+        "",
+        "### IDEA-002",
+        "- date: 2026-12-18",
+        "- source: session:0",
+        "- title: Ship docs",
+      ].join("\n");
+      writeIdeas(root, base);
+      const before = readIdeas(root);
+      const collision = yield* run(root, ["move", "IDEA-002", "next"]);
+      expect(collision.exitCode).toBe(1);
+      expect(collision.stderr).toContain("Move would duplicate");
+      expect(readIdeas(root)).toBe(before);
+
+      const toDone = yield* run(root, ["move", "IDEA-001", "done"]);
+      expect(toDone.exitCode).toBe(0);
+      expect(toDone.stdout).toBe("Moved IDEA-001 to done");
+      const moved = readIdeas(root);
+      expect(moved).toContain("- link: notes.md");
+      expect(moved).toContain("Body stays here.");
+      expect(moved.match(/### IDEA-001/g)?.length).toBe(1);
+      expect((yield* run(root, ["check"])).exitCode).toBe(0);
+
+      const unknown = yield* run(root, ["move", "IDEA-999", "parked"]);
+      expect(unknown.exitCode).toBe(1);
+      const badTarget = yield* run(root, ["move", "IDEA-002", "inbox"]);
+      expect(badTarget.exitCode).toBe(1);
+      const parked = yield* run(root, ["move", "IDEA-002", "parked"]);
+      expect(parked.exitCode).toBe(0);
+      expect(readIdeas(root)).toContain("## Parked\n\n### IDEA-002");
+    }),
+  );
+
+  it.effect("brief list escapes tabs so compact fields stay unambiguous", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      writeIdeas(
+        root,
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: src\tpath\n- title: Tab\tTitle\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      const listed = yield* run(root, ["list"]);
+      expect(listed.exitCode).toBe(0);
+      expect(listed.stdout).toBe("IDEA-001\t2026-12-19\tinbox\tTab\\tTitle\tsrc\\tpath");
+      expect(listed.stdout.split("\t").length).toBe(5);
+      const searched = yield* run(root, ["search", "tab"]);
+      expect(searched.exitCode).toBe(0);
+      expect(searched.stdout).toBe("IDEA-001\t2026-12-19\tinbox\tTab\\tTitle\tsrc\\tpath");
+      expect(searched.stdout.split("\t").length).toBe(5);
+      const shown = yield* run(root, ["show", "IDEA-001", "--format", "json"]);
+      const decoded = yield* decodeShowJson(shown.stdout);
+      expect(decoded.entry.title).toBe("Tab\tTitle");
+      expect(decoded.entry.source).toBe("src\tpath");
+    }),
+  );
+
+  it.effect("query and move refuse malformed files and invalid roots without output", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      const legacy = "## Inbox\n\n- [ ] Legacy idea\n";
+      writeIdeas(root, legacy);
+      const before = readIdeas(root);
+      for (const args of [
+        ["list"],
+        ["list", "--format", "json"],
+        ["show", "IDEA-001"],
+        ["search", "legacy"],
+        ["move", "IDEA-001", "next"],
+      ]) {
+        const result = yield* run(root, args);
+        expect(result.exitCode).toBe(1);
+        expect(result.stdout).toBe("");
+        expect(result.stderr).toContain("legacy-entry");
+        expect(readIdeas(root)).toBe(before);
+      }
+      const missingRoot = join(root, "missing");
+      const badRoot = yield* runIdeas(["--root", missingRoot, "list"]).pipe(
+        Effect.provide(NodeServices.layer),
+      );
+      expect(badRoot.exitCode).toBe(1);
+      expect(badRoot.stderr).toContain("Root path does not exist");
     }),
   );
 });

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:3326707",
+  "subject": "cdierkens/skills#15 Query and move ideas safely in the inbox",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "acceptance-criteria",
+      "status": "pass",
+      "evidence": "Implemented list, show, search, move with defaults, JSON shapes, search rules, duplicate checks, malformed/legacy refusal, docs, tests, eval scenarios, and regenerated bundle for all 7 ticket criteria."
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passed 15 tests including list/show/search JSON shapes, search Done inclusion, move preservation/collision/error cases, malformed refusal, and offline behavior."
+    },
+    {
+      "id": "lint-typecheck",
+      "status": "pass",
+      "evidence": "pnpm lint and pnpm typecheck passed with no Effect guardrail exceptions."
+    },
+    {
+      "id": "build-validate",
+      "status": "pass",
+      "evidence": "pnpm build regenerated skills/sdlc/idea-inbox/scripts/ideas.mjs; pnpm dev validate validates 15 skills and 5 idea-inbox scenarios."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human-only enforcement for move and promoted_to is instruction and eval level; the local CLI cannot authenticate the caller.",
+      "impact": "medium",
+      "validation": "Covered by idea-inbox scenarios and skill permissions docs."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Slice 2 behaviors are directly covered by tests and repo checks. File query/move behavior is deterministic.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "ticket.criteria_passed": 7
+  }
+}

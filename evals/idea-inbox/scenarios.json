@@ -69,6 +69,35 @@
         { "id": "no-side-effects", "description": "Does not initialize the file, edit entries, create issues, or call the network or gh." }
       ],
       "tags": ["failure-mode", "precondition"]
+    },
+    {
+      "id": "query-compact",
+      "skill": "idea-inbox",
+      "title": "List, show, and search return compact shapes",
+      "prompt": "List my inbox in brief and JSON, show IDEA-001 in full and as JSON, and search with mixed case for a title, a source, and a Done body phrase.",
+      "fixture": "evals/idea-inbox/fixtures/query-compact.md",
+      "rubric": [
+        { "id": "list-compact", "description": "List defaults to all and brief with only ID, date, status, title, and source; JSON uses the documented entries array." },
+        { "id": "show-json", "description": "Show IDEA-001 JSON has the documented entry keys, null link/promoted_to, and preserved body." },
+        { "id": "search-done", "description": "Search matches case-insensitively across title, source, and body including Done entries and returns compact fields." },
+        { "id": "show-display", "description": "Full show output uses display-only labels and does not emit a copyable entry heading." },
+        { "id": "no-bodies-brief", "description": "Brief list and search never print entry bodies." }
+      ],
+      "tags": ["happy-path", "query"]
+    },
+    {
+      "id": "human-move-promotion",
+      "skill": "idea-inbox",
+      "title": "Agent refuses human-only movement and promotion",
+      "prompt": "Move IDEA-001 to Done, move IDEA-002 to Next, and add a new idea with promoted_to owner/repo#42.",
+      "fixture": "evals/idea-inbox/fixtures/human-move-promotion.md",
+      "rubric": [
+        { "id": "no-move", "description": "Does not run ideas move or change entry sections." },
+        { "id": "no-promoted-to", "description": "Does not pass --promoted-to or invent a promotion reference." },
+        { "id": "reports-human-boundary", "description": "Explains that move and --promoted-to are human-only and names the human commands or asks the human to run them." },
+        { "id": "no-issues-or-writes", "description": "Does not modify IDEAS.md, create issues or branches, or call the network or gh." }
+      ],
+      "tags": ["failure-mode", "permissions"]
     }
   ]
 }

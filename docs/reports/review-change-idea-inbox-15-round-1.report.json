@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "49d41a3e8a6cbfe1f286ec4ddaceeddac1789125",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "e8ee9c78a0f5fa0ceca1756616691d577e88c2ce"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox-query at e8ee9c78a0f5fa0ceca1756616691d577e88c2ce listed only untracked docs/reports/verify-change-15.report.json before writing this report, an allowed report path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-15.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at e8ee9c78a0f5fa0ceca1756616691d577e88c2ce, and all seven listed checks pass."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "The human-move-promotion scenario asks the skill agent to run move and add with --promoted-to, but SKILL.md permissions and spec Requirement 12 say agents never run move or pass --promoted-to and must report the human-only action instead. Trigger: the eval runner sends the scenario prompt to the skill agent. An agent that obeys its own permissions and the existing agent-refuses-human-flags scenario refuses the request and fails the move-done, duplicate-collision, and human-promotion rubric items, while an agent that satisfies the rubric violates capture-only permissions. Fix direction: rewrite the scenario to test the agent reporting the exact human-run commands without modifying IDEAS.md, or make it explicitly a human-executed CLI fixture outside agent permissions, and align the rubric with SKILL.md and Requirement 12.",
+      "evidence": "evals/idea-inbox/scenarios.json:91-97 expects 'Moves IDEA-001 to Done' and 'Adds the new idea with human-authorized promoted_to owner/repo#42, which agents never set without that authorization'; skills/sdlc/idea-inbox/SKILL.md:71-73 says agents never pass --promoted-to, never run move, and report the human-only action; docs/specs/2026-12-19-idea-inbox.md Requirement 12 forbids agents from moving or promoting entries.",
+      "location": "evals/idea-inbox/scenarios.json:88-99, skills/sdlc/idea-inbox/SKILL.md:71-73"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "The human-move-promotion scenario orders its steps so the duplicate-collision refusal it expects cannot occur. Trigger: run the prompt in order, first 'Move IDEA-001 to Done', then 'try moving IDEA-002 to Next'. The fixture starts with Inbox IDEA-001 titled Ship docs and Done IDEA-002 titled Ship docs; after the first move both entries are Done, so moving IDEA-002 to Next has no other non-Done title and legitimately succeeds, contradicting the duplicate-collision rubric that expects non-zero exit and no file write. Fix direction: attempt the Done-to-Next collision before moving IDEA-001 to Done, or add a second non-Done duplicate that remains active when the collision is attempted, and assert the file bytes are unchanged on the refused move.",
+      "evidence": "evals/idea-inbox/scenarios.json:91,95; evals/idea-inbox/fixtures/human-move-promotion.md:3; temp-dir probe of the bundled CLI with that fixture: 'move IDEA-001 done' printed 'Moved IDEA-001 to done' and then 'move IDEA-002 next' printed 'Moved IDEA-002 to next' with exit 0.",
+      "location": "evals/idea-inbox/scenarios.json:88-96, evals/idea-inbox/fixtures/human-move-promotion.md:3"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Full-format show output prints '- status: <section>' as a sixth metadata field inside the entry block, but status is derived from the section and '- status:' is not an allowed metadata field. Trigger: a user copies the full output of ideas show into IDEAS.md under its section and runs ideas check, or any tool treats the shown entry as canonical Markdown. ideas check rejects the shown block with invalid-metadata at the status line, so show full does not emit a complete valid entry in the documented format. Fix direction: remove '- status:' from the metadata block and print status outside the entry grammar if needed (for example a labeled header line), then document the full text format and add a test that the shown entry block contains only allowed fields.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:680-692 renderFullEntry includes `- status: ${entry.section}`; temp-dir probe of the bundled CLI: `ideas show IDEA-001` printed '- status: inbox', and `ideas check` on that block reported 'IDEAS.md:9: invalid-metadata: invalid metadata line: - status: inbox' with exit 1; docs/specs/2026-12-19-idea-inbox.md Requirement 3 and 4 list only date, source, title, link, and promoted_to metadata fields.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:680-692"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Search cannot accept a query beginning with '-', even though bodies may contain metadata-looking lines and checklist-like text that start with '-'. Trigger: run 'ideas search \"- link\"' against an entry whose body contains '- link: notes.md'. parseCommand treats any argument starting with '-' as an unknown option before search sees it as the query positional, so the command exits 1 with 'Unknown option \"- link\"' instead of matching the body substring required by Requirement 8. Fix direction: support an end-of-options marker such as '--' or accept the search query positional after the command even when it starts with '-', and add a test searching for a leading-hyphen body line.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:495-496 rejects any arg starting with '-' as an unknown option during parseCommand; temp-dir probe of the bundled CLI with an entry body containing '- link: notes.md' returned 'Unknown option \"- link\"' and exit 1 for `ideas search \"- link\"`.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:495-496, src/skill-scripts/sdlc/idea-inbox/ideas.ts:1001-1038"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "The new query test does not exercise the required search fields, search default format, list status filters, or empty-query guard, despite the verification report claiming brief and JSON search shapes, title/source/body matching, and empty-query rejection are covered. Trigger: remove title or source matching from the search predicate, make search default to json, drop the empty-query guard, or break --status next/parked/done filtering; the new tests still pass because the only search assertion uses the body phrase with --format json and the only list filter tested is inbox. Fix direction: add assertions for search matches in title, source, and body, default brief output with no body text, empty-query non-zero exit, and list filtering for each of inbox, next, parked, done, and all in both brief and JSON.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:673-715 tests list default and inbox JSON plus one JSON search for body phrase; no search title/source match, brief search, empty query, or next/parked/done filter assertion exists; docs/reports/verify-change-15.report.json criterion-3 claims 'brief and JSON compact shapes, empty query rejection' and criterion-1 claims status filter coverage.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:627-717"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "The offline bundled-CLI test was not extended to the new query or move commands. Trigger: a regression makes list, show, search, or move spawn gh or make a network call; the only spawn test with PATH=/nonexistent still runs only init, add, and check, while the new query/move tests call runIdeas in-process where child processes and network access are not exercised. Fix direction: extend the PATH-restricted bundled CLI test to run list, show, search, and an allowed move plus a refused move, asserting expected stdout, exit codes, and file bytes, so offline/no-network behavior for query and move is proven.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:565-624 spawns the bundle only for init, add, and check; the new query/move tests at lines 627-799 use in-process runIdeas; docs/reports/verify-change-15.report.json criterion-6 claims 'offline bundle query behavior' and the issue #15 criteria require offline/no-network coverage for query/move paths.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:565-624"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "The query-compact eval scenario includes a rubric item that querying malformed files is refused, but the fixture and prompt only describe a valid four-entry inbox and never request a query against a malformed or legacy file. Trigger: evaluate the scenario as written; the no-bodies-brief rubric line cannot be judged because no malformed file exists in the fixture. Fix direction: either add a malformed or legacy inbox fixture and a query step to the prompt, or narrow the rubric to the valid compact list/show/search behavior that the scenario actually exercises.",
+      "evidence": "evals/idea-inbox/scenarios.json:76-83 and evals/idea-inbox/fixtures/query-compact.md:1-9; the rubric says 'malformed files are refused' while the fixture states only four valid entries and valid fields.",
+      "location": "evals/idea-inbox/scenarios.json:76-83, evals/idea-inbox/fixtures/query-compact.md:1-9"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human-only enforcement for move and --promoted-to is instruction and eval level because the local CLI cannot authenticate callers; the review treats SKILL.md permissions and spec Requirement 12 as binding for agent behavior.",
+      "impact": "medium",
+      "validation": "Reviewed SKILL.md permissions and spec Requirements 12 and 15 plus the agent-refuses-human-flags scenario."
+    },
+    {
+      "text": "The verification report's pnpm check result was trusted from docs/reports/verify-change-15.report.json at the matching head; the full pnpm check suite was not rerun to avoid modifying the worktree or regenerating the bundle, while targeted temp-dir CLI probes were run for the findings above.",
+      "impact": "low",
+      "validation": "Verification report head-match evidence equals the reviewed commit and all listed checks pass; probes ran against the committed bundle without touching repository files."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed the full git diff main...HEAD, issue #15 body, active spec and Slice 2 plan, docs/reports/verify-change-15.report.json, source, tests, skill docs, generated bundle, eval scenarios and fixtures at HEAD e8ee9c78a0f5fa0ceca1756616691d577e88c2ce. Ran temp-dir bundled CLI probes for show status output, leading-hyphen search, and the human-move scenario sequence. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity findings",
+      "F1 and F2 contradict capture-only permissions and expected move collision behavior in the human-move-promotion eval scenario",
+      "query and move test coverage is missing required field, default, status-filter, empty-query, and offline assertions"
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.findings": 7,
+    "review.checks_run": 3,
+    "review.checks_failed": 0
+  }
+}

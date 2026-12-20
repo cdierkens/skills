@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "9680bd1e73cc979dd9e213bcba2ef64edbf7efe8"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8 listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path, before this review report was written."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8, and all listed checks pass."
+    },
+    {
+      "id": "round-7-fix",
+      "status": "pass",
+      "evidence": "ideas.test.ts:517-530 now seeds both duplicate IDEA-001 entries with - link: missing-one.md at rendered line 9 and - link: missing-two.md at rendered line 15, and asserts both IDEAS.md:9: invalid-link and IDEAS.md:15: invalid-link plus no IDEAS.md:0:. With the pre-fix ID-keyed fieldLines map the second entry would overwrite the first entry's lines and the line 9 assertion would fail, so R7-F1 is fixed and guarded."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "The 9680bd1 change touches only ideas.test.ts and report files. ideas.ts uses Effect FileSystem, Path, Console, and runCli with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports; pnpm lint and pnpm typecheck reported passing in the verification report."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files. skills/sdlc/idea-inbox/scripts/ideas.mjs matches the entry.line-keyed fieldLines source, and the generated bundle freshness check passed in pnpm check per docs/reports/verify-change-14.report.json."
+    },
+    {
+      "id": "spec-fit",
+      "status": "pass",
+      "evidence": "Requirements 1-6, 10-11, 12 for implemented commands, 14, 17, and 19 pass for init, add, and check; deferred list, show, search, move, handoff convention, and full eval coverage remain out of Slice 1 scope per docs/plans/2026-12-19-idea-inbox.md:53."
+    },
+    {
+      "id": "correctness",
+      "status": "pass",
+      "evidence": "Reviewed the full diff main...HEAD at 9680bd1; fieldLines is keyed by entry.line in ideas.ts:55,237,317,590,597 and candidate validation uses line key 0 at ideas.ts:789. Prior round probes for invalid-link lines, duplicate-id diagnostics, and refused writes were not contradicted by the only source-adjacent change, a test-only edit."
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passed 12 tests at HEAD 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8; the duplicate-ID regression test now fails against the pre-fix ID-keyed implementation as described in round-7-fix."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to later issues except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of Slice 1 scope."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (12 tests pass) locally. Did not rerun pnpm check, lint, typecheck, build, or validate to avoid modifying the worktree or regenerating committed bundles; those results rely on docs/reports/verify-change-14.report.json at matching head 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8.",
+      "impact": "low",
+      "validation": "The verification report head-match evidence equals the reviewed commit and reports pnpm check passing."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD, the f48efe0 to 9680bd1 changes, issue #14 body, active spec and Slice 1 plan, prior round reports, docs/reports/verify-change-14.report.json, source, tests, skill docs, generated bundle, and eval scenarios at HEAD 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8. Ran local vitest for ideas.test.ts. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 8,
+    "review.findings": 0,
+    "review.checks_run": 9,
+    "review.checks_failed": 0
+  }
+}

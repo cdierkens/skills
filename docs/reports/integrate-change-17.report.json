@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "integrate-change",
+  "skillVersion": "git:acd8d36",
+  "subject": "cdierkens/skills#17 feat/idea-inbox 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "tracker-config",
+      "status": "pass",
+      "evidence": "docs/agents/issue-tracker.md exists with GitHub provider, merge with --match-head-commit, PR read/checks, issue read/close operations."
+    },
+    {
+      "id": "h4-approval",
+      "status": "pass",
+      "evidence": "Direct user instruction 'Ok merge it' on PR #17 after review and checks; trusted direct approval."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed head 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8 equals PR headRefOid."
+    },
+    {
+      "id": "verification-pass",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json outcome pass, recommendation proceed, head-match 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8, pnpm check exit 0."
+    },
+    {
+      "id": "review-pass",
+      "status": "pass",
+      "evidence": "docs/reports/review-change-idea-inbox-14-round-8.report.json outcome pass, recommendation proceed, review.round 8, head-match 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8."
+    },
+    {
+      "id": "review-gates",
+      "status": "pass",
+      "evidence": "Review humanReview.required false with empty reasons and openQuestions empty; verification-gate pass."
+    },
+    {
+      "id": "checks-green",
+      "status": "pass",
+      "evidence": "GitHub PR check 'check' passed for head 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8."
+    },
+    {
+      "id": "mergeable",
+      "status": "pass",
+      "evidence": "PR #17 was OPEN, MERGEABLE, mergeStateStatus CLEAN at reviewed head."
+    },
+    {
+      "id": "merge",
+      "status": "pass",
+      "evidence": "Ran gh pr merge 17 --squash --delete-branch --match-head-commit 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8 once. Remote merge succeeded at 2026-12-20T01:49:02Z with mergeCommit acd8d36109e8cc7fb84de6fa177fd32273b75115; local checkout step reported dirty report files and skipped local branch deletion, recorded as non-remote cleanup issue only."
+    },
+    {
+      "id": "issues-closed",
+      "status": "pass",
+      "evidence": "Closing issue cdierkens/skills#14 read back as CLOSED; no unrelated issues closed."
+    },
+    {
+      "id": "post-state",
+      "status": "pass",
+      "evidence": "PR #17 state MERGED, mergedAt present, mergeCommit.oid acd8d36109e8cc7fb84de6fa177fd32273b75115, headRefOid 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8; main fast-forwarded to acd8d36 and local branch removed after syncing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "gh pr merge local checkout cleanup failed because docs/reports files were dirty in the working tree after the remote merge; the PR merged and issue closed correctly, and local cleanup was completed manually.",
+      "evidence": "gh pr merge output: failed to run git: Your local changes to docs/reports/verify-change-14.report.json would be overwritten by checkout. PR readback showed MERGED at reviewed head; local branch deleted after restoring report files.",
+      "location": "docs/reports/verify-change-14.report.json"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The final verify and review round 8 reports were left uncommitted until after merge to preserve head-match equality with reviewed commit 9680bd1; they are carried forward on the next branch.",
+      "impact": "low",
+      "validation": "Committed on feat/idea-inbox-query after main sync."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All prerequisites were verified, remote merge state, commit SHA, and issue closure were read back after merging, and CI was green before merge.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "integrate.issues_closed": 1,
+    "integrate.review_round": 8
+  }
+}

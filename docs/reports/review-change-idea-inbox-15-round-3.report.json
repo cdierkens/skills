@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:5bf580676d499abe991ce6d6333dd824cfc6d33707fb8a1c4d6751a53045248c",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "4a863b2cfd1b3775dbed1e5c17282ed266cfce96"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on feat/idea-inbox-query at 4a863b2cfd1b3775dbed1e5c17282ed266cfce96 listed only modified docs/reports/verify-change-15.report.json, an allowed docs/reports/*.report.json path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-15.report.json in the working tree has outcome pass, recommendation proceed, humanReview.required false, head-match pass with evidence 4a863b2cfd1b3775dbed1e5c17282ed266cfce96, and all checks pass: tree-clean, command-pnpm-check, and criteria 1 through 7."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "The new brief renderer joins ID, date, status, title, and source with raw tab characters, while title and source validation rejects only CR and LF and accepts tabs. Trigger: add or check in a valid entry whose title or source contains a tab, for example `ideas add --title $'With\\tTab' --source notes.md`, then run `ideas list` or `ideas search` with the default brief format. Consequence: the CLI prints six tab-separated columns such as `IDEA-002\\t2026-12-20\\tinbox\\tWith\\tTab\\tnotes.md`, so a consumer splitting the documented compact fields cannot recover the title and source boundary; JSON output is unaffected. Fix direction: reject tabs in title and source or escape them in the brief serializer and document the brief encoding, and add a test with a tab-containing title or source covering both list and search.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:655-661 renderBrief joins fields with \"\\t\"; src/skill-scripts/sdlc/idea-inbox/ideas.ts:1142-1150 validateSingleLine only rejects \\n and \\r; temp-dir probe of the bundled CLI accepted title With<TAB>Tab and `list` exited 0 with `IDEA-002\\t2026-12-20\\tinbox\\tWith\\tTab\\tnotes.md`; src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:656-785 asserts tab-separated brief output without a tab-containing value.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:655-661, src/skill-scripts/sdlc/idea-inbox/ideas.ts:1142-1150, src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:656-785"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Round 2 findings F1 through F3 are resolved in 4a863b2. Show full output now uses display-only labels, documents the view as non-pasteable, and the test rejects an entry heading; SKILL.md and the query-compact rubric cover the display-only behavior. SKILL.md documents placing options before `--` with the example `search --root <repo-root> -- \"- link: notes.md\"`, and a temp-dir bundled CLI probe of that ordering exited 0 and matched the entry. The query-compact prompt now requests mixed-case searches for a title, a source, and a Done body phrase, matching the fixture and rubric.",
+      "impact": "low",
+      "validation": "Compared 4a863b2 against the round 2 report, ran pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts (15 tests passed), pnpm dev validate (15 skills), and temp-dir probes of the bundled CLI."
+    },
+    {
+      "text": "The full pnpm check result was taken from the verification report matching HEAD 4a863b2cfd1b3775dbed1e5c17282ed266cfce96 rather than rerun to avoid regenerating files; targeted tests, validation, and CLI probes were rerun independently.",
+      "impact": "low",
+      "validation": "docs/reports/verify-change-15.report.json head-match evidence equals the reviewed commit and command-pnpm-check reports pass; independent targeted tests and validation passed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed the full diff main...HEAD, issue #15 body, active spec and Slice 2 plan, round 2 report, verification report, source, tests, SKILL.md, generated bundle, eval scenarios, and fixtures at 4a863b2cfd1b3775dbed1e5c17282ed266cfce96. Ran the targeted ideas test file, pnpm dev validate, and temp-dir bundled CLI probes for the round 2 fixes and brief output with a tab-containing title. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.findings": 1,
+    "review.checks_run": 3,
+    "review.checks_failed": 0
+  }
+}
