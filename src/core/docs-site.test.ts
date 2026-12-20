@@ -1,0 +1,358 @@
+import { afterAll, beforeAll, describe, expect, it } from "@effect/vitest";
+import { Effect, Schema } from "effect";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createBuilder } from "vite";
+
+import { siteConfig } from "../../site/src/config";
+
+const root = process.cwd();
+const canonicalUrl = siteConfig.canonicalUrl;
+const repositoryUrl = siteConfig.repositoryUrl;
+let siteDist = "";
+let tempRoot = "";
+
+beforeAll(async () => {
+  tempRoot = mkdtempSync(join(tmpdir(), "chris-skills-docs-site-"));
+  siteDist = join(tempRoot, "dist");
+  const builder = await createBuilder({
+    build: { emptyOutDir: true, outDir: siteDist },
+    configFile: join(root, "site", "vite.config.ts"),
+    logLevel: "silent",
+  });
+  await builder.buildApp();
+});
+
+afterAll(() => {
+  if (tempRoot !== "") {
+    rmSync(tempRoot, { force: true, recursive: true });
+  }
+});
+
+const pages = [
+  { file: "index.html", path: "/", title: "Chris's Skills" },
+  { file: "getting-started.html", path: "/getting-started", title: "Getting started" },
+  { file: "skills.html", path: "/skills", title: "Skills" },
+  { file: "workflow.html", path: "/workflow", title: "Workflow and gates" },
+  { file: "reference.html", path: "/reference", title: "Reference" },
+  { file: "faq.html", path: "/faq", title: "FAQ and troubleshooting" },
+] as const;
+
+const navPaths = pages.map((page) => page.path);
+
+const SiteCatalogSchema = Schema.Struct({
+  skills: Schema.Array(
+    Schema.Struct({
+      bucket: Schema.String,
+      description: Schema.String,
+      id: Schema.String,
+      invocation: Schema.String,
+      path: Schema.String,
+    }),
+  ),
+});
+
+function collectSiteFiles(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      files.push(...collectSiteFiles(full));
+    } else {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hrefs(html: string): string[] {
+  return [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? "");
+}
+
+function readPage(file: string): string {
+  const full = join(siteDist, file);
+  expect(existsSync(full)).toBe(true);
+  return readFileSync(full, "utf8");
+}
+
+function sectionFor(html: string, heading: string): string {
+  const marker = `<h2>${heading}</h2>`;
+  const start = html.indexOf(marker);
+  expect(start).toBeGreaterThan(-1);
+  const end = html.indexOf("</section>", start);
+  expect(end).toBeGreaterThan(-1);
+  return html.slice(start, end);
+}
+
+function targetRowFor(html: string, target: string): string {
+  const marker = `data-target="${target}"`;
+  const start = html.indexOf(marker);
+  expect(start).toBeGreaterThan(-1);
+  const end = html.indexOf("</tr>", start);
+  expect(end).toBeGreaterThan(-1);
+  return html.slice(start, end);
+}
+
+describe("docs site", () => {
+  it.effect("builds all six prerendered pages with shared navigation and canonical metadata", () =>
+    Effect.gen(function* () {
+      for (const page of pages) {
+        const html = readPage(page.file);
+        expect(html).toContain("<!doctype html>");
+        expect(html).toMatch(/<html[^>]*lang="en"/);
+        expect(html).toMatch(new RegExp(`<title[^>]*>${escapeRegex(page.title)}`));
+        expect(html).toContain(canonicalUrl);
+        const expectedCanonical =
+          page.path === "/" ? `${canonicalUrl}/` : `${canonicalUrl}${page.path}`;
+        const canonicalTag = [...html.matchAll(/<link[^>]*>/g)]
+          .map((match) => match[0])
+          .find((tag) => tag.includes('rel="canonical"'));
+        expect(canonicalTag).toBeDefined();
+        expect(canonicalTag).toContain(`href="${expectedCanonical}"`);
+        for (const path of navPaths) {
+          expect(html).toContain(`href="${path}"`);
+        }
+        const outputHrefs = hrefs(html);
+        expect(outputHrefs.some((href) => href.startsWith("docs/"))).toBe(false);
+        expect(outputHrefs.some((href) => href.startsWith("/docs/"))).toBe(false);
+        expect(outputHrefs.some((href) => href.startsWith("../docs/"))).toBe(false);
+      }
+    }),
+  );
+
+  it("centralizes canonical URL, root base path, and GitHub links in one config", () => {
+    const config = readFileSync(join(root, "site", "src", "config.ts"), "utf8");
+    expect(siteConfig.basePath).toBe("/");
+    expect(config).toContain(`canonicalUrl: "${siteConfig.canonicalUrl}"`);
+    expect(config).toContain(`basePath: "${siteConfig.basePath}"`);
+    expect(config).toContain(`repositoryUrl: "${siteConfig.repositoryUrl}"`);
+    expect(config).toContain("githubDocUrl");
+    expect(config).not.toMatch(/astro|starlight/i);
+  });
+
+  it.effect("uses Vite and Effect UI in the root package without a second docs framework", () =>
+    Effect.gen(function* () {
+      const packageJson = readFileSync(join(root, "package.json"), "utf8");
+      const parsed = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(
+          Schema.Struct({
+            devDependencies: Schema.Record(Schema.String, Schema.String),
+          }),
+        ),
+      )(packageJson);
+      expect(parsed.devDependencies.vite).toBeDefined();
+      expect(Object.keys(parsed.devDependencies)).not.toContain("astro");
+      expect(Object.keys(parsed.devDependencies)).not.toContain(
+        "@astrojs/starlight",
+      );
+      expect(existsSync(join(root, "site", "package.json"))).toBe(false);
+      const siteFiles = collectSiteFiles(join(root, "site", "src"));
+      siteFiles.push(join(root, "site", "vite.config.ts"));
+      for (const file of siteFiles) {
+        const contents = readFileSync(file, "utf8");
+        expect(contents).not.toMatch(/from\s+["']astro|@astrojs\/starlight/i);
+      }
+    }),
+  );
+
+  it("renders landing purpose, route summary, and primary quickstart links", () => {
+    const html = readPage("index.html");
+    expect(html).toContain("Personal agent skills library");
+    expect(html).toContain("Quick");
+    expect(html).toContain("Full");
+    expect(html).toContain("Escalate from Quick to Full");
+    expect(html).toContain("Quickstart");
+    expect(html).toContain('href="/getting-started"');
+    expect(html).toContain('href="/skills"');
+  });
+
+  it("renders getting started prerequisites, commands, targets, project scope, and success checks", () => {
+    const html = readPage("getting-started.html");
+    for (const text of [
+      "Node.js 24.11.1",
+      "Node.js 22",
+      `git clone ${siteConfig.repositoryUrl}.git`,
+      "cd skills",
+      "pnpm install",
+      "pnpm dev link",
+      "pnpm dev link --check",
+      "pnpm dev validate",
+      "--target",
+      "--all-targets",
+      "--project",
+      "--check",
+      "claude",
+      "agents",
+      "opencode",
+      "copilot",
+      "cursor",
+      "gemini",
+      "codex-legacy",
+      "Success check",
+      "Default targets: claude and agents.",
+      "Optional targets: opencode, copilot, cursor, gemini, and codex-legacy.",
+    ]) {
+      expect(html).toContain(text);
+    }
+    expect(targetRowFor(html, "claude")).toContain("Default");
+    expect(targetRowFor(html, "agents")).toContain("Default");
+    for (const optionalTarget of [
+      "opencode",
+      "copilot",
+      "cursor",
+      "gemini",
+      "codex-legacy",
+    ]) {
+      expect(targetRowFor(html, optionalTarget)).toContain("Optional");
+    }
+    const projectSection = sectionFor(html, "Project scope");
+    expect(projectSection).toContain("--project");
+    expect(projectSection).toContain("project-local directories");
+    expect(projectSection).toContain("local dev links");
+    expect(projectSection).toContain("should not be committed");
+    expect(projectSection).toContain("--target with --project");
+  });
+
+  it.effect("renders the generated skills catalog grouped by bucket for all 15 skills", () =>
+    Effect.gen(function* () {
+      const raw = readFileSync(
+        join(root, "site", "src", "generated", "skills.json"),
+        "utf8",
+      );
+      const catalog = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SiteCatalogSchema),
+      )(raw);
+      expect(catalog.skills).toHaveLength(15);
+      const html = readPage("skills.html");
+      const buckets = [...new Set(catalog.skills.map((skill) => skill.bucket))];
+      expect(buckets).toEqual(["bootstrap", "engineering", "meta", "sdlc"]);
+      for (const bucket of buckets) {
+        const bucketStart = html.indexOf(`data-bucket="${bucket}"`);
+        expect(bucketStart).toBeGreaterThan(-1);
+        const nextBucket = html.indexOf('data-bucket="', bucketStart + 1);
+        const bucketHtml = html.slice(
+          bucketStart,
+          nextBucket === -1 ? html.length : nextBucket,
+        );
+        const bucketSkills = catalog.skills.filter(
+          (skill) => skill.bucket === bucket,
+        );
+        expect(bucketHtml).toContain(
+          `${bucketSkills.length} skill${bucketSkills.length === 1 ? "" : "s"}`,
+        );
+        for (const skill of bucketSkills) {
+          const cardStart = bucketHtml.indexOf(
+            `data-skill-id="${skill.id}"`,
+          );
+          expect(cardStart).toBeGreaterThan(-1);
+          const nextCard = bucketHtml.indexOf(
+            'data-skill-id="',
+            cardStart + 1,
+          );
+          const card = bucketHtml.slice(
+            cardStart,
+            nextCard === -1 ? bucketHtml.length : nextCard,
+          );
+          expect(card).toContain(skill.description);
+          expect(card).toContain(
+            `Invocation: <code>${skill.invocation}</code>`,
+          );
+          expect(card).toContain(skill.path);
+          expect(card).toContain(
+            `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${skill.path}"`,
+          );
+        }
+      }
+      expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(15);
+    }),
+  );
+
+  it("renders workflow routes, escalation triggers, gates, challenges, verification, and report evidence", () => {
+    const html = readPage("workflow.html");
+    for (const text of [
+      "Quick",
+      "Full",
+      "Escalate from Quick to Full",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "challenge-artifact",
+      "verify-change",
+      "review-change",
+      "report",
+      "evidence",
+      "uncertainty",
+      "uncalibrated",
+      "ADR 0018",
+      "H4 always requires explicit approval",
+    ]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it("renders reference commands, layout, and configured GitHub doc links", () => {
+    const html = readPage("reference.html");
+    for (const text of [
+      "pnpm dev validate",
+      "pnpm dev list",
+      "pnpm dev catalog --write",
+      "pnpm dev catalog --check",
+      "pnpm dev link",
+      "pnpm dev link --check",
+      "pnpm docs:dev",
+      "pnpm docs:build",
+      "skills/&lt;bucket&gt;/&lt;id&gt;/SKILL.md",
+      "bootstrap",
+      "engineering",
+      "meta",
+      "sdlc",
+    ]) {
+      expect(html).toContain(text);
+    }
+    for (const docPath of [
+      "docs/PLAN.md",
+      "docs/SDLC.md",
+      "docs/adr/",
+      "docs/MEASUREMENT.md",
+      "docs/EVALS.md",
+      "docs/RISKS.md",
+    ]) {
+      expect(html).toContain(
+        `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${docPath}"`,
+      );
+    }
+  });
+
+  it("renders FAQ troubleshooting, collision handling, harness compatibility, and route choice success checks", () => {
+    const html = readPage("faq.html");
+    for (const text of [
+      "link freshness",
+      "pnpm dev link --check",
+      "collision",
+      "by hand",
+      "harness",
+      "claude",
+      "opencode",
+      "Quick",
+      "Full",
+      "Success check",
+    ]) {
+      expect(html).toContain(text);
+    }
+    expect([...html.matchAll(/Success check/g)].length).toBeGreaterThanOrEqual(3);
+  });
+});

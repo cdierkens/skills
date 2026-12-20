@@ -135,7 +135,7 @@ Accepted in ADR 0009. Risks R13 and R14 track untrusted tracker content and CLI 
 
 Tracked as R11 and R12 in [docs/RISKS.md](docs/RISKS.md). Do not derail the initial scaffold for this.
 
-- [ ] Prototype a pointer-first doc map for skills, docs, and ADRs: catalog with one-line descriptions, TOC pointers, smallest-file navigation
+- [x] Prototype a pointer-first doc map for skills, docs, and ADRs: catalog with one-line descriptions, TOC pointers, smallest-file navigation
 - [ ] Measure context cost of shipped skills and docs, then set budgets
 - [ ] Design ADR statuses and compaction: active-decisions summary, supersession links, archived history
 - [ ] Add a periodic docs and ADR compaction workflow for long-running codebases
