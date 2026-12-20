@@ -27,12 +27,16 @@ A work request that owns file updates (`implement-ticket` or `update-knowledge` 
 pnpm install
 pnpm dev validate
 pnpm dev list
+pnpm dev catalog --write
+pnpm dev catalog --check
 pnpm dev link
 pnpm lint
 pnpm check
 ```
 
-`pnpm check` runs lint, typecheck, tests, build, validate, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+Repository tooling, docs, and deployment require Node.js 24.11.1 or newer (`>=24.11.1`). Installed skill scripts keep their Node.js 22 or newer runtime prerequisite.
+
+`pnpm check` runs lint, typecheck, tests, build, validate, catalog freshness, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 ## Effect guardrails (mandatory)
 

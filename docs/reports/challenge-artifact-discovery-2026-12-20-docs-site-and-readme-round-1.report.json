@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/discoveries/2026-12-20-docs-site-and-readme.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "The discovery responds to the stated user request for a public docs site plus README, keeps the repository constraints from AGENTS.md, TODO.md, and docs/PLAN.md, and excludes open PRs #10, #11, #12, and #2. All four candidates advance public documentation, README onboarding, or hosting on the main site. No unrelated cleanup is bundled."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Most repo facts verify on HEAD f48d0fe: README.md is 62 lines, docs/SDLC.md is 312 lines, docs/PLAN.md is 333 lines, there are 18 accepted ADRs and 15 skills (12 sdlc, 1 bootstrap, 1 engineering, 1 meta), `pnpm check` passes 14 test files and 75 tests plus 15 validated skills, `pnpm dev list --markdown` and `--json` expose the claimed catalog data, 0 open issues and open PRs #10, #11, #12, #2 match, the public repo has an empty homepage, no site or docs framework config or deploy workflow exists, and `effect/ui/html`, `HtmlServerVite`, `HtmlServerHttp`, and `MarkdownVite` import from installed effect 4.2.1. Package checks match: alchemy, @alchemy.run/cloudflare, and @alchemy.run/frontend-frameworks are 2.0.0-beta.88; Astro 7.5.2 satisfies Starlight 0.43.3 peer dependency astro ^7.2.10; local Node is v26.5.0 and CI pins Node 24; Alchemy docs require Node 24.11.1+, document Cloudflare.Website.EffectUI and StaticSite, and Effect UI docs mark it public preview/experimental with strict and exactOptionalPropertyTypes requirements. Failures: README line 5 already links docs/adr/ and docs/RISKS.md despite the artifact claiming no entry point for ADRs/risks, docs/PLAN.md:242 is off by one (the generated-catalog rule is line 243), and the Alchemy and Effect UI doc claims lack URL and access-date citations."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "fail",
+      "evidence": "Tracker reads confirm 0 open issues and unrelated open PRs #10, #11, #12, #2. TODO.md:138,146 and docs/PLAN.md:173,243 are cited. However, docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md candidate 4 already proposed a pointer-first skill catalog and doc map with generated README catalog output, and its evidence and duplicates sections already cover the same list --markdown and TODO/PLAN prior art. The 2026-12-20 artifact omits that prior discovery and states 'No existing discovery, brief, spec, or plan addresses a public docs site or README overhaul.' No existing artifact fully solves the public docs site or full README overhaul, so the candidate remains valid, but the duplicate accounting is incomplete."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "The artifact defines the product category and user job and audits 5 comparables with URLs and access dates: Matt Pocock's aihero setup page (2026-12-20), BMad how-it-works docs (2026-12-20), obra/superpowers README (2026-12-19), anthropics/skills README (2026-12-19), and vercel-labs/skills README (2026-12-19). Re-fetch confirms the named sections and features: Matt's What it does, When to reach for it, Prerequisites table, The three decisions, Common questions, It's working if, and Where it fits; BMad's four activities, Who Does What, Pick a Route, ticket tree, example app, Size and Stakes, and You Make the Calls; superpowers' installation, When Something Goes Wrong, What's Inside, and telemetry sections; anthropics' skills/spec/template layout, plugin marketplace, API note, and partner skills; vercel-labs' Quick Start, command docs, skills-lock.json v2, supported agents, troubleshooting, and telemetry opt-out. Table stakes, strengths, gaps, non-examples, differentiation, and pages not audited are recorded."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "The ranking is explicit from 1 to 4. Every candidate records impact, confidence with basis, effort, risk, reversibility, unknowns, and what evidence would change the ranking. Candidate 1 leads on the user's explicit docs goal and Effect UI/Alchemy suggestion while acknowledging experimental and credential risk; candidate 2 is named as the smaller immediate README slice and candidate 3 as the stable alternative. Open PRs and unrelated items are excluded."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 1 records Effect UI public-preview and Alchemy beta maintenance risk, Cloudflare credentials and DNS work, CI Node 24 compatibility, catalog generation drift, and a static GitHub Pages fallback. Candidate 2 records catalog drift and a possible generator check. Candidate 3 records a second non-Effect toolchain and custom-domain DNS. Candidate 4 records cross-repo coupling and stale duplicate copies. Verified Alchemy docs confirm the Node 24.11.1+ requirement and Cloudflare account dependency."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Smaller and safer alternatives are present as candidates or non-goals: README-first candidate 2, Astro Starlight on GitHub Pages candidate 3, linking out from the main site candidate 4, and a plain static GitHub Pages fallback in alternatives. Candidate 1 groups the docs site and README overhaul from one user request, and candidate 2 isolates the README slice, so no unrelated outcome is hidden inside the lead candidate."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unknowns are explicit per candidate and in assumptions: Cloudflare account, zone, DNS, and profile credentials unverified; domain and deploy-now versus prepare-stack choice open; Effect UI preview stability and Alchemy beta deploy behavior unverified; exact CI Node 24 patch unverified; page map and catalog strategy deferred to spec. Open questions state none block ranking, and H1 remains pending."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter contains title, status: draft, and date: 2026-12-20, and the Selection section says Pending H1. The artifact is a new dated discovery at docs/discoveries/2026-12-20-docs-site-and-readme.md; no earlier dated record was modified and no duplicate path exists. During this challenge no artifact, code, docs, or tracker state was edited; only the required round report was created."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "The README gap claim says there is no entry point for ADRs, evals, measurement, or risks (lines 18 and 42/54), but README line 5 already links docs/PLAN.md, docs/adr/, TODO.md, and docs/RISKS.md. Accepting the claim overstates the navigation gap and could cause the spec to duplicate existing ADR/risk links instead of focusing on missing evals/measurement and a consolidated docs map. Fix: state that README already links ADRs and risks inline, and narrow the missing-entry claim to evals/measurement plus a unified documentation map.",
+      "evidence": "README.md line 5: 'Decisions live in [docs/PLAN.md](docs/PLAN.md), accepted choices in [docs/adr/](docs/adr/), active work in [TODO.md](TODO.md), and known failure modes in [docs/RISKS.md](docs/RISKS.md).' Discovery line 18: 'no entry point for ADRs/evals/measurement/risks'; line 54: 'documentation map'.",
+      "location": "docs/discoveries/2026-12-20-docs-site-and-readme.md lines 18, 42, 54"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "The duplicate section claims no existing discovery addresses a README overhaul and omits prior candidate 4 from docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md, which proposed a pointer-first skill catalog and doc map with generated README catalog output and cited the same TODO/PLAN items. Accepting the claim hides prior exploration and decision history for the README catalog work. Fix: cite the 2026-12-19 candidate 4 as partial prior art, note it was unselected and narrower, and qualify the no-existing-artifact statement.",
+      "evidence": "docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md lines 85-92 and 106-109 describe candidate 4 'Pointer-first skill catalog and doc map' with `pnpm dev list --markdown`, `docs/PLAN.md:172`, and open TODO items; docs/discoveries/2026-12-20-docs-site-and-readme.md line 101 states no existing discovery addresses a public docs site or README overhaul.",
+      "location": "docs/discoveries/2026-12-20-docs-site-and-readme.md lines 99-101"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "The generated-catalog rule in docs/PLAN.md is cited as line 242 in three places, but the rule currently sits on line 243. Accepting the stale line reference sends a reader to the blank line above the rule. Fix: change docs/PLAN.md:242 to docs/PLAN.md:243 wherever cited.",
+      "evidence": "`sed -n '236,248p' docs/PLAN.md | cat -n` shows 'One rule for all of them: discovery is the source of truth...' on line 8 of the slice, i.e. file line 243; `grep -n 'One rule for all of them' docs/PLAN.md` returns 243. Discovery cites docs/PLAN.md:242 at lines 13 and 55.",
+      "location": "docs/discoveries/2026-12-20-docs-site-and-readme.md lines 13, 55"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "The Alchemy and Effect UI documentation claims (line 22: 'Effect UI docs show'; line 23: 'Its docs provide') have no URL or access date, unlike the comparable-product citations. Accepting them without a source makes the package feasibility evidence hard to audit if docs change. Fix: add the specific docs URLs (Effect UI preview/requirements and Alchemy Effect UI/StaticSite/setup pages) with the 2026-12-20 access date.",
+      "evidence": "Discovery lines 22-23 cite package versions and one `node -e` import check but no doc URL for Effect UI or Alchemy. Current public docs confirm the claims: ui.effect.website marks Effect UI public preview/experimental; Effect-TS/ui requirements list strict and exactOptionalPropertyTypes; alchemy.run/cloudflare/setup requires Node 24.11.1+; alchemy.run/cloudflare/frontend/effect-ui and /static-site document Cloudflare.Website.EffectUI and StaticSite.",
+      "location": "docs/discoveries/2026-12-20-docs-site-and-readme.md lines 22-23"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-20 user request and its acceptance of installing packages during planning are captured accurately in the artifact; the original conversation transcript was not provided.",
+      "impact": "low",
+      "validation": "Confirm the request details and hosting preferences at H1."
+    },
+    {
+      "text": "Comparable-product pages and package registries can change after the access date; verification used the current live pages on 2026-12-20.",
+      "impact": "low",
+      "validation": "Re-check package versions and docs links when writing the spec or plan."
+    },
+    {
+      "text": "Cloudflare account, zone, credentials, and deployment behavior were not exercised and remain unverified as the artifact states.",
+      "impact": "medium",
+      "validation": "Verify Cloudflare access and run a non-production Effect UI/Alchemy spike during planning before any deploy decision."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repository state at HEAD f48d0fe, pnpm check, list output, tracker reads, package versions, tsconfig, Effect UI imports, and the five comparable pages were directly verified on 2026-12-20. Alchemy/Effect UI runtime deployment behavior, Cloudflare access, and the original user conversation were not independently verified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 4,
+    "challenge.checks": 9
+  }
+}

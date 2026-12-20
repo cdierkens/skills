@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/specs/2026-12-20-docs-site-and-readme.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "Problem lines 9-13 match current repository state at HEAD f48d0fe: README.md is 62 lines; docs/PLAN.md:243 requires catalogs and README tables to be generated from skills/**/SKILL.md; TODO.md:146 still has the open README catalog item; there is no site, docs framework config, or Cloudflare/Pages deploy workflow; pnpm dev list --markdown renders 15 skills across 4 buckets; gh confirms cdierkens/skills is public with empty homepage and 0 open issues; docs/SDLC.md, docs/PLAN.md, 18 accepted ADRs, docs/MEASUREMENT.md, docs/EVALS.md, and docs/RISKS.md exist. Users and why the gap matters are stated on lines 23-28."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Success signals lines 17-21 are observable: site source and canonical config exist, generated pages cover prerequisites through FAQ, README becomes a standalone landing page, one catalog source feeds README and site and freshness plus build join pnpm check/CI, and live deployment stays credentialed and approval-gated. Acceptance criteria lines 58-76 define corresponding observable outcomes. Findings F2 and F3 identify missing checks on two requirements, not absence of success signals."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "Three requirement problems remain. F1: requirements 9 (line 40), 14 (line 45), and the non-goal on line 83 require built site pages and README to link to internal docs without copying them, but no requirement defines how links to files under docs/ resolve on https://skills.dierkens.dev; README currently uses repository-relative docs/... paths, which would 404 on the custom domain. F3: requirement 18 (line 49) says the stack uses the Effect UI/static assets hosting resource, but Alchemy documents two distinct resources, Cloudflare.Website.EffectUI and Cloudflare.Website.StaticSite, and the requirement does not name which applies (brief line 35 and Alchemy docs at https://alchemy.run/cloudflare/frontend/effect-ui and /static-site). F4: requirement 20 (line 51) leaves the Node policy as raising engines or isolating deploy tooling without choosing one, which changes the repository's supported Node contract (package.json engines.node is >=22 while Alchemy docs require 24.11.1+). Requirement 1 (line 32) itself is consistent with installed effect 4.2.1 UI exports and locked Vite 8.4.4."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "Several acceptance criteria do not cover stated requirements or are ambiguous. F2: requirements 1 and 4 (lines 32, 35) select Effect UI with Vite static prerender, forbid a second docs framework, and require shared navigation, but AC lines 58-76 never verify the build uses Effect UI/Vite or that shared navigation appears on every page; another generator or hand-written static HTML could satisfy the listed checks. F3: AC line 72 only says the stack declares deployment for skills.dierkens.dev and is locally checked or typechecked, omitting requirement 18's resource choice and deployable output/URL. F5: requirement 5 (line 36) asks the landing page to link to Getting started, Skills, and the canonical docs site entry, while AC line 61 checks only Getting started and Skills. F6: AC line 58 says docs build writes the named pages plus any 404/not-found output, where 'any' makes the 404/not-found requirement unclear. Other criteria, including pnpm docs:build, freshness, README content, pnpm check failure modes, test isolation, no deploy in tests/CI, and dierkens.dev isolation, are testable and match the brief."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals lines 78-87 bound the work to the selected discovery candidate 1: no live deploy or DNS changes, no dierkens.dev edits, no second docs framework, no full internal docs mirror, no analytics/search/newsletter/auth/telemetry, no new workspace/package boundary without H5, no public distribution changes, and no unrelated cleanup. Scope matches the active brief and H1 selection without including work beyond the request. Requirement 23 and line 54 correctly exclude unsupported harness, deploy, or content claims."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "fail",
+      "evidence": "Most decisions lines 91-98 state chosen options and reasons: Effect UI plus Vite static prerender, prepared Alchemy stack with deferred live deploy, canonical skills.dierkens.dev link-out, focused public content, one generated catalog source, check integration, and standalone README. Risks lines 106-111 cover preview API friction, Alchemy beta drift, catalog drift, stale content, accidental deployment, and rollback. F4 remains: the Node compatibility tradeoff between raising the root engine floor and isolating deploy tooling is recorded only as 'or' in requirement 20 (line 51) and as a preference on lines 97, with no chosen policy, no reason for the choice, and no rejected alternative, even though it affects package.json engines >=22 and docs/SDLC.md workflow docs. F1 also lacks a link-out strategy decision for internal docs referenced from hosted pages."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions line 102 is None, and the spec records interview decisions for stack (Effect UI + Alchemy), deploy scope (prepared stack, live deploy deferred), focused page content plus README, pnpm check freshness/build integration, and canonical skills.dierkens.dev with root base and no dierkens.dev changes. Deferred operational items (credentials, actual deploy) are explicit rather than hidden. The original interview transcript is not independently observable in the repository, so it is recorded as an assumption like prior rounds; F4 is a decision gap in requirement text, not an unrecorded blocking question."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "The spec otherwise agrees with the active brief, ADR 0004 single private root package, ADR 0005 symlink-only install and link --check behavior, ADR 0018 Quick/Full routes and H1-H5 gates, docs/PLAN.md:243, TODO.md:138/146, package.json scripts, and CI Node 24. F5 is an internal mismatch: requirement 5 line 36 requires a landing-page link to the canonical docs site entry, while AC line 61 requires only Getting started and Skills links, and a self-link on the canonical site's own landing page is unclear. All 23 requirements and 19 criteria were cross-checked; function names and prior round notes do not apply because this is round 1."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "The spec stays at policy and observable behavior level: scripts, static output, centralized site/base config, required pages and sections, generated catalog behavior, pnpm check and test coverage, Alchemy stack local validation, gating, Node documentation, and rollback. It does not prescribe module layout, component names, or algorithms. Requirement 18's resource wording is ambiguous (F3) rather than excessive implementation detail, and requirement 3's shared config is tied to observable single-source behavior."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md is a new untracked file at HEAD f48d0fe with frontmatter title, status: draft, and date: 2026-12-20, matching write-spec conventions before H2. No pre-existing file, accepted ADR, shipped or superseded record, code, docs, or tracker state was modified by this challenge; only this round 1 report was created. No earlier challenge report for this artifact key exists."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Internal documentation links from the hosted site have no defined target convention. The spec requires Reference and README to link internal PLAN, SDLC, ADR, measurement, evals, and risk docs while the non-goal forbids copying them onto the site, yet no requirement says whether built-site links use absolute GitHub blob URLs or site routes; relative docs/... paths that work in README on GitHub will 404 on skills.dierkens.dev. Fix by deciding a source-link strategy in Decisions, configuring any repository URL needed alongside the site config, and testing built HTML links to internal docs.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md requirements 9 (line 40) and 14 (line 45), acceptance criteria lines 65 and 71, non-goal line 83; README.md:5 uses repository-relative docs/PLAN.md and docs/RISKS.md links; docs/PLAN.md:243 and repository state show docs are not part of a site today.",
+      "location": "docs/specs/2026-12-20-docs-site-and-readme.md Requirements 9 and 14, Non-goals, Acceptance criteria"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Acceptance criteria do not verify the selected Effect UI plus Vite implementation or the no-second-framework decision, and omit shared navigation. An implementation using a different static generator or hand-written HTML without shared navigation could satisfy AC lines 58-76 while violating requirement 1 and requirement 4. Fix by adding an acceptance criterion that checks the site build configuration and dependencies use Effect UI with Vite static prerender, no second docs framework is added, and built pages share navigation.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md requirement 1 (line 32), requirement 4 (line 35), non-goal line 82, and acceptance criteria lines 58-76; package.json currently declares effect ^4.2.1 and no site framework, and node import of effect/ui/html/HtmlServerVite succeeds.",
+      "location": "docs/specs/2026-12-20-docs-site-and-readme.md Requirement 1 and 4, Acceptance criteria"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Requirement 18 says the Alchemy stack uses 'the Effect UI/static assets hosting resource' without choosing between Cloudflare.Website.EffectUI and Cloudflare.Website.StaticSite, and AC line 72 does not check the resource kind or the required deployable output/URL. A fresh engineer must guess which Alchemy resource to target and can pass the criterion without exposing an output. Fix by naming the chosen Alchemy resource (or an explicit allowed mapping) and adding an acceptance check that local config validation or typecheck asserts the resource and exported deployable URL/output without applying changes.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md requirement 18 (line 49), acceptance criterion line 72, risk line 107; docs/briefs/2026-12-20-docs-site-and-readme.md:35 and Alchemy docs https://alchemy.run/cloudflare/frontend/effect-ui and https://alchemy.run/cloudflare/frontend/static-site list two separate resources; pnpm view confirms alchemy and @alchemy.run/cloudflare 2.0.0-beta.88.",
+      "location": "docs/specs/2026-12-20-docs-site-and-readme.md Requirement 18 and Acceptance criteria"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "The Node engine reconciliation is left as an unresolved choice between raising the root engines.node floor and isolating deploy tooling. Requirement 20 line 51 says 'reconciled with package.json engines or isolated', Decisions line 97 states only a preference, and AC line 74 is conditional on whether deploy tooling stays; accepting this lets implementation either change the repository's existing Node >=22 compatibility contract or choose isolation ad hoc. Fix by deciding one policy in Decisions with its reason (for example keep root engines >=22 and document or isolate deploy at >=24.11.1, or explicitly approve raising the floor) and make requirement 20 and AC line 74 check that single outcome.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md requirement 20 (line 51), decision line 97, acceptance criterion line 74; package.json lines 9-11 declare engines.node >=22; docs/briefs/2026-12-20-docs-site-and-readme.md:59 and Alchemy getting-started docs at https://alchemy.run/getting-started state Node 24.11.1+; .github/workflows/ci.yml runs Node 24.",
+      "location": "docs/specs/2026-12-20-docs-site-and-readme.md Requirement 20, Decisions, Acceptance criteria"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Requirement 5 requires the landing page to link to the 'canonical docs site entry', while AC line 61 requires only links to Getting started and Skills, and a self-link from the canonical site's landing page is unclear. Fix by removing that phrase from requirement 5 if it meant the README docs-site link, or defining what the landing link points to and mirroring it in the acceptance criterion.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md requirement 5 (line 36) and acceptance criterion line 61; requirement 13 (line 44) separately requires the canonical docs-site link in README.",
+      "location": "docs/specs/2026-12-20-docs-site-and-readme.md Requirement 5 and Acceptance criteria"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Acceptance criterion line 58 says docs build writes the named pages 'plus any 404/not-found output', where 'any' leaves the 404/not-found page optional and untestable. Fix by either requiring a specific 404/not-found output path and test or removing it from the acceptance criterion.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md acceptance criterion line 58; no other requirement or decision mentions a 404 or not-found page.",
+      "location": "docs/specs/2026-12-20-docs-site-and-readme.md Acceptance criteria"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The spec's recorded user interview decisions (Effect UI plus Alchemy, prepared stack with live deploy deferred, focused page scope plus README, catalog freshness and docs build in pnpm check, and canonical skills.dierkens.dev with root base and link-out) reflect actual user answers; the original session transcript was not available to this fresh context.",
+      "impact": "medium",
+      "validation": "Confirm the recorded decisions at H2; reopen any choice the user did not actually make."
+    },
+    {
+      "text": "Effect UI public-preview rendering and Alchemy Cloudflare stack behavior, including Node 24.11.1+ runtime requirements and local validation without credentials, were not executed in this challenge; package imports, versions, peer ranges, and docs were verified only.",
+      "impact": "medium",
+      "validation": "Run a minimal Effect UI Vite prerender build and a local Alchemy stack typecheck or validation during planning before relying on the chosen resource."
+    },
+    {
+      "text": "Repository, tracker, package registry, and web documentation state reflects 2026-12-20 snapshots and can change before implementation.",
+      "impact": "low",
+      "validation": "Re-check package versions, Alchemy docs, Effect UI exports, and tracker state when planning starts."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All 10 spec checklist items were evaluated against the draft spec, write-spec report, active brief, selected discovery and H1 selection, repository files at HEAD f48d0fe (README.md, docs/PLAN.md, TODO.md, docs/SDLC.md, ADRs 0004/0005/0018, package.json, tsconfig.json, .github/workflows/ci.yml, skill frontmatter and pnpm dev list output), tracker reads via gh, package metadata from pnpm view, live Alchemy getting-started docs, and the prior discovery/brief challenge pass reports. The user interview transcript and actual Effect UI/Alchemy runtime behavior were not independently verifiable or exercised, and no documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 6,
+    "challenge.checks": 10
+  }
+}

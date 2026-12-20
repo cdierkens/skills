@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/briefs/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "brief-discovery",
+      "status": "pass",
+      "evidence": "Brief selects candidate 1 from docs/discoveries/2026-12-20-docs-site-and-readme.md (status active, H1 selection 2026-12-20, discovery challenge passed round 2 with outcome pass and recommendation proceed at docs/reports/challenge-artifact-discovery-2026-12-20-docs-site-and-readme-round-2.report.json). Problem, callers, evidence, constraints, unknowns, and open questions match the discovery's docs site plus README outcome, Effect UI/Alchemy direction, Starlight fallback, configurable domain, and link-out path without unstated scope expansion."
+    },
+    {
+      "id": "brief-citations",
+      "status": "pass",
+      "evidence": "All material claims resolve on HEAD f48d0fe. README.md is 62 lines, line 5 links docs/PLAN.md, docs/adr/, TODO.md, and docs/RISKS.md, and EVALS.md/MEASUREMENT.md are not linked; docs/SDLC.md is 312 lines, docs/PLAN.md is 333 lines, all 18 ADRs are accepted, TODO.md:138 and :146 match, and docs/PLAN.md:173 and :243 match. 15 skills split 12 sdlc, 1 bootstrap, 1 engineering, 1 meta; pnpm dev list --markdown renders the 15-row ID/Bucket/Invocation/Description table with relative SKILL.md links and --json exposes the same records. package.json declares pnpm@11.9.0, engines.node >=22, the cited scripts, effect ^4.2.1, @effect/platform-node ^4.2.1, yaml, and TypeScript ^6.0.3 (installed 6.0.3); tsconfig has strict and exactOptionalPropertyTypes. Node imports succeed for effect/ui/html exports, HtmlServerVite plugin, HtmlServerHttp layerHttp, and MarkdownVite markdown. pnpm view confirms alchemy, @alchemy.run/cloudflare, and @alchemy.run/frontend-frameworks 2.0.0-beta.88, Astro 7.5.2, and Starlight 0.43.3; local Node is v26.5.0. Fetched Alchemy getting-started, Effect UI, cloudflare/frontend/effect-ui, and cloudflare/frontend/static-site pages all match the brief: Node 24.11.1+ prerequisite, public preview/experimental status, Vite SSR/prerender and Markdown page support, launch example using HtmlServerVite and MarkdownVite, Cloudflare.Website.EffectUI for SPA/SSR/SSG/hybrid, Cloudflare.Website.StaticSite for arbitrary static build output, domains, stages, local dev, and deploy plans. Matt Pocock's page matches the cited sections (What it does, When to reach for it, prerequisites writes/where table, three decisions table, Common questions, It's working if, Where it fits) with no multi-skill catalog or repo README handoff. CI runs one Node 24 job with pnpm install --frozen-lockfile and pnpm check, and no deploy workflow exists. pnpm check on main at f48d0fe passed 14 test files with 75 tests, 1 ESLint rule test, CLI build, 4 skill bundles, 15 validated skills, and generated-bundle freshness. gh confirms the repo is public with description, empty homepage, 0 open issues, and open PRs #10, #11, #12, #2; the sibling dierkens.dev is a separate monorepo whose spec says the apex serves over Cloudflare while live dig shows Cloudflare nameservers for dierkens.dev and no skills.dierkens.dev record. Round 1 finding F1 is fixed: line 47 now frames Cloudflare account access, DNS zone, and credentials as a conditional dependency and says none are verified in this repo, matching line 67. Round 1 finding F2 is fixed: constraints line 59 records the package.json engines.node >=22 versus Alchemy Node 24.11.1+ floor conflict and requires raising the floor or isolating deploy tooling, and unknown line 69 repeats the reconciliation need."
+    },
+    {
+      "id": "brief-current-state",
+      "status": "pass",
+      "evidence": "Re-read README.md, docs/SDLC.md, docs/PLAN.md, TODO.md, AGENTS.md, package.json, tsconfig.json, .github/workflows/ci.yml, ADRs 0004, 0005, and 0018, the selected discovery, prior discovery candidate 4, the discovery challenge round 2 report, tracker state via gh, live DNS, and the sibling dierkens.dev spec. Every cited current-state claim verified at HEAD f48d0fe; no cited non-durable claim is false, and Current-state doc updates None is correct because the README is accurate but incomplete for the public docs role and the TODO/PLAN items remain open."
+    },
+    {
+      "id": "brief-constraints",
+      "status": "pass",
+      "evidence": "Constraints and unknowns cover framework choice and preview/beta risk, deploy-now versus prepare-stack, domain and link-out, Cloudflare account and DNS ownership and credentials, CI Node 24 patch compatibility with Alchemy's Node 24.11.1+ requirement, the root engines.node >=22 floor conflict, page map, catalog generation and README sync mechanism, whether README ships in the first slice, docs verification in pnpm check/CI, license and attribution, no secrets or personal paths, and no stated analytics/search/newsletter/package-distribution requirements. Callers, dependencies, and prior art match the discovery. No hidden dependency, caller, prior art, operational constraint, or unknown remains missing."
+    },
+    {
+      "id": "brief-contradictions",
+      "status": "pass",
+      "evidence": "No internal contradiction remains after the F1 fix: line 47 and line 67 both state hosting account, DNS zone, and credentials are unverified and make the Alchemy stack conditional on confirming them. Constraints match ADR 0004 single private root package, ADR 0005 symlink-only v0 install and read-only local link --check, ADR 0018 right-sized routes and operational authority, and AGENTS.md Effect, test, bundle, prose, and CI rules."
+    },
+    {
+      "id": "brief-glossary",
+      "status": "pass",
+      "evidence": "The repo has no docs/glossary.md (ADR 0016 says a repo without a glossary proposes creating one only under H5). Brief terms Quick, Full, H1-H5, skill, bucket, discovery, brief, spec, plan, and report match docs/SDLC.md and ADR 0018. No new or redefined term is introduced, and H5 routing names a glossary change if one arises."
+    },
+    {
+      "id": "brief-durable",
+      "status": "pass",
+      "evidence": "Durable changes (H5) is None changing accepted decisions. The brief preserves ADR 0004, ADR 0005, and ADR 0018, requires any new workspace or package boundary, deployment architecture, or docs policy to be proposed through H5 before applying, and defers a new docs architecture ADR to update-knowledge after implementation, matching the pattern in prior active briefs."
+    },
+    {
+      "id": "brief-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-20. The brief is a new dated artifact under docs/briefs/ with no earlier dated record rewritten, contains no em dashes, and this round wrote only its own round 2 report without touching the brief, discovery, code, docs, or tracker state; pnpm check left no tracked file modified."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-20 user request, including the Matt Pocock reference, Alchemy and Effect UI suggestions, hosting options, link-out leaning, full planning session, and package install permission, is captured accurately from the brief and discovery; the original conversation transcript was not available to this fresh context.",
+      "impact": "low",
+      "validation": "Confirm request details and hosting preference with the user during write-spec or H2."
+    },
+    {
+      "text": "Web pages, package registry versions, and tracker reads reflect state on 2026-12-20 and can change before implementation.",
+      "impact": "low",
+      "validation": "Re-check package versions and docs URLs when writing the spec or plan."
+    },
+    {
+      "text": "Cloudflare account access, zone ownership, credentials, and actual Effect UI or Alchemy deploy behavior were not exercised and remain unverified as the brief states.",
+      "impact": "medium",
+      "validation": "Confirm account access and run a non-production Effect UI and Alchemy spike before any deploy decision."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repository state at HEAD f48d0fe, pnpm check, list output, module imports, package versions, tracker reads, cited web pages, sibling dierkens.dev spec, and live DNS for dierkens.dev were directly verified on 2026-12-20. The original user conversation, Cloudflare account credentials and ownership, Effect UI public-preview stability, and actual Alchemy deployment were not independently verified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 8
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "skills": [
+    {
+      "bucket": "bootstrap",
+      "description": "Set up a repo for agent work, including issue tracker config, tracker labels, and GitHub CLI prerequisites.",
+      "id": "setup-repo",
+      "invocation": "user-invoked",
+      "path": "skills/bootstrap/setup-repo/SKILL.md"
+    },
+    {
+      "bucket": "engineering",
+      "description": "Use before writing or editing any TypeScript file to enforce Effect 4 patterns and block escape hatches like try/catch, throw, Promise, sync Schema decoding, console, or type assertions.",
+      "id": "effect-preflight",
+      "invocation": "model-invoked",
+      "path": "skills/engineering/effect-preflight/SKILL.md"
+    },
+    {
+      "bucket": "meta",
+      "description": "Create, revise, or audit a skill in this library. Use when adding a new skill, changing an existing skill's behavior, or checking one against the accepted layout and measurement rules.",
+      "id": "write-skill",
+      "invocation": "user-invoked",
+      "path": "skills/meta/write-skill/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Run an independent adversarial check on a discovery, brief, specification, plan, ticket drafts, or knowledge update before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes.",
+      "id": "challenge-artifact",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/challenge-artifact/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Find and rank evidence-backed candidates for the next unit of work in a repo using repo evidence and comparable-product pattern matching, then stop for H1 focus selection. Use when asked what to work on next, for a discovery pass, or to turn a goal into ranked options. Not for writing specs, plans, tickets, or code.",
+      "id": "discover",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/discover/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Write an evidence-backed brief for a selected discovery, cite the repo's current state, and route durable changes through H5. Use after discover selects a focus and before write-spec. Not for writing specs, plans, tickets, or code.",
+      "id": "document",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/document/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Capture, validate, query, and triage repo ideas in IDEAS.md using the local ideas CLI. Use when adding an idea, checking inbox formatting, listing or searching ideas, showing an entry, or moving entries between Inbox, Next, Parked, and Done. Not for creating GitHub issues, tracking approved work, or writing project docs.",
+      "id": "idea-inbox",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/idea-inbox/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Implement one GitHub Issue or clearly scoped Quick-route change against acceptance criteria with tests and a verification pass. Use when picking up a ticket or a clear small change for code work. Not for splitting specs, reviewing existing diffs, or pushing and merging unless asked.",
+      "id": "implement-ticket",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/implement-ticket/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Merge an approved pull request, close linked issues, and verify the resulting state after explicit H4 approval. Use after a clean review and green checks when integration is authorized. Not for implementing fixes, reviewing changes, or deploying.",
+      "id": "integrate-change",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/integrate-change/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Review a diff, branch, or pull request for concrete defects, missing tests, and spec mismatches, returning only evidence-backed findings. Use before merging a change or when asked for code review. Not for implementing fixes, assessing review feedback you received, or applying changes.",
+      "id": "review-change",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/review-change/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Break an approved spec and its challenge-passed plan into small vertical GitHub Issues with acceptance criteria and dependency order. Use after write-plan when a plan needs actionable tickets. Not for writing specs or plans, implementing tickets, or creating duplicate local backlog files.",
+      "id": "split-tickets",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/split-tickets/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Capture verified facts, durable decisions, and glossary terms after a merged change into a cited knowledge update record, current-state docs, ADRs, glossary, and evals, then run an independent knowledge challenge and stop for H5 on durable changes. Use after integrate-change. Not for code changes, deployment, or rewriting dated records.",
+      "id": "update-knowledge",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/update-knowledge/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Run deterministic repository checks against a change and map each acceptance criterion to pass, fail, or not_run evidence. Use after implement-ticket and before review-change. Not for code review, fixing failures, or merging.",
+      "id": "verify-change",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/verify-change/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Turn an approved spec into a vertical-slice implementation plan with verification commands, docs updates, and rollback points. Use after write-spec and before split-tickets. Not for changing the spec, writing tickets, implementing code, or reviewing a diff.",
+      "id": "write-plan",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/write-plan/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Turn a rough idea or request into a decision-complete spec in docs/specs/. Use before planning or coding a non-trivial change when requirements, scope, or tradeoffs are unresolved. Not for creating tickets, implementation, or code review.",
+      "id": "write-spec",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/write-spec/SKILL.md"
+    }
+  ]
+}

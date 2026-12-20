@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "Ticket drafts for docs/specs/2026-12-20-docs-site-and-readme.md (supplied text)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "tickets-vertical",
+      "status": "pass",
+      "evidence": "Each draft maps to one challenge-passed plan slice and delivers an independently observable outcome: T1 adds deterministic catalog write/check commands, generated README catalog block and site catalog JSON, standalone README, Node engine policy, and catalog freshness in pnpm check (draft T1; plan:50-63); T2 adds the six-page Effect UI static docs site, shared navigation, centralized canonical/base/GitHub config, docs tests, and check integration (draft T2; plan:66-79); T3 adds a locally validated Cloudflare.Website.EffectUI deploy stack and honest credential-gated deploy/rollback docs without deploying (draft T3; plan:82-94). None is a horizontal layer and none bundles unrelated work."
+    },
+    {
+      "id": "tickets-criteria",
+      "status": "pass",
+      "evidence": "Criteria are testable and trace to spec requirements and plan slice criteria. T1 covers catalog output shape/order/determinism, non-writing check and drift failure, missing/duplicate/reversed marker errors, temp/no-home/no-network catalog and README tests, required README sections/canonical URL/docs map/license, Node engine policy, AGENTS/PLAN/TODO updates, and no site build (draft T1; spec:42-46,58-78; plan:54-61). T2 covers six static pages with Effect UI 4.2.1 + Vite prerender and no Astro/Starlight dependency or config, root devDeps and no new package boundary, centralized canonical/base/GitHub link config and no broken relative docs links, all required page content including escalation triggers, FAQ success checks and all 15 skills grouped by bucket with source links, shared nav, fixtures/temp-path docs-site tests, bounded docs:dev smoke for / and /skills/, lint/typecheck, ignored build output, doc updates, and check failure on missing pages or stale catalog (draft T2; spec:32-48,58-73; plan:70-78). T3 covers stack/helper/URL validation without credentials, no deploy script plus executable no-deploy scan with explicit allowlists, README/site Reference deploy prerequisite/manual command/rollback/canonical/catalog/status wording, no credentials or dierkens.dev changes, final check coverage, and AGENTS/PLAN/TODO updates (draft T3; spec:49-54,74-78; plan:86-93). Round 1 criteria gap from the no-deploy scan mismatch is resolved by the explicit scope and allowlists."
+    },
+    {
+      "id": "tickets-coverage",
+      "status": "pass",
+      "evidence": "All three plan slices and Spec Requirements 1-23 are assigned without overlap or duplication: T1 covers Requirements 11-14, 20, and 23 for catalog/README/Node policy (draft T1; plan:53-61); T2 covers Requirements 1-10, 15-17, and the page-rendering portion of 11, now explicitly including direct root devDependencies such as Vite and the single root package boundary (draft T2; plan:70-78); T3 covers the deploy portion of 2 plus 18, 19, 21, 22, and 23, including the updated no-deploy scan scope with explicit allowlists (draft T3; plan:86-93). T1's 'do not add the Vite/Effect UI site build yet' boundary keeps Slice 1 and Slice 2 cleanly separated."
+    },
+    {
+      "id": "tickets-dependencies",
+      "status": "pass",
+      "evidence": "T1 declares Blocked by None. T2 declares Blocked by Add generated skill catalog and public README, matching the T1 title and plan Slice 2 Depends on entry (plan:79). T3 declares Blocked by Build Effect UI static docs site and integrate checks, matching the T2 title and plan Slice 3 Depends on entry (plan:94). The chain T1 -> T2 -> T3 is acyclic, matches the plan's slice order, and hides no prerequisite."
+    },
+    {
+      "id": "tickets-independent",
+      "status": "pass",
+      "evidence": "Each draft carries Spec and plan paths with slice title, When to use it, What to build, acceptance criteria, Verification commands, Blocked by, and Out of scope. With blockers cleared, T1 starts from the active spec/plan and repo, T2 has generated site/src/generated/skills.json and README/check integration from T1, and T3 has the built site and shared config from T2. External Cloudflare credentials and live deployment remain intentionally deferred and are not needed to validate T3 locally. No draft requires context that lives only in this conversation."
+    },
+    {
+      "id": "tickets-scope",
+      "status": "pass",
+      "evidence": "Round 1 findings F1 and F2 are fixed. F1: T3 What to build, Verification, and AC2 now define the no-deploy scan over tracked first-party executable/config files (naming package.json, .github/workflows/*.yml, alchemy.run.ts/deploy helper, root and site Vite/Vitest/tsdown/ESLint configs, eslint-rules/**, src/**/*.ts, site/src/**/*.ts, and other tracked JS/TS/MJS/JSON config or script files) with explicit allowlists for documentation Markdown anywhere, committed docs/reports/*.report.json, and site documentation content paths (site/src/content/** and Reference page content modules), matching the updated plan:86-87,92. F2: T2 What to build and AC2 now require Vite and required site devDependencies in the existing root package, forbid a site/package.json, new workspace, or second package boundary (ADR 0004 / spec:87), and add direct dependency/boundary checks. Boundaries otherwise match spec non-goals: T1 excludes site implementation, Alchemy, live deploy/DNS, analytics/search, skill source format changes, and extra packages; T2 excludes T3 deploy stack/docs, live deployment, a second framework, internal docs copying, and dierkens.dev changes; T3 excludes live deployment, DNS cutover, cloud resources, credentials, automated deploy workflow, dierkens.dev changes, and public package distribution."
+    },
+    {
+      "id": "tickets-template",
+      "status": "pass",
+      "evidence": "Each draft has an action-oriented title, Spec and plan paths, a When to use it trigger, What to build outcome, testable acceptance criteria with Verification commands, Blocked by, and Out of scope. They map to the repo skill issue form fields Skill and outcome, When to use it, and Done when (.github/ISSUE_TEMPLATE/skill.yml:12-27; docs/agents/issue-tracker.md:31-35), request no labels, and assume no approval to create issues. Drafts remain supplied text with no issues created."
+    },
+    {
+      "id": "tickets-execution",
+      "status": "pass",
+      "evidence": "The repo split-tickets workflow uses no HITL or AFK turn markers in draft fields (skills/sdlc/split-tickets/SKILL.md:24-33), so their absence is not a defect. No ticket adds a needless human-only step: T3 avoids live deployment and keeps credentialed deployment as a later explicit manual command required by the spec (spec:49-54). No draft assumes issue creation approval or tracker side effects."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Effect UI 4.2.1 with Vite can prerender all six required pages to static HTML; the site build was not run in this challenge.",
+      "impact": "medium",
+      "validation": "Run pnpm docs:build and src/core/docs-site.test.ts in T2; stop and escalate per plan:80 if a required page cannot be produced."
+    },
+    {
+      "text": "Alchemy 2.0.0-beta.88 Cloudflare.Website.EffectUI can be installed, typechecked, and locally validated without Cloudflare credentials; installation and stack evaluation were not run in this challenge.",
+      "impact": "medium",
+      "validation": "Install dependencies and run src/core/docs-deploy.test.ts plus site/root typechecks in T3 without deploying; stop per plan:95 if local validation requires credentials or breaks pnpm check."
+    },
+    {
+      "text": "CI's node-version 24 resolves to a Node 24.x patch satisfying package.json engines.node >=24.11.1 when T1 lands.",
+      "impact": "medium",
+      "validation": "Check the resolved CI Node version after raising engines.node and pin a compatible 24.11.1+ patch if needed."
+    },
+    {
+      "text": "The shipped skill count remains 15 through T1 and T2 as stated in the spec and plan.",
+      "impact": "low",
+      "validation": "Regenerate outputs from current skills/**/SKILL.md before verification; if the promoted set changed, update count expectations and catalog fields from discovery rather than hand-editing."
+    },
+    {
+      "text": "src/core/docs-deploy.test.ts can scan tracked executable/config files without matching its own test source, either by excluding its own path or constructing the invocation pattern without a literal invocation string; site Reference content modules allowlisted from the scan are imported as data and do not execute deploy commands during docs build.",
+      "impact": "low",
+      "validation": "Implement the scan so it does not self-trigger and confirm docs:build runs without invoking alchemy deploy in T3."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Read the supplied round-2 revised ticket drafts, active spec docs/specs/2026-12-20-docs-site-and-readme.md, active plan docs/plans/2026-12-20-docs-site-and-readme.md with passing round-6 challenge report, active brief docs/briefs/2026-12-20-docs-site-and-readme.md, round-1 tickets challenge report, docs/agents/issue-tracker.md, .github/ISSUE_TEMPLATE/skill.yml, docs/PLAN.md commands/tooling synopsis, TODO.md open items, skills/ bucket layout, and git status at HEAD f48d0fe. Round 1 findings F1 (no-deploy scan scope) and F2 (T2 root devDeps and single-package boundary) are both addressed in the revised drafts and match the updated plan scope. Actual Effect UI site build, Alchemy installation/validation, CI Node patch resolution, and Cloudflare behavior were not executed. Previous tickets challenge report is round 1 (partial/revise), so this fresh-context check is round 2. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.checks": 8,
+    "challenge.checks_failed": 0,
+    "challenge.findings": 0
+  }
+}

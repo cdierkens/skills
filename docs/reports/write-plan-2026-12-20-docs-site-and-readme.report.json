@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/plans/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Spec docs/specs/2026-12-20-docs-site-and-readme.md is status active after H2 approval and passed spec challenge round 2; active brief docs/briefs/2026-12-20-docs-site-and-readme.md passed challenge round 2. No blocking open questions remain."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Plan cites README/package/tsconfig/CI/docs/TODO facts, list/discovery core behavior and 15-skill split, generated-catalog rules, SDLC/ADR constraints, installed Effect UI module imports, Alchemy beta versions/Node requirement/docs resources, local Node and CI Node versions, baseline pnpm check, and tracker state."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Wrote a draft plan with 3 vertical slices: Slice 1 catalog generator + README + Node policy; Slice 2 Effect UI static docs site/pages/navigation/check integration; Slice 3 Alchemy Cloudflare.Website.EffectUI stack + deploy docs. Each slice has value, scope, touches, acceptance criteria, verification, docs updates, dependencies, and rollback or stop points."
+    },
+    {
+      "id": "plan-artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/plans/2026-12-20-docs-site-and-readme.md with draft frontmatter, Source, Approach and decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Out of scope. No spec, code, package, config, ticket, tracker, branch, or commit state changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Effect UI 4.2.1 with Vite static prerender can produce the focused six-page static site and does not need a framework fallback.",
+      "impact": "high",
+      "validation": "Implement Slice 2 build and verify all pages/internal links; stop and escalate if Effect UI blocks required static pages."
+    },
+    {
+      "text": "Catalog generator can be added to root CLI/core while preserving existing commands and generated-bundle checks.",
+      "impact": "medium",
+      "validation": "Run focused catalog tests and full pnpm check after Slice 1."
+    },
+    {
+      "text": "Alchemy stack configuration can be validated locally without Cloudflare credentials and live deployment remains deferred.",
+      "impact": "medium",
+      "validation": "Add stack config tests/typecheck in Slice 3; verify no deploy commands exist in tests/CI."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec, brief, repo constraints, package facts, and Effect UI/Alchemy feasibility evidence are directly cited. Actual Effect UI static build behavior, CI Node compatibility, and Alchemy local validation remain to be confirmed during slices.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 3
+  }
+}

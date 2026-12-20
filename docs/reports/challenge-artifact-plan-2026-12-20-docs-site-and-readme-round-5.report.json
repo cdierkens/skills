@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/plans/2026-12-20-docs-site-and-readme.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-spec-fit",
+      "status": "pass",
+      "evidence": "All three slices trace to the active spec (docs/specs/2026-12-20-docs-site-and-readme.md:30-78) and its 23 requirements. Slice 1 covers catalog generation, README, and Node policy (requirements 11-14, 20, 23 portions; plan:53-61); Slice 2 covers the Effect UI + Vite six-page static site, shared navigation, centralized canonical/base/GitHub link config, check integration, and site tests (requirements 1, 2 dev/build, 3-10, 15-17, page-rendering 11, 23; plan:69-77); Slice 3 covers the prepared Cloudflare.Website.EffectUI stack, documented manual deploy invocation, and honest deploy/rollback docs (requirement 2 deploy portion, 18, 19, 21, 22, 23; plan:85-92). No required scope is missing or duplicated."
+    },
+    {
+      "id": "plan-feasibility",
+      "status": "pass",
+      "evidence": "Verified against HEAD f48d0fe with only pre-existing untracked docs artifacts. README.md is 62 lines; package.json declares pnpm@11.9.0, engines.node >=22, scripts dev/skills/build/validate/list/link/test/lint/typecheck/check/check:generated, effect ^4.2.1, @effect/platform-node ^4.2.1, yaml, TypeScript ^6.0.3, tsx, tsdown, vitest, ESLint, and no direct Vite/Astro/Alchemy dependency. tsconfig.json has strict and exactOptionalPropertyTypes and includes only src plus tsdown.config.ts/vitest.config.ts. eslint.config.js does not ignore site/. docs/PLAN.md has list/catalog rules at :173 and :243, docs/SDLC.md is 312 lines with right-sized routes at :22-60, docs/PLAN.md is 333 lines, 18 ADRs exist, and TODO.md:138,:146 match. pnpm dev list --json returns 15 shipped skills split 12 sdlc, 1 engineering, 1 bootstrap, 1 meta. Installed effect 4.2.1 imports succeed for effect/ui/html, HtmlServerVite plugin, HtmlServerHttp layerHttp, and MarkdownVite markdown. pnpm view confirms alchemy, @alchemy.run/cloudflare, and @alchemy.run/frontend-frameworks 2.0.0-beta.88 with effect ~4.2.0, vite ^7 || ^8, and peer metadata. Local Node is v26.5.0; .github/workflows/ci.yml runs Node 24 with pnpm install --frozen-lockfile and pnpm check. pnpm check passed 14 test files/75 tests, 1 ESLint rule test, 4 skill bundles, 15 validated skills, and generated freshness. The Slice 3 stack/config verification is feasible in principle, except for the scan coverage gap in F1."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices each deliver observable value: Slice 1 ships a deterministic generated README catalog, generated site catalog data, standalone README, Node policy, and catalog freshness in pnpm check (plan:49-63); Slice 2 ships the six-page Effect UI static docs site with shared navigation, generated catalog, and check integration (plan:65-79); Slice 3 ships a locally validated Cloudflare.Website.EffectUI stack and documented credential-gated deploy/rollback path with no live deployment (plan:81-94). None is a horizontal layer without observable value."
+    },
+    {
+      "id": "plan-ordering",
+      "status": "pass",
+      "evidence": "Slice dependencies are acyclic and correct: Slice 1 depends on None (plan:62), Slice 2 depends on Slice 1 for shared catalog data and README (plan:78), and Slice 3 depends on Slice 2 for the site build/config target (plan:93). The critical path is Slice 1 -> Slice 2 -> Slice 3. Raising engines.node in Slice 1 precedes Alchemy in Slice 3, and no cycle or missing dependency exists."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 and Slice 2 verification remain actionable and specific (plan:54-61,70-77), including marker failure cases, drift checks, bounded docs:dev smoke, built-HTML content/link assertions, no-framework dependency checks, and check integration. Slice 3's revised no-deploy scan (plan:86-92) now correctly allows documentation mentions in Markdown, committed docs/reports/*.report.json, and Reference page documentation content, but its enumerated executable/config scan set omits first-party executable/config files that run during pnpm check/CI, notably site/vite.config.ts added by Slice 2, root vitest.config.ts and tsdown.config.ts, eslint.config.js, and eslint-rules/*.js; see F1."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Current-state updates are assigned per slice: Slice 1 updates README, AGENTS.md Node/Commands, docs/PLAN.md:160-173 tooling synopsis, and TODO.md:146 (plan:56,61); Slice 2 updates README docs dev/preview/build/canonical URL notes, AGENTS.md docs commands, docs/PLAN.md command/check behavior, TODO.md:138 pointer-first doc map, and commits site content (plan:74,77); Slice 3 updates README/site Reference with prerequisites, manual deploy command, canonical URL config, catalog regeneration, rollback/destroy, honest status, AGENTS.md/docs/PLAN.md deploy notes, and TODO.md current-work/status/decision log (plan:87,89,92). Verified those files currently need exactly those updates."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover Effect UI public-preview prerender behavior, Alchemy beta peer/Node installation impact, catalog/list parsing drift, off-repo doc link breakage, Node engine floor effects on contributors and CI, accidental live deployment, and incremental checks (plan:98-104). Rejected alternatives have reasons (plan:24-31). Each slice has rollback or stop steps (plan:63,79,94), including stopping rather than silently switching frameworks or deploying with unvalidated credentials. No independent risk gap remains beyond the F1 verification coverage issue."
+    },
+    {
+      "id": "plan-scope",
+      "status": "pass",
+      "evidence": "Out of scope matches the spec non-goals (plan:106-114; spec:80-89): no live Cloudflare deployment, DNS changes, domain cutover, or cloud state creation; no dierkens.dev repo changes beyond documenting a later link-out URL; no Astro Starlight or second docs framework; no analytics, search, newsletter, auth, comments, telemetry, or forms; no package publishing, marketplace distribution, release tags, or registry work; no copying complete internal docs; no unrelated skill changes. Slices stay within the Effect UI + Vite and Alchemy scope."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan follows the active spec decisions: single root package with site/ and no workspace split (ADR 0004), Effect UI + Vite static prerender with no second framework, centralized canonical URL/base/GitHub docs link config, focused six-page site plus standalone README, one deterministic catalog source with freshness checks, root engines.node >=24.11.1 with shipped skill script Node 22+ distinction, prepared Cloudflare.Website.EffectUI stack with live deploy deferred, and no dierkens.dev changes (plan:18-22,30-31,53-94; spec:93-101). Live Cloudflare credentials and DNS remain deferred operational prerequisites consistent with requirements 19 and 21."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-20-docs-site-and-readme.md has title, status: active, and date: 2026-12-20, matching the write-plan activation rule after the passing round 4 challenge cited in Source (plan:13). docs/reports/write-plan-2026-12-20-docs-site-and-readme.report.json records pass/proceed; prior plan challenge reports rounds 1-4 exist at their round-specific paths and were not overwritten. This fresh-context check is round 5 and writes only this report. git status shows only pre-existing untracked docs artifacts and no tracked edits; baseline pnpm check passed at HEAD f48d0fe."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: plan Slice 3 scope and verification at docs/plans/2026-12-20-docs-site-and-readme.md:86-92. Trigger: after the round 5 clarification, the no-deploy scan is scoped explicitly to package.json scripts, .github/workflows/*.yml, alchemy.run.ts, deploy helper, src/**/*.ts, and site/src/**/*.ts (excluding content such as site/src/content/** and the test source). That set omits first-party executable/config files that execute during pnpm check/CI or the docs build: site/vite.config.ts (added in Slice 2 and executed by pnpm docs:build), root vitest.config.ts and tsdown.config.ts, eslint.config.js, and eslint-rules/*.js. Consequence: an accidental `alchemy deploy` invocation placed in a build/test/lint config would escape the test while the Slice 3 verification still claims it proves no first-party executable/config source, test, or CI script invokes `alchemy deploy` (plan:92; spec:75). That leaves the no-deploy safety evidence incomplete and likely causes rework when the scan is implemented or reviewed. Fix direction: define the scan positively over all first-party executable/config files (package.json scripts, workflow YAML, root and site .ts/.js/.mjs/.cjs config files including site/vite.config.ts, vitest.config.ts, tsdown.config.ts, eslint.config.js, eslint-rules, stack helper, src/**/*.ts, and site/src/**/*.ts) with explicit path allowlists for documentation content and docs/reports/*.report.json, or otherwise state a rule that covers every config file executed by pnpm check/CI; then align Slice 3 verification wording with that exact scope."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Effect UI 4.2.1 with HtmlServerVite can prerender all six required pages to static HTML; the actual site build was not run in this challenge.",
+      "impact": "medium",
+      "validation": "Run pnpm docs:build and src/core/docs-site.test.ts in Slice 2; stop and escalate per plan:79,98 if a required page cannot be produced."
+    },
+    {
+      "text": "Alchemy 2.0.0-beta.88 Cloudflare.Website.EffectUI can be installed, typechecked, and locally validated without Cloudflare credentials; installation and stack evaluation were not run in this challenge.",
+      "impact": "medium",
+      "validation": "Install dependencies and run src/core/docs-deploy.test.ts plus site/root typechecks in Slice 3 without deploying; stop per plan:94 if local validation requires credentials or breaks pnpm check."
+    },
+    {
+      "text": "CI's node-version 24 resolves to a Node 24.x patch satisfying package.json engines.node >=24.11.1 when Slice 1 lands.",
+      "impact": "medium",
+      "validation": "Check the resolved CI Node version after raising engines.node and pin a compatible 24.11.1+ patch if needed."
+    },
+    {
+      "text": "The proposed Slice 3 scan will treat site Reference documentation content as prose data even if authored under site/src/content/**; excluding content modules from the deploy scan does not by itself execute them in CI.",
+      "impact": "low",
+      "validation": "Confirm the site build only imports content modules as data and keep executable build logic outside the allowlisted content paths."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Directly read the plan, active spec, active brief, active discovery, write-plan report, rounds 1-4 plan reports, round 1 tickets report, README.md, package.json, tsconfig.json, eslint.config.js, .gitignore, .github/workflows/ci.yml, AGENTS.md, docs/SDLC.md, docs/PLAN.md, TODO.md, tsdown.config.ts, vitest.config.ts, and pnpm-workspace.yaml at HEAD f48d0fe. Ran pnpm check (14 test files/75 tests, 1 ESLint rule test, 4 skill bundles, 15 skills, exit 0), pnpm dev list --json (15 skills, 12/1/1/1 buckets), pnpm list --depth 0 --json direct deps, Effect UI module import checks, pnpm view Alchemy beta peer checks, local Node/pnpm versions, and root file inventory. Actual Effect UI site build, Alchemy install/stack validation, CI Node patch resolution, Cloudflare credentials, and deployment behavior were not exercised. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated."
+    ,
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.findings": 1,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}

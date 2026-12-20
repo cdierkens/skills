@@ -7,7 +7,7 @@
   "description": "Personal agent skills library and tooling",
   "packageManager": "pnpm@11.9.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.11.1"
   },
   "scripts": {
     "dev": "tsx src/cli.ts",
@@ -15,6 +15,7 @@
     "build": "tsdown && tsx src/cli.ts build",
     "validate": "tsx src/cli.ts validate",
     "list": "tsx src/cli.ts list",
+    "catalog": "tsx src/cli.ts catalog",
     "link": "tsx src/cli.ts link",
     "test": "vitest run && pnpm test:rules",
     "test:rules": "node --test eslint-rules/*.test.js",
@@ -22,7 +23,7 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "check:generated": "test -z \"$(git status --porcelain -- skills drafts)\"",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm validate && pnpm check:generated"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm validate && pnpm dev catalog --check && pnpm check:generated"
   },
   "dependencies": {
     "@effect/platform-node": "^4.2.1",

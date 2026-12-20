@@ -1,0 +1,90 @@
+import { describe, expect, it } from "@effect/vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
+
+describe("README", () => {
+  it("has public positioning, audience, and prerequisites", () => {
+    expect(readme).toMatch(/^# Chris's Skills\n/);
+    expect(readme).toContain("Personal agent skills library");
+    expect(readme).toContain("For developers and agents");
+    expect(readme).toContain("Node.js 24.11.1 or newer");
+    expect(readme).toContain("`>=24.11.1`");
+    expect(readme).toContain("Node.js 22 or newer");
+  });
+
+  it("includes a copyable clone, install, link, and check quickstart", () => {
+    expect(readme).toContain(
+      "git clone https://github.com/cdierkens/skills.git",
+    );
+    expect(readme).toContain("cd skills");
+    expect(readme).toContain("pnpm install");
+    expect(readme).toContain("pnpm dev link");
+    expect(readme).toContain("pnpm dev link --check");
+    expect(readme).toContain("pnpm dev validate");
+  });
+
+  it("links the canonical docs site and internal documentation map", () => {
+    expect(readme).toContain("https://skills.dierkens.dev");
+    for (const target of [
+      "[docs/SDLC.md](docs/SDLC.md)",
+      "[docs/PLAN.md](docs/PLAN.md)",
+      "[docs/adr/](docs/adr/)",
+      "[docs/MEASUREMENT.md](docs/MEASUREMENT.md)",
+      "[docs/EVALS.md](docs/EVALS.md)",
+      "[docs/RISKS.md](docs/RISKS.md)",
+    ]) {
+      expect(readme).toContain(target);
+    }
+  });
+
+  it("includes generated catalog markers and table header", () => {
+    expect(readme).toContain("<!-- skill-catalog:start -->");
+    expect(readme).toContain("<!-- skill-catalog:end -->");
+    expect(readme).toContain("| ID | Bucket | Invocation | Description |");
+  });
+
+  it("summarizes Quick and Full routes plus H1-H5 gates", () => {
+    expect(readme).toContain("Quick");
+    expect(readme).toContain("Full");
+    expect(readme).toContain("Escalate from Quick to Full");
+    for (const gate of ["H1", "H2", "H3", "H4", "H5"]) {
+      expect(readme).toContain(`| ${gate} |`);
+    }
+  });
+
+  it("includes target flags, development commands, and catalog regeneration", () => {
+    for (const value of [
+      "claude",
+      "agents",
+      "opencode",
+      "copilot",
+      "cursor",
+      "gemini",
+      "codex-legacy",
+      "--target",
+      "--all-targets",
+      "--project",
+      "--check",
+    ]) {
+      expect(readme).toContain(value);
+    }
+    for (const command of [
+      "pnpm lint",
+      "pnpm typecheck",
+      "pnpm test",
+      "pnpm check",
+      "pnpm dev catalog --write",
+      "pnpm dev catalog --check",
+    ]) {
+      expect(readme).toContain(command);
+    }
+  });
+
+  it("states honest docs site and deployment status plus the MIT license", () => {
+    expect(readme).toContain("No live deployment exists yet.");
+    expect(readme).toContain("## License");
+    expect(readme).toContain("MIT");
+  });
+});

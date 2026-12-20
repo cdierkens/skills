@@ -143,7 +143,7 @@ Tracked as R11 and R12 in [docs/RISKS.md](docs/RISKS.md). Do not derail the init
 ## Hardening and distribution
 
 - [ ] Add stats-ready eval scenarios for each promoted skill
-- [ ] Add README catalog generation
+- [x] Add README catalog generation
 - [ ] Decide and add public install path (skills.sh, Claude plugin manifest, OpenCode catalog, or clone + CLI)
 - [ ] Add release and tag workflow if distribution needs versions
 - [ ] Add contribution guide and PR expectations once the repo is public
