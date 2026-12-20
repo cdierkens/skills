@@ -838,6 +838,24 @@ describe("idea inbox CLI slice 1", () => {
     }),
   );
 
+  it.effect("brief list escapes tabs so compact fields stay unambiguous", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      writeIdeas(
+        root,
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: src\tpath\n- title: Tab\tTitle\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      const listed = yield* run(root, ["list"]);
+      expect(listed.exitCode).toBe(0);
+      expect(listed.stdout).toBe("IDEA-001\t2026-12-19\tinbox\tTab\\tTitle\tsrc\\tpath");
+      expect(listed.stdout.split("\t").length).toBe(5);
+      const shown = yield* run(root, ["show", "IDEA-001", "--format", "json"]);
+      const decoded = yield* decodeShowJson(shown.stdout);
+      expect(decoded.entry.title).toBe("Tab\tTitle");
+      expect(decoded.entry.source).toBe("src\tpath");
+    }),
+  );
+
   it.effect("query and move refuse malformed files and invalid roots without output", () =>
     Effect.gen(function* () {
       const root = tempDir();

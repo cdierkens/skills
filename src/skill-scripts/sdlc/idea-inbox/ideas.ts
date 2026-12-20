@@ -358,6 +358,10 @@ function compactEntry(entry: Entry): CompactEntry {
   };
 }
 
+function escapeBriefField(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/\t/g, "\\t").replace(/\r/g, "\\r");
+}
+
 function formatDiagnostics(diagnostics: readonly Diagnostic[], format: string): string {
   const sorted = [...diagnostics].sort(
     (left, right) => left.line - right.line || left.code.localeCompare(right.code),
@@ -655,7 +659,13 @@ function parseEntryBlock(
 function renderBrief(entries: readonly Entry[]): string {
   return entries
     .map((entry) =>
-      [entry.id, entry.date, entry.section, entry.title, entry.source].join("\t"),
+      [
+        escapeBriefField(entry.id),
+        escapeBriefField(entry.date),
+        escapeBriefField(entry.section),
+        escapeBriefField(entry.title),
+        escapeBriefField(entry.source),
+      ].join("\t"),
     )
     .join("\n");
 }

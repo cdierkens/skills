@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "skill": "verify-change",
   "skillVersion": "git:3326707",
-  "subject": "cdierkens/skills#15 feat/idea-inbox-query c5ac3e833e515dd90b1d7ef2edd4a8321018e02e",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query 4a863b2cfd1b3775dbed1e5c17282ed266cfce96",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "c5ac3e833e515dd90b1d7ef2edd4a8321018e02e"
+      "evidence": "4a863b2cfd1b3775dbed1e5c17282ed266cfce96"
     },
     {
       "id": "tree-clean",
       "status": "pass",
-      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at c5ac3e8 before writing report files."
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at 4a863b2 before writing report files."
     },
     {
       "id": "command-pnpm-check",
@@ -29,12 +29,12 @@
     {
       "id": "criterion-2",
       "status": "pass",
-      "evidence": "ideas.test.ts show test covers full output, JSON entry null link/promoted_to and empty body defaults for IDEA-002, and unknown ID non-zero."
+      "evidence": "ideas.test.ts show test covers display-only full output labels with no copyable entry heading, JSON entry null link/promoted_to and empty body defaults for IDEA-002, and unknown ID non-zero."
     },
     {
       "id": "criterion-3",
       "status": "pass",
-      "evidence": "ideas.test.ts search test covers case-insensitive query across body, Done status inclusion, brief and JSON compact shapes, empty query rejection."
+      "evidence": "ideas.test.ts search tests cover case-insensitive title, source, and body matches across Done and other statuses, leading-hyphen query via --, brief and JSON compact shapes, and empty query rejection."
     },
     {
       "id": "criterion-4",
