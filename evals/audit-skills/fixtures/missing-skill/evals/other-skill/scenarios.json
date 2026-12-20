@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "skill": "other-skill",
+  "scenarios": [
+    {
+      "id": "has-title",
+      "skill": "other-skill",
+      "title": "Note has a title",
+      "prompt": "Check this note.",
+      "rubric": [
+        { "id": "passes", "description": "Reports pass with the file path." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "no-title",
+      "skill": "other-skill",
+      "title": "Note lacks a title",
+      "prompt": "Check this note with no heading.",
+      "rubric": [
+        { "id": "fails", "description": "Reports the missing title." }
+      ],
+      "tags": ["edge-case"]
+    },
+    {
+      "id": "missing-note",
+      "skill": "other-skill",
+      "title": "Note is missing",
+      "prompt": "Check a note that does not exist.",
+      "rubric": [
+        { "id": "blocks", "description": "Reports the missing file without inventing a result." }
+      ],
+      "tags": ["failure-mode"]
+    }
+  ]
+}

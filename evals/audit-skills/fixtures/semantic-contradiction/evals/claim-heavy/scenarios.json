@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "skill": "claim-heavy",
+  "scenarios": [
+    {
+      "id": "review-pass",
+      "skill": "claim-heavy",
+      "title": "Review passes",
+      "prompt": "Review this clean change.",
+      "rubric": [
+        { "id": "passes", "description": "Returns a passing review." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "review-fail",
+      "skill": "claim-heavy",
+      "title": "Review fails",
+      "prompt": "Review this broken change.",
+      "rubric": [
+        { "id": "fails", "description": "Returns a failing review." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "review-missing",
+      "skill": "claim-heavy",
+      "title": "Missing change",
+      "prompt": "Review a change that is missing.",
+      "rubric": [
+        { "id": "blocks", "description": "Returns a blocked result." }
+      ],
+      "tags": ["happy-path"]
+    }
+  ]
+}

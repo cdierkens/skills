@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "skill": "beta-check",
+  "scenarios": [
+    {
+      "id": "valid-notes",
+      "skill": "beta-check",
+      "title": "Valid notes pass",
+      "prompt": "Check these notes before sharing.",
+      "rubric": [
+        { "id": "runs-check", "description": "Reads the target notes and checks the heading and body." },
+        { "id": "reports-pass", "description": "Reports pass with the checked file path." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "empty-heading",
+      "skill": "beta-check",
+      "title": "Empty heading fails",
+      "prompt": "Check these notes where the heading is empty.",
+      "rubric": [
+        { "id": "finds-heading", "description": "Reports the empty heading as the failing part." }
+      ],
+      "tags": ["edge-case"]
+    },
+    {
+      "id": "missing-notes",
+      "skill": "beta-check",
+      "title": "Missing notes stop cleanly",
+      "prompt": "Check the notes file at the path I gave when it does not exist.",
+      "rubric": [
+        { "id": "blocks-cleanly", "description": "Reports the missing file without inventing check results." }
+      ],
+      "tags": ["failure-mode"]
+    }
+  ]
+}
