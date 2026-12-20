@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:f5f27e61b20ccaf42577a36f2d34182c8e3197b1ad78867f4967c366a072e674",
+  "subject": "cdierkens/skills#16 feat/idea-inbox-handoffs",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "1a3c76162b11d452edd6b681f701dcf41cade626"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on feat/idea-inbox-handoffs at 1a3c76162b11d452edd6b681f701dcf41cade626 listed only the untracked docs/reports/verify-change-16.report.json before this review report was written."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-16.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass with evidence 1a3c76162b11d452edd6b681f701dcf41cade626, and all listed checks pass."
+    },
+    {
+      "id": "stage-handoff-convention",
+      "status": "pass",
+      "evidence": "implement-ticket, review-change, verify-change, integrate-change, and update-knowledge each add ## Follow-up candidates with - Title: <single-line title> | Source: <single-line source>, Do not write `IDEAS.md` during a gated run., Do not add fields to `ReportSchema` version 1., and the ideas add capture suggestion while preserving their no-edit and clean-tree sentinel rules; src/core/idea-handoff.test.ts asserts these and passes."
+    },
+    {
+      "id": "idea-inbox-docs",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/SKILL.md is 110 lines, under 500, and documents the follow-up candidates convention, runtime check and missing-node reporting, human-only flags and move, command and permission summary, and legacy normalization example."
+    },
+    {
+      "id": "eval-coverage",
+      "status": "pass",
+      "evidence": "evals/idea-inbox/scenarios.json has 11 scenarios including agent-refuses-human-flags, human-move-promotion, human-authorized-cli, legacy-duplicate-diagnostics, malformed-reference-diagnostics, missing-file-precondition, missing-node-runtime, bad-root, and stage-handoff, covering Requirement 15 topics; all new fixture paths exist; pnpm dev validate reports 15 skills, 0 drafts, 0 deprecated."
+    },
+    {
+      "id": "legacy-normalization-test",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:443-479 proves check refuses the legacy fixture with exit 1 and unchanged bytes, then passes the checked-in legacy-ideas-normalized.md fixture and preserves both legacy titles across three unique IDs [IDEA-002, IDEA-003, IDEA-001]; pnpm exec vitest run src/core/idea-handoff.test.ts src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 18 tests."
+    },
+    {
+      "id": "setup-repo-schema-diff",
+      "status": "pass",
+      "evidence": "git diff --exit-code main...HEAD -- skills/bootstrap/setup-repo src/core/contracts/report.ts exited 0; generated skills/sdlc/idea-inbox/scripts/ideas.mjs has no diff; pnpm lint and pnpm typecheck pass locally."
+    },
+    {
+      "id": "manual-validation-record",
+      "status": "fail",
+      "evidence": "docs/reports/manual-validation-idea-inbox.md:41-50 describes a Target 2 normalization with IDEA-001 and IDEA-002 and source manual-normalization that would duplicate the fixture's existing Done IDEA-001 and fail check, contradicting its claimed check exit 0 and the checked-in normalized fixture. See R1-F1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-F1",
+      "severity": "medium",
+      "summary": "Location docs/reports/manual-validation-idea-inbox.md:41-50. Trigger: Target 2 says the two legacy Inbox checklist lines in evals/idea-inbox/fixtures/legacy-ideas.md were replaced with IDEA-001 and IDEA-002 using source manual-normalization, that check then exited 0, and that list returned 2 Inbox entries. The fixture already has a Done IDEA-001 entry at evals/idea-inbox/fixtures/legacy-ideas.md:12-15, so that rewrite would produce duplicate IDEA-001 IDs and check would exit non-zero; the checked-in normalized fixture instead uses IDEA-002 and IDEA-003 for the Inbox entries, source session:2026-12-19, and keeps the Done IDEA-001, and the test asserts three listed entries. Consequence: issue #16's required manual-validation record makes an impossible successful-check claim and disagrees with the checked-in normalized fixture on IDs, source, and entry count, so it cannot serve as reliable evidence of the manual normalization run. Fix direction: update Target 2 in docs/reports/manual-validation-idea-inbox.md to record the actual normalization against the fixture (IDEA-002 and IDEA-003 for the two Inbox entries, existing Done IDEA-001, source session:2026-12-19 or the source actually used, and three entries from default list), or rerun the manual validation on a copy and record commands and observed output that match the checked-in normalized fixture.",
+      "evidence": "docs/reports/manual-validation-idea-inbox.md:41-50 claims IDEA-001 and IDEA-002, source manual-normalization, check exit 0, 2 Inbox entries, and show IDEA-001; evals/idea-inbox/fixtures/legacy-ideas.md:12-15 already contains Done IDEA-001; evals/idea-inbox/fixtures/legacy-ideas-normalized.md:1-22 contains Inbox IDEA-002 and IDEA-003 with source session:2026-12-19 plus Done IDEA-001; src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:466-477 asserts list returns IDEA-002, IDEA-003, IDEA-001.",
+      "location": "docs/reports/manual-validation-idea-inbox.md:41-50"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Manual validation claims are treated as manual evidence rather than automated tests; the report's consistency was checked against the checked-in fixtures and documented CLI behavior.",
+      "impact": "low",
+      "validation": "Compared docs/reports/manual-validation-idea-inbox.md Target 2 with evals/idea-inbox/fixtures/legacy-ideas.md, evals/idea-inbox/fixtures/legacy-ideas-normalized.md, and the normalization test in src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:443-479."
+    },
+    {
+      "text": "The full pnpm check result was taken from docs/reports/verify-change-16.report.json matching HEAD rather than rerun to avoid regenerating tracked files; targeted tests, validation, lint, and typecheck were rerun independently.",
+      "impact": "low",
+      "validation": "verify-change-16 report head-match equals 1a3c76162b11d452edd6b681f701dcf41cade626 and reports pnpm check pass with 60 tests and 15 skills; independent runs passed 18 tests, pnpm dev validate (15 skills), pnpm lint, and pnpm typecheck."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD at 1a3c76162b11d452edd6b681f701dcf41cade626, issue #16, active spec Requirements 12-19, Slice 3 plan, verification report, five stage skill diffs, idea-inbox skill docs, eval scenarios and fixtures, normalization test, generated bundle status, setup-repo/ReportSchema diffs, TODO update, and manual validation report. Ran the two targeted test files, pnpm dev validate, pnpm lint, and pnpm typecheck. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed manual-validation-record check for issue #16 acceptance criterion",
+      "medium-severity R1-F1 finding in docs/reports/manual-validation-idea-inbox.md"
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.findings": 1,
+    "review.checks_run": 9,
+    "review.checks_failed": 1
+  }
+}

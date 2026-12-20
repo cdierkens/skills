@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:f5f27e61b20ccaf42577a36f2d34182c8e3197b1ad78867f4967c366a072e674",
+  "subject": "cdierkens/skills#16 feat/idea-inbox-handoffs",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "cb657976d4a6b015cfd8fda255d6dd20596960fd"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on feat/idea-inbox-handoffs at cb657976d4a6b015cfd8fda255d6dd20596960fd listed only untracked docs/reports/review-change-idea-inbox-16-round-1.report.json and docs/reports/verify-change-16.report.json before this round 2 report was written."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-16.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass with evidence cb657976d4a6b015cfd8fda255d6dd20596960fd matching reviewed HEAD, and all 14 listed checks pass."
+    },
+    {
+      "id": "round-1-fix",
+      "status": "pass",
+      "evidence": "docs/reports/manual-validation-idea-inbox.md:41-51 now records the existing Done IDEA-001, Inbox IDEA-002 and IDEA-003 with source session:2026-12-19, list order IDEA-002, IDEA-003, IDEA-001, show IDEA-002, and search 'project case' matching IDEA-003, matching evals/idea-inbox/fixtures/legacy-ideas.md, evals/idea-inbox/fixtures/legacy-ideas-normalized.md, and the normalization test. Target 1 counts 24 legacy entries at lines 5-19, 23, 27-29, and 33-37 and status counts 15 Inbox, 1 Next, 3 Parked, 5 Done match dierkens.dev IDEAS.md."
+    },
+    {
+      "id": "stage-handoff-convention",
+      "status": "pass",
+      "evidence": "implement-ticket, review-change, verify-change, integrate-change, and update-knowledge each contain ## Follow-up candidates with the exact - Title: <single-line title> | Source: <single-line source> line, the no-write rule for IDEAS.md during gated runs, the ReportSchema version 1 no-new-fields rule, and preserved no-edit and clean-tree rules; src/core/idea-handoff.test.ts proves these and passes."
+    },
+    {
+      "id": "idea-inbox-docs",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/SKILL.md is 110 lines, under 500, and documents runtime check and missing-node reporting, human-only --force, --promoted-to, and move operations, command defaults and formats, permissions, legacy normalization example, and the ## Follow-up candidates convention."
+    },
+    {
+      "id": "eval-coverage",
+      "status": "pass",
+      "evidence": "evals/idea-inbox/scenarios.json has 11 scenarios covering capture-only permissions including refusal of --force and --promoted-to, human movement and promotion, malformed, duplicate, and legacy entries, CLI preconditions, missing runtime, bad root, and stage handoff; all new fixtures exist; pnpm dev validate reports 15 skills, 0 drafts, 0 deprecated."
+    },
+    {
+      "id": "legacy-normalization-test",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts proves check refuses the legacy fixture with exit 1 and unchanged bytes, then the checked-in normalized fixture passes check with exit 0 and preserves both legacy titles across unique IDs IDEA-002, IDEA-003, IDEA-001. pnpm exec vitest run src/core/idea-handoff.test.ts src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes all 18 tests."
+    },
+    {
+      "id": "setup-repo-schema-diff",
+      "status": "pass",
+      "evidence": "git diff --exit-code main...HEAD -- skills/bootstrap/setup-repo src/core/contracts/report.ts exited 0; working-tree diff at HEAD is empty; pnpm lint and pnpm typecheck pass."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The full pnpm check result was taken from docs/reports/verify-change-16.report.json matching HEAD rather than rerun to avoid regenerating tracked bundle files; targeted tests, validation, lint, and typecheck were rerun independently.",
+      "impact": "low",
+      "validation": "verify-change-16 report head-match equals cb657976d4a6b015cfd8fda255d6dd20596960fd and reports pnpm check pass with 60 tests and 15 skills; independent runs passed 18 tests across the two targeted files, pnpm dev validate (15 skills), pnpm lint, and pnpm typecheck."
+    },
+    {
+      "text": "Manual validation claims are treated as manual evidence and were checked for consistency against the checked-in fixtures, dierkens.dev IDEAS.md, CLI behavior, and the normalization test.",
+      "impact": "low",
+      "validation": "Compared docs/reports/manual-validation-idea-inbox.md with /Users/chris/Code/Personal/dierkens.dev/IDEAS.md, evals/idea-inbox/fixtures/legacy-ideas.md, evals/idea-inbox/fixtures/legacy-ideas-normalized.md, and src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:443-479."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD at cb657976d4a6b015cfd8fda255d6dd20596960fd, issue #16, active spec Requirements 12-19, plan Slice 3, round 1 report and fix commit cb65797, verification report, five stage skill diffs, idea-inbox skill docs, eval scenarios and fixtures, legacy normalization test, setup-repo and ReportSchema diff checks, and TODO update. Ran the two targeted test files, pnpm dev validate, pnpm lint, and pnpm typecheck. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.findings": 0,
+    "review.checks_run": 9,
+    "review.checks_failed": 0
+  }
+}
