@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "skill": "verify-change",
   "skillVersion": "git:deece42",
-  "subject": "cdierkens/skills#14 feat/idea-inbox f48efe0c6a5641e25102f632880f956b43facc80",
+  "subject": "cdierkens/skills#14 feat/idea-inbox 9680bd1e73cc979dd9e213bcba2ef64edbf7efe8",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "f48efe0c6a5641e25102f632880f956b43facc80"
+      "evidence": "9680bd1e73cc979dd9e213bcba2ef64edbf7efe8"
     },
     {
       "id": "tree-clean",
       "status": "pass",
-      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at f48efe0 before writing report files."
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at 9680bd1 before writing report files."
     },
     {
       "id": "command-pnpm-check",
@@ -75,7 +75,7 @@
   "findings": [],
   "assumptions": [
     {
-      "text": "The verification was run on local branch feat/idea-inbox at f48efe0 after review round 6 fixes; no PR exists yet.",
+      "text": "The verification was run on local branch feat/idea-inbox at 9680bd1 after review round 7 fixes; no PR exists yet.",
       "impact": "low",
       "validation": "Commit or push only when authorized; review-change can consume this report with the branch."
     }
