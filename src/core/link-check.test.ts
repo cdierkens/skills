@@ -179,7 +179,7 @@ describe("checkLinks", () => {
       const homeDir = tempDir("chris-skills-check-home-");
       const projectRoot = tempDir("chris-skills-check-project-");
       const externalDir = tempDir("chris-skills-check-external-");
-      for (const id of ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta"]) {
+      for (const id of ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta"]) {
         writeSkill(repoRoot, `skills/meta/${id}`, id);
       }
       writeSkill(repoRoot, "drafts/experiment", "experiment");
@@ -205,6 +205,11 @@ describe("checkLinks", () => {
       writeFileSync(join(targetDir, "zeta"), "keep", "utf8");
       symlinkSync(join(repoRoot, "skills"), join(targetDir, "eta"), "dir");
       symlinkSync(
+        join(repoRoot, "drafts", "experiment"),
+        join(targetDir, "theta"),
+        "dir",
+      );
+      symlinkSync(
         join(repoRoot, "skills", "meta", "alpha"),
         join(targetDir, "old-skill"),
         "dir",
@@ -229,8 +234,15 @@ describe("checkLinks", () => {
       expect(ids(target?.missing ?? [])).toEqual(["beta"]);
       expect(ids(target?.mismatched ?? [])).toEqual(["delta", "eta", "gamma"]);
       expect(ids(target?.stale ?? [])).toEqual(["old-skill"]);
-      expect(ids(target?.collisions ?? [])).toEqual(["epsilon", "zeta"]);
+      expect(ids(target?.collisions ?? [])).toEqual([
+        "epsilon",
+        "theta",
+        "zeta",
+      ]);
       expect(target?.collisions.find((entry) => entry.id === "epsilon")?.reason).toContain(
+        "symlink points outside this repo",
+      );
+      expect(target?.collisions.find((entry) => entry.id === "theta")?.reason).toContain(
         "symlink points outside this repo",
       );
       expect(target?.collisions.find((entry) => entry.id === "zeta")?.reason).toContain(

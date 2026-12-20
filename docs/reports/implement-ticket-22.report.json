@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skill": "implement-ticket",
   "skillVersion": "git:9e2bad2993146a597d51336f3031af21b1c9b73d",
-  "subject": "cdierkens/skills#22 Add read-only installed link freshness check",
+  "subject": "cdierkens/skills#22 Add read-only installed link freshness check (review round 1 fixes)",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
@@ -12,14 +12,19 @@
       "evidence": "Implemented all 11 ticket acceptance criteria on branch feat/link-check: read-only `link --check` with shared target and ownership rules, missing-directory drift, missing/mismatched/stale/collision classification, strict no-write probe path, deterministic stdout/stderr output and ordering, `--check --force` rejection, local-only behavior, README and docs/PLAN updates, temp-directory tests with injected directory/lstat/readLink failures, and unchanged mutating link behavior."
     },
     {
+      "id": "review-fixes",
+      "status": "pass",
+      "evidence": "Addresses review-change-link-check-22-round-1 findings: F1 adds a shipped symlink test pointing to drafts/experiment outside skills/ as a collision; F2 adds command-level directory, lstat, and readLink error routing cases plus two-target detail placement assertions; F3 adds ordered command events so the CLI preserves the original per-target summary/collision stderr interleaving for mutating link."
+    },
+    {
       "id": "tests",
       "status": "pass",
-      "evidence": "`pnpm exec vitest run src/core/link.test.ts src/core/link-check.test.ts src/core/link-command.test.ts` passed 14 tests across 3 files. `pnpm check` passed 13 test files and 71 Vitest tests plus the ESLint rule test."
+      "evidence": "`pnpm exec vitest run src/core/link.test.ts src/core/link-check.test.ts src/core/link-command.test.ts` passed 15 tests across 3 files. `pnpm check` passed 13 test files and 72 Vitest tests plus the ESLint rule test."
     },
     {
       "id": "lint-typecheck",
       "status": "pass",
-      "evidence": "`pnpm lint` and `pnpm typecheck` passed with no Effect guardrail exceptions after moving link option parsing and command output into typed core modules."
+      "evidence": "`pnpm lint` and `pnpm typecheck` passed with no Effect guardrail exceptions after moving link option parsing, ordered command events, and command output into typed core modules."
     },
     {
       "id": "build-validate",
@@ -40,20 +45,25 @@
   "findings": [],
   "assumptions": [
     {
-      "text": "Branch creation for ticket #22 was explicitly approved by the user as feat/link-check; no commit, push, PR, issue close, or tracker mutation was performed.",
+      "text": "Branch creation for ticket #22 was explicitly approved by the user as feat/link-check; fixes for review round 1 are made on the same branch, and no push, issue close, or tracker mutation was performed.",
       "impact": "medium",
-      "validation": "Authorization is recorded in the session question answer; review and integration remain for later stages and explicit permission."
+      "validation": "Authorization is recorded in the session question answers; review and integration remain for later stages and explicit permission."
     },
     {
       "text": "Check-mode no-write snapshots plus the read-only LinkCheckProbe boundary prove the command does not invoke the mutating link path.",
       "impact": "low",
       "validation": "Tests assert identical filesystem snapshots for clean, drift, collision, missing-directory, and injected read-error cases, and `runLinkCommand` returns through `checkLinks` for `--check` without calling `linkSkills`."
+    },
+    {
+      "text": "Ordered LinkCommandEvent output preserves the original mutating CLI interleaving of stdout summaries and stderr collision lines while retaining separate stdout/stderr arrays for tests.",
+      "impact": "low",
+      "validation": "Link command collision tests assert events order summary stdout, collision stderr, then Installed stdout."
     }
   ],
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "All ticket behavior is implemented and directly verified by focused tests, CLI smoke checks, and full pnpm check. Real home-directory refresh remains ticket #23 and was intentionally not run during T1.",
+    "basis": "All ticket behavior is implemented and directly verified by focused tests, CLI smoke checks, and full pnpm check after fixing review round 1. Real home-directory refresh remains ticket #23 and was intentionally not run during T1.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -62,7 +72,7 @@
   },
   "metrics": {
     "ticket.criteria_passed": 11,
-    "tests.new": 11,
-    "tests.total": 14
+    "tests.new": 12,
+    "tests.total": 15
   }
 }

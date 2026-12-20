@@ -15,7 +15,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { type LinkCheckProbe, targetNames } from "./link";
-import { parseLinkArgs, runLinkCommand } from "./link-command";
+import {
+  type LinkCommandEvent,
+  parseLinkArgs,
+  runLinkCommand,
+} from "./link-command";
 
 const tempRoots: string[] = [];
 
@@ -25,6 +29,13 @@ afterEach(() => {
     if (root) rmSync(root, { force: true, recursive: true });
   }
 });
+
+function lines(
+  stream: "stderr" | "stdout",
+  values: string[],
+): LinkCommandEvent[] {
+  return values.map((line) => ({ line, stream }));
+}
 
 function linkPointsTo(linkPath: string, target: string): boolean {
   return (
@@ -131,12 +142,14 @@ describe("runLinkCommand", () => {
         }),
       );
 
+      const stdout = [
+        `claude ${targetDir}: 2 current, 0 missing, 0 mismatched, 0 stale, 0 collisions`,
+      ];
       expect(result).toEqual({
+        events: lines("stdout", stdout),
         exitCode: 0,
         stderr: [],
-        stdout: [
-          `claude ${targetDir}: 2 current, 0 missing, 0 mismatched, 0 stale, 0 collisions`,
-        ],
+        stdout,
       });
     }),
   );
@@ -178,16 +191,60 @@ describe("runLinkCommand", () => {
         }),
       );
 
+      const stdout = [
+        `claude ${targetDir}: 1 current, 1 missing, 1 mismatched, 1 stale, 1 collisions`,
+        `missing beta at ${join(targetDir, "beta")}`,
+        `mismatched gamma at ${join(targetDir, "gamma")}`,
+        `stale old-skill at ${join(targetDir, "old-skill")}`,
+        `collision zeta at ${join(targetDir, "zeta")}: symlink points outside this repo (${externalDir})`,
+      ];
       expect(result).toEqual({
+        events: lines("stdout", stdout),
         exitCode: 1,
         stderr: [],
-        stdout: [
-          `claude ${targetDir}: 1 current, 1 missing, 1 mismatched, 1 stale, 1 collisions`,
-          `missing beta at ${join(targetDir, "beta")}`,
-          `mismatched gamma at ${join(targetDir, "gamma")}`,
-          `stale old-skill at ${join(targetDir, "old-skill")}`,
-          `collision zeta at ${join(targetDir, "zeta")}: symlink points outside this repo (${externalDir})`,
-        ],
+        stdout,
+      });
+    }),
+  );
+
+  it.effect("places each target's details immediately after its summary in target order", () =>
+    Effect.gen(function* () {
+      const repoRoot = tempDir("chris-skills-command-repo-");
+      const homeDir = tempDir("chris-skills-command-home-");
+      const projectRoot = tempDir("chris-skills-command-project-");
+      writeSkill(repoRoot, "skills/meta/alpha", "alpha");
+      writeSkill(repoRoot, "skills/meta/beta", "beta");
+      const claudeDir = join(homeDir, ".claude", "skills");
+      const agentsDir = join(homeDir, ".agents", "skills");
+      mkdirSync(claudeDir, { recursive: true });
+      mkdirSync(agentsDir, { recursive: true });
+      symlinkSync(
+        join(repoRoot, "skills", "meta", "alpha"),
+        join(claudeDir, "alpha"),
+        "dir",
+      );
+
+      const result = yield* live(
+        runLinkCommand({
+          args: ["--check", "--target", "claude", "--target", "agents"],
+          homeDir,
+          projectRoot,
+          repoRoot,
+        }),
+      );
+
+      const stdout = [
+        `claude ${claudeDir}: 1 current, 1 missing, 0 mismatched, 0 stale, 0 collisions`,
+        `missing beta at ${join(claudeDir, "beta")}`,
+        `agents ${agentsDir}: 0 current, 2 missing, 0 mismatched, 0 stale, 0 collisions`,
+        `missing alpha at ${join(agentsDir, "alpha")}`,
+        `missing beta at ${join(agentsDir, "beta")}`,
+      ];
+      expect(result).toEqual({
+        events: lines("stdout", stdout),
+        exitCode: 1,
+        stderr: [],
+        stdout,
       });
     }),
   );
@@ -258,13 +315,15 @@ describe("runLinkCommand", () => {
           repoRoot,
         }),
       );
+      const stdout = [
+        `claude ${projectTarget}: 0 current, 1 missing, 0 mismatched, 0 stale, 0 collisions`,
+        `missing alpha at ${join(projectTarget, "alpha")}`,
+      ];
       expect(result).toEqual({
+        events: lines("stdout", stdout),
         exitCode: 1,
         stderr: [],
-        stdout: [
-          `claude ${projectTarget}: 0 current, 1 missing, 0 mismatched, 0 stale, 0 collisions`,
-          `missing alpha at ${join(projectTarget, "alpha")}`,
-        ],
+        stdout,
       });
       expect(existsSync(projectTarget)).toBe(false);
 
@@ -283,7 +342,7 @@ describe("runLinkCommand", () => {
     }),
   );
 
-  it.effect("routes injected check read errors to stderr and exits 1", () =>
+  it.effect("routes injected directory, lstat, and readLink check errors to stderr and exits 1", () =>
     Effect.gen(function* () {
       const repoRoot = tempDir("chris-skills-command-repo-");
       const homeDir = tempDir("chris-skills-command-home-");
@@ -298,42 +357,93 @@ describe("runLinkCommand", () => {
         "dir",
       );
 
-      const result = yield* live(
+      yield* live(
         Effect.gen(function* () {
           const fs = yield* FileSystem.FileSystem;
-          const probe: LinkCheckProbe = {
-            lstat: (path) => fs.lstat(path),
-            readDirectoryEntries: (dir) => fs.readDirectoryEntries(dir),
-            readLink: (path) =>
-              path === targetPath
-                ? Effect.fail(
-                    PlatformError.systemError({
-                      _tag: "PermissionDenied",
-                      description: "Permission denied",
-                      method: "readLink",
-                      module: "FileSystem",
-                      pathOrDescriptor: targetPath,
-                    }),
-                  )
-                : fs.readLink(path),
-          };
-          return yield* runLinkCommand({
-            args: ["--check", "--target", "claude"],
-            homeDir,
-            probe,
-            projectRoot,
-            repoRoot,
+          const directoryFailure = PlatformError.systemError({
+            _tag: "PermissionDenied",
+            description: "Permission denied",
+            method: "readDirectoryEntries",
+            module: "FileSystem",
+            pathOrDescriptor: targetDir,
           });
+          const statFailure = PlatformError.systemError({
+            _tag: "PermissionDenied",
+            description: "Permission denied",
+            method: "lstat",
+            module: "FileSystem",
+            pathOrDescriptor: targetPath,
+          });
+          const linkFailure = PlatformError.systemError({
+            _tag: "PermissionDenied",
+            description: "Permission denied",
+            method: "readLink",
+            module: "FileSystem",
+            pathOrDescriptor: targetPath,
+          });
+          const scenarios: {
+            expected: string;
+            probe: LinkCheckProbe;
+            target: string;
+          }[] = [
+            {
+              expected: "Could not read",
+              probe: {
+                lstat: (path) => fs.lstat(path),
+                readDirectoryEntries: () => Effect.fail(directoryFailure),
+                readLink: (path) => fs.readLink(path),
+              },
+              target: targetDir,
+            },
+            {
+              expected: "Could not inspect",
+              probe: {
+                lstat: (path) =>
+                  path === targetPath
+                    ? Effect.fail(statFailure)
+                    : fs.lstat(path),
+                readDirectoryEntries: (dir) => fs.readDirectoryEntries(dir),
+                readLink: (path) => fs.readLink(path),
+              },
+              target: targetPath,
+            },
+            {
+              expected: "Could not read link",
+              probe: {
+                lstat: (path) => fs.lstat(path),
+                readDirectoryEntries: (dir) => fs.readDirectoryEntries(dir),
+                readLink: (path) =>
+                  path === targetPath
+                    ? Effect.fail(linkFailure)
+                    : fs.readLink(path),
+              },
+              target: targetPath,
+            },
+          ];
+          const stdout = [
+            `claude ${targetDir}: 0 current, 0 missing, 0 mismatched, 0 stale, 0 collisions`,
+          ];
+          for (const scenario of scenarios) {
+            const result = yield* runLinkCommand({
+              args: ["--check", "--target", "claude"],
+              homeDir,
+              probe: scenario.probe,
+              projectRoot,
+              repoRoot,
+            });
+            expect(result.exitCode).toBe(1);
+            expect(result.stdout).toEqual(stdout);
+            expect(result.stderr).toHaveLength(1);
+            expect(result.stderr[0]).toContain(scenario.expected);
+            expect(result.stderr[0]).toContain(scenario.target);
+            const errorLine = result.stderr[0] ?? "";
+            expect(result.events).toEqual([
+              ...lines("stdout", stdout),
+              { line: errorLine, stream: "stderr" },
+            ]);
+          }
         }),
       );
-
-      expect(result.exitCode).toBe(1);
-      expect(result.stdout).toEqual([
-        `claude ${targetDir}: 0 current, 0 missing, 0 mismatched, 0 stale, 0 collisions`,
-      ]);
-      expect(result.stderr).toHaveLength(1);
-      expect(result.stderr[0]).toContain("Could not read link");
-      expect(result.stderr[0]).toContain(targetPath);
     }),
   );
 
@@ -356,13 +466,15 @@ describe("runLinkCommand", () => {
           repoRoot,
         }),
       );
+      let stdout = [
+        `claude ${targetDir}: 1 linked, 0 updated, 0 unchanged, 0 removed`,
+        "Installed 1 skill(s) into 1 target(s).",
+      ];
       expect(result).toEqual({
+        events: lines("stdout", stdout),
         exitCode: 0,
         stderr: [],
-        stdout: [
-          `claude ${targetDir}: 1 linked, 0 updated, 0 unchanged, 0 removed`,
-          "Installed 1 skill(s) into 1 target(s).",
-        ],
+        stdout,
       });
       expect(linkPointsTo(targetPath, join(repoRoot, "skills", "meta", "demo"))).toBe(true);
 
@@ -374,13 +486,15 @@ describe("runLinkCommand", () => {
           repoRoot,
         }),
       );
+      stdout = [
+        `claude ${targetDir}: 0 linked, 0 updated, 1 unchanged, 0 removed`,
+        "Installed 1 skill(s) into 1 target(s).",
+      ];
       expect(result).toEqual({
+        events: lines("stdout", stdout),
         exitCode: 0,
         stderr: [],
-        stdout: [
-          `claude ${targetDir}: 0 linked, 0 updated, 1 unchanged, 0 removed`,
-          "Installed 1 skill(s) into 1 target(s).",
-        ],
+        stdout,
       });
 
       rmSync(targetPath, { force: true });
@@ -393,15 +507,20 @@ describe("runLinkCommand", () => {
           repoRoot,
         }),
       );
+      const collision = `collision demo at ${targetPath}: symlink points outside this repo (${elsewhere})`;
+      stdout = [
+        `claude ${targetDir}: 0 linked, 0 updated, 0 unchanged, 0 removed`,
+        "Installed 1 skill(s) into 1 target(s).",
+      ];
       expect(result).toEqual({
+        events: [
+          { line: stdout[0] ?? "", stream: "stdout" },
+          { line: collision, stream: "stderr" },
+          { line: stdout[1] ?? "", stream: "stdout" },
+        ],
         exitCode: 1,
-        stderr: [
-          `collision demo at ${targetPath}: symlink points outside this repo (${elsewhere})`,
-        ],
-        stdout: [
-          `claude ${targetDir}: 0 linked, 0 updated, 0 unchanged, 0 removed`,
-          "Installed 1 skill(s) into 1 target(s).",
-        ],
+        stderr: [collision],
+        stdout,
       });
 
       result = yield* live(
@@ -412,13 +531,15 @@ describe("runLinkCommand", () => {
           repoRoot,
         }),
       );
+      stdout = [
+        `claude ${targetDir}: 0 linked, 1 updated, 0 unchanged, 0 removed`,
+        "Installed 1 skill(s) into 1 target(s).",
+      ];
       expect(result).toEqual({
+        events: lines("stdout", stdout),
         exitCode: 0,
         stderr: [],
-        stdout: [
-          `claude ${targetDir}: 0 linked, 1 updated, 0 unchanged, 0 removed`,
-          "Installed 1 skill(s) into 1 target(s).",
-        ],
+        stdout,
       });
       expect(linkPointsTo(targetPath, join(repoRoot, "skills", "meta", "demo"))).toBe(true);
     }),

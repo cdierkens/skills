@@ -99,11 +99,12 @@ const program = Effect.gen(function* () {
       projectRoot: process.cwd(),
       repoRoot: process.cwd(),
     });
-    for (const line of result.stdout) {
-      yield* Console.log(line);
-    }
-    for (const line of result.stderr) {
-      yield* Console.error(line);
+    for (const event of result.events) {
+      if (event.stream === "stdout") {
+        yield* Console.log(event.line);
+      } else {
+        yield* Console.error(event.line);
+      }
     }
     return result.exitCode;
   }

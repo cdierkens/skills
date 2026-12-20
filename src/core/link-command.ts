@@ -13,6 +13,11 @@ import {
   targetNames,
 } from "./link";
 
+export interface LinkCommandEvent {
+  line: string;
+  stream: "stderr" | "stdout";
+}
+
 export interface LinkCommandOptions {
   args: readonly string[];
   homeDir: string;
@@ -22,6 +27,7 @@ export interface LinkCommandOptions {
 }
 
 export interface LinkCommandResult {
+  events: LinkCommandEvent[];
   exitCode: number;
   stderr: string[];
   stdout: string[];
@@ -137,11 +143,14 @@ function parseTarget(value: string): Effect.Effect<TargetName, CliError> {
 }
 
 function renderLinkCheckReport(report: LinkCheckReport): LinkCommandResult {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
+  const events: LinkCommandEvent[] = [];
+  const emit = (stream: "stderr" | "stdout", line: string): void => {
+    events.push({ line, stream });
+  };
   let drift = false;
   for (const target of report.targets) {
-    stdout.push(
+    emit(
+      "stdout",
       `${target.target} ${target.dir}: ${target.current.length} current, ${target.missing.length} missing, ${target.mismatched.length} mismatched, ${target.stale.length} stale, ${target.collisions.length} collisions`,
     );
     const missing = [...target.missing].sort(compareEntriesById);
@@ -149,21 +158,22 @@ function renderLinkCheckReport(report: LinkCheckReport): LinkCommandResult {
     const stale = [...target.stale].sort(compareEntriesById);
     const collisions = [...target.collisions].sort(compareEntriesById);
     for (const entry of missing) {
-      stdout.push(`missing ${entry.id} at ${entry.path}`);
+      emit("stdout", `missing ${entry.id} at ${entry.path}`);
     }
     for (const entry of mismatched) {
-      stdout.push(`mismatched ${entry.id} at ${entry.path}`);
+      emit("stdout", `mismatched ${entry.id} at ${entry.path}`);
     }
     for (const entry of stale) {
-      stdout.push(`stale ${entry.id} at ${entry.path}`);
+      emit("stdout", `stale ${entry.id} at ${entry.path}`);
     }
     for (const collision of collisions) {
-      stdout.push(
+      emit(
+        "stdout",
         `collision ${collision.id} at ${collision.path}: ${collision.reason}`,
       );
     }
     for (const error of target.errors) {
-      stderr.push(error);
+      emit("stderr", error);
     }
     if (
       target.missingDirectory ||
@@ -176,33 +186,53 @@ function renderLinkCheckReport(report: LinkCheckReport): LinkCommandResult {
       drift = true;
     }
   }
-  return { exitCode: drift ? 1 : 0, stderr, stdout };
+  return toCommandResult(events, drift ? 1 : 0);
 }
 
 function renderLinkReport(report: LinkReport): LinkCommandResult {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
+  const events: LinkCommandEvent[] = [];
+  const emit = (stream: "stderr" | "stdout", line: string): void => {
+    events.push({ line, stream });
+  };
   let collisionCount = 0;
   for (const target of report.targets) {
-    stdout.push(
+    emit(
+      "stdout",
       `${target.target} ${target.dir}: ${target.linked.length} linked, ${target.updated.length} updated, ${target.unchanged.length} unchanged, ${target.removed.length} removed`,
     );
     for (const collision of target.collisions) {
       collisionCount += 1;
-      stderr.push(
+      emit(
+        "stderr",
         `collision ${collision.id} at ${collision.path}: ${collision.reason}`,
       );
     }
   }
   for (const error of report.errors) {
-    stderr.push(error);
+    emit("stderr", error);
   }
-  stdout.push(
+  emit(
+    "stdout",
     `Installed ${report.installedIds.length} skill(s) into ${report.targets.length} target(s).`,
   );
+  return toCommandResult(
+    events,
+    collisionCount > 0 || report.errors.length > 0 ? 1 : 0,
+  );
+}
+
+function toCommandResult(
+  events: LinkCommandEvent[],
+  exitCode: number,
+): LinkCommandResult {
   return {
-    exitCode: collisionCount > 0 || report.errors.length > 0 ? 1 : 0,
-    stderr,
-    stdout,
+    events,
+    exitCode,
+    stderr: events
+      .filter((event) => event.stream === "stderr")
+      .map((event) => event.line),
+    stdout: events
+      .filter((event) => event.stream === "stdout")
+      .map((event) => event.line),
   };
 }
