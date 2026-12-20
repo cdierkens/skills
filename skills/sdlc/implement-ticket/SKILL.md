@@ -22,7 +22,7 @@ Implement one issue or clearly scoped Quick-route change end to end in the curre
 - Run the smallest relevant check while iterating, then the repository verification commands from `AGENTS.md` or package scripts. Do not skip failing tests or required checks.
 - Update current-state docs or references when the change makes them false.
 - Commit locally at coherent checkpoints as part of implementation, including commits that address review findings, so `verify-change` and `review-change` can run on a clean committed checkout. Do not ask for local commit permission. Do not push, open a pull request, close an issue, move a board column, or edit labels unless the user explicitly asks or a later integration approval authorizes it.
-- On the Quick route, record the route choice and skipped Full-route gates in the handoff report assumptions or issue note. If a Quick change triggers a Full-route escalation condition, stop the quick path, record the trigger, and ask for the needed Full-route stage.
+- On the Quick route, record the route choice and skipped Full-route gates in the handoff report assumptions or issue note. If a Quick change triggers a Full-route escalation condition, stop the quick path, record the trigger, and begin the earliest needed Full-route stage (for example `discover`, `write-spec`, or H-Escalate for missing product criteria) instead of guessing.
 
 ## Report
 

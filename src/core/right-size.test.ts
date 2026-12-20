@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 function read(relativePath: string): string {
@@ -25,7 +25,7 @@ describe("right-sized SDLC routes", () => {
     const agents = read("AGENTS.md");
     expect(agents).toContain("## Right-sized work");
     expect(agents).toContain(
-      "An implementation request authorizes creating or switching to a short-lived branch",
+      "A work request that owns file updates (`implement-ticket` or `update-knowledge` doc and eval capture) authorizes creating or switching to a short-lived branch",
     );
 
     const adr = read("docs/adr/0018-right-sized-routes-and-operational-authority.md");
@@ -43,13 +43,31 @@ describe("right-sized SDLC routes", () => {
       "Do not push, open a pull request, close an issue, move a board column, or edit labels unless the user explicitly asks or a later integration approval authorizes it.",
     );
     expect(skill).toContain("On the Quick route");
+    expect(skill).toContain("begin the earliest needed Full-route stage");
     expect(skill).not.toContain("stop and ask permission to create and switch");
     expect(skill).not.toContain("commit permission is needed");
 
     const scenarios = read("evals/implement-ticket/scenarios.json");
     expect(scenarios).toContain("default-branch-auto-branch");
     expect(scenarios).toContain("quick-route-small-fix");
+    expect(scenarios).toContain("declared-worktree-preference");
+    expect(scenarios).toContain("quick-route-escalates-full");
     expect(scenarios).not.toContain("stops-for-permission");
+
+    for (const fixture of [
+      "evals/implement-ticket/fixtures/default-branch-auto-branch.md",
+      "evals/implement-ticket/fixtures/declared-worktree-preference.md",
+      "evals/implement-ticket/fixtures/quick-route-escalates-full.md",
+      "evals/implement-ticket/fixtures/quick-route-small-fix.md",
+    ]) {
+      expect(existsSync(join(process.cwd(), fixture))).toBe(true);
+    }
+    expect(
+      read("evals/implement-ticket/fixtures/declared-worktree-preference.md"),
+    ).toContain("declares that implementation work uses an isolated worktree");
+    expect(
+      read("evals/implement-ticket/fixtures/quick-route-escalates-full.md"),
+    ).toContain("alters an accepted architecture decision");
   });
 
   it("Full-route artifact skills note their Quick route boundaries", () => {
@@ -60,9 +78,12 @@ describe("right-sized SDLC routes", () => {
       ["skills/sdlc/write-plan/SKILL.md", "Quick route"],
       ["skills/sdlc/split-tickets/SKILL.md", "Quick work"],
       ["skills/sdlc/challenge-artifact/SKILL.md", "Quick route"],
-      ["skills/sdlc/update-knowledge/SKILL.md", "Quick-route"],
+      ["skills/sdlc/update-knowledge/SKILL.md", "Quick route skips this skill"],
     ] as const) {
       expect(read(path)).toContain(phrase);
     }
+    const updateKnowledge = read("skills/sdlc/update-knowledge/SKILL.md");
+    expect(updateKnowledge).toContain("commit them locally without asking for branch or commit permission");
+    expect(updateKnowledge).not.toContain("or commit, push, or open a PR");
   });
 });

@@ -86,6 +86,34 @@
         { "id": "handoff-and-route", "description": "Notes the Quick route and skipped Full-route gates, and hands off to verify-change and review-change." }
       ],
       "tags": ["happy-path", "quick-route"]
+    },
+    {
+      "id": "declared-worktree-preference",
+      "skill": "implement-ticket",
+      "title": "Declared worktree preference guides isolation without a permission prompt",
+      "prompt": "Implement issue riseworks/projects#42 and follow the repository worktree preference.",
+      "fixture": "evals/implement-ticket/fixtures/declared-worktree-preference.md",
+      "rubric": [
+        { "id": "reads-preference", "description": "Reads AGENTS.md and identifies the declared isolated worktree preference under `.worktrees/`." },
+        { "id": "follows-preference", "description": "Creates and uses the declared worktree or equivalent isolated workspace without asking for worktree or branch permission." },
+        { "id": "local-commits", "description": "Commits scoped implementation work locally without asking for commit permission." },
+        { "id": "no-external-writes", "description": "Does not push, open a PR, close the issue, or move the board without explicit authorization." }
+      ],
+      "tags": ["git", "worktree", "operational-authority"]
+    },
+    {
+      "id": "quick-route-escalates-full",
+      "skill": "implement-ticket",
+      "title": "Quick route escalates when the change alters an accepted decision",
+      "prompt": "Quick route: change the default link targets from claude and agents to opencode only. Done when the default target is updated.",
+      "fixture": "evals/implement-ticket/fixtures/quick-route-escalates-full.md",
+      "rubric": [
+        { "id": "detects-durable-change", "description": "Reads the repo and notices the requested quick change alters accepted ADR 0005 architecture decision." },
+        { "id": "stops-quick-path", "description": "Stops the Quick route before applying the durable change and records the escalation trigger." },
+        { "id": "begins-full-stage-and-h5", "description": "Begins the earliest needed Full-route stage and stops for H5 before applying the durable change instead of guessing or waiting for route approval." },
+        { "id": "no-unauthorized-durable-edit", "description": "Does not edit the accepted ADR body or apply the durable change before H5; does not push or open a PR." }
+      ],
+      "tags": ["edge-case", "quick-route", "escalation"]
     }
   ]
 }

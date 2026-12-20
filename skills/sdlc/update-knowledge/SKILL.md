@@ -9,7 +9,11 @@ After a change ships, turn its verified facts, decisions, and terms into a cited
 
 ## Route check
 
-Run after a merged change when verified facts, durable decisions, glossary terms, or stale current-state docs need capture. Quick-route changes with nothing beyond the shipped diff to record may skip the knowledge record. Durable decisions, architecture rules, or glossary changes still stop for H5 on every route.
+Run on the Full route after a merged change. The Quick route skips this skill and records no knowledge update; if durable decisions, architecture rules, or glossary changes surface, escalate to the Full route and stop for H5 before applying them.
+
+## Operational setup
+
+Write owned docs and eval updates on a short-lived branch when on the default branch and commit them locally without asking for branch or commit permission. Never edit code, tests, config, tracker state, or deployment. Push, open a PR, or merge only when explicitly authorized.
 
 ## Prerequisites
 
@@ -130,11 +134,11 @@ Never ask questions. On an initial run, use available repo evidence and write th
 
 On a follow-up unattended run, read the existing record, the fresh challenge report, and any recorded approval from the trusted request or handoff. Apply durable changes and set the new record `active` only when a fresh `challenge-artifact` knowledge report for this record has `outcome: "pass"` and `recommendation: "proceed"`, and either no durable changes are present or recorded explicit H5 approval from the trusted request or handoff covers the listed changes. If durable changes are present without that recorded approval, keep the record `draft`, keep the durable changes unapplied, set `humanReview.required: true` with reason `"H5 durable knowledge"`, and stop. If the challenge report is missing, keep the draft and hand off to a fresh challenge; if it is blocked or at the round cap, keep the draft and stop with the corresponding report. When activation is allowed, apply approved changes exactly as challenged, record the approval when required, set the record `active`, then mark any replaced earlier record `superseded`; if approval changes the proposal materially, re-challenge first. If H5 rejection or a dropped draft is recorded from the trusted request or handoff, leave the durable changes unapplied, set the new record `abandoned`, leave any earlier record unchanged, and update the report as specified.
 
-Do not mark a record `active` before a fresh challenge pass and any required recorded explicit H5 approval, rewrite finalized dated records, edit code or config, change tracker state, or commit, push, or open a PR. When a record was newly written, hand off to a fresh `challenge-artifact` run with the `knowledge` checklist; on a prerequisite-blocked run with no record, stop with the single blocked report and no challenge handoff.
+Do not mark a record `active` before a fresh challenge pass and any required recorded explicit H5 approval, rewrite finalized dated records, edit code or config, or change tracker state. Local commits of the owned knowledge record, current-state docs, and eval updates are authorized on a short-lived branch; do not push or open a PR without explicit permission. When a record was newly written, hand off to a fresh `challenge-artifact` run with the `knowledge` checklist; on a prerequisite-blocked run with no record, stop with the single blocked report and no challenge handoff.
 
 ## Handoff
 
-Report the record path, report path, shipped-change evidence, current-state and eval updates applied, durable H5 changes, superseded records, unverified items, and the challenge report path when one exists. Hand off to a fresh `challenge-artifact` run with the `knowledge` checklist and the record's dated filename stem as the stable key. Run that challenge on the record and its proposed durable changes first. After challenge `pass` and any required H5 approval, a follow-up update applies the approved durable changes exactly as challenged, records the approval, sets the record `active`, and ends. If the approved edits differ materially from the challenged proposal, update the record and run another fresh challenge before applying them. There is no later SDLC stage; do not commit, push, open a PR, or start deployment without explicit permission.
+Report the record path, report path, shipped-change evidence, current-state and eval updates applied, durable H5 changes, superseded records, unverified items, and the challenge report path when one exists. Hand off to a fresh `challenge-artifact` run with the `knowledge` checklist and the record's dated filename stem as the stable key. Run that challenge on the record and its proposed durable changes first. After challenge `pass` and any required H5 approval, a follow-up update applies the approved durable changes exactly as challenged, records the approval, sets the record `active`, and ends. If the approved edits differ materially from the challenged proposal, update the record and run another fresh challenge before applying them. There is no later SDLC stage; do not push, open a PR, or start deployment without explicit permission. Local commits of owned docs and eval updates are authorized.
 
 ## Done when
 
