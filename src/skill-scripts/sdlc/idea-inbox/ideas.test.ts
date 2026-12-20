@@ -440,6 +440,44 @@ describe("idea inbox CLI slice 1", () => {
     }),
   );
 
+  it.effect("manual normalization preserves legacy checklist text without auto-conversion", () =>
+    Effect.gen(function* () {
+      const legacy = readFileSync(
+        join(process.cwd(), "evals/idea-inbox/fixtures/legacy-ideas.md"),
+        "utf8",
+      );
+      const normalized = readFileSync(
+        join(process.cwd(), "evals/idea-inbox/fixtures/legacy-ideas-normalized.md"),
+        "utf8",
+      );
+      const root = tempDir();
+      writeIdeas(root, legacy);
+      const legacyText = legacy
+        .split("\n")
+        .filter((line) => line.startsWith("- [ ] "))
+        .map((line) => line.slice("- [ ] ".length));
+      expect(legacyText.length).toBe(2);
+      expect((yield* run(root, ["check"])).exitCode).toBe(1);
+      expect(readIdeas(root)).toBe(legacy);
+
+      writeIdeas(root, normalized);
+      const checked = yield* run(root, ["check"]);
+      expect(checked.exitCode).toBe(0);
+      const listedFull = yield* run(root, ["list", "--format", "json"]);
+      const decoded = yield* decodeListJson(listedFull.stdout);
+      const titles = decoded.entries.map((entry) => entry.title);
+      for (const text of legacyText) {
+        expect(titles).toContain(text);
+      }
+      expect(decoded.entries.map((entry) => entry.id)).toEqual([
+        "IDEA-002",
+        "IDEA-003",
+        "IDEA-001",
+      ]);
+      expect(new Set(decoded.entries.map((entry) => entry.id)).size).toBe(3);
+    }),
+  );
+
   it.effect("root validation, command help, and version guard are clear", () =>
     Effect.gen(function* () {
       const missingRoot = join(tempDir(), "missing");

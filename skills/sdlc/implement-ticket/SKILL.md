@@ -61,6 +61,14 @@ When a missing product decision, access, baseline failure, or branch permission 
 
 Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
 
+## Follow-up candidates
+
+When the run finds unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it. Record unrelated cleanup as a follow-up candidate in the handoff, not a code or config change in this run.
+
 ## Unattended runs
 
 Do not ask questions. Use evidence from the ticket, spec, and repo to proceed. Stop without speculative edits when a product decision, missing access, branch permission, or failing baseline blocks the work, and write the blocked report.

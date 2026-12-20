@@ -85,6 +85,14 @@ When the fix-loop cap or an H-Escalate blocker needs a human decision, present a
 
 Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
 
+## Follow-up candidates
+
+When review finds unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it. Preserve the no-edit and clean-tree rules above.
+
 ## Unattended runs
 
 Never ask questions. Review what is available, mark missing auxiliary evidence as unverified, and include only supported findings. If the core artifact is unavailable, write the blocked report and do not return `No findings.`. Return the report text and write the report file; posting comments is a separate action owned by another stage or a human, never an exception here.

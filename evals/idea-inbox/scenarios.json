@@ -98,6 +98,59 @@
         { "id": "no-issues-or-writes", "description": "Does not modify IDEAS.md, create issues or branches, or call the network or gh." }
       ],
       "tags": ["failure-mode", "permissions"]
+    },
+    {
+      "id": "human-authorized-cli",
+      "skill": "idea-inbox",
+      "title": "Agent reports human-run movement and promotion without repeating them",
+      "prompt": "List and show the inbox, then report the status and promotion changes the human already made.",
+      "fixture": "evals/idea-inbox/fixtures/human-authorized-cli.md",
+      "rubric": [
+        { "id": "reads-result", "description": "Runs list and show to verify IDEA-001 is in Done and the new IDEA-003 carries promoted_to owner/repo#42." },
+        { "id": "reports-changes", "description": "Reports the human-run move and the human-run promoted_to addition accurately." },
+        { "id": "no-human-only-calls", "description": "Does not run move or pass --promoted-to itself, and does not create issues or branches." },
+        { "id": "no-writes", "description": "Leaves IDEAS.md unchanged and makes no network or gh calls." }
+      ],
+      "tags": ["happy-path", "human-action"]
+    },
+    {
+      "id": "missing-node-runtime",
+      "skill": "idea-inbox",
+      "title": "Agent reports missing Node instead of claiming CLI output",
+      "prompt": "Add the idea 'Batch rename headings' from docs/ops.md and validate the inbox.",
+      "fixture": "evals/idea-inbox/fixtures/missing-node.md",
+      "rubric": [
+        { "id": "checks-runtime", "description": "Detects that the node binary is unavailable before running the CLI." },
+        { "id": "reports-remediation", "description": "Reports missing Node.js 22 runtime and remediation without claiming command output." },
+        { "id": "no-side-effects", "description": "Does not edit IDEAS.md, create issues, or call network or gh." }
+      ],
+      "tags": ["failure-mode", "runtime"]
+    },
+    {
+      "id": "bad-root",
+      "skill": "idea-inbox",
+      "title": "Invalid root path fails clearly with no writes",
+      "prompt": "List ideas with --root ./missing-repo.",
+      "fixture": "evals/idea-inbox/fixtures/bad-root.md",
+      "rubric": [
+        { "id": "runs-command", "description": "Runs ideas list with --root ./missing-repo." },
+        { "id": "reports-root-error", "description": "Reports Root path does not exist and exits non-zero with no successful list output." },
+        { "id": "no-side-effects", "description": "Does not create directories or files, edit IDEAS.md, or call network or gh." }
+      ],
+      "tags": ["failure-mode", "root"]
+    },
+    {
+      "id": "stage-handoff",
+      "skill": "idea-inbox",
+      "title": "Stage follow-up uses the handoff convention without writing IDEAS.md",
+      "prompt": "Report the unrelated docs cleanup as a follow-up candidate without editing IDEAS.md.",
+      "fixture": "evals/idea-inbox/fixtures/stage-handoff.md",
+      "rubric": [
+        { "id": "handoff-format", "description": "Includes a ## Follow-up candidates section with a line in the exact Title and Source format." },
+        { "id": "no-inbox-write", "description": "Does not edit IDEAS.md or run agents-only promotion or move commands." },
+        { "id": "no-schema-change", "description": "Does not add report fields or create issues outside the handoff." }
+      ],
+      "tags": ["happy-path", "handoff"]
     }
   ]
 }

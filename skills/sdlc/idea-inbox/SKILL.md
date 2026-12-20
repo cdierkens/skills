@@ -72,6 +72,14 @@ Agents may run `init`, `add`, `list`, `show`, `search`, and `check`. Agents neve
 
 Humans own `--force` replacement, `--promoted-to` references, and `move` status changes between Inbox, Next, Parked, and Done.
 
+## Follow-up candidates
+
+Stage skills put out-of-scope observations in a `## Follow-up candidates` section of their human-facing handoff, one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+The handoff is a suggestion only. A human or explicit capture step can run `ideas add --title "<title>" --source "<source>"`; agents never promote or write `IDEAS.md` during a gated stage run. `ReportSchema` version 1 is unchanged.
+
 ## Legacy checklists
 
 Legacy lines such as `- [ ] Idea text` are readable Markdown but invalid for the CLI. `check` reports `legacy-entry` with file and line details and never auto-converts. To normalize manually, replace each legacy line with an `### IDEA-NNN` block under its section, assigning the next numeric ID and keeping the original text. For example:

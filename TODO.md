@@ -6,7 +6,7 @@ Last updated: 2026-12-19
 
 ## Now
 
-Remote is live at https://github.com/cdierkens/skills. `main` is protected with required `check`, PRs, linear history, and no direct pushes. PR #5 records the full stage map, adversarial checkpoints, human gates, borrowed planning patterns, and open gaps in `docs/SDLC.md`, linked from the README. PR #4 adds the first four SDLC stage skills with inline report contracts, tracker PR operations, fixtures, and review fixes. PR #6 adds `challenge-artifact` and `discover`. PR #7 adds `document` and `write-plan`. PR #8 adds `verify-change` and `integrate-change`. This slice adds `update-knowledge` and the knowledge challenge checklist, completing the SDLC stage chain. Next: decide ticket state labels, add generated artifact indexes and report contract copies, or continue the hardening backlog. Risks R11 through R21 are tracked.
+The idea-inbox slice is implemented and merged: PR #17 added initialization, capture, validation, and the `idea-inbox` skill for issue #14; PR #19 added `list`, `show`, `search`, and `move` for issue #15. Issue #16 is in progress to add stage `## Follow-up candidates` handoffs, deterministic handoff tests, the manual legacy normalization proof, full eval coverage, and the manual validation report. Earlier SDLC work remains: PR #5 records stage map and human gates in `docs/SDLC.md`, PR #6 adds `challenge-artifact` and `discover`, PR #7 adds `document` and `write-plan`, PR #8 adds `verify-change` and `integrate-change`, and PR #9 adds `update-knowledge`. Next after #16: decide ticket state labels, add generated artifact indexes and report contract copies, or continue the hardening backlog. Risks R11 through R21 are tracked.
 
 ## SDLC map
 
