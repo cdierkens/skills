@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "952076a8f07a947f11964b0c0dd9483a640dd8b3"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at 952076a8f07a947f11964b0c0dd9483a640dd8b3 listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at 952076a8f07a947f11964b0c0dd9483a640dd8b3, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli at the boundary with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs contains the 952076a headingMatch and reference changes; pnpm test result and generated freshness are recorded in docs/reports/verify-change-14.report.json at matching head; git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files."
+    },
+    {
+      "id": "round-3-fixes",
+      "status": "fail",
+      "evidence": "R3-F1 headingMatch is applied in validateBody, parseEntryBlock metadata and body loops, and parseIdeas, and temp CLI probes reject indented headings and bare ### with exit 1; R3-F3 adds absolute in-root promoted_to add and check tests and changes the check link case to an in-root path; R3-F2 adds closed tilde validateBody and parse cases but still lacks the unclosed tilde fence parse/check refusal test from its fix direction. See R4-F2."
+    },
+    {
+      "id": "spec-fit",
+      "status": "fail",
+      "evidence": "Requirement 3 body grammar and Requirements 6, 10, and 17 fence handling still treat four-space indented code lines containing triple backticks as fences, and round 3 required test coverage remains incomplete. See R4-F1 and R4-F2."
+    },
+    {
+      "id": "correctness",
+      "status": "fail",
+      "evidence": "Temp-dir CLI probes against skills/sdlc/idea-inbox/scripts/ideas.mjs rejected `ideas add --body \"    \\`\\`\\`\\ncode\"` as an unclosed code fence and reported unclosed-fence and missing-section diagnostics for an IDEAS.md whose entry body contained a four-space indented triple backtick line before the next entry heading. See R4-F1."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 10 tests, but the suite still lacks unclosed tilde fence parse/check refusal and parse/check bare ATX heading coverage. See R4-F2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-F1",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:151-162. Trigger: a body or an entry body in an IDEAS.md contains a four-space indented (or tab-indented) Markdown code block whose first line starts with triple backticks or tildes, for example `ideas add --body \"    \\`\\`\\`\\ncode\"` or a file entry with `    \\`\\`\\`` followed by `### IDEA-002`. fenceMarker uses `^\\s*` and isClosingFence uses `^\\s*`, so lines that CommonMark treats as indented code open and close fences. Consequence: a valid body is rejected by add and check as an unclosed code fence, and parseIdeas swallows the following entry heading or section heading inside the false fence, producing unclosed-fence and missing-section diagnostics and causing add to refuse an otherwise valid file. Fix direction: anchor fenceMarker and isClosingFence to at most three leading spaces (0 to 3 spaces, not arbitrary whitespace), then add validateBody and parse/check tests with four-space indented backtick and tilde lines that stay body content and do not terminate or absorb the next entry."
+      ,
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:151-162 uses /^\\s*(`{3,}|~{3,})/ and /^\\s*${escaped}{...}\\s*$/; temp CLI probes at 952076a returned exit 1 with body contains an unclosed code fence for a four-space indented triple backtick body, and check on a file with `    \\`\\`\\`` before `### IDEA-002` reported missing-section and unclosed-fence; docs/specs/2026-12-19-idea-inbox.md:42,45,49,50",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:151-162"
+    },
+    {
+      "id": "R4-F2",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:459-480. Trigger: round 3 R3-F2 fix direction required an unclosed tilde fence parse/check refusal case, and R3-F1 fix direction required rejected indented and bare heading tests across validation and parsing. Commit 952076a adds closed tilde validateBody and parse cases and indented heading validateBody and parse cases, but never exercises an unclosed tilde fence through parseIdeas or check, and tests bare `###` only in validateBody without a parse/check case. Consequence: a regression in parseEntryBlock unclosed fence diagnostics for tilde fences or in parseIdeas bare ATX heading boundaries would still pass the suite, leaving round 3 fix verification incomplete. Fix direction: add a parse/check test with a tilde fence body that reaches EOF or a section heading unclosed expecting unclosed-fence, and add parse/check cases for bare `###` and `###   ` body lines expecting non-zero diagnostics."
+      ,
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:462-480 has validateBody closed/unclosed tilde, parseIdeas closed tilde, validateBody indented/bare headings, and parseIdeas indented heading, but no parse/check unclosed tilde or bare heading case; docs/reports/review-change-idea-inbox-14-round-3.report.json:64-68; docs/specs/2026-12-19-idea-inbox.md:49,78",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:459-480"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to issues #15 and #16, except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of fixes; address R4-F1 and R4-F2 within Slice 1."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (10 tests pass) and temp-dir CLI probes for heading, fence, and reference behavior locally. Did not rerun pnpm build or pnpm check to avoid regenerating committed bundles; bundle freshness and pnpm check results rely on docs/reports/verify-change-14.report.json at matching head 952076a8f07a947f11964b0c0dd9483a640dd8b3.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after fixes and before any next review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD, 952076a diff against a611c33, active spec and Slice 1 plan, rounds 1 to 3 reports, docs/reports/verify-change-14.report.json, full source, tests, skill docs, generated bundle, eval scenarios, and fixtures at HEAD 952076a8f07a947f11964b0c0dd9483a640dd8b3. Ran local vitest and temp-dir CLI probes. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed round-3-fixes, spec-fit, correctness, and tests checks",
+      "low-severity fence parsing and required test-coverage findings"
+    ]
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.findings": 2,
+    "review.checks_run": 9,
+    "review.checks_failed": 4
+  }
+}

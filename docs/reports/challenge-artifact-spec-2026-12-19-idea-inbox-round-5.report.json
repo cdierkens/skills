@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:cbe197a",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "The Problem section at docs/specs/2026-12-19-idea-inbox.md:9-11 names ticket sprawl, lost personal ideas, the missing capture destination, the unnamed follow-up destination in implement-ticket (skills/sdlc/implement-ticket/SKILL.md:20), and the clean-tree constraint. The brief (docs/briefs/2026-12-19-idea-inbox.md:15-19) and discovery (docs/discoveries/2026-12-19-next-skills-slice.md:25,45-53) support the same problem."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Success signals at docs/specs/2026-12-19-idea-inbox.md:21-27 give observable outcomes for add, compact list output, check exit behavior with file and line errors, offline behavior, and checked-in fixtures with no external repo dependency. The dierkens.dev manual validation at line 29 is explicitly outside automated acceptance criteria and names the legacy fixture copy."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "F1: Requirement 6 at docs/specs/2026-12-19-idea-inbox.md:45 says add validates title and source but only rejects empty inputs, leaving multiline and whitespace-only values undefined against the single-line metadata format at line 42 and non-empty title rule at line 43. F2: Requirement 11 at line 50 scopes local paths to link and promoted_to, tracker references to neither field explicitly, and http(s) URLs to link only, leaving promoted_to reference forms ambiguous. F3: Requirements 7, 8, and 10 at lines 46-49 expose --format json but never define JSON key names or the check success and error shapes."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "F1: AC6 at docs/specs/2026-12-19-idea-inbox.md:67 tests only empty title or source, not multiline or whitespace-only input. F2: AC13 at line 74 tests repo-relative paths, tracker refs, and http(s) links without promoted_to allowed or disallowed cases. F3: AC8 at line 69 only requires JSON to parse, and no criterion fixes JSON field names or check JSON diagnostics. F4: AC19 at line 80 checks the follow-up heading, IDEAS.md writes, read-only clean-tree rules, and ReportSchema only, not the title and source content required by Requirement 16 at line 55."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals at docs/specs/2026-12-19-idea-inbox.md:86-93 exclude hosted services, databases, automatic promotion, replacing GitHub Issues or discovery, cross-repo dashboards, arbitrary note migration, agent move/edit/delete permission, setup-repo scaffolding, and ReportSchema changes. The five named stage updates and legacy normalization stay tied to the capture and clean-tree problem."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions at docs/specs/2026-12-19-idea-inbox.md:97-111 give reasons and rejected alternatives for root IDEAS.md, Markdown plus bundled CLI, report-then-capture handoff, human-only movement and promotion, offline reference validation, legacy normalization, and Node runtime scope. Risks and rollback at lines 119-129 name concrete failure modes and mitigations."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions at docs/specs/2026-12-19-idea-inbox.md:115 says None, and Decisions lines 98-111 settle the brief's write-spec questions about location, sections, entry format, stage callers, dedupe and noise rules, and setup-repo scaffolding. The unverified external dogfood file is recorded as a manual validation and assumption, not a blocking question."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "F5: Requirement 9 at docs/specs/2026-12-19-idea-inbox.md:48 says the duplicate rule applies to the destination and rejects destination duplicates, while AC11 at line 72 rejects any duplicate non-Done normalized title and Requirement 10 at line 49 rejects duplicate non-Done titles for the file. A Done to Next move colliding with Inbox is rejected by AC11 and check but can be read as allowed by Requirement 9. The remaining requirements, decisions, and risks agree with each other and with the brief."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "Requirements 1-19 at docs/specs/2026-12-19-idea-inbox.md:40-58 state observable CLI behavior, fields, permissions, and offline constraints. The exact source layout src/skill-scripts/sdlc/idea-inbox/ is in Decisions at line 107 and matches src/core/script-mapping.ts, which maps src/skill-scripts/<bucket>/<id>/<name>.ts to skills/<bucket>/<id>/scripts/<name>.mjs."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md has frontmatter title, status: draft, and date: 2026-12-19 at the dated docs/specs path. Existing challenge reports for this key are rounds 1 through 4, all left unchanged; this is round 5. Round 4 findings F1-F6 are addressed in the current spec text."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Title and source input validation is undefined for multiline and whitespace-only values. Trigger: `ideas add --title $'Idea\\n- link: missing.md' --source s` or `--title '   ' --source s`. Requirement 3 makes each metadata field a single line, Requirement 4 requires a non-empty title, and Requirement 6 says add validates title and source, but the only stated rejection is empty title or source and AC6 repeats only empty values. A newline can inject an extra metadata line, blank separator, or heading into the entry, and whitespace-only text passes non-empty while normalizing to empty under the duplicate rule. Consequence: add can exit zero after writing a file that check rejects or an entry with an effectively empty title, violating the validate and round-trip guarantee. Fix direction: define title and source as single-line, trimmed non-empty text, reject CR/LF and whitespace-only values before writing, and add acceptance criteria and tests for multiline and whitespace-only rejection with non-zero exit and no file change.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:41-43 (single-line metadata fields and non-empty title), :45 (add validates title and source and rejects empty), :67 (AC6 empty title or source), :100 (normalized title trims and collapses spaces)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 2, 3, 4, 6; Acceptance criteria AC6"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Allowed reference forms are ambiguous for `promoted_to` versus `link`. Trigger: `ideas check` or `ideas add --promoted-to` receives `owner/repo#12`, `#12`, or `https://example.com/spec`. Requirement 11 says local repo-relative paths in link and promoted_to must exist, tracker references are syntax-checked only without naming the fields that allow them, and http(s) URLs are allowed in link only; AC13 only mentions scheme-checking http(s) links. Consequence: implementers and tests can disagree on whether a promotion to a GitHub issue tracker ref is valid, whether URLs are rejected in promoted_to, and how add and check should report each form, affecting a core promotion use case. Fix direction: state the allowed reference forms per field explicitly (for example both link and promoted_to accept existing repo-relative paths and tracker refs, while only link accepts http(s) URLs, or define a different exact split), state rejections for disallowed forms, and add acceptance criteria with valid and invalid promoted_to cases including a URL rejection.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:35 (linking to discovery, spec, or issue), :49-50 (check validates allowed references and Requirement 11 field scoping), :74 (AC13 omits promoted_to forms), :103 (Decision repeats field ambiguity)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 10 and 11; Acceptance criteria AC13; Decisions"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "The JSON output contract for the supported `--format json` flags is unspecified. Trigger: an agent or test runs `ideas check --format json` on a malformed file, `ideas show IDEA-001 --format json`, or `ideas list --format json`, and the skill documents the output shape. The requirements name the flags and the compact fields but define no JSON key names, no success shape for check, and no diagnostic object structure for check errors, even though check exits non-zero with file and line details. AC8 only requires JSON output to parse. Consequence: the CLI, skill docs, eval scenarios, and agent parsers can use incompatible JSON while every acceptance criterion passes, and check JSON cannot be consumed reliably. Fix direction: define the exact JSON object and array shapes with key names for list, show, search, and check, including check success output and diagnostic entries with file, line, and message, or remove the check JSON format if it is not needed, and add acceptance criteria that assert the field names and diagnostic structure.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:46-49 (list, show, search, check json flags and output fields), :69 (AC8 JSON parses), :70 (AC9 compact fields), :77 (AC16 tests all documented flags), :102 (CLI argv contract names json formats)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 7, 8, and 10; Acceptance criteria AC8, AC9, AC16; Decisions CLI argv contract"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "AC19 does not verify the title and source content required for stage handoff candidates. Trigger: a stage skill edit adds a `## Follow-up candidates` heading with unbounded prose or bare bullets that omit title or source, or the sources are not in a form ready for `ideas add --title --source`; AC19 checks heading use, no IDEAS.md writes, read-only clean-tree rules, and unchanged ReportSchema, so every criterion passes. Requirement 16 requires each candidate to carry a title and source ready for `ideas add`, and AC17's handoff convention check applies to the idea-inbox skill, not the five stage skills. Consequence: the handoff requirement can be skipped without verification failure, leaving humans or agents to reconstruct candidate inputs. Fix direction: define a minimal candidate format with title and source fields in Requirement 16 or the idea-inbox skill, and add an AC19 check that each stage skill instructs title and source for every follow-up candidate.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:55 (Requirement 16 title and source ready for ideas add), :78 (AC17 idea-inbox skill handoff convention), :80 (AC19 stage skill checks omit title and source)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 16; Acceptance criteria AC17 and AC19"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Requirement 9's move duplicate wording conflicts with AC11 and check. Trigger: a valid file has a Done entry `IDEA-001` titled T and an Inbox entry `IDEA-002` titled T, and a human runs `ideas move IDEA-001 next`. The destination Next has no duplicate title, so a destination-only reading of Requirement 9 accepts the move; AC11 rejects any duplicate non-Done normalized title, Requirement 10 rejects the resulting file, and check would fail. Consequence: an implementer or test following Requirement 9 literally can write a file that check rejects. Fix direction: reword Requirement 9 to apply the duplicate rule against non-Done entries in Inbox, Next, and Parked, not only the destination section, and add an acceptance test for a Done to Next move colliding with an Inbox or Parked title.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:48 (Requirement 9 destination duplicate rule), :49 (Requirement 10 duplicate non-Done titles), :72 (AC11 would duplicate a non-Done normalized title), :100 (Decision rejects duplicate non-Done titles on move into Next or Parked)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 9; Acceptance criteria AC11; Decisions"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev IDEAS.md and the attended write-spec interview are outside repository state, so the manual validation target and the attribution of user selections cannot be independently inspected.",
+      "impact": "medium",
+      "validation": "Run the manual validation on the external file when available and record the result at docs/reports/manual-validation-idea-inbox.md, or confirm the selections at H2."
+    },
+    {
+      "text": "Round 4 findings F1-F6 were addressed by revisions to the current spec text rather than only by a producer summary.",
+      "impact": "low",
+      "validation": "Verified against current spec lines: add validates body grammar with blank-heading and fence rules, init --force semantics are explicit, AC12 covers required fields and boundaries, AC5 separates entry content from stdout, AC17 and AC19 include handoff and read-only checks, and search semantics are defined in Requirement 8, AC9, and Decisions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The spec, brief, discovery, write-spec report, prior challenge rounds 1 through 4, ReportSchema, PLAN, SDLC, stage skills, eval schema, script mapping, validation logic, and build rules were read directly at HEAD cbe197a. Findings rest on internal validation, output-contract, and criteria gaps in the current spec text. The unavailable external dierkens.dev file and interview record do not support any finding. The human explicitly authorized continuing after the round 4 challenge cap and requested a normal revise result for remaining supported findings.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.checks": 10,
+    "challenge.findings": 5
+  }
+}

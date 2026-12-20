@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:deece42",
+  "subject": "docs/plans/2026-12-19-idea-inbox.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-spec-fit",
+      "status": "fail",
+      "evidence": "Slice 1 claims Spec Requirements 12-15 pass (plan:51) while list/show/search/move are deferred to Slice 2 (plan:65-69) and the completed skill, legacy normalization example, and eval scenarios are deferred to Slice 3 (plan:82-88; spec:51-54). Slice 2 Acceptance omits Requirement 19 for the new query and move paths (plan:69; spec:58). Slice 3 claims stage scenarios prove handoff behavior (plan:89) without adding any stage scenario or check file."
+    },
+    {
+      "id": "plan-feasibility",
+      "status": "fail",
+      "evidence": "Slice 1 verification requires `pnpm build && pnpm dev validate` to validate the new skill (plan:55), but src/core/validate.ts:375 calls validateScenarios for every shipped skill and src/core/validate.ts:255-260 reports `missing eval scenarios; promoted skills need at least 3` when evals/<id>/scenarios.json is absent. Slice 1 creates skills/sdlc/idea-inbox/SKILL.md without evals/idea-inbox/scenarios.json (plan:46-50); that eval file is added only in Slice 3 (plan:83)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Slice 1 is not independently shippable: creating the shipped skill directory without evals/idea-inbox/scenarios.json makes `pnpm dev validate` and `pnpm check` fail, so Slice 1 cannot pass its own verification or roll out alone (plan:46-59; src/core/validate.ts:255-260,375)."
+    },
+    {
+      "id": "plan-ordering",
+      "status": "fail",
+      "evidence": "Slice 1's verification depends on eval scenarios created only in Slice 3 (plan:55,83,96), and Spec Requirement 15's scenario set includes human movement and promotion (spec:54) even though move does not exist until Slice 2 (plan:61-69). The dependency order between skill creation, eval scenarios, and validator acceptance is missing or wrong."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 and Slice 2 test lists omit spec-required tests for the Node below 22 startup guard (spec:80), invalid --root path errors (spec:80), offline/no-network behavior (spec:78), and move refusal on malformed or legacy files (spec:77-78). Slice 3 asserts stage skill checks or scenarios prove no IDEAS.md writes (plan:89,94), but no stage eval file or deterministic test is added or named; evals/implement-ticket, review-change, verify-change, integrate-change, and update-knowledge scenarios.json contain no Follow-up candidates or IDEAS.md assertions."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slices 1 and 2 cover skills/sdlc/idea-inbox/SKILL.md and command docs (plan:57,74). Slice 3 updates the five stage skill handoff docs, TODO.md current work, eval fixtures, and docs/reports/manual-validation-idea-inbox.md, while deferring durable ADR and decision capture to update-knowledge/H5 (plan:82-95). No current-state claim in README.md, docs/PLAN.md, or docs/SDLC.md becomes false from adding this non-stage skill."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover round-trip data loss, fence-aware heading edge cases, Effect guardrails, parallel PR conflicts, missing or old Node runtime, copy-only manual validation, H3 no tracker writes, and per-slice rollback and stop conditions (plan:59,76,97,99-107)."
+    },
+    {
+      "id": "plan-scope",
+      "status": "pass",
+      "evidence": "Out of scope excludes database or JSONL migration, automatic promotion and tracker sync, setup-repo changes, ReportSchema v1 changes, stage gate policy changes, durable ADR creation, and agent move or promote permission (plan:109-114). Scope stays within Spec Requirements 1-19 and avoids skills/bootstrap/setup-repo and src/core/contracts/report.ts."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan aligns with the spec decisions: root IDEAS.md with four sections, ### IDEA-NNN grammar, CLI argv and defaults, human-only --force, --promoted-to, and move, offline reference validation, handoff-only stage integration, Node 22 runtime, manual legacy normalization, and deferred H5 routing (plan:16-20,28,44-47,82-87; spec:98-113). Spec open questions are None (spec:115-117)."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter carries title, status: draft, and date: 2026-12-19 (plan:1-5), matching the draft-until-challenge-pass convention in TODO.md decision 14 and docs/SDLC.md:207-219. No earlier plan challenge report exists for this key, so this is round 1, and no dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location docs/plans/2026-12-19-idea-inbox.md Slice 1 lines 42-59 and Slice 3 lines 83-96. Trigger: Slice 1 creates skills/sdlc/idea-inbox/SKILL.md and requires `pnpm build && pnpm dev validate` and `pnpm check` to pass, but src/core/validate.ts:255-260 and :375 fail validation for every shipped skill without evals/<id>/scenarios.json, and Slice 1 Touches omits evals/idea-inbox; that file arrives only in Slice 3. Slice 1 also claims Requirements 12-15 pass (line 51) although list/show/search/move arrive in Slice 2, the completed skill and legacy/handoff docs arrive in Slice 3, and Requirement 15 explicitly includes human movement and promotion scenarios (spec:54) that cannot be written before move exists. Consequence: Slice 1 cannot pass its own verification or ship independently, and implementation will stall or write scenarios for commands that do not exist. Fix direction: add evals/idea-inbox/scenarios.json with at least three Slice 1 scenarios (init, add, check, permission refusal, malformed or missing file) to Slice 1 Scope, Touches, Acceptance, and Verification; add movement and promotion scenarios in Slice 2 and missing-runtime or bad-root scenarios in Slice 3; narrow Slice 1 Acceptance to requirements actually completed in that slice.",
+      "evidence": "src/core/validate.ts:246-320 (validateScenarios requires evals/<skillId>/scenarios.json with at least 3 scenarios), src/core/validate.ts:375 (validateShippedSkill calls validateScenarios for every skills/ record), src/core/script-mapping.ts:67-126 and src/core/build.ts:28-40 (source mapping requires matching skill directory), `ls skills/*/* -d` shows 14 current skills, `ls evals` shows 14 eval directories and no evals/idea-inbox; plan lines 46-58, 83, 89, 96; spec lines 51-54, 79-83.",
+      "location": "docs/plans/2026-12-19-idea-inbox.md:42-59,83-96"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location docs/plans/2026-12-19-idea-inbox.md Slice 3 lines 82-94, especially Acceptance line 89 and Touches line 88. Trigger: Slice 3 acceptance and verification claim stage skill checks or scenarios prove handoff candidates do not write the inbox, and spec AC21 requires scenarios or checks confirming the five stage skills use `- Title: <single-line title> | Source: <single-line source>`, never write IDEAS.md in gated runs, and keep no-edit and clean-tree rules, but Slice 3 only edits the five SKILL.md files plus evals/idea-inbox; it adds no scenarios under evals/<stage>/scenarios.json and defines no deterministic check. Existing stage eval files contain no Follow-up candidates or IDEAS.md assertion, and validate.ts only validates scenario schema without executing rubrics or parsing SKILL.md handoff text. Consequence: verify-change will mark the stage-skill acceptance criterion not_run or reviewers will rely on prose inspection, and the plan paraphrases the required line format as `Title:` and `Source:` candidate lines instead of the exact pipe-separated single-line grammar. Fix direction: name concrete scenario or fixture additions in each affected evals/<stage>/scenarios.json (or one deterministic test asserting the handoff grammar and absence of gated IDEAS.md writes in the five skills), list those files under Touches, add a verification command for the test, and state the exact `- Title: ... | Source: ...` line format in Slice 3.",
+      "evidence": "plan lines 82-89, 92-94; spec lines 55, 81; evals/implement-ticket/scenarios.json, evals/review-change/scenarios.json, evals/verify-change/scenarios.json, evals/integrate-change/scenarios.json, and evals/update-knowledge/scenarios.json contain no Follow-up candidates or IDEAS.md scenario (checked by regex with node); src/core/validate.ts:246-320 validates scenario schema only and does not execute scenario rubrics or inspect SKILL.md handoff text.",
+      "location": "docs/plans/2026-12-19-idea-inbox.md:82-94"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location docs/plans/2026-12-19-idea-inbox.md Slice 1 test scope line 48 and Verification lines 52-56, Slice 2 test scope line 66 and Verification lines 70-73. Trigger: spec acceptance requires a unit test covering the startup guard rejecting Node versions below 22 (spec:80), invalid --root path errors (spec:80), offline/no-network behavior (spec:78), and add or move refusal on malformed files (spec:77-78), but the plan's enumerated test lists omit the version guard, invalid root, offline/no-network, and move malformed-file refusal cases; the plan also does not design the version guard to be unit-testable without running an older Node. Consequence: required acceptance evidence will be missing or ad hoc at verify-change, and the version guard test may be omitted or made brittle. Fix direction: add these cases to Slice 1 and Slice 2 test scopes and verification criteria; specify a pure or injected Node version guard helper tested with fake versions and argv, plus a test asserting no network or gh calls and invalid --root diagnostics.",
+      "evidence": "plan lines 48, 52-56, 66, 70-73; spec lines 77-80; package.json:9-11 declares node >=22; src/skill-scripts/bootstrap/setup-repo/check-github.ts:1-79 shows the existing script entry pattern with no version-guard unit test precedent.",
+      "location": "docs/plans/2026-12-19-idea-inbox.md:48,52-56,66,70-73"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location docs/plans/2026-12-19-idea-inbox.md Slice 2 Scope line 65 and Acceptance line 69. Trigger: line 65 says `case-insensitive substring search across Done entries` without naming title, source, and body or all statuses, while spec Requirement 8 and AC9 require matching title, source, and body across all statuses including Done (spec:47,70); Slice 2 Acceptance also omits Requirement 19 even though it adds query and move paths that must remain local-only (spec:58). Consequence: an implementer could scope search to Done only or omit offline/no-gh coverage in Slice 2. Fix direction: reword Slice 2 Scope to search title, source, and body for all entries including Done, and add Requirement 19 to Slice 2 Acceptance and verification.",
+      "evidence": "plan lines 65, 69; spec lines 46-48, 58, 70.",
+      "location": "docs/plans/2026-12-19-idea-inbox.md:65,69"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Open skill PRs #10, #11, #12, and #2 touch unrelated files and will not conflict with the idea-inbox branch files.",
+      "impact": "medium",
+      "validation": "Rebase and run pnpm check during Slice 3; stop if a conflict requires deciding another PR's content as the plan's stop point states."
+    },
+    {
+      "text": "The dierkens.dev existing IDEAS.md file is outside this repository, so the manual validation target and observed counts cannot be verified from repo state.",
+      "impact": "medium",
+      "validation": "Run manual validation on a copy in Slice 3 without editing the other repo and record both targets and counts in docs/reports/manual-validation-idea-inbox.md."
+    },
+    {
+      "text": "The parser, validator, renderer, and command boundary fit in one TypeScript source file at src/skill-scripts/sdlc/idea-inbox/ideas.ts with tests beside it and a bundled Effect mjs output.",
+      "impact": "low",
+      "validation": "Prove with Slice 1 tests, pnpm build, and pnpm dev validate before growing the command surface."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The plan, active spec, active brief, write-plan report, script mapping, build, validator, eval scenario validator, ReportSchema, package scripts, stage skills, existing evals, and TODO/SDLC conventions were read directly at HEAD 1fba2e9. The Slice 1 validation failure and missing stage and guard test evidence follow directly from current code and spec lines. The external dierkens.dev file is unavailable but does not drive a finding.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding F1: Slice 1 validation and ordering conflict requires revision before the plan is clear for H3"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5,
+    "challenge.findings": 4
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "a611c339b613fbf90a67a4849dcea6300ad6b8e7"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at a611c339b613fbf90a67a4849dcea6300ad6b8e7 listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at a611c339b613fbf90a67a4849dcea6300ad6b8e7, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli at the boundary with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports; pnpm lint and pnpm typecheck pass locally."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs contains the a611c33 absolute-path and dot-only tracker segment changes; pnpm test passes 10 files and 52 tests plus eslint rules; pnpm dev validate reports 15 skills and 0 issues; git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files."
+    },
+    {
+      "id": "round-2-fixes",
+      "status": "fail",
+      "evidence": "R2-F1 code is fixed: temp CLI probes reject ../notes#1 promoted_to, absolute in-root link and promoted_to paths, and absolute link in check with exit 1. R2-F2 fixed malformed-file add refusal, link metadata assertion, level-3 terminator, and #number coverage, but valid/parse/check tilde fence tests and the promoted_to absolute in-root test from the R2-F1 fix direction remain missing. See R3-F2 and R3-F3."
+    },
+    {
+      "id": "spec-fit",
+      "status": "fail",
+      "evidence": "Requirement 3, 6, and 10 body heading validation still accepts indented and bare ATX level 1 to 3 headings, and required Slice 1 test coverage remains incomplete. See R3-F1, R3-F2, and R3-F3."
+    },
+    {
+      "id": "correctness",
+      "status": "fail",
+      "evidence": "Temp-dir CLI probes against the bundled CLI accepted bodies containing `   ### heading in body`, ` ### Heading`, `  ## Next`, and `###` with exit 0, and parse/check did not treat them as headings. See R3-F1."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 10 tests, but the suite lacks closed tilde fence and parse/check tilde cases plus absolute in-root promoted_to rejection tests. See R3-F2 and R3-F3."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-F1",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:138, 448, and 503. Trigger: a body contains a valid Markdown ATX level 1 to 3 heading with up to three leading spaces such as `   ### heading`, or a bare level 1 to 3 heading marker such as `###` at end of line. validateBody and both parseEntryBlock heading checks only match hashes at column zero followed by whitespace. Consequence: `ideas add --body` accepts these bodies and `ideas check` exits 0 with `IDEAS.md: ok`, even though Requirements 3, 6, and 10 forbid level 1 to 3 headings inside a body and make them entry terminators. Fix direction: use one CommonMark ATX heading predicate that allows 0 to 3 leading spaces and requires a space, tab, or end of line after one to three hashes, apply it in validateBody and the parseEntryBlock metadata and body loops, and add rejected indented and bare heading tests.",
+      "evidence": "Temp-dir CLI probes against skills/sdlc/idea-inbox/scripts/ideas.mjs at a611c33 accepted `   ### heading in body`, ` ### Heading`, `  ## Next`, and `###` with exit 0; src/skill-scripts/sdlc/idea-inbox/ideas.ts:138, 448, 503; docs/specs/2026-12-19-idea-inbox.md:42,45,49; skills/sdlc/idea-inbox/SKILL.md:39",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:138, 448, 503"
+    },
+    {
+      "id": "R3-F2",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:420-445. Trigger: round 2 R2-F2 fix direction required valid and invalid tilde fence cases in validateBody and parse/check. The suite adds only `validateBody(\"~~~\\ncode\\n\")` expecting an unclosed fence at line 438; no closed tilde fence is tested in validateBody, and no tilde fence is exercised through parseIdeas, add, or check. Consequence: a regression in tilde closing in validateBody or in parseEntryBlock's separate fence loop would still pass the suite, so R2-F2 fix verification remains incomplete even though local tilde probes behaved correctly. Fix direction: add a valid closed tilde fence body containing a heading-like line that validateBody accepts and parse/check round-trips as body, plus an unclosed tilde fence parse/check refusal case.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:435-438 has only validateBody backtick and unclosed tilde cases; ideas.test.ts:420-445 parse/render test contains no tilde fence; docs/reports/review-change-idea-inbox-14-round-2.report.json:64-68; docs/specs/2026-12-19-idea-inbox.md:49,78",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:420-445"
+    },
+    {
+      "id": "R3-F3",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:187-254. Trigger: round 2 R2-F1 fix direction required tests for dot-segment tracker-like strings and absolute in-root paths for both fields. The suite covers an absolute in-root existing path for `--link` at lines 187-198 and `../notes#1` for `--promoted-to` at lines 199-209, but never exercises an absolute in-root existing path for promoted_to in add or check; the check absolute-link case at line 248 uses `/tmp/absolute.md`, which lies outside the temporary root and was already rejected before the fix. Consequence: a regression in the promoted_to validation branch that skips isPathInside would pass the suite despite violating Requirement 11. Fix direction: add tests that reject an absolute in-root existing path for promoted_to in both add with no write and check with invalid-promoted-to, and make the check link absolute-path case use an existing file inside root.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:187-209, 225-254; docs/reports/review-change-idea-inbox-14-round-2.report.json:57-61; docs/specs/2026-12-19-idea-inbox.md:50,75",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:187-254"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to issues #15 and #16, except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of fixes; address R3-F1, R3-F2, and R3-F3 within Slice 1."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (10 tests pass), pnpm test (10 files, 52 tests plus rules pass), pnpm lint, pnpm typecheck, and pnpm dev validate (15 skills, 0 issues) locally, plus temp-dir CLI probes for reference and heading validation. Did not rerun pnpm build or pnpm check to avoid regenerating committed bundles; bundle freshness and pnpm check results rely on docs/reports/verify-change-14.report.json at matching head a611c339b613fbf90a67a4849dcea6300ad6b8e7.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after fixes and before any next review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD and 770db90..a611c33, issue #14 body, active spec and Slice 1 plan, rounds 1 and 2 reports, docs/reports/verify-change-14.report.json, full source, tests, skill docs, generated bundle, eval scenarios, and fixtures at HEAD a611c339b613fbf90a67a4849dcea6300ad6b8e7. Ran local test, lint, typecheck, validate, and temp-dir CLI probes. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed spec-fit, correctness, and tests checks",
+      "low-severity body heading validation and required test-coverage findings"
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.findings": 3,
+    "review.checks_run": 9,
+    "review.checks_failed": 4
+  }
+}

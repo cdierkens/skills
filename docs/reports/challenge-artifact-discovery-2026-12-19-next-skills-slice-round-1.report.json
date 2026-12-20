@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:b0ff4e2",
+  "subject": "docs/discoveries/2026-12-19-next-skills-slice.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates 1-5 advance reliable harness discovery, reducing agent overhead and ticket sprawl, and keeping the library usable as it grows. Deferred items (ticket state labels, local Markdown tracker, eval runner, public install, vendoring, ADR compaction) match R17 scope limits in docs/RISKS.md:25 and TODO.md. Open PRs #10, #11, and #12 are excluded and no issue or code change was made by the discovery."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Most repo claims verify: 14 SKILL.md files totaling 1,250 lines, 16 ADRs, 1,050 lines across README.md/AGENTS.md/TODO.md/top-level docs/*.md, 14 eval scenario files, `pnpm check` passes on main at b0ff4e2, and `gh issue list --state open` returns no issues. However line 15 swaps PR numbers #10 and #12, line 57 misattributes label and merge capabilities to integrate-change and split-tickets, and line 33's claim that TODO.md is the only repo backlog contradicts docs/PLAN.md:320. See F1, F4, F5."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "fail",
+      "evidence": "The open PR exclusion list matches current open PRs (#10, #11, #12, #2) and PR #12 does not cover the candidates. Candidate 1 overlooks existing idea capture prior art: the `idea` label and .github/ISSUE_TEMPLATE/idea.yml created by setup-repo, plus docs/PLAN.md:320 naming GitHub Issues the backlog. The duplicate scan also overlooks TODO.md's hand-maintained Decision log as partial prior art for an active-decisions summary. See F1 and F6."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking is explicit (1-5) with impact, confidence and its basis, effort, risk, reversibility, unknowns, and a ranking-change condition for every candidate. Confidence labels are explained rather than bare. Mixed-scope bundling in Candidates 4 and 5 is recorded under discovery-alternatives."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "fail",
+      "evidence": "Candidate 2's outcome requires proving that skills link and trigger in four harnesses, but effort and risk omit installing or authenticating each harness and running model-backed trigger prompts. On this machine `command -v codex` returns nothing and ~/.codex is absent, while claude, opencode, copilot, and gemini are installed. See F3."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "fail",
+      "evidence": "Deferred alternatives align with R17, but Candidate 4 bundles pointer-first catalog/doc-map work (R11) with active-decisions/supersession work (R12), and Candidate 5 bundles report contract copies (docs/SDLC.md:243) with artifact indexes (docs/SDLC.md:244). See F2."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "fail",
+      "evidence": "Every candidate records unknowns and what would change its ranking, and the dogfood run is correctly left unverified. Candidate 2's unknowns miss harness availability/auth and model-invocation prerequisites for trigger smoke tests. See F3."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-19; the Selection section is Pending H1; only one discovery file exists under docs/discoveries/ and no dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Candidate 1 ignores existing idea-capture prior art and calls TODO.md the only repo backlog. Trigger: docs/PLAN.md:320 says GitHub Issues are the backlog, with `idea` label and an issue form in .github/ISSUE_TEMPLATE/idea.yml, and docs/agents/issue-tracker.md:5,28 and skills/bootstrap/setup-repo/SKILL.md:43 configure that label and template. Consequence: the top-ranked candidate may duplicate or conflict with the accepted tracker design, and it does not resolve that creating idea issues is a public write gated by H3. Fix direction: cite the existing idea template, label, and tracker config, evaluate them as prior art or alternative, and state why they cannot serve as a capture-only inbox or how they would change.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:19,33,101-103; docs/PLAN.md:320; .github/ISSUE_TEMPLATE/idea.yml; docs/agents/issue-tracker.md:5,28,33; skills/bootstrap/setup-repo/SKILL.md:43",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md lines 19, 33, 101-103 (Candidate 1 evidence; Duplicates and already-solved work)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Candidates 4 and 5 each bundle unrelated outcomes. Trigger: Candidate 4 combines a pointer-first catalog/doc map (docs/RISKS.md:19 R11) with an active-decisions summary and supersession links (docs/RISKS.md:20 R12), which TODO.md:136 and TODO.md:138 track separately; Candidate 5 combines generated report contract copies (docs/SDLC.md:243) with generated artifact indexes (docs/SDLC.md:244), separate tooling and risks. Consequence: effort, confidence, and risk are averaged across two slices, which can hide independent value and produce an oversized unit after H1. Fix direction: split each into separate candidates, or keep one slice with explicit separate deliverables, effort, risk, and ranking-change evidence for each part.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:66-88; docs/RISKS.md:19-20; docs/SDLC.md:243-244; TODO.md:136-138; TODO.md:22,107",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md lines 66-88 (Candidates 4 and 5)"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Candidate 2 understates the cost of proving link and trigger behavior in four harnesses. Trigger: trigger smoke checks need each harness CLI, authentication, and model invocations, not only symlinks; on this machine `command -v codex` returns nothing and ~/.codex is absent, while claude, opencode, copilot, and gemini are installed. The candidate lists only symlink behavior and disable-model-invocation parity as unknowns, with effort small to medium and risk low. Consequence: effort and risk are probably too low, and an unattended run can block on missing harness installs or credentials. Fix direction: record harness availability and auth prerequisites in unknowns, separate deterministic link/discovery checks from model-dependent trigger checks, adjust effort and risk, and document a fallback when a harness cannot be installed or invoked.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:42-52; command -v claude codex opencode cursor copilot gemini (codex missing); ls ~/.codex (missing); docs/PLAN.md:244-249; docs/RISKS.md:24",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md lines 42-52 (Candidate 2 impact, effort, risk, unknowns)"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Open PR numbers are misattributed in the constraints section. Trigger: the artifact maps #10 to `feat/audit-skills` and #12 to `feat/setup-repo-agents-pointer`, while `gh pr list --state open --json number,title,headRefName` shows #10 `feat/setup-repo-agents-pointer`, #11 `feat/limited-comments`, and #12 `feat/audit-skills`. Consequence: traceability error for anyone checking the exclusion list, although the excluded PR set is unchanged. Fix direction: correct each PR number and branch name mapping.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:15; `gh pr list --state open --json number,title,headRefName` output: #10 feat/setup-repo-agents-pointer, #11 feat/limited-comments, #12 feat/audit-skills, #2 renovate/configure",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md line 15 (Goal and constraints)"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Candidate 3 misstates which skills can write labels and merges. Trigger: the artifact says integrate-change and split-tickets can write issues, labels, and merges, but split-tickets creates issues only after H3, uses only existing configured labels, and says \"Do not create labels\"; integrate-change merges and closes linked issues and says \"Never write tracker config, create labels\"; label creation is in setup-repo's ensure-labels script. Consequence: the evidence misattributes side-effect capabilities, weakening the citation even though broad token scopes remain a real risk. Fix direction: attribute issue creation to split-tickets, merge and close to integrate-change, and label creation to setup-repo, keeping the concern about broad gh scopes.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:57; skills/sdlc/split-tickets/SKILL.md (Slice the work; Confirm and create); skills/sdlc/integrate-change/SKILL.md (Prerequisites; Merge and verify); skills/bootstrap/setup-repo/scripts/ensure-labels.mjs referenced in TODO.md:47",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md line 57 (Candidate 3 evidence)"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "The duplicate scan misses the existing hand-maintained decision summary. Trigger: line 104 says there is no generated catalog or active-decisions summary yet, without noting the `## Decision log` in TODO.md:33-52 (referenced from AGENTS.md:8), which already summarizes decisions 1-16 but lacks status and supersession links. Consequence: Candidate 4 can propose creating an active-decisions summary without deciding whether to generate from, extend, or replace the existing decision log. Fix direction: cite the decision log as partial prior art and state the intended relationship to the proposed generated summary.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:104; TODO.md:33-52; AGENTS.md:8; docs/PLAN.md:328",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md line 104 (Duplicates and already-solved work)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The live GitHub PR list and local harness installs on 2026-12-19 reflect the environment where this discovery and any smoke tests run.",
+      "impact": "medium",
+      "validation": "Re-run `gh pr list --state open` and check harness CLI availability before ranking or planning Candidate 2."
+    },
+    {
+      "text": "The dierkens.dev dogfood run and its friction evidence live outside this repository and were not inspectable from repo state.",
+      "impact": "medium",
+      "validation": "Review the dogfood run's observed follow-up leaks and inbox output before H1 selection."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, tracker reads, line counts, and `pnpm check` were directly verified. Harness trigger behavior, model-invocation cost, and the external dierkens.dev dogfood outcome were not available in repo state.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.findings": 6
+  }
+}

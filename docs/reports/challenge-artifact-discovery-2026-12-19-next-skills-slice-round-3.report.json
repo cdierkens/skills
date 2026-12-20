@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:deece42",
+  "subject": "docs/discoveries/2026-12-19-next-skills-slice.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates 1-5 advance reliable harness discovery, less agent overhead and ticket sprawl, and a library usable as it grows. Deferred alternatives match R17 in docs/RISKS.md:25 and TODO.md. Open PRs #10 feat/setup-repo-agents-pointer, #11 feat/limited-comments, #12 feat/audit-skills, and #2 renovate/configure remain the open set verified with `gh pr list --state open --json number,title,headRefName`. Merged PR #13 at deece42 added pattern matching and does not duplicate a candidate. No issue, branch, or implementation change was made by the discovery."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Repo facts mostly verify on main at deece42: `gh issue list --state open` returns no issues; `pnpm check` passes with 14 skills and 14 eval scenario directories; the four external raw READMEs resolve and support the named features. However citations and counts are stale after deece42 added TODO decision 17 and ADR 0017 and updated discover docs: TODO.md:126 now points to the completed R15 remote task, docs/SDLC.md:243 now points to the automation threshold, 16 ADRs and 1,250 skill lines are now 17 ADRs and 1,255 lines, and skill-creator appears in the anthropics repo but not in the cited raw README. See F1 and F3. The discover report includes the required `pattern-matching` check and `discover.comparables: 4`."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "The issue scan records zero open issues; open PRs #10, #11, #12, and #2 are verified and excluded. Candidate 1 prior art is evaluated with the idea label, .github/ISSUE_TEMPLATE/idea.yml, docs/agents/issue-tracker.md, docs/PLAN.md:320, and setup-repo. Candidate 5 prior art cites the TODO.md decision log, now decisions 1-17. Candidates 2-4 cite R16, R18, R11/R12, and current hand-maintained pointers. Merged PR #13 covers pattern matching tooling, not any candidate."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "fail",
+      "evidence": "The Pattern matching section frames the product category and user job and audits 4 comparables with URLs, access dates, observed features, gaps here, table stakes, non-examples, and differentiation; superpowers, mattpocock, and vercel-labs feature claims match their raw READMEs. The audit omits required per-comparable selection reasons, per-comparable what-not-to-copy and differentiation fields from ADR 0017 and pattern-matching.md, and the required pages-not-audited statement, and attributes skill-creator to the anthropics raw README where it does not appear. See F2 and F3."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking is explicit from 1 to 5. Each candidate states impact, uncalibrated confidence with its evidence basis, effort, risk, reversibility, unknowns, and what evidence would change the ranking. The order still follows the reported user pain, reliability dependency, risk reduction, and maintenance urgency. Pattern matching maps to Candidates 2 and 4 and the deferred public install path without claiming an order change."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 2 separates deterministic link and listing checks from model-backed trigger checks, records installed and missing harness CLIs (claude, opencode, copilot, gemini installed; codex and cursor missing; ~/.codex absent), names per-harness auth, non-interactive invocation, paid model calls, and Codex install or auth as prerequisites, sets effort and risk to medium, and records a fallback for unavailable harnesses. Candidate 3 notes coordination with other active auth windows, and Candidate 1 notes dogfood and eval fixture work."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Candidates 4 and 5 are separate R11 catalog/doc-map and R12 active-decisions/supersession slices with their own outcome, effort, risk, unknowns, and ranking-change evidence. Alternatives and non-goals cover report contract copies, artifact indexes, ticket state labels, local Markdown tracker, eval runner, public install, vendoring, and periodic ADR compaction with citations, apart from the stale line references recorded in F1."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Every candidate records unknowns and ranking-change evidence. Candidate 1 leaves the dierkens.dev dogfood outcome and its relation to the public idea flow as unknowns. Candidate 2 records harness auth, cost, install, and disable-model-invocation parity. Candidate 3 records shared auth risk; Candidate 4 records real session loading; Candidate 5 records summary source and archival scope. Assumptions and open questions state no blocking open question and H1 selection is pending."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-19. Selection reads Pending H1. docs/discoveries/ contains only this discovery file and no dated record was rewritten. `git status --short --untracked-files=all` shows only the untracked discovery and report files, with no tracked repo state changed by the challenge."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Citations and current-state counts are stale against main at deece42. Trigger: PR #13 added TODO decision row 17, ADR 0017, and discover doc updates, shifting later lines. The artifact cites docs/SDLC.md:243-244 (now 244-245), TODO.md:126 for R16 (now R15 at 126, R16 at 127), TODO.md:127 for R18 (now 128), TODO.md:135-136 and 137-138 (shifted to 136-137 and 138-139), TODO.md:33-52 for the decision log (now 33-53, decisions 1-17), docs/SDLC.md:243 and 244 plus TODO.md:107 in non-goals (now SDLC.md:244-245 and TODO.md:108), docs/SDLC.md:241 (now 242), and TODO.md:119 (now 120). Line 21 and candidates 4 and 5 say 16 ADRs and 1,250 SKILL.md lines; current main has 17 ADRs and 1,255 lines. Consequence: a reader or H1 checking citations lands on unrelated items such as the completed R15 remote task or automation threshold, and volume evidence for Candidates 4 and 5 contradicts repo state, causing rework. Fix direction: refresh all line references, counts, and the decision-log range against main at deece42 and state the observed commit in Signals or a baseline note.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:21-22,60,72,84,96,129-132; `git show --stat deece42` touches TODO.md, docs/SDLC.md, docs/RISKS.md, adds docs/adr/0017-discovery-pattern-matching.md, and updates discover docs; `grep -n` output on TODO.md and docs/SDLC.md; `find skills -name SKILL.md -print0 | xargs -0 wc -l` = 1255; `ls docs/adr | wc -l` = 17",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md lines 21-22, 60, 72, 84, 96, 129-132 (Signals, Candidates 2-5, Alternatives)"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Pattern matching omits required per-comparable fields and a pages-not-audited statement. Trigger: skills/sdlc/discover/references/pattern-matching.md requires noting why each comparable was selected and recording table-stakes, what works, gaps here, what not to copy, and differentiation for each comparable; discover/SKILL.md requires pages not audited (or Not applicable with reason); ADR 0017 records the same per-comparable fields. Lines 32-35 give a URL, access date, features, one strong pattern, and one gap per comparable, while what-not-to-copy and differentiation appear only once globally at line 39, and there is no selection reason or unaudited-pages note. Consequence: the audit does not show which non-example maps to which comparable or whether pages beyond raw READMEs (for example vercel docs/agents.md or the superpowers evals repo and docs) were reviewed, leaving mandated fields absent and weakening confidence in the pattern evidence. Fix direction: add a selection reason, what not to copy (or None), and differentiation per comparable, plus a short pages-not-audited note naming skipped pages or stating that only raw READMEs were reviewed.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:30-41; skills/sdlc/discover/references/pattern-matching.md:20,24-32; skills/sdlc/discover/SKILL.md:50-52; docs/adr/0017-discovery-pattern-matching.md decision bullets 1-2",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md lines 30-41 (Pattern matching)"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "The anthropics comparable attributes skill-creator to the raw README where it does not appear. Trigger: line 32 says accessed 2026-12-19 raw README and lists skill-creator, but https://raw.githubusercontent.com/anthropics/skills/main/README.md mentions skill examples, the Agent Skills specification, and a template without skill-creator; the repository tree has skills/skill-creator/SKILL.md. Consequence: a reader checking the cited source cannot resolve that item and may question the rest of the comparable evidence. Fix direction: cite skills/skill-creator in the repository or the GitHub tree for that item, or separate repo-tree observations from raw-README observations.",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md:32; fetched raw README at https://raw.githubusercontent.com/anthropics/skills/main/README.md; GitHub contents API for anthropics/skills lists skill-creator under skills/",
+      "location": "docs/discoveries/2026-12-19-next-skills-slice.md line 32 (Pattern matching)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev dogfood run and the 2026-12-19 session reports live outside this repository and were not inspectable from repo state, so the reported user pain and dogfood friction are treated as session evidence.",
+      "impact": "medium",
+      "validation": "Review the dogfood run's observed follow-up leaks and inbox output before H1 selection."
+    },
+    {
+      "text": "Harness transcript claims about link state before `pnpm dev link` and OpenCode skill exposure in the producing session could not be replayed from repo state; current CLI availability was verified and the four external READMEs were fetched on 2026-12-19.",
+      "impact": "medium",
+      "validation": "Rehearse the deterministic link and discovery checks on each installed harness during planning or execution of Candidate 2, and re-fetch comparable pages before relying on external feature detail."
+    },
+    {
+      "text": "The discovery, updated after PR #13 merged at deece42, is meant to describe current repo state rather than only the b0ff4e2 snapshot mentioned in Signals.",
+      "impact": "medium",
+      "validation": "If the b0ff4e2 snapshot was intentional, record that baseline explicitly; otherwise refresh citations and counts to deece42."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, tracker reads, counts, CLI availability, `pnpm check`, and four external raw READMEs were directly verified on this round. The external dierkens.dev dogfood outcome, harness trigger behavior, and model-backed run cost were not available in repo state.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.findings": 3,
+    "challenge.checks": 9
+  }
+}

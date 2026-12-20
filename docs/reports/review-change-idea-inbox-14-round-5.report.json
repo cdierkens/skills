@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "f5004966df3b2070e109b14135b93e3c40e38e14"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at f5004966df3b2070e109b14135b93e3c40e38e14 listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at f5004966df3b2070e109b14135b93e3c40e38e14, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli at the boundary with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs contains the f500496 fence indentation regex changes; pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 11 tests locally; git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files."
+    },
+    {
+      "id": "round-4-fixes",
+      "status": "fail",
+      "evidence": "R4-F1 code fix is present in fenceMarker and isClosingFence using ^ {0,3}, and probes confirm four-space indented backtick and tilde lines stay body content; R4-F2 adds parse and check unclosed tilde cases and a bare ### check case. However the tilde half of the R4-F1 indentation tests and the ### trailing-space case requested by R4-F2 are still missing. See R5-F1."
+    },
+    {
+      "id": "spec-fit",
+      "status": "pass",
+      "evidence": "Requirements 1-6, 10-11, 12 for implemented commands, 14, 17, and 19 are implemented for init, add, and check; deferred list, show, search, move, and stage handoff convention remain out of Slice 1 scope per docs/plans/2026-12-19-idea-inbox.md:53."
+    },
+    {
+      "id": "correctness",
+      "status": "pass",
+      "evidence": "Temp-dir probes against skills/sdlc/idea-inbox/scripts/ideas.mjs at f500496 accepted add --body with four-space indented tilde lines and exited 0, checked a file with four-space indented tilde lines before ### IDEA-002 as ok exit 0, and reported invalid-entry-heading exit 1 for a ###   line; four-space indented backtick before a heading is rejected by add as a level 1 to 3 heading."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 11 tests, but the suite lacks four-space indented tilde validateBody and parse/check coverage and a parse/check case for a bare ###   heading line. See R5-F1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R5-F1",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:459-508. Trigger: round 4 R4-F1 fix direction required validateBody and parse/check tests with four-space indented backtick and tilde lines that stay body content and do not terminate or absorb the next entry, and R4-F2 fix direction required parse/check cases for bare ### and ###   body lines. Commit f500496 adds four-space indented backtick cases at lines 466 and 488-492 and bare ### cases at lines 501 and 505, but adds no four-space indented tilde case in validateBody or parseIdeas/check and no trailing-space bare ###   case. Consequence: a regression in tilde-specific indentation handling or trailing-space bare heading parsing would still pass the suite, leaving round 4 fix verification incomplete. Fix direction: add validateBody(\"    ~~~\\n    code\") expecting no error and a parse/check case with four-space indented tilde lines before ### IDEA-002 expecting two entries and no unclosed-fence, and add validateBody(\"###   \") plus a parse/check file case with a ###   line expecting non-zero invalid-entry-heading diagnostics.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:466 and 488-492 cover only four-space indented backticks; lines 501 and 505 use ### without trailing spaces; temp CLI probes at f500496 accepted four-space indented tilde add and check with exit 0 and rejected ###   with invalid-entry-heading exit 1; docs/reports/review-change-idea-inbox-14-round-4.report.json:59,67; docs/specs/2026-12-19-idea-inbox.md:49,78",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:459-508"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to later issues except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of fixes; address R5-F1 within Slice 1 tests."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (11 tests pass) and temp-dir CLI probes for the fence and bare heading cases locally. Did not rerun pnpm build or pnpm check to avoid regenerating committed bundles; bundle freshness and pnpm check results rely on docs/reports/verify-change-14.report.json at matching head f5004966df3b2070e109b14135b93e3c40e38e14.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after fixes and before any next review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD, f500496 diff against 952076a, issue #14 and active spec and Slice 1 plan, rounds 1 to 4 reports, docs/reports/verify-change-14.report.json, full source, tests, skill docs, generated bundle, eval scenarios, and fixtures at HEAD f5004966df3b2070e109b14135b93e3c40e38e14. Ran local vitest and temp-dir CLI probes. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed round-4-fixes and tests checks",
+      "low-severity remaining required test-coverage finding"
+    ]
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.findings": 1,
+    "review.checks_run": 9,
+    "review.checks_failed": 2
+  }
+}

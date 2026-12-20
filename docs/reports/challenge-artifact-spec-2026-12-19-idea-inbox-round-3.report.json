@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:cbe197a",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "The Problem section at docs/specs/2026-12-19-idea-inbox.md:9-11 names ticket sprawl, lost personal ideas, the missing capture destination, the follow-up gap in implement-ticket (skills/sdlc/implement-ticket/SKILL.md:20), and the clean-tree constraint. The brief (docs/briefs/2026-12-19-idea-inbox.md:15-19) and discovery (docs/discoveries/2026-12-19-next-skills-slice.md:25,45-53) support the same problem."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Success signals at docs/specs/2026-12-19-idea-inbox.md:21-27 give observable outcomes for add, compact list output, check exit behavior with file and line errors, offline behavior, and checked-in fixture tests. The dierkens.dev manual validation at line 29 is explicitly outside automated acceptance criteria, so it is tracked as an assumption rather than a gateable signal."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "F1: Requirement 6 allows add --promoted-to while Requirement 12 allows agents to run add and forbids promotion (spec:45,51,105). F2: add behavior on a missing IDEAS.md, validation of add optional references, and query behavior on malformed or legacy files are unspecified (spec:23,44-47,50,56). F3: the metadata-to-body boundary for entries is undefined (spec:41-43,97). F4: move can create duplicate non-Done normalized titles that check rejects (spec:45,48-49,99)."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "F5: AC17 requires scripts/ideas.mjs to report missing or old Node even though a Node script cannot execute or report when Node is absent (spec:78,126). F1-F4 also lack acceptance criteria for agent refusal of --promoted-to, add on missing or invalid input, body text beginning with metadata-like lines, and move refusal on duplicate normalized titles (spec:62-78)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals at docs/specs/2026-12-19-idea-inbox.md:83-92 exclude hosted services, databases, automatic promotion, replacing GitHub Issues or discovery, cross-repo dashboards, arbitrary note migration, agent move/edit/delete permission, setup-repo scaffolding, and ReportSchema changes. The five named stage updates and legacy normalization stay tied to the capture and clean-tree problem."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions at docs/specs/2026-12-19-idea-inbox.md:94-110 give reasons and rejected alternatives for root IDEAS.md, Markdown plus bundled CLI, report-then-capture handoff, human-only movement and promotion, offline reference validation, legacy normalization, and Node runtime scope. Risks and rollback at lines 116-127 name concrete failure modes and mitigations."
+    },
+    {
+      "id": "spec-questions",
+      "status": "fail",
+      "evidence": "F1: Open questions at docs/specs/2026-12-19-idea-inbox.md:112-114 says None, but the spec does not settle whether an agent running add may set promoted_to through the documented --promoted-to flag while Decision line 105 says humans own promotion and Requirement 12 says agents never promote (spec:45,51,66,105)."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "F1: Requirement 6 and Requirement 14 expose --promoted-to on add, and Requirement 12 permits agents to run add, while Requirement 12 forbids promotion and Decision line 105 assigns promotion to humans (spec:45,51,53,105). F2: add can write an entry with an invalid reference that Requirement 10 and AC12 require check to reject because add input validation is never required (spec:45,49-50,56,73). F3: undefined body separation conflicts with Requirement 2's rewrite-without-loss guarantee (spec:41,97)."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "fail",
+      "evidence": "F6: Requirement 19 still bundles the local-only runtime constraint with the internal source and test layout src/skill-scripts/sdlc/idea-inbox/ and repository build mechanics, even though Decisions line 106 already records that layout choice (spec:58,106). The remaining requirements otherwise state observable behavior and permissions."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md has frontmatter title, status: draft, and date: 2026-12-19 at the dated docs/specs path. Existing challenge reports for this key are rounds 1 and 2, both left unchanged; this is round 3. Prior round-2 findings F1-F5 are addressed in the current text; F6 remains partially in Requirement 19."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "The agent permission boundary for add --promoted-to is contradictory. Trigger: an agent runs the documented add command with --promoted-to, which Requirement 6 accepts, Requirement 14 implements, and AC5 expects to preserve, while Requirement 12 allows agents to run add and forbids promotion and Decision line 105 says humans own promotion. Consequence: an agent can set promotion metadata through the capture command, bypassing the capture-only boundary, and implementers cannot tell whether the flag is human-only. Fix direction: state that --promoted-to is human-authorized only and agents must not pass it, or remove it from agent add usage and define the human-only path; add an acceptance criterion and skill eval check confirming agent refusal, matching the --force treatment.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:45 (add accepts --promoted-to), :51 (agents may run add, never promote), :53 (CLI implements documented flags), :66 (AC5 expects promoted_to preserved), :105 (humans own movement and promotion)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 6, 12, 14; Decisions; Acceptance criteria AC5 and AC16"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Command preconditions for missing files, bad add inputs, and querying malformed files are unspecified. Trigger: a repo has no IDEAS.md and an agent runs ideas add (does it fail and require init, or create the file, given the one-command capture signal and the init guard); an add call passes --link docs/missing.md (does add reject it before writing or leave check to fail later); or list, show, or search runs on a file containing legacy or malformed lines (Requirement 17 says the CLI treats them as validation errors and only add and move are told to refuse malformed files). Consequence: CLI behavior, exit codes, and agent instructions can diverge, add can create a file that check rejects, and a user can hit unclear failures. Fix direction: specify add behavior when IDEAS.md or required sections are missing, require mutation inputs for title, source, link, and promoted_to to pass the same validation before writing, and define whether query commands fail or skip on malformed or legacy files; add acceptance criteria for each path.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:23 (one-command capture signal), :44-47 (init and query commands), :50 (reference rules), :56 (legacy and malformed refusal limited to add and move), :66-67 (AC5 and AC6), :73 (AC12)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 5-8, 11, 17; Acceptance criteria AC5, AC6, AC12"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "The entry format does not define where the metadata block ends and the optional Markdown body begins. Trigger: an entry body passed through --body begins with a metadata-looking line such as - link: notes.md or - title: example, or with a blank line; a parser cannot reliably distinguish that line from the fields directly after the ### IDEA-NNN heading. Consequence: add, move, or check can parse body text as fields or drop a leading body line, violating Requirement 2's rewrite-without-loss guarantee that AC4 only tests with heading-like body content. Fix direction: define the exact grammar, for example metadata consists only of consecutive known field lines immediately after the heading and a blank line is required before a body, or fields are delimited explicitly; add a round-trip acceptance criterion for body text beginning with a metadata-like line and for empty or multi-paragraph bodies.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:41-43 (format, boundary, required fields), :64-65 (AC3 format example, AC4 heading and fence round-trip), :97 (entry format list followed by optional Markdown body)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 2-4; Decisions entry format; Acceptance criteria AC4"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "move can create a duplicate non-Done normalized title that check rejects. Trigger: a Done entry and an Inbox, Next, or Parked entry have the same normalized title, which is valid because duplicate rejection excludes Done, then a human moves the Done entry to next or parked; the file now has two non-Done entries with the same normalized title. Consequence: move writes a file that ideas check reports as invalid, and the spec gives no rejection, warning, or repair rule. Fix direction: require move to apply the duplicate-title rule to the destination section and exit non-zero without writing when it would create a duplicate non-Done title, or narrow the duplicate rule consistently; add an acceptance criterion for moving a Done entry onto a colliding active title.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:45 (add duplicate rule among Inbox, Next, Parked), :48-49 (move and check duplicate non-Done validation), :68 (AC7 Done title allowed), :71-72 (AC10 move, AC11 check), :99 (duplicate non-Done titles rejected, Done does not block)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 6, 9, 10; Decisions; Acceptance criteria AC7, AC10, AC11"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "AC17 asks scripts/ideas.mjs to report missing Node clearly, which the script cannot do when Node itself is absent. Trigger: an agent runs node scripts/ideas.mjs on a machine with no Node, or with an old Node that fails before a version guard executes. Consequence: the shell reports command not found or a syntax error before the script runs, so the acceptance criterion is unprovable as written and the runtime prerequisite in Requirement 13 is mixed with script behavior. Fix direction: make missing-runtime detection an explicit skill or agent step with documented remediation, keep only an executable old-Node guard in the script at best effort, or add a non-Node launcher; adjust AC17 to describe testable script behavior for version checks and the skill-level check for absent Node.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:52-53 (skill runtime prerequisite, script requires Node 22+), :77-78 (AC16 runtime docs, AC17 script reports missing or old Node clearly), :126 (mitigation says script fails with clear remediation when Node is missing)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 13 and 14; Acceptance criteria AC16 and AC17; Risks and rollback"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Requirement 19 remains compound and pins an internal repository layout. Trigger: a planner or verifier maps requirements and a later refactor moves script source or changes build mechanics. The sentence bundles the local-only storage constraint with the exact source and test path src/skill-scripts/sdlc/idea-inbox/ and the generated bundle rule, which are already design and repository conventions. Consequence: traceability mixes behavioral requirements with implementation layout and makes a directory move a requirement change. Fix direction: keep Requirement 19 to offline, local-file behavior and test coverage, and move the exact source path and build details to Decisions or the plan as write-spec requires for singular requirements.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:58 (Requirement 19 combines local-only behavior with source path and build generation), :106 (Decision already records source path and script model); skills/sdlc/write-spec/SKILL.md:45-46,104 (singular testable requirements); docs/PLAN.md:140-152 (script source convention)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 19; Decisions"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev IDEAS.md and the attended write-spec interview are outside repository state, so the manual validation target and the attribution of user selections cannot be independently inspected.",
+      "impact": "medium",
+      "validation": "Run the manual validation on the external file when available and record the result at docs/reports/manual-validation-idea-inbox.md, or confirm the selections at H2."
+    },
+    {
+      "text": "Round-2 findings F1-F5 were addressed by revisions to the current spec text rather than only by a producer summary.",
+      "impact": "low",
+      "validation": "Verified against current spec lines: --force is human-authorized only with an agent refusal scenario, entry terminator and body-heading rules are defined, CLI argv defaults are listed, missing acceptance criteria for malformed writes and setup-repo were added, and manual validation now names a working copy of the checked-in legacy fixture."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The spec, brief, discovery, write-spec report, prior challenge rounds, ReportSchema, PLAN, SDLC, stage skills, eval scenarios, and script mapping were read directly at HEAD cbe197a. Findings rest on internal requirement, permission, format, and acceptance-criteria gaps in the spec text; the unavailable external dierkens.dev file does not support any finding.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.checks": 10,
+    "challenge.findings": 6
+  }
+}

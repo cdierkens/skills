@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:deece42",
+  "subject": "cdierkens/skills#14 feat/idea-inbox f48efe0c6a5641e25102f632880f956b43facc80",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "f48efe0c6a5641e25102f632880f956b43facc80"
+    },
+    {
+      "id": "tree-clean",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at f48efe0 before writing report files."
+    },
+    {
+      "id": "command-pnpm-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 54 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "ideas.test.ts init tests cover template creation, existing-file refusal without force, and force replacement."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "ideas.test.ts covers add missing-file refusal, single-line title/source validation, CR/LF and whitespace rejection, duplicate non-Done rejection, Done allowance, ID/date assignment, optional fields, stdout ID only, and no write on error."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "ideas.test.ts covers invalid body heading and unclosed fence refusal, invalid link and promoted_to including URL rejection, and missing-file refusal without file change."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "ideas.test.ts malformed-check test covers missing sections/fields, invalid dates, malformed/duplicate IDs, duplicate non-Done titles, unknown sections, body-before-separator, unclosed fence, and file:line diagnostics."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "ideas.test.ts round-trip test preserves #### subheading, - link: notes.md body line, and fenced ### not-a-heading, with real ### IDEA-NNN terminator."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "ideas.test.ts legacy fixture test reports legacy-entry with line details, verifies bytes unchanged across two checks, and skill documents manual normalization preserving text."
+    },
+    {
+      "id": "criterion-7",
+      "status": "pass",
+      "evidence": "ideas.test.ts covers --root on commands, invalid root error, version guard helper old/supported versions, unsupported mainProgram exit, and skill documents missing-node runtime reporting."
+    },
+    {
+      "id": "criterion-8",
+      "status": "pass",
+      "evidence": "SKILL.md documents format, body boundary, runtime, normalization before/after example, permissions, local-only behavior; evals/idea-inbox/scenarios.json has 5 scenarios covering happy path, human-only flags, duplicate/legacy, malformed references, and missing file; pnpm dev validate passed 15 skills."
+    },
+    {
+      "id": "criterion-9",
+      "status": "pass",
+      "evidence": "ideas.test.ts covers all Slice 1 CLI behaviors with 12 tests including bundled CLI with PATH lacking gh, tracker #number refs, absolute link/promoted_to rejection, ../notes#1 promotion rejection, malformed-file add refusal with byte preservation, metadata link preservation, real level-3 terminator, tilde closed/unclosed fences, 3-space vs 4-space backtick and tilde fences, bare/trailing-space/indented headings, duplicate ID field-line diagnostics, CR rejection, duplicate collisions in Next/Parked, and round-trip cases."
+    },
+    {
+      "id": "criterion-10",
+      "status": "pass",
+      "evidence": "pnpm build generated skills/sdlc/idea-inbox/scripts/ideas.mjs from src/skill-scripts/sdlc/idea-inbox/ideas.ts; pnpm check passed after commit and generated freshness check succeeded."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The verification was run on local branch feat/idea-inbox at f48efe0 after review round 6 fixes; no PR exists yet.",
+      "impact": "low",
+      "validation": "Commit or push only when authorized; review-change can consume this report with the branch."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Clean checkout, exact commit SHA, exact pnpm check command, and direct test coverage for every issue criterion were verified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 1,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 10,
+    "verify.criteria_verified": 10
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "770db90490d2934a3df5c332d26cf24aec39e38d"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at 770db90490d2934a3df5c332d26cf24aec39e38d listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at 770db90490d2934a3df5c332d26cf24aec39e38d, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli at the boundary with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports; pnpm lint and pnpm typecheck pass."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs contains the 770db90 fence, empty-field, and root changes; pnpm dev validate reports 15 skills and 0 issues; pnpm test reports 10 test files and 51 passing tests plus rules pass; git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files."
+    },
+    {
+      "id": "round-1-fixes",
+      "status": "fail",
+      "evidence": "F2, F3, F4, F5, F7, and F8 are addressed in 770db90. F1 added the offline spawn test but no #number reference case and no assertion of absent child-process or network activity beyond PATH lacking gh. F6 added only a backtick trailing-text test and no tilde fence case. See R2-F2."
+    },
+    {
+      "id": "spec-fit",
+      "status": "fail",
+      "evidence": "Requirement 11 reference forms still accept dot-segment tracker-like promoted_to values and absolute in-root link paths, and issued Slice 1 test coverage remains incomplete. See R2-F1 and R2-F2."
+    },
+    {
+      "id": "correctness",
+      "status": "fail",
+      "evidence": "Temp-dir CLI probes reproduced promoted_to ../notes#1 accepted with exit 0 and check reporting IDEAS.md: ok for link /tmp/.../notes.md inside root. See R2-F1."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 9 tests, but the suite lacks malformed-existing-file add refusal, link metadata line assertion, level-3 body terminator, #number tracker ref, and tilde fence coverage. See R2-F2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-F1",
+      "severity": "medium",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:196, 333-337, and 573-615. Trigger: a file or add call containing `- promoted_to: ../notes#1` or `- link: /absolute/path/under/root/notes.md`. `trackerRefPattern` accepts dot-only owner segments such as `.` and `..`, so `../notes#1` passes as a syntax-checked tracker reference; `isPathInside` resolves an absolute candidate and returns true whenever it lies under root, and `fs.exists` then finds the file. Consequence: `ideas check` prints `IDEAS.md: ok` and exits 0, and `ideas add` accepts these values, although Requirement 11 permits only `owner/repo#number` or `#number` tracker references and existing repo-relative local paths. Fix direction: tighten `trackerRefPattern` so owner and repo segments are valid non-dot GitHub-like segments, and reject `path.isAbsolute` candidate values in `isPathInside` or before resolution; add tests for dot-segment tracker-like strings and absolute in-root paths for both fields.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:196 regex tests true for ../notes#1 and ./x#1; ideas.ts:333-337 isPathInside accepts absolute in-root paths; temp CLI probes showed add --promoted-to ../notes#1 exited 0 and check with link /tmp/.../notes.md printed IDEAS.md: ok; docs/specs/2026-12-19-idea-inbox.md:50,75",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:196, 333-337, 573-615"
+    },
+    {
+      "id": "R2-F2",
+      "severity": "medium",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:150-184, 350-368, and 371-431. Trigger: Slice 1 acceptance test coverage from issue #14 and plan lines 49-50. The suite never seeds a malformed existing `IDEAS.md` and checks that `add` exits non-zero with bytes unchanged; it passes `--link notes.md` in the second add but asserts only `promoted_to`, while the `- link: notes.md` assertion at line 103 is satisfied by the body string at line 86, so a regression dropping metadata link lines would still pass; the round-trip test ends its body at `## Next` and never proves a real level-3 heading terminates an entry body; the offline test uses only `owner/repo#123` and never tests `#number`; and the fence test covers only backticks, not tildes. Consequence: required test coverage and F1/F6 fix verification remain incomplete, so regressions in malformed-file add refusal, link preservation, level-3 body termination, `#number` tracker refs, and tilde fences would pass the suite. Fix direction: add a malformed existing file add refusal and no-write case, assert the rendered `- link:` metadata line for an added link, assert a body followed by `### IDEA-002` splits into two entries with second metadata excluded from the first body, and add `#number` plus malformed tracker ref cases and valid and invalid tilde fence cases in `validateBody` and parse/check.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:150-184 initializes valid template before add refusal cases; 86,103 body contains - link: notes.md; 112-119 passes --link but asserts only promoted_to; 350-368 body ends at ## Next; 367 only backtick trailing fence; 371-431 only owner/repo#123; docs/specs/2026-12-19-idea-inbox.md:65,66,75,77; docs/plans/2026-12-19-idea-inbox.md:49-50",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:150-184, 350-368, 371-431"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to issues #15 and #16, except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of fixes; address R2-F1 and R2-F2 within Slice 1."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (9 tests pass), pnpm test (10 files, 51 tests plus eslint rules pass), pnpm lint, pnpm typecheck, and pnpm dev validate (15 skills, 0 issues) locally, plus temp-dir CLI probes for reference validation. Did not rerun pnpm build or pnpm check to avoid regenerating committed bundles; bundle freshness and pnpm check results rely on docs/reports/verify-change-14.report.json at matching head 770db90490d2934a3df5c332d26cf24aec39e38d.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after fixes and before the next review round if any."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD and d468b4b..770db90, issue #14 body, active spec and Slice 1 plan, round 1 report, docs/reports/verify-change-14.report.json, full source, tests, skill docs, generated bundle, eval scenarios, and fixtures at HEAD 770db90490d2934a3df5c332d26cf24aec39e38d. Ran local test, lint, typecheck, validate, and temp-dir CLI probes. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap",
+      "medium-severity validation and required test-coverage findings"
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.findings": 2,
+    "review.checks_run": 9,
+    "review.checks_failed": 4
+  }
+}

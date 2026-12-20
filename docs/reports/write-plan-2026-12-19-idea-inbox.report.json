@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:deece42",
+  "subject": "docs/plans/2026-12-19-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md is active and has no blocking open questions; linked brief docs/briefs/2026-12-19-idea-inbox.md is active."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Plan cites package.json scripts, src/core/script-mapping.ts, src/core/build.ts, src/core/run-cli.ts, src/core/validate.ts, AGENTS.md rules, docs/PLAN.md, and the five relevant stage skill lines."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Three vertical tracer-bullet slices each include value, scope, touches, acceptance criteria, verification commands, docs updates, dependencies, and rollback or stop points; approach, rejected alternatives, repo facts, risks, and out of scope are present."
+    },
+    {
+      "id": "plan-artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/plans/2026-12-19-idea-inbox.md with status draft and Source, Approach and decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Out of scope."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The TypeScript parser/renderer can fit in one skill script entry under src/skill-scripts/sdlc/idea-inbox/ with tests beside it.",
+      "impact": "medium",
+      "validation": "Prove with Slice 1 tests and pnpm build/validate before adding more commands."
+    },
+    {
+      "text": "The existing stage skill handoff sections can carry Follow-up candidates lines without changing ReportSchema v1 or adding gated-run writes.",
+      "impact": "medium",
+      "validation": "Update the five stage skills in Slice 3 and run checks/scenario review."
+    },
+    {
+      "text": "Manual validation can use a copy of dierkens.dev IDEAS.md and the checked-in legacy fixture without editing the other repo.",
+      "impact": "low",
+      "validation": "Record the copies, commands, and observed normalization results in the manual validation report."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec and brief are active and challenge-passed; repo script/build/validation patterns are directly inspected. Implementation details are straightforward and have clear rollback points.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 3
+  }
+}

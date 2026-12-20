@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:b0ff4e2",
+  "subject": "docs/discoveries/2026-12-19-next-skills-slice.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates 1-5 advance reliable harness discovery, reduction of agent overhead and ticket sprawl, and a library that stays usable as it grows. Deferred items in Alternatives match R17 scope limits in docs/RISKS.md:25 and TODO.md. open PRs #10 feat/setup-repo-agents-pointer, #11 feat/limited-comments, #12 feat/audit-skills, and #2 renovate/configure are excluded as in progress, verified with `gh pr list --state open --json number,title,headRefName`. The discovery made no issue, branch, or implementation change."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Cited evidence resolves against repo state on main at b0ff4e2: `gh issue list --state open` returns no issues; `pnpm check` exits 0; 14 SKILL.md files total 1,250 lines; 16 ADRs all carry `Status: accepted`; 14 eval scenario files exist; README.md, AGENTS.md, TODO.md, and docs/*.md total 1,050 lines; no `evals/<id>/experiments/` directories exist. PR number mappings are now correct. Candidate 3 accurately attributes issue creation to split-tickets:39, merge and linked-issue close to integrate-change:28-31, and label creation to setup-repo:45-59. Candidate 1 cites the existing idea label, .github/ISSUE_TEMPLATE/idea.yml, docs/PLAN.md:320, and docs/agents/issue-tracker.md as prior art and explains the public H3-gated side effect."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "The issue scan is recorded, open PRs #10, #11, #12, and #2 are correctly identified and excluded, and no current PR covers the candidates. Candidate 1's prior art is evaluated with the idea label, idea issue template, tracker config, and docs/PLAN.md:320, and the artifact explains why public H3-gated issue capture differs from a local capture-only inbox. Candidate 5's partial prior art is the hand-maintained TODO.md:33-52 decision log referenced from AGENTS.md:8. Candidate 2, 3, and 4 duplicate scans cite the existing link/list tooling, R18, README/AGENTS pointers, and absence of generated catalogs, doc maps, or a context baseline."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "The ranking is explicit from 1 to 5. Every candidate states impact, uncalibrated confidence with its evidence basis, effort, risk, reversibility, unknowns, and what evidence would change the ranking. The order matches the stated user pain, dependency value, risk reduction, and maintenance urgency, with tradeoffs named for each rank."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 2 now separates deterministic link and listing checks from model-backed trigger checks, records installed and missing harness CLIs (claude, opencode, copilot, gemini installed; codex and cursor missing; ~/.codex absent), names per-harness auth, non-interactive invocation, paid model calls, and Codex install or auth as prerequisites, sets effort and risk to medium, and records a fallback for unavailable harnesses. Candidate 3 notes coordination with other active auth windows, and Candidate 1 notes dogfood and eval fixture work."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Candidates 4 and 5 are now split into separate R11 catalog/doc-map work and R12 active-decisions/supersession work, each with its own outcome, effort, risk, unknowns, and ranking-change evidence. Alternatives and non-goals cover report contract copies, artifact indexes, ticket state labels, local Markdown tracker, eval runner, public install, vendoring, and periodic ADR compaction with citations to docs/SDLC.md, TODO.md, and RISKS.md."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Each candidate records unknowns and evidence that would change its ranking. Candidate 2 includes harness auth, cost, install, and disable-model-invocation parity as unknowns. Candidate 1 leaves the dierkens.dev dogfood outcome and its relation to the public idea flow as unknowns rather than facts. Assumptions and open questions state that no open question blocks ranking and that H1 selection is pending."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter contains title, `status: draft`, and `date: 2026-12-19`. The Selection section reads Pending H1. docs/discoveries/ contains only this discovery file, and no active, shipped, superseded, or abandoned dated record was rewritten. `git status --short --untracked-files=all` shows only the discovery and report files as untracked, with no tracked repo state changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev dogfood run and the 2026-12-19 session reports live outside this repository and were not inspectable from repo state, so the reported user pain and dogfood friction are treated as session evidence.",
+      "impact": "medium",
+      "validation": "Review the dogfood run's observed follow-up leaks and inbox output before H1 selection."
+    },
+    {
+      "text": "Harness transcript claims about link state before `pnpm dev link` and OpenCode skill exposure in the producing session could not be replayed from repo state; current CLI availability and symlink contents were verified.",
+      "impact": "medium",
+      "validation": "Rehearse the deterministic link and discovery checks on each installed harness during planning or execution of Candidate 2."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, tracker reads, line counts, ADR statuses, CLI availability, and `pnpm check` were directly verified on this round. External dogfood outcomes, harness trigger behavior, and model-backed run cost were not available in repo state.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 8
+  }
+}

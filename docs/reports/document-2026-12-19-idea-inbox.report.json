@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "document",
+  "skillVersion": "git:deece42",
+  "subject": "docs/briefs/2026-12-19-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-selection",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-19-next-skills-slice.md is status active with H1 selection of candidate 1 on 2026-12-19."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Brief cites the 2026-12-19 session report and 17 repo file or template references; unverified gaps are explicit."
+    },
+    {
+      "id": "current-state",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, TODO.md, docs/PLAN.md, docs/SDLC.md, docs/agents/issue-tracker.md, issue template, and stage skills; no current-state claim was stale, so Current-state doc updates is None."
+    },
+    {
+      "id": "brief",
+      "status": "pass",
+      "evidence": "Wrote docs/briefs/2026-12-19-idea-inbox.md with draft frontmatter and all required sections; every material claim cites a path, line, template, or session observation."
+    },
+    {
+      "id": "h5-routing",
+      "status": "pass",
+      "evidence": "Durable changes H5 is None; brief preserves GitHub Issues as ticket record and H3 gate, and notes any boundary change must route through H5/ADR."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The reported ticket sprawl and lost-idea pain is recurring enough to justify a capture-only inbox convention across repos.",
+      "impact": "high",
+      "validation": "Use the inbox in the dierkens.dev and skills slices and review whether it stays clean and useful."
+    },
+    {
+      "text": "A root IDEAS.md with Inbox, Next, Parked, and Done is one workable shape, but location and sections remain open for write-spec.",
+      "impact": "medium",
+      "validation": "Decide in write-spec with the user and test through this slice."
+    },
+    {
+      "text": "Stage skills can append capture entries without tracker config because no public write occurs, but read-only stages surface candidate entries in reports or handoffs instead of editing the tree.",
+      "impact": "medium",
+      "validation": "Confirm implementation and scenario checks keep tracker writes behind H3 and preserve clean-tree rules for verify and review."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Current stage behavior and repo constraints are directly cited. The reduction in follow-up tickets and the best inbox format are inferred from one user report and one dierkens.dev dogfood run.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "document.citations": 18
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:deece42",
+  "subject": "docs/plans/2026-12-19-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-spec-fit",
+      "status": "pass",
+      "evidence": "All three slices trace to active Spec Requirements 1-19 and related acceptance criteria with no required scope dropped. Slice 1 covers Requirements 1-6, 10-11, 17, and local-only Requirement 19 for init/add/check, plus Requirement 12 permissions and Requirement 14 CLI behavior for those commands (plan:46-57; spec:40-53,56-58). Slice 2 covers Requirements 7-10, 12, 14, and 19 for all commands, including search across title, source, and body for all entries including Done and move collision rules (plan:64-77; spec:46-50,54,58). Slice 3 covers Requirements 12-18, the exact `## Follow-up candidates` line format, deterministic handoff checks, eval scenario coverage, legacy fixture normalization, unchanged setup-repo and ReportSchema v1, and manual validation (plan:82-100; spec:51-55,76-82). Deferred items are explicitly named in Slice 1 and completed in later slices."
+    },
+    {
+      "id": "plan-feasibility",
+      "status": "pass",
+      "evidence": "Steps match current repo code and layouts. `src/skill-scripts/sdlc/idea-inbox/ideas.ts` maps to `skills/sdlc/idea-inbox/scripts/ideas.mjs` under `src/core/script-mapping.ts:67-126`, tests beside source are ignored by mapping, and build requires the matching skill directory and SKILL.md (`src/core/build.ts:28-65`). The validator requires `evals/<id>/scenarios.json` with at least three scenarios for every shipped skill (`src/core/validate.ts:255-320,375`), which Slice 1 now creates. Scripts use Effect services, `runCli`, and the existing typed-error boundary (`src/core/run-cli.ts`, `AGENTS.md:31-43`); Effect FileSystem has the required read/write/rename operations for validated atomic writes. The deterministic handoff test fits `src/core` alongside existing Vitest tests and is included in both pnpm check and direct Vitest commands (`vitest.config.ts`, `package.json:12-25`)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Each slice delivers an independently shippable vertical outcome: Slice 1 initializes, captures, validates, documents, and proves init/add/check with at least three scenarios and a committed bundle; Slice 2 adds query and human move outputs and commands while preserving Slice 1; Slice 3 adds the stage handoff convention, deterministic handoff check, complete skill docs, remaining eval coverage, legacy fixture proof, and manual validation. Slice 1 includes `evals/idea-inbox/scenarios.json` and fixtures in Scope and Touches (plan:46-57), so `pnpm build && pnpm dev validate` and `pnpm check` can pass on Slice 1 alone rather than waiting for Slice 3."
+    },
+    {
+      "id": "plan-ordering",
+      "status": "pass",
+      "evidence": "Dependencies Slice 1 -> Slice 2 -> Slice 3 are valid with no cycles or missing prerequisites. Slice 1 builds the CLI, parser, skill, and initial scenarios; Slice 2 adds list/show/search/move plus query, move, and human movement/promotion scenarios after the CLI exists; Slice 3 adds stage handoffs, the deterministic handoff test, legacy fixture proof, missing-runtime and bad-root scenarios, and manual validation after commands and skill docs exist (plan:49-52,59,66-71,77,83-100). Version guard, invalid root, offline, and malformed/legacy refusal tests are placed with the commands they exercise."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Every slice has concrete test commands, repo checks (`pnpm exec vitest run`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm dev validate`, `pnpm check`), and acceptance gates (plan:52-57,71-75,92-99). Test scope covers body boundary round-trips and metadata-like body lines, fenced-heading and parser edge cases in risks, title/source single-line and empty rules, duplicates, malformed IDs, legacy errors, per-field reference forms including promoted_to URL rejection, syntax-only tracker references, injectable Node version guard old/supported cases, invalid --root diagnostics, offline/no-gh behavior with a PATH lacking gh, JSON/text check output, exit codes, JSON shapes for list/show/search/check, defaults, search match rules and Done scope, move success and collision refusal, malformed and legacy refusal for add/query/move, and missing-runtime/bad-root/handoff scenarios (plan:48,67,84-99). Slice 3 adds exact verification commands for the handoff test, bundle/validation count, setup-repo and ReportSchema diff guard, and manual validation note."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slices 1 and 2 create and extend `skills/sdlc/idea-inbox/SKILL.md` with format, runtime prerequisite, command usage, permissions, examples, and legacy normalization documentation (plan:46,51,57,69-70,74,76). Slice 3 updates the five named stage skill handoff docs, eval scenarios/fixtures, TODO.md current work/status entries, and `docs/reports/manual-validation-idea-inbox.md`, while deferring durable ADR/decision capture to update-knowledge/H5 (plan:82-100). Adding this non-stage sdlc skill does not make current-state claims in README.md, docs/PLAN.md, or skills/sdlc/README.md false, and setup-repo remains unchanged as Requirement 18 requires (spec:57)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover parser/renderer data loss, fenced and nested heading round-trip edge cases, Effect and TypeScript guardrails, conflicts with existing parallel PRs, missing or old Node runtime, copy-only manual validation without editing dierkens.dev's file, H3 no-tracker-write boundary, and per-slice rollback or stop conditions (plan:60,78,102,106-112). Out-of-scope work and rollback by deleting the skill/script while leaving plain IDEAS.md readable are explicit (plan:114-119; spec:130-131)."
+    },
+    {
+      "id": "plan-scope",
+      "status": "pass",
+      "evidence": "Scope boundaries are complete and consistent after revision. Approach line 20 now includes `src/core/idea-handoff.test.ts` in the allowed change set. Slice 3 Touches names the five stage skill markdown files, `src/core/idea-handoff.test.ts`, `src/skill-scripts/sdlc/idea-inbox/ideas.test.ts`, the idea-inbox SKILL.md, evals/idea-inbox, TODO.md, and the manual validation report; Slice 3 line 88 places legacy normalization proof in ideas.test.ts as line 91 allows (plan:20,84-91). The plan excludes setup-repo, ReportSchema v1, database/hosted service migration, automatic promotion/tracker sync, cross-repo dashboards, and agent move/promote permission (plan:89,114-119), matching Spec Requirements 18-19 and Non-goals (spec:57-58,85-94)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan resolves and follows the spec decisions: root IDEAS.md with four sections, ### IDEA-NNN grammar and metadata/body separator, normalized duplicate title rules, exact CLI argv/default/output contracts, human-only --force/--promoted-to/move, per-field offline reference validation, handoff-only stage integration with exact `- Title: ... | Source: ...` lines, Node 22 runtime check and pure version guard, manual legacy normalization, and H5/update-knowledge routing for durable decisions (plan:16-20,44-52,64-71,82-100; spec:98-113). Spec has no open questions (spec:115-117), and no material user decision is missing or contradicted."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter at docs/plans/2026-12-19-idea-inbox.md has title, status: draft, and date: 2026-12-19 (plan:1-5), correct before a passing challenge sets the plan active. Existing reports for this artifact key are round 1 and round 2; round 1 was partial/revise and round 2 was fail/escalate at the challenge round cap. The human authorized continuing after the round 2 cap and requested a fresh challenge after revisions. This is round 3, and no earlier dated report or plan record was overwritten (docs/reports/challenge-artifact-plan-2026-12-19-idea-inbox-round-1.report.json, round-2 report, plan file)."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev existing IDEAS.md file is outside this repository, so its exact contents and observed counts cannot be verified from repository state.",
+      "impact": "medium",
+      "validation": "Run the documented normalization on a copy in Slice 3 without editing the other repo, stop if original ideas would be lost, and record both targets and observed counts in docs/reports/manual-validation-idea-inbox.md."
+    },
+    {
+      "text": "Existing open skill PRs (audit-skills, setup-repo AGENTS.md pointer, limited-comments) touch unrelated files as the plan states.",
+      "impact": "medium",
+      "validation": "Rebase and run pnpm check during Slice 3; stop if a conflict requires deciding another PR's content."
+    },
+    {
+      "text": "The new Stage handoff prose and deterministic check can verify the no-write convention without executing live stage runs.",
+      "impact": "low",
+      "validation": "Run src/core/idea-handoff.test.ts and inspect the five SKILL.md diffs in Slice 3; keep ReportSchema v1 and setup-repo diffs empty."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The current plan, active spec, active brief, write-plan report, round-1 and round-2 challenge reports, package scripts, script mapping, build, validator, ReportSchema, runCli, lint config, stage skills, eval scenarios, TODO, and docs were read directly at HEAD 1fba2e9 on branch feat/idea-inbox. Round 2's sole finding (scope list and Slice 3 test file touches) is fixed in plan lines 20 and 88-91. No supported finding remains. The round-2 cap is superseded by explicit human authorization to continue with this fresh round-3 challenge after revisions. The external dierkens.dev file is unavailable but does not drive a finding; manual validation is already a planned Slice 3 check.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.findings": 0
+  }
+}

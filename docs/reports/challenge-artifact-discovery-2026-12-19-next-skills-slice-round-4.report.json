@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:deece42",
+  "subject": "docs/discoveries/2026-12-19-next-skills-slice.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates 1-5 advance reliable harness discovery, less agent overhead and ticket sprawl, and a library usable as it grows. Deferred alternatives match R17 in docs/RISKS.md:25 and TODO.md. Open PRs #10 feat/setup-repo-agents-pointer, #11 feat/limited-comments, #12 feat/audit-skills, and #2 renovate/configure are excluded as in progress, verified with `gh pr list --state open --json number,title,headRefName`. Merged PR #13 at deece42 added pattern matching and does not duplicate a candidate. No issue, branch, or implementation change was made by the discovery."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Repo facts verify on main at deece42: `gh issue list --state open` returns no issues; `pnpm check` exits 0 with 42 tests passing and `Validated 14 skill(s), 0 draft(s), 0 deprecated.`; CI on deece42 completed with conclusion success; 14 SKILL.md files total 1,255 lines; 17 ADRs all carry `Status: accepted`; 14 eval scenarios.json files exist; README.md, AGENTS.md, TODO.md, and top-level docs/*.md total 1,053 lines. Cited line numbers resolve: docs/PLAN.md:320, docs/RISKS.md:19,20,24,26, TODO.md:21,22,33-53,108,120,127,128,137-140, docs/SDLC.md:242,244-245, AGENTS.md:8, split-tickets:39, integrate-change:28-31, setup-repo:43,45-59, AGENTS.md:5-11. CLI availability matches: claude, opencode, copilot, gemini installed; codex and cursor missing and ~/.codex absent. `gh auth status` shows scopes gist, project, read:org, read:packages, repo, workflow. The four raw READMEs resolve and support the recorded features; skills/skill-creator/SKILL.md resolves and documents test prompts, benchmarks, and description optimization."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Issue scan records zero open issues; open PRs #10, #11, #12, and #2 are verified and excluded. Candidate 1 prior art is evaluated with the idea label, .github/ISSUE_TEMPLATE/idea.yml, docs/agents/issue-tracker.md, docs/PLAN.md:320, and setup-repo, and the artifact explains why public H3-gated issue creation differs from a local capture-only inbox; no inbox or capture-only convention exists under docs/ or skills/. Candidate 5 prior art cites the TODO.md:33-53 decision log (decisions 1-17). Candidates 2-4 cite R16, R18, R11/R12, existing README/AGENTS pointers, and absence of generated catalogs, doc maps, or context baselines. Merged PR #13 covers pattern matching tooling, not any candidate."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Pattern matching frames the product category and user job, audits 4 comparables with URLs and 2026-12-19 access dates, and gives each a selection reason, table stakes, what works, gaps here, what not to copy, and differentiation: anthropics/skills raw README plus repository skills/skill-creator/SKILL.md, obra/superpowers, mattpocock/skills, and vercel-labs/skills. All four raw READMEs were re-fetched and match the cited features. Cross-comparable table stakes and non-examples are recorded, findings map to Candidates 2 and 4 and the deferred public install path without changing the top ranking, and line 39 records pages not audited."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking is explicit from 1 to 5. Each candidate states impact, uncalibrated confidence with its evidence basis, effort, risk, reversibility, unknowns, and what evidence would change the ranking. The order matches the reported user pain, harness reliability dependency, risk reduction, and maintenance urgency."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 2 separates deterministic link and listing checks from model-backed trigger checks, records installed and missing harness CLIs, names per-harness auth, non-interactive invocation, paid model calls, and Codex install or auth as prerequisites, sets effort and risk to medium, and records a fallback for unavailable harnesses. Candidate 3 notes coordination with other active auth windows, and Candidate 1 notes dogfood and eval fixture work."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Candidates 4 and 5 are separate R11 catalog/doc-map and R12 active-decisions/supersession slices with their own outcome, effort, risk, unknowns, and ranking-change evidence. Alternatives and non-goals cover report contract copies, artifact indexes, ticket state labels, local Markdown tracker, eval runner, public install, vendoring, and periodic ADR compaction with current citations to docs/SDLC.md and TODO.md."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Every candidate records unknowns and ranking-change evidence. Candidate 1 leaves the dierkens.dev dogfood outcome and its relation to the public idea flow as unknowns. Candidate 2 records harness auth, cost, install, and disable-model-invocation parity. Candidate 3 records shared auth risk; Candidate 4 records real session loading; Candidate 5 records summary source and archival scope. Assumptions and open questions state no blocking open question and H1 selection is pending."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, `status: draft`, and `date: 2026-12-19`. Selection reads Pending H1. docs/discoveries/ contains only this discovery file and no dated record was rewritten. `git status --short --untracked-files=all` shows only the untracked discovery and report files, with no tracked repo state changed by the challenge."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev dogfood run, the 2026-12-19 session reports, and the link-state history before `pnpm dev link` live outside this repository and were not inspectable from repo state.",
+      "impact": "medium",
+      "validation": "Review the dogfood run's observed follow-up leaks and inbox output before H1 selection, and rehearse the deterministic link and discovery checks during Candidate 2 planning."
+    },
+    {
+      "text": "The four external raw READMEs and the anthropics skill-creator file were re-fetched on 2026-12-19 and may change after that date.",
+      "impact": "low",
+      "validation": "Re-fetch comparable pages if pattern matching is reused in a later discovery or distribution decision."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, tracker reads, counts, ADR statuses, CLI availability, auth scopes, `pnpm check`, CI status, and the four external raw READMEs plus skill-creator file were directly verified on this round. The external dierkens.dev dogfood outcome, harness trigger behavior, and model-backed run cost were not available in repo state.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.findings": 0,
+    "challenge.checks": 9
+  }
+}

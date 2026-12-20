@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "f48efe0c6a5641e25102f632880f956b43facc80"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at f48efe0c6a5641e25102f632880f956b43facc80 listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path, before this review report was written."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at f48efe0c6a5641e25102f632880f956b43facc80, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports; pnpm lint and pnpm typecheck pass locally."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs contains the entry.line-keyed fieldLines change; pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 12 tests; pnpm dev validate reports 15 skills and 0 issues; git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files."
+    },
+    {
+      "id": "round-6-fixes",
+      "status": "fail",
+      "evidence": "R6-F2 is fixed: ideas.test.ts:468 asserts validateBody(\"###   \") and the check fixture at lines 507-513 uses ###   without bare ###, asserting invalid-entry-heading. R6-F1 code is fixed with fieldLines as Map<number> keyed by entry.line and a temp probe puts invalid-link at line 9 for a link on the first duplicate, but the added regression test at lines 517-529 places the link on the second duplicate, so it also passes with the old ID-keyed map. See R7-F1."
+    },
+    {
+      "id": "spec-fit",
+      "status": "pass",
+      "evidence": "Requirements 1-6, 10-11, 12 for implemented commands, 14, 17, and 19 pass for init, add, and check; deferred list, show, search, move, handoff convention, and full eval coverage remain out of Slice 1 scope per docs/plans/2026-12-19-idea-inbox.md:53."
+    },
+    {
+      "id": "correctness",
+      "status": "pass",
+      "evidence": "Temp-dir probes against skills/sdlc/idea-inbox/scripts/ideas.mjs at f48efe0 reported IDEAS.md:9: invalid-link and IDEAS.md:11: duplicate-id when the first duplicate carries - link: missing.md, refused add with missing link without writing, and matched the expected trailing-space heading and indented fence behavior."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "Vitest passes 12 tests, but the duplicate-ID regression test at ideas.test.ts:517-529 puts - link: missing.md only in the second duplicate (rendered line 14), which the pre-fix ID-keyed map also resolved to line 14; see R7-F1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R7-F1",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:517-529. Trigger: the regression test for round 6 R6-F1 seeds two IDEA-001 entries and puts - link: missing.md only on the second entry, rendered at line 14. With the pre-fix fieldLines Map keyed by entry ID, the second entry overwrote the first entry's field lines, and validateReferences for the second entry still read line 14, so the assertions for IDEAS.md:14: invalid-link and against IDEAS.md:0: pass against the old defect. Consequence: reverting ideas.ts:317 and 597 to ID-keyed lookups would not fail the suite, so the duplicate-ID field-line regression remains unguarded despite the test claiming to cover it. Fix direction: put - link: missing.md on the first duplicate at rendered line 9 and leave the second duplicate without a link, assert IDEAS.md:9: invalid-link and no line 0 diagnostic, or give both duplicates links on distinct lines and assert both lines.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:517-529 with the fixture at line 522; ideas.ts:317, 597 now key by entry.line, while git show 2f94c13:src/skill-scripts/sdlc/idea-inbox/ideas.ts:317,597 keyed by entry.id and would also report IDEAS.md:14: invalid-link for the test input; temp probe with the link on the first duplicate at f48efe0 reported IDEAS.md:9: invalid-link.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:517-529"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to later issues except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of fixes; address R7-F1 within Slice 1 tests."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (12 tests pass), pnpm lint, pnpm typecheck, pnpm dev validate, and temp-dir CLI probes locally. Did not rerun pnpm build or pnpm check to avoid regenerating committed bundles; bundle freshness and full pnpm check results rely on docs/reports/verify-change-14.report.json at matching head f48efe0c6a5641e25102f632880f956b43facc80.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after the test fix and before any next review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD, the 2f94c13 to f48efe0 fixes, issue #14 body, active spec and Slice 1 plan, rounds 1 to 6 reports, docs/reports/verify-change-14.report.json, full source, tests, skill docs, generated bundle, eval scenarios, and fixtures at HEAD f48efe0c6a5641e25102f632880f956b43facc80. Ran local vitest, lint, typecheck, validate, and temp-dir CLI probes. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed round-6-fixes and tests checks",
+      "low-severity duplicate-ID regression test passes against the pre-fix implementation"
+    ]
+  },
+  "metrics": {
+    "review.round": 7,
+    "review.findings": 1,
+    "review.checks_run": 9,
+    "review.checks_failed": 2
+  }
+}
