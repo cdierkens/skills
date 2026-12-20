@@ -11,10 +11,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import {
   auditCheckIds,
   auditRepo,
+  entrypointMatches,
   parseAuditArgs,
 } from "./audit-skills";
 
@@ -211,6 +213,26 @@ describe("committed bundle", () => {
     expect(result.stdout).toContain('"ok": true');
     expect(result.stdout).toContain('"id": "clean-skill"');
   });
+});
+
+describe("entrypointMatches", () => {
+  it.effect("canonicalizes symlinked entrypoint paths for the fallback", () =>
+    Effect.gen(function* () {
+      const root = tempRepo();
+      const target = join(root, "target.mjs");
+      const other = join(root, "other.mjs");
+      const link = join(root, "link.mjs");
+      writeFileSync(target, "export {};\n", "utf8");
+      writeFileSync(other, "export {};\n", "utf8");
+      symlinkSync(target, link, "file");
+      expect(
+        yield* live(entrypointMatches(link, pathToFileURL(target).href)),
+      ).toBe(true);
+      expect(
+        yield* live(entrypointMatches(link, pathToFileURL(other).href)),
+      ).toBe(false);
+    }),
+  );
 });
 
 describe("auditRepo", () => {
@@ -893,6 +915,22 @@ describe("auditRepo", () => {
           item.message.includes('unknown bucket "misc"'),
         ),
       ).toBe(true);
+    }),
+  );
+
+  it.effect("ignores draft and deprecated tree defects", () =>
+    Effect.gen(function* () {
+      const root = validRepo();
+      writeSkill(root, "drafts/bad-draft/nested", "bad-draft");
+      writeSkill(root, "deprecated/gone/nested", "gone");
+      writeFile(
+        root,
+        "src/skill-scripts/drafts/no-bundle/helper.ts",
+        "export const helper = 1;\n",
+      );
+      const result = yield* live(auditRepo({ root }));
+      expect(result.ok).toBe(true);
+      expect(result.repositoryFindings).toEqual([]);
     }),
   );
 

@@ -1,3 +1,4 @@
+import { NodeServices } from "@effect/platform-node";
 import {
   Console,
   Effect,
@@ -172,6 +173,7 @@ export function auditRepo(
     const discovery = yield* discoverSkills(root);
     const repositoryFindings: AuditFinding[] = [];
     for (const invalid of discovery.invalidPaths) {
+      if (!isShippedTreePath(invalid.path, path)) continue;
       repositoryFindings.push(
         makeFinding({
           message: invalid.message,
@@ -202,6 +204,7 @@ export function auditRepo(
 
     const mappingResult = yield* collectScriptMappings(root);
     for (const issue of mappingResult.issues) {
+      if (isDraftOrDeprecatedSourcePath(issue.path, path)) continue;
       repositoryFindings.push(
         makeFinding({
           message: issue.message,
@@ -219,6 +222,7 @@ export function auditRepo(
     );
     const mappingByBundle = new Map<string, ScriptMapping>();
     for (const mapping of mappingResult.mappings) {
+      if (mapping.tree === "drafts") continue;
       mappingByBundle.set(path.resolve(mapping.bundlePath), mapping);
       const key = `${mapping.tree}:${mapping.bucket ?? ""}:${mapping.id}`;
       if (!knownSkillKeys.has(key)) {
@@ -230,20 +234,6 @@ export function auditRepo(
             severity: "high",
           }),
         );
-        continue;
-      }
-      if (mapping.tree === "drafts") {
-        const bundleExists = yield* fs.exists(mapping.bundlePath);
-        if (!bundleExists) {
-          repositoryFindings.push(
-            makeFinding({
-              message: `missing generated bundle ${mapping.relativeBundle}; run pnpm dev build`,
-              path: mapping.relativeSource,
-              rule: "layout.scripts",
-              severity: "high",
-            }),
-          );
-        }
       }
     }
 
@@ -318,6 +308,18 @@ export function auditRepo(
         skills: skills.length,
       },
     };
+  });
+}
+
+export function entrypointMatches(
+  entry: string,
+  selfUrl: string,
+): Effect.Effect<boolean, PlatformError.PlatformError, FileSystem.FileSystem> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const entryPath = yield* fs.realPath(entry);
+    const selfPath = yield* fs.realPath(fileURLToPath(selfUrl));
+    return entryPath === selfPath;
   });
 }
 
@@ -1390,11 +1392,20 @@ function declaredReportFields(section: string): Set<string> {
   return fields;
 }
 
-function isEntrypoint(): boolean {
-  const meta: EntrypointMeta = import.meta;
-  if (meta.main !== undefined) return meta.main;
-  const entry = process.argv[1];
-  return entry !== undefined && fileURLToPath(import.meta.url) === entry;
+function isDraftOrDeprecatedSourcePath(
+  relativePath: string,
+  path: Path.Path,
+): boolean {
+  const segments = relativePath.split(path.sep);
+  return (
+    segments[0] === "src" &&
+    segments[1] === "skill-scripts" &&
+    (segments[2] === "drafts" || segments[2] === "deprecated")
+  );
+}
+
+function isShippedTreePath(relativePath: string, path: Path.Path): boolean {
+  return (relativePath.split(path.sep)[0] ?? "") === "skills";
 }
 
 function lineNumberAt(text: string, index: number): number {
@@ -1473,6 +1484,17 @@ const program = Effect.gen(function* () {
   return result.ok ? 0 : 1;
 });
 
-if (isEntrypoint()) {
+const entrypointMeta: EntrypointMeta = import.meta;
+const entry = process.argv[1];
+const isMain =
+  entrypointMeta.main ??
+  (entry !== undefined &&
+    (await Effect.runPromise(
+      entrypointMatches(entry, import.meta.url).pipe(
+        Effect.provide(NodeServices.layer),
+      ),
+    )));
+
+if (isMain) {
   runCli(program);
 }
