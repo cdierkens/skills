@@ -2,7 +2,7 @@
   "skills": [
     {
       "bucket": "bootstrap",
-      "description": "Set up a repo for agent work, including issue tracker config, tracker labels, and GitHub CLI prerequisites.",
+      "description": "Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, and GitHub CLI prerequisites.",
       "id": "setup-repo",
       "invocation": "user-invoked",
       "path": "skills/bootstrap/setup-repo/SKILL.md"

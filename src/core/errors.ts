@@ -1,5 +1,10 @@
 import { Schema } from "effect";
 
+export class AgentsPointerError extends Schema.TaggedError<AgentsPointerError>()(
+  "AgentsPointerError",
+  { message: Schema.String },
+) {}
+
 export class BuildError extends Schema.TaggedError<BuildError>()("BuildError", {
   message: Schema.String,
 }) {}

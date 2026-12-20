@@ -35,7 +35,7 @@ This catalog is generated from `skills/**/SKILL.md` by `pnpm dev catalog --write
 <!-- skill-catalog:start -->
 | ID | Bucket | Invocation | Description |
 | --- | --- | --- | --- |
-| [`setup-repo`](skills/bootstrap/setup-repo/SKILL.md) | `bootstrap` | user-invoked | Set up a repo for agent work, including issue tracker config, tracker labels, and GitHub CLI prerequisites. |
+| [`setup-repo`](skills/bootstrap/setup-repo/SKILL.md) | `bootstrap` | user-invoked | Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, and GitHub CLI prerequisites. |
 | [`effect-preflight`](skills/engineering/effect-preflight/SKILL.md) | `engineering` | model-invoked | Use before writing or editing any TypeScript file to enforce Effect 4 patterns and block escape hatches like try/catch, throw, Promise, sync Schema decoding, console, or type assertions. |
 | [`write-skill`](skills/meta/write-skill/SKILL.md) | `meta` | user-invoked | Create, revise, or audit a skill in this library. Use when adding a new skill, changing an existing skill's behavior, or checking one against the accepted layout and measurement rules. |
 | [`challenge-artifact`](skills/sdlc/challenge-artifact/SKILL.md) | `sdlc` | model-invoked | Run an independent adversarial check on a discovery, brief, specification, plan, ticket drafts, or knowledge update before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes. |
