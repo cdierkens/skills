@@ -685,14 +685,15 @@ function renderEntryJson(entry: Entry): string {
 
 function renderFullEntry(entry: Entry): string {
   const lines = [
-    `### ${entry.id} (status: ${entry.section})`,
-    `- date: ${entry.date}`,
-    `- source: ${entry.source}`,
-    `- title: ${entry.title}`,
+    `IDEA: ${entry.id}`,
+    `Status: ${entry.section}`,
+    `Date: ${entry.date}`,
+    `Source: ${entry.source}`,
+    `Title: ${entry.title}`,
   ];
-  if (entry.link !== undefined) lines.push(`- link: ${entry.link}`);
-  if (entry.promotedTo !== undefined) lines.push(`- promoted_to: ${entry.promotedTo}`);
-  if (entry.body !== "") lines.push("", entry.body);
+  if (entry.link !== undefined) lines.push(`Link: ${entry.link}`);
+  if (entry.promotedTo !== undefined) lines.push(`Promoted to: ${entry.promotedTo}`);
+  lines.push("", "Body:", entry.body === "" ? "(empty)" : entry.body);
   return lines.join("\n");
 }
 

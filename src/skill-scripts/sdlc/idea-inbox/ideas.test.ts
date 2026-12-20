@@ -615,7 +615,8 @@ describe("idea inbox CLI slice 1", () => {
         { encoding: "utf8", env },
       );
       expect(shown.status).toBe(0);
-      expect(shown.stdout).toContain("### IDEA-001 (status: inbox)");
+      expect(shown.stdout).toContain("IDEA: IDEA-001");
+      expect(shown.stdout).toContain("Status: inbox");
       const searched = spawnSync(
         process.execPath,
         [bundle, "search", "Offline", "--root", root],
@@ -728,9 +729,10 @@ describe("idea inbox CLI slice 1", () => {
 
       const showFull = yield* run(root, ["show", "IDEA-001"]);
       expect(showFull.exitCode).toBe(0);
-      expect(showFull.stdout).toContain("### IDEA-001 (status: inbox)");
-      expect(showFull.stdout).not.toContain("- status:");
-      expect(showFull.stdout).toContain("- link: notes.md");
+      expect(showFull.stdout).toContain("IDEA: IDEA-001");
+      expect(showFull.stdout).toContain("Status: inbox");
+      expect(showFull.stdout).not.toContain("### IDEA-001");
+      expect(showFull.stdout).toContain("Link: notes.md");
       expect(showFull.stdout).toContain("Body nebula phrase.");
 
       const showJson = yield* run(root, ["show", "IDEA-001", "--format", "json"]);

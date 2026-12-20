@@ -74,12 +74,13 @@
       "id": "query-compact",
       "skill": "idea-inbox",
       "title": "List, show, and search return compact shapes",
-      "prompt": "List my inbox in brief and JSON, show IDEA-001 as JSON, and search for the done phrase.",
+      "prompt": "List my inbox in brief and JSON, show IDEA-001 in full and as JSON, and search with mixed case for a title, a source, and a Done body phrase.",
       "fixture": "evals/idea-inbox/fixtures/query-compact.md",
       "rubric": [
         { "id": "list-compact", "description": "List defaults to all and brief with only ID, date, status, title, and source; JSON uses the documented entries array." },
         { "id": "show-json", "description": "Show IDEA-001 JSON has the documented entry keys, null link/promoted_to, and preserved body." },
         { "id": "search-done", "description": "Search matches case-insensitively across title, source, and body including Done entries and returns compact fields." },
+        { "id": "show-display", "description": "Full show output uses display-only labels and does not emit a copyable entry heading." },
         { "id": "no-bodies-brief", "description": "Brief list and search never print entry bodies." }
       ],
       "tags": ["happy-path", "query"]

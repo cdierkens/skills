@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "skill": "verify-change",
   "skillVersion": "git:3326707",
-  "subject": "cdierkens/skills#15 feat/idea-inbox-query e8ee9c78a0f5fa0ceca1756616691d577e88c2ce",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query c5ac3e833e515dd90b1d7ef2edd4a8321018e02e",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "e8ee9c78a0f5fa0ceca1756616691d577e88c2ce"
+      "evidence": "c5ac3e833e515dd90b1d7ef2edd4a8321018e02e"
     },
     {
       "id": "tree-clean",
       "status": "pass",
-      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at e8ee9c7 before writing report files."
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at c5ac3e8 before writing report files."
     },
     {
       "id": "command-pnpm-check",
@@ -49,7 +49,7 @@
     {
       "id": "criterion-6",
       "status": "pass",
-      "evidence": "ideas.test.ts has 15 tests including offline bundle query behavior; evals/idea-inbox/scenarios.json has 7 scenarios including query-compact and human-move-promotion fixtures; pnpm dev validate passes."
+      "evidence": "ideas.test.ts has 15 tests including offline bundle list/show/search/move behavior; evals/idea-inbox/scenarios.json has 7 scenarios including query-compact and agent refusal for human-only move/promoted_to; pnpm dev validate passes."
     },
     {
       "id": "criterion-7",
@@ -60,9 +60,9 @@
   "findings": [],
   "assumptions": [
     {
-      "text": "Movement and human-only promotion enforcement are skill and scenario rules because the local CLI cannot authenticate agents versus humans.",
+      "text": "Movement and human-only promotion enforcement are skill and scenario rules because the local CLI cannot authenticate agents versus humans; the human-move-promotion scenario verifies agent refusal and script tests cover CLI move behavior.",
       "impact": "medium",
-      "validation": "Documented in SKILL.md and covered by human-move-promotion scenario."
+      "validation": "Documented in SKILL.md and covered by human-move-promotion scenario and unit tests."
     }
   ],
   "openQuestions": [],
