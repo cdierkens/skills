@@ -1,6 +1,6 @@
 ---
 name: idea-inbox
-description: Capture, validate, query, and triage repo ideas in IDEAS.md using the local ideas CLI and capture-only follow-up rules. Use when adding an idea, checking inbox formatting, listing or searching ideas, or moving entries between Inbox, Next, Parked, and Done. Not for creating GitHub issues, tracking approved work, or writing project docs.
+description: Capture and validate repo ideas in IDEAS.md using the local ideas CLI. Use when adding an idea, checking inbox formatting, or preparing manual legacy normalization. Query and move commands arrive in a later slice; not for creating GitHub issues, tracking approved work, or writing project docs.
 ---
 
 # Manage an idea inbox
@@ -64,7 +64,28 @@ Humans own `--force` replacement and `--promoted-to` references. Query and move 
 
 ## Legacy checklists
 
-Legacy lines such as `- [ ] Idea text` are readable Markdown but invalid for the CLI. `check` reports `legacy-entry` with file and line details and never auto-converts. To normalize manually, replace each legacy line with an `### IDEA-NNN` block under its section, assigning the next numeric ID and keeping the original text as the title or body. Re-run `check` after manual normalization.
+Legacy lines such as `- [ ] Idea text` are readable Markdown but invalid for the CLI. `check` reports `legacy-entry` with file and line details and never auto-converts. To normalize manually, replace each legacy line with an `### IDEA-NNN` block under its section, assigning the next numeric ID and keeping the original text. For example:
+
+Before:
+
+```markdown
+## Inbox
+
+- [ ] Rework About page
+```
+
+After:
+
+```markdown
+## Inbox
+
+### IDEA-001
+- date: 2026-12-19
+- source: session:2026-12-19
+- title: Rework About page
+```
+
+Re-run `check` after manual normalization. Keep the original wording in the title or body; do not let normalization lose text.
 
 ## Local-only
 

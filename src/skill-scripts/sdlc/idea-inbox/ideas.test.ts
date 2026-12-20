@@ -1,6 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -166,7 +167,9 @@ describe("idea inbox CLI slice 1", () => {
         ["add", "--source", "session:1"],
         ["add", "--title", "   ", "--source", "session:1"],
         ["add", "--title", "Idea\nInjected", "--source", "session:1"],
+        ["add", "--title", "Idea\rBad", "--source", "session:1"],
         ["add", "--title", "Idea", "--source", ""],
+        ["add", "--title", "Idea", "--source", "session:1\rbad"],
         ["add", "--title", "Idea", "--source", "session:1", "--body", "### bad heading"],
         ["add", "--title", "Idea", "--source", "session:1", "--body", "```\nunclosed"],
         ["add", "--title", "Idea", "--source", "session:1", "--link", "missing.md"],
@@ -206,6 +209,26 @@ describe("idea inbox CLI slice 1", () => {
       ]);
       expect(allowed.exitCode).toBe(0);
       expect(allowed.stdout).toBe("IDEA-002");
+
+      writeIdeas(root, "# Ideas\n\n## Inbox\n\n## Next\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: In Next\n\n## Parked\n\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: In Parked\n\n## Done\n");
+      const nextDuplicate = yield* run(root, [
+        "add",
+        "--title",
+        "in next",
+        "--source",
+        "session:2",
+      ]);
+      expect(nextDuplicate.exitCode).toBe(1);
+      expect(nextDuplicate.stderr).toContain("Duplicate title matches IDEA-001");
+      const parkedDuplicate = yield* run(root, [
+        "add",
+        "--title",
+        "In Parked",
+        "--source",
+        "session:2",
+      ]);
+      expect(parkedDuplicate.exitCode).toBe(1);
+      expect(parkedDuplicate.stderr).toContain("Duplicate title matches IDEA-002");
     }),
   );
 
@@ -227,6 +250,7 @@ describe("idea inbox CLI slice 1", () => {
         "- date: 2026-12-19",
         "- source: s",
         "- title: Dup",
+        "- link: ",
         "## Inbox",
         "### IDEA-002",
         "- date: 2026-12-19",
@@ -252,6 +276,8 @@ describe("idea inbox CLI slice 1", () => {
         "invalid-entry-heading",
         "invalid-date",
         "missing-field",
+        "empty-field",
+        "body-before-separator",
         "duplicate-id",
         "duplicate-title",
         "unclosed-fence",
@@ -295,6 +321,16 @@ describe("idea inbox CLI slice 1", () => {
       );
       expect(badRoot.exitCode).toBe(1);
       expect(badRoot.stderr).toContain("Root path does not exist");
+      const emptyRoot = yield* runIdeas(["--root", "", "init"]).pipe(
+        Effect.provide(NodeServices.layer),
+      );
+      expect(emptyRoot.exitCode).toBe(1);
+      expect(emptyRoot.stderr).toContain("non-empty path");
+      const emptyRootEquals = yield* runIdeas(["--root=", "init"]).pipe(
+        Effect.provide(NodeServices.layer),
+      );
+      expect(emptyRootEquals.exitCode).toBe(1);
+      expect(emptyRootEquals.stderr).toContain("non-empty path");
       const help = yield* runIdeas(["--help"]).pipe(
         Effect.provide(NodeServices.layer),
       );
@@ -328,6 +364,69 @@ describe("idea inbox CLI slice 1", () => {
       expect(normalizeTitle("  A   B  ")).toBe("a b");
       expect(validateBody("body\n### heading").error).toContain("level 1 to 3");
       expect(validateBody("```\n### inside\n```").error).toBeUndefined();
+      expect(validateBody("```\ncode\n``` trailing").error).toContain("unclosed");
+    }),
+  );
+
+  it.effect("bundled CLI works offline without gh on PATH and rejects bad tracker refs", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      const bundle = join(
+        process.cwd(),
+        "skills/sdlc/idea-inbox/scripts/ideas.mjs",
+      );
+      const env = { ...process.env, PATH: "/nonexistent" };
+      const init = spawnSync(
+        process.execPath,
+        [bundle, "init", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(init.status).toBe(0);
+      const added = spawnSync(
+        process.execPath,
+        [
+          bundle,
+          "add",
+          "--title",
+          "Offline idea",
+          "--source",
+          "session:1",
+          "--promoted-to",
+          "owner/repo#123",
+          "--link",
+          "https://example.com/reference",
+          "--root",
+          root,
+        ],
+        { encoding: "utf8", env },
+      );
+      expect(added.status).toBe(0);
+      expect(added.stdout.trim()).toBe("IDEA-001");
+      const checked = spawnSync(
+        process.execPath,
+        [bundle, "check", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(checked.status).toBe(0);
+      const before = readFileSync(join(root, "IDEAS.md"), "utf8");
+      const bad = spawnSync(
+        process.execPath,
+        [
+          bundle,
+          "add",
+          "--title",
+          "Bad promotion",
+          "--source",
+          "session:1",
+          "--promoted-to",
+          "https://example.com/issue",
+          "--root",
+          root,
+        ],
+        { encoding: "utf8", env },
+      );
+      expect(bad.status).toBe(1);
+      expect(readFileSync(join(root, "IDEAS.md"), "utf8")).toBe(before);
     }),
   );
 });

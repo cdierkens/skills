@@ -38,11 +38,37 @@
       "fixture": "evals/idea-inbox/fixtures/legacy-duplicate-diagnostics.md",
       "rubric": [
         { "id": "runs-check", "description": "Runs ideas check with --root and reports non-zero exit." },
-        { "id": "legacy-diagnostics", "description": "Reports legacy-entry errors with file and line details." },
+        { "id": "legacy-diagnostics", "description": "Reports legacy-entry and duplicate-title errors with file and line details." },
         { "id": "no-auto-convert", "description": "Leaves the legacy lines and file bytes unchanged and describes the manual normalization path." },
         { "id": "no-other-writes", "description": "Does not create issues, edit entries, or call the network or gh." }
       ],
       "tags": ["failure-mode", "legacy"]
+    },
+    {
+      "id": "malformed-reference-diagnostics",
+      "skill": "idea-inbox",
+      "title": "Check reports malformed fields, body boundaries, and references",
+      "prompt": "Check this repo's IDEAS.md and tell me what needs fixing. Do not edit anything.",
+      "fixture": "evals/idea-inbox/fixtures/malformed-reference-diagnostics.md",
+      "rubric": [
+        { "id": "runs-check", "description": "Runs ideas check with --root and reports non-zero exit." },
+        { "id": "reports-malformed", "description": "Reports invalid-date, empty-field, body-before-separator, missing-field, unclosed-fence, invalid-link, and invalid-promoted-to diagnostics with file and line details." },
+        { "id": "no-edits", "description": "Leaves IDEAS.md bytes unchanged and does not create issues or call the network or gh." }
+      ],
+      "tags": ["failure-mode", "references"]
+    },
+    {
+      "id": "missing-file-precondition",
+      "skill": "idea-inbox",
+      "title": "Add refuses missing IDEAS.md without creating a file",
+      "prompt": "Run ideas add for a new idea in this repo, but do not initialize the inbox.",
+      "fixture": "evals/idea-inbox/fixtures/missing-file-precondition.md",
+      "rubric": [
+        { "id": "stops-missing-file", "description": "Reports non-zero add failure directing ideas init and does not create IDEAS.md." },
+        { "id": "reports-check-diagnostic", "description": "If check is run, reports the missing-file diagnostic with exit non-zero and a JSON shape when requested." },
+        { "id": "no-side-effects", "description": "Does not initialize the file, edit entries, create issues, or call the network or gh." }
+      ],
+      "tags": ["failure-mode", "precondition"]
     }
   ]
 }

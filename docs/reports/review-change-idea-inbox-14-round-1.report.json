@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "d468b4b05a94f8a2015917ae2a21def07e600a84"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox listed only the untracked docs/reports/verify-change-14.report.json before this review report was written."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at d468b4b05a94f8a2015917ae2a21def07e600a84, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli at the boundary with no raw try/catch, throw, Promise wrappers, sync decoding, process.exit, or node:fs/child_process imports; pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 8 tests locally."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs has the generated header and matching exports; git diff --exit-code main...HEAD -- skills/bootstrap/setup-repo src/core/contracts/report.ts exits 0; no stage skill files changed in Slice 1."
+    },
+    {
+      "id": "spec-fit",
+      "status": "fail",
+      "evidence": "Issue #14 criteria 7-9 and Slice 1 acceptance miss offline/no-gh test coverage, required eval scenario topics, and the skill normalization example; empty optional reference lines and empty --root values accepted; fence closing accepts trailing text. See F1-F8."
+    },
+    {
+      "id": "correctness",
+      "status": "fail",
+      "evidence": "Temp-dir CLI probes reproduced empty link line accepted and dropped on add, empty --root written to cwd, and fence closing with trailing text accepted as closed. See F4-F6."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "ideas.test.ts passes 8 tests but lacks the required PATH-without-gh/offline test, CR rejection case, Next/Parked duplicate cases, and body-before-separator diagnostic assertion. See F1 and F7."
+    },
+    {
+      "id": "eval-coverage",
+      "status": "fail",
+      "evidence": "evals/idea-inbox/scenarios.json has 3 scenarios but none covers the missing-file precondition, and the legacy-duplicate-diagnostics fixture produces only legacy-entry diagnostics without any duplicate, body, reference, or malformed-diagnostic scenario. See F2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts (runner lines 37-41 and whole file). Trigger: issue #14 criterion 9 and plan Slice 1 line 49 require script tests for offline/no-gh behavior with PATH lacking gh, but all 8 tests call runIdeas in-process through NodeServices.layer and never spawn the bundled scripts/ideas.mjs with a restricted PATH or observe child processes or network access. Consequence: the suite still passes if the CLI regresses to shelling out to gh or fetching URLs, and the verification report criterion-9 claim of offline tracker references without gh has no test behind it. Fix direction: add a test that spawns the bundled CLI with PATH containing only the Node binary directory (no gh) for check and add with owner/repo#number and #number references, asserting syntax-only refs succeed and no child process or network call occurs, plus a case where invalid refs still exit non-zero.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:37-41 runs in-process; no PATH, gh, fetch, spawn, or child_process test exists in the file; docs/reports/verify-change-14.report.json:67 claims offline tracker references without gh; docs/plans/2026-12-19-idea-inbox.md:49.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location evals/idea-inbox/scenarios.json:33-46 and evals/idea-inbox/fixtures/legacy-duplicate-diagnostics.md:1-7. Trigger: issue #14 criterion 8 and plan Slice 1 line 50 require scenarios and fixtures for malformed, duplicate, body, and reference diagnostics plus a missing-file precondition. The third fixture only contains two legacy checklist lines and a Done entry titled Rework About page; the legacy line is never parsed as a structured entry, so check emits only legacy-entry and never duplicate-title, and no scenario covers body or reference diagnostics, malformed IDs or fields, or add/check when IDEAS.md is missing. Consequence: required eval topics are absent while pnpm dev validate still passes because it only checks schema and at least three scenarios. Fix direction: fix the third fixture to contain two live non-Done entries with normalized duplicate titles, and add or extend scenarios and fixtures covering malformed entry, body, and fence diagnostics, invalid link and promoted_to references, and the missing-file precondition directing to init.",
+      "evidence": "evals/idea-inbox/scenarios.json:33-46; evals/idea-inbox/fixtures/legacy-duplicate-diagnostics.md:1-7; src/core/validate.ts:290-300 enforces count and schema only; docs/plans/2026-12-19-idea-inbox.md:50.",
+      "location": "evals/idea-inbox/scenarios.json:33-46 and evals/idea-inbox/fixtures/legacy-duplicate-diagnostics.md:1-7"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location skills/sdlc/idea-inbox/SKILL.md:65-67. Trigger: issue #14 criterion 8, plan Slice 1 lines 47 and 53, and spec acceptance criterion line 79 require the skill to include a legacy normalization example, but the Legacy checklists section only describes the conversion in prose. Consequence: the documented normalization path has no concrete before/after example showing required metadata and text preservation, so the normalization example deliverable is missing. Fix direction: add a short Markdown example converting - [ ] Rework About page into an ### IDEA-NNN entry with date, source, and title preserving the original text and optional body, then re-run check.",
+      "evidence": "skills/sdlc/idea-inbox/SKILL.md:65-67 has prose only; docs/specs/2026-12-19-idea-inbox.md:79; docs/plans/2026-12-19-idea-inbox.md:47,53.",
+      "location": "skills/sdlc/idea-inbox/SKILL.md:65-67"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:528-529, 556-597, and 118-121. Trigger: a file containing - link: or - promoted_to: with an empty or whitespace-only value. parseEntryBlock maps empty values to undefined, so validateReferences skips them and ideas check exits 0 with IDEAS.md: ok; a later ideas add renders the file without those field lines. Consequence: an empty reference line violates Requirement 11 allowed reference forms but is accepted, and the rewrite silently drops metadata lines. Fix direction: track field-line presence separately from the trimmed value, emit invalid-link or invalid-promoted-to (or a missing-field diagnostic) for present empty optional fields, and preserve or reject instead of dropping them on rewrite; add tests for empty link and promoted_to.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:528-529 maps empty to undefined, 556-597 skips undefined, 118-121 omits absent fields; temp CLI probe showed check exit 0 and add removing - link: from IDEAS.md; docs/specs/2026-12-19-idea-inbox.md:50.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:528-529, 556-597, 118-121"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:366-375 and 650-659. Trigger: ideas init --root \"\" or ideas init --root= with an empty string. parseCommand accepts the empty value, path.resolve(\"\") returns process.cwd(), root validation passes because the directory exists, and init writes IDEAS.md into the current working directory and exits 0. Consequence: an unset or empty root variable silently targets the wrong repository, and an invalid root path does not exit non-zero with a clear error as issue #14 criterion 7 and Requirement 14 require. Fix direction: reject an empty or whitespace-only --root value in parseCommand or root validation with a clear error, and add tests for --root \"\", --root=, and whitespace root on init, add, and check.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:366-375 parses root without empty check, 650 resolves empty to cwd; temp CLI probe ran init --root \"\" and created IDEAS.md in cwd with exit 0; docs/specs/2026-12-19-idea-inbox.md:53,80.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:366-375, 650-659"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:130-154 and 466-485. Trigger: a body with an opened fence and a line like ``` trailing with text after the marker, followed by EOF or body content. fenceMarker and the body loop treat any line beginning with the fence marker as a closing fence without checking that only spaces or tabs follow, so ideas check reports IDEAS.md: ok and exits 0 even though CommonMark treats that line as fence content and the fence remains unclosed; a later heading can also end the body early. Consequence: unclosed code fences are accepted, violating Requirement 10 and the body grammar acceptance criterion. Fix direction: when a fence is open, accept a closing fence only when the trimmed line consists solely of the same fence character repeated at least as many times as the opening fence, with no trailing text; apply the same rule in validateBody and parseEntryBlock and add backtick and tilde tests.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:143-145 and 475-482 compare marker prefix and length only; temp CLI probe with ``` trailing returned IDEAS.md: ok and exit 0; docs/specs/2026-12-19-idea-inbox.md:49.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:130-154, 466-485"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:165-175, 184-209, and 212-262. Trigger: Slice 1 acceptance criteria require tests for CR/LF rejection in title and source, duplicate normalized titles already in Inbox, Next, or Parked, and body-before-separator diagnostics. The input test uses only a newline in title and never a carriage return, the duplicate test seeds only an Inbox entry and never a Next or Parked collision, and the malformed-check test includes a body-before-separator line but never asserts the body-before-separator diagnostic code. Consequence: regressions that accept CR, miss Next or Parked duplicate collisions, or drop body-before-separator diagnostics would still pass the suite. Fix direction: add a CR title and source case, seed Next and Parked duplicates and assert non-zero exits, and assert the body-before-separator code and line in the malformed diagnostics test.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:168 uses only \\n; 184-209 duplicates only IDEA-001 in Inbox; 248-258 diagnostic codes omit body-before-separator; docs/specs/2026-12-19-idea-inbox.md:45,68,74.",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:165-175, 184-209, 212-262"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "summary": "Location skills/sdlc/idea-inbox/SKILL.md:3 and 63. Trigger: the frontmatter description says the skill is used for listing or searching ideas and moving entries between sections, but Slice 1 only implements init, add, and check and line 63 says query and move commands are added in later tickets. Consequence: the skill triggers for list, search, or move requests while the bundled CLI rejects those commands with Unknown command and exit 1, which is a user-visible mismatch for a Slice 1 shippable branch. Fix direction: narrow the frontmatter description to init, add, and check now and restore the full command list with the Slice 2 change, or state explicitly that list, show, search, and move are unavailable until their ticket lands.",
+      "evidence": "skills/sdlc/idea-inbox/SKILL.md:3 advertises listing, searching, and moving; SKILL.md:63 says query and move commands are added later; skills/sdlc/idea-inbox/scripts/ideas.mjs only accepts init, add, and check and exits 1 for other commands at src/skill-scripts/sdlc/idea-inbox/ideas.ts:647-649.",
+      "location": "skills/sdlc/idea-inbox/SKILL.md:3, 63"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to issues #15 and #16, except where findings note current Slice 1 acceptance criteria and the skill description advertising deferred commands.",
+      "impact": "low",
+      "validation": "Resolve the skill description mismatch now or in the Slice 2 change, and track missing workflow scenarios in the later ticket."
+    },
+    {
+      "text": "I ran vitest for ideas.test.ts locally (8 tests pass) and exercised the bundled CLI in temporary directories for empty root, empty optional reference, and fence closing cases. I did not rerun pnpm check to avoid regenerating committed bundles; lint, typecheck, test, build, and validate results are taken from docs/reports/verify-change-14.report.json at the matching head.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after fixes and before the next review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed the full git diff main...HEAD, issue #14 body, active spec and Slice 1 plan, docs/reports/verify-change-14.report.json, full changed source, tests, skill docs, eval scenarios and fixtures at HEAD d468b4b05a94f8a2015917ae2a21def07e600a84. Ran the ideas test suite and temp-dir CLI probes for the edge cases cited. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding",
+      "missing required test and eval evidence"
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.findings": 8,
+    "review.checks_run": 9,
+    "review.checks_failed": 4
+  }
+}

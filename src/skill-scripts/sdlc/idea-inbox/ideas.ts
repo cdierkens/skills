@@ -140,7 +140,7 @@ export function validateBody(rawBody: string): BodyValidation {
           error: `body line contains a level 1 to 3 heading: ${line.trim()}`,
         };
       }
-    } else if (marker !== undefined && marker.startsWith(fence.slice(0, 1)) && marker.length >= fence.length) {
+    } else if (isClosingFence(line, fence)) {
       fence = undefined;
     }
   }
@@ -151,6 +151,14 @@ export function validateBody(rawBody: string): BodyValidation {
 function fenceMarker(line: string): string | undefined {
   const match = /^\s*(`{3,}|~{3,})/.exec(line);
   return match?.[1];
+}
+
+function isClosingFence(line: string, fence: string): boolean {
+  const character = fence.charAt(0);
+  if (character === "") return false;
+  const escaped = character === "`" ? "`" : "~";
+  const pattern = new RegExp(`^\\s*${escaped}{${fence.length},}\\s*$`);
+  return pattern.test(line);
 }
 
 function isValidIsoDate(value: string): boolean {
@@ -367,11 +375,17 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
       if (result.root !== undefined) return { command: undefined, error: "duplicate --root option" };
       if (arg === "--root") {
         const value = argv[index + 1];
-        if (value === undefined) return { command: undefined, error: "--root requires a path" };
+        if (value === undefined || value.trim() === "") {
+          return { command: undefined, error: "--root requires a non-empty path" };
+        }
         result.root = value;
         index += 1;
       } else {
-        result.root = arg.slice("--root=".length);
+        const value = arg.slice("--root=".length);
+        if (value.trim() === "") {
+          return { command: undefined, error: "--root requires a non-empty path" };
+        }
+        result.root = value;
       }
     } else if (arg === "--force") {
       result.force = true;
@@ -441,9 +455,17 @@ function parseEntryBlock(
         builder.title = value;
         builder.titleLine = index + 1;
       } else if (key === "link") {
+        if (value === "") {
+          diagnostics.push(diagnostic("empty-field", index + 1, "link must not be empty"));
+        }
         builder.link = value;
         builder.linkLine = index + 1;
       } else if (key === "promoted_to") {
+        if (value === "") {
+          diagnostics.push(
+            diagnostic("empty-field", index + 1, "promoted_to must not be empty"),
+          );
+        }
         builder.promotedTo = value;
         builder.promotedLine = index + 1;
       }
@@ -472,12 +494,7 @@ function parseEntryBlock(
       if (fence === undefined && marker !== undefined) {
         fence = marker;
         fenceLine = index + 1;
-      } else if (
-        fence !== undefined &&
-        marker !== undefined &&
-        marker.startsWith(fence.slice(0, 1)) &&
-        marker.length >= fence.length
-      ) {
+      } else if (fence !== undefined && isClosingFence(line, fence)) {
         fence = undefined;
       }
       builder.bodyLines.push(line);
