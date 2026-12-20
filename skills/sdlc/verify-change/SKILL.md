@@ -59,6 +59,14 @@ When verification is partial, blocked, or missing a runtime, access, or criterio
 
 Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
 
+## Follow-up candidates
+
+When verification notices unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it. Preserve the no-edit and clean-tree rules above.
+
 ## Unattended runs
 
 Never ask questions. Run every available required check, record assumptions and unverified items, and write the report. If the environment, change, criteria, or required checks prevent verification, write the blocked or partial report naming the exact gap and do not mark pass. On a clean pass, hand off to `review-change`; on failure, hand off to `implement-ticket`. Do not edit code, commit, push, post comments, or merge.

@@ -112,6 +112,14 @@ When asking for H5 approval, present a decision brief before the question:
 
 Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
 
+## Follow-up candidates
+
+When knowledge capture notices unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it. Leave out-of-scope notes out of the knowledge record.
+
 ## Unattended runs
 
 Never ask questions. On an initial run, use available repo evidence and write the record with `status: draft`. If the shipped change is unverified or mismatched or the repo is unreadable, write a blocked report naming the missing prerequisite or both SHAs and do not write a record or edit docs or evals. If durable changes are needed, list them under `## Durable changes (H5)` without applying them, set `humanReview.required: true` with reason `"H5 durable knowledge"`, and stop.

@@ -68,6 +68,14 @@ When asking for H4 approval, present a decision brief before the question:
 
 Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
 
+## Follow-up candidates
+
+When integration notices unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it. Preserve the merge and state-verification scope above.
+
 ## Unattended runs
 
 Never ask questions. Require recorded explicit H4 approval from the direct request or trusted handoff, the latest review report passing with `head-match` equal to the PR head and a passing `verification-gate`, review `humanReview` false and `openQuestions` empty unless explicitly waived by that approval, green required checks from a known required set, mergeable clean PR state at that same head, and configured operations including merge with `--match-head-commit`. If any is missing or not met, write the blocked or fail report naming the exact gap and stop without merging. If all are present, perform the configured merge pinned to the reviewed SHA with `--match-head-commit`, verify the merged PR and closed issues, and write the report. Never assume consent, bypass protections, deploy, or release.
