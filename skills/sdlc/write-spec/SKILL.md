@@ -90,6 +90,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` when the spec is complete and ready for H2, `"partial"` when open questions remain, and `"blocked"` when the spec cannot be written. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for H2 approval, blocking open questions, high uncertainty, failed required checks, high or critical findings, or missing evidence, with the reasons listed.
 
+## Gate briefs
+
+When asking for H2 approval, present a decision brief before the question:
+
+- **Decision:** H2 approval of the spec and exact choice requested.
+- **Recommendation:** approve, revise, or reject, with why.
+- **If approved:** set the spec active and hand off to write-plan.
+- **Not included:** no plan, tickets, implementation, or tracker writes.
+- **Evidence:** links to the spec, report, challenge report, open questions, and key success signals.
+- **Risks and unknowns:** scope, assumptions, uncertainty, cost, and reversibility.
+- **Alternatives:** revise specific requirements, reject, or abandon the spec.
+- **Default:** no answer leaves the spec draft and no plan starts.
+- **Answer:** `approve H2`, `revise <changes>`, `reject`, or `abandon`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 If no human can answer questions, gather what the repo can answer and stop with the draft, explicit assumptions, open questions, and a blocked H2 handoff. Do not invent product requirements or mark the spec `active`. Write the report with `outcome: "blocked"` or `"partial"` and `recommendation: "escalate"`, and hand off to a fresh `challenge-artifact` run with the `spec` checklist.

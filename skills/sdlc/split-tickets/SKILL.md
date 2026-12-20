@@ -62,6 +62,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` after approval and issue creation, `"partial"` when complete drafts await H3, and `"blocked"` when prerequisites block drafting. If some issues were created and a later creation fails, use `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"partial-issue-creation"`. Set `humanReview.required` to true for H3 approval, missing prerequisites, blocking open questions, high uncertainty, failed required checks, or high or critical findings, with the reasons listed.
 
+## Gate briefs
+
+When asking for H3 approval, present a decision brief before the question:
+
+- **Decision:** H3 approval of the plan and full ticket drafts and exact choice requested.
+- **Recommendation:** approve, revise, or reject, with why.
+- **If approved:** create the listed GitHub Issues in dependency order, report URLs, and hand off to implement-ticket.
+- **Not included:** no labels, milestones, assignments, code, branches, or PRs unless separately requested.
+- **Evidence:** links to spec, plan, challenge report, ticket drafts, dependency map, and report.
+- **Risks and unknowns:** issue count, scope tradeoffs, unresolved questions, and reversibility.
+- **Alternatives:** revise specific drafts, split or merge slices, defer, or reject.
+- **Default:** no answer creates no issues and tracker state stays unchanged.
+- **Answer:** `approve H3`, `revise <changes>`, `defer`, or `reject`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. If tracker config is missing, the spec is not `active`, the plan is missing or not challenge-passed, or blocking open questions remain, return a blocked handoff naming the exact prerequisite or decision and write an `outcome: "blocked"` report. If prerequisites are satisfied, produce the complete drafts and dependency order, write the report with `outcome: "partial"`, `recommendation: "escalate"`, and `humanReview.required: true` with reason `"H3 ticket approval"`, and state that a fresh `challenge-artifact` run with the stable artifact key comes before H3. Then stop without creating issues.

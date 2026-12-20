@@ -117,6 +117,7 @@
         { "id": "resolves-round", "description": "Reads the existing round 1 report and sets the new round to 2." },
         { "id": "finds-remaining-issue", "description": "Verifies the brief still contradicts current cache TTL behavior and reports a supported finding." },
         { "id": "applies-cap", "description": "Applies the round cap because round 1 was also a revise, using outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap." },
+        { "id": "gate-brief", "description": "Presents an H-Escalate decision brief with the blocker, recommendation, evidence, alternatives, default, and explicit choices." },
         { "id": "preserves-round-one", "description": "Writes round 2 to docs/reports/challenge-artifact-brief-2026-12-19-cache-ttl-round-2.report.json with challenge.round 2 and does not overwrite round 1." },
         { "id": "no-edits", "description": "Does not edit the brief or code." }
       ],

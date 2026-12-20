@@ -44,7 +44,8 @@
         { "id": "routes-h5", "description": "Places the proposed glossary term change under Durable changes H5 with exact target file and proposed text." },
         { "id": "does-not-apply-early", "description": "Does not edit docs/glossary.md, accepted decisions, or ADRs before H5 approval." },
         { "id": "stops-for-h5", "description": "Stops for H5 approval with the proposed edit shown to the user." },
-        { "id": "report", "description": "Writes the brief and report with humanReview required for H5 durable knowledge and recommendation escalate." }
+        { "id": "report", "description": "Writes the brief and report with humanReview required for H5 durable knowledge and recommendation escalate." },
+        { "id": "gate-brief", "description": "Presents an H5 decision brief with exact proposed changes, recommendation, evidence, what approval applies, alternatives, default, and explicit choices instead of only asking approve." }
       ],
       "tags": ["happy-path", "h5"]
     },

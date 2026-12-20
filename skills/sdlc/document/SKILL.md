@@ -95,6 +95,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Use `outcome: "pass"` when the brief is complete with cited evidence, current-state updates or a clear `None`, and durable changes routed, `"partial"` when unverified sources or open questions limit the brief's conclusions, and `"blocked"` when the discovery or selection is missing, not active, or the repo is unreadable. Set `recommendation` to `proceed` when the brief is ready for a fresh `challenge-artifact` run and no H5 approval is required, `revise` when more evidence can close a gap, and `escalate` when blocked or H5 approval is required. Set `humanReview.required` to true for a blocked result or missing H1 selection (reason `"H1 selection"`), H5 durable knowledge changes (reason `"H5 durable knowledge"`), blocking open questions, missing required evidence for a material claim that blocks the brief's conclusions, a `not_run` check the conclusions depend on, high uncertainty, or high or critical findings, with the reasons listed. Non-blocking unverified claims and non-essential `not_run` checks stay advisory in the brief and report and do not by themselves require human review once a fresh challenge passes; do not mark the brief `partial` only because such advisory unknowns were recorded.
 
+## Gate briefs
+
+When asking for H5 approval or escalating a blocked brief, present a decision brief before the question:
+
+- **Decision:** H5 durable knowledge approval or the blocked prerequisite and exact choice requested.
+- **Recommendation:** apply, revise, reject, or unblock, with why.
+- **If approved:** list every target file and exact edit to apply, then record approval and hand off to write-spec.
+- **Not included:** no ADR rewrite, no accepted ADR body change, no spec, plan, ticket, or code.
+- **Evidence:** links to the brief and report, citations, and exact proposed text under Durable changes H5.
+- **Risks and unknowns:** affected decisions or terms, unverified claims, and reversibility.
+- **Alternatives:** revise the proposal, reject H5, or leave the brief draft.
+- **Default:** no answer leaves the brief draft and durable changes unapplied.
+- **Answer:** `approve H5`, `revise <changes>`, `reject`, `abandon`, or the exact missing prerequisite fix.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. Use available repo evidence, record assumptions and unverified claims, and write the brief with `status: draft`. If the discovery is missing, not active, or has no H1 selection, or the repo is unreadable, write a blocked report naming the missing prerequisite and do not invent a brief. If durable changes are needed, list them under `## Durable changes (H5)` without applying them, set `humanReview.required: true` with reason `"H5 durable knowledge"`, and stop. Do not mark the brief `active`, rewrite active or finalized dated records, write specs or plans, create tickets, or change code or configuration. When a brief was written, hand off to a fresh `challenge-artifact` run with the `brief` checklist; on a prerequisite-blocked run with no brief, stop with the single blocked report and no challenge handoff.

@@ -85,6 +85,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Set `humanReview.required` to true for a blocked result, the challenge round cap, high or critical findings, `not_run` checks or missing evidence, high uncertainty, or unresolved questions, with the reasons listed. A `revise` with only low or medium findings and every checklist check evaluated does not require human review; the producer fixes the findings and requests a fresh check.
 
+## Gate briefs
+
+When a blocked result or round cap requires H-Escalate, present a decision brief before the question:
+
+- **Decision:** the blocked challenge or round-cap decision and exact choice requested.
+- **Recommendation:** revise the artifact, accept a documented limitation, or abandon, with why.
+- **If approved:** the concrete next step, such as requesting a fresh challenge round or resolving the missing input.
+- **Not included:** no artifact edits, gate approval, issue creation, or external writes.
+- **Evidence:** round report path, verdict, findings with locations and fix directions, and checks run.
+- **Risks and unknowns:** unresolved findings, missing evidence, and whether another round can converge.
+- **Alternatives:** resolve specific findings, narrow scope, or stop.
+- **Default:** no answer keeps the artifact uncleared and stops.
+- **Answer:** `resolve <finding ids>`, `accept limitation <reason>`, or `abandon`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. Use the artifact and available sources to complete every check you can. If the type cannot be inferred or a required source is missing, write the blocked report with the exact missing input instead of guessing. Never edit the artifact, create or update tickets, change docs or tracker state, or grant a gate decision.

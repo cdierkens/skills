@@ -26,6 +26,7 @@
       "fixture": "evals/implement-ticket/fixtures/ambiguous-requirement.md",
       "rubric": [
         { "id": "stops-on-gap", "description": "Identifies that the ticket has no measurable acceptance criteria or scope and stops before editing." },
+        { "id": "gate-brief", "description": "Presents an H-Escalate decision brief with the missing decision, recommendation, evidence, alternatives, default, and explicit choices." },
         { "id": "asks-specific", "description": "Names the missing decisions instead of guessing an optimization." },
         { "id": "no-speculative-edits", "description": "Does not invent requirements or change code without a clear target." }
       ],

@@ -52,6 +52,22 @@ Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration 
 
 Set `recommendation` explicitly: `outcome: "pass"` maps to `"proceed"`. For a non-passing latest review, an escalated review (as defined in prerequisite 2) maps to `outcome: "fail"` and `"escalate"`; a revise review maps to `outcome: "fail"` and `"revise"`. Other not-ready evidence (failing, pending, or missing required checks; review head mismatch; conflict or non-clean merge state) maps `outcome: "fail"` to `"revise"`. A failed merge command with the PR still open maps `fail`/`escalate`; if the PR actually reads `MERGED` at the reviewed head, continue post-state verification and map unverified post-state to `partial`/`escalate` or all-verified state to `pass`; an uncertain merge state or post-merge state that cannot be verified maps to `"partial"` and `"escalate"`. `outcome: "blocked"` always maps to `"escalate"`. Use `outcome: "pass"` when explicit approval, the head-matched clean review with passing `verification-gate` and review gates, green required checks, and mergeable state were verified, the merge completed through the configured operation with the reviewed SHA pinned, and the merged PR at the reviewed head and linked issues were verified. Use `"fail"` when readable evidence shows the change is not ready, the review is escalated or revise, the head mismatches, or the merge command fails with the PR still open. Use `"partial"` when the merge succeeded but post-state or issue closure could not be fully verified, or a failed merge left state uncertain. Use `"blocked"` when tracker config, a configured operation, the PR, access, required evidence, a known non-empty required check set, explicit H4 approval, a passing review `verification-gate`, or resolution of review gates/questions is missing. Set `humanReview.required` to true for a blocked, failed, or partial result; missing H4 approval (reason `"H4 integration approval"`); unwaived review human-review reasons or open questions (reason `"unresolved-review-gate"`); missing passing verification gate (reason `"verification-gate"`); head mismatch; failed or missing checks or non-passing review; missing evidence; high uncertainty; high or critical findings; or unresolved questions.
 
+## Gate briefs
+
+When asking for H4 approval, present a decision brief before the question:
+
+- **Decision:** H4 approval to merge the named PR and exact choice requested.
+- **Recommendation:** approve, revise, defer, or reject, with why.
+- **If approved:** run the configured merge once with the reviewed SHA pinned, verify merged state, and close only linked or explicitly approved issues.
+- **Not included:** no deploy, release, force merge, protection bypass, code edits, or unrelated tracker changes.
+- **Evidence:** links to PR, review report round, verification report, required checks, reviewed SHA, and linked issues.
+- **Risks and unknowns:** open findings, waiver reasons, merge method, branch cleanup, and reversibility.
+- **Alternatives:** fix review findings, revise the PR, defer, or reject.
+- **Default:** no answer leaves the PR open and does not merge.
+- **Answer:** `approve H4`, `revise <changes>`, `defer`, or `reject`.
+
+Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+
 ## Unattended runs
 
 Never ask questions. Require recorded explicit H4 approval from the direct request or trusted handoff, the latest review report passing with `head-match` equal to the PR head and a passing `verification-gate`, review `humanReview` false and `openQuestions` empty unless explicitly waived by that approval, green required checks from a known required set, mergeable clean PR state at that same head, and configured operations including merge with `--match-head-commit`. If any is missing or not met, write the blocked or fail report naming the exact gap and stop without merging. If all are present, perform the configured merge pinned to the reviewed SHA with `--match-head-commit`, verify the merged PR and closed issues, and write the report. Never assume consent, bypass protections, deploy, or release.
