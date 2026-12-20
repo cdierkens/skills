@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:cb65797",
+  "subject": "cdierkens/skills#16 feat/idea-inbox-handoffs cb657976d4a6b015cfd8fda255d6dd20596960fd",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "cb657976d4a6b015cfd8fda255d6dd20596960fd"
+    },
+    {
+      "id": "tree-clean",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all returned only allowed docs/reports/*.report.json paths on branch feat/idea-inbox-handoffs at cb65797 before writing report files."
+    },
+    {
+      "id": "command-pnpm-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0 after committing all skill, eval, docs, and test changes: lint and typecheck passed, 11 test files and 60 tests passed, 4 skill bundles built, 15 skills validated, and generated bundle freshness check passed."
+    },
+    {
+      "id": "command-idea-handoff-test",
+      "status": "pass",
+      "evidence": "pnpm exec vitest run src/core/idea-handoff.test.ts passed."
+    },
+    {
+      "id": "command-ideas-test",
+      "status": "pass",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passed 17 tests including manual normalization preservation."
+    },
+    {
+      "id": "command-setup-repo-schema-diff",
+      "status": "pass",
+      "evidence": "git diff --exit-code main...HEAD -- skills/bootstrap/setup-repo src/core/contracts/report.ts and working-tree diff both exited 0."
+    },
+    {
+      "id": "command-validate",
+      "status": "pass",
+      "evidence": "pnpm dev validate reported 'Validated 15 skill(s), 0 draft(s), 0 deprecated.'"
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "All five stage skills contain ## Follow-up candidates, the exact '- Title: <single-line title> | Source: <single-line source>' line, 'Do not write `IDEAS.md` during a gated run.', 'Do not add fields to `ReportSchema` version 1.', and preserved read-only no-edit and clean-tree rules; setup-repo and ReportSchema files are unchanged."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "src/core/idea-handoff.test.ts reads the five stage SKILL.md files and asserts the follow-up section, exact line template, no-write rule, schema rule, add suggestion, and preserved no-edit/clean-tree sentinel rules; test passed."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/SKILL.md is 110 lines and covers the follow-up convention, missing/old Node reporting, human-only --force/--promoted-to/move operations, normalization example, and full command and permission summary; eval scenarios add missing-runtime, bad-root, stage-handoff, and human-authorized-cli topics."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "evals/idea-inbox/scenarios.json has 11 scenarios covering capture permissions and refusal of --force/--promoted-to, human movement and promotion via human-authorized-cli, malformed/duplicate/legacy entries, CLI preconditions, missing runtime, and bad root; pnpm dev validate passes."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "checked-in evals/idea-inbox/fixtures/legacy-ideas.md and legacy-ideas-normalized.md; ideas.test.ts proves check reports legacy-entry with byte preservation, manual normalization passes check, all legacy text remains in titles, and no auto-conversion occurs."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "TODO.md current-state note updated; docs/reports/manual-validation-idea-inbox.md records manual validation of copies of dierkens.dev IDEAS.md (24 entries: 15 Inbox, 1 Next, 3 Parked, 5 Done) and legacy fixture (existing Done IDEA-001 preserved plus 2 normalized Inbox entries IDEA-002 and IDEA-003, 3 total) with preserved text and unchanged originals; no setup-repo or ReportSchema diff."
+    },
+    {
+      "id": "criterion-7",
+      "status": "pass",
+      "evidence": "pnpm exec vitest run src/core/idea-handoff.test.ts, pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts (17 tests), pnpm check (60 tests, 15 skills), setup-repo/ReportSchema diff check, and pnpm dev validate all passed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Manual validation on dierkens.dev and the legacy fixture was run on temporary copies outside the automated suite, as the spec requires; no original repo file was edited.",
+      "impact": "low",
+      "validation": "docs/reports/manual-validation-idea-inbox.md records copies, counts, commands, and preserved text."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Clean commit, exact pnpm check command, direct test coverage, diff checks, and recorded manual validation support all #16 criteria.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 7,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 7,
+    "verify.criteria_verified": 7,
+    "idea_inbox.scenarios": 11
+  }
+}
