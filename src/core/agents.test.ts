@@ -59,11 +59,27 @@ describe("AGENTS.md pointer", () => {
       "# AGENTS.md\n\n## Agent skills\n\nLocal notes.\n\n## Testing\n\nRun tests.\n",
     );
     expect(result.action).toBe("updated");
-    expect(result.content).toContain(
-      `## Agent skills\n\nRead [${agentsPointerTarget}](${agentsPointerTarget})`,
+    expect(result.content).toBe(
+      `# AGENTS.md\n\n## Agent skills\n\nRead [${agentsPointerTarget}](${agentsPointerTarget}) for tracker config, labels, and ticket rules.\n\nLocal notes.\n\n## Testing\n\nRun tests.\n`,
     );
-    expect(result.content).toContain("Local notes.");
-    expect(result.content).toContain("## Testing");
+  });
+
+  it("separates the pointer from content directly under an existing heading", () => {
+    const result = mergeAgentsPointer(
+      "# AGENTS.md\n\n## Agent skills\nLocal notes.\n",
+    );
+    expect(result.action).toBe("updated");
+    expect(result.content).toBe(
+      `# AGENTS.md\n\n## Agent skills\n\nRead [${agentsPointerTarget}](${agentsPointerTarget}) for tracker config, labels, and ticket rules.\n\nLocal notes.\n`,
+    );
+  });
+
+  it("preserves a trailing newline under a heading-only section", () => {
+    const result = mergeAgentsPointer("# AGENTS.md\n\n## Agent skills\n");
+    expect(result.action).toBe("updated");
+    expect(result.content).toBe(
+      `# AGENTS.md\n\n## Agent skills\n\nRead [${agentsPointerTarget}](${agentsPointerTarget}) for tracker config, labels, and ticket rules.\n`,
+    );
   });
 
   it("leaves content unchanged when the tracker config is already linked", () => {

@@ -48,9 +48,14 @@ export function mergeAgentsPointer(
   );
   if (headingIndex !== -1) {
     const before = lines.slice(0, headingIndex + 1);
-    const after = lines.slice(headingIndex + 1);
-    const rest = after[0]?.trim() === "" ? after.slice(1) : after;
-    const merged = [...before, "", pointerLine(), ...rest];
+    let rest = lines.slice(headingIndex + 1);
+    while (rest.length > 0 && (rest[0] ?? "").trim() === "") {
+      rest = rest.slice(1);
+    }
+    const hasContent = rest.some((line) => line.trim().length > 0);
+    const merged = hasContent
+      ? [...before, "", pointerLine(), "", ...rest]
+      : [...before, "", pointerLine(), ""];
     return { action: "updated", content: merged.join(eol) };
   }
 
