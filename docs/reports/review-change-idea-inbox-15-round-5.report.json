@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:5bf580676d499abe991ce6d6333dd824cfc6d33707fb8a1c4d6751a53045248c",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "45cece05634f746acb0ffd9a8fe45476503cbad3"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on feat/idea-inbox-query at 45cece05634f746acb0ffd9a8fe45476503cbad3 listed only modified docs/reports/verify-change-15.report.json, an allowed docs/reports/*.report.json path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-15.report.json in the working tree has outcome pass, recommendation proceed, humanReview.required false, head-match pass with evidence 45cece05634f746acb0ffd9a8fe45476503cbad3, and all checks pass: tree-clean, command-pnpm-check, and criteria 1 through 7."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The round 4 low finding is fixed in 45cece05634f746acb0ffd9a8fe45476503cbad3. No findings.",
+      "impact": "low",
+      "validation": "skills/sdlc/idea-inbox/SKILL.md:61 now documents the five tab-separated brief fields, backslash, tab, and carriage-return escaping inside fields, and raw JSON values; src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:852-855 now asserts escaped brief output and five split columns for search beside the list assertion. Ran pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts (16 tests passed) and pnpm dev validate (15 skills, 0 drafts, 0 deprecated). Reviewed the full diff main...HEAD, the 45cece0 delta from cf15e38, issue #15, active spec and Slice 2 plan, round 4 report, verification report, source, tests, SKILL.md, generated bundle, and eval scenarios."
+    },
+    {
+      "text": "The full pnpm check result was taken from the verification report matching HEAD 45cece05634f746acb0ffd9a8fe45476503cbad3 rather than rerun to avoid regenerating tracked files; targeted tests and validation were rerun independently.",
+      "impact": "low",
+      "validation": "docs/reports/verify-change-15.report.json head-match evidence equals the reviewed commit and command-pnpm-check reports pass; independent targeted tests and validation passed, and the working-tree bundle is unchanged from HEAD."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed the full diff main...HEAD, the 45cece0 delta from cf15e38, issue #15 body, active spec and Slice 2 plan, round 4 report, verification report, source, tests, SKILL.md, generated bundle, and eval scenarios at 45cece05634f746acb0ffd9a8fe45476503cbad3. Ran the targeted ideas test file and pnpm dev validate. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.findings": 0,
+    "review.checks_run": 3,
+    "review.checks_failed": 0
+  }
+}

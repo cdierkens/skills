@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "skill": "integrate-change",
+  "skillVersion": "git:f748d96",
+  "subject": "cdierkens/skills#19 feat/idea-inbox-query 45cece05634f746acb0ffd9a8fe45476503cbad3",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "tracker-config",
+      "status": "pass",
+      "evidence": "docs/agents/issue-tracker.md exists with GitHub provider, merge with --match-head-commit, PR read/checks, issue read/close operations."
+    },
+    {
+      "id": "h4-approval",
+      "status": "pass",
+      "evidence": "User responded 'merged' after the H4 decision brief; PR #19 was merged externally by the user."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed head 45cece05634f746acb0ffd9a8fe45476503cbad3 equals merged PR headRefOid."
+    },
+    {
+      "id": "verification-pass",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-15.report.json outcome pass, recommendation proceed, head-match 45cece05634f746acb0ffd9a8fe45476503cbad3, pnpm check exit 0."
+    },
+    {
+      "id": "review-pass",
+      "status": "pass",
+      "evidence": "docs/reports/review-change-idea-inbox-15-round-5.report.json outcome pass, recommendation proceed, review.round 5, head-match 45cece05634f746acb0ffd9a8fe45476503cbad3."
+    },
+    {
+      "id": "review-gates",
+      "status": "pass",
+      "evidence": "Review humanReview.required false with empty reasons and openQuestions empty; verification-gate pass."
+    },
+    {
+      "id": "checks-green",
+      "status": "pass",
+      "evidence": "GitHub PR check 'check' passed for head 45cece05634f746acb0ffd9a8fe45476503cbad3."
+    },
+    {
+      "id": "mergeable",
+      "status": "pass",
+      "evidence": "PR #19 was OPEN, MERGEABLE, mergeStateStatus CLEAN at reviewed head before merge."
+    },
+    {
+      "id": "merge",
+      "status": "pass",
+      "evidence": "PR #19 state MERGED at 2026-12-20T02:25:37Z with mergeCommit f748d96de1a7af97404c3cc74d4a966c5782df91."
+    },
+    {
+      "id": "issues-closed",
+      "status": "pass",
+      "evidence": "Closing issue cdierkens/skills#15 read back as CLOSED; no unrelated issues closed."
+    },
+    {
+      "id": "post-state",
+      "status": "pass",
+      "evidence": "PR #19 state MERGED, mergedAt present, mergeCommit.oid f748d96de1a7af97404c3cc74d4a966c5782df91, headRefOid 45cece05634f746acb0ffd9a8fe45476503cbad3; main fast-forwarded to f748d96 and local branches cleaned."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The user merged PR #19 directly after the H4 decision brief; local cleanup and main sync were completed afterwards.",
+      "impact": "low",
+      "validation": "Verified via gh pr view and gh issue view."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All prerequisites were verified, merged state and closed issue were read back, and CI was green before merge.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "integrate.issues_closed": 1,
+    "integrate.review_round": 5
+  }
+}
