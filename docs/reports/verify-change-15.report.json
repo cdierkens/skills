@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "skill": "verify-change",
   "skillVersion": "git:3326707",
-  "subject": "cdierkens/skills#15 feat/idea-inbox-query 4a863b2cfd1b3775dbed1e5c17282ed266cfce96",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query cf15e380d44a474f4e69ee00d3fe934f75fa9b45",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "4a863b2cfd1b3775dbed1e5c17282ed266cfce96"
+      "evidence": "cf15e380d44a474f4e69ee00d3fe934f75fa9b45"
     },
     {
       "id": "tree-clean",
       "status": "pass",
-      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at 4a863b2 before writing report files."
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at cf15e38 before writing report files."
     },
     {
       "id": "command-pnpm-check",
       "status": "pass",
-      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 57 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
+      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 58 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
     },
     {
       "id": "criterion-1",
@@ -49,7 +49,7 @@
     {
       "id": "criterion-6",
       "status": "pass",
-      "evidence": "ideas.test.ts has 15 tests including offline bundle list/show/search/move behavior; evals/idea-inbox/scenarios.json has 7 scenarios including query-compact and agent refusal for human-only move/promoted_to; pnpm dev validate passes."
+      "evidence": "ideas.test.ts has 16 tests including offline bundle list/show/search/move behavior and escaped-tab brief output; evals/idea-inbox/scenarios.json has 7 scenarios including query-compact and agent refusal for human-only move/promoted_to; pnpm dev validate passes."
     },
     {
       "id": "criterion-7",

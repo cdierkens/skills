@@ -849,6 +849,10 @@ describe("idea inbox CLI slice 1", () => {
       expect(listed.exitCode).toBe(0);
       expect(listed.stdout).toBe("IDEA-001\t2026-12-19\tinbox\tTab\\tTitle\tsrc\\tpath");
       expect(listed.stdout.split("\t").length).toBe(5);
+      const searched = yield* run(root, ["search", "tab"]);
+      expect(searched.exitCode).toBe(0);
+      expect(searched.stdout).toBe("IDEA-001\t2026-12-19\tinbox\tTab\\tTitle\tsrc\\tpath");
+      expect(searched.stdout.split("\t").length).toBe(5);
       const shown = yield* run(root, ["show", "IDEA-001", "--format", "json"]);
       const decoded = yield* decodeShowJson(shown.stdout);
       expect(decoded.entry.title).toBe("Tab\tTitle");

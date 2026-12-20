@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:5bf580676d499abe991ce6d6333dd824cfc6d33707fb8a1c4d6751a53045248c",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "cf15e380d44a474f4e69ee00d3fe934f75fa9b45"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on feat/idea-inbox-query at cf15e380d44a474f4e69ee00d3fe934f75fa9b45 listed only modified docs/reports/verify-change-15.report.json, an allowed docs/reports/*.report.json path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-15.report.json in the working tree has outcome pass, recommendation proceed, humanReview.required false, head-match pass with evidence cf15e380d44a474f4e69ee00d3fe934f75fa9b45, and all checks pass: tree-clean, command-pnpm-check, and criteria 1 through 7."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "The cf15e38 escaping fix makes brief columns unambiguous, but SKILL.md still does not document the brief field delimiter or the escape encoding that escapeBriefField now applies. Trigger: add or check in an entry whose title or source contains a tab or a backslash, for example a title with a tab or a source of Path C:\\temp, then run `ideas list` or `ideas search` with the default brief format. Consequence: the CLI prints escaped values such as a literal backslash-t or doubled backslashes, while SKILL.md only says compact output returns ID, date, status, title, and source; an agent or script following the skill docs cannot tell whether backslashes are literal or an escape sequence, and reporting brief output can misstate the original title or source, while JSON still returns the raw values. Fix direction: document in SKILL.md that brief rows are five tab-separated fields with backslash, tab, and carriage-return escapes and that JSON carries unescaped values, and add a search brief assertion with a tab-containing value beside the existing list test.",
+      "evidence": "skills/sdlc/idea-inbox/SKILL.md:61-63 describes list and search compact output without naming the tab delimiter, escaping, or decoding; src/skill-scripts/sdlc/idea-inbox/ideas.ts:361-363 escapeBriefField escapes backslash, tab, and CR; src/skill-scripts/sdlc/idea-inbox/ideas.ts:660-669 renderBrief applies it; temp-dir probe of the bundled CLI printed an entry row with literal tab separators where the title field appeared as `Tab\\tTitle` and the source field as `src\\tpath`, and printed doubled backslashes for a title containing a literal backslash-t sequence and trailing backslash, while `show --format json` returned the raw tab; src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:841-857 asserts escaped brief output only for list.",
+      "location": "skills/sdlc/idea-inbox/SKILL.md:61-63, src/skill-scripts/sdlc/idea-inbox/ideas.ts:361-363, src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:841-857"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The round 3 tab-ambiguity finding is fixed in cf15e38 at the serializer level: renderBrief escapes backslash, tab, and CR for all five fields, the generated bundle contains the same escape helper, JSON output preserves raw values, and the new list test confirms five split columns with escaped tabs. The shared renderer also covers search brief output, though the new test asserts only list.",
+      "impact": "low",
+      "validation": "Compared cf15e38 against 4a863b2, inspected ideas.ts, the generated ideas.mjs bundle, and ideas.test.ts, ran pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts (16 tests passed), pnpm dev validate (15 skills), and temp-dir bundled CLI probes with tab- and backslash-containing fields for list, search, and show JSON."
+    },
+    {
+      "text": "The full pnpm check result was taken from the verification report matching HEAD cf15e380d44a474f4e69ee00d3fe934f75fa9b45 rather than rerun to avoid regenerating tracked files; targeted tests, validation, and bundled CLI probes were rerun independently.",
+      "impact": "low",
+      "validation": "docs/reports/verify-change-15.report.json head-match evidence equals the reviewed commit and command-pnpm-check reports pass; independent targeted tests and validation passed, and the working-tree bundle hash equals HEAD."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed the full diff main...HEAD, the cf15e38 delta from 4a863b2, issue #15 body, active spec and Slice 2 plan, round 3 report, verification report, source, tests, SKILL.md, generated bundle, eval scenarios, and fixtures at cf15e380d44a474f4e69ee00d3fe934f75fa9b45. Ran the targeted ideas test file, pnpm dev validate, and temp-dir bundled CLI probes for tab and backslash escaping in list, search, and show JSON. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.findings": 1,
+    "review.checks_run": 3,
+    "review.checks_failed": 0
+  }
+}
