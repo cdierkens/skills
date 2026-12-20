@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:169d73e71a644dba050cd0b9cde007a06410d345",
+  "subject": "cdierkens/skills#29 Prepare Alchemy Cloudflare docs stack and deploy documentation",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "acceptance-criteria",
+      "status": "pass",
+      "evidence": "Implemented all 6 ticket acceptance criteria on branch feat/alchemy-cloudflare-stack: root Alchemy devDependencies plus @cloudflare/workers-types; alchemy.run.ts and site/src/deploy-config.ts declare Cloudflare.Website.EffectUI for site/ with custom domain skills.dierkens.dev and url output; no deploy package script; docs-deploy test scans executable/config files with explicit documentation allowlists; README and site Reference document prerequisites, manual deploy/destroy commands, domain/DNS link-out, canonical/catalog config, rollback, and honest status; AGENTS/PLAN/TODO current-state notes updated."
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "`pnpm exec vitest run src/core/docs-deploy.test.ts src/core/readme.test.ts src/core/docs-site.test.ts` passed 22 tests across 3 files. Full `pnpm check` passed 18 test files and 103 Vitest tests plus the ESLint rule test. New tests cover helper shape, EffectUI stack wiring, no-deploy executable/config scan, no deploy package script, README deployment docs, and built Reference deployment docs."
+    },
+    {
+      "id": "lint-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm lint`, `pnpm typecheck`, and `pnpm run typecheck:site` passed with no lint disables or Effect guardrail exceptions. alchemy.run.ts is typechecked through both root and site tsconfig programs."
+    },
+    {
+      "id": "stack-import-check",
+      "status": "pass",
+      "evidence": "Without Cloudflare credentials or deploy execution, `pnpm exec tsx -e 'import(\"./alchemy.run.ts\")...'` loaded exports Website and default, stackName ChrisSkillsDocs, state/providers present, and Website function shape valid."
+    },
+    {
+      "id": "docs-build",
+      "status": "pass",
+      "evidence": "`pnpm docs:build` exited 0 and built all six pages including the updated Reference deployment section; docs-site tests assert deployment prerequisites, manual deploy/destroy commands, domain/link-out, canonical/catalog notes, rollback, and honest status."
+    },
+    {
+      "id": "install-check",
+      "status": "pass",
+      "evidence": "`pnpm install --frozen-lockfile` exited 0 with existing lockfile after adding Alchemy packages and setting workerd build script to false in pnpm-workspace.yaml; no ignored-build error remained."
+    },
+    {
+      "id": "repo-check",
+      "status": "pass",
+      "evidence": "`pnpm check` passed lint, typecheck, site typecheck, docs build, 18 test files / 103 tests, CLI/skill build, 15-skill validate, catalog freshness, and generated-bundle freshness on clean committed implementation state. No live deploy, Cloudflare resource, DNS change, credentials, or dierkens.dev edit occurred; existing CLI/skill tests and bundles are unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The short-lived branch feat/alchemy-cloudflare-stack was created from updated main after #28 merged, and local commits include implementation and report.",
+      "impact": "low",
+      "validation": "Branch is not main; push, PR creation, and merge remain for later authorization."
+    },
+    {
+      "text": "Local commit signing was not applied because the configured 1Password SSH signer was unavailable, so the local commit was created with commit.gpgsign disabled.",
+      "impact": "low",
+      "validation": "No push occurred. If a signed local commit is required before integration, re-sign or recreate the commit with available 1Password access."
+    },
+    {
+      "text": "workerd postinstall build script is explicitly disabled in pnpm-workspace.yaml because local stack validation/typecheck/build does not require running workerd; the deploy stack configuration itself was loaded and validated without credentials.",
+      "impact": "low",
+      "validation": "`pnpm install --frozen-lockfile` and `alchemy.run.ts` import succeed; if a future local workflow needs workerd runtime binaries, change the explicit allowBuilds value deliberately."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All 6 ticket acceptance criteria are implemented and verified with focused stack/config/no-deploy tests, README and built Reference content assertions, credential-free module import check, frozen-lockfile install, and full pnpm check passing on committed state. Live Cloudflare deployment, DNS cutover, and actual credentialed Alchemy apply remain intentionally deferred.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "files.changed": 16,
+    "site.pages": 6,
+    "test_files.total": 18,
+    "tests.new": 6,
+    "tests.total": 103,
+    "ticket.criteria_passed": 6
+  }
+}

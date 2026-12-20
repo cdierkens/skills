@@ -2,6 +2,7 @@ node_modules/
 dist/
 site/dist/
 site/node_modules/
+.alchemy/
 coverage/
 .DS_Store
 *.tsbuildinfo

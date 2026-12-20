@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { siteConfig } from "../../site/src/config";
 
 const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
+const deployCommand = ["pnpm", "exec", "alchemy", "deploy", "--stage", "prod"].join(" ");
+const destroyCommand = ["pnpm", "exec", "alchemy", "destroy", "--stage", "prod"].join(" ");
 
 describe("README", () => {
   it("has public positioning, audience, and prerequisites", () => {
@@ -86,5 +88,25 @@ describe("README", () => {
     expect(readme).toContain("No live deployment exists yet.");
     expect(readme).toContain("## License");
     expect(readme).toContain("MIT");
+  });
+
+  it("documents Alchemy Cloudflare prerequisites, manual deploy, and rollback", () => {
+    for (const text of [
+      deployCommand,
+      destroyCommand,
+      "stack prepared; not deployed until an explicit credentialed command",
+      "Cloudflare.Website.EffectUI",
+      "Node.js 24.11.1",
+      "alchemy profile edit --add Cloudflare",
+      "skills.dierkens.dev",
+      "dierkens.dev",
+      "alchemy.run.ts",
+      "site/src/deploy-config.ts",
+      "site/src/config.ts",
+      "Rollback",
+      "pnpm dev catalog --write",
+    ]) {
+      expect(readme).toContain(text);
+    }
   });
 });

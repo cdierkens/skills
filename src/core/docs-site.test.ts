@@ -17,6 +17,8 @@ import { siteConfig } from "../../site/src/config";
 const root = process.cwd();
 const canonicalUrl = siteConfig.canonicalUrl;
 const repositoryUrl = siteConfig.repositoryUrl;
+const deployCommand = ["pnpm", "exec", "alchemy", "deploy", "--stage", "prod"].join(" ");
+const destroyCommand = ["pnpm", "exec", "alchemy", "destroy", "--stage", "prod"].join(" ");
 let siteDist = "";
 let tempRoot = "";
 
@@ -334,6 +336,27 @@ describe("docs site", () => {
       expect(html).toContain(
         `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${docPath}"`,
       );
+    }
+  });
+
+  it("renders Reference deployment prerequisites, manual command, domain, and rollback", () => {
+    const html = readPage("reference.html");
+    for (const text of [
+      deployCommand,
+      destroyCommand,
+      "stack prepared; not deployed until an explicit credentialed command",
+      "Cloudflare.Website.EffectUI",
+      "Node.js 24.11.1",
+      "alchemy profile edit --add Cloudflare",
+      "skills.dierkens.dev",
+      "dierkens.dev",
+      "alchemy.run.ts",
+      "site/src/deploy-config.ts",
+      "site/src/config.ts",
+      "Rollback",
+      "pnpm dev catalog --write",
+    ]) {
+      expect(html).toContain(text);
     }
   });
 
