@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "skill": "verify-change",
   "skillVersion": "git:deece42",
-  "subject": "cdierkens/skills#14 feat/idea-inbox 952076a8f07a947f11964b0c0dd9483a640dd8b3",
+  "subject": "cdierkens/skills#14 feat/idea-inbox f5004966df3b2070e109b14135b93e3c40e38e14",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "952076a8f07a947f11964b0c0dd9483a640dd8b3"
+      "evidence": "f5004966df3b2070e109b14135b93e3c40e38e14"
     },
     {
       "id": "tree-clean",
       "status": "pass",
-      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at 952076a before writing report files."
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at f500496 before writing report files."
     },
     {
       "id": "command-pnpm-check",
       "status": "pass",
-      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 52 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
+      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 53 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
     },
     {
       "id": "criterion-1",
@@ -64,7 +64,7 @@
     {
       "id": "criterion-9",
       "status": "pass",
-      "evidence": "ideas.test.ts covers all Slice 1 CLI behaviors with 10 tests including bundled CLI with PATH lacking gh, tracker #number refs, absolute link/promoted_to rejection, ../notes#1 promotion rejection, malformed-file add refusal with byte preservation, metadata link preservation, real level-3 terminator, tilde closed/unclosed fences, indented/bare body headings, CR rejection, duplicate collisions in Next/Parked, and round-trip cases."
+      "evidence": "ideas.test.ts covers all Slice 1 CLI behaviors with 11 tests including bundled CLI with PATH lacking gh, tracker #number refs, absolute link/promoted_to rejection, ../notes#1 promotion rejection, malformed-file add refusal with byte preservation, metadata link preservation, real level-3 terminator, tilde closed/unclosed fences, 3-space vs 4-space fence indentation, bare/indented headings, CR rejection, duplicate collisions in Next/Parked, and round-trip cases."
     },
     {
       "id": "criterion-10",
@@ -75,7 +75,7 @@
   "findings": [],
   "assumptions": [
     {
-      "text": "The verification was run on local branch feat/idea-inbox at 952076a after review round 3 fixes; no PR exists yet.",
+      "text": "The verification was run on local branch feat/idea-inbox at f500496 after review round 4 fixes; no PR exists yet.",
       "impact": "low",
       "validation": "Commit or push only when authorized; review-change can consume this report with the branch."
     }

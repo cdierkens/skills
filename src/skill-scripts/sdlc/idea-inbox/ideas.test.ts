@@ -464,6 +464,7 @@ describe("idea inbox CLI slice 1", () => {
       expect(validateBody("   ### indented").error).toContain("level 1 to 3");
       expect(validateBody("###").error).toContain("level 1 to 3");
       expect(validateBody("    ```\n### heading").error).toContain("level 1 to 3");
+      expect(validateBody("    ~~~\n    code").error).toBeUndefined();
       const tildeParsed = parseIdeas(
         "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n~~~\n### not a heading\n~~~\n\n## Next\n\n## Parked\n\n## Done\n",
       );
@@ -490,6 +491,11 @@ describe("idea inbox CLI slice 1", () => {
       );
       expect(indentedFence.entries.length).toBe(2);
       expect(indentedFence.entries[1]?.title).toBe("Two");
+      const indentedTilde = parseIdeas(
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n    ~~~\n    code\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      expect(indentedTilde.entries.length).toBe(2);
+      expect(indentedTilde.diagnostics.some((item) => item.code === "unclosed-fence")).toBe(false);
     }),
   );
 
@@ -498,7 +504,7 @@ describe("idea inbox CLI slice 1", () => {
       const root = tempDir();
       writeIdeas(
         root,
-        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n###\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n~~~\ncode\n\n## Next\n\n## Parked\n\n## Done\n",
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n###\n###   \n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n~~~\ncode\n\n## Next\n\n## Parked\n\n## Done\n",
       );
       const checked = yield* run(root, ["check"]);
       expect(checked.exitCode).toBe(1);
