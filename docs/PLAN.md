@@ -125,7 +125,7 @@ If a skill straddles two buckets, split it by action rather than letting one ski
 | `setup-repo`, `vendor-skills` | `bootstrap` vs `meta` vs `engineering` | `bootstrap`. One-time actions on a target repo. |
 | `init-typescript-effect` vs `typescript-effect-rules` | `bootstrap` vs `engineering` | Split them. Project config and tooling in `bootstrap`; coding conventions in `engineering`. |
 | `write-spec`, `split-tickets`, `implement-ticket`, `review-change`, `cut-release` | `sdlc` vs `engineering` | `sdlc`. They advance a work item through a stage. |
-| `tdd`, `testing`, `diagnose-bug`, `domain-language`, `limit-comments` | `sdlc` vs `engineering` | `engineering`. Craft guidance used inside stages. If a bugfix skill is an end-to-end workflow that owns tickets and PRs, it is `sdlc` instead. |
+| `tdd`, `testing`, `diagnose-bug`, `domain-language`, `limited-comments` | `sdlc` vs `engineering` | `engineering`. Craft guidance used inside stages. If a bugfix skill is an end-to-end workflow that owns tickets and PRs, it is `sdlc` instead. |
 | `setup-release-ci` vs `cut-release` | `bootstrap` vs `sdlc` | One-time CI configuration in `bootstrap`; per-release action in `sdlc`. |
 | `write-skill`, `audit-skill`, `writing-for-agents` | `meta` vs `engineering` | `meta`. Authoring skills and agent-facing docs. |
 | `retro` vs `tune-agent-setup` | `sdlc` vs `meta` | Do not make one vague retro skill. A delivery retro is `sdlc`; changing AGENTS.md or skills is `meta`. |

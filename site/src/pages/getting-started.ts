@@ -1,6 +1,9 @@
 import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
+import generatedCatalog from "../generated/skills.json";
+
+const skillCount = generatedCatalog.skills.length;
 
 const targets = [
   { flag: "--target claude", global: "~/.claude/skills", name: "claude", project: ".claude/skills", scope: "Default" },
@@ -89,13 +92,13 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
       h.h2("Success check"),
       h.ul(
         h.li(
-          "pnpm dev link --check exits 0 and reports 15 current, 0 missing, 0 mismatched, 0 stale, and 0 collisions for both default targets.",
+          `pnpm dev link --check exits 0 and reports ${skillCount} current, 0 missing, 0 mismatched, 0 stale, and 0 collisions for both default targets.`,
         ),
         h.li(
-          "pnpm dev validate prints Validated 15 skill(s), 0 draft(s), 0 deprecated.",
+          `pnpm dev validate prints Validated ${skillCount} skill(s), 0 draft(s), 0 deprecated.`,
         ),
         h.li(
-          "pnpm dev catalog --check exits 0 with Catalog is up to date (15 skill(s)).",
+          `pnpm dev catalog --check exits 0 with Catalog is up to date (${skillCount} skill(s)).`,
         ),
       ),
       h.p(

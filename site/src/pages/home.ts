@@ -1,6 +1,9 @@
 import { Html } from "effect/ui/html";
 
+import generatedCatalog from "../generated/skills.json";
 import { SiteRoute } from "../routes";
+
+const skillCount = generatedCatalog.skills.length;
 
 export function HomePage<M>(h: Html.H<M>) {
   return h.div(
@@ -21,7 +24,7 @@ export function HomePage<M>(h: Html.H<M>) {
         h.a
           .class("button secondary")
           .attr("href", SiteRoute.Skills.href())
-          .children("Browse the 15 skills"),
+          .children(`Browse the ${skillCount} skills`),
       ),
     ),
     h.section.children(
@@ -33,7 +36,9 @@ export function HomePage<M>(h: Html.H<M>) {
         ),
         h.a.class("card").attr("href", SiteRoute.Skills.href()).children(
           h.h3("Skills catalog"),
-          h.p("Browse all 15 shipped skills grouped by bucket with invocation mode and source links."),
+          h.p(
+            `Browse all ${skillCount} shipped skills grouped by bucket with invocation mode and source links.`,
+          ),
         ),
         h.a.class("card").attr("href", SiteRoute.Workflow.href()).children(
           h.h3("Workflow and gates"),

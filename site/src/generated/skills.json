@@ -15,6 +15,13 @@
       "path": "skills/engineering/effect-preflight/SKILL.md"
     },
     {
+      "bucket": "engineering",
+      "description": "Use when writing, editing, reviewing, or cleaning up code comments. Decides when a comment earns its place and when to delete it or replace it with clearer code.",
+      "id": "limited-comments",
+      "invocation": "model-invoked",
+      "path": "skills/engineering/limited-comments/SKILL.md"
+    },
+    {
       "bucket": "meta",
       "description": "Create, revise, or audit a skill in this library. Use when adding a new skill, changing an existing skill's behavior, or checking one against the accepted layout and measurement rules.",
       "id": "write-skill",

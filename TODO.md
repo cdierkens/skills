@@ -104,7 +104,7 @@ The docs site and README slice is implemented and merged: PR #30 added the gener
 - [x] Bootstrap skill: expand `setup-repo` with label setup
 - [x] Bootstrap skill: expand `setup-repo` with an `AGENTS.md` pointer
 - [ ] Bootstrap skill: vendor upstream skills or repos with pinned source and provenance
-- [ ] Engineering rule skill: limited comments
+- [x] Engineering rule skill: limited comments
 - [x] Engineering rule skill: `effect-preflight` with lint-backed Effect guardrails
 - [x] SDLC slice: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`
 - [ ] SDLC follow-ups: generated artifact indexes and generated report contract copies
