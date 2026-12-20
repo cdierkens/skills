@@ -139,11 +139,31 @@ pnpm check
 
 ## Docs site and deployment
 
-The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). The docs site lives in `site/` and uses Effect UI with Vite static prerender. Run `pnpm docs:dev` for local preview and `pnpm docs:build` to write static HTML for all six pages into `site/dist`; neither command needs a backend or Cloudflare credentials. `pnpm run typecheck:site` typechecks the site TypeScript and Vite config.
+The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). The docs site lives in `site/` and uses Effect UI with Vite static prerender. Run `pnpm docs:dev` for local preview and `pnpm docs:build` to write static HTML for all six pages into `site/dist`; neither command needs a backend or Cloudflare credentials. `pnpm run typecheck:site` typechecks the site TypeScript, Vite config, and root Alchemy stack.
 
 Canonical URL, root base path `/`, and the GitHub repository URL used for internal doc links live in `site/src/config.ts`. Changing the canonical URL later means editing that config and the README URL. Catalog regeneration writes both the README block above and `site/src/generated/skills.json` from the same shipped skill source, and the site Skills page reads that generated data.
 
-No live deployment exists yet. The Alchemy Cloudflare stack is follow-up work, and no Cloudflare credentials, deploy, or DNS change has been run. This README remains a standalone entry point until deployment documentation lands.
+### Deployment
+
+The prepared Alchemy stack in `alchemy.run.ts` and `site/src/deploy-config.ts` declares `Cloudflare.Website.EffectUI` for the `site/` directory with custom domain `skills.dierkens.dev` and returns a `url` stack output. Status: stack prepared; not deployed until an explicit credentialed command. No live deployment exists yet. No Cloudflare credentials, deploy, or DNS change has been run.
+
+Prerequisites: Node.js 24.11.1 or newer, a Cloudflare account with access to the `dierkens.dev` zone, and an Alchemy Cloudflare profile. Sign in locally with `pnpm exec alchemy profile edit --add Cloudflare`. Credentials stay in your Alchemy profile outside this repository and must never be committed.
+
+Run the manual deploy command with explicit approval and credentials:
+
+```bash
+pnpm exec alchemy deploy --stage prod
+```
+
+The stack targets custom domain `skills.dierkens.dev` and expects the existing `dierkens.dev` zone. The separate `dierkens.dev` site is untouched and can link out to `https://skills.dierkens.dev`. No test, CI job, or package script invokes deploy or changes DNS.
+
+### Rollback and destroy
+
+Before any deploy, rollback is local: revert the site or stack changes. After a future deploy, redeploy a reverted revision, or remove the prod stage resources with the destroy command after explicit approval and review of the plan:
+
+```bash
+pnpm exec alchemy destroy --stage prod
+```
 
 ## License
 

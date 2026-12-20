@@ -73,8 +73,26 @@ export function ReferencePage<M>(h: Html.H<M>) {
         ),
       ),
       h.p(
-        "pnpm docs:build writes static HTML for every page into site/dist with no backend or network credentials. No live deployment exists yet; the Alchemy Cloudflare stack is follow-up work.",
+        "pnpm docs:build writes static HTML for every page into site/dist with no backend or network credentials. Catalog regeneration uses pnpm dev catalog --write. No live deployment exists yet.",
       ),
+    ),
+    h.section.children(
+      h.h2("Deployment"),
+      h.p(
+        "The prepared Alchemy stack in alchemy.run.ts and site/src/deploy-config.ts declares Cloudflare.Website.EffectUI for the site/ directory with custom domain skills.dierkens.dev and returns a url stack output. Status: stack prepared; not deployed until an explicit credentialed command.",
+      ),
+      h.p(
+        "Prerequisites: Node.js 24.11.1 or newer, a Cloudflare account with access to the dierkens.dev zone, and an Alchemy Cloudflare profile. Sign in locally with pnpm exec alchemy profile edit --add Cloudflare. Credentials stay in your Alchemy profile outside this repository and must never be committed.",
+      ),
+      h.pre(h.code("pnpm exec alchemy deploy --stage prod")),
+      h.p(
+        "Run the deploy command manually after explicit approval and credentials. The stack targets skills.dierkens.dev and expects the existing dierkens.dev zone; the separate dierkens.dev site is untouched and can link out to https://skills.dierkens.dev. No test, CI job, or package script invokes deploy or changes DNS.",
+      ),
+      h.h3("Rollback and destroy"),
+      h.p(
+        "Before any deploy, rollback is local: revert the site or stack changes. After a future deploy, redeploy a reverted revision, or remove the prod stage resources with the destroy command after explicit approval and review of the plan:",
+      ),
+      h.pre(h.code("pnpm exec alchemy destroy --stage prod")),
     ),
     h.section.children(
       h.h2("Documentation links"),
