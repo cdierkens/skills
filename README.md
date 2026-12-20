@@ -101,7 +101,7 @@ Gates are risk-based. Quick work skips discovery and planning gates; hard blocke
 - `src/core/`: discovery, validation, install targets, tracker adapter, contracts, guardrails, stats helpers, and catalog generation
 - `src/skill-scripts/`: TypeScript sources for skill scripts, bundled to `skills/.../scripts/*.mjs`
 - `evals/<id>/`: eval scenarios and experiment records
-- `site/src/generated/skills.json`: generated catalog data for the docs site
+- `site/`: Effect UI docs source, generated catalog data, and Vite static build output
 - `docs/`: plan, SDLC map, risks, measurement and eval protocols, ADRs
 
 ## Commands
@@ -114,6 +114,9 @@ pnpm dev catalog --write
 pnpm dev catalog --check
 pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]
 pnpm dev link --check
+pnpm docs:dev
+pnpm docs:build
+pnpm run typecheck:site
 pnpm lint
 pnpm typecheck
 pnpm test
@@ -121,7 +124,7 @@ pnpm build
 pnpm check
 ```
 
-`pnpm check` runs lint, typecheck, tests, build, validate, catalog freshness, and generated-bundle freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+`pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 ## Documentation map
 
@@ -136,7 +139,11 @@ pnpm check
 
 ## Docs site and deployment
 
-The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). No live deployment exists yet. The Effect UI docs site and Alchemy Cloudflare stack are being added in follow-up changes, and this README remains a standalone entry point until they land. Catalog regeneration writes both the README block above and `site/src/generated/skills.json` from the same shipped skill source.
+The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). The docs site lives in `site/` and uses Effect UI with Vite static prerender. Run `pnpm docs:dev` for local preview and `pnpm docs:build` to write static HTML for all six pages into `site/dist`; neither command needs a backend or Cloudflare credentials. `pnpm run typecheck:site` typechecks the site TypeScript and Vite config.
+
+Canonical URL, root base path `/`, and the GitHub repository URL used for internal doc links live in `site/src/config.ts`. Changing the canonical URL later means editing that config and the README URL. Catalog regeneration writes both the README block above and `site/src/generated/skills.json` from the same shipped skill source, and the site Skills page reads that generated data.
+
+No live deployment exists yet. The Alchemy Cloudflare stack is follow-up work, and no Cloudflare credentials, deploy, or DNS change has been run. This README remains a standalone entry point until deployment documentation lands.
 
 ## License
 

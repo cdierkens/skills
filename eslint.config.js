@@ -9,6 +9,8 @@ export default tseslint.config(
       "dist",
       "node_modules",
       "coverage",
+      "site/dist",
+      "site/node_modules",
       "skills/**",
       "drafts/**",
       "deprecated/**",

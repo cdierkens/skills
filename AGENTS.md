@@ -30,13 +30,16 @@ pnpm dev list
 pnpm dev catalog --write
 pnpm dev catalog --check
 pnpm dev link
+pnpm docs:dev
+pnpm docs:build
+pnpm run typecheck:site
 pnpm lint
 pnpm check
 ```
 
 Repository tooling, docs, and deployment require Node.js 24.11.1 or newer (`>=24.11.1`). Installed skill scripts keep their Node.js 22 or newer runtime prerequisite.
 
-`pnpm check` runs lint, typecheck, tests, build, validate, catalog freshness, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+`pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 ## Effect guardrails (mandatory)
 

@@ -163,6 +163,9 @@ pnpm skills build
 pnpm skills link [--check] [--target <name>]... [--all-targets] [--project]
 pnpm skills list [--json | --markdown]
 pnpm skills catalog --write | --check
+pnpm docs:dev
+pnpm docs:build
+pnpm run typecheck:site
 pnpm check
 ```
 
@@ -173,7 +176,8 @@ pnpm check
 - `link --check` is a local-only, read-only diagnostic and never creates target directories or changes links or files. It accepts the same target flags and defaults as `link` but cannot be combined with `--force`. It prints one summary line per selected target (`<target> <dir>: <current> current, <missing> missing, <mismatched> mismatched, <stale> stale, <collisions> collisions`) followed immediately by `missing`, `mismatched`, `stale`, and `collision` detail lines in that category order and sorted by ID within category; read errors and CLI failures go to stderr. It exits 0 only when every selected target is clean and exits 1 for drift, missing target directories, collisions, or read errors. `pnpm check` and CI do not run this check, and mutating `link` remains the repair path.
 - `list` walks `skills/` only. It is the human-readable and JSON listing command.
 - `catalog` walks `skills/` only through the shared discovery and frontmatter path and is the single generated source for the README catalog block and `site/src/generated/skills.json`, sorted by bucket then ID. `--write` updates both outputs and requires exactly one start marker and one end marker in order in `README.md`; `--check` writes nothing and fails when either output drifts or `README.md` markers are invalid.
-- `pnpm check` runs lint, typecheck, tests, build, validate, catalog freshness, and a clean-diff check for generated bundles. CI runs the same command.
+- `site/` is the public docs site using Effect UI from the root `effect` dependency with Vite static prerender, not a second docs framework or package boundary. `site/src/config.ts` centralizes canonical URL, base `/`, and the GitHub doc-link URL helper. `docs:dev` runs the local server, `docs:build` writes static HTML for the six focused pages plus internal GitHub doc links into `site/dist`, and `typecheck:site` checks the site TypeScript and Vite config.
+- `pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and a clean-diff check for generated bundles. CI runs the same command.
 
 ## Paths considered
 

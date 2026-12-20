@@ -1,0 +1,101 @@
+import { Html } from "effect/ui/html";
+
+import { githubDocUrl, siteConfig } from "../config";
+
+const commands = [
+  { command: "pnpm dev validate", meaning: "Check skills, frontmatter, links, eval scenarios, and script mappings." },
+  { command: "pnpm dev list [--json | --markdown]", meaning: "List shipped skills." },
+  { command: "pnpm dev catalog --write", meaning: "Update the README catalog block and site/src/generated/skills.json from skills/**/SKILL.md." },
+  { command: "pnpm dev catalog --check", meaning: "Fail on catalog drift or invalid README markers without writing." },
+  { command: "pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]", meaning: "Symlink shipped skills into global or project target directories." },
+  { command: "pnpm dev link --check", meaning: "Read-only installed link freshness diagnostic; exits 0 only when every selected target is clean." },
+  { command: "pnpm dev build", meaning: "Bundle skill script sources into committed .mjs bundles." },
+  { command: "pnpm docs:dev", meaning: "Run the local Effect UI docs dev server." },
+  { command: "pnpm docs:build", meaning: "Build the static Effect UI docs site into site/dist." },
+  { command: "pnpm run typecheck:site", meaning: "Typecheck the docs site TypeScript and Vite config." },
+  { command: "pnpm check", meaning: "Run lint, typecheck, tests, site build, CLI build, validate, catalog freshness, and generated-bundle freshness." },
+] as const;
+
+const docLinks = [
+  { label: "docs/PLAN.md", path: "docs/PLAN.md", summary: "Accepted layout, tooling design, and distribution options." },
+  { label: "docs/SDLC.md", path: "docs/SDLC.md", summary: "Stage map, right-sized routes, adversarial challenges, and human gates." },
+  { label: "docs/adr/", path: "docs/adr/", summary: "Accepted architecture and process decisions." },
+  { label: "docs/MEASUREMENT.md", path: "docs/MEASUREMENT.md", summary: "Report schema, evidence, uncertainty, and human-review rules." },
+  { label: "docs/EVALS.md", path: "docs/EVALS.md", summary: "Acceptance scenarios and paired experiment protocol." },
+  { label: "docs/RISKS.md", path: "docs/RISKS.md", summary: "Known failure modes and mitigations." },
+] as const;
+
+export function ReferencePage<M>(h: Html.H<M>) {
+  return h.div(
+    h.h1("Reference"),
+    h.p.class("lede").children(
+      "CLI commands, repository layout, and links to the owning docs.",
+    ),
+    h.section.children(
+      h.h2("CLI commands"),
+      h.div.class("table-wrap").children(
+        h.table(
+          h.thead(h.tr(h.th("Command"), h.th("What it does"))),
+          h.tbody(
+            commands.map((item) =>
+              h.tr.key(item.command).children(
+                h.td(h.code(item.command)),
+                h.td(item.meaning),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+    h.section.children(
+      h.h2("Buckets and layout"),
+      h.ul(
+        h.li(h.code("skills/<bucket>/<id>/SKILL.md"), ": shipped skills in bootstrap, sdlc, engineering, and meta."),
+        h.li(h.code("drafts/<id>/"), ": experiments, never installed."),
+        h.li(h.code("deprecated/<id>/"), ": retired skills with history in deprecated/README.md."),
+        h.li(h.code("src/core/"), ": discovery, validation, install targets, tracker adapter, contracts, guardrails, stats helpers, and catalog generation."),
+        h.li(h.code("src/skill-scripts/"), ": TypeScript sources for skill scripts, bundled to skills/.../scripts/*.mjs."),
+        h.li(h.code("evals/<id>/"), ": eval scenarios and experiment records."),
+        h.li(h.code("site/"), ": Effect UI docs source, generated catalog data, and Vite build output."),
+        h.li(h.code("docs/"), ": plan, SDLC map, risks, measurement and eval protocols, ADRs."),
+      ),
+    ),
+    h.section.children(
+      h.h2("Docs site"),
+      h.p(
+        "The docs site lives in this repository under site/ and uses Effect UI with Vite static prerender. Canonical URL, root base path, and GitHub doc-link base come from site/src/config.ts. The canonical URL is ",
+        h.a.attr("href", siteConfig.canonicalUrl).children(siteConfig.canonicalUrl),
+        ".",
+      ),
+      h.pre(
+        h.code(
+          "pnpm docs:dev\npnpm docs:build\npnpm run typecheck:site",
+        ),
+      ),
+      h.p(
+        "pnpm docs:build writes static HTML for every page into site/dist with no backend or network credentials. No live deployment exists yet; the Alchemy Cloudflare stack is follow-up work.",
+      ),
+    ),
+    h.section.children(
+      h.h2("Documentation links"),
+      h.p("Internal repo docs open through configured GitHub repository URLs."),
+      h.div.class("table-wrap").children(
+        h.table(
+          h.thead(h.tr(h.th("Document"), h.th("Purpose"))),
+          h.tbody(
+            docLinks.map((doc) =>
+              h.tr.key(doc.path).children(
+                h.td(
+                  h.a
+                    .attr("href", githubDocUrl(doc.path))
+                    .children(doc.label),
+                ),
+                h.td(doc.summary),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
