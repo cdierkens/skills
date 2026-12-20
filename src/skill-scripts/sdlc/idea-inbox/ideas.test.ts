@@ -185,6 +185,7 @@ describe("idea inbox CLI slice 1", () => {
       }
 
       writeFileSync(join(root, "notes.md"), "notes\n", "utf8");
+      const absolutePath = join(root, "notes.md");
       const malformed = yield* run(root, [
         "add",
         "--title",
@@ -192,7 +193,7 @@ describe("idea inbox CLI slice 1", () => {
         "--source",
         "session:1",
         "--link",
-        join(root, "notes.md"),
+        absolutePath,
       ]);
       expect(malformed.exitCode).toBe(1);
       expect(readIdeas(root)).toBe(before);
@@ -206,6 +207,17 @@ describe("idea inbox CLI slice 1", () => {
         "../notes#1",
       ]);
       expect(badPromotion.exitCode).toBe(1);
+      expect(readIdeas(root)).toBe(before);
+      const absolutePromotion = yield* run(root, [
+        "add",
+        "--title",
+        "Refs",
+        "--source",
+        "session:1",
+        "--promoted-to",
+        absolutePath,
+      ]);
+      expect(absolutePromotion.exitCode).toBe(1);
       expect(readIdeas(root)).toBe(before);
 
       const malformedFile = "# Ideas\n\n## Inbox\n\n- [ ] legacy\n";
@@ -241,16 +253,28 @@ describe("idea inbox CLI slice 1", () => {
       expect(readIdeas(root)).toContain("- promoted_to: #45");
 
       const raw = readIdeas(root);
+      writeFileSync(join(root, "notes.md"), "notes\n", "utf8");
       writeIdeas(
         root,
         raw.replace(
           "- title: Issue ref",
-          "- title: Issue ref\n- link: /tmp/absolute.md",
+          `- title: Issue ref\n- link: ${join(root, "notes.md")}`,
         ),
       );
       const badLink = yield* run(root, ["check"]);
       expect(badLink.exitCode).toBe(1);
       expect(badLink.stderr).toContain("invalid-link");
+
+      writeIdeas(
+        root,
+        raw.replace(
+          "- promoted_to: #45",
+          `- promoted_to: ${join(root, "notes.md")}`,
+        ),
+      );
+      const badAbsolutePromotion = yield* run(root, ["check"]);
+      expect(badAbsolutePromotion.exitCode).toBe(1);
+      expect(badAbsolutePromotion.stderr).toContain("invalid-promoted-to");
     }),
   );
 
@@ -435,7 +459,19 @@ describe("idea inbox CLI slice 1", () => {
       expect(validateBody("body\n### heading").error).toContain("level 1 to 3");
       expect(validateBody("```\n### inside\n```").error).toBeUndefined();
       expect(validateBody("```\ncode\n``` trailing").error).toContain("unclosed");
+      expect(validateBody("~~~\n### inside\n~~~").error).toBeUndefined();
       expect(validateBody("~~~\ncode\n").error).toContain("unclosed");
+      expect(validateBody("   ### indented").error).toContain("level 1 to 3");
+      expect(validateBody("###").error).toContain("level 1 to 3");
+      const tildeParsed = parseIdeas(
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n~~~\n### not a heading\n~~~\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      expect(tildeParsed.diagnostics).toEqual([]);
+      expect(tildeParsed.entries[0]?.body).toContain("### not a heading");
+      const indented = parseIdeas(
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n   ### indented heading\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      expect(indented.diagnostics.some((item) => item.code === "invalid-entry-heading")).toBe(true);
       const two = parseIdeas(
         "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\nBody\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n## Next\n\n## Parked\n\n## Done\n",
       );

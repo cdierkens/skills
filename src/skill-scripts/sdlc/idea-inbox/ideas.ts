@@ -135,7 +135,7 @@ export function validateBody(rawBody: string): BodyValidation {
     if (fence === undefined) {
       if (marker !== undefined) {
         fence = marker;
-      } else if (/^#{1,3}\s/.test(line)) {
+      } else if (headingMatch(line) !== undefined) {
         return {
           error: `body line contains a level 1 to 3 heading: ${line.trim()}`,
         };
@@ -190,8 +190,22 @@ function trimBlankLines(lines: readonly string[]): string {
 }
 
 const metadataPattern = /^-\s+(date|source|title|link|promoted_to):\s*(.*)$/;
-const entryHeadingPattern = /^###\s+(.+)$/;
 const legacyPattern = /^\s*-\s+\[[ xX]\]\s+/;
+
+interface HeadingMatch {
+  level: number;
+  text: string;
+}
+
+function headingMatch(line: string): HeadingMatch | undefined {
+  const trimmed = line.replace(/[ \t]+$/, "");
+  const match = /^ {0,3}(#{1,3})(?:[ \t]+(.*))?$/.exec(trimmed);
+  if (match === null) return undefined;
+  return {
+    level: (match[1] ?? "").length,
+    text: (match[2] ?? "").trim(),
+  };
+}
 const idPattern = /^IDEA-\d{3,}$/;
 const trackerRefPattern = /^#\d+$/;
 const qualifiedRefPattern = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)#\d+$/;
@@ -233,8 +247,9 @@ export function parseIdeas(raw: string): ParseResult {
       index += 1;
       continue;
     }
-    if (/^#\s+/.test(line)) {
-      if (line.trim() === "# Ideas" && !titleSeen) {
+    const heading = headingMatch(line);
+    if (heading?.level === 1) {
+      if (heading.text === "Ideas" && !titleSeen) {
         titleSeen = true;
       } else {
         diagnostics.push(diagnostic("unknown-section", index + 1, `unknown title heading: ${line.trim()}`));
@@ -242,13 +257,12 @@ export function parseIdeas(raw: string): ParseResult {
       index += 1;
       continue;
     }
-    if (/^##\s+/.test(line)) {
-      const heading = line.replace(/^##\s+/, "").trim();
-      const section = sectionByHeading[heading];
+    if (heading?.level === 2) {
+      const section = sectionByHeading[heading.text];
       if (section === undefined) {
         diagnostics.push(diagnostic("unknown-section", index + 1, `unknown section heading: ${line.trim()}`));
       } else if (seenSections.has(section)) {
-        diagnostics.push(diagnostic("duplicate-section", index + 1, `duplicate section: ${heading}`));
+        diagnostics.push(diagnostic("duplicate-section", index + 1, `duplicate section: ${heading.text}`));
       } else {
         seenSections.add(section);
         currentSection = section;
@@ -263,7 +277,7 @@ export function parseIdeas(raw: string): ParseResult {
       index += 1;
       continue;
     }
-    if (/^###\s+/.test(line)) {
+    if (heading?.level === 3) {
       if (currentSection === undefined) {
         diagnostics.push(
           diagnostic("entry-outside-section", index + 1, "entry appears before a valid section heading"),
@@ -271,19 +285,19 @@ export function parseIdeas(raw: string): ParseResult {
         index += 1;
         continue;
       }
-      const heading = entryHeadingPattern.exec(line)?.[1]?.trim() ?? "";
-      if (!idPattern.test(heading)) {
+      if (!idPattern.test(heading.text)) {
         diagnostics.push(
           diagnostic("invalid-entry-heading", index + 1, `invalid entry heading "${line.trim()}"`),
         );
         index += 1;
         continue;
       }
-      if (seenIds.has(heading)) {
-        diagnostics.push(diagnostic("duplicate-id", index + 1, `duplicate entry ID ${heading}`));
+      const id = heading.text;
+      if (seenIds.has(id)) {
+        diagnostics.push(diagnostic("duplicate-id", index + 1, `duplicate entry ID ${id}`));
       }
-      seenIds.add(heading);
-      const parsed = parseEntryBlock(lines, index, currentSection, heading);
+      seenIds.add(id);
+      const parsed = parseEntryBlock(lines, index, currentSection, id);
       diagnostics.push(...parsed.diagnostics);
       if (parsed.entry !== undefined) {
         const key = normalizeTitle(parsed.entry.title);
@@ -445,7 +459,7 @@ function parseEntryBlock(
       index += 1;
       break;
     }
-    if (/^#{1,3}\s/.test(line)) break;
+    if (headingMatch(line) !== undefined) break;
     const match = metadataPattern.exec(line);
     if (match !== null) {
       const key = match[1] ?? "";
@@ -500,7 +514,7 @@ function parseEntryBlock(
     let fenceLine = 0;
     while (index < lines.length) {
       const line = at(lines, index);
-      if (fence === undefined && /^#{1,3}\s/.test(line)) break;
+      if (fence === undefined && headingMatch(line) !== undefined) break;
       const marker = fenceMarker(line);
       if (fence === undefined && marker !== undefined) {
         fence = marker;
