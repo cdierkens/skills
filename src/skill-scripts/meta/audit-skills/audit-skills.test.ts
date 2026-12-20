@@ -1,7 +1,14 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -172,6 +179,40 @@ describe("parseAuditArgs", () => {
   );
 });
 
+describe("committed bundle", () => {
+  it("runs through a symlinked skill directory", () => {
+    const temp = tempRepo();
+    const linkedSkill = join(temp, "audit-skills");
+    symlinkSync(
+      join(process.cwd(), "skills", "meta", "audit-skills"),
+      linkedSkill,
+      "dir",
+    );
+    const fixtureRoot = join(
+      process.cwd(),
+      "evals",
+      "audit-skills",
+      "fixtures",
+      "clean-skill",
+    );
+    const result = spawnSync(
+      process.execPath,
+      [
+        join(linkedSkill, "scripts", "audit-skills.mjs"),
+        "--root",
+        fixtureRoot,
+        "--skill",
+        "clean-skill",
+      ],
+      { encoding: "utf8" },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain('"ok": true');
+    expect(result.stdout).toContain('"id": "clean-skill"');
+  });
+});
+
 describe("auditRepo", () => {
   it.effect("passes a clean promoted skill with every check recorded", () =>
     Effect.gen(function* () {
@@ -270,6 +311,27 @@ describe("auditRepo", () => {
       expect(
         skill?.checks.find((check) => check.id === "layout.links")?.status,
       ).toBe("fail");
+    }),
+  );
+
+  it.effect("flags quoted unsupported frontmatter keys", () =>
+    Effect.gen(function* () {
+      const root = tempRepo();
+      writeSkill(root, "skills/meta/demo-skill", "demo-skill", {
+        extra: '"version": 1\n',
+      });
+      writeScenarios(root, "demo-skill");
+      const result = yield* live(auditRepo({ root }));
+      const frontmatter = result.skills[0]?.findings.filter(
+        (item) => item.rule === "layout.frontmatter",
+      );
+      expect(
+        frontmatter?.some(
+          (item) =>
+            item.message.includes("unsupported field") &&
+            item.message.includes("version"),
+        ),
+      ).toBe(true);
     }),
   );
 
@@ -568,6 +630,43 @@ describe("auditRepo", () => {
     }),
   );
 
+  it.effect("marks experiment design not_run when an experiment fails to decode", () =>
+    Effect.gen(function* () {
+      const root = validRepo();
+      writeFile(root, "evals/demo-skill/experiments/bad.json", "{not json");
+      const result = yield* live(auditRepo({ root }));
+      const skill = result.skills[0];
+      const experiments = skill?.checks.find(
+        (check) => check.id === "eval.experiments",
+      );
+      expect(experiments?.status).toBe("fail");
+      const design = skill?.checks.find(
+        (check) => check.id === "eval.experiment-design",
+      );
+      expect(design?.status).toBe("not_run");
+      expect(design?.evidence).toContain("bad.json");
+      expect(design?.evidence).toContain("could not be decoded");
+    }),
+  );
+
+  it.effect("marks experiment design not_run when experiments is a file", () =>
+    Effect.gen(function* () {
+      const root = validRepo();
+      writeFile(root, "evals/demo-skill/experiments", "not a directory");
+      const result = yield* live(auditRepo({ root }));
+      const skill = result.skills[0];
+      const experiments = skill?.checks.find(
+        (check) => check.id === "eval.experiments",
+      );
+      expect(experiments?.status).toBe("fail");
+      const design = skill?.checks.find(
+        (check) => check.id === "eval.experiment-design",
+      );
+      expect(design?.status).toBe("not_run");
+      expect(design?.evidence).toContain("not a directory");
+    }),
+  );
+
   it.effect("rejects unknown experiment scenarios and run declarations", () =>
     Effect.gen(function* () {
       const root = validRepo();
@@ -658,6 +757,19 @@ describe("auditRepo", () => {
 
       writeFile(
         root,
+        "skills/meta/demo-skill/scripts/helper.mjs",
+        `${banner}export const helper = 2;\n`,
+      );
+      result = yield* live(auditRepo({ root }));
+      skill = result.skills[0];
+      expect(result.ok).toBe(true);
+      expect(
+        skill?.checks.find((check) => check.id === "layout.scripts")
+          ?.status,
+      ).toBe("pass");
+
+      writeFile(
+        root,
         "skills/meta/demo-skill/scripts/leak.ts",
         "export const leak = 1;\n",
       );
@@ -688,6 +800,11 @@ describe("auditRepo", () => {
         skill?.checks.find((check) => check.id === "measurement.report-policy")
           ?.status,
       ).toBe("fail");
+      const missingFields = skill?.findings.find(
+        (item) => item.rule === "measurement.report-fields",
+      );
+      expect(missingFields?.message).toContain("skill");
+      expect(missingFields?.message).toContain("subject");
 
       const completeBody = [
         "# Demo",
@@ -709,6 +826,24 @@ describe("auditRepo", () => {
         skill?.checks.find((check) => check.id === "measurement.report-fields")
           ?.status,
       ).toBe("pass");
+    }),
+  );
+
+  it.effect("ignores incidental ReportSchema mentions without report emission", () =>
+    Effect.gen(function* () {
+      const root = validRepo();
+      writeSkill(root, "skills/meta/demo-skill", "demo-skill", {
+        body:
+          "# Demo\n\n## Follow-up candidates\n\n- Title: Check notes | Source: session:2026-12-19\n\n`ReportSchema` version 1 is unchanged.\n",
+      });
+      const result = yield* live(auditRepo({ root }));
+      expect(result.ok).toBe(true);
+      const skill = result.skills[0];
+      const reportFields = skill?.checks.find(
+        (check) => check.id === "measurement.report-fields",
+      );
+      expect(reportFields?.status).toBe("pass");
+      expect(reportFields?.evidence).toContain("does not emit");
     }),
   );
 
@@ -758,6 +893,51 @@ describe("auditRepo", () => {
           item.message.includes('unknown bucket "misc"'),
         ),
       ).toBe(true);
+    }),
+  );
+
+  it.effect("audits every shipped skill when no skill filter is given", () =>
+    Effect.gen(function* () {
+      const root = join(
+        process.cwd(),
+        "evals",
+        "audit-skills",
+        "fixtures",
+        "library-scope",
+      );
+      const result = yield* live(auditRepo({ root }));
+      expect(result.ok).toBe(true);
+      expect(result.skills.map((skill) => skill.id)).toEqual([
+        "alpha-check",
+        "beta-check",
+      ]);
+      expect(result.summary.skills).toBe(2);
+      expect(result.summary.checks).toBe(auditCheckIds.length * 2);
+    }),
+  );
+
+  it.effect("reports only medium findings for the partial fixture", () =>
+    Effect.gen(function* () {
+      const root = join(
+        process.cwd(),
+        "evals",
+        "audit-skills",
+        "fixtures",
+        "partial-findings",
+      );
+      const result = yield* live(
+        auditRepo({ root, skillId: "soft-finding" }),
+      );
+      expect(result.ok).toBe(false);
+      expect(result.summary.bySeverity).toEqual({
+        critical: 0,
+        high: 0,
+        low: 0,
+        medium: 1,
+      });
+      expect(result.summary.failedChecks).toBe(1);
+      expect(result.summary.notRunChecks).toBe(0);
+      expect(result.skills[0]?.findings[0]?.rule).toBe("layout.structure");
     }),
   );
 });

@@ -6,7 +6,7 @@ import {
   type PlatformError,
   Schema,
 } from "effect";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { isPromotedBucket, skillIdPattern } from "../../../core/buckets";
 import { ExperimentSchema, ScenarioFileSchema } from "../../../core/contracts";
@@ -110,6 +110,7 @@ const allowedTopLevelDirectories = new Set(["assets", "references", "scripts"]);
 
 const requiredReportTokens = [
   "schemaVersion",
+  "skill",
   "skillVersion",
   "subject",
   "outcome",
@@ -136,6 +137,8 @@ interface AuditContext {
   mappings: readonly ScriptMapping[];
   root: string;
 }
+
+type EntrypointMeta = ImportMeta & { readonly main?: boolean };
 
 export function auditRepo(
   options: AuditOptions,
@@ -478,7 +481,7 @@ function auditSkill(
           "description must not contain XML tags",
         );
       }
-      const unknownKeys = frontmatterKeys(record.raw).filter(
+      const unknownKeys = parsed.value.keys.filter(
         (key) => !allowedFrontmatterKeys.has(key),
       );
       if (unknownKeys.length > 0) {
@@ -679,8 +682,8 @@ function auditSkill(
     });
 
     const combinedText = markdownDocs.map((doc) => doc.text).join("\n");
-    const hasReportSignal =
-      /docs\/reports\/|\.report\.json\b|\bReportSchema\b/.test(combinedText);
+    const reportSections = collectReportSections(combinedText);
+    const hasReportSignal = reportSections.length > 0;
     if (!hasReportSignal) {
       if (/(^|\n)##\s+Handoff\b|\bHand off to\b/.test(combinedText)) {
         add(
@@ -708,8 +711,14 @@ function auditSkill(
           "report-emitting skill must name a report path matching docs/reports/<name>.report.json",
         );
       }
+      const declaredFields = new Set<string>();
+      for (const section of reportSections) {
+        for (const field of section.fields) {
+          declaredFields.add(field);
+        }
+      }
       const missingFields = requiredReportTokens.filter(
-        (token) => !combinedText.includes(token),
+        (token) => !declaredFields.has(token),
       );
       if (missingFields.length > 0) {
         add(
@@ -973,12 +982,18 @@ function checkEvals(options: {
         relativePosix(root, experimentsDir, path),
         "experiments path must be a directory",
       );
+      notRun.set(
+        "eval.experiment-design",
+        "experiments path is not a directory; experiment design could not be evaluated",
+      );
       return;
     }
     const entries = [
       ...(yield* fs.readDirectoryEntries(experimentsDir)),
     ].sort((left, right) => left.name.localeCompare(right.name));
     let experimentCount = 0;
+    let decodedExperimentCount = 0;
+    const undecodedExperimentPaths: string[] = [];
     const seenExperimentIds = new Map<string, string>();
     for (const entry of entries) {
       if (entry.type !== "File" || !entry.name.endsWith(".json")) continue;
@@ -1004,8 +1019,10 @@ function checkEvals(options: {
           rel,
           `invalid experiment: ${decoded.message}`,
         );
+        undecodedExperimentPaths.push(rel);
         continue;
       }
+      decodedExperimentCount += 1;
       const experiment = decoded.value;
       if (experiment.skill !== record.id) {
         add(
@@ -1180,9 +1197,24 @@ function checkEvals(options: {
         }
       }
     }
+    if (undecodedExperimentPaths.length > 0) {
+      notRun.set(
+        "eval.experiment-design",
+        `experiment record(s) could not be decoded: ${undecodedExperimentPaths.join(", ")}; experiment design could not be evaluated`,
+      );
+    }
     if (experimentCount === 0) {
       passEvidence.set("eval.experiments", "no experiments recorded");
       passEvidence.set("eval.experiment-design", "no experiments recorded");
+    } else if (undecodedExperimentPaths.length === 0) {
+      passEvidence.set(
+        "eval.experiments",
+        `${decodedExperimentCount} experiment record(s) decoded`,
+      );
+      passEvidence.set(
+        "eval.experiment-design",
+        `${decodedExperimentCount} experiment record(s) evaluated`,
+      );
     }
   });
 }
@@ -1308,24 +1340,61 @@ function checkScripts(options: {
   });
 }
 
-function frontmatterKeys(raw: string): string[] {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw);
-  if (!match) return [];
-  const block = match[1] ?? "";
-  const keys: string[] = [];
-  for (const line of block.split(/\r?\n/)) {
-    const keyMatch = /^([A-Za-z0-9_-]+)\s*:/.exec(line);
-    if (keyMatch?.[1] !== undefined) {
-      keys.push(keyMatch[1]);
+function collectReportSections(
+  text: string,
+): { fields: Set<string>; text: string }[] {
+  const lines = text.split(/\r?\n/);
+  const sections: { fields: Set<string>; text: string }[] = [];
+  let skipUntil = -1;
+  for (let index = 0; index < lines.length; index += 1) {
+    if (index <= skipUntil) continue;
+    const line = lines[index] ?? "";
+    const writeReport =
+      /\b(?:write|create|produce)\b[^\n]*docs\/reports\/[^\n`]*\.report\.json/i.test(
+        line,
+      );
+    const reportHeading =
+      /^##\s+(?:\d+\.\s+)?(?:Report|Write (?:the )?report)\b/i.test(line);
+    if (!writeReport && !reportHeading) continue;
+    let end = lines.length;
+    for (let cursor = index + 1; cursor < lines.length; cursor += 1) {
+      if (/^##\s+/.test(lines[cursor] ?? "")) {
+        end = cursor;
+        break;
+      }
+    }
+    const start = writeReport ? index : index + 1;
+    const sectionText = lines.slice(start, end).join("\n");
+    const fields = declaredReportFields(sectionText);
+    if (!writeReport && !fields.has("schemaVersion")) continue;
+    sections.push({ fields, text: sectionText });
+    skipUntil = end - 1;
+  }
+  return sections;
+}
+
+function declaredReportFields(section: string): Set<string> {
+  const fields = new Set<string>();
+  for (const line of section.split(/\r?\n/)) {
+    const bullet = /^\s*[-*]\s+`([A-Za-z][A-Za-z0-9.]*)`\s*:/.exec(line);
+    if (bullet?.[1] !== undefined) {
+      fields.add(bullet[1]);
+      if (/\bevidence\b/.test(line)) fields.add("evidence");
+    }
+    if (/\buse\s+(?:these\s+)?fields\b/i.test(line)) {
+      for (const match of line.matchAll(/`([A-Za-z][A-Za-z0-9.]*)`/g)) {
+        if (match[1] !== undefined) fields.add(match[1]);
+      }
     }
   }
-  return keys;
+  return fields;
 }
 
 function isEntrypoint(): boolean {
+  const meta: EntrypointMeta = import.meta;
+  if (meta.main !== undefined) return meta.main;
   const entry = process.argv[1];
-  if (entry === undefined) return false;
-  return pathToFileURL(entry).href === import.meta.url;
+  return entry !== undefined && fileURLToPath(import.meta.url) === entry;
 }
 
 function lineNumberAt(text: string, index: number): number {

@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect";
-import { parseDocument } from "yaml";
+import { isMap, isScalar, parseDocument } from "yaml";
 
 import { errorMessage, firstLine, FrontmatterError } from "./errors";
 
@@ -12,6 +12,7 @@ const FrontmatterSchema = Schema.Struct({
 export interface ParsedSkill {
   body: string;
   data: SkillFrontmatter;
+  keys: readonly string[];
 }
 
 export interface SkillFrontmatter {
@@ -43,6 +44,13 @@ export function parseFrontmatter(
           message: `invalid YAML: ${firstLine(yamlError.message)}`,
         }),
       );
+    }
+    const keys: string[] = [];
+    if (isMap(document.contents)) {
+      for (const pair of document.contents.items) {
+        const key = pair.key;
+        keys.push(String(isScalar(key) ? key.value : key));
+      }
     }
     const rawData = yield* Effect.try({
       catch: (error) =>
@@ -83,6 +91,6 @@ export function parseFrontmatter(
       name,
       ...(disableModelInvocation !== undefined ? { disableModelInvocation } : {}),
     };
-    return { body: match[2] ?? "", data };
+    return { body: match[2] ?? "", data, keys };
   });
 }

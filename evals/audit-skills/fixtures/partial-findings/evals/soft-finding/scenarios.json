@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "skill": "soft-finding",
+  "scenarios": [
+    {
+      "id": "valid-note",
+      "skill": "soft-finding",
+      "title": "Valid note passes",
+      "prompt": "Check this note before sharing.",
+      "rubric": [
+        { "id": "runs-check", "description": "Reads the target note and checks its title." },
+        { "id": "reports-pass", "description": "Reports pass with the checked file path." }
+      ],
+      "tags": ["happy-path"]
+    },
+    {
+      "id": "missing-title",
+      "skill": "soft-finding",
+      "title": "Missing title fails",
+      "prompt": "Check this note where the title is missing.",
+      "rubric": [
+        { "id": "finds-title", "description": "Reports the missing title." }
+      ],
+      "tags": ["edge-case"]
+    },
+    {
+      "id": "missing-note",
+      "skill": "soft-finding",
+      "title": "Missing note stops cleanly",
+      "prompt": "Check the note file at the path I gave when it does not exist.",
+      "rubric": [
+        { "id": "blocks-cleanly", "description": "Reports the missing file without inventing check results." }
+      ],
+      "tags": ["failure-mode"]
+    }
+  ]
+}

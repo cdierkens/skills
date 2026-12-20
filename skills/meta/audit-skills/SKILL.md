@@ -41,7 +41,7 @@ The script checks these rule groups:
 
 - `layout.path`, `layout.id`, `layout.frontmatter`, `layout.size`: promoted bucket placement, lowercase kebab-case ID, frontmatter fields and limits, and the 500-line limit.
 - `layout.structure`, `layout.links`, `layout.portability`, `layout.style`: allowed skill-folder entries, one-level-deep references, valid internal links, no machine-specific paths, and no em dashes.
-- `layout.scripts`: referenced `scripts/*.mjs` bundles exist with matching sources, generated bundles match sources, and no TypeScript leaks into the skill folder.
+- `layout.scripts`: referenced `scripts/*.mjs` bundles exist with matching source mappings and generated banners, and no TypeScript leaks into the skill folder. Bundle freshness against TypeScript source stays with the repository `pnpm check` build check; this audit does not compare bundle contents to source.
 - `eval.scenarios`, `eval.scenario-fields`, `eval.fixtures`: `evals/<id>/scenarios.json` exists, decodes, has at least three valid scenarios, and every fixture exists under `evals/<id>/fixtures/`.
 - `eval.experiments`, `eval.experiment-design`: experiment records decode, reference declared scenarios, conditions, models, and harnesses, pair conditions on the same scenarios, repeat to the planned count, and record skill version and a positive detectable effect.
 - `measurement.report-fields`, `measurement.report-policy`: skills that emit reports or hand off work name a `docs/reports/` report path, carry the complete report field shapes and metrics names, and state the calibration and human-review rules.

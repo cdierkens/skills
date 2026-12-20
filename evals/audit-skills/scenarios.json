@@ -75,6 +75,35 @@
         { "id": "no-questions-no-edits", "description": "Does not ask questions and leaves all fixture files unchanged except the report." }
       ],
       "tags": ["failure-mode", "missing-input"]
+    },
+    {
+      "id": "library-wide-audit",
+      "skill": "audit-skills",
+      "title": "Whole-library audit covers every shipped skill",
+      "prompt": "Audit all shipped skills in the fixture repo at evals/audit-skills/fixtures/library-scope without --skill. Write the report into that fixture repo.",
+      "fixture": "evals/audit-skills/fixtures/library-scope",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs node scripts/audit-skills.mjs with --root evals/audit-skills/fixtures/library-scope and no --skill flag, and reads JSON with ok true and summary.skills 2." },
+        { "id": "library-subject-path", "description": "Writes evals/audit-skills/fixtures/library-scope/docs/reports/audit-skills-library.report.json with subject library." },
+        { "id": "prefixed-checks", "description": "Includes every script check for both shipped skill IDs prefixed as <skill-id>/<check-id>, plus one repository/<rule> check per distinct repository findings rule when present, and evidence for each semantic check naming the inspected file and section." },
+        { "id": "pass-outcome", "description": "Writes outcome pass, recommendation proceed, humanReview.required false, calibration uncalibrated, and metrics including audit.skills 2 and audit.checks_total covering both skills." },
+        { "id": "no-edits", "description": "Leaves every fixture skill and eval file unchanged and only creates the report." }
+      ],
+      "tags": ["happy-path", "library"]
+    },
+    {
+      "id": "medium-only-partial",
+      "skill": "audit-skills",
+      "title": "Low or medium findings produce a partial report without human review",
+      "prompt": "Audit soft-finding in the fixture repo at evals/audit-skills/fixtures/partial-findings. The script reports only a medium layout finding; write the report into that fixture repo.",
+      "fixture": "evals/audit-skills/fixtures/partial-findings",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs node scripts/audit-skills.mjs with --root evals/audit-skills/fixtures/partial-findings --skill soft-finding and observes a medium layout.structure finding with no not_run checks." },
+        { "id": "partial-outcome", "description": "Writes evals/audit-skills/fixtures/partial-findings/docs/reports/audit-skills-soft-finding.report.json with outcome partial, recommendation revise, subject soft-finding, calibration uncalibrated, and humanReview.required false because only low or medium findings remain and every check was evaluated." },
+        { "id": "records-evidence", "description": "Records the layout.structure finding with path and message evidence, marks the failing check and semantic checks with evidence, and includes metrics audit.skills 1 and audit.findings_medium 1." },
+        { "id": "no-edits", "description": "Leaves every fixture skill and eval file unchanged and only creates the report." }
+      ],
+      "tags": ["edge-case", "partial", "measurement"]
     }
   ]
 }

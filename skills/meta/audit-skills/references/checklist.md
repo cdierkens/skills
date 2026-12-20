@@ -14,7 +14,7 @@ Sources: `docs/PLAN.md` (layout, buckets, scripts, measurement), `AGENTS.md`.
 - `layout.links`: markdown links resolve inside the skill folder. Links from `SKILL.md` point at files no deeper than one level below the skill folder.
 - `layout.portability`: instructions use forward-slash relative paths and avoid machine-specific home paths or absolute paths into this repository.
 - `layout.style`: no em dashes in instructions or prose.
-- `layout.scripts`: `SKILL.md` tells the agent to run `node scripts/<name>.mjs` from the skill directory and never points at TypeScript source. Every referenced bundle exists and has a source in `src/skill-scripts/<bucket>/<id>/<name>.ts`. Every bundle has the generated banner. No `.ts` files sit in the skill folder. Script output is deterministic, machine-readable JSON where an agent consumes it, and exit codes carry success or failure.
+- `layout.scripts`: `SKILL.md` tells the agent to run `node scripts/<name>.mjs` from the skill directory and never points at TypeScript source. Every referenced bundle exists and has a source in `src/skill-scripts/<bucket>/<id>/<name>.ts`. Every bundle has the generated banner. The audit checks references, source mappings, and banners; the repository build check owns bundle freshness against TypeScript source. No `.ts` files sit in the skill folder. Script output is deterministic, machine-readable JSON where an agent consumes it, and exit codes carry success or failure.
 
 Semantic layout checks:
 
