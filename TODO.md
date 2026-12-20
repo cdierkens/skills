@@ -109,7 +109,7 @@ The docs site and README slice is implemented and merged: PR #30 added the gener
 - [x] SDLC slice: `write-spec`, `split-tickets`, `implement-ticket`, `review-change`
 - [ ] SDLC follow-ups: generated artifact indexes and generated report contract copies
 - [x] Meta skill: `write-skill` initial version with acceptance scenarios
-- [ ] Meta skill: audit existing skills against layout, eval, and measurement rules
+- [x] Meta skill: audit existing skills against layout, eval, and measurement rules
 
 ## Tracker and CLI dependencies
 

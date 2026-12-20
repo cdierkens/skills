@@ -101,7 +101,7 @@ skills/<bucket>/<id>/
 - `bootstrap`: one-time setup or configuration in a target repo or machine. Write config files, vendor upstream skills or repos, install a toolchain.
 - `sdlc`: repeatable workflow that moves a unit of work through a stage or loop and changes an artifact state. Spec, tickets, implementation, review, triage, release, and end-to-end bugfix flows belong here.
 - `engineering`: craft references and rules applied inside any stage. Comments, TypeScript and Effect conventions, TDD, debugging technique, testing, domain modeling, and code design belong here.
-- `meta`: authoring and maintaining the skill library and agent instructions. `write-skill`, `audit-skill`, and `writing-for-agents` belong here.
+- `meta`: authoring and maintaining the skill library and agent instructions. `write-skill`, `audit-skills`, and `writing-for-agents` belong here.
 - `productivity` (not created yet): general workflows not tied to software delivery. Add it only when the first skill lands that genuinely has no home in the four above.
 
 Each bucket gets a short `README.md` with its charter and a "not here" list. The charter is what settles a placement argument.
@@ -127,7 +127,7 @@ If a skill straddles two buckets, split it by action rather than letting one ski
 | `write-spec`, `split-tickets`, `implement-ticket`, `review-change`, `cut-release` | `sdlc` vs `engineering` | `sdlc`. They advance a work item through a stage. |
 | `tdd`, `testing`, `diagnose-bug`, `domain-language`, `limited-comments` | `sdlc` vs `engineering` | `engineering`. Craft guidance used inside stages. If a bugfix skill is an end-to-end workflow that owns tickets and PRs, it is `sdlc` instead. |
 | `setup-release-ci` vs `cut-release` | `bootstrap` vs `sdlc` | One-time CI configuration in `bootstrap`; per-release action in `sdlc`. |
-| `write-skill`, `audit-skill`, `writing-for-agents` | `meta` vs `engineering` | `meta`. Authoring skills and agent-facing docs. |
+| `write-skill`, `audit-skills`, `writing-for-agents` | `meta` vs `engineering` | `meta`. Authoring skills and agent-facing docs. |
 | `retro` vs `tune-agent-setup` | `sdlc` vs `meta` | Do not make one vague retro skill. A delivery retro is `sdlc`; changing AGENTS.md or skills is `meta`. |
 | `handoff`, `research`, `grill-me`, `teach` | `sdlc` vs future `productivity` | Generic versions go to `productivity` when that bucket exists. Software-specific variants stay in `sdlc`. |
 | `write-docs` | `sdlc` vs `engineering` vs `meta` | Name the artifact. Release docs and README workflow in `sdlc`; code documentation rules in `engineering`; agent-doc authoring in `meta`. |
