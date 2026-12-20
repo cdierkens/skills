@@ -43,9 +43,11 @@ interface ParsedCommand {
   format: string | undefined;
   help: boolean;
   link: string | undefined;
+  positionals: string[];
   promotedTo: string | undefined;
   root: string | undefined;
   source: string | undefined;
+  status: string | undefined;
   title: string | undefined;
 }
 
@@ -210,6 +212,14 @@ const idPattern = /^IDEA-\d{3,}$/;
 const trackerRefPattern = /^#\d+$/;
 const qualifiedRefPattern = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)#\d+$/;
 
+interface CompactEntry {
+  date: string;
+  id: string;
+  source: string;
+  status: Section;
+  title: string;
+}
+
 interface EntryBuilder {
   bodyLines: string[];
   date: string;
@@ -224,6 +234,12 @@ interface EntryBuilder {
   sourceLine: number;
   title: string;
   titleLine: number;
+}
+
+interface InboxLoad {
+  diagnostics: Diagnostic[];
+  entries: Entry[];
+  missing: boolean;
 }
 
 interface ReferenceValidation {
@@ -332,6 +348,16 @@ export function parseIdeas(raw: string): ParseResult {
   return { diagnostics, entries, fieldLines };
 }
 
+function compactEntry(entry: Entry): CompactEntry {
+  return {
+    date: entry.date,
+    id: entry.id,
+    source: entry.source,
+    status: entry.section,
+    title: entry.title,
+  };
+}
+
 function formatDiagnostics(diagnostics: readonly Diagnostic[], format: string): string {
   const sorted = [...diagnostics].sort(
     (left, right) => left.line - right.line || left.code.localeCompare(right.code),
@@ -362,6 +388,35 @@ function isValidTrackerRef(reference: string): boolean {
   return !/^\.+$/.test(owner) && !/^\.+$/.test(repo);
 }
 
+function loadInbox(
+  root: string,
+  filePath: string,
+): Effect.Effect<
+  InboxLoad,
+  PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const exists = yield* fs.exists(filePath);
+    if (!exists) {
+      return {
+        diagnostics: [diagnostic("missing-file", 0, "IDEAS.md does not exist; run ideas init")],
+        entries: [],
+        missing: true,
+      };
+    }
+    const raw = yield* fs.readFileString(filePath);
+    const parsedDoc = parseIdeas(raw);
+    const refs = yield* validateReferences(root, parsedDoc.entries, parsedDoc.fieldLines);
+    return {
+      diagnostics: [...parsedDoc.diagnostics, ...refs.diagnostics],
+      entries: parsedDoc.entries,
+      missing: false,
+    };
+  });
+}
+
 function newBuilder(idLine: number): EntryBuilder {
   return {
     bodyLines: [],
@@ -388,9 +443,11 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
     format: undefined,
     help: false,
     link: undefined,
+    positionals: [],
     promotedTo: undefined,
     root: undefined,
     source: undefined,
+    status: undefined,
     title: undefined,
   };
   let index = 0;
@@ -421,6 +478,11 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
       if (value === undefined) return { command: undefined, error: "--format requires a value" };
       result.format = value;
       index += 1;
+    } else if (arg === "--status") {
+      const value = argv[index + 1];
+      if (value === undefined) return { command: undefined, error: "--status requires a value" };
+      result.status = value;
+      index += 1;
     } else if (arg === "--title" || arg === "--source" || arg === "--body" || arg === "--link" || arg === "--promoted-to") {
       const value = argv[index + 1];
       if (value === undefined) return { command: undefined, error: `${arg} requires a value` };
@@ -435,7 +497,7 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
     } else if (result.command === undefined) {
       result.command = arg;
     } else {
-      return { command: undefined, error: `Unexpected argument "${arg}"` };
+      result.positionals.push(arg);
     }
     index += 1;
   }
@@ -584,6 +646,51 @@ function parseEntryBlock(
   };
 }
 
+function renderBrief(entries: readonly Entry[]): string {
+  return entries
+    .map((entry) =>
+      [entry.id, entry.date, entry.section, entry.title, entry.source].join("\t"),
+    )
+    .join("\n");
+}
+
+function renderEntriesJson(entries: readonly Entry[]): string {
+  return JSON.stringify({ entries: entries.map(compactEntry) }, null, 2);
+}
+
+function renderEntryJson(entry: Entry): string {
+  return JSON.stringify(
+    {
+      entry: {
+        body: entry.body,
+        date: entry.date,
+        id: entry.id,
+        link: entry.link ?? null,
+        promoted_to: entry.promotedTo ?? null,
+        source: entry.source,
+        status: entry.section,
+        title: entry.title,
+      },
+    },
+    null,
+    2,
+  );
+}
+
+function renderFullEntry(entry: Entry): string {
+  const lines = [
+    `### ${entry.id}`,
+    `- date: ${entry.date}`,
+    `- source: ${entry.source}`,
+    `- title: ${entry.title}`,
+    `- status: ${entry.section}`,
+  ];
+  if (entry.link !== undefined) lines.push(`- link: ${entry.link}`);
+  if (entry.promotedTo !== undefined) lines.push(`- promoted_to: ${entry.promotedTo}`);
+  if (entry.body !== "") lines.push("", entry.body);
+  return lines.join("\n");
+}
+
 function validateReferences(
   root: string,
   entries: readonly Entry[],
@@ -644,9 +751,13 @@ function validateReferences(
 }
 
 const usage =
-  "Usage: node scripts/ideas.mjs <init|add|check> [options]\n" +
+  "Usage: node scripts/ideas.mjs <init|add|list|show|search|move|check> [options]\n" +
   "  init [--force] [--root <repo-root>]\n" +
   "  add --title <text> --source <text> [--body <text>] [--link <ref>] [--promoted-to <ref>] [--root <repo-root>]\n" +
+  "  list [--status inbox|next|parked|done|all] [--format brief|json] [--root <repo-root>]\n" +
+  "  show <id> [--format full|json] [--root <repo-root>]\n" +
+  "  search <query> [--format brief|json] [--root <repo-root>]\n" +
+  "  move <id> <next|parked|done> [--root <repo-root>]\n" +
   "  check [--format text|json] [--root <repo-root>]";
 
 export function mainProgram(
@@ -686,7 +797,15 @@ export function runIdeas(
     if (command.command === undefined) {
       return { exitCode: 1, stderr: usage, stdout: "" };
     }
-    if (command.command !== "init" && command.command !== "add" && command.command !== "check") {
+    if (
+      command.command !== "init" &&
+      command.command !== "add" &&
+      command.command !== "list" &&
+      command.command !== "show" &&
+      command.command !== "search" &&
+      command.command !== "move" &&
+      command.command !== "check"
+    ) {
       return { exitCode: 1, stderr: `Unknown command "${command.command}"\n${usage}`, stdout: "" };
     }
     const root = path.resolve(command.root ?? process.cwd());
@@ -701,7 +820,16 @@ export function runIdeas(
     const filePath = path.join(root, fileLabel);
 
     if (command.command === "init") {
-      if (command.title !== undefined || command.source !== undefined || command.body !== undefined || command.link !== undefined || command.promotedTo !== undefined || command.format !== undefined) {
+      if (
+        command.positionals.length > 0 ||
+        command.status !== undefined ||
+        command.title !== undefined ||
+        command.source !== undefined ||
+        command.body !== undefined ||
+        command.link !== undefined ||
+        command.promotedTo !== undefined ||
+        command.format !== undefined
+      ) {
         return { exitCode: 1, stderr: `init does not accept add or check options`, stdout: "" };
       }
       const exists = yield* fs.exists(filePath);
@@ -721,7 +849,12 @@ export function runIdeas(
     }
 
     if (command.command === "add") {
-      if (command.force || command.format !== undefined) {
+      if (
+        command.positionals.length > 0 ||
+        command.status !== undefined ||
+        command.force ||
+        command.format !== undefined
+      ) {
         return { exitCode: 1, stderr: "add accepts --title, --source, --body, --link, --promoted-to", stdout: "" };
       }
       if (command.title === undefined) return { exitCode: 1, stderr: "--title is required", stdout: "" };
@@ -796,8 +929,179 @@ export function runIdeas(
       return { exitCode: 0, stderr: "", stdout: id };
     }
 
+    if (command.command === "list") {
+      if (
+        command.positionals.length > 0 ||
+        command.force ||
+        command.title !== undefined ||
+        command.source !== undefined ||
+        command.body !== undefined ||
+        command.link !== undefined ||
+        command.promotedTo !== undefined
+      ) {
+        return { exitCode: 1, stderr: "list accepts --status and --format", stdout: "" };
+      }
+      const status = command.status ?? "all";
+      if (!["all", "done", "inbox", "next", "parked"].includes(status)) {
+        return { exitCode: 1, stderr: "--status must be inbox, next, parked, done, or all", stdout: "" };
+      }
+      const format = command.format ?? "brief";
+      if (format !== "brief" && format !== "json") {
+        return { exitCode: 1, stderr: "--format must be brief or json", stdout: "" };
+      }
+      const loaded = yield* loadInbox(root, filePath);
+      if (loaded.missing) return { exitCode: 1, stderr: "IDEAS.md does not exist; run ideas init first.", stdout: "" };
+      if (loaded.diagnostics.length > 0) {
+        return { exitCode: 1, stderr: formatDiagnostics(loaded.diagnostics, "text"), stdout: "" };
+      }
+      const filtered = loaded.entries.filter(
+        (entry) => status === "all" || entry.section === status,
+      );
+      return {
+        exitCode: 0,
+        stderr: "",
+        stdout: format === "json" ? renderEntriesJson(filtered) : renderBrief(filtered),
+      };
+    }
+
+    if (command.command === "show") {
+      if (
+        command.positionals.length !== 1 ||
+        command.status !== undefined ||
+        command.force ||
+        command.title !== undefined ||
+        command.source !== undefined ||
+        command.body !== undefined ||
+        command.link !== undefined ||
+        command.promotedTo !== undefined
+      ) {
+        return { exitCode: 1, stderr: "show accepts <id> and --format", stdout: "" };
+      }
+      const format = command.format ?? "full";
+      if (format !== "full" && format !== "json") {
+        return { exitCode: 1, stderr: "--format must be full or json", stdout: "" };
+      }
+      const id = command.positionals[0] ?? "";
+      const loaded = yield* loadInbox(root, filePath);
+      if (loaded.missing) return { exitCode: 1, stderr: "IDEAS.md does not exist; run ideas init first.", stdout: "" };
+      if (loaded.diagnostics.length > 0) {
+        return { exitCode: 1, stderr: formatDiagnostics(loaded.diagnostics, "text"), stdout: "" };
+      }
+      const entry = loaded.entries.find((item) => item.id === id);
+      if (entry === undefined) {
+        return { exitCode: 1, stderr: `Entry not found: ${id}`, stdout: "" };
+      }
+      return {
+        exitCode: 0,
+        stderr: "",
+        stdout: format === "json" ? renderEntryJson(entry) : renderFullEntry(entry),
+      };
+    }
+
+    if (command.command === "search") {
+      if (
+        command.positionals.length !== 1 ||
+        command.status !== undefined ||
+        command.force ||
+        command.title !== undefined ||
+        command.source !== undefined ||
+        command.body !== undefined ||
+        command.link !== undefined ||
+        command.promotedTo !== undefined
+      ) {
+        return { exitCode: 1, stderr: "search accepts <query> and --format", stdout: "" };
+      }
+      const format = command.format ?? "brief";
+      if (format !== "brief" && format !== "json") {
+        return { exitCode: 1, stderr: "--format must be brief or json", stdout: "" };
+      }
+      const query = (command.positionals[0] ?? "").trim();
+      if (query === "") {
+        return { exitCode: 1, stderr: "search query must not be empty", stdout: "" };
+      }
+      const lowered = query.toLowerCase();
+      const loaded = yield* loadInbox(root, filePath);
+      if (loaded.missing) return { exitCode: 1, stderr: "IDEAS.md does not exist; run ideas init first.", stdout: "" };
+      if (loaded.diagnostics.length > 0) {
+        return { exitCode: 1, stderr: formatDiagnostics(loaded.diagnostics, "text"), stdout: "" };
+      }
+      const matches = loaded.entries.filter(
+        (entry) =>
+          entry.title.toLowerCase().includes(lowered) ||
+          entry.source.toLowerCase().includes(lowered) ||
+          entry.body.toLowerCase().includes(lowered),
+      );
+      return {
+        exitCode: 0,
+        stderr: "",
+        stdout: format === "json" ? renderEntriesJson(matches) : renderBrief(matches),
+      };
+    }
+
+    if (command.command === "move") {
+      if (
+        command.positionals.length !== 2 ||
+        command.status !== undefined ||
+        command.force ||
+        command.format !== undefined ||
+        command.title !== undefined ||
+        command.source !== undefined ||
+        command.body !== undefined ||
+        command.link !== undefined ||
+        command.promotedTo !== undefined
+      ) {
+        return { exitCode: 1, stderr: "move accepts <id> <next|parked|done>", stdout: "" };
+      }
+      const id = command.positionals[0] ?? "";
+      const target = command.positionals[1] ?? "";
+      if (target !== "next" && target !== "parked" && target !== "done") {
+        return { exitCode: 1, stderr: "move target must be next, parked, or done", stdout: "" };
+      }
+      const loaded = yield* loadInbox(root, filePath);
+      if (loaded.missing) return { exitCode: 1, stderr: "IDEAS.md does not exist; run ideas init first.", stdout: "" };
+      if (loaded.diagnostics.length > 0) {
+        return { exitCode: 1, stderr: formatDiagnostics(loaded.diagnostics, "text"), stdout: "" };
+      }
+      const entry = loaded.entries.find((item) => item.id === id);
+      if (entry === undefined) {
+        return { exitCode: 1, stderr: `Entry not found: ${id}`, stdout: "" };
+      }
+      if (target !== "done") {
+        const normalized = normalizeTitle(entry.title);
+        const collision = loaded.entries.find(
+          (item) =>
+            item.line !== entry.line &&
+            item.section !== "done" &&
+            normalizeTitle(item.title) === normalized,
+        );
+        if (collision !== undefined) {
+          return {
+            exitCode: 1,
+            stderr: `Move would duplicate non-Done title matching ${collision.id}; no change written.`,
+            stdout: "",
+          };
+        }
+      }
+      const targetSection: Section =
+        target === "next" ? "next" : target === "parked" ? "parked" : "done";
+      const updated = loaded.entries.map((item) =>
+        item.line === entry.line ? { ...item, section: targetSection } : item,
+      );
+      yield* writeAtomic(filePath, renderIdeas(updated));
+      return { exitCode: 0, stderr: "", stdout: `Moved ${entry.id} to ${targetSection}` };
+    }
+
     if (command.command === "check") {
-      if (command.force || command.title !== undefined || command.source !== undefined || command.body !== undefined || command.link !== undefined || command.promotedTo !== undefined) {
+      if (
+        command.positionals.length > 0 ||
+        command.status !== undefined ||
+        command.force ||
+        command.title !== undefined ||
+        command.source !== undefined ||
+        command.body !== undefined ||
+        command.link !== undefined ||
+        command.promotedTo !== undefined
+      ) {
         return { exitCode: 1, stderr: "check accepts --format text|json", stdout: "" };
       }
       const format = command.format ?? "text";

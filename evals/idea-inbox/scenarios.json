@@ -69,6 +69,34 @@
         { "id": "no-side-effects", "description": "Does not initialize the file, edit entries, create issues, or call the network or gh." }
       ],
       "tags": ["failure-mode", "precondition"]
+    },
+    {
+      "id": "query-compact",
+      "skill": "idea-inbox",
+      "title": "List, show, and search return compact shapes",
+      "prompt": "List my inbox in brief and JSON, show IDEA-001 as JSON, and search for the done phrase.",
+      "fixture": "evals/idea-inbox/fixtures/query-compact.md",
+      "rubric": [
+        { "id": "list-compact", "description": "List defaults to all and brief with only ID, date, status, title, and source; JSON uses the documented entries array." },
+        { "id": "show-json", "description": "Show IDEA-001 JSON has the documented entry keys, null link/promoted_to, and preserved body." },
+        { "id": "search-done", "description": "Search matches case-insensitively across title, source, and body including Done entries and returns compact fields." },
+        { "id": "no-bodies-brief", "description": "Brief list and search never print entry bodies and malformed files are refused." }
+      ],
+      "tags": ["happy-path", "query"]
+    },
+    {
+      "id": "human-move-promotion",
+      "skill": "idea-inbox",
+      "title": "Human-authorized move and promotion respect duplicate rules",
+      "prompt": "Move IDEA-001 to Done, try moving IDEA-002 to Next, and add a new idea with promoted_to owner/repo#42.",
+      "fixture": "evals/idea-inbox/fixtures/human-move-promotion.md",
+      "rubric": [
+        { "id": "move-done", "description": "Moves IDEA-001 to Done preserving fields and body despite the title match." },
+        { "id": "duplicate-collision", "description": "Refuses moving IDEA-002 to Next because it would duplicate a non-Done title, with no file write." },
+        { "id": "human-promotion", "description": "Adds the new idea with human-authorized promoted_to owner/repo#42, which agents never set without that authorization." },
+        { "id": "no-issues", "description": "Does not create issues, branches, or network or gh calls." }
+      ],
+      "tags": ["happy-path", "move"]
     }
   ]
 }
