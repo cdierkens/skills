@@ -193,7 +193,8 @@ const metadataPattern = /^-\s+(date|source|title|link|promoted_to):\s*(.*)$/;
 const entryHeadingPattern = /^###\s+(.+)$/;
 const legacyPattern = /^\s*-\s+\[[ xX]\]\s+/;
 const idPattern = /^IDEA-\d{3,}$/;
-const trackerRefPattern = /^(?:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+#\d+|#\d+)$/;
+const trackerRefPattern = /^#\d+$/;
+const qualifiedRefPattern = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)#\d+$/;
 
 interface EntryBuilder {
   bodyLines: string[];
@@ -331,10 +332,20 @@ function formatDiagnostics(diagnostics: readonly Diagnostic[], format: string): 
 }
 
 function isPathInside(root: string, candidate: string, path: Path.Path): boolean {
+  if (candidate.trim() === "" || path.isAbsolute(candidate)) return false;
   const rootResolved = path.resolve(root);
   const resolved = path.resolve(rootResolved, candidate);
   if (resolved === rootResolved) return true;
   return resolved.startsWith(`${rootResolved}${path.sep}`);
+}
+
+function isValidTrackerRef(reference: string): boolean {
+  if (trackerRefPattern.test(reference)) return true;
+  const match = qualifiedRefPattern.exec(reference);
+  if (match === null) return false;
+  const owner = match[1] ?? "";
+  const repo = match[2] ?? "";
+  return !/^\.+$/.test(owner) && !/^\.+$/.test(repo);
 }
 
 function newBuilder(idLine: number): EntryBuilder {
@@ -591,7 +602,7 @@ function validateReferences(
           diagnostics.push(
             diagnostic("invalid-promoted-to", line, `promoted_to does not accept URLs: ${entry.promotedTo}`),
           );
-        } else if (trackerRefPattern.test(entry.promotedTo)) {
+        } else if (isValidTrackerRef(entry.promotedTo)) {
           // Tracker references are syntax-checked only, never fetched.
         } else if (
           entry.promotedTo.trim() === "" ||

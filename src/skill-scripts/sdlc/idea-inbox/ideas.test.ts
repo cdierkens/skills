@@ -72,6 +72,7 @@ describe("idea inbox CLI slice 1", () => {
     Effect.gen(function* () {
       const root = tempDir();
       writeFileSync(join(root, "notes.md"), "notes\n", "utf8");
+      writeFileSync(join(root, "link.md"), "linked\n", "utf8");
       const init = yield* run(root, ["init"]);
       expect(init.exitCode).toBe(0);
       expect(init.stdout).toContain("Initialized IDEAS.md");
@@ -110,12 +111,13 @@ describe("idea inbox CLI slice 1", () => {
         "--source",
         "session:2026-12-19",
         "--link",
-        "notes.md",
+        "link.md",
         "--promoted-to",
         "cdierkens/skills#14",
       ]);
       expect(second.exitCode).toBe(0);
       expect(second.stdout).toBe("IDEA-002");
+      expect(readIdeas(root)).toContain("- link: link.md");
       expect(readIdeas(root)).toContain("- promoted_to: cdierkens/skills#14");
 
       const checked = yield* run(root, ["check"]);
@@ -181,6 +183,74 @@ describe("idea inbox CLI slice 1", () => {
         expect(result.exitCode).toBe(1);
         expect(readIdeas(root)).toBe(before);
       }
+
+      writeFileSync(join(root, "notes.md"), "notes\n", "utf8");
+      const malformed = yield* run(root, [
+        "add",
+        "--title",
+        "Refs",
+        "--source",
+        "session:1",
+        "--link",
+        join(root, "notes.md"),
+      ]);
+      expect(malformed.exitCode).toBe(1);
+      expect(readIdeas(root)).toBe(before);
+      const badPromotion = yield* run(root, [
+        "add",
+        "--title",
+        "Refs",
+        "--source",
+        "session:1",
+        "--promoted-to",
+        "../notes#1",
+      ]);
+      expect(badPromotion.exitCode).toBe(1);
+      expect(readIdeas(root)).toBe(before);
+
+      const malformedFile = "# Ideas\n\n## Inbox\n\n- [ ] legacy\n";
+      writeIdeas(root, malformedFile);
+      const refused = yield* run(root, [
+        "add",
+        "--title",
+        "Blocked by malformed file",
+        "--source",
+        "session:1",
+      ]);
+      expect(refused.exitCode).toBe(1);
+      expect(readFileSync(join(root, "IDEAS.md"), "utf8")).toBe(malformedFile);
+    }),
+  );
+
+  it.effect("accepts #number promoted references and rejects non-conforming references in check", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      yield* run(root, ["init"]);
+      const added = yield* run(root, [
+        "add",
+        "--title",
+        "Issue ref",
+        "--source",
+        "session:1",
+        "--promoted-to",
+        "#45",
+      ]);
+      expect(added.exitCode).toBe(0);
+      const checked = yield* run(root, ["check"]);
+      expect(checked.exitCode).toBe(0);
+      expect(readIdeas(root)).toContain("- promoted_to: #45");
+
+      const raw = readIdeas(root);
+      writeIdeas(
+        root,
+        raw.replace(
+          "- title: Issue ref",
+          "- title: Issue ref\n- link: /tmp/absolute.md",
+        ),
+      );
+      const badLink = yield* run(root, ["check"]);
+      expect(badLink.exitCode).toBe(1);
+      expect(badLink.stderr).toContain("invalid-link");
     }),
   );
 
@@ -365,6 +435,13 @@ describe("idea inbox CLI slice 1", () => {
       expect(validateBody("body\n### heading").error).toContain("level 1 to 3");
       expect(validateBody("```\n### inside\n```").error).toBeUndefined();
       expect(validateBody("```\ncode\n``` trailing").error).toContain("unclosed");
+      expect(validateBody("~~~\ncode\n").error).toContain("unclosed");
+      const two = parseIdeas(
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\nBody\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      expect(two.entries.length).toBe(2);
+      expect(two.entries[0]?.body).toBe("Body");
+      expect(two.entries[1]?.title).toBe("Two");
     }),
   );
 
