@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "skill": "split-tickets",
+  "skillVersion": "git:deece42",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md, docs/plans/2026-12-19-idea-inbox.md, three issue drafts",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Spec status active; plan status active with passing challenge round 3 report and recommendation proceed; tracker config exists at docs/agents/issue-tracker.md."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three tickets map one-to-one to plan slices 1-3 in dependency order T1 -> T2 -> T3; each has title, spec/plan links, what to build, acceptance criteria, verification, blocked-by, and out-of-scope."
+    },
+    {
+      "id": "ticket-challenge",
+      "status": "pass",
+      "evidence": "Fresh tickets challenge round 2 passed with no findings at docs/reports/challenge-artifact-tickets-2026-12-19-idea-inbox-round-2.report.json."
+    },
+    {
+      "id": "issue-creation",
+      "status": "not_run",
+      "evidence": "No issues created; complete drafts shown for H3 approval before creation."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "No labels, milestones, project fields, or assignments were requested, so issue drafts omit them until approval.",
+      "impact": "low",
+      "validation": "Confirm optional labels at H3 if desired."
+    },
+    {
+      "text": "Each draft maps to the configured skill issue form fields: skill and outcome, when to use it, and done when.",
+      "impact": "low",
+      "validation": "Review at H3 before creation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Active spec and plan, passing plan and ticket challenges, and complete one-to-one draft coverage. Only H3 approval remains before issue creation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H3 ticket approval"]
+  },
+  "metrics": {
+    "tickets.drafted": 3
+  }
+}

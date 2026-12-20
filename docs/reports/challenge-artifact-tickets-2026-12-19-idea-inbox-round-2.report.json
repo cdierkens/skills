@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:b0ff4e2",
+  "subject": "Ticket drafts for docs/specs/2026-12-19-idea-inbox.md (supplied text)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "tickets-vertical",
+      "status": "pass",
+      "evidence": "Each draft maps to one plan slice and delivers an independently observable outcome end to end: T1 initializes, captures, validates, documents, and proves init/add/check with initial scenarios and a committed bundle (draft:5-23; plan:43-61); T2 adds compact query output and safe human movement with exact formats and collision rules (draft:25-40; plan:63-79); T3 adds the stage handoff convention, deterministic handoff proof, completion docs, remaining eval coverage, legacy normalization proof, and manual validation record (draft:42-57; plan:81-103). T3 bundles the plan Slice 3 completion items into one coherent workflow outcome and matches the challenge-passed plan slice."
+    },
+    {
+      "id": "tickets-criteria",
+      "status": "pass",
+      "evidence": "Acceptance criteria are testable and trace to spec requirements and plan slice criteria. T1 covers init/force behavior (draft:11; spec:44,62), add validation, optional body/link/promoted_to preservation, ID/date/human-only output, and duplicate non-Done title rejection with Done allowance (draft:12; spec:43-45,66-68), invalid body/reference/missing-file no-write refusal including promoted_to URL rejection (draft:13; spec:45,67,75), check validation and text/JSON diagnostics (draft:14; spec:47,49,71,74-75), the exact body round-trip fixture cases (draft:15; spec:65), legacy fixture errors and byte preservation with no auto-conversion and normalization text preservation (draft:16; spec:76), --root on implemented commands plus Node 22 guard and missing-node reporting (draft:17; spec:52-53,80), docs and initial eval topics (draft:18; spec:63-64,79), script tests, and build check (draft:19-20; spec:78,83). T2 covers list defaults/filters/format (draft:31; spec:46,69), show default full, --format full|json, null link/promoted_to and empty-string body, unknown ID failure (draft:32; spec:47,70-71), search default brief, format flags, case-insensitive substring across title/source/body including Done (draft:33; spec:47,70), move preservation and collision rules including Done allowance (draft:34; spec:48,73), malformed/legacy refusal and root/error exits (draft:35; spec:47,72,77), tests and eval additions (draft:36; spec:78-79), and docs/bundle check (draft:37; spec:79,83). T3 covers the five stage skill handoff sections and no-write/no-edit/ReportSchema rules (draft:48; spec:51,55,81), deterministic handoff test (draft:49; spec:81), skill docs and missing-runtime/bad-root/stage-handoff scenarios (draft:50; spec:52,79-80), combined Requirement 15 topic audit (draft:51; spec:54), legacy normalization fixture proof (draft:52; spec:76), TODO and manual validation record with no setup-repo/ReportSchema diff (draft:53; spec:57,82), and exact verification commands including 15-skill validation (draft:54-55; spec:83). Round 1 criteria findings F2 and F3 are resolved."
+    },
+    {
+      "id": "tickets-coverage",
+      "status": "pass",
+      "evidence": "All plan slices and Spec Requirements 1-19 are covered without duplicated or overlapping work: T1 owns Slice 1 and Requirements 1-6, 10-11, 14, 17, 19 for init/add/check plus initial skill/eval/bundle work (draft:5-23; plan:43-61); T2 owns Slice 2 and Requirements 7-10, 12, 14, 19 for list/show/search/move plus query/movement/promotion scenarios (draft:25-40; plan:63-79); T3 owns Slice 3 and Requirements 12-18 completion including the five stage skills, deterministic handoff check, full Requirement 15 scenario coverage audit, legacy normalization proof, TODO update, and manual validation report (draft:42-57; plan:81-103). Eval topic coverage now enumerates the required topics: T1 covers capture/init/check happy path, refusal of --force and --promoted-to, duplicate/body/reference/malformed/legacy diagnostics, and missing-file precondition (draft:18; spec:54; plan:50); T2 adds query compact/JSON and human movement/promotion coverage (draft:36; spec:54; plan:72); T3 adds missing-runtime, bad-root, and stage-handoff topics and checks the combined scenario set against every Requirement 15 topic (draft:50-51; spec:54; plan:88). Round 1 coverage finding F1 is resolved."
+    },
+    {
+      "id": "tickets-dependencies",
+      "status": "pass",
+      "evidence": "Dependency order T1 -> T2 -> T3 is declared at draft:3 and matches the plan Depends on entries (plan:60,78,102). T1 is Blocked by None (draft:22), T2 is blocked by T1 (draft:39), and T3 is blocked by T2 (draft:56). No cycles, missing prerequisites, or hidden critical-path branches exist."
+    },
+    {
+      "id": "tickets-independent",
+      "status": "pass",
+      "evidence": "Each draft carries its own When to use it, Spec and plan paths with slice title, What to build, acceptance criteria, Verification commands, Blocked by, and Out of scope (draft:5-23,25-40,42-57). With listed blockers cleared, no ticket needs context that exists only in this conversation. T3 names the external dierkens.dev IDEAS.md target already named in the spec and plan; its availability is recorded as an assumption, not a missing ticket input."
+    },
+    {
+      "id": "tickets-scope",
+      "status": "pass",
+      "evidence": "Boundaries match the spec and plan: T1 excludes list/show/search/move, stage handoff changes, setup-repo, ReportSchema, and ADR/H5 decisions (draft:23; plan:53); T2 excludes stage handoff, setup-repo, ReportSchema, ADR/H5, and tracker/network integration (draft:40; plan:72); T3 excludes CLI behavior changes beyond docs/tests plus setup-repo, ReportSchema, ADR/H5, and tracker/network work (draft:57; plan:103). No ticket includes out-of-scope work. The verification commands in T1-T3 match the plan slice verification commands (draft:21,38,54-55; plan:54-58,73-76,94-99)."
+    },
+    {
+      "id": "tickets-template",
+      "status": "pass",
+      "evidence": "The drafts state they map to the repo skill issue form fields (draft:3), and each draft includes Skill and outcome via What to build, a When to use it trigger, and Done when criteria via acceptance criteria and verification (draft:7-21,27-38,44-55). Each links the spec and plan paths, carries clear outcome and boundaries, and assumes no approval to create issues. This resolves round 1 finding F4 and matches .github/ISSUE_TEMPLATE/skill.yml:12-27 and docs/agents/issue-tracker.md:34."
+    },
+    {
+      "id": "tickets-execution",
+      "status": "pass",
+      "evidence": "The repo split-tickets workflow does not define HITL or AFK turn markers in its ticket draft fields (skills/sdlc/split-tickets/SKILL.md:24-33), and docs/SDLC.md applies them only where the workflow supports them, so their absence is not a defect. Human-only steps in the drafts are spec-mandated (--force, --promoted-to, move, and manual validation on copies) rather than needless human-only turns (spec:44,48,51,54,113). No draft assumes approval to create issues, and drafts remain supplied text with no issues created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev IDEAS.md file is outside this repository, so its availability and contents for T3 manual validation cannot be verified from repository state.",
+      "impact": "medium",
+      "validation": "Run T3 manual validation on a copy without editing the other repo, as the spec and plan require, and record both targets and observed counts in docs/reports/manual-validation-idea-inbox.md; stop if original ideas would be lost."
+    },
+    {
+      "text": "These implementation tickets for the skills repo map to the .github/ISSUE_TEMPLATE/skill.yml form rather than the bug or idea form.",
+      "impact": "low",
+      "validation": "Confirm at H3 which template or label the invoking workflow requests, and apply the configured template fields without inventing labels."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Read the supplied revised ticket drafts, active spec docs/specs/2026-12-19-idea-inbox.md, active plan docs/plans/2026-12-19-idea-inbox.md with its passing round-3 challenge report, existing round-1 ticket report, docs/agents/issue-tracker.md, .github/ISSUE_TEMPLATE/skill.yml, skills/sdlc/split-tickets/SKILL.md, src/core/contracts/report.ts, src/core/validate.ts, and repo skill layout at HEAD 5b013aa on branch feat/idea-inbox. This is round 2 for the tickets artifact key 2026-12-19-idea-inbox; round 1 returned revise with F1-F4, and each finding is addressed in the revised drafts. All checklist checks were evaluated with evidence and no supported finding remains.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.checks": 8,
+    "challenge.checks_failed": 0,
+    "challenge.findings": 0
+  }
+}
