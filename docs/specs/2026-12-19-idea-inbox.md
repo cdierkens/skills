@@ -1,6 +1,6 @@
 ---
 title: Idea inbox and capture-only follow-up workflow
-status: draft
+status: active
 date: 2026-12-19
 ---
 
