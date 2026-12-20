@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skill": "implement-ticket",
   "skillVersion": "git:169d73e71a644dba050cd0b9cde007a06410d345",
-  "subject": "cdierkens/skills#28 Build Effect UI static docs site and integrate checks",
+  "subject": "cdierkens/skills#28 Build Effect UI static docs site and integrate checks (review round 1 fixes)",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
@@ -10,6 +10,11 @@
       "id": "acceptance-criteria",
       "status": "pass",
       "evidence": "Implemented all 9 ticket acceptance criteria on branch feat/effect-ui-docs-site: root Vite + Effect UI static docs site under site/, centralized canonical/base/GitHub config, shared navigation and six focused pages with required content, generated Skills catalog grouped by bucket all 15 skills with source links, GitHub doc links with no relative docs/ links, docs-site tests, docs:dev/docs:build/typecheck:site scripts, check integration, README/AGENTS/PLAN/TODO updates, and ignored build/cache outputs."
+    },
+    {
+      "id": "review-fixes",
+      "status": "pass",
+      "evidence": "Addresses review-change-docs-site-28-round-1 findings: F1 docs-site test builds fresh output via Vite createBuilder into a temp outDir and `pnpm test` passes with site/dist absent; F2 derives canonical/repository URLs from site/src/config.ts in docs-site and README tests; F3 parses skills.html per data-bucket section and per-skill card to verify bucket membership, invocation, description, and source link."
     },
     {
       "id": "tests",

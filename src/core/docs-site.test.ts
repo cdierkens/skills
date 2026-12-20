@@ -1,12 +1,41 @@
-import { describe, expect, it } from "@effect/vitest";
+import { afterAll, beforeAll, describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createBuilder } from "vite";
+
+import { siteConfig } from "../../site/src/config";
 
 const root = process.cwd();
-const siteDist = join(root, "site", "dist");
-const canonicalUrl = "https://skills.dierkens.dev";
-const repositoryUrl = "https://github.com/cdierkens/skills";
+const canonicalUrl = siteConfig.canonicalUrl;
+const repositoryUrl = siteConfig.repositoryUrl;
+let siteDist = "";
+let tempRoot = "";
+
+beforeAll(async () => {
+  tempRoot = mkdtempSync(join(tmpdir(), "chris-skills-docs-site-"));
+  siteDist = join(tempRoot, "dist");
+  const builder = await createBuilder({
+    build: { emptyOutDir: true, outDir: siteDist },
+    configFile: join(root, "site", "vite.config.ts"),
+    logLevel: "silent",
+  });
+  await builder.buildApp();
+});
+
+afterAll(() => {
+  if (tempRoot !== "") {
+    rmSync(tempRoot, { force: true, recursive: true });
+  }
+});
 
 const pages = [
   { file: "index.html", path: "/", title: "Chris's Skills" },
@@ -87,9 +116,10 @@ describe("docs site", () => {
 
   it("centralizes canonical URL, root base path, and GitHub links in one config", () => {
     const config = readFileSync(join(root, "site", "src", "config.ts"), "utf8");
-    expect(config).toContain(canonicalUrl);
-    expect(config).toContain('basePath: "/"');
-    expect(config).toContain(repositoryUrl);
+    expect(siteConfig.basePath).toBe("/");
+    expect(config).toContain(`canonicalUrl: "${siteConfig.canonicalUrl}"`);
+    expect(config).toContain(`basePath: "${siteConfig.basePath}"`);
+    expect(config).toContain(`repositoryUrl: "${siteConfig.repositoryUrl}"`);
     expect(config).toContain("githubDocUrl");
     expect(config).not.toMatch(/astro|starlight/i);
   });
@@ -135,7 +165,7 @@ describe("docs site", () => {
     for (const text of [
       "Node.js 24.11.1",
       "Node.js 22",
-      "git clone https://github.com/cdierkens/skills.git",
+      `git clone ${siteConfig.repositoryUrl}.git`,
       "cd skills",
       "pnpm install",
       "pnpm dev link",
@@ -172,24 +202,43 @@ describe("docs site", () => {
       const buckets = [...new Set(catalog.skills.map((skill) => skill.bucket))];
       expect(buckets).toEqual(["bootstrap", "engineering", "meta", "sdlc"]);
       for (const bucket of buckets) {
-        const section = `data-bucket="${bucket}"`;
-        expect(html).toContain(section);
-        const bucketCount = catalog.skills.filter(
-          (skill) => skill.bucket === bucket,
-        ).length;
-        expect(html).toContain(`${bucketCount} skill`);
-      }
-      for (const skill of catalog.skills) {
-        expect(html).toContain(`data-skill-id="${skill.id}"`);
-        expect(html).toContain(skill.description);
-        expect(html).toContain(skill.path);
-        expect(html).toContain(
-          `href="${repositoryUrl}/blob/main/${skill.path}"`,
+        const bucketStart = html.indexOf(`data-bucket="${bucket}"`);
+        expect(bucketStart).toBeGreaterThan(-1);
+        const nextBucket = html.indexOf('data-bucket="', bucketStart + 1);
+        const bucketHtml = html.slice(
+          bucketStart,
+          nextBucket === -1 ? html.length : nextBucket,
         );
+        const bucketSkills = catalog.skills.filter(
+          (skill) => skill.bucket === bucket,
+        );
+        expect(bucketHtml).toContain(
+          `${bucketSkills.length} skill${bucketSkills.length === 1 ? "" : "s"}`,
+        );
+        for (const skill of bucketSkills) {
+          const cardStart = bucketHtml.indexOf(
+            `data-skill-id="${skill.id}"`,
+          );
+          expect(cardStart).toBeGreaterThan(-1);
+          const nextCard = bucketHtml.indexOf(
+            'data-skill-id="',
+            cardStart + 1,
+          );
+          const card = bucketHtml.slice(
+            cardStart,
+            nextCard === -1 ? bucketHtml.length : nextCard,
+          );
+          expect(card).toContain(skill.description);
+          expect(card).toContain(
+            `Invocation: <code>${skill.invocation}</code>`,
+          );
+          expect(card).toContain(skill.path);
+          expect(card).toContain(
+            `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${skill.path}"`,
+          );
+        }
       }
       expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(15);
-      expect(html).toContain("model-invoked");
-      expect(html).toContain("user-invoked");
     }),
   );
 
@@ -245,7 +294,9 @@ describe("docs site", () => {
       "docs/EVALS.md",
       "docs/RISKS.md",
     ]) {
-      expect(html).toContain(`href="${repositoryUrl}/blob/main/${docPath}"`);
+      expect(html).toContain(
+        `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${docPath}"`,
+      );
     }
   });
 

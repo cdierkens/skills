@@ -2,6 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { siteConfig } from "../../site/src/config";
+
 const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
 
 describe("README", () => {
@@ -15,9 +17,7 @@ describe("README", () => {
   });
 
   it("includes a copyable clone, install, link, and check quickstart", () => {
-    expect(readme).toContain(
-      "git clone https://github.com/cdierkens/skills.git",
-    );
+    expect(readme).toContain(`git clone ${siteConfig.repositoryUrl}.git`);
     expect(readme).toContain("cd skills");
     expect(readme).toContain("pnpm install");
     expect(readme).toContain("pnpm dev link");
@@ -26,7 +26,7 @@ describe("README", () => {
   });
 
   it("links the canonical docs site and internal documentation map", () => {
-    expect(readme).toContain("https://skills.dierkens.dev");
+    expect(readme).toContain(siteConfig.canonicalUrl);
     for (const target of [
       "[docs/SDLC.md](docs/SDLC.md)",
       "[docs/PLAN.md](docs/PLAN.md)",
