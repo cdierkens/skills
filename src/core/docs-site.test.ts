@@ -227,7 +227,7 @@ describe("docs site", () => {
     expect(projectSection).toContain("--target with --project");
   });
 
-  it.effect("renders the generated skills catalog grouped by bucket for every shipped skill", () =>
+  it.effect("renders the generated skills catalog and derived counts across pages", () =>
     Effect.gen(function* () {
       const raw = readFileSync(
         join(root, "site", "src", "generated", "skills.json"),
@@ -237,6 +237,7 @@ describe("docs site", () => {
         Schema.fromJsonString(SiteCatalogSchema),
       )(raw);
       expect(catalog.skills.length).toBeGreaterThan(0);
+      const count = catalog.skills.length;
       const html = readPage("skills.html");
       const buckets = [...new Set(catalog.skills.map((skill) => skill.bucket))];
       expect(buckets).toEqual(["bootstrap", "engineering", "meta", "sdlc"]);
@@ -277,8 +278,24 @@ describe("docs site", () => {
           );
         }
       }
-      expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(
-        catalog.skills.length,
+      expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(count);
+
+      const homeHtml = readPage("index.html");
+      expect(homeHtml).toContain(`Browse the ${count} skills`);
+      expect(homeHtml).toContain(`Browse all ${count} shipped skills`);
+      const faqHtml = readPage("faq.html");
+      expect(faqHtml).toContain(
+        `claude ~/.claude/skills: ${count} current, 0 missing`,
+      );
+      const gettingStartedHtml = readPage("getting-started.html");
+      expect(gettingStartedHtml).toContain(
+        `reports ${count} current, 0 missing`,
+      );
+      expect(gettingStartedHtml).toContain(
+        `Validated ${count} skill(s), 0 draft(s), 0 deprecated.`,
+      );
+      expect(gettingStartedHtml).toContain(
+        `Catalog is up to date (${count} skill(s)).`,
       );
     }),
   );
