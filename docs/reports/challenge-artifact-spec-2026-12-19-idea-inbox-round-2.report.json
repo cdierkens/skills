@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:cbe197a",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "The Problem section names ticket sprawl and lost ideas, ties them to the 2026-12-19 user report via the brief (docs/briefs/2026-12-19-idea-inbox.md:15-19) and discovery (docs/discoveries/2026-12-19-next-skills-slice.md:25,45-53), and explains the clean-tree gap in stage runs."
+    },
+    {
+      "id": "spec-success",
+      "status": "fail",
+      "evidence": "F5: the manual validation at docs/specs/2026-12-19-idea-inbox.md:29 still targets this repo's backlog with no IDEAS.md or legacy inbox source, while the brief records the dierkens.dev file as unverified external evidence (docs/briefs/2026-12-19-idea-inbox.md:67-69) and the spec non-goals exclude arbitrary note migration (spec:82). The CLI signals and checked-in fixture signal at spec:23-27 are otherwise measurable."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "F1: Requirements 4 and 11 leave whether agents may pass --force to init unresolved (spec:43,50). F3: the optional body boundary 'until the next heading' is ambiguous for Markdown bodies containing headings (spec:90) against the rewrite-without-loss requirement (spec:41). F4: the CLI invocation contract is incomplete for add title/source input and list/search format selection, while the success signal names --status and --format brief (spec:23-24,44-46). F6: Requirement 12 is compound and pins an internal source path (spec:51)."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "F2: Requirements 15 and 16 have no acceptance criterion for add/move refusal to write malformed files, check never auto-converting legacy entries, or setup-repo staying unchanged (spec:54-55); AC11 and AC13 do not cover them (spec:70,73). Requirement 13 eval topic coverage and Requirement 9 malformed ID rejection are also not covered by AC9 and AC12 (spec:48,52,68,72)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals at docs/specs/2026-12-19-idea-inbox.md:76-85 exclude hosted services, databases, automatic promotion, replacing GitHub Issues or discovery, cross-repo dashboards, arbitrary note migration, agent move/edit/delete permission, setup-repo scaffolding, and ReportSchema changes. The five named stage skill updates stay tied to the capture and clean-tree problem."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions at docs/specs/2026-12-19-idea-inbox.md:87-101 give reasons and rejected alternatives for root IDEAS.md, Markdown plus CLI over JSONL/SQLite/Dolt/hosted trackers, report-then-capture handoff over direct stage writes, human-only movement and promotion, offline reference validation, legacy normalization, and Node 22 runtime scope. Risks and rollback at lines 107-116 name concrete failure modes and mitigations."
+    },
+    {
+      "id": "spec-questions",
+      "status": "fail",
+      "evidence": "F1: Open questions at docs/specs/2026-12-19-idea-inbox.md:103-105 says None, but Requirements 4 and 11 present conflicting intent about agent use of init --force as settled. That permission question needs a decision before H2."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "F1: Requirement 4 allows --force replacement via an explicit flag in automation while Requirement 11 permits agents to run init and forbids them from deleting or editing entries (spec:43,50,60). F3: 'body until the next heading' (spec:90) leaves rewrite-without-loss (spec:41) undefined for bodies with headings. F5: manual validation on this repo's backlog (spec:29) conflicts with the brief's current-state finding that this repo has no IDEAS.md or legacy inbox and with the non-goal on arbitrary note migration (spec:82; docs/briefs/2026-12-19-idea-inbox.md:67-69)."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "fail",
+      "evidence": "F6: Requirement 12 bundles skill ownership, documentation topics, script filename, --root support, and source/test directory into one requirement and places the internal path src/skill-scripts/sdlc/idea-inbox/ in a requirement instead of Decisions or the plan (spec:51,98). The decisions otherwise distinguish chosen design from behavior."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md has frontmatter title, status: draft, and date: 2026-12-19 at the dated docs/specs path. The brief and discovery remain active, no shipped or superseded dated record was rewritten, and round 1 exists at docs/reports/challenge-artifact-spec-2026-12-19-idea-inbox-round-1.report.json, so this is round 2. Prior round-1 findings F1-F7 are addressed in the current spec text."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Requirement 4 allows `--force` to replace an existing IDEAS.md via an explicit flag in automation, and Requirement 11 allows agents to use `init` while forbidding agents from editing or deleting entries. Trigger: an unattended or automated agent runs `ideas init --force` on an existing inbox. Consequence: the command overwrites human-owned entries, contradicting the capture-only boundary and the risk mitigation, and the implementer cannot tell whether agent use of `--force` is allowed. Fix direction: state explicitly that `--force` is human-authorized only and agents never pass it, or define a trusted human-supplied invocation that excludes agent-composed commands; add an acceptance criterion or skill scenario for agent refusal and for the overwrite confirmation path.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:43 (Requirement 4 permits --force by explicit flag in automation), :50 (Requirement 11 allows agents to use init and forbids delete/edit), :60 (AC1 only asserts --force behavior); docs/briefs/2026-12-19-idea-inbox.md:19 (human-owned inbox with capture-only agent access)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 4 and 11; Acceptance criteria AC1; Open questions"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Several stated requirements have no acceptance criterion. Requirement 15 says check never auto-converts legacy entries and add/move refuse to write malformed files, and Requirement 16 says setup-repo does not scaffold or edit IDEAS.md, but AC11 only covers legacy errors and lossless normalization and AC13 covers only the five stage skills. Requirement 13's eval topics (capture-only behavior, human movement and promotion, malformed or duplicate entries, missing runtime or root paths) are reduced in AC12 to a scenario count, and Requirement 9's malformed-ID rejection is missing from AC9. Trigger: an implementation lets add or move rewrite a legacy file, lets setup-repo call ideas init, or ships three unrelated eval scenarios; all listed criteria can still pass. Consequence: verify-change cannot catch legacy file corruption, unrequested setup-repo scaffolding, or missing eval coverage, so the spec can be marked complete while violating its requirements. Fix direction: add acceptance criteria for setup-repo unchanged, add/move exit non-zero without writing on malformed or legacy files, check never auto-converting entries, malformed ID rejection, and eval scenario coverage of the four named topics, or narrow the requirements to match the tested behavior.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:48,52,54-55,68,70,72,73; skills/sdlc/write-spec/SKILL.md:46,104 (singular testable requirements with acceptance criteria)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Acceptance criteria; Requirements 9, 13, 15, 16"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "The entry format says an optional Markdown body extends 'until the next heading', but Markdown bodies can contain headings and the terminator is undefined. Trigger: an entry body contains a `#### Notes` subheading or a `###` example line, then add or move parses and rewrites the file. Consequence: the parser may cut the body short or treat heading-like body text as a new entry, losing content despite Requirement 2's rewrite-without-loss guarantee. Fix direction: define the exact entry terminator (for example the next level-2 section heading or `### IDEA-NNN` entry at the same level) and state whether body headings are allowed; add an acceptance criterion for a multi-paragraph body with heading-like content surviving add and move unchanged.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:41 (rewrite without losing content), :90 (optional Markdown body until the next heading), :61,64,67 (format example, list/show and move behavior)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Decisions entry format; Requirements 2 and 8; Acceptance criteria"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "The command-line contract is incomplete for the commands that create and query entries. Trigger: an implementer writes CLI tests and the idea-inbox skill docs for `ideas add` and `ideas list`. Requirement 5 says add accepts a title and source but defines no argument or flag shape, Requirement 6 says list returns compact text or JSON without naming the format flag or default, and the only format example is the success signal `ideas list --status inbox --format brief` at line 24, while AC5 only says 'brief listing' and 'JSON output'. Consequence: skill instructions, CLI parsing, and acceptance tests can diverge, causing rework and breaking agent invocation. Fix direction: define the argv contract for each command (how title and source reach add, format values and defaults for list and search, and how optional reference fields are entered or edited) or state clearly that the owning skill defines exact flags while pinning the baseline flags used by acceptance tests.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:23-24,44-46,61,62,64,66,67; skills/sdlc/write-spec/SKILL.md:45 (numbered, testable requirements)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 5, 6, 7; Success signals; Acceptance criteria"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Manual validation says to run the workflow on the existing dierkens.dev IDEAS.md and 'this repo's backlog' and normalize entries through the documented path, but this repo has no IDEAS.md or legacy inbox and its backlog is TODO.md and GitHub Issues. Trigger: a human executes the manual validation after implementation and tries to normalize this repo's backlog. Consequence: the second target is ambiguous and unreproducible, and could duplicate tracker records or conflict with the non-goal against arbitrary note migration. Fix direction: name the exact second target or replace it with the checked-in legacy fixture, and state where the manual validation result is recorded; keep the dierkens.dev file as explicit external evidence.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:29,82; docs/briefs/2026-12-19-idea-inbox.md:67-69; docs/PLAN.md:312,320; TODO.md:1-3; no IDEAS.md exists in /Users/chris/Code/Personal/skills",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Goals and success signals, manual validation paragraph"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Requirement 12 combines multiple obligations into one compound requirement and pins an internal TypeScript source path. Trigger: a planner or verifier maps Requirement 12 to slices and tests. The sentence combines skill ownership, documentation topics, script filename, --root support, and source/test directory, and names `src/skill-scripts/sdlc/idea-inbox/` in a requirement even though Decisions already records the script model. Consequence: one clause failure is indistinguishable from another, traceability is weaker, and a source layout decision is fixed in requirements rather than the design section or plan. Fix direction: split Requirement 12 into singular requirements for the skill owning format, commands, permissions, normalization docs, runtime docs, and evals and for the bundled CLI path and `--root` contract; move the exact TypeScript source path to Decisions or the plan.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:51,98; skills/sdlc/write-spec/SKILL.md:45-46,104 (keep each requirement singular and testable); docs/PLAN.md:140-152 (script source and bundle mapping convention)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 12; Decisions"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev IDEAS.md, its uncommitted dogfood entries, and any attended write-spec interview notes are outside repo state, so user selections recorded in the spec cannot be independently verified from files.",
+      "impact": "medium",
+      "validation": "Confirm the user selections at H2 and attach or record the interview answers or dogfood file evidence if they are relied on."
+    },
+    {
+      "text": "The round-1 findings F1-F7 were revised in the current spec text rather than only in a producer summary.",
+      "impact": "low",
+      "validation": "Verified against the current spec lines: entry format and decisions settled, dogfood moved to manual validation, legacy fixture and skill criteria added, reference validation defined, and duplicate/empty rules specified."
+    }
+  ],
+  "openQuestions": [
+    "May an agent or unattended automation pass --force to ideas init, or is replacing an existing IDEAS.md human-authorized only? Requirements 4 and 11 leave this unsettled while Open questions says None (docs/specs/2026-12-19-idea-inbox.md:43,50,103-105)."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "The spec, brief, discovery, write-spec report, round-1 challenge report, cited stage skills, report contract, PLAN, SDLC, and TODO were read directly at HEAD cbe197a. The external dierkens.dev IDEAS.md and write-spec interview record are unavailable, but the supported findings rest on internal contradictions and gaps in the spec text; round 1 was outcome partial and this is the second consecutive revise result, so the challenge round cap applies.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "blocking-open-question",
+      "high-severity finding"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.checks": 10,
+    "challenge.findings": 6
+  }
+}

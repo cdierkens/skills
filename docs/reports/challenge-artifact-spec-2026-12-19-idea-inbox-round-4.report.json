@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:cbe197a",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "The Problem section at docs/specs/2026-12-19-idea-inbox.md:9-11 names ticket sprawl, lost ideas, the missing capture destination, the unnamed follow-up destination in implement-ticket (skills/sdlc/implement-ticket/SKILL.md:20), and the clean-tree constraint. The brief (docs/briefs/2026-12-19-idea-inbox.md:15-19) and discovery (docs/discoveries/2026-12-19-next-skills-slice.md:25,45-53) support the same problem."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Success signals at docs/specs/2026-12-19-idea-inbox.md:21-27 give observable outcomes for add, compact list output, check exit behavior with file and line errors, offline behavior, and checked-in fixtures with no external repo dependency. The dierkens.dev manual validation at line 29 is explicitly outside automated acceptance criteria."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "F1: Requirement 6 at docs/specs/2026-12-19-idea-inbox.md:45 validates only title, source, and references before writing, while Requirement 3 at line 42 allows level-4 or deeper headings, metadata-looking lines, and fenced blocks in a body and makes level 1 to 3 headings terminate the entry, leaving add --body input unchecked. F2: Requirement 5 at line 44 and AC1 at line 62 never define what init --force writes or returns. F6: Requirement 8 at line 47 and AC9 at line 70 leave search matching semantics and section scope undefined."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "F3: AC12 at docs/specs/2026-12-19-idea-inbox.md:73 omits missing required field lines and heading and body boundary failures required by Requirement 10 at line 49; AC4 at line 65 tests only a valid body round trip. F4: AC5 at line 66 says add returns the new ID, date, title, and source, which is ambiguous against Requirement 6 and the CLI contract at line 102 that print only IDEA-NNN. F5: AC17 at line 78 omits the stage handoff convention required by Requirement 13 at line 52, and AC19 at line 80 does not check preservation of the read-only stages' no-edit and clean-tree rules required by Requirement 16 at line 55."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals at docs/specs/2026-12-19-idea-inbox.md:86-93 exclude hosted services, databases, automatic promotion, replacing GitHub Issues or discovery, cross-repo dashboards, arbitrary note migration, agent move/edit/delete permission, setup-repo scaffolding, and ReportSchema changes. The five named stage updates and legacy normalization stay tied to the capture and clean-tree problem."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions at docs/specs/2026-12-19-idea-inbox.md:97-111 give reasons and rejected alternatives for root IDEAS.md, Markdown plus bundled CLI, report-then-capture handoff, human-only movement and promotion, offline reference validation, legacy normalization, and Node runtime scope. Risks and rollback at lines 119-129 name concrete failure modes and mitigations."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions at docs/specs/2026-12-19-idea-inbox.md:115 says None, and Decisions lines 98-111 settle the brief's write-spec questions about location, sections, entry format, stage callers, dedupe and noise rules, and setup-repo scaffolding. The unverified external dogfood file is recorded as a manual validation and assumption, not a blocking question."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "F1: unchecked add --body can write a level-3 heading or unclosed fence that terminates the entry and violates Requirement 2's validate and round-trip-without-loss guarantee at docs/specs/2026-12-19-idea-inbox.md:41-42. F4: AC5 at line 66 can be read to require date, title, and source on add stdout while Requirement 6 at line 45 and the CLI contract at line 102 say add prints only IDEA-NNN. The remaining requirements, decisions, and risks agree with each other and with the brief."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "Requirements 1-19 at docs/specs/2026-12-19-idea-inbox.md:40-58 state observable behavior, fields, permissions, and offline constraints. The exact source layout src/skill-scripts/sdlc/idea-inbox/ is in Decisions at line 107 and matches src/core/script-mapping.ts, which maps src/skill-scripts/<bucket>/<id>/<name>.ts to skills/<bucket>/<id>/scripts/<name>.mjs."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md has frontmatter title, status: draft, and date: 2026-12-19 at the dated docs/specs path. Existing challenge reports for this key are rounds 1, 2, and 3, all left unchanged; this is round 4. Round 3 findings F1-F6 are addressed in the current spec text."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "`ideas add --body` accepts arbitrary text, but the spec never requires validating the body before writing. Trigger: a user runs `ideas add --title X --source Y --body $'### Notes\\ntext'` or supplies an unclosed fenced code block. Requirement 3 makes a level 1 to 3 heading outside fences the entry terminator, so the written file contains a stray heading or truncated body and `ideas check` rejects it even though add exited zero. Requirement 6 only validates title, source, and references before writing, and AC4 only tests a valid body round trip. Consequence: the CLI can turn a valid inbox into a malformed file and violates Requirement 2's round-trip-without-loss guarantee. Fix direction: define body grammar validation on add and check (reject level 1 to 3 headings outside fences, unclosed fences, and invalid separator content) before any write, and add an acceptance criterion that add refuses an invalid body with non-zero exit and no file change.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:41-42 (round-trip format and entry terminator), :45 (add validates only title, source, and references), :65 (AC4 tests only a valid body), :78 (AC17 script test list)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 2, 3, 6; Acceptance criteria AC4, AC17"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "`ideas init --force` semantics are undefined. Trigger: a human runs `ideas init --force` on an existing valid IDEAS.md. Requirement 5 says init creates `# Ideas` and the four sections when the file is missing and exits non-zero without writing when it exists unless `--force` is passed, but never states that force overwrites the file, exits zero, or writes the fresh template. AC1 only repeats the non-force failure, while Risk line 121 implies init without force never overwrites. Consequence: implementers and tests can disagree on a destructive human-authorized action (reinitialize the template, accept the existing file, or no-op), risking surprise data loss or a failed acceptance path. Fix direction: state explicitly that `init --force` replaces an existing file with `# Ideas` and the four empty sections and exits zero, and add an acceptance criterion for the force success output and exit code while non-force preserves the file bytes.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:44 (Requirement 5), :62 (AC1), :121 (risk mitigation implies force overwrite)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 5; Acceptance criteria AC1; Risks and rollback"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Acceptance criteria omit negative validation of required field presence and heading and body boundaries. Trigger: `ideas check` runs on an entry missing a `- source:` line, a metadata block containing a blank line, or a body without the blank separator. Requirement 10 requires check to validate heading and body boundaries and required fields, but AC12 only lists missing sections, empty required fields, malformed IDs, duplicate IDs, duplicate non-Done normalized titles, invalid dates, unknown section headings, and invalid references, and AC4 covers only a valid body round trip. Consequence: a check implementation can pass every listed criterion while accepting malformed entries that violate Requirement 10. Fix direction: add acceptance criteria for missing required field lines and each boundary violation with non-zero exit and file and line diagnostics.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:49 (Requirement 10 validates heading and body boundaries and required fields), :65 (AC4 positive round trip), :73 (AC12 enumerated failures), :77 (AC17 script test list)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 10; Acceptance criteria AC4, AC12, AC17"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "AC5 is ambiguous about the `add` output and conflicts with the narrower Requirement 6 and CLI contract. Trigger: a verifier reads AC5 at line 66, which says adding an idea returns the new `IDEA-NNN` ID, date, title, and source under Inbox, while Requirement 6 says add returns the ID and the argv contract says add prints `IDEA-NNN`. Consequence: implementation and verification can disagree on whether stdout must include date, title, and source or only the ID, causing avoidable rework. Fix direction: reword AC5 so the entry under Inbox contains the date, title, source, and optional fields, and `add` prints only the new `IDEA-NNN` ID.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:45 (Requirement 6 returns the ID), :66 (AC5 wording), :102 (Decision: add prints IDEA-NNN)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Acceptance criteria AC5; Requirement 6; Decisions CLI argv contract"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Two stated requirements have no acceptance criterion. Trigger: the idea-inbox skill omits the stage handoff convention required by Requirement 13, or a stage skill edit changes the no-edit or clean-tree rules of verify-change or review-change contrary to Requirement 16. AC17's skill content list omits the stage handoff convention, and AC19 checks the follow-up section, IDEAS.md writes, and ReportSchema only, not preservation of the read-only rules. Consequence: those stated clauses can be skipped while every listed criterion passes. Fix direction: add acceptance criteria or checks for the idea-inbox skill documenting the handoff convention and for preserving the read-only stages' existing no-edit and clean-tree rules.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:52 (Requirement 13 skill owns stage handoff convention), :55 (Requirement 16 read-only stages keep current no-edit and clean-tree rules), :78 (AC17 skill contents), :80 (AC19 stage skill checks)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 13 and 16; Acceptance criteria AC17 and AC19"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "`ideas search` matching semantics and section scope are unspecified. Trigger: an agent or test searches for `inbox` against an entry titled `Inbox note`, or searches for mixed-case text in a Done entry or body. Requirement 8 and AC9 only say search matches title, source, or body and returns compact fields; they do not define case sensitivity, substring versus token matching, or that Done entries are included. Consequence: implementations, skill documentation, and tests can diverge on results. Fix direction: define the exact match rule, such as case-insensitive substring matching over title, source, and body for all sections including Done, and add an acceptance criterion covering case and body matches.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:47 (Requirement 8 search behavior), :70 (AC9 search check), :102 (CLI contract omits search semantics)",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 8; Acceptance criteria AC9; Decisions CLI argv contract"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev IDEAS.md and the attended write-spec interview are outside repository state, so the manual validation target and the attribution of user selections cannot be independently inspected.",
+      "impact": "medium",
+      "validation": "Run the manual validation on the external file when available and record the result at docs/reports/manual-validation-idea-inbox.md, or confirm the selections at H2."
+    },
+    {
+      "text": "Round-3 findings F1-F6 were addressed by revisions to the current spec text rather than only by a producer summary.",
+      "impact": "low",
+      "validation": "Verified against current spec lines: --promoted-to is human-authorized only with agent refusal criteria, missing file and query preconditions are defined, entry body boundaries and terminators are explicit, move rejects destination duplicates, missing Node handling is split between skill and script, and Requirement 19 is limited to local-only behavior with source layout in Decisions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The spec, brief, discovery, write-spec report, prior challenge rounds, ReportSchema, PLAN, SDLC, stage skills, eval scenarios, script mapping, and build rules were read directly at HEAD cbe197a. Findings rest on internal requirement, acceptance, and consistency gaps in the current spec text. The unavailable external dierkens.dev file and interview record do not support any finding. Prior round 3 was outcome partial (revise), so a second consecutive revise triggers the challenge round cap.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.checks": 10,
+    "challenge.findings": 6
+  }
+}

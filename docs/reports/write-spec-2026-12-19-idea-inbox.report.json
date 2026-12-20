@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:deece42",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "brief-prerequisite",
+      "status": "pass",
+      "evidence": "docs/briefs/2026-12-19-idea-inbox.md is active and passed challenge round 2; its constraints and citations are carried into the spec."
+    },
+    {
+      "id": "spec-structure",
+      "status": "pass",
+      "evidence": "Wrote docs/specs/2026-12-19-idea-inbox.md with draft frontmatter and Problem, Goals and success signals, Users and use cases, Requirements, Acceptance criteria, Non-goals, Decisions, Open questions, and Risks and rollback."
+    },
+    {
+      "id": "testability",
+      "status": "pass",
+      "evidence": "19 requirements and 22 acceptance criteria define observable CLI behavior, format and body boundary, validation, permission, precondition, JSON shape, offline, legacy, skill, stage boundary, and manual validation outcomes."
+    },
+    {
+      "id": "scope-and-decisions",
+      "status": "pass",
+      "evidence": "Decisions settle root IDEAS.md, exact entry format and terminator, CLI argv and defaults, --force human-only rule, reference validation, legacy handling, setup-repo exclusion, source path placement, and idea-inbox skill. Non-goals exclude hosted services, automatic promotion, cross-repo dashboards, arbitrary note migration, and ReportSchema changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Node.js 22 or newer is available wherever agents invoke the bundled inbox script; humans can still read and edit IDEAS.md without Node.",
+      "impact": "medium",
+      "validation": "Document runtime prerequisite in the idea-inbox skill and test missing-runtime and bad-root errors."
+    },
+    {
+      "text": "Existing simple checklist entries may need documented manual normalization rather than lossless automatic migration.",
+      "impact": "medium",
+      "validation": "Cover a checked-in legacy fixture test and run the documented normalization path during manual dierkens.dev and legacy-copy validation."
+    },
+    {
+      "text": "A single Markdown file with structured entries plus a CLI is sufficient for personal inbox scale before any database is needed.",
+      "impact": "medium",
+      "validation": "Measure entry count and query output during manual validation on dierkens.dev and this repo."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "The problem, constraints, storage and query design, CLI contract, and validation rules are supported by the active brief, comparable tools, and user recommendations. Script ergonomics and legacy normalization still need implementation validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H2 approval"]
+  },
+  "metrics": {
+    "spec.requirements": 19,
+    "spec.acceptance_criteria": 22
+  }
+}

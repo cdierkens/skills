@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:cbe197a",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "The Problem section ties ticket sprawl and lost ideas to named developer and agent users, names the current gap in implement-ticket (skills/sdlc/implement-ticket/SKILL.md:20,54), and states why the clean-tree constraint blocks inbox writes during stage runs. The brief (docs/briefs/2026-12-19-idea-inbox.md:15-19) and discovery (docs/discoveries/2026-12-19-next-skills-slice.md:25,46) support the same problem."
+    },
+    {
+      "id": "spec-success",
+      "status": "fail",
+      "evidence": "F2: the success signal at docs/specs/2026-12-19-idea-inbox.md:27 requires dogfood on dierkens.dev and this repo, but the dierkens.dev IDEAS.md is unverified external evidence (docs/briefs/2026-12-19-idea-inbox.md:67-69) and this repo contains no IDEAS.md. The CLI, compact-query, validation, and offline signals are observable."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "fail",
+      "evidence": "F1: Requirement 11 (docs/specs/2026-12-19-idea-inbox.md:48) says implement-ticket and 'other stages that surface out-of-scope follow-ups' without naming the stage set left open by the brief (docs/briefs/2026-12-19-idea-inbox.md:46,72,86). F5: Requirement 11 routes candidate entries into reports or handoffs while the brief locks canonical ReportSchema v1 fields and the schema has no candidate-entry field (src/core/contracts/report.ts:43-57). F6: local promotion references are required by Requirements 3 and 9 but their format and offline validation rules are undefined. Requirement 12 also bundles skill ownership, schema, commands, permissions, examples, and evals into one compound requirement."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "fail",
+      "evidence": "F2: AC11 at docs/specs/2026-12-19-idea-inbox.md:65 depends on an unavailable external dierkens.dev file and on 'this repo normalizes or reads existing entries' where no IDEAS.md or legacy checklist exists. F3: Requirements 2, 12, and 13 add a documented machine-validatable format, one owning skill with eval scenarios, and a documented normalization path, but no acceptance criterion covers the owning skill or evals, format documentation, normalization documentation, or check exit codes. F4: AC7 requires check to fail malformed entries and duplicate IDs while Requirement 13 says entries without IDs remain readable, with no legacy-handling rule."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals at docs/specs/2026-12-19-idea-inbox.md:67-74 explicitly exclude hosted services, databases, automatic promotion, replacing GitHub Issues or discovery, cross-repo dashboards, arbitrary note migration, and agent move/edit/delete permission. Requirements 1-14 stay tied to the capture and query problem; unresolved stage and setup-repo scope is recorded under spec-questions and spec-requirements rather than hidden expansion."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions at docs/specs/2026-12-19-idea-inbox.md:76-83 give reasons and rejected alternatives for root IDEAS.md over TODO.md, Markdown plus CLI over JSONL, SQLite, Dolt, or a hosted tracker, report-then-capture over direct stage writes, human-only movement, and no automatic issue creation. Risks and rollback at lines 89-96 name concrete failure modes and mitigations, including clean-tree dirt risk and plain Markdown rollback."
+    },
+    {
+      "id": "spec-questions",
+      "status": "fail",
+      "evidence": "F1: Open questions at docs/specs/2026-12-19-idea-inbox.md:87 says None and cites only Node runtime and legacy-conversion assumptions, but the brief explicitly left entry format, which stage skills capture entries, dedupe/noise rules, and setup-repo scaffolding for write-spec to settle (docs/briefs/2026-12-19-idea-inbox.md:65-73,86). Only inbox location, sections, storage approach, human ownership, and no auto-promotion are recorded as decisions."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "fail",
+      "evidence": "F4: Requirement 13 says legacy entries without IDs remain readable while Requirements 3 and 9 and AC7 require every entry to have an ID and check to fail missing fields or unique-ID violations. F5: report or handoff candidate entries conflict with the brief constraint that stage reports keep canonical ReportSchema version 1 fields with no unsolicited schema changes (docs/briefs/2026-12-19-idea-inbox.md:60; src/core/contracts/report.ts:43-57). F7: the risk mitigation claims duplicate and empty entries fail validation (spec:93) while Requirements 9 and AC7 only specify unique IDs and malformed entries. The spec otherwise stays consistent with the brief on GitHub Issues as ticket record and no direct stage inbox writes."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "Requirements 1-14 define observable behavior, data fields, permissions, and offline constraints without prescribing module layout. Exact CLI file layout and skill bucket are deferred to the plan (docs/specs/2026-12-19-idea-inbox.md:87), and the bundled local script choice matches the repo skill-script convention in AGENTS.md. Decisions explain the CLI and Markdown design separately from requirements."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md has frontmatter title, status: draft, and date: 2026-12-19 at the dated docs/specs path. The linked brief and discovery are active, no shipped or superseded dated record was rewritten, and the write-spec report exists at docs/reports/write-spec-2026-12-19-idea-inbox.report.json. No earlier challenge-artifact-spec report exists, so this is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Brief questions reserved for write-spec are treated as settled while Open questions says None. Trigger: a planner or H2 reviewer tries to scope which stage skills and setup-repo changes are required. The brief explicitly asked write-spec to settle allowed entry format, which stage skills capture entries, dedupe and noise rules, and whether setup-repo scaffolds the inbox (docs/briefs/2026-12-19-idea-inbox.md:86), and recorded that review-change, verify-change, integrate-change, and update-knowledge constrain or do not define out-of-scope capture (brief:46,72). The spec records decisions for location, sections, CLI, human ownership, and no auto-promotion, but no decision or open question for entry format, dedupe/noise rules, or setup-repo scaffolding, and Requirement 11 says 'implement-ticket and other stages' and AC9 says 'Skill and stage instructions' without naming the stage set. Consequence: acceptance approves ambiguous product intent and scope, so tickets may omit setup-repo/stage updates or touch stages the user did not choose. Fix direction: record explicit decisions or open questions for each brief item, name the exact stage skills affected in Requirement 11 and AC9, state the entry format contract or explicitly assign it to the plan, and decide whether setup-repo scaffolds or documents the inbox.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:48,63,76-87; docs/briefs/2026-12-19-idea-inbox.md:46,65-73,86; docs/specs/2026-12-19-idea-inbox.md Open questions says None",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Open questions; Requirements 11; Acceptance criteria; Decisions"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "The dogfood success signal and AC11 depend on an external, unverified dierkens.dev IDEAS.md and on legacy entries that do not exist in this repo. Trigger: verify-change maps AC11 or the success signal at line 27 while verifying implementation in this repo. The brief records that the dierkens.dev file has no committed source or stable artifact here and treats its specifics as unverified external session evidence (docs/briefs/2026-12-19-idea-inbox.md:67-69), and this repo has no IDEAS.md or legacy checklist inbox, only TODO.md. Consequence: the acceptance criterion cannot be evidenced deterministically, verification is forced to not_run or a manual claim, and the spec claims a dogfood outcome that a fresh engineer cannot reproduce. Fix direction: replace AC11 with a checked-in legacy-format fixture test that proves reading and lossless normalization, and move the dierkens.dev dogfood to an explicit manual or external validation with named evidence and expected outcome, recorded as an assumption or non-blocking follow-up.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:27,50,65; docs/briefs/2026-12-19-idea-inbox.md:67-69; no IDEAS.md exists in /Users/chris/Code/Personal/skills",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Goals and success signals; Acceptance criteria AC11; Requirements 13"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Several requirements have no acceptance criterion and can be skipped while every listed criterion passes. Trigger: implementation satisfies AC1-AC11 but omits the owning skill's eval scenarios, documented entry format, or documented normalization path. Requirement 12 asks for one skill owning workflow, schema, commands, permissions, examples, plus eval scenarios covering capture-only behavior, human promotion, malformed data, and unavailable runtime paths; AC9 only covers capture-only permissions and stage follow-up routing, and no AC mentions the owning skill, evals, or examples. Requirement 2 requires a documented machine-validatable format and Requirement 13 requires a documented normalization path, but no AC checks either document; AC7 also omits the non-zero exit behavior from Requirement 9 and AC1 does not verify the force path. Consequence: verification misses stated requirements and the spec can be marked shipped without the required skill assets or failure behavior. Fix direction: add acceptance criteria for each omitted requirement, including owning skill and eval scenario topics, format and normalization documentation, check exit codes on valid and invalid files, and init force behavior, or narrow the requirements to match the criteria.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:39,41,46,49,50,53-65; skills/sdlc/write-spec/SKILL.md:104 requires every requirement to have acceptance criteria",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Acceptance criteria; Requirements 2, 9, 12, 13"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Legacy entries without IDs conflict with the validation contract for ideas check. Trigger: an IDEAS.md contains a legacy checklist line without an ID, which Requirement 13 says must remain readable. Requirement 3 says each entry has a stable unique ID, Requirement 9 says ideas check validates entry fields and unique IDs and exits non-zero on failure, and AC7 requires failures for malformed entries and duplicate IDs, so the legacy line should fail validation unless check has an exemption the spec never defines. Consequence: either legacy entries cannot remain in the file, check is unimplementable as specified, or check must invent a legacy rule affecting format and tests. Fix direction: define how check treats legacy checklist lines, for example requiring normalization before check passes or allowing a clearly marked legacy section or warning-only mode, and reconcile Requirements 3, 9, and 13 with AC7 and AC11.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:40,46,50,61,65",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 3, 9, 13; Acceptance criteria AC7 and AC11"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Requirement 11 says stage reports can carry inbox candidate entries, but canonical ReportSchema version 1 has no such field. Trigger: implement-ticket or another stage writes a follow-up candidate into its report. Requirement 11 allows candidate entries in the report or handoff (docs/specs/2026-12-19-idea-inbox.md:48), the brief forbids unsolicited ReportSchema v1 changes (docs/briefs/2026-12-19-idea-inbox.md:60), and ReportSchema fields are checks, findings, assumptions, openQuestions, uncertainty, humanReview, and metrics (src/core/contracts/report.ts:43-57; implement-ticket report fields at skills/sdlc/implement-ticket/SKILL.md:28-42). Consequence: the implementer must either add an unsolicited schema field, overload findings or openQuestions without a defined convention, or put candidates only in free-text chat handoff that AC9 cannot verify. Fix direction: specify the exact carrier, such as named findings or openQuestions with a candidate format or a documented handoff field, and state explicitly that no ReportSchema change is allowed.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:48,63; docs/briefs/2026-12-19-idea-inbox.md:60; src/core/contracts/report.ts:43-57; skills/sdlc/implement-ticket/SKILL.md:28-42",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirement 11; Acceptance criteria AC9; Decisions"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Local promotion references are required but their format and offline resolution rules are undefined. Trigger: an entry links to a discovery, spec, or GitHub issue, and check must decide whether the reference is broken. Use cases include linking entries to a discovery, spec, or issue (docs/specs/2026-12-19-idea-inbox.md:33), Requirement 3 allows a link or promotion reference (line 40), Requirement 9 and AC7 require check to detect broken local promotion references (lines 46,61), and Requirement 14 forbids network or tracker calls (line 51). Consequence: implementers cannot tell whether issue URLs are promotion references, whether validation requires the target file to exist, or how local paths resolve, which risks accidental network validation or inconsistent tests. Fix direction: define allowed promotion reference forms and validation behavior in the spec or owning skill, for example repo-relative paths must point to an existing file while external URLs are validated only syntactically and never fetched, and add a test criterion for both a valid and broken local reference.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:33,40,46,51,61",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Requirements 3, 9, 14; Acceptance criteria AC7; Users and use cases"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "summary": "The risk mitigation claims duplicate and empty entries fail validation, but no requirement or acceptance criterion defines those checks. Trigger: plan and implementation follow Requirements 9 and AC7, which validate sections, entry fields, unique IDs, and local promotion references, and test malformed entries, duplicate IDs, unknown sections, and broken references. The Risks section says duplicate/empty entries fail validation (docs/specs/2026-12-19-idea-inbox.md:93), while the brief left dedupe and noise rules unsettled (docs/briefs/2026-12-19-idea-inbox.md:71,86) and the spec never defines a duplicate beyond an ID or what makes an entry empty. Consequence: duplicate titles or bodies and empty entries may pass check despite the stated mitigation, or the plan invents an unspecified rule. Fix direction: add explicit requirements and acceptance criteria for empty-entry rejection and the duplicate definition, for example duplicate IDs only with a separate content-duplicate warning, or rewrite the risk mitigation to match the checks actually specified.",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md:46,61,93; docs/briefs/2026-12-19-idea-inbox.md:71,86",
+      "location": "docs/specs/2026-12-19-idea-inbox.md Risks and rollback; Requirement 9; Acceptance criteria AC7"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The spec's decision that root IDEAS.md was selected by the user, and the CLI/schema conclusion attributed to a thought exercise, reflect an attended write-spec interview not recorded in repo files; the brief listed inbox location and entry shape as unverified.",
+      "impact": "medium",
+      "validation": "Confirm the user selections at H2 and record the interview answers or decision provenance in the spec."
+    },
+    {
+      "text": "The dierkens.dev IDEAS.md and 2026-12-19 dogfood run live outside this repository and were not inspectable from repo state.",
+      "impact": "medium",
+      "validation": "Review the external dogfood file and session evidence, or replace the acceptance criterion with a checked-in fixture."
+    }
+  ],
+  "openQuestions": [
+    "The brief asked write-spec to settle entry format, which stage skills capture entries, dedupe/noise rules, and whether setup-repo scaffolds the inbox (docs/briefs/2026-12-19-idea-inbox.md:86), but the spec records Open questions as None. Should these be settled as decisions with the user or listed as open questions before H2?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "The spec, brief, discovery, write-spec report, and cited repo files were read directly at HEAD cbe197a. The external dierkens.dev IDEAS.md and the write-spec interview session are not available in repo state, so whether some brief questions were settled verbally with the user cannot be verified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding",
+      "blocking-open-question"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.checks": 10,
+    "challenge.findings": 7
+  }
+}

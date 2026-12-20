@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:cbe197a",
+  "subject": "docs/specs/2026-12-19-idea-inbox.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "The Problem section at docs/specs/2026-12-19-idea-inbox.md:9-11 names ticket sprawl, lost personal ideas, the missing capture destination, the unnamed follow-up destination in implement-ticket (skills/sdlc/implement-ticket/SKILL.md:20), and the clean-tree constraint in read-only stages. The brief (docs/briefs/2026-12-19-idea-inbox.md:15-19) and selected discovery (docs/discoveries/2026-12-19-next-skills-slice.md:25,45-53,143-145) support the same problem and users."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Success signals at docs/specs/2026-12-19-idea-inbox.md:21-27 give observable outcomes for one-command add, compact list output without bodies, check exit behavior with file and line errors, offline capture and query paths, and checked-in fixtures with no external repo dependency. The dierkens.dev and legacy-copy manual validation at line 29 is explicitly outside automated acceptance criteria and names its output file."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "pass",
+      "evidence": "Requirements 1-19 at docs/specs/2026-12-19-idea-inbox.md:40-58 state testable CLI behavior, entry grammar, field validation, reference forms, agent permissions, runtime guard, stage handoff, legacy handling, and offline constraints. Round-5 findings are reflected in the text: title and source rejection of whitespace-only and CR/LF input at :43,:45 and AC6 at :67; per-field reference rules at :50 and AC14 at :75; exact JSON shapes at AC10 :71 and Decisions :104; follow-up line format at :55 and AC20 :81; and whole-file non-Done duplicate handling for move at :48 and AC12 :73."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "pass",
+      "evidence": "Acceptance criteria at docs/specs/2026-12-19-idea-inbox.md:62-83 cover every requirement with testable outcomes: init and force behavior, human-only flag refusal, format example, body terminator round trip, add output and rejection paths, duplicate rules, list/show/search and JSON shapes, malformed query refusal, move behavior and collisions, check validation and diagnostics, offline reference checks, legacy fixture and normalization, malformed-file writes, script test scope, skill contents and eval topics, generated script and runtime guard, stage skill boundaries, setup-repo unchanged, and pnpm check."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals at docs/specs/2026-12-19-idea-inbox.md:86-94 exclude hosted services, databases, vector search, automatic promotion, replacing GitHub Issues or discovery, cross-repo dashboards, arbitrary note migration, agent move/edit/delete permission, setup-repo scaffolding, and ReportSchema or gate changes. Requirements stay within the capture, query, validation, and handoff scope of the selected discovery and active brief."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions at docs/specs/2026-12-19-idea-inbox.md:98-113 give reasons and rejected alternatives for root IDEAS.md, exact entry grammar, ID allocation, normalized duplicate rules, compact fields, CLI argv and JSON contracts, offline reference validation, Markdown plus CLI over JSONL or databases, report-then-capture handoff, human ownership, Node runtime scope, legacy normalization, and no automatic issue creation. Risks and rollback at :121-131 name concrete failure modes and mitigations."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions at docs/specs/2026-12-19-idea-inbox.md:117 says None, and Decisions :98-113 settle every item the brief left for write-spec (docs/briefs/2026-12-19-idea-inbox.md:86): location, sections, entry format, stage callers, dedupe and noise rules, --force restriction, and setup-repo stance. The unverified external dogfood file is tracked as manual validation at :29 and as assumption evidence, not as a blocking question."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "pass",
+      "evidence": "Requirements, acceptance criteria, decisions, risks, brief constraints, and repo contracts agree. Move duplicate rules align across Requirement 9 (:48), Requirement 10 (:49), AC12 (:73), and Decision :101 after the round-5 fix. JSON shapes align across AC10 (:71) and Decision :104. Requirement :55 and AC20 :81 align on Follow-up candidates lines and unchanged ReportSchema version 1 (src/core/contracts/report.ts:43-57). Node 22 or newer at :53 matches package.json:9-11, and the source-to-bundle mapping at :109 matches src/core/script-mapping.ts:74-126 and docs/PLAN.md:140-152. The prior round-5 findings F1-F5 are addressed in the current text."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "Requirements state observable behavior, validation outcomes, permissions, and offline constraints. Design choices stay in Decisions, including the exact source path src/skill-scripts/sdlc/idea-inbox/ and bundle scripts/ideas.mjs at :109, which follows the repository script convention. No internal implementation detail is smuggled into acceptance criteria beyond the required generated script, --root contract, and Node 22 startup guard needed by the runtime requirement."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-19-idea-inbox.md has frontmatter title, status: draft, and date: 2026-12-19 at the expected dated path. The brief and discovery remain active, no shipped or superseded dated record was rewritten, and existing spec challenge reports are rounds 1 through 5, all left unchanged. Round 5 was outcome partial; this new round is 6 and no round 6 report existed before this write. All checks were evaluated, so no not_run status applies."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The dierkens.dev IDEAS.md and the attended write-spec interview are outside repository state, so the manual validation target and the attribution of user selections cannot be independently inspected.",
+      "impact": "medium",
+      "validation": "Run the manual validation on the external file when available and record the result at docs/reports/manual-validation-idea-inbox.md, or confirm the selections at H2."
+    },
+    {
+      "text": "Round-5 findings F1-F5 were addressed by revisions to the current spec text rather than only by a producer summary.",
+      "impact": "low",
+      "validation": "Verified against the current spec: requirement 4 and 6 plus AC6 reject whitespace-only and CR/LF title or source; requirement 11 and AC14 give per-field reference rules; AC10 and Decisions define JSON shapes; requirement 16 and AC20 define Follow-up candidates lines; requirement 9 and AC12 define move duplicate rejection against all non-Done entries."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The spec, brief, discovery, write-spec report, prior spec challenge rounds 1 through 5, ReportSchema, script mapping, validation rules, package engines, stage skill excerpts, and evaluation contract were read directly at HEAD cbe197a. The spec text is internally consistent and carries acceptance criteria for each requirement. The unavailable external dierkens.dev file does not support any finding and is recorded as a manual validation assumption.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 6,
+    "challenge.checks": 10,
+    "challenge.findings": 0
+  }
+}
