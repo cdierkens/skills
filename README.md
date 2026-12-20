@@ -93,6 +93,8 @@ Gates are risk-based. Quick work skips discovery and planning gates; hard blocke
 | `gemini` | `--target gemini` | `~/.gemini/skills` | `.gemini/skills` |
 | `codex-legacy` | `--target codex-legacy` | `~/.codex/skills` | `.codex/skills` |
 
+OpenCode model-invoked skill discovery and the `limited-comments` trigger were smoke-tested on 2026-12-20 with `opencode-go`; other harnesses remain unverified (R16). See [docs/reports/manual-validation-opencode-smoke.md](docs/reports/manual-validation-opencode-smoke.md).
+
 `pnpm dev link --check` prints one summary line per selected target in the shape `claude ~/.claude/skills: <count> current, 0 missing, 0 mismatched, 0 stale, 0 collisions`, followed immediately by `missing <id> at <path>`, `mismatched <id> at <path>`, `stale <id> at <path>`, or `collision <id> at <path>: <reason>` detail lines for non-current entries. Detail lines follow category order `missing`, `mismatched`, `stale`, `collision`, sorted by ID within category; read errors go to stderr. Check exits 0 only when every selected target is clean and exits 1 for missing, mismatched, or stale entries, collisions, missing target directories, or read errors. Run `pnpm dev link` to repair missing, mismatched, or stale repo-owned links, resolve collisions by hand at the conflicting path, and clear read errors before re-running the check.
 
 ## Layout

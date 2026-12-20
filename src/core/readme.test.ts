@@ -84,6 +84,16 @@ describe("README", () => {
     }
   });
 
+  it("records OpenCode smoke-test scope and honest R16 status", () => {
+    expect(readme).toContain(
+      "OpenCode model-invoked skill discovery and the `limited-comments` trigger were smoke-tested on 2026-12-20",
+    );
+    expect(readme).toContain("other harnesses remain unverified (R16)");
+    expect(readme).toContain(
+      "docs/reports/manual-validation-opencode-smoke.md",
+    );
+  });
+
   it("states honest docs site and deployment status plus the MIT license", () => {
     expect(readme).toContain("No live deployment exists yet.");
     expect(readme).toContain("## License");
