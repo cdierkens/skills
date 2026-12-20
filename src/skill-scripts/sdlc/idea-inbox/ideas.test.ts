@@ -463,6 +463,7 @@ describe("idea inbox CLI slice 1", () => {
       expect(validateBody("~~~\ncode\n").error).toContain("unclosed");
       expect(validateBody("   ### indented").error).toContain("level 1 to 3");
       expect(validateBody("###").error).toContain("level 1 to 3");
+      expect(validateBody("    ```\n### heading").error).toContain("level 1 to 3");
       const tildeParsed = parseIdeas(
         "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n~~~\n### not a heading\n~~~\n\n## Next\n\n## Parked\n\n## Done\n",
       );
@@ -478,6 +479,31 @@ describe("idea inbox CLI slice 1", () => {
       expect(two.entries.length).toBe(2);
       expect(two.entries[0]?.body).toBe("Body");
       expect(two.entries[1]?.title).toBe("Two");
+      const unclosedTilde = parseIdeas(
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n~~~\ncode\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      expect(
+        unclosedTilde.diagnostics.some((item) => item.code === "unclosed-fence"),
+      ).toBe(true);
+      const indentedFence = parseIdeas(
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n    ```\n    code\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      expect(indentedFence.entries.length).toBe(2);
+      expect(indentedFence.entries[1]?.title).toBe("Two");
+    }),
+  );
+
+  it.effect("check reports bare heading and unclosed tilde fence diagnostics", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      writeIdeas(
+        root,
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n###\n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n~~~\ncode\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      const checked = yield* run(root, ["check"]);
+      expect(checked.exitCode).toBe(1);
+      expect(checked.stderr).toContain("invalid-entry-heading");
+      expect(checked.stderr).toContain("unclosed-fence");
     }),
   );
 

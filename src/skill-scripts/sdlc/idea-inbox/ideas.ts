@@ -149,7 +149,7 @@ export function validateBody(rawBody: string): BodyValidation {
 }
 
 function fenceMarker(line: string): string | undefined {
-  const match = /^\s*(`{3,}|~{3,})/.exec(line);
+  const match = /^ {0,3}(`{3,}|~{3,})/.exec(line);
   return match?.[1];
 }
 
@@ -157,7 +157,7 @@ function isClosingFence(line: string, fence: string): boolean {
   const character = fence.charAt(0);
   if (character === "") return false;
   const escaped = character === "`" ? "`" : "~";
-  const pattern = new RegExp(`^\\s*${escaped}{${fence.length},}\\s*$`);
+  const pattern = new RegExp(`^ {0,3}${escaped}{${fence.length},}\\s*$`);
   return pattern.test(line);
 }
 
