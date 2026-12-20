@@ -1,6 +1,9 @@
 import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
+import generatedCatalog from "../generated/skills.json";
+
+const skillCount = generatedCatalog.skills.length;
 
 export function FaqPage<M>(h: Html.H<M>) {
   return h.div(
@@ -14,7 +17,7 @@ export function FaqPage<M>(h: Html.H<M>) {
         "Run pnpm dev link --check. It checks whether the local harness target directories match the shipped skill set without changing installed symlinks. It accepts the same target flags and defaults as link, cannot be combined with --force, and never creates target directories or changes files.",
       ),
       h.p(
-        "Success check: pnpm dev link --check exits 0 and prints one summary line per selected target in the shape claude ~/.claude/skills: 15 current, 0 missing, 0 mismatched, 0 stale, 0 collisions, with no missing, mismatched, stale, or collision detail lines.",
+        `Success check: pnpm dev link --check exits 0 and prints one summary line per selected target in the shape claude ~/.claude/skills: ${skillCount} current, 0 missing, 0 mismatched, 0 stale, 0 collisions, with no missing, mismatched, stale, or collision detail lines.`,
       ),
     ),
     h.section.children(

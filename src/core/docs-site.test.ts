@@ -227,7 +227,7 @@ describe("docs site", () => {
     expect(projectSection).toContain("--target with --project");
   });
 
-  it.effect("renders the generated skills catalog grouped by bucket for all 15 skills", () =>
+  it.effect("renders the generated skills catalog grouped by bucket for every shipped skill", () =>
     Effect.gen(function* () {
       const raw = readFileSync(
         join(root, "site", "src", "generated", "skills.json"),
@@ -236,7 +236,7 @@ describe("docs site", () => {
       const catalog = yield* Schema.decodeUnknownEffect(
         Schema.fromJsonString(SiteCatalogSchema),
       )(raw);
-      expect(catalog.skills).toHaveLength(15);
+      expect(catalog.skills.length).toBeGreaterThan(0);
       const html = readPage("skills.html");
       const buckets = [...new Set(catalog.skills.map((skill) => skill.bucket))];
       expect(buckets).toEqual(["bootstrap", "engineering", "meta", "sdlc"]);
@@ -277,7 +277,9 @@ describe("docs site", () => {
           );
         }
       }
-      expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(15);
+      expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(
+        catalog.skills.length,
+      );
     }),
   );
 
