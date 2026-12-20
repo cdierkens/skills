@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "skill": "verify-change",
   "skillVersion": "git:deece42",
-  "subject": "cdierkens/skills#14 feat/idea-inbox 2f94c131f73491fa3b3188d2c50754d9d4921fda",
+  "subject": "cdierkens/skills#14 feat/idea-inbox f48efe0c6a5641e25102f632880f956b43facc80",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "2f94c131f73491fa3b3188d2c50754d9d4921fda"
+      "evidence": "f48efe0c6a5641e25102f632880f956b43facc80"
     },
     {
       "id": "tree-clean",
       "status": "pass",
-      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at 2f94c13 before writing report files."
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox at f48efe0 before writing report files."
     },
     {
       "id": "command-pnpm-check",
       "status": "pass",
-      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 53 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
+      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 54 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
     },
     {
       "id": "criterion-1",
@@ -64,7 +64,7 @@
     {
       "id": "criterion-9",
       "status": "pass",
-      "evidence": "ideas.test.ts covers all Slice 1 CLI behaviors with 11 tests including bundled CLI with PATH lacking gh, tracker #number refs, absolute link/promoted_to rejection, ../notes#1 promotion rejection, malformed-file add refusal with byte preservation, metadata link preservation, real level-3 terminator, tilde closed/unclosed fences, 3-space vs 4-space backtick and tilde fences, bare/trailing-space/indented headings, CR rejection, duplicate collisions in Next/Parked, and round-trip cases."
+      "evidence": "ideas.test.ts covers all Slice 1 CLI behaviors with 12 tests including bundled CLI with PATH lacking gh, tracker #number refs, absolute link/promoted_to rejection, ../notes#1 promotion rejection, malformed-file add refusal with byte preservation, metadata link preservation, real level-3 terminator, tilde closed/unclosed fences, 3-space vs 4-space backtick and tilde fences, bare/trailing-space/indented headings, duplicate ID field-line diagnostics, CR rejection, duplicate collisions in Next/Parked, and round-trip cases."
     },
     {
       "id": "criterion-10",
@@ -75,7 +75,7 @@
   "findings": [],
   "assumptions": [
     {
-      "text": "The verification was run on local branch feat/idea-inbox at 2f94c13 after review round 5 fixes; no PR exists yet.",
+      "text": "The verification was run on local branch feat/idea-inbox at f48efe0 after review round 6 fixes; no PR exists yet.",
       "impact": "low",
       "validation": "Commit or push only when authorized; review-change can consume this report with the branch."
     }

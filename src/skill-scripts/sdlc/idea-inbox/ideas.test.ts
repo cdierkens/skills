@@ -519,11 +519,12 @@ describe("idea inbox CLI slice 1", () => {
       const root = tempDir();
       writeIdeas(
         root,
-        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: First\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: Second\n- link: missing.md\n\n## Next\n\n## Parked\n\n## Done\n",
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: First\n- link: missing-one.md\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: Second\n- link: missing-two.md\n\n## Next\n\n## Parked\n\n## Done\n",
       );
       const checked = yield* run(root, ["check"]);
       expect(checked.exitCode).toBe(1);
-      expect(checked.stderr).toContain("IDEAS.md:14: invalid-link");
+      expect(checked.stderr).toContain("IDEAS.md:9: invalid-link");
+      expect(checked.stderr).toContain("IDEAS.md:15: invalid-link");
       expect(checked.stderr).not.toContain("IDEAS.md:0:");
     }),
   );
