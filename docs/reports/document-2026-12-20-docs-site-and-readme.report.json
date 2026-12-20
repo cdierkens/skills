@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "document",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/briefs/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-selection",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-20-docs-site-and-readme.md is status active with H1 selecting candidate 1 on 2026-12-20, and its discovery challenge passed round 2 at docs/reports/challenge-artifact-discovery-2026-12-20-docs-site-and-readme-round-2.report.json."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Brief cites 21 material evidence claims covering the user request and hosting suggestions, current README contents and missing docs map, skill/bucket counts and list output, generated-catalog rules, existing docs and open TODO items, package scripts and dependencies, tsconfig strictness, installed Effect UI module imports, Effect UI/Alchemy/Starlight package facts and docs URLs with access dates, CI workflow and baseline checks, tracker state, Matt reference page shape, and separate dierkens.dev monorepo. Unverified hosting credentials, framework stability, domain choice, and catalog mechanism are explicit."
+    },
+    {
+      "id": "current-state",
+      "status": "pass",
+      "evidence": "Read README.md, AGENTS.md, package.json, tsconfig.json, .github/workflows/ci.yml, docs/SDLC.md, docs/PLAN.md, TODO.md, ADRs 0004/0005/0018, existing discovery/briefs, skills list output, and local dierkens.dev workspace metadata. No cited current-state claim for the selected candidate is false; README improvement is new scope, so Current-state doc updates is None."
+    },
+    {
+      "id": "brief",
+      "status": "pass",
+      "evidence": "Wrote docs/briefs/2026-12-20-docs-site-and-readme.md with status draft, all required sections, cited evidence, callers and prior art, constraints, unknowns, current-state routing, H5 routing, and open questions."
+    },
+    {
+      "id": "h5-routing",
+      "status": "pass",
+      "evidence": "Durable changes H5 is None changing accepted decisions. Brief requires respecting ADR 0004 single-package boundary and ADR 0018 right-sized routes, and routes any new workspace/deployment architecture or policy change to H5 before applying; a new docs architecture ADR may be captured after implementation through update-knowledge."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Effect UI and Alchemy are candidates to evaluate and likely ship because the user suggested them, with Starlight/static output as fallback if beta or deploy constraints block required pages.",
+      "impact": "high",
+      "validation": "Confirm framework and deploy scope during write-spec and evaluate a minimal Effect UI build during planning."
+    },
+    {
+      "text": "The site can be standalone and configurable for skills.dierkens.dev or another host while dierkens.dev links out, without coupling this repo to the main site monorepo.",
+      "impact": "medium",
+      "validation": "Confirm target domain, whether to deploy now or prepare the stack, and link-out location with the user."
+    },
+    {
+      "text": "README catalog generation should derive from skills/**/SKILL.md and be checked to prevent drift, per PLAN rule.",
+      "impact": "medium",
+      "validation": "Choose generator/check design in write-spec and test it against the current 15-skill catalog."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repository state, README gaps, skill data, package versions, Effect UI imports, CI, and comparable docs pages were directly verified on 2026-12-20. Effect UI public-preview quality, Alchemy beta deployment, Cloudflare/DNS credentials, CI Node patch compatibility, and final page/domain choices remain unverified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "document.citations": 21
+  }
+}

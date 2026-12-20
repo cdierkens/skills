@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/discoveries/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, README.md (62 lines), TODO.md, docs/SDLC.md, docs/PLAN.md, docs/RISKS.md, CI workflow, package.json, skill frontmatter and list output, and recent commits. Baseline main f48d0fe passed pnpm check in CI and PR #26 with 14 test files and 75 tests; 15 skills validated across four buckets."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "gh issue list --state open returned 0 open issues. gh pr list --state open returned unrelated PRs #10 feat/setup-repo-agents-pointer, #11 feat/limited-comments, #12 feat/audit-skills, and #2 renovate/configure; all excluded."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Framed public docs for a personal multi-harness skill library and audited 5 comparables with URLs and access dates: Matt Pocock aihero setup page (2026-12-20), BMAD docs how-it-works page (2026-12-20), obra/superpowers README (2026-12-19), anthropics/skills README (2026-12-19), and vercel-labs/skills README (2026-12-19). Recorded table stakes, observed strengths, gaps, non-examples, differentiation, and pages not audited."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Cites repo paths and line references, README and docs sizes, skill counts and list output, existing CI workflow, user request and hosting/stack suggestions, installed Effect UI exports verified by import, registry versions and peer dependencies for Effect 4.2.1, Alchemy 2.0.0-beta.88, and Starlight/Astro, Alchemy docs resources and Node requirement, and the separate dierkens.dev monorepo. Unverified hosting credentials, Effect UI/Alchemy stability, and domain details are explicit unknowns."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Four distinct candidates ranked with impact, confidence, effort, risk, reversibility, unknowns, and ranking-change evidence: Effect UI + Alchemy docs site with README overhaul, README/catalog first, Starlight on GitHub Pages, and main dierkens.dev site. Open PRs excluded; existing README, TODO, and PLAN catalog pointers documented as partial prior art."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/discoveries/2026-12-20-docs-site-and-readme.md with status draft and Selection Pending H1 and wrote this report. No code, package, lockfile, config, tracker, branch, or commit state changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The immediate audience is the user plus occasional outside developers and agents discovering the public repository, so docs should prioritize clarity and installability over marketing.",
+      "impact": "medium",
+      "validation": "Confirm audience and tone during the discovery/document/spec planning stages."
+    },
+    {
+      "text": "Effect UI and Alchemy are acceptable dependencies to evaluate and may ship if their beta status does not block required docs or deploy behavior.",
+      "impact": "medium",
+      "validation": "Spike Effect UI SSG and Alchemy config during planning; fall back to Starlight or static GitHub Pages output if blocked."
+    },
+    {
+      "text": "Hosting can default to skills.dierkens.dev with configurable site URL/base path; real deployment requires verified Cloudflare/DNS credentials and explicit approval.",
+      "impact": "medium",
+      "validation": "Confirm target domain and whether to deploy now or prepare the stack for later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repo state, README/docs gaps, skill catalog data, Effect UI exports, package versions, and comparable docs pages were directly verified. Effect UI public-preview stability, Alchemy beta deploy behavior, Cloudflare account/zone access, CI Node patch level, and final domain/build-vs-link-out choice remain unverified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H1 focus selection"]
+  },
+  "metrics": {
+    "discover.candidates": 4,
+    "discover.comparables": 5
+  }
+}

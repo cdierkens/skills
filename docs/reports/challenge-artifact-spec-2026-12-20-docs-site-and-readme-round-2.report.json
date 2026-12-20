@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/specs/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-problem",
+      "status": "pass",
+      "evidence": "Problem lines 9-13 match current repository state at HEAD f48d0fe: README.md is 62 lines; docs/PLAN.md:243 requires catalogs and README tables to be generated from skills/**/SKILL.md; TODO.md:146 still has the open README catalog item; pnpm dev list --json reports 15 shipped skills across four buckets (12 sdlc, 1 bootstrap, 1 engineering, 1 meta); no site directory, Vite/Astro config, Alchemy stack, or deploy workflow exists; docs/SDLC.md (312 lines), docs/PLAN.md (333 lines), 18 accepted ADRs, docs/MEASUREMENT.md, docs/EVALS.md, and docs/RISKS.md exist; gh confirms the public repo has an empty homepage, 0 open issues, and only unrelated open PRs #10, #11, #12, and #2. Users and why the gap matters are stated on lines 23-28."
+    },
+    {
+      "id": "spec-success",
+      "status": "pass",
+      "evidence": "Goals lines 17-21 map to observable outcomes and acceptance criteria lines 58-78 cover all 23 requirements: site source and canonical config exist, public pages render prerequisites through FAQ, one catalog source feeds README and docs site, catalog freshness and docs build join pnpm check/CI, README becomes standalone, and live Cloudflare deploy and DNS stay credentialed and approval-gated while local stack validation runs without production resources."
+    },
+    {
+      "id": "spec-requirements",
+      "status": "pass",
+      "evidence": "All 23 requirements are concrete and testable. R1/R2/R4 match installed effect 4.2.1 exports (effect/ui/html/HtmlServerVite plugin, effect/ui/html/MarkdownVite, HtmlServerHttp) and Alchemy docs for Effect UI Vite prerender; R3 centralizes skills.dierkens.dev, base /, and the GitHub repository URL for internal doc links (fixes F1); R9/R14 require configured GitHub URLs instead of broken relative docs/ paths; R18 names Cloudflare.Website.EffectUI with deployable output and local validation (fixes F3); R20 chooses package.json engines.node >=24.11.1 for repo/docs/deploy while shipped skill script docs retain Node 22+ (fixes F4), with skills/sdlc/idea-inbox/SKILL.md:12 stating Node.js 22 or newer; R5 landing links now require only Getting started and Skills (fixes F5); R21 leaves dierkens.dev untouched; R23 forbids unsupported claims. Live Alchemy docs at https://alchemy.run/getting-started, /cloudflare/frontend/frontends, /cloudflare/frontend/effect-ui, and /cloudflare/frontend/static-site confirm Node 24.11.1+, custom domains, and EffectUI static prerender and domain support. pnpm view confirms alchemy, @alchemy.run/cloudflare, and @alchemy.run/frontend-frameworks 2.0.0-beta.88 with effect ~4.2.0 and vite ^7 || ^8."
+    },
+    {
+      "id": "spec-criteria",
+      "status": "pass",
+      "evidence": "All 21 acceptance criteria lines 58-78 are testable and cover every requirement. AC58 requires pnpm docs:build static HTML for the six named pages without credentials and removes the optional 404 clause (fixes F6); AC59 verifies Effect UI from root effect 4.2.1 with Vite static prerender and no Astro Starlight or second framework (fixes F2); AC60 checks shared navigation and configured GitHub internal doc URLs (fixes F1/F2); AC61 checks a documented local dev/preview command; AC62 checks shared config canonical URL/base/GitHub base and README link (fixes F1/F5); AC63-68 cover landing, Getting started, generated Skills catalog, Workflow and gates, Reference, and FAQ content; AC69 checks one generator and drift tests; AC70 covers README content; AC71 checks lint/typecheck/check with no lint-disable escape hatches; AC72 checks pnpm check/CI docs build and catalog freshness failures; AC73 checks automated page, link, and catalog tests without home or network dependence; AC74 checks Cloudflare.Website.EffectUI with custom domain skills.dierkens.dev, exported URL/output, and local config/type checks (fixes F3); AC75 forbids alchemy deploy and cloud/DNS changes in tests/CI and requires credential-gated manual deploy docs; AC76 checks engines.node >=24.11.1 and Node documentation (fixes F4); AC77 checks dierkens.dev isolation and link-out; AC78 covers local dev, regeneration, build, canonical URL config, deploy/rollback docs, and honest unverified credentials status."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Non-goals lines 80-89 bound the work to the selected discovery candidate 1 and active brief: no live Cloudflare deploy, DNS changes, or production cutover; no dierkens.dev changes; no Astro Starlight or second docs framework; no copying internal PLAN, SDLC, ADR, measurement, or report history onto the public site; no analytics, search, newsletter, auth, comments, or telemetry; no new workspace/package boundary without H5; no public distribution or npm changes; no unrelated cleanup. Requirements do not include work beyond the problem."
+    },
+    {
+      "id": "spec-tradeoffs",
+      "status": "pass",
+      "evidence": "Decisions lines 93-101 state chosen options and reasons plus rejected alternatives: Effect UI + Vite static prerender with replaceable static output, prepared Alchemy stack with live deploy deferred, canonical skills.dierkens.dev with GitHub blob links for internal docs and link-out (fixes F1), focused public pages plus README, one generator with freshness enforcement, check integration, single root package with engines.node >=24.11.1 and skill scripts keeping Node 22+ (fixes F4), Cloudflare.Website.EffectUI resource, and standalone README. Risks lines 109-114 and rollback cover preview API friction, Alchemy beta and Node drift, catalog drift, stale content versus internal docs, accidental cloud deployment during tests, and revert steps."
+    },
+    {
+      "id": "spec-questions",
+      "status": "pass",
+      "evidence": "Open questions line 105 is None, and the interview decisions for stack (Effect UI + Vite, Alchemy), deploy scope (prepared stack with live deploy deferred), focused public content plus README, check integration (catalog freshness and docs build in pnpm check), Node engine policy, and domain/link-out (skills.dierkens.dev, base /, no dierkens.dev changes) are recorded in Requirements, Decisions, and line 105. Deferred credentials and actual deployment remain explicit operational prerequisites in R19, R21, and Risks. The original interview transcript is not independently observable in the repo and is recorded below as an assumption rather than a missing blocking question."
+    },
+    {
+      "id": "spec-consistency",
+      "status": "pass",
+      "evidence": "No internal or source contradictions remain. R5 landing links match AC63 (F5 fixed); R1 matches AC59 (F2 fixed); R3/R9/R14 match AC60, AC62, and AC67 (F1 fixed); R18 matches Decision line 100 and AC74 (F3 fixed); R20 matches Decision line 99 and AC76 (F4 fixed); AC58 no longer mentions optional 404 output (F6 fixed). Spec agrees with the active brief, H1 selection, ADR 0004 single private root package, ADR 0005 symlink-only install and link --check behavior, ADR 0018 Quick/Full routes and H1-H5 gates, docs/SDLC.md, docs/PLAN.md:243, TODO.md:138/146, package.json scripts, tsconfig strict plus exactOptionalPropertyTypes, and the single Node 24 CI job running pnpm check."
+    },
+    {
+      "id": "spec-implementation",
+      "status": "pass",
+      "evidence": "The spec stays at policy and observable behavior level: scripts, self-contained static output, centralized config, required page content, generated catalog and freshness checks, pnpm check/CI integration, automated test coverage, local Alchemy stack validation, deploy gating, Node policy, documentation coverage, and rollback. It does not prescribe module layout, component names, or algorithms. Naming Cloudflare.Website.EffectUI and pnpm docs:build are required contracts tied to the chosen deployment and check behavior, not excess implementation detail."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md is a new untracked file at HEAD f48d0fe with frontmatter title, status: draft, and date: 2026-12-20, matching write-spec conventions before H2. No pre-existing spec, ADR, code, docs, or tracker file was modified by this challenge. Round 1 report docs/reports/challenge-artifact-spec-2026-12-20-docs-site-and-readme-round-1.report.json remains untouched; only this round 2 report is written."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The user interview decisions recorded in the spec (Effect UI + Vite static prerender, Cloudflare.Website.EffectUI Alchemy stack with live deploy deferred, focused public pages plus README, catalog freshness and docs build in pnpm check, raised engines.node >=24.11.1, and canonical skills.dierkens.dev with root base and no dierkens.dev changes) reflect actual user answers; the original session transcript was not available to this fresh context.",
+      "impact": "medium",
+      "validation": "Confirm the recorded decisions at H2; reopen any choice the user did not actually make."
+    },
+    {
+      "text": "Effect UI 4.2.1 static prerender rendering and Alchemy Cloudflare.Website.EffectUI stack behavior, including local validation without credentials and the root engines.node >=24.11.1 policy, were verified from package imports, lockfile metadata, and current public docs but not exercised by running a site build or stack check in this challenge.",
+      "impact": "medium",
+      "validation": "Run a minimal Effect UI Vite prerender build and a local Alchemy stack typecheck or validation during planning before relying on the chosen resource."
+    },
+    {
+      "text": "Repository, tracker, package registry, Node version, and web documentation state reflects 2026-12-20 snapshots and can change before implementation.",
+      "impact": "low",
+      "validation": "Re-check package versions, Alchemy and Effect UI docs, CI Node version, and tracker state when planning starts."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All 10 spec checklist items were evaluated against the draft spec, write-spec report, round 1 report, active brief, selected discovery and H1 selection, repository files at HEAD f48d0fe (README.md, package.json, tsconfig.json, pnpm-lock.yaml, .github/workflows/ci.yml, docs/PLAN.md:243, TODO.md:138/146, docs/SDLC.md, ADRs 0004/0005/0018 and all 18 accepted ADR statuses, 15 skills via pnpm dev list --json, idea-inbox Node 22 prerequisite), gh repo/issue/PR reads, installed effect 4.2.1 imports and locked Vite 8.4.4, package registry metadata, and live Alchemy docs at https://alchemy.run/getting-started, /cloudflare/frontend/frontends, /cloudflare/frontend/effect-ui, and /cloudflare/frontend/static-site. The user interview transcript and actual Effect UI build plus Alchemy local validation behavior were not independently exercised, and no documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 10,
+    "challenge.previous_findings_resolved": 6
+  }
+}

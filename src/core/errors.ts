@@ -4,6 +4,11 @@ export class BuildError extends Schema.TaggedError<BuildError>()("BuildError", {
   message: Schema.String,
 }) {}
 
+export class CatalogError extends Schema.TaggedError<CatalogError>()(
+  "CatalogError",
+  { message: Schema.String },
+) {}
+
 export class CliError extends Schema.TaggedError<CliError>()("CliError", {
   message: Schema.String,
 }) {}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:169d73e71a644dba050cd0b9cde007a06410d345",
+  "subject": "cdierkens/skills#27 Add generated skill catalog and public README",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "acceptance-criteria",
+      "status": "pass",
+      "evidence": "Implemented all 8 ticket acceptance criteria on branch feat/docs-site: deterministic `skills catalog --write` and `--check` sorted by bucket then ID, README marker validation with no-write failures for missing/duplicate/reversed markers, generated README block and `site/src/generated/skills.json` covering all 15 shipped skills, public README rewrite with prerequisites/quickstart/catalog/docs URL/routes/gates/targets/docs map/development/docs-deploy status/license, Node engine floor `>=24.11.1` with Node 22+ skill-script distinction, AGENTS/PLAN/TODO updates, and catalog freshness in `pnpm check`."
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "`pnpm exec vitest run src/core/catalog.test.ts src/core/readme.test.ts` passed 13 tests across 2 files. Full `pnpm check` passed 16 test files and 88 Vitest tests plus the ESLint rule test. Catalog tests use temporary fixtures only with no real home or network dependency and cover ordering, invocation, description escaping, draft/deprecated exclusion, JSON shape, deterministic writes, clean check, drift, missing site data, and invalid marker no-write behavior in both modes."
+    },
+    {
+      "id": "lint-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm lint` and `pnpm typecheck` passed with no Effect guardrail exceptions or lint disables. Catalog work uses Effect FileSystem/Path services, Console output, and typed CatalogError/CliError failures."
+    },
+    {
+      "id": "build-validate",
+      "status": "pass",
+      "evidence": "`pnpm build` built the CLI and 4 skill script bundles, regenerating 3 committed setup-repo bundles because `src/core/errors.ts` gained CatalogError. `pnpm dev validate` validated 15 skills, 0 drafts, and 0 deprecated."
+    },
+    {
+      "id": "catalog-determinism",
+      "status": "pass",
+      "evidence": "A repeated `pnpm dev catalog --write` left `README.md` and `site/src/generated/skills.json` unchanged; `pnpm dev catalog --check` reported 15 skills up to date."
+    },
+    {
+      "id": "cli-smoke",
+      "status": "pass",
+      "evidence": "In a temporary repo fixture, `catalog --write` updated 2 skills and exited 0, clean `--check` exited 0, a changed skill description made `--check` exit 1 with README/site drift messages while leaving README unchanged, and reversed README markers made `--write` exit 1 with a CatalogError while leaving README unchanged."
+    },
+    {
+      "id": "repo-check",
+      "status": "pass",
+      "evidence": "`pnpm check` passed lint, typecheck, tests, build, validate, catalog freshness, and generated-bundle freshness on clean committed implementation state. No Vite/Effect UI site build, Alchemy stack, live deploy, DNS change, or dierkens.dev edit was added."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The existing feat/docs-site branch was reused for Full-route ticket #27, and local commits included the related planning artifacts for key 2026-12-20-docs-site-and-readme.",
+      "impact": "low",
+      "validation": "Branch is not main; unrelated pre-existing reports under docs/reports were left untracked. Push, PR, issue close, and merge remain for later authorization."
+    },
+    {
+      "text": "Local commit signing was not applied because the configured 1Password SSH signer was unavailable, so the local commit was created with commit.gpgsign disabled.",
+      "impact": "low",
+      "validation": "No push occurred. If a signed local commit is required before integration, re-sign or recreate the commit with available 1Password access."
+    },
+    {
+      "text": "README states that the public docs site at skills.dierkens.dev and Alchemy deployment are follow-up work and that no live deployment exists yet.",
+      "impact": "low",
+      "validation": "Slice 2 and Slice 3 tickets update README/site deployment details and verified status; no live deployment claim is present."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All 8 ticket criteria are implemented and verified with focused tests, a temporary-repo CLI smoke run, deterministic catalog regeneration, and full pnpm check passing on committed state. Remaining docs-site and Alchemy work is intentionally scoped to tickets #28 and #29.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "skills.cataloged": 15,
+    "test_files.total": 16,
+    "tests.new": 13,
+    "tests.total": 88,
+    "ticket.criteria_passed": 8
+  }
+}

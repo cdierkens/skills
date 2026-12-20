@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/specs/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "brief-prerequisite",
+      "status": "pass",
+      "evidence": "docs/briefs/2026-12-20-docs-site-and-readme.md is active and passed brief challenge round 2 at docs/reports/challenge-artifact-brief-2026-12-20-docs-site-and-readme-round-2.report.json; its evidence and constraints are carried into the spec."
+    },
+    {
+      "id": "spec-structure",
+      "status": "pass",
+      "evidence": "Wrote docs/specs/2026-12-20-docs-site-and-readme.md with draft frontmatter and Problem, Goals and success signals, Users and use cases, Requirements, Acceptance criteria, Non-goals, Decisions, Open questions, and Risks and rollback."
+    },
+    {
+      "id": "testability",
+      "status": "pass",
+      "evidence": "23 requirements and 21 acceptance criteria define observable docs build scripts, Effect UI/Vite prerender and shared navigation, configured GitHub URLs for internal doc links, static pages, generated catalog freshness, README content, pnpm check integration, Cloudflare.Website.EffectUI stack validation, deployment gating, Node engine consistency, and link-out behavior."
+    },
+    {
+      "id": "scope-and-decisions",
+      "status": "pass",
+      "evidence": "The user interview settled Effect UI + Vite static prerender with a Cloudflare.Website.EffectUI Alchemy stack and deferred live deploy, focused public page/content scope plus README, catalog freshness and docs build in pnpm check, configured GitHub links for internal repo docs, a uniform Node >=24.11.1 repo/docs/deploy engine policy, and canonical skills.dierkens.dev with link-out and no dierkens.dev changes. Non-goals exclude a second docs framework, live DNS/deploy, internal-doc mirror, analytics, new workspace, and public distribution."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Effect UI can render the focused static docs pages with Vite prerender using the installed effect 4.2.1 dependency without a framework switch.",
+      "impact": "high",
+      "validation": "Build a minimal site and verify all pages and internal links during implementation; escalate if a required page is blocked."
+    },
+    {
+      "text": "Live deployment and DNS remain outside implementation tests and wait for explicit credentials/approval while the Alchemy stack is prepared and validated locally.",
+      "impact": "medium",
+      "validation": "Run config/type checks locally, keep alchemy deploy out of tests/CI, and document the manual credential-gated deploy."
+    },
+    {
+      "text": "Generated catalog and docs build checks can join pnpm check without breaking CI Node 24 and single-package tooling constraints.",
+      "impact": "medium",
+      "validation": "Run pnpm check locally and in CI after adding site scripts; verify Node engine documentation matches actual tools."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "The user interview decisions, active brief, repo constraints, package versions, and Effect UI/Alchemy feasibility evidence are settled. Actual Effect UI static build implementation, CI Node patch compatibility, and Alchemy config validation remain to be verified during planning and implementation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["H2 approval"]
+  },
+  "metrics": {
+    "spec.requirements": 23,
+    "spec.acceptance_criteria": 21
+  }
+}

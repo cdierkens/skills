@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/discoveries/2026-12-20-docs-site-and-readme.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "All four candidates advance the requested public docs site, README onboarding, or main-site hosting path. The discovery keeps the repository constraints from AGENTS.md, TODO.md, and docs/PLAN.md, excludes open PRs #10, #11, #12, and #2, and adds no unrelated cleanup. Round 1 finding F1 is fixed: line 18 now notes README.md:5 already links docs/adr/ and docs/RISKS.md and narrows the missing-entry claim to docs/EVALS.md, docs/MEASUREMENT.md, and a consolidated docs map."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Every cited repo fact verifies on HEAD f48d0fe: README.md is 62 lines; docs/SDLC.md is 312 lines; docs/PLAN.md is 333 lines; all 18 ADRs have Status: accepted; 15 skills split 12 sdlc, 1 bootstrap, 1 engineering, 1 meta; pnpm check passes 14 test files with 75 tests, 15 validated skills, build, and generated-bundle freshness; pnpm dev list --markdown and --json expose the claimed catalog fields; TODO.md:138,146 and docs/PLAN.md:173,243 match; 0 open issues, only unrelated open PRs #10, #11, #12, #2, empty repo homepage, and no site, docs framework, or deploy workflow exist. Package checks match current registries: alchemy, @alchemy.run/cloudflare, and @alchemy.run/frontend-frameworks are 2.0.0-beta.88; Astro 7.5.2 satisfies Starlight 0.43.3 peer astro ^7.2.10; local Node is v26.5.0, CI pins Node 24, and tsconfig has strict plus exactOptionalPropertyTypes (required by installed effect 4.2.1 docs at node_modules/effect/ai-docs/src/90_ui/01_basics/index.md:14-15). Imports of effect/ui/html, HtmlServerVite, HtmlServerHttp, and MarkdownVite succeed. Round 1 findings F3 and F4 are fixed: all PLAN citations use line 243, and the Effect UI and Alchemy docs claims now carry URLs and 2026-12-20 access dates that confirm public preview/experimental status, Effect UI SPA/SSR/SSG support, StaticSite arbitrary outputs, custom domains, stages, plans, and Node 24.11.1+."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Tracker reads confirm 0 open issues and unrelated open PRs #10, #11, #12, #2. TODO.md:138,146 and docs/PLAN.md:173,243 are cited and current. Round 1 finding F2 is fixed: lines 101-102 now cite docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md candidate 4 as unselected partial prior art for a pointer-first skill catalog and doc map, and qualify the no-existing-artifact statement to public docs site (no discovery, brief, spec, or plan) and README overhaul (no brief, spec, or plan). No existing brief, spec, or plan covers either topic."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Re-fetched the five cited comparables and confirmed the sections and features: Matt Pocock's aihero page (What it does, When to reach for it, Prerequisites writes/where table, The three decisions, Common questions, It's working if, Where it fits); BMad how-it-works docs (docs sidebar categories, four activities, Who Does What, Pick a Route, ticket tree, Example App, Size and Stakes, You Make the Calls); obra/superpowers README (TOC, per-harness install/update, When Something Goes Wrong, What's Inside, Philosophy, Contributing, License, telemetry disclosure); anthropics/skills README (skills/spec/template layout, marketplace and API install, minimal frontmatter example, partner links); vercel-labs/skills README (Quick Start, linked command table, skills-lock.json v2 with test vectors, supported agents, troubleshooting/docs links, telemetry opt-out). Table stakes, observed strengths, gaps, non-examples, differentiation, and pages not audited are recorded."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "The ranking is explicit 1 to 4 with impact, confidence basis, effort, risk, reversibility, unknowns, and ranking-change evidence for every candidate. Candidate 1 leads on the user's explicit docs goal and Effect UI/Alchemy suggestion with stated beta and credential risk; candidate 2 is presented as the smaller immediate README slice; candidate 3 as the mature low-risk alternative; candidate 4 as the shared-site option subject to cross-repo coupling. Open PRs are excluded."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Hidden costs are recorded and match current sources: Effect UI public preview and Alchemy beta maintenance, Cloudflare account/zone/credentials and DNS work, CI Node 24 patch compatibility, catalog generation drift, and a static GitHub Pages fallback for candidate 1; catalog drift and possible generator check for candidate 2; a second non-Effect toolchain and custom-domain DNS for candidate 3; cross-repo coupling and stale duplicate copies for candidate 4."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Smaller and safer alternatives are represented as candidates or non-goals: README-first candidate 2, Astro Starlight on GitHub Pages candidate 3, main-site hosting or linking out candidate 4, and plain static GitHub Pages output in alternatives. Candidate 1 groups docs site and README from one request, while candidate 2 isolates the README slice, so no unrelated outcome is hidden."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unknowns remain explicit per candidate and in assumptions: Cloudflare account, zone, DNS, and credentials unverified; domain and deploy-now versus prepare-stack choice open; Effect UI preview stability and Alchemy beta deployment behavior unverified; exact CI Node 24 patch unverified; page map and catalog strategy deferred to spec. Open questions state none block ranking and Selection remains Pending H1."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-20; Selection says Pending H1. The discovery is a new dated artifact with no earlier dated record modified, and no em dashes appear in the file. During this round only this round 2 report was created; the discovery, round 1 report, discover report, code, docs, and tracker state were not edited."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-20 user request, including the Matt Pocock reference, Alchemy/Effect UI suggestions, hosting options, and acceptance of installing packages during planning, is captured accurately from the artifact and discover report; the original conversation transcript was not available.",
+      "impact": "low",
+      "validation": "Confirm request details and hosting preferences at H1."
+    },
+    {
+      "text": "Comparable pages and package registries can change after the 2026-12-20 access date; this challenge verified the current live pages and registries on 2026-12-20.",
+      "impact": "low",
+      "validation": "Re-check package versions and docs links when writing the spec or plan."
+    },
+    {
+      "text": "Cloudflare account, zone, DNS, and deployment behavior were not exercised and remain unverified as the artifact states.",
+      "impact": "medium",
+      "validation": "Verify Cloudflare access and run a non-production Effect UI/Alchemy spike during planning before any deploy decision."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Repository state at HEAD f48d0fe, pnpm check, validation and list output, tracker reads, package versions and peer dependencies, Effect UI imports, tsconfig, installed Effect UI requirement docs, and the cited comparable and product docs URLs were directly verified on 2026-12-20. Effect UI/Alchemy runtime deployment behavior, Cloudflare access, and the original user conversation were not independently verified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 0,
+    "challenge.checks": 9
+  }
+}

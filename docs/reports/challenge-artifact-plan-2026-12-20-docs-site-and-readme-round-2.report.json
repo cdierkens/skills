@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f48d0fe6c728273963c5da27208b89a4b5d26481",
+  "subject": "docs/plans/2026-12-20-docs-site-and-readme.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-spec-fit",
+      "status": "fail",
+      "evidence": "All three slices trace broadly to the active spec (docs/specs/2026-12-20-docs-site-and-readme.md:30-78), and Slice 2 now enumerates the required page elements and built-HTML assertions for requirements 5-10 and AC63-68 (plan:71-72,75). Round 1 findings F1, F2, F3, and F6 are fixed. One cross-slice trace error remains: Slice 2 acceptance claims spec requirements 1-10 in full (plan:75), but requirement 2 includes a docs deploy command or documented Alchemy invocation (spec:33) delivered in Slice 3 (plan:87), and Slice 3 acceptance duplicates requirement 22 while not naming the requirement 2 deploy portion (plan:90). See F1."
+    },
+    {
+      "id": "plan-feasibility",
+      "status": "pass",
+      "evidence": "Verified against HEAD f48d0fe: package.json scripts/deps/engines and pnpm@11.9.0 match plan:36; tsconfig strict plus exactOptionalPropertyTypes and exclusions match plan:37; README.md is 62 lines; docs/SDLC.md is 312 lines, docs/PLAN.md 333 lines, 18 ADRs, MEASUREMENT/EVALS/RISKS exist; discovery.ts walks deprecated, drafts, and skills and getShippedSkills filters promoted skills, with list.ts parsing frontmatter and rendering JSON/Markdown (plan:38 accurate, round 1 F6 fixed); pnpm dev list --json reports 15 skills as 12 sdlc, 1 bootstrap, 1 engineering, 1 meta; node -e imports succeed for effect 4.2.1 effect/ui/html, HtmlServerVite plugin, HtmlServerHttp layerHttp, and MarkdownVite markdown; pnpm view confirms alchemy, @alchemy.run/cloudflare, and @alchemy.run/frontend-frameworks 2.0.0-beta.88 with effect ~4.2.0 and vite ^7 || ^8; live Alchemy docs confirm Node 24.11.1+, Cloudflare.Website.EffectUI rootDir/prerender and deploy via alchemy deploy; local Node is v26.5.0 and CI uses Node 24 running pnpm check; pnpm check passed 14 test files/75 tests, 1 ESLint rule test, 4 skill bundles, 15 skills, and generated freshness; gh shows 0 open issues and open PRs #10, #11, #12, #2."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices each deliver observable value: Slice 1 ships generated README catalog, standalone README, Node policy, and catalog freshness in pnpm check (plan:49-63); Slice 2 ships the six-page Effect UI static docs site with shared navigation, generated catalog, and check integration (plan:65-79); Slice 3 ships a locally validated Cloudflare.Website.EffectUI stack with deploy/rollback docs and no live deploy (plan:81-94). None is a horizontal layer without observable value."
+    },
+    {
+      "id": "plan-ordering",
+      "status": "pass",
+      "evidence": "Dependencies are acyclic and correct: Slice 1 depends on None (plan:62), Slice 2 depends on Slice 1 for the shared generated catalog data and README (plan:78), and Slice 3 depends on Slice 2 for the site config/build target (plan:93). Critical path is Slice 1 -> Slice 2 -> Slice 3. Within pnpm check, ordering of docs build before site HTML tests is left to implementation but does not create a slice dependency defect."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Round 1 F4 and F5 are only partially fixed. Slice 1 names the catalog CLI, flags, markers, output paths/schema, and focused test path (plan:53-54,60), and Slice 2 adds doc-content/status assertions (plan:91). Remaining gaps: the Astro/Starlight rg command will match the lockfile after Slice 3 adds Alchemy optional peer metadata (F2); the no-deploy rg command still omits root package.json and root test/helper paths while site TypeScript docs can match it (F3); the site test and site typecheck commands remain unnamed and missing/duplicate README marker failure behavior is unstated (F4)."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Round 1 F1 and F2 are fixed: docs updates now explicitly assign catalog regeneration/check instructions in Slice 1, canonical URL/base/GitHub config documentation in Slices 2-3, unverified credential/zone/deploy status wording and content tests in Slice 3 (plan:61,77,91-92), and unconditional AGENTS.md and docs/PLAN.md:160-173 command/check updates in Slices 1-3 (plan:56,61,74,77,89,92). One current-state doc item remains unassigned: TODO.md:138 keeps the pointer-first doc map open and is cited in plan:39, while the plan delivers the generated skill catalog, README docs map, and site links but only marks TODO.md:146 checked (F5)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover Effect UI preview/prerender behavior, Alchemy beta/peer/Node effects, catalog/list parsing conflict, off-repo doc links, Node engine floor impact on contributors/CI, live deploy exclusion, and incremental checks (plan:98-104). Rejected alternatives have reasons (plan:24-31). Each slice has rollback or stop steps (plan:63,79,94), including stopping rather than silently switching frameworks or deploying with unvalidated credentials. No independent risk gap remains."
+    },
+    {
+      "id": "plan-scope",
+      "status": "pass",
+      "evidence": "Out of scope matches the spec non-goals (plan:106-114; spec:80-89): no live Cloudflare deploy, DNS/cutover, or cloud state; no dierkens.dev changes beyond link-out documentation; no Astro Starlight or second framework; no analytics/search/newsletter/auth/comments/telemetry/forms; no package publishing/distribution/release work; no copying full internal docs; no unrelated skill changes. Slices stay within the selected Effect UI + Vite and Alchemy scope."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan follows all core spec decisions: existing single root package with site/ (no workspace), Effect UI + Vite static prerender with no second framework, centralized canonical URL/base/GitHub link config, focused six-page site plus standalone README, one generated catalog source with freshness check, root engines.node >=24.11.1 with shipped skill script Node 22+ distinction, Cloudflare.Website.EffectUI stack with live deploy deferred, and no dierkens.dev changes (plan:18-22,30-31,53-94; spec:93-101). No material user decision is missing or contradicted."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-20-docs-site-and-readme.md is a new untracked dated plan with title, status: draft, and date: 2026-12-20. The write-plan report at docs/reports/write-plan-2026-12-20-docs-site-and-readme.report.json has matching subject and pass/proceed outcome. Round 1 report docs/reports/challenge-artifact-plan-2026-12-20-docs-site-and-readme-round-1.report.json exists and was not overwritten; this is round 2. git status shows only pre-existing untracked docs artifacts; pnpm check passed on HEAD f48d0fe. No plan, spec, brief, discovery, code, or pre-existing file was modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: plan:75 and plan:90. Trigger: Spec requirement 2 requires a local docs dev command, a static docs build command, and a docs deploy command or documented Alchemy invocation (spec:33). Slice 2 claims spec requirements 1-10 in full (plan:75), but the deploy command documentation is delivered in Slice 3 (plan:87), and Slice 3 acceptance lists requirement 22 twice while not naming the Slice 3 deploy portion of requirement 2. Consequence: ticket acceptance and verify-change mapping can mark requirement 2 pass at Slice 2 before its deploy invocation/docs exist, or fail it at slice boundaries, causing traceability rework. Fix direction: split requirement 2 explicitly in Slice 2 and Slice 3 acceptance criteria (scripts dev/build in Slice 2, documented Alchemy deploy invocation in Slice 3) and remove the duplicated requirement 22 phrase in plan:90.",
+      "evidence": "docs/specs/2026-12-20-docs-site-and-readme.md:33 (requirement 2), :58 (AC58), :75 (AC75); plan:69 (docs:dev/docs:build in Slice 2), :75 (requirements 1-10), :87 (manual deploy command documentation in Slice 3), :90 (requirements 18, 19, 21, 22, 23 and portion of 22).",
+      "location": "docs/plans/2026-12-20-docs-site-and-readme.md:75,90"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan:76. Trigger: Slice 2 verification runs `rg -n \"astro|starlight\" package.json pnpm-lock.yaml site` and expects no framework matches. Slice 3 adds @alchemy.run/frontend-frameworks 2.0.0-beta.88, whose package metadata declares astro ^7.4.0 as an optional peer dependency; pnpm lockfile v9 records that peerDependencies and peerDependenciesMeta entry in pnpm-lock.yaml (verified with a temporary lockfile-only install). Consequence: after Slice 3, the command matches pnpm-lock.yaml even though no Astro or Starlight dependency or config is installed, so the required AC59 verification command fails or is wrongly waived on the final repo state. Fix direction: verify absence of Astro/Starlight as actual importer dependencies/config/site imports (for example inspect package.json dependencies/devDependencies and site config/imports, or use a dependency query scoped to the root importer) instead of raw lockfile text, or explicitly allow optional peer metadata in the lockfile check.",
+      "evidence": "plan:76 (`rg -n \"astro|starlight\" package.json pnpm-lock.yaml site` returns no framework matches); docs/specs/2026-12-20-docs-site-and-readme.md:59 (AC59); pnpm view @alchemy.run/frontend-frameworks peerDependencies and peerDependenciesMeta include astro ^7.4.0 optional; temporary `pnpm add @alchemy.run/frontend-frameworks@2.0.0-beta.88 --lockfile-only` wrote pnpm-lock.yaml lines 45 and 66 containing astro ^7.4.0 and astro optional peer metadata.",
+      "location": "docs/plans/2026-12-20-docs-site-and-readme.md:76"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: plan:91. Trigger: Slice 3 verifies no deploy invocation with `rg -n \"alchemy deploy\" .github/workflows src site --glob '!*.md'` and a separate search of alchemy.run.ts. That scope omits root package.json, root-level stack tests or deploy helpers outside src/site (the plan touches root alchemy.run.ts/deploy helper and stack config tests without naming their paths), and any other first-party test directories, so a test or package script invoking alchemy deploy can escape AC75. In the other direction, the documented manual command on the site Reference page lives in site TypeScript source (not .md), so the same rg can match legitimate documentation strings and make the expected result ambiguous. Consequence: AC75 no-deploy evidence is incomplete and can pass while a root test invokes deploy or fail on documentation text. Fix direction: name the stack test and helper paths, scan all first-party tracked non-output files including package.json and workflow/package scripts (excluding generated/build outputs and intended documentation), or add an automated check that inspects test and CI commands and fails if any invokes alchemy deploy.",
+      "evidence": "plan:89 (touches root alchemy.run.ts/deploy helper, package.json, stack config tests), :91 (rg scope .github/workflows src site --glob '!*.md' plus alchemy.run.ts), :87 (manual deploy command documented on site Reference page); docs/specs/2026-12-20-docs-site-and-readme.md:75 (AC75); .github/workflows/ci.yml:19 runs pnpm check.",
+      "location": "docs/plans/2026-12-20-docs-site-and-readme.md:91"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: plan:53-54 and plan:76. Trigger: Round 1 F4 asked for exact verification and focused test commands plus marker failure semantics. The revision fixes catalog CLI flags, paths, schema, and the catalog test path, but Slice 2 verification still says the unnamed 'site test command' verifies pages and 'site/root pnpm typecheck' passes, without exact script names or site test paths. The catalog contract also does not state write/check behavior when README markers are missing, duplicated, or when site/src/generated/skills.json is absent. Consequence: tickets can choose divergent commands/paths and marker error behavior, making plan verification non-replayable and causing rework. Fix direction: name the exact site test, site typecheck, and lint commands/paths, and state that missing/duplicate README markers and missing generated outputs fail both write and check modes with non-zero exit and no partial writes.",
+      "evidence": "plan:53 (`--write` updates block between markers; `--check` exits non-zero when either generated output differs), :54 (tests for grouping/README markers, drift detection), :69 (site typecheck/lint/test hooks unnamed), :76 ('site test command', 'site/root pnpm typecheck'); docs/specs/2026-12-20-docs-site-and-readme.md:42-43 (requirements 11-12), :69 (AC69), :72 (AC72); round 1 report F4.",
+      "location": "docs/plans/2026-12-20-docs-site-and-readme.md:53-54,76"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: plan:39,56,61,77,92. Trigger: The plan cites TODO.md:138 open pointer-first doc map for skills, docs, and ADRs, and the implementation delivers a generated skill catalog with descriptions, README documentation map, and site Reference links that prototype that map. Docs updates only mark TODO.md:146 checked (README catalog generation) and leave TODO.md:138 without a status decision; Slice 3 also leaves TODO.md docs status conditional ('if needed'). Consequence: active work tracking stays stale or ambiguous after delivery, causing drift for the maintainer and later knowledge updates. Fix direction: assign TODO.md:138 an explicit status update with reason in Slice 1 or Slice 2 docs updates and touches (check it if the delivered catalog and docs map satisfy it, or leave it open with a concrete remaining gap), and make the Slice 3 TODO decision explicit.",
+      "evidence": "TODO.md:138 (open pointer-first doc map item), TODO.md:146 (open README catalog item); plan:39 (cites TODO.md:138,146 open), :56 and :61 (only TODO.md:146 checked), :74 ('TODO.md docs check notes if needed'), :92 ('TODO.md docs status if needed').",
+      "location": "docs/plans/2026-12-20-docs-site-and-readme.md:56,61,77,92"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Effect UI 4.2.1 with HtmlServerVite can prerender all six required pages to static HTML; the site build was not run in this challenge.",
+      "impact": "medium",
+      "validation": "Run pnpm docs:build and site HTML tests in Slice 2; stop and escalate per plan:79,98 if a required page cannot be produced."
+    },
+    {
+      "text": "Alchemy 2.0.0-beta.88 Cloudflare.Website.EffectUI can be installed, typechecked, and validated locally without Cloudflare credentials; installation and local stack validation were not run in this challenge.",
+      "impact": "medium",
+      "validation": "Install dependencies and run stack config/type tests in Slice 3 without deploy; stop per plan:94 if local validation needs credentials or breaks pnpm check."
+    },
+    {
+      "text": "CI's node-version 24 resolves to a Node 24.x patch satisfying package.json engines.node >=24.11.1 when Slice 1 lands.",
+      "impact": "medium",
+      "validation": "Verify the resolved CI Node version after raising engines.node; pin a compatible 24.11.1+ patch if needed."
+    },
+    {
+      "text": "Package registry versions, Alchemy and Effect UI docs, and tracker state checked on 2026-12-20 remain current through implementation.",
+      "impact": "low",
+      "validation": "Re-check package versions and docs when implementing each slice; slice stop points cover drift."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Directly read the revised plan, active spec/brief/discovery, write-plan report, round 1 report, README.md, package.json, tsconfig.json, eslint.config.js, .github/workflows/ci.yml, AGENTS.md, docs/SDLC.md, docs/PLAN.md, TODO.md, ADRs 0004/0005/0018, src/cli.ts, src/core/discovery.ts, src/core/list.ts, src/core/buckets.ts, vitest.config.ts, and .gitignore at HEAD f48d0fe; ran pnpm check (14 test files/75 tests, 1 ESLint rule test, 4 skill bundles, 15 skills, exit 0), pnpm dev list --json, Effect UI module import checks, pnpm view checks, a temporary pnpm lockfile-only install of @alchemy.run/frontend-frameworks to verify lockfile astro peer metadata, gh open issue/PR scans, and fetched live Alchemy Effect UI/getting-started docs. Actual Effect UI site build, Alchemy dependency install/local stack validation, and Cloudflare behavior were not exercised. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated. This is the second consecutive revise (prior round outcome partial), so the challenge round cap applies."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.findings": 5,
+    "challenge.checks": 10
+  }
+}

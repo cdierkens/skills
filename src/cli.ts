@@ -2,6 +2,7 @@ import { Console, Effect } from "effect";
 import { homedir } from "node:os";
 
 import { buildSkillScripts } from "./core/build";
+import { parseCatalogArgs, runCatalog } from "./core/catalog";
 import { CliError } from "./core/errors";
 import { defaultTargetNames, targetNames } from "./core/link";
 import { runLinkCommand } from "./core/link-command";
@@ -15,6 +16,7 @@ Commands:
   validate                 Check skills, frontmatter, links, eval scenarios, and script mappings
   build                    Bundle skill script sources into committed .mjs bundles
   list [--json|--markdown] List shipped skills
+  catalog --write|--check    Update or check generated README and docs catalog data
   link [--check] [options]   Symlink shipped skills or check installed links
 
 Link options:
@@ -89,6 +91,23 @@ const program = Effect.gen(function* () {
         );
       }
     }
+    return 0;
+  }
+
+  if (command === "catalog") {
+    const mode = yield* parseCatalogArgs(args);
+    const result = yield* runCatalog(process.cwd(), mode);
+    if (mode === "write") {
+      yield* Console.log(
+        `Updated README.md and site/src/generated/skills.json with ${result.skillsCount} skill(s).`,
+      );
+      return 0;
+    }
+    for (const message of result.drift) {
+      yield* Console.error(message);
+    }
+    if (result.drift.length > 0) return 1;
+    yield* Console.log(`Catalog is up to date (${result.skillsCount} skill(s)).`);
     return 0;
   }
 
