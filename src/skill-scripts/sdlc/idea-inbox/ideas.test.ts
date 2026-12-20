@@ -602,6 +602,34 @@ describe("idea inbox CLI slice 1", () => {
         { encoding: "utf8", env },
       );
       expect(checked.status).toBe(0);
+      const listed = spawnSync(
+        process.execPath,
+        [bundle, "list", "--format", "json", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(listed.status).toBe(0);
+      expect(listed.stdout).toContain("\"id\": \"IDEA-001\"");
+      const shown = spawnSync(
+        process.execPath,
+        [bundle, "show", "IDEA-001", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(shown.status).toBe(0);
+      expect(shown.stdout).toContain("### IDEA-001 (status: inbox)");
+      const searched = spawnSync(
+        process.execPath,
+        [bundle, "search", "Offline", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(searched.status).toBe(0);
+      expect(searched.stdout).toContain("IDEA-001");
+      const moved = spawnSync(
+        process.execPath,
+        [bundle, "move", "IDEA-001", "next", "--root", root],
+        { encoding: "utf8", env },
+      );
+      expect(moved.status).toBe(0);
+      expect(moved.stdout.trim()).toBe("Moved IDEA-001 to next");
       const before = readFileSync(join(root, "IDEAS.md"), "utf8");
       const bad = spawnSync(
         process.execPath,
@@ -644,6 +672,7 @@ describe("idea inbox CLI slice 1", () => {
           "- promoted_to: #12",
           "",
           "Body nebula phrase.",
+          "- dash bullet.",
           "",
           "## Next",
           "",
@@ -684,8 +713,23 @@ describe("idea inbox CLI slice 1", () => {
       expect(decodedList.entries[0]?.title).toBe("Rework About page");
       expect(listJson.stdout).not.toContain("Body nebula");
 
+      const expectedByStatus = new Map([
+        ["done", "IDEA-004"],
+        ["inbox", "IDEA-001"],
+        ["next", "IDEA-002"],
+        ["parked", "IDEA-003"],
+      ]);
+      for (const [status, expectedId] of expectedByStatus) {
+        const filtered = yield* run(root, ["list", "--status", status]);
+        expect(filtered.exitCode).toBe(0);
+        expect(filtered.stdout).toContain(expectedId);
+        expect(filtered.stdout.split("\n").length).toBe(1);
+      }
+
       const showFull = yield* run(root, ["show", "IDEA-001"]);
       expect(showFull.exitCode).toBe(0);
+      expect(showFull.stdout).toContain("### IDEA-001 (status: inbox)");
+      expect(showFull.stdout).not.toContain("- status:");
       expect(showFull.stdout).toContain("- link: notes.md");
       expect(showFull.stdout).toContain("Body nebula phrase.");
 
@@ -694,7 +738,8 @@ describe("idea inbox CLI slice 1", () => {
       const decodedShow = yield* decodeShowJson(showJson.stdout);
       expect(decodedShow.entry.link).toBe("notes.md");
       expect(decodedShow.entry.promoted_to).toBe("#12");
-      expect(decodedShow.entry.body).toBe("Body nebula phrase.");
+      expect(decodedShow.entry.body).toContain("Body nebula phrase.");
+      expect(decodedShow.entry.body).toContain("- dash bullet.");
 
       const showEmpty = yield* run(root, ["show", "IDEA-002", "--format", "json"]);
       const decodedEmpty = yield* decodeShowJson(showEmpty.stdout);
@@ -713,6 +758,27 @@ describe("idea inbox CLI slice 1", () => {
       expect(decodedSearch.entries[0]?.id).toBe("IDEA-004");
       expect(decodedSearch.entries[0]?.status).toBe("done");
       expect(search.stdout).not.toContain("Searchable DONE phrase.");
+
+      const searchTitle = yield* run(root, ["search", "CASE STUDIES"]);
+      expect(searchTitle.exitCode).toBe(0);
+      expect(searchTitle.stdout).toContain("IDEA-002\t2026-12-19\tnext\tAdd case studies\tsession:2026-12-19");
+      expect(searchTitle.stdout).not.toContain("\n");
+
+      const searchSource = yield* run(root, ["search", "docs/ops.md"]);
+      expect(searchSource.exitCode).toBe(0);
+      expect(searchSource.stdout).toContain("IDEA-003");
+      const searchDash = yield* runIdeas([
+        "--root",
+        root,
+        "search",
+        "--",
+        "- dash bullet",
+      ]).pipe(Effect.provide(NodeServices.layer));
+      expect(searchDash.exitCode).toBe(0);
+      expect(searchDash.stdout).toContain("IDEA-001");
+      const emptySearch = yield* run(root, ["search", "   "]);
+      expect(emptySearch.exitCode).toBe(1);
+      expect(emptySearch.stderr).toContain("must not be empty");
     }),
   );
 

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:3326707",
+  "subject": "cdierkens/skills#15 feat/idea-inbox-query e8ee9c78a0f5fa0ceca1756616691d577e88c2ce",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "e8ee9c78a0f5fa0ceca1756616691d577e88c2ce"
+    },
+    {
+      "id": "tree-clean",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all returned empty on branch feat/idea-inbox-query at e8ee9c7 before writing report files."
+    },
+    {
+      "id": "command-pnpm-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0: lint and typecheck passed; 10 test files and 57 tests passed; 4 skill bundles built; 15 skills validated; generated bundle freshness check passed."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "ideas.test.ts list test covers status all/default brief, inbox status filter, exact compact fields, JSON entries shape, and body exclusion."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "ideas.test.ts show test covers full output, JSON entry null link/promoted_to and empty body defaults for IDEA-002, and unknown ID non-zero."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "ideas.test.ts search test covers case-insensitive query across body, Done status inclusion, brief and JSON compact shapes, empty query rejection."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "ideas.test.ts move test covers Done move preservation of link/body, Done collision allowance, non-Done collision refusal without writing, unknown ID, invalid target, and Parked movement."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "ideas.test.ts query/move refusal test covers legacy file diagnostics with no stdout and byte preservation; invalid root test covers query root error."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "ideas.test.ts has 15 tests including offline bundle query behavior; evals/idea-inbox/scenarios.json has 7 scenarios including query-compact and human-move-promotion fixtures; pnpm dev validate passes."
+    },
+    {
+      "id": "criterion-7",
+      "status": "pass",
+      "evidence": "SKILL.md documents all list/show/search/move commands, defaults, JSON shapes, permissions, and human-only movement; pnpm build regenerated skills/sdlc/idea-inbox/scripts/ideas.mjs and pnpm check passed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Movement and human-only promotion enforcement are skill and scenario rules because the local CLI cannot authenticate agents versus humans.",
+      "impact": "medium",
+      "validation": "Documented in SKILL.md and covered by human-move-promotion scenario."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Clean checkout, exact commit SHA, exact pnpm check command, and direct test coverage for every #15 criterion were verified.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 1,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 7,
+    "verify.criteria_verified": 7
+  }
+}

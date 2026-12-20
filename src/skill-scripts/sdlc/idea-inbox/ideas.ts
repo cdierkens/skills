@@ -451,9 +451,15 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
     title: undefined,
   };
   let index = 0;
+  let endOfOptions = false;
   while (index < argv.length) {
     const arg = at(argv, index);
-    if (arg === "--root" || arg.startsWith("--root=")) {
+    if (!endOfOptions && arg === "--") {
+      endOfOptions = true;
+      index += 1;
+      continue;
+    }
+    if (!endOfOptions && (arg === "--root" || arg.startsWith("--root="))) {
       if (result.root !== undefined) return { command: undefined, error: "duplicate --root option" };
       if (arg === "--root") {
         const value = argv[index + 1];
@@ -469,21 +475,21 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
         }
         result.root = value;
       }
-    } else if (arg === "--force") {
+    } else if (!endOfOptions && arg === "--force") {
       result.force = true;
-    } else if (arg === "--help" || arg === "-h") {
+    } else if (!endOfOptions && (arg === "--help" || arg === "-h")) {
       result.help = true;
-    } else if (arg === "--format") {
+    } else if (!endOfOptions && arg === "--format") {
       const value = argv[index + 1];
       if (value === undefined) return { command: undefined, error: "--format requires a value" };
       result.format = value;
       index += 1;
-    } else if (arg === "--status") {
+    } else if (!endOfOptions && arg === "--status") {
       const value = argv[index + 1];
       if (value === undefined) return { command: undefined, error: "--status requires a value" };
       result.status = value;
       index += 1;
-    } else if (arg === "--title" || arg === "--source" || arg === "--body" || arg === "--link" || arg === "--promoted-to") {
+    } else if (!endOfOptions && (arg === "--title" || arg === "--source" || arg === "--body" || arg === "--link" || arg === "--promoted-to")) {
       const value = argv[index + 1];
       if (value === undefined) return { command: undefined, error: `${arg} requires a value` };
       if (arg === "--title") result.title = value;
@@ -492,7 +498,7 @@ function parseCommand(argv: readonly string[]): { command: ParsedCommand | undef
       else if (arg === "--link") result.link = value;
       else result.promotedTo = value;
       index += 1;
-    } else if (arg.startsWith("-")) {
+    } else if (!endOfOptions && arg.startsWith("-")) {
       return { command: undefined, error: `Unknown option "${arg}"` };
     } else if (result.command === undefined) {
       result.command = arg;
@@ -679,11 +685,10 @@ function renderEntryJson(entry: Entry): string {
 
 function renderFullEntry(entry: Entry): string {
   const lines = [
-    `### ${entry.id}`,
+    `### ${entry.id} (status: ${entry.section})`,
     `- date: ${entry.date}`,
     `- source: ${entry.source}`,
     `- title: ${entry.title}`,
-    `- status: ${entry.section}`,
   ];
   if (entry.link !== undefined) lines.push(`- link: ${entry.link}`);
   if (entry.promotedTo !== undefined) lines.push(`- promoted_to: ${entry.promotedTo}`);
