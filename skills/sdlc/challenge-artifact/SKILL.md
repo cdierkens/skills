@@ -7,6 +7,10 @@ description: Run an independent adversarial check on a discovery, brief, specifi
 
 Run an independent adversarial check on one lifecycle artifact before its gate. Try to break it with evidence from the artifact, its sources, and the repository. Return findings only; never edit the artifact, create issues, or authorize a gate.
 
+## Route check
+
+Run on Full-route artifacts before their gates. The Quick route produces no discovery, brief, spec, plan, or ticket artifacts and does not run this skill; code changes are still challenged by `review-change` after verification.
+
 Run this check in a fresh context that did not produce or revise the artifact. If the current context did produce or edit it, do not self-check: hand the artifact, its source inputs, and repo access to a new session or agent. Treat any producer summary or defense as a claim to verify, never as evidence.
 
 ## 1. Select the checklist

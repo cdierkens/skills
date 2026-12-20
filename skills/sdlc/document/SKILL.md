@@ -7,6 +7,10 @@ description: Write an evidence-backed brief for a selected discovery, cite the r
 
 Turn the selected discovery and repository evidence into a cited brief in `docs/briefs/YYYY-MM-DD-<slug>.md`. Own the brief and cited current-state doc updates. Leave specs, plans, tickets, and code to later stages, and stop for H5 when a durable decision, architecture rule, or glossary term changes.
 
+## Route check
+
+Run on the Full route after a selected H1 discovery, or when a selected discovery needs a cited brief. Skip for Quick work and use the issue or request done criteria as the brief with `implement-ticket` directly.
+
 ## Before writing
 
 1. Read `AGENTS.md`, repo docs, relevant code, data, tests, and existing `docs/briefs/` files. Explore the repo for facts before asking anything.

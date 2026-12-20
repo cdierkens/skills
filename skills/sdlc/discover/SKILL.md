@@ -7,6 +7,10 @@ description: Find and rank evidence-backed candidates for the next unit of work 
 
 Turn a goal or prompt, repository evidence, and comparable-product pattern matching into a ranked discovery artifact in `docs/discoveries/YYYY-MM-DD-<slug>.md`. Own candidates and evidence only. Leave specs, plans, tickets, and code to later stages, and stop for H1 selection.
 
+## Right-size first
+
+Run discovery on the Full route, when the user asks what to work on, when direction or candidates are unclear, or when a Full-route trigger in `docs/SDLC.md` applies. Do not run discovery for a clear, low-risk, reversible change that already has a direct request or issue with done criteria; `implement-ticket` handles that on the Quick route.
+
 ## Before writing
 
 1. Read the goal or prompt, `AGENTS.md`, repo docs, existing `docs/discoveries/` and specs, tests, recent changes, and available health signals (metrics, logs, or failing checks). Explore the repo before asking anything.
