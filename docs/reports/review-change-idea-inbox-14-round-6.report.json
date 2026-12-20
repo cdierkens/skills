@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "1fe93145b3bec0c5be37fd562ae1ca8449f3008e3fdcf9dfb833aaec986d53d8",
+  "subject": "cdierkens/skills#14 feat/idea-inbox",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "2f94c131f73491fa3b3188d2c50754d9d4921fda"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on branch feat/idea-inbox at 2f94c131f73491fa3b3188d2c50754d9d4921fda listed only modified docs/reports/verify-change-14.report.json, an ignored exact report path."
+    },
+    {
+      "id": "verification-gate",
+      "status": "pass",
+      "evidence": "docs/reports/verify-change-14.report.json has outcome pass, recommendation proceed, humanReview.required false, head-match pass at 2f94c131f73491fa3b3188d2c50754d9d4921fda, and all listed checks pass."
+    },
+    {
+      "id": "effect-guardrails",
+      "status": "pass",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.ts uses Effect FileSystem, Path, Console, and runCli at the boundary with no raw try/catch, throw, Promise wrappers, sync Schema decoding, console, process.exit, or node:fs/child_process imports; pnpm lint and pnpm typecheck pass."
+    },
+    {
+      "id": "integration",
+      "status": "pass",
+      "evidence": "skills/sdlc/idea-inbox/scripts/ideas.mjs contains the anchored fenceMarker and isClosingFence regex and trimmed headingMatch; pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 11 tests locally; git diff main...HEAD touches no setup-repo, ReportSchema, or stage skill files."
+    },
+    {
+      "id": "round-5-fixes",
+      "status": "fail",
+      "evidence": "Commit 2f94c13 fixes the tilde test gap with validateBody(\"    ~~~\\n    code\") at line 467 and parseIdeas indented tilde coverage at lines 494-498, and adds a ###   line to the check fixture at line 507. However validateBody(\"###   \") is still missing, and the check fixture only asserts exit 1 plus invalid-entry-heading presence while bare ### on the same fixture already satisfies that assertion. See R6-F2."
+    },
+    {
+      "id": "spec-fit",
+      "status": "pass",
+      "evidence": "Requirements 1-6, 10-11, 12 for implemented commands, 14, 17, and 19 are implemented for init, add, and check; deferred list, show, search, move, and stage handoff convention remain out of Slice 1 scope per docs/plans/2026-12-19-idea-inbox.md:53."
+    },
+    {
+      "id": "correctness",
+      "status": "fail",
+      "evidence": "Temp-dir probes against skills/sdlc/idea-inbox/scripts/ideas.mjs at 2f94c13 accepted four-space indented tilde lines and reported invalid-entry-heading at line 11 for ###   , but a duplicate-ID file with - link: missing.md at line 9 printed IDEAS.md:0: invalid-link because fieldLines is keyed by entry ID and overwritten by the second IDEA-001 entry. See R6-F1."
+    },
+    {
+      "id": "tests",
+      "status": "fail",
+      "evidence": "pnpm exec vitest run src/skill-scripts/sdlc/idea-inbox/ideas.test.ts passes 11 tests, and the new tilde indentation cases are present, but the suite still lacks validateBody(\"###   \") coverage, the ###   check case is not isolated from bare ###, and there is no duplicate-ID invalid-reference line test. See R6-F1 and R6-F2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R6-F1",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.ts:317 and 597-599. Trigger: an IDEAS.md contains two entries with the same ID, where the first entry has - link: missing.md at line 9 and the second entry has no link field. parseIdeas overwrites fieldLines.set(parsed.entry.id, ...) with the second entry, whose link line is 0, and validateReferences then reports IDEAS.md:0: invalid-link for the first entry. Consequence: check emits a bogus line 0 or the other entry's line for reference diagnostics in duplicate-ID malformed files, violating Requirement 10 file and line details. Fix direction: keep field lines per parsed entry (attach them to Entry or index them by entry position/heading line) rather than keying a Map by ID, and add a check test with duplicate IDs plus an invalid reference asserting the invalid-link line is the actual link line.",
+      "evidence": "temp CLI probe at 2f94c13 on a file with duplicate IDEA-001 at lines 5 and 11 and - link: missing.md at line 9 printed IDEAS.md:0: invalid-link: link path does not exist: missing.md and IDEAS.md:11: duplicate-id; src/skill-scripts/sdlc/idea-inbox/ideas.ts:317,597-599; docs/specs/2026-12-19-idea-inbox.md:49",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.ts:317, 597-599"
+    },
+    {
+      "id": "R6-F2",
+      "severity": "low",
+      "summary": "Location src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:459-467 and 502-513. Trigger: round 5 R5-F1 fix direction required validateBody(\"###   \") and a parse/check case for a trailing-space bare ###   line expecting invalid-entry-heading diagnostics. Commit 2f94c13 adds validateBody(\"    ~~~\\n    code\") and parseIdeas indented tilde coverage, but never calls validateBody(\"###   \"), and the check fixture contains both bare ### at line 10 and ###   at line 11 while lines 510-511 assert only exit 1 and stderr contains invalid-entry-heading. A regression where ###   fails heading detection becomes unexpected-content and still passes because bare ### already produces invalid-entry-heading. Consequence: trailing-space bare heading validation and parsing remain unverified by the suite. Fix direction: add expect(validateBody(\"###   \").error).toContain(\"level 1 to 3\") and make the check case test ###   on its own line or assert the invalid-entry-heading diagnostic for line 11 specifically.",
+      "evidence": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:466-467 and 494-498 cover indented backtick and tilde cases; lines 502-513 contain ### and ###   in one fixture and assert only code presence and exit 1, with no validateBody(\"###   \") call; docs/reports/review-change-idea-inbox-14-round-5.report.json:59; docs/specs/2026-12-19-idea-inbox.md:49,78",
+      "location": "src/skill-scripts/sdlc/idea-inbox/ideas.test.ts:459-467, 502-513"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Slice 1 owns init, add, and check only; list, show, search, move, stage handoff docs, and full scenario coverage belong to later issues except where current Slice 1 acceptance criteria require tests or docs.",
+      "impact": "low",
+      "validation": "Keep deferred commands and handoff docs out of fixes; address R6-F1 and R6-F2 within Slice 1 source and tests."
+    },
+    {
+      "text": "Ran vitest for ideas.test.ts (11 tests pass), pnpm lint, pnpm typecheck, tsx probes for validateBody and parseIdeas, and temp-dir CLI probes locally. Did not rerun pnpm build or pnpm check to avoid regenerating committed bundles; bundle freshness and full pnpm check results rely on docs/reports/verify-change-14.report.json at matching head 2f94c131f73491fa3b3188d2c50754d9d4921fda.",
+      "impact": "low",
+      "validation": "Re-run pnpm check after fixes and before any next review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed git diff main...HEAD, the f500496 to 2f94c13 diff, issue #14, active spec and Slice 1 plan, rounds 1 to 5 reports, docs/reports/verify-change-14.report.json, full source, tests, skill docs, generated bundle, eval scenarios, and fixtures at HEAD 2f94c131f73491fa3b3188d2c50754d9d4921fda. Ran local vitest, lint, typecheck, tsx probes, and temp-dir CLI probes. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed round-5-fixes, correctness, and tests checks",
+      "low-severity duplicate-ID diagnostic line and remaining test-coverage findings"
+    ]
+  },
+  "metrics": {
+    "review.round": 6,
+    "review.findings": 2,
+    "review.checks_run": 9,
+    "review.checks_failed": 3
+  }
+}

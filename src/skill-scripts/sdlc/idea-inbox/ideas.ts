@@ -52,7 +52,7 @@ interface ParsedCommand {
 interface ParseResult {
   diagnostics: Diagnostic[];
   entries: Entry[];
-  fieldLines: Map<string, FieldLines>;
+  fieldLines: Map<number, FieldLines>;
 }
 
 type Section = "done" | "inbox" | "next" | "parked";
@@ -234,7 +234,7 @@ export function parseIdeas(raw: string): ParseResult {
   const lines = raw.replace(/\r\n?/g, "\n").split("\n");
   const diagnostics: Diagnostic[] = [];
   const entries: Entry[] = [];
-  const fieldLines = new Map<string, FieldLines>();
+  const fieldLines = new Map<number, FieldLines>();
   const seenSections = new Set<Section>();
   const seenIds = new Set<string>();
   const seenTitles = new Map<string, string>();
@@ -314,7 +314,7 @@ export function parseIdeas(raw: string): ParseResult {
           seenTitles.set(key, parsed.entry.id);
         }
         entries.push(parsed.entry);
-        fieldLines.set(parsed.entry.id, parsed.fieldLines);
+        fieldLines.set(parsed.entry.line, parsed.fieldLines);
       }
       index = parsed.next;
       continue;
@@ -587,14 +587,14 @@ function parseEntryBlock(
 function validateReferences(
   root: string,
   entries: readonly Entry[],
-  fieldLines: Map<string, FieldLines>,
+  fieldLines: Map<number, FieldLines>,
 ): Effect.Effect<ReferenceValidation, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> {
   return Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const diagnostics: Diagnostic[] = [];
     for (const entry of entries) {
-      const lines = fieldLines.get(entry.id);
+      const lines = fieldLines.get(entry.line);
       if (entry.link !== undefined) {
         const line = lines?.link ?? entry.line;
         if (/^https?:\/\//.test(entry.link)) {
@@ -786,7 +786,7 @@ export function runIdeas(
       const candidateRefs = yield* validateReferences(
         root,
         [newEntry],
-        new Map([[id, { date: 0, link: 0, promotedTo: 0, source: 0, title: 0 }]]),
+        new Map([[0, { date: 0, link: 0, promotedTo: 0, source: 0, title: 0 }]]),
       );
       if (candidateRefs.diagnostics.length > 0) {
         return { exitCode: 1, stderr: formatDiagnostics(candidateRefs.diagnostics, "text"), stdout: "" };

@@ -465,6 +465,7 @@ describe("idea inbox CLI slice 1", () => {
       expect(validateBody("###").error).toContain("level 1 to 3");
       expect(validateBody("    ```\n### heading").error).toContain("level 1 to 3");
       expect(validateBody("    ~~~\n    code").error).toBeUndefined();
+      expect(validateBody("###   ").error).toContain("level 1 to 3");
       const tildeParsed = parseIdeas(
         "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n~~~\n### not a heading\n~~~\n\n## Next\n\n## Parked\n\n## Done\n",
       );
@@ -504,12 +505,26 @@ describe("idea inbox CLI slice 1", () => {
       const root = tempDir();
       writeIdeas(
         root,
-        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n###\n###   \n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n~~~\ncode\n\n## Next\n\n## Parked\n\n## Done\n",
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: One\n\n###   \n### IDEA-002\n- date: 2026-12-19\n- source: session:1\n- title: Two\n\n~~~\ncode\n\n## Next\n\n## Parked\n\n## Done\n",
       );
       const checked = yield* run(root, ["check"]);
       expect(checked.exitCode).toBe(1);
       expect(checked.stderr).toContain("invalid-entry-heading");
       expect(checked.stderr).toContain("unclosed-fence");
+    }),
+  );
+
+  it.effect("duplicate entry IDs keep per-entry field lines for reference diagnostics", () =>
+    Effect.gen(function* () {
+      const root = tempDir();
+      writeIdeas(
+        root,
+        "# Ideas\n\n## Inbox\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: First\n\n### IDEA-001\n- date: 2026-12-19\n- source: session:1\n- title: Second\n- link: missing.md\n\n## Next\n\n## Parked\n\n## Done\n",
+      );
+      const checked = yield* run(root, ["check"]);
+      expect(checked.exitCode).toBe(1);
+      expect(checked.stderr).toContain("IDEAS.md:14: invalid-link");
+      expect(checked.stderr).not.toContain("IDEAS.md:0:");
     }),
   );
 
