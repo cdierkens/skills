@@ -39,7 +39,7 @@ Repository tooling, docs, and deployment require Node.js 24.11.1 or newer (`>=24
 
 `pnpm check` runs lint, typecheck, site typecheck, docs build, tests (including docs-site and stack config checks), build, validate, catalog freshness, and generated-bundle freshness. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
-Docs deployment uses the Alchemy stack in `alchemy.run.ts` and `site/src/deploy-config.ts` targeting `skills.dierkens.dev` through `Cloudflare.Website.EffectUI`, live since 2026-12-20. Credentials come from an Alchemy Cloudflare profile (`pnpm exec alchemy profile edit --add Cloudflare`). Manual credentialed operations use `pnpm exec alchemy deploy --stage prod` and `pnpm exec alchemy destroy --stage prod` only after explicit approval. Tests and CI must never invoke deploy or change DNS. See `docs/reports/manual-validation-live-deploy.md` and `docs/agents/release.md`.
+Docs deployment uses the Alchemy stack in `alchemy.run.ts` and `site/src/deploy-config.ts` targeting `skills.dierkens.dev` through `Cloudflare.Website.EffectUI`, live since 2026-12-20. Credentials come from an Alchemy Cloudflare profile (`pnpm exec alchemy profile edit --add Cloudflare`). Manual credentialed operations use `pnpm exec alchemy deploy --stage prod --yes` and `pnpm exec alchemy destroy --stage prod --yes` (noninteractive; interactive shells may omit `--yes`) only after explicit approval. Tests and CI must never invoke deploy or change DNS. See `docs/reports/manual-validation-live-deploy.md` and `docs/agents/release.md`.
 
 ## Effect guardrails (mandatory)
 

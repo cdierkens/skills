@@ -1,5 +1,7 @@
 # Release Contract
 
+This contract is the current source of truth for release commands. Where older plans, ADRs, or validation records show deploy or destroy commands without `--yes`, the noninteractive commands below apply.
+
 - **Release action:** deploy the docs site and merge approved changes to `main`.
 - **Environments:** Cloudflare production for `site/` at `https://skills.dierkens.dev`; `main` for repository tooling and skills.
 - **Commands:**
