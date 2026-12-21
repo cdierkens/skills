@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38 feat/direct-skills-install docs: document direct skill installation through the skills CLI (review round 3)",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/direct-skills-install HEAD matched reviewed commit e4a962c88fc5a626f9de90a8baa1b492d0f74c8e. Base origin/main matched 3447a092447c518dba8dbedcd905bcc2ff83e632, and `git merge-base origin/main e4a962c88fc5a626f9de90a8baa1b492d0f74c8e` equals 3447a092447c518dba8dbedcd905bcc2ff83e632."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` on feat/direct-skills-install at e4a962c88fc5a626f9de90a8baa1b492d0f74c8e was empty before this report was written, remained empty after focused Vitest and full `pnpm check`, and the only untracked path after writing is the allowed exact docs/reports/review-change-direct-skills-install-round-3.report.json path."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 at docs/reports/challenge-artifact-plan-2026-12-21-direct-skills-install-round-6.report.json records outcome pass, recommendation proceed, confidence 93, 0 findings, 0 missing audits, humanReview.required false. Original spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-round-3.report.json records pass/proceed, confidence 92, 0 findings, 0 missing audits. Review-1 spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-review-1-round-3.report.json records pass/proceed, confidence 90, 0 findings, 0 missing audits. Review-2 spec challenge round 2 at docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-review-2-round-2.report.json records pass/proceed, confidence 90, 0 findings, 0 missing audits. All exceed threshold 80."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lens runs covered ticket #38, approved plan docs/plans/2026-12-21-direct-skills-install.md, all specs including active docs/specs/2026-12-21-direct-skills-install-review-2.md, checker reports, review rounds 1 and 2 reports, implement report, manual validation report, and full diff 3447a092447c518dba8dbedcd905bcc2ff83e632...e4a962c88fc5a626f9de90a8baa1b492d0f74c8e: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, and security-data-safety. No risk-specific lens was added because the change is documentation, site copy, static tests, and manual validation records only, with no runtime, package, catalog, deploy, auth, payment, or migration surface."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Lens 1 reported 2 low-impact findings, both accepted as R3-F1 and R3-F2 with disposition fix: the manual validation report line 14 quotes a contiguous `Installed 1 skill (copied)` string that skills@1.12.1 does not print, and the implement report lines 22 and 27 record focused suite 2 files / 21 tests while HEAD has 22. All required review-2 spec content is present: README, Getting Started, FAQ, and Reference carry the exact copy/link, scope auto-detection, telemetry, and success-check wording, docs/PLAN.md and TODO.md match required edits, and validation records the CLI version, temp environment, entry types, scope auto-detection, and list flag rejection."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Lens 2 reported no findings. Independent inspection of the diff shows the new direct-install wording stays consistent across README.md:19-39, site/src/pages/getting-started.ts, site/src/pages/faq.ts, site/src/pages/reference.ts, and site/src/pages/home.ts, with site/src/app.ts metadata and src/core tests updated in existing page/test patterns. No new runtime module, contract, shared-state, or dependency change exists."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Lens 3 reported no findings. Independently ran `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` on e4a962c88fc5a626f9de90a8baa1b492d0f74c8e: 2 files / 22 tests passed. The new tests use boundary-aware add-command regexes, the exact three-line Getting Started code block, exact lifecycle sentences, scoped FAQ success-check and R16 assertions, and exact Reference add/check/update meanings."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Lens 4 reported no findings. The diff changes no input handling, permissions, secrets, migrations, or runtime side effects. Public docs accurately state that DISABLE_TELEMETRY=1 and DO_NOT_TRACK=1 disable telemetry and security audits, scope --no-telemetry to add/check/update/remove, note list rejects --no-telemetry, and warn that -y skips confirmation prompts including security-risk warnings."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read the review-change skill rules, repo AGENTS, ticket #38 via gh, approved plan, original and review-1 and active review-2 specs, all plan/spec checker reports, review round 1 and round 2 reports, implement report, manual validation report, current changed files, full diff 3447a092447c518dba8dbedcd905bcc2ff83e632...e4a962c88fc5a626f9de90a8baa1b492d0f74c8e, and cached skills@1.12.1 dist output source. Adjudicated 2 reported lens findings with 0 duplicates merged and 0 rejected: accepted R3-F1 and R3-F2 with confidence high, impact low, severity low, disposition fix. Applied fix-loop-cap because this is the third failed review round and the findings need another fix round: returned outcome fail, recommendation escalate, humanReview.required true, confidence 93."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings were rejected as weak, unsupported, or hypothetical. Both reported findings were verified independently: cached skills@1.12.1 dist/_chunks/output.mjs:211 and :326 confirm the separate `✓ <skill> (copied)` body line and `Installed ${n} skill(s)` note title, so R3-F1 at docs/reports/manual-validation-skills-cli-install.md:14 is real, and focused Vitest on HEAD passed 2 files / 22 tests, so R3-F2 at docs/reports/implement-ticket-38.report.json:22,27 is real."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "Independently ran `pnpm check` on e4a962c88fc5a626f9de90a8baa1b492d0f74c8e; exited 0: eslint, tsc, site typecheck, workflow diagram render and Vite docs build, Vitest 21 files / 169 tests, ESLint rules test (1 pass), tsdown build plus 6 skill script bundles, validate 15 skill(s) with 0 drafts and 4 deprecated, catalog up to date (15 skill(s)), and generated skills/drafts clean. `git status --porcelain --untracked-files=all` stayed empty after the check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-F1",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). Manual validation line 14 quotes a contiguous CLI string `Installed 1 skill (copied)` that skills@1.12.1 never prints; the CLI prints note title `Installed 1 skill` and a separate result line `✓ limited-comments (copied)`. Replace the quote on line 14 with the actual separate strings, matching line 16.",
+      "evidence": "docs/reports/manual-validation-skills-cli-install.md:14 says the `-a opencode --copy` run reported `Installed 1 skill (copied)`, while line 16 records the actual separate strings `Installed 1 skill` and `✓ limited-comments (copied)` for the Claude Code runs. Cached skills@1.12.1 dist/_chunks/output.mjs:211 renders the copy result body line as `✓ ${skillName} (copied)` and :326 renders the note title as `Installed ${bySkill.size} skill(s)` passed to p.note as title with result lines as body, so title and copied line are separate output lines and the contiguous quote on line 14 is inaccurate.",
+      "location": "docs/reports/manual-validation-skills-cli-install.md:14,16"
+    },
+    {
+      "id": "R3-F2",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). The implement report records the focused suite as 2 files / 21 tests on lines 22 and 27, but at reviewed HEAD e4a962c the focused suite is 2 files / 22 tests because base origin/main 3447a09 (PR #42) added one docs-site test. Update both focused counts to 22 so they agree with the full 169-test count.",
+      "evidence": "docs/reports/implement-ticket-38.report.json:22 says focused tests `then passed 21 tests` and :27 says `Focused suite passed 2 files / 21 tests`. At HEAD e4a962c88fc5a626f9de90a8baa1b492d0f74c8e, `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` passed 2 files / 22 tests, and `pnpm check` passed 21 files / 169 tests; base commit 3447a09 added the workflow diagram test to src/core/docs-site.test.ts so the stale 21 count from the earlier round 2 baseline no longer matches HEAD.",
+      "location": "docs/reports/implement-ticket-38.report.json:22,27"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "skills@1.12.1 CLI output format is represented by the cached npx package at ~/.npm/_npx/06c3bbe8cbb7f62f/node_modules/skills, matching the tested version in the manual validation report; line 16 and the cached source already show the correct separated output, so judging R3-F1 did not require a live network install.",
+      "impact": "low",
+      "validation": "Cached package.json reports version 1.12.1; dist/_chunks/output.mjs:211 and :326 confirm the separate copied result line and Installed note title cited in R3-F1."
+    },
+    {
+      "text": "Review rounds 1, 2, and 3 form the capped fix-and-check sequence for this subject. Because round 3 still has supported findings needing a fix, the cap applies rather than opening a fourth round.",
+      "impact": "medium",
+      "validation": "Round 1 and round 2 reports both mapped to partial/revise with fix findings; skills/sdlc/review-change/SKILL.md:57 and docs/SDLC.md:105 cap fix-and-check rounds at 3 and require outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap on the third failed round."
+    },
+    {
+      "text": "The temporary-HOME manual validation runs recorded in docs/reports/manual-validation-skills-cli-install.md were not re-executed live by the judge; their claims were checked against the cached CLI source and the repository records.",
+      "impact": "low",
+      "validation": "R3-F1 is confirmed directly from cached output source; scope, entry-type, and listing claims match round 2 review and spec challenge evidence, while live release checks remain later-stage work."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.93,
+    "basis": "Reviewed in fresh context on 2026-12-21: ticket #38 via gh, approved plan, original and review-1 and active review-2 specs, plan challenge round 6 (93), original spec challenge round 3 (92), review-1 spec challenge round 3 (90), review-2 spec challenge round 2 (90), review rounds 1 and 2 reports, implement report, manual validation report, README, site pages, app metadata, tests, TODO, PLAN, full diff 3447a09...e4a962c, and cached skills@1.12.1 dist output source. Verified HEAD e4a962c88fc5a626f9de90a8baa1b492d0f74c8e, base origin/main 3447a09, and clean tree. Ran focused Vitest (2 files / 22 tests) and full `pnpm check` (21 files / 169 tests plus lint, typecheck, site typecheck, docs build, build with 6 bundles, validate 15 skills / 0 drafts / 4 deprecated, catalog up to date, generated clean) green; tree stayed clean. Adjudicated 2 lens findings: accepted 2 low-severity fix findings (R3-F1, R3-F2), rejected 0, merged 0. Applied fix-loop-cap on the third failed round: outcome fail, recommendation escalate, humanReview.required true. Missing audits: none for the change. Residual risks: third-party CLI version drift, live release deployment and six-page live verification still pending under docs/agents/release.md, and human judgment on whether to accept these two record-accuracy fixes without another review round. Applying the two text corrections and rerunning focused tests would close the findings; running live temp-HOME validation again and post-deploy live page verification would raise confidence further. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap",
+      "two supported low-severity report-accuracy fix findings (R3-F1, R3-F2) remain on review round 3"
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 2,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 2,
+    "review.findings_rejected": 0,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

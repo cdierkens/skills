@@ -19,12 +19,12 @@
     {
       "id": "tests-first",
       "status": "pass",
-      "evidence": "Updated src/core/readme.test.ts and src/core/docs-site.test.ts from review-2 spec first; focused `pnpm exec vitest run ...` failed 4 tests (1 README, 3 docs-site) before documentation edits, then passed 21 tests."
+      "evidence": "Updated src/core/readme.test.ts and src/core/docs-site.test.ts from review-2 spec first; focused `pnpm exec vitest run ...` failed 4 tests (1 README, 3 docs-site) before documentation edits, then passed 22 tests."
     },
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "Focused suite passed 2 files / 21 tests; full pnpm check passed 21 test files / 169 tests plus ESLint rule test, docs build, CLI/skill build, validation, catalog freshness, and generated freshness."
+      "evidence": "Focused suite passed 2 files / 22 tests; full pnpm check passed 21 test files / 169 tests plus ESLint rule test, docs build, CLI/skill build, validation, catalog freshness, and generated freshness."
     },
     {
       "id": "repo-checks",
