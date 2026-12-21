@@ -59,6 +59,12 @@ export function WorkflowPage<M>(h: Html.H<M>) {
     h.p.class("lede").children(
       "Delivery is a chain of stages that moves one ticket from discovery to production follow-up. Adversarial checks run in fresh context, confidence gates automatic progression, and human stops sit at judgment and authority points.",
     ),
+    h.figure.class("workflow-diagram").children(
+      h.img.attrs({
+        alt: "Eight-stage SDLC workflow: discover and capture, plan, spec, implement, multi-lens review, other validation, release, and production follow-up.",
+        src: "/diagrams/sdlc-workflow.svg",
+      }),
+    ),
     h.section.children(
       h.h2("Stages"),
       h.p(

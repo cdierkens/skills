@@ -132,6 +132,23 @@ li {
   max-width: 58ch;
 }
 
+.workflow-diagram {
+  margin: 2rem 0 0;
+  text-align: center;
+}
+
+.workflow-diagram img {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  box-sizing: border-box;
+  display: inline-block;
+  height: auto;
+  max-width: 100%;
+  padding: 1rem;
+  width: auto;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
