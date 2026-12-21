@@ -57,7 +57,7 @@ export function FaqPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("Why did catalog freshness fail?"),
       h.p(
-        "A shipped skill description, invocation mode, skill list, deprecated skill added or removed, README catalog block, site catalog data, or README marker changed without regenerating the catalog. Run pnpm dev catalog --write and commit the updated README.md and site/src/generated/skills.json. Success check: pnpm dev catalog --check exits 0 with Catalog is up to date and no generated diff remains.",
+        "A shipped skill description, invocation mode, skill list, deprecated skill added or removed, README catalog block, site catalog data, or README marker changed without regenerating the catalog. When a deprecated skill is added or removed, deprecatedCount changes and the catalog must be regenerated. Run pnpm dev catalog --write and commit the updated README.md and site/src/generated/skills.json. Success check: pnpm dev catalog --check exits 0 with Catalog is up to date and no generated diff remains.",
       ),
       h.p(
         "See ",

@@ -188,23 +188,37 @@ describe("docs site", () => {
   });
 
   it("renders exact page meta descriptions for the current SDLC", () => {
-    const html = [
-      readPage("index.html"),
-      readPage("workflow.html"),
-      readPage("faq.html"),
-      readPage("reference.html"),
-    ].join("\n");
-    for (const description of [
-      "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
-      "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
-      "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
-      "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
-    ]) {
-      expect(html).toContain(description);
+    const descriptions = [
+      {
+        description:
+          "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+        file: "index.html",
+      },
+      {
+        description:
+          "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
+        file: "workflow.html",
+      },
+      {
+        description:
+          "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
+        file: "faq.html",
+      },
+      {
+        description:
+          "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
+        file: "reference.html",
+      },
+    ] as const;
+    for (const item of descriptions) {
+      const html = readPage(item.file);
+      expect(html).toContain(
+        `<meta name="description" content="${item.description}"`,
+      );
+      expect(html).not.toContain("right-sized SDLC");
+      expect(html).not.toContain("Quick and Full");
+      expect(html).not.toContain("H1-H5");
     }
-    expect(html).not.toContain("right-sized SDLC");
-    expect(html).not.toContain("Quick and Full");
-    expect(html).not.toContain("H1-H5");
   });
 
   it("renders getting started prerequisites, commands, targets, project scope, and success checks", () => {
@@ -312,7 +326,7 @@ describe("docs site", () => {
       expect(homeHtml).toContain(`Browse the ${count} skills`);
       expect(homeHtml).toContain(`Browse all ${count} shipped skills`);
       expect(Number.isInteger(catalog.deprecatedCount)).toBe(true);
-      expect(catalog.deprecatedCount).toBeGreaterThan(0);
+      expect(catalog.deprecatedCount).toBeGreaterThanOrEqual(0);
       const faqHtml = readPage("faq.html");
       expect(faqHtml).toContain(
         `claude ~/.claude/skills: ${count} current, 0 missing`,
@@ -326,8 +340,12 @@ describe("docs site", () => {
       expect(faqHtml).toContain(
         "Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
       );
-      expect(faqHtml).toContain("deprecated skill added or removed");
-      expect(faqHtml).toContain("deprecatedCount");
+      const catalogFreshness = sectionFor(
+        faqHtml,
+        "Why did catalog freshness fail?",
+      );
+      expect(catalogFreshness).toContain("deprecated skill added or removed");
+      expect(catalogFreshness).toContain("deprecatedCount");
       const gettingStartedHtml = readPage("getting-started.html");
       expect(gettingStartedHtml).toContain(
         `reports ${count} current, 0 missing`,
@@ -368,7 +386,7 @@ describe("docs site", () => {
       "stage:validate",
       "stage:release",
       "stage:follow-up",
-      "blocked",
+      "Stage labels are stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked when escalated.",
       "Backlog tickets carry no stage label until pulled into planning",
       "new dated revision",
       "active spec body stays immutable",

@@ -1,6 +1,6 @@
 ---
 title: Make the skills website match the SDLC and skills code spec
-status: active
+status: superseded
 date: 2026-12-21
 ---
 

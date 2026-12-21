@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #37 feat/skills-website-match Make the skills website match the SDLC and skills (review round 1)",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "18559342d5ed94be2d949219bd3c55f153ce8097"
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all on feat/skills-website-match at 18559342d5ed94be2d949219bd3c55f153ce8097 listed only untracked exact docs/reports/*.report.json paths (existing reports before this round), all allowed report paths. Current branch and HEAD matched feat/skills-website-match and the reviewed SHA; merge-base with main matched main 0731e91eac7fdd0bf8e94fb8c283737eb88a9c66."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2026-12-21-skills-website-match-round-4.report.json records outcome pass, recommendation proceed, confidence 86, no findings, no missing audits. Spec challenge docs/reports/challenge-artifact-spec-2026-12-21-skills-website-match-round-3.report.json records outcome pass, recommendation proceed, confidence 88, no findings, no missing audits. Both are at or above threshold 80."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lens sessions ran against the ticket, active plan docs/plans/2026-12-21-skills-website-match.md, active spec docs/specs/2026-12-21-skills-website-match.md, checker reports, full main...HEAD diff, and repo access: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, and security-data-safety. No risk-specific lens was added because the change touches site copy, tests, and catalog count generation only, with no payment, auth, public API, or cross-repo contract surface."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "All Slice 1 metadata, Home, Workflow, Reference, Skills, docs/PLAN.md, README.md, generated count, and catalog behavior checked in conformance, but the FAQ catalog freshness answer omits required `deprecatedCount` wording (F1), and the docs-site test's `deprecatedCount > 0` assertion rejects the plan-required zero-deprecated path (F2). See F1 and F2."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Reviewed catalog/count boundaries, page patterns, tests, and Effect guardrails. No accepted defect. Catalog import direction and page patterns fit existing structure; touched TypeScript follows Effect guardrails. Lens 2's duplicate-discovery finding was rejected by the judge with reason and evidence under judge-rejections."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Catalog test cases 1 to 5 and dynamic count assertions are meaningful and pass, but four test gaps were accepted: F2 (`deprecatedCount > 0` rejects valid zero state), F3 (metadata assertions join all four pages so swapping page descriptions passes), F4 (`blocked` assertion is page-global so removing it from the stage-label sentence passes), plus F1's page-global `deprecatedCount` assertion masking missing freshness-answer copy. Lens 3 reproduced F3 and F4 in temporary copies without modifying the repo."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Reviewed catalog path handling, JSON encoding, page interpolation, generated data, permissions, secrets, side effects, and concurrency. No accepted defect. deprecatedCount comes from read-only discovery records and JSON output keeps deterministic key order and trailing newline; page copy renders generated values as plain text. Lens 4's hardcoded `0 draft(s)` finding was rejected by the judge as outside the approved spec, which explicitly mandates that template."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge received the diff, ticket, plan, spec, checker reports, and all four lens reports. It merged three duplicate finding pairs (9 raw lens findings to 6 distinct candidates), accepted F1 to F4, rejected two findings with reasons, and returned verdict partial, recommendation revise, confidence 88, humanReview.required false."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected Lens 2 duplicate discovery at src/core/catalog.ts:94-98 (reason: spec explicitly prescribes using discoverSkills to count tree === \"deprecated\"; current deprecated counting matches validate.ts and extra traversal has no correctness impact at this size, so divergence is speculative; evidence: spec line 27, catalog.ts:94-98, validate.ts:55-58, list.ts:26, discovery.ts:147-158). Rejected Lens 4 hardcoded `0 draft(s)` at site/src/pages/faq.ts:54 (reason: approved spec explicitly mandates `Validated ${skillCount} skill(s), 0 draft(s), ${deprecatedCount} deprecated.` and only scopes deprecated-count dynamism; changing draft behavior needs a spec revision outside this plan; evidence: spec lines 28, 35, 50, 55, getting-started.ts:97-100, faq.ts:51-55, docs-site.test.ts:320-336)."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "Independently ran `pnpm check` on 18559342d5ed94be2d949219bd3c55f153ce8097; exited 0 with lint, typecheck, typecheck:site, Vite docs build, 21 test files and 167 Vitest tests plus rules test, build, 15-skill validate (15 skill(s), 0 draft(s), 4 deprecated), catalog freshness, and generated-bundle clean-diff checks. Also ran `pnpm dev validate` and `pnpm dev catalog --check`, which printed Validated 15 skill(s), 0 draft(s), 4 deprecated. and Catalog is up to date (15 skill(s))."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Disposition: fix. The FAQ catalog freshness answer omits `deprecatedCount`, contrary to the spec touchpoint and test case 11, and the test passes only because `deprecatedCount` appears elsewhere on the FAQ page. Add `deprecatedCount` to the catalog freshness answer and scope the assertion to that section.",
+      "evidence": "Spec docs/specs/2026-12-21-skills-website-match.md:30 and test case 11 at :55 require the catalog freshness answer to include both `deprecated skill added or removed` and `deprecatedCount`. site/src/pages/faq.ts:58-60 contains `deprecated skill added or removed` but no `deprecatedCount`; faq.ts:54 supplies `deprecatedCount` in the deprecated-skills answer, and src/core/docs-site.test.ts:329-330 asserts both strings against whole-page faqHtml, masking the omission.",
+      "location": "site/src/pages/faq.ts:60 and src/core/docs-site.test.ts:329-330"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Disposition: fix. The docs-site test asserts `catalog.deprecatedCount > 0`, rejecting the zero-deprecated repository state that the plan and catalog tests explicitly require. Replace the positivity assertion with a non-negative integer or generated-count agreement check.",
+      "evidence": "src/core/docs-site.test.ts:314-315 asserts `Number.isInteger` followed by `toBeGreaterThan(0)`. Plan docs/plans/2026-12-21-skills-website-match.md:80 and slice 1 failure paths require catalog to write 0 when the deprecated tree is missing or empty, src/core/catalog.test.ts:236-253 covers two, zero, empty, and missing deprecated trees, and retiring the last deprecated skill would write 0 and fail docs-site.test.ts.",
+      "location": "src/core/docs-site.test.ts:314-315"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Disposition: fix. The metadata test concatenates four pages and checks that each expected description appears somewhere, so swapping descriptions between pages still passes. Assert each exact description against its own page.",
+      "evidence": "src/core/docs-site.test.ts:190-208 joins index.html, workflow.html, faq.html, and reference.html and loops over the four expected strings with `expect(html).toContain(description)`, while site/src/app.ts:25-34 maps each description to a distinct route. Spec test case 7 at :51 requires exact page metadata, and Lens 3's temporary-copy mutation swapping Faq and Reference descriptions left 11 of 11 docs-site tests passing.",
+      "location": "src/core/docs-site.test.ts:190-208"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Disposition: fix. The workflow test checks for `blocked` anywhere on the page, so removing `blocked` from the stage-label sentence still passes because other copy contains lowercase `blocked`. Bind the assertion to the stage-label sentence or a unique phrase.",
+      "evidence": "site/src/pages/workflow.ts:89 contains the stage-label sentence with `, and blocked when escalated`, while src/core/docs-site.test.ts:371 asserts only `expect(html).toContain(\"blocked\")`; workflow.ts:28 and :34 also contain lowercase `blocked`. Lens 3's temporary-copy mutation removing `, and blocked when escalated` left 11 of 11 docs-site tests passing despite spec line 28 requiring `blocked` in the stage-label lifecycle.",
+      "location": "src/core/docs-site.test.ts:371 and site/src/pages/workflow.ts:89"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Release, production deploy, and the one-business-day live follow-up remain Slice 2 work outside this code-change review and were not run.",
+      "impact": "low",
+      "validation": "Plan docs/plans/2026-12-21-skills-website-match.md:87-96 and ticket #37 separate release and follow-up from Slice 1; spec covers no deploy or DNS work."
+    },
+    {
+      "text": "The reviewed commit's repository baseline is 15 shipped skills, 0 drafts, and 4 deprecated skills, and the site catalog check is clean at HEAD.",
+      "impact": "low",
+      "validation": "Ran `pnpm dev validate`, which printed Validated 15 skill(s), 0 draft(s), 4 deprecated., and `pnpm dev catalog --check`, which printed Catalog is up to date (15 skill(s)). on 18559342d5ed94be2d949219bd3c55f153ce8097."
+    },
+    {
+      "text": "The judge relied on the caller-provided `pnpm check` baseline and on Lens 3's temporary-copy mutation results for F3 and F4, while verifying evidence statically against the test and source files.",
+      "impact": "low",
+      "validation": "Caller ran `pnpm check` exit 0 on the reviewed SHA; accepted findings cite direct source lines and Lens 3 reproduced both mutation passes without modifying the repo."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed the full main...HEAD diff at 18559342d5ed94be2d949219bd3c55f153ce8097, ticket #37, active plan, active spec, passing plan challenge round 4 and spec challenge round 3 reports, all four fresh-context lens reports, and judge adjudication. Independently ran pnpm check, pnpm dev validate, and pnpm dev catalog --check, and verified the accepted findings against source and test files. All required lenses ran and no audit is missing. Residual risk is limited to Slice 2 release, deploy, and live follow-up work outside this review and to future drift not covered by the noted test gaps. No documented calibration records exist for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 9,
+    "review.findings_merged": 3,
+    "review.findings_accepted": 4,
+    "review.findings_rejected": 2,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
