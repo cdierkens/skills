@@ -40,7 +40,7 @@ afterAll(() => {
 });
 
 const pages = [
-  { file: "index.html", path: "/", title: "Chris's Skills" },
+  { file: "index.html", path: "/", title: "Dierkens Agent Skills" },
   { file: "getting-started.html", path: "/getting-started", title: "Getting started" },
   { file: "skills.html", path: "/skills", title: "Skills" },
   { file: "workflow.html", path: "/workflow", title: "Workflow and gates" },
@@ -179,7 +179,7 @@ describe("docs site", () => {
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
     expect(html).toContain(
-      "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+      "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
     );
     expect(html).toContain("product, scope, behavior, or hard-to-reverse decisions escalate to the human");
     expect(html).not.toContain("product or hard-to-reverse decisions escalate");
@@ -191,7 +191,7 @@ describe("docs site", () => {
     const descriptions = [
       {
         description:
-          "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+          "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
         file: "index.html",
       },
       {

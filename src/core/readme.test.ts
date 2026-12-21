@@ -10,7 +10,7 @@ const destroyCommand = ["pnpm", "exec", "alchemy", "destroy", "--stage", "prod"]
 
 describe("README", () => {
   it("has public positioning, audience, and prerequisites", () => {
-    expect(readme).toMatch(/^# Chris's Skills\n/);
+    expect(readme).toMatch(/^# Dierkens Agent Skills\n/);
     expect(readme).toContain("Personal agent skills library");
     expect(readme).toContain("For developers and agents");
     expect(readme).toContain("Node.js 24.11.1 or newer");

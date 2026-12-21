@@ -25,8 +25,8 @@ const navItems = [
 function pageDescription(route: SiteRouteValue): string {
   return SiteRoute.match(route, {
     Faq: () => "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
-    GettingStarted: () => "Prerequisites, quickstart commands, harness targets, project scope, and success checks for Chris's Skills.",
-    Home: () => "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+    GettingStarted: () => "Prerequisites, quickstart commands, harness targets, project scope, and success checks for Dierkens Agent Skills.",
+    Home: () => "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
     NotFound: () => "The requested docs page was not found.",
     Reference: () => "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
     Skills: () => "Generated catalog of shipped skills grouped by bucket with invocation mode and source links.",
@@ -48,13 +48,13 @@ function pagePath(route: SiteRouteValue): string {
 
 function pageTitle(route: SiteRouteValue): string {
   return SiteRoute.match(route, {
-    Faq: () => "FAQ and troubleshooting · Chris's Skills",
-    GettingStarted: () => "Getting started · Chris's Skills",
-    Home: () => "Chris's Skills",
-    NotFound: () => "Page not found · Chris's Skills",
-    Reference: () => "Reference · Chris's Skills",
-    Skills: () => "Skills · Chris's Skills",
-    Workflow: () => "Workflow and gates · Chris's Skills",
+    Faq: () => "FAQ and troubleshooting · Dierkens Agent Skills",
+    GettingStarted: () => "Getting started · Dierkens Agent Skills",
+    Home: () => "Dierkens Agent Skills",
+    NotFound: () => "Page not found · Dierkens Agent Skills",
+    Reference: () => "Reference · Dierkens Agent Skills",
+    Skills: () => "Skills · Dierkens Agent Skills",
+    Workflow: () => "Workflow and gates · Dierkens Agent Skills",
   });
 }
 
@@ -76,7 +76,7 @@ function SiteFooter<M>(h: Html.H<M>) {
 
 function SiteHeader<M>(h: Html.H<M>, route: SiteRouteValue) {
   return h.header.class("site-header").children(
-    h.a.class("brand").attr("href", SiteRoute.Home.href()).children("Chris's Skills"),
+    h.a.class("brand").attr("href", SiteRoute.Home.href()).children("Dierkens Agent Skills"),
     h.nav.class("site-nav").attr("aria-label", "Docs").children(
       navItems.map((item) =>
         h.a
