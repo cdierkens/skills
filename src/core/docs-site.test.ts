@@ -368,6 +368,10 @@ describe("docs site", () => {
 
   it("renders workflow stages, decision overviews, confidence, lens review, and reports", () => {
     const html = readPage("workflow.html");
+    expect(html).toContain('src="/diagrams/sdlc-workflow.svg"');
+    expect(html).toContain(
+      'alt="Eight-stage SDLC workflow: discover and capture, plan, spec, implement, multi-lens review, other validation, release, and production follow-up."',
+    );
     for (const text of [
       "Discover and capture",
       "write-plan",
@@ -405,6 +409,19 @@ describe("docs site", () => {
     ]) {
       expect(html).toContain(text);
     }
+  });
+
+  it("ships the self-contained animated workflow diagram asset", () => {
+    const svg = readFileSync(
+      join(siteDist, "diagrams", "sdlc-workflow.svg"),
+      "utf8",
+    );
+    expect(svg).toContain('data-mermaid-motion="true"');
+    expect(svg).toContain('data-mm-mode="load"');
+    expect(svg).toContain('width="168"');
+    expect(svg).toContain("@keyframes mm-draw");
+    expect(svg).toContain("@media (prefers-reduced-motion: no-preference)");
+    expect(svg).not.toContain("<script");
   });
 
   it("renders reference commands, layout, and configured GitHub doc links", () => {
