@@ -14,7 +14,7 @@ Fixes applied from the audit:
 
 - Defined review-fix spec revisions: new dated spec files with `Supersedes`, preserving active spec bodies, with human escalation only for behavior or scope changes.
 - Required every stage skill to set its ticket stage label, maintain gate records and report links, add and remove `blocked`, and corrected the backlog rule so backlog tickets carry no stage label until pulled into planning.
-- Removed closing keywords from tracker config and rules; only `production-follow-up` closes a ticket after pass or explicit risk acceptance.
+- Removed closing keywords from tracker config, rules, PR template, and generated bundle, and recorded the closure policy and required label kinds in ADR 0020.
 - Stopped the plan skill from converting declined human-owned decisions into assumptions or accepted decisions.
 - Required each receiving stage to read predecessor challenge reports and enforce pass verdict, confidence threshold, and no missing audits.
 - Aligned discovery report outcomes so pending selection or ticket creation is blocked/escalated and added the revise loop and round cap.
@@ -23,6 +23,21 @@ Fixes applied from the audit:
 - Split review finding severity (`low` to `critical`) from disposition (`block`, `fix`, `escalate`, `advisory`) with explicit confidence and impact mapping and pass threshold.
 - Added missing-audit escalation to validation, follow-up window validation to release, full five-part overviews at every human stop, explicit risk-acceptance closure, required stage-label provisioning in setup, direct-ticket and compact artifact contracts, and broader eval scenario coverage.
 - Added `src/core/sdlc-traceability.test.ts` with 22 clauses mapping each agreed behavior to docs, owning skill instructions, and named eval rubric ids. `pnpm test` runs 161 tests.
+
+## Layer 1: fresh review of the branch
+
+A fresh independent review of the branch diff found 12 issues: 1 high, 7 medium, and 4 low. All were fixed:
+
+- Removed remaining closing-keyword instructions from rendered tracker config, checked-in tracker config, PR template, and generated bundle; recorded the policy in ADR 0020 and updated ADR 0011 status metadata.
+- Made setup-repo validate required label config keys, made label sync treat required labels as desired state for older configs, reported `missingConfigKeys` in script JSON, and updated setup eval fixtures and scenarios.
+- Forbade `implement-ticket` from closing tickets or pushing under any user-request carve-out; close requests route to `production-follow-up` and push/release actions to `release-change`.
+- Removed the "human asks for a draft" plan exception and required preliminary notes outside `docs/plans/`.
+- Added every required template section to compact plan and spec contracts and their evals.
+- Forbade `production-follow-up` from passing or closing on low confidence or missing audits, expanded overview triggers, required linked ticket creation or explicit human deferral, and added closure-readback failure coverage.
+- Required `review-change` reports and handoffs to include tested evidence, residual risks, missing audits, and what would raise confidence.
+- Added the default-80 confidence gate to discovery.
+- Added eval scenarios for extra risk lenses, low-confidence review, unattended review, release prerequisites, unattended spec drafting, and failed closure readback.
+- Updated TODO SDLC map and decision log supersession notes, and removed the discover backlog label exception.
 
 ## Layer 2: behavioral smoke evals
 

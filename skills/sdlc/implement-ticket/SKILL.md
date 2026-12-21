@@ -20,7 +20,7 @@ Apply one approved code-change spec in the current repository with as little thi
 2. Write the minimum code needed to make those tests pass. Follow the spec's touchpoints and data shapes. Do not add behavior, refactors, or cleanup outside the spec.
 3. Run the spec's verification commands and the repository checks from `AGENTS.md` or package scripts while iterating, then run the required repository checks.
 4. Update current-state docs or generated files only when the spec requires it.
-5. Commit locally at coherent checkpoints, including commits that address review findings. Do not ask for local commit permission. Do not push, open a pull request, close the issue, move a board, or edit unrelated labels unless the user explicitly asks; stage label, blocker, and report record updates required by this skill are authorized.
+5. Commit locally at coherent checkpoints, including commits that address review findings. Do not ask for local commit permission. Do not push, open a pull request, close the issue, move a board, or edit unrelated labels. Stage label, blocker, and report record updates required by this skill are authorized. Push, PR creation, merge, and release actions belong to `release-change`; only `production-follow-up` may close a ticket. If the user asks to close the ticket now, route the request to `production-follow-up`.
 6. Set the ticket stage label to `stage:implement` when tracker config provides it, replacing the previous stage label. Update the ticket with the implementation report link and outcome. Add `blocked` when escalating and remove it once the human resolves the blocker.
 
 ## Report
@@ -34,10 +34,10 @@ When a missing product decision, access, baseline failure, or spec conflict stop
 - **The choice:** what stopped implementation and the decision or access needed.
 - **Recommendation:** the conservative next step and why.
 - **Options:** provide the missing detail, route back to plan or spec, revise scope, or stop.
-- **Consequences:** the accepted action and exact next step. No fixes, pushes, or tracker writes beyond the approved scope. The working tree stays unchanged until you answer.
+- **Consequences:** the accepted action and exact next step. No fixes or pushes happen here; only allowed stage label, blocker, and report record updates occur. The working tree stays unchanged until you answer.
 - **Links:** the ticket, plan, spec, failing test or missing decision, and report.
 
-Keep it to one screen in plain language. Never ask only "approve?".
+Keep it to one screen in plain language and leave out report fields and gate jargon. Never ask only "approve?".
 
 ## Unattended runs
 
@@ -53,7 +53,7 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report files changed, the report path, exact commands and outcomes, failing tests shown before implementation, passing tests, any route to spec, and manual verification if useful. Record the report link on the ticket. Commit locally before handoff so `review-change` reviews a clean committed checkout whose HEAD matches the branch ref. Do not review your own work or push unless explicitly asked. Hand off to a fresh `review-change` run with the ticket, plan, spec, diff, and report.
+Report files changed, the report path, exact commands and outcomes, failing tests shown before implementation, passing tests, any route to spec, and manual verification if useful. Record the report link on the ticket. Commit locally before handoff so `review-change` reviews a clean committed checkout whose HEAD matches the branch ref. Do not review your own work, push, or open a pull request; review belongs to `review-change` and push or release actions belong to `release-change`. Hand off to a fresh `review-change` run with the ticket, plan, spec, diff, and report.
 
 ## Done when
 
@@ -63,5 +63,5 @@ Report files changed, the report path, exact commands and outcomes, failing test
 - Failing tests from the spec were written and shown failing before implementation.
 - All spec tests and required checks pass, or blockers are reported with evidence.
 - Changes stay inside the spec and the default branch was not edited.
-- Local commits were made without asking; no push, PR, or tracker state change happened without authorization.
+- Local commits were made without asking; no push, PR, close, or unrelated tracker state changed; tracker updates were limited to stage label, blocker, and report record.
 - The handoff report exists and follows the report contract.

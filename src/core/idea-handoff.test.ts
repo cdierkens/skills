@@ -14,10 +14,11 @@ const skillFiles = [
 
 const preservedRules: Readonly<Record<(typeof skillFiles)[number], readonly string[]>> = {
   "skills/sdlc/implement-ticket/SKILL.md": [
-    "Do not push, open a pull request, close the issue, move a board, or edit unrelated labels unless the user explicitly asks; stage label, blocker, and report record updates required by this skill are authorized.",
+    "Do not push, open a pull request, close the issue, move a board, or edit unrelated labels.",
+    "only `production-follow-up` may close a ticket",
   ],
   "skills/sdlc/production-follow-up/SKILL.md": [
-    "Do not fix code or hide issues in comments.",
+    "Do not merely recommend a ticket, fix code, or hide issues in comments.",
   ],
   "skills/sdlc/release-change/SKILL.md": [
     "Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.",

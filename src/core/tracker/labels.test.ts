@@ -1,7 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
 
 import { defaultGitHubTrackerConfig } from "./config";
-import { labelsForConfig, planLabelSync } from "./labels";
+import {
+  labelsForConfig,
+  missingRequiredLabelKinds,
+  planLabelSync,
+  requiredLabelsForConfig,
+} from "./labels";
 
 describe("tracker labels", () => {
   it("builds default labels with presets sorted by kind", () => {
@@ -97,5 +102,38 @@ describe("tracker labels", () => {
       "stage:spec",
       "stage:validate",
     ]);
+  });
+
+  it("treats required stage and blocked labels as desired even with an old config", () => {
+    const oldConfig = {
+      ...defaultGitHubTrackerConfig,
+      labels: { bug: "bug", idea: "idea", skill: "skill" },
+    };
+    expect(missingRequiredLabelKinds(oldConfig)).toEqual([
+      "blocked",
+      "stage-follow-up",
+      "stage-implement",
+      "stage-plan",
+      "stage-release",
+      "stage-review",
+      "stage-spec",
+      "stage-validate",
+    ]);
+    expect(
+      requiredLabelsForConfig(oldConfig).map((label) => label.name),
+    ).toEqual([
+      "blocked",
+      "bug",
+      "idea",
+      "skill",
+      "stage:follow-up",
+      "stage:implement",
+      "stage:plan",
+      "stage:release",
+      "stage:review",
+      "stage:spec",
+      "stage:validate",
+    ]);
+    expect(missingRequiredLabelKinds(defaultGitHubTrackerConfig)).toEqual([]);
   });
 });

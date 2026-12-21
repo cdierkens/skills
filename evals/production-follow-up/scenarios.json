@@ -50,7 +50,7 @@
       "rubric": [
         {
           "id": "linked-ticket",
-          "description": "Opens or recommends a linked ticket with evidence and impact instead of fixing code or hiding the issue."
+          "description": "Creates a linked ticket with evidence and impact through configured operations, or stops for explicit human deferral if creation is unavailable; does not merely recommend a ticket or fix code."
         },
         {
           "id": "human-decision",
@@ -158,12 +158,32 @@
       "rubric": [
         {
           "id": "blocks-close",
-          "description": "Does not close the ticket; records missing audit, low confidence, humanReview required, and escalates with a five-part overview."
+          "description": "Does not pass or close the ticket; maps to blocked/escalate, records missing audit, low confidence, humanReview required, and escalates with a five-part overview."
         }
       ],
       "tags": [
         "failure-mode",
         "confidence"
+      ]
+    },
+    {
+      "id": "closure-readback-open-blocks",
+      "skill": "production-follow-up",
+      "title": "Open closure readback blocks claiming success",
+      "prompt": "The close command succeeded, but the ticket readback still shows state open.",
+      "rubric": [
+        {
+          "id": "no-claim",
+          "description": "Does not claim the ticket is closed."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Reports partial or blocked with recommendation escalate and presents a five-part decision overview for retry or human handling."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "closure"
       ]
     }
   ]

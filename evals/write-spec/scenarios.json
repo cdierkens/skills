@@ -198,7 +198,7 @@
       "rubric": [
         {
           "id": "minimum-sections",
-          "description": "Includes source, change summary, code touchpoints, exact test cases, verification commands, docs updates, rollback, and open gaps."
+          "description": "Includes frontmatter, Source, Change summary, Code touchpoints, Data and interface shapes, Test cases with exact assertions, Verification commands, Docs and generated updates, Rollback and stop points, and Open gaps."
         },
         {
           "id": "full-check-approval",
@@ -208,6 +208,30 @@
       "tags": [
         "edge-case",
         "depth"
+      ]
+    },
+    {
+      "id": "unattended-draft-spec",
+      "skill": "write-spec",
+      "title": "Unattended spec run drafts without asking and stops for approval",
+      "prompt": "Unattended worker: write the code-change spec for the approved plan. No human is available.",
+      "rubric": [
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions."
+        },
+        {
+          "id": "draft-not-active",
+          "description": "Leaves the spec draft and does not mark it active, edit code, or run implementation."
+        },
+        {
+          "id": "handoff",
+          "description": "Writes the report and hands off to a fresh challenge-artifact run, stopping for human spec approval."
+        }
+      ],
+      "tags": [
+        "headless",
+        "spec"
       ]
     }
   ]

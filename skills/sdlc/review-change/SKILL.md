@@ -68,7 +68,7 @@ Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `Re
 - `recommendation`: `proceed`, `revise`, or `escalate`
 - `checks`: `head-match`, `lenses-run`, `judge`, `judge-rejections` naming each rejected finding with location, reason, and evidence, and one check per required review concern, with evidence
 - `findings`: judge-adjudicated accepted findings with final severity (`low`, `medium`, `high`, or `critical`), disposition in the summary, evidence, and location
-- `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, and `humanReview`
+- `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence, and `humanReview`
 - `metrics`: include `review.round`, `review.lenses`, `review.findings_reported`, `review.findings_accepted`, `review.findings_rejected`, `review.confidence`, `review.audits_missing`, and `review.escalations`
 
 Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`; findings that need a fix to `partial` or `fail` with `revise`; blocked, low confidence, missing audits, or cap to `escalate`. Set `humanReview.required` true for critical findings, low confidence, missing audits, blocked review, cap, or unresolved questions. When a human decision is needed, lead with a decision overview:
@@ -95,7 +95,7 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report the review report path and round, verdict, confidence, lenses run, accepted findings with severity and fix direction, rejected findings with reasons, ticket record updates, and next stage. Hand `pass` to `verify-change`. Hand `revise` findings to `write-spec`, then `implement-ticket`, then a fresh review. Escalate blocked, low confidence, missing audits, or cap to the human. Do not merge or deploy.
+Report the review report path and round, verdict, confidence, tested evidence, residual risks, missing audits, what would raise confidence, lenses run, accepted findings with severity and fix direction, rejected findings with reasons, ticket record updates, and next stage. Hand `pass` to `verify-change`. Hand `revise` findings to `write-spec`, then `implement-ticket`, then a fresh review. Escalate blocked, low confidence, missing audits, or cap to the human. Do not merge or deploy.
 
 ## Done when
 

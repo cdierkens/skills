@@ -9,7 +9,7 @@ Turn an approved plan in `docs/plans/YYYY-MM-DD-<slug>.md` into a code-change sp
 
 ## Depth check
 
-Keep the spec flow on every ticket. For a small clear ticket with a compact plan, keep the spec short while still including frontmatter, Source, Change summary, Code touchpoints, Test cases with exact assertions, Verification commands, Docs and generated updates, Rollback and stop points, and Open gaps, and still run the full `spec` checklist. Never skip the check or spec approval.
+Keep the spec flow on every ticket. For a small clear ticket with a compact plan, keep the spec short while still including frontmatter, Source, Change summary, Code touchpoints, Data and interface shapes, Test cases with exact assertions, Verification commands, Docs and generated updates, Rollback and stop points, and Open gaps, and still run the full `spec` checklist. Never skip the check or spec approval.
 
 ## Ticket and stage record
 

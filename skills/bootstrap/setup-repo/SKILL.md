@@ -31,9 +31,9 @@ Read the JSON result: `ok`, `version`, `minVersion`, `versionOk`, `authOk`, `rem
 
 If `ok` is false, show the remediation steps to the user and stop. Never install `gh`, run `gh auth login`, or set a token yourself.
 
-## 3. Write the tracker config
+## 3. Write or validate the tracker config
 
-If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees.
+If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`. If required keys are missing, report each missing config key as blocking remediation and ask before replacing or updating the config.
 
 To write the default GitHub config, run:
 
@@ -41,7 +41,7 @@ To write the default GitHub config, run:
 node scripts/init-tracker.mjs --root <repo-root>
 ```
 
-This writes `docs/agents/issue-tracker.md` with provider `github`, CLI `gh`, minimum version, and default labels including ticket stage labels.
+This writes `docs/agents/issue-tracker.md` with provider `github`, CLI `gh`, minimum version, and default labels including ticket stage labels and `blocked`.
 
 ## 4. Add the AGENTS.md pointer
 
@@ -74,19 +74,19 @@ If the repo has no release path yet or a required detail is unknown, leave a cle
 
 ## 6. Verify required tracker labels
 
-Downstream SDLC stages use configured labels including `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, and `blocked`. Create or change labels only after telling the user and getting approval. Preview which configured labels are missing:
+Downstream SDLC stages use configured labels including `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, and `blocked`. Create or change labels only after telling the user and getting approval. Preview which configured labels are missing and which required config keys are absent from the tracker config:
 
 ```bash
 node scripts/ensure-labels.mjs --root <repo-root>
 ```
 
-With user approval, create only the missing labels:
+Read `missing` and `missingConfigKeys` from the JSON result. With user approval, create only the missing labels:
 
 ```bash
 node scripts/ensure-labels.mjs --root <repo-root> --apply
 ```
 
-Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions. If any configured stage or `blocked` label remains missing, setup is not ready: report the exact missing labels as blocking remediation.
+Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions. If `missingConfigKeys` is non-empty, the config is incomplete and setup is not ready: report the exact missing config keys and missing labels as blocking remediation. Even with an old config, the script treats required labels as desired state. If any required stage or `blocked` label remains missing, setup is not ready: report the exact missing labels as blocking remediation.
 
 ## 7. Report
 
@@ -104,7 +104,7 @@ Do not commit, push, or create issues unless the user asks.
 ## Done when
 
 - `gh` check result is `ok: true`.
-- `docs/agents/issue-tracker.md` exists and parses as tracker config.
+- `docs/agents/issue-tracker.md` exists and parses as tracker config with every required label key including `blocked` and all seven stage keys, or missing keys are reported as blocking remediation.
 - `AGENTS.md` exists and references `docs/agents/issue-tracker.md`.
 - `docs/agents/release.md` exists with the repo release path and follow-up window, or clearly marked unknowns are reported.
 - All configured stage labels and `blocked` exist, or missing labels are reported as blocking remediation requiring approval to create.

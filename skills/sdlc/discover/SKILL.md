@@ -69,7 +69,7 @@ Pending human selection.
 
 ## Check and present the decision
 
-Run `challenge-artifact` with the `discovery` checklist in a fresh context. The checker returns a verdict and confidence. On `revise`, fix the discovery and request a fresh check; rounds are capped at 3 consecutive `revise` rounds, and the third failed round returns `outcome: "fail"` with `recommendation: "escalate"` and reason `"challenge-round-cap"`. On `blocked`, low confidence, or missing audits, stop and escalate to the human with a decision overview so you can plan how to improve confidence through more evidence or pattern matching. On `pass` with adequate confidence, present the selection decision overview.
+Run `challenge-artifact` with the `discovery` checklist in a fresh context. The checker returns a verdict and confidence. On `revise`, fix the discovery and request a fresh check; rounds are capped at 3 consecutive `revise` rounds, and the third failed round returns `outcome: "fail"` with `recommendation: "escalate"` and reason `"challenge-round-cap"`. On `blocked`, low confidence below the repo threshold (default 80), or missing audits, stop and escalate to the human with a decision overview so you can plan how to improve confidence through more evidence or pattern matching. Only on `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits, present the selection decision overview.
 
 - **The choice:** which candidate or candidates should become backlog tickets.
 - **Recommendation:** the candidate you recommend and why.
@@ -85,7 +85,7 @@ Only after the human explicitly selects one or more candidates, create those iss
 
 - If the tracker config is missing, stop and name `setup-repo`. Never invent label names or create labels here.
 - Create one backlog ticket per selected candidate. Do not start planning automatically.
-- Do not assign a stage label to a backlog ticket. Set `stage:plan` only when a human pulls the ticket into planning, or leave labels to configured labels the human asked for.
+- Do not assign any `stage:*` label to a backlog ticket under any circumstance. Planning sets `stage:plan` only when a human pulls the ticket into planning. Other configured labels may be applied only when the human asks.
 - Record the selection in the discovery under `## Selection` and set its status to `active` only after selection.
 
 Each ticket body must include:
@@ -116,7 +116,7 @@ Use the candidate outcome and evidence to fill the ticket. Leave done criteria e
 
 ## Report
 
-Write `docs/reports/discover-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object. Include `skill: "discover"`, `subject` as the discovery path, `outcome`, `recommendation`, `checks` (`repo-context`, `issue-scan`, `pattern-matching`, `evidence`, `ranking`, `artifact`), `findings`, `assumptions`, `openQuestions`, `uncertainty` with `calibration: "uncalibrated"` unless documented calibration exists and basis naming any missing audits, `humanReview`, and `metrics` including `discovery.candidates`, `discovery.comparables`, `discovery.tickets_created`, `discovery.confidence`, and `discovery.audits_missing`. Use `outcome: "pass"` only when the discovery and selected ticket capture are complete and required checks passed; `"blocked"` when human selection or ticket creation is pending, required evidence or access is missing, low confidence or missing audits block progress, or the challenge is blocked/capped; `"partial"` only for a complete discovery with non-gating unverified detail and no pending human decision. Map pending human selection and ticket creation to `outcome: "blocked"`, `recommendation: "escalate"`, and `humanReview.required: true`. Set `humanReview.required` true when human selection or ticket creation is pending, checks are blocked, audits are missing, or confidence is low.
+Write `docs/reports/discover-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object. Include `skill: "discover"`, `subject` as the discovery path, `outcome`, `recommendation`, `checks` (`repo-context`, `issue-scan`, `pattern-matching`, `evidence`, `ranking`, `artifact`), `findings`, `assumptions`, `openQuestions`, `uncertainty` with `calibration: "uncalibrated"` unless documented calibration exists and basis naming any missing audits, `humanReview`, and `metrics` including `discovery.candidates`, `discovery.comparables`, `discovery.tickets_created`, `discovery.confidence`, and `discovery.audits_missing`. Use `outcome: "pass"` only when the discovery and selected ticket capture are complete, required checks passed, confidence is at or above the repo threshold (default 80), and no audits are missing; `"blocked"` when human selection or ticket creation is pending, required evidence or access is missing, low confidence or missing audits block progress, or the challenge is blocked/capped; `"partial"` only for a complete discovery with non-gating unverified detail and no pending human decision. Map pending human selection and ticket creation to `outcome: "blocked"`, `recommendation: "escalate"`, and `humanReview.required: true`. Set `humanReview.required` true when human selection or ticket creation is pending, checks are blocked, audits are missing, or confidence is low.
 
 ## Unattended runs
 

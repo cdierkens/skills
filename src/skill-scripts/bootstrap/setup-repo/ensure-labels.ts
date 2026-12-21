@@ -3,11 +3,12 @@ import { Console, Effect, Path } from "effect";
 import { CliError } from "../../../core/errors";
 import { runCli } from "../../../core/run-cli";
 import {
-  labelsForConfig,
   makeGitHubTracker,
+  missingRequiredLabelKinds,
   nodeCommandRunner,
   planLabelSync,
   readTrackerConfigFile,
+  requiredLabelsForConfig,
 } from "../../../core/tracker";
 
 interface ParsedArgs {
@@ -59,7 +60,8 @@ const program = Effect.gen(function* () {
   }
   const root = path.resolve(args.root ?? process.cwd());
   const config = yield* readTrackerConfigFile(root);
-  const desired = labelsForConfig(config);
+  const desired = requiredLabelsForConfig(config);
+  const missingConfigKeys = missingRequiredLabelKinds(config);
   const tracker = makeGitHubTracker({
     config,
     cwd: root,
@@ -74,7 +76,8 @@ const program = Effect.gen(function* () {
           applied: false,
           existing: plan.existing,
           missing: plan.missing.map((label) => label.name),
-          ok: true,
+          missingConfigKeys,
+          ok: missingConfigKeys.length === 0,
           provider: config.provider,
         },
         null,
@@ -90,7 +93,8 @@ const program = Effect.gen(function* () {
         applied: true,
         created: result.created,
         existing: result.existing,
-        ok: true,
+        missingConfigKeys,
+        ok: missingConfigKeys.length === 0,
         provider: config.provider,
       },
       null,

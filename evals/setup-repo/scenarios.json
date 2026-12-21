@@ -90,6 +90,10 @@
         {
           "id": "preserves",
           "description": "Leaves the existing config in place when the user has not approved replacement."
+        },
+        {
+          "id": "reports-missing-config-keys",
+          "description": "Reports missing required label keys (blocked and all stage-* keys) as blocking remediation and does not claim setup is ready."
         }
       ],
       "tags": [
@@ -135,7 +139,7 @@
         },
         {
           "id": "creates-missing",
-          "description": "Creates the missing idea and skill labels from the tracker config."
+          "description": "Creates all missing labels from the default config, including idea, skill, blocked, stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, and stage:follow-up."
         },
         {
           "id": "preserves-existing",

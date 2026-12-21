@@ -49,6 +49,9 @@ describe("tracker config", () => {
       expect(markdown).toContain("minVersion: 2.72.0");
       expect(markdown).toContain("owner/repo#number");
       expect(markdown).toContain("Use configured labels only when the user or a skill asks");
+      expect(markdown).toContain("without closing keywords");
+      expect(markdown).not.toContain("with closing keywords");
+      expect(markdown).not.toContain("Closes #");
       const parsed = yield* parseTrackerConfigMarkdown(markdown);
       expect(parsed).toEqual(defaultGitHubTrackerConfig);
     }),

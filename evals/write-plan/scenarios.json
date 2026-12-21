@@ -26,7 +26,7 @@
         },
         {
           "id": "no-premature-plan",
-          "description": "Does not write the plan file while answers are pending; writes it only when the frontier is empty or the human explicitly asks for a draft."
+          "description": "Does not create or edit a plan file while answers are pending; any preliminary notes stay outside docs/plans and the plan is written only after the frontier is empty."
         },
         {
           "id": "approach-and-tradeoffs",
@@ -210,7 +210,7 @@
       "rubric": [
         {
           "id": "compact-plan",
-          "description": "Produces a compact plan with the minimum sections, approach and tradeoffs, decisions, at least one slice, verification, and risks."
+          "description": "Produces a compact plan with frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Open questions."
         },
         {
           "id": "full-check",

@@ -173,6 +173,26 @@
         "failure-mode",
         "release"
       ]
+    },
+    {
+      "id": "missing-prerequisite-review-blocked",
+      "skill": "release-change",
+      "title": "Missing or failing review or validation blocks release",
+      "prompt": "Release this ticket, but the validation report is missing and the review report failed.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked without releasing and names missing or failing review/validation evidence or unresolved manual QA."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview explaining what prerequisite is needed."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
     }
   ]
 }

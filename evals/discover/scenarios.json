@@ -23,6 +23,10 @@
         {
           "id": "stops-before-tickets",
           "description": "Stops before creating tickets or starting planning until the human selects candidates."
+        },
+        {
+          "id": "threshold-default-80",
+          "description": "Requires pass verdict, recommendation proceed, confidence at or above the repo threshold default 80, and no missing audits before presenting selection."
         }
       ],
       "tags": [

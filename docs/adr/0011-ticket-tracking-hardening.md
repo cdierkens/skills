@@ -1,6 +1,6 @@
 # 0011 Ticket tracking hardening
 
-Status: accepted
+Status: accepted; closing-keyword and label-provisioning portions superseded by [0020](0020-no-auto-close-on-merge-and-required-stage-labels.md)
 Date: 2026-12-19
 
 ## Context

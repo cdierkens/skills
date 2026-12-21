@@ -48,7 +48,7 @@ const clauses: readonly Clause[] = [
     ],
     id: "discover-ranked-candidates-and-ticket-contract",
     skills: [
-      [discoverSkill, ["comparable", "Rank 1 to 5", "human decision overview", "tickets for all", "Do not start planning automatically", "Manual QA", "Follow-up", "Do not assign a stage label to a backlog ticket", "discovery report"]],
+      [discoverSkill, ["comparable", "Rank 1 to 5", "human decision overview", "tickets for all", "Do not start planning automatically", "Manual QA", "Follow-up", "Do not assign any `stage:*` label to a backlog ticket", "discovery report"]],
     ],
   },
   {
@@ -261,7 +261,7 @@ const clauses: readonly Clause[] = [
     ],
     id: "ticket-stage-labels-gate-record-and-closure",
     skills: [
-      [discoverSkill, ["Do not assign a stage label to a backlog ticket", "stage:plan", "discovery report"]],
+      [discoverSkill, ["Do not assign any `stage:*` label to a backlog ticket", "stage:plan", "discovery report"]],
       [planSkill, ["set the ticket stage label to `stage:plan` at start", "Add `blocked`", "report link"]],
       [specSkill, ["set the ticket stage label to `stage:spec`", "Add `blocked`", "report link"]],
       [implementSkill, ["stage:implement", "Do not push, open a pull request, close the issue", "report link"]],
@@ -322,7 +322,7 @@ const clauses: readonly Clause[] = [
       [planSkill, ["plan.confidence", "plan.audits_missing", "basis naming every missing audit"]],
       [specSkill, ["spec.confidence", "spec.audits_missing", "basis naming every missing audit"]],
       [implementSkill, ["implement.confidence", "implement.audits_missing", "basis naming every missing audit"]],
-      [reviewSkill, ["review.confidence", "review.audits_missing", "judge-rejections", "basis naming every missing audit"]],
+      [reviewSkill, ["review.confidence", "review.audits_missing", "judge-rejections", "basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence"]],
       [verifySkill, ["verify.confidence", "verify.audits_missing", "basis naming every missing audit"]],
       [releaseSkill, ["release.confidence", "release.audits_missing", "basis naming every missing audit"]],
       [followUpSkill, ["followup.confidence", "followup.audits_missing", "basis naming every missing audit"]],
@@ -450,6 +450,42 @@ const clauses: readonly Clause[] = [
 ];
 
 describe("SDLC traceability matrix", () => {
+  it("forbids closing keywords and implement-ticket closure exceptions", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const file = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+    expect(file(".github/pull_request_template.md")).not.toContain("Closes #");
+    expect(file(".github/pull_request_template.md")).toContain("References #");
+    expect(file("src/core/tracker/config.ts")).not.toContain("Link pull requests with closing keywords");
+    expect(file("docs/agents/issue-tracker.md")).not.toContain("Link pull requests with closing keywords");
+    const implement = file("skills/sdlc/implement-ticket/SKILL.md");
+    expect(implement).not.toContain("edit unrelated labels unless the user explicitly asks");
+    expect(implement).toContain("only `production-follow-up` may close a ticket");
+    expect(implement).toContain("route the request to `production-follow-up`");
+  });
+
+  it("rejects plan draft exceptions and keeps compact template sections complete", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const file = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+    const plan = file("skills/sdlc/write-plan/SKILL.md");
+    expect(plan).not.toContain("explicitly asks for a draft");
+    expect(plan).toContain("Preliminary notes stay outside `docs/plans/`");
+    expect(plan).toContain("Scope and non-goals");
+    expect(plan).toContain("Risks and stop points");
+    const spec = file("skills/sdlc/write-spec/SKILL.md");
+    expect(spec).toContain("Data and interface shapes");
+  });
+
+  it("requires setup-repo to report missing label config keys as blocking", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const setup = readFileSync(join(process.cwd(), "skills/bootstrap/setup-repo/SKILL.md"), "utf8");
+    expect(setup).toContain("missingConfigKeys");
+    expect(setup).toContain("report each missing config key as blocking remediation");
+    expect(setup).toContain("treats required labels as desired state");
+  });
+
   for (const clause of clauses) {
     it(`maps ${clause.id} to docs, skills, and eval rubrics`, () => {
       for (const [file, phrases] of clause.docs) {

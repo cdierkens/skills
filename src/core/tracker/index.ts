@@ -14,7 +14,11 @@ export {
   defaultLabelPresets,
   labelsForConfig,
   type LabelSyncPlan,
+  missingRequiredLabelKinds,
   planLabelSync,
+  requiredLabelKinds,
+  requiredLabelNames,
+  requiredLabelsForConfig,
 } from "./labels";
 export {
   type CommandOptions,

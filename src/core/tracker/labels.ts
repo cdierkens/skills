@@ -1,5 +1,28 @@
-import type { TrackerConfig } from "./config";
 import type { TrackerLabelInput } from "./types";
+
+import { defaultGitHubTrackerConfig, type TrackerConfig } from "./config";
+
+export const requiredLabelKinds = [
+  "blocked",
+  "stage-follow-up",
+  "stage-implement",
+  "stage-plan",
+  "stage-release",
+  "stage-review",
+  "stage-spec",
+  "stage-validate",
+] as const;
+
+export const requiredLabelNames = [
+  "blocked",
+  "stage:follow-up",
+  "stage:implement",
+  "stage:plan",
+  "stage:release",
+  "stage:review",
+  "stage:spec",
+  "stage:validate",
+] as const;
 
 export const defaultLabelPresets: Readonly<
   Record<string, Omit<TrackerLabelInput, "name">>
@@ -45,6 +68,15 @@ export function labelsForConfig(
   return labels;
 }
 
+export function missingRequiredLabelKinds(
+  config: TrackerConfig,
+): readonly string[] {
+  return requiredLabelKinds.filter((kind) => {
+    const name = config.labels[kind]?.trim() ?? "";
+    return name === "";
+  });
+}
+
 export function planLabelSync(
   desired: readonly TrackerLabelInput[],
   current: readonly { readonly name: string }[],
@@ -66,4 +98,17 @@ export function planLabelSync(
     }
   }
   return { existing, missing };
+}
+
+export function requiredLabelsForConfig(
+  config: TrackerConfig,
+): readonly TrackerLabelInput[] {
+  const labels: Record<string, string> = { ...config.labels };
+  for (const kind of requiredLabelKinds) {
+    if ((labels[kind]?.trim() ?? "") === "") {
+      const fallback = defaultGitHubTrackerConfig.labels[kind];
+      if (fallback !== undefined) labels[kind] = fallback;
+    }
+  }
+  return labelsForConfig({ ...config, labels });
 }

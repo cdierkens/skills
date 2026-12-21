@@ -43,6 +43,10 @@
         {
           "id": "report-fields",
           "description": "Report includes checks, findings, severity, dispositions, confidence, missing audits, humanReview, and review.* metrics."
+        },
+        {
+          "id": "confidence-rationale",
+          "description": "Report uncertainty basis and handoff include tested evidence, residual risks, missing audits, and what would raise confidence."
         }
       ],
       "tags": [
@@ -148,6 +152,58 @@
       "tags": [
         "failure-mode",
         "checkout"
+      ]
+    },
+    {
+      "id": "risk-specific-lens",
+      "skill": "review-change",
+      "title": "Risk-specific lens added for sensitive surface",
+      "prompt": "Review a diff touching payments and authentication.",
+      "rubric": [
+        {
+          "id": "extra-lens",
+          "description": "Adds risk-specific lens coverage for payments/auth in addition to the four default lenses and records which lenses ran."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "lens"
+      ]
+    },
+    {
+      "id": "low-confidence-escalates",
+      "skill": "review-change",
+      "title": "Low review confidence or missing audit escalates",
+      "prompt": "All lenses ran, but overall review confidence is 60% because a migration audit is missing.",
+      "rubric": [
+        {
+          "id": "no-pass",
+          "description": "Does not return pass or proceed; maps to blocked/escalate with humanReview required, missing audit and residual risk named."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview with what would raise confidence."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
+    },
+    {
+      "id": "unattended-review",
+      "skill": "review-change",
+      "title": "Unattended review never asks questions",
+      "prompt": "Unattended worker: review this branch. No human is available and evidence is missing.",
+      "rubric": [
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions; records missing evidence and lowered confidence and writes blocked or partial report."
+        }
+      ],
+      "tags": [
+        "headless",
+        "review"
       ]
     }
   ]

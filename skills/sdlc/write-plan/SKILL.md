@@ -11,7 +11,7 @@ At every human stop, including missing or unreadable ticket input, declined huma
 
 ## Depth check
 
-Keep the flow the same but scale depth. On a small clear ticket with settled behavior, keep the plan compact with settled facts, approach, decisions, and one or few slices. On unclear scope or behavior, use the full grilling rounds and decision tree. Never skip the check or plan approval. A compact plan still includes frontmatter, Ticket, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Slices, Risks, and Open questions, and still runs the full `plan` checklist.
+Keep the flow the same but scale depth. On a small clear ticket with settled behavior, keep the plan compact with settled facts, approach, decisions, and one or few slices. On unclear scope or behavior, use the full grilling rounds and decision tree. Never skip the check or plan approval. A compact plan still includes frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Open questions, and still runs the full `plan` checklist.
 
 ## Direct tickets
 
@@ -34,7 +34,7 @@ When tracker config provides stage labels, set the ticket stage label to `stage:
 Planning is a grilling interview, not a questionnaire.
 
 1. Map open decisions as a design tree where each decision branches into decisions that depend on it. Cover both design decision branches and behavior and failure paths: error flows, state changes, edge cases, migrations, rollback, and operational behavior.
-2. Work in rounds. The frontier is every decision whose prerequisites are settled. Ask the whole frontier in one round as numbered questions, each with your recommended answer, worded so "yes" accepts the recommendation. Wait for the answers before computing the next round. Do not create or edit the plan file while answers are pending; write it only after the frontier is empty or the human explicitly asks for a draft. The interview ends when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
+2. Work in rounds. The frontier is every decision whose prerequisites are settled. Ask the whole frontier in one round as numbered questions, each with your recommended answer, worded so "yes" accepts the recommendation. Wait for the answers before computing the next round. Do not create or edit the plan file while answers are pending; write it only after the frontier is empty. Preliminary notes stay outside `docs/plans/` and are never a plan artifact. The interview ends when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
 3. Human decisions are product, scope, behavior, and hard-to-reverse tradeoffs. Make routine reversible design choices yourself and record them in the plan for visibility.
 4. When a question is a real tradeoff, lead with a human decision overview: the choice, recommendation, options, consequences, and links.
 5. If the human says "just decide" or declines to answer, make only routine reversible assumptions, record those in the plan, and stop blocked with an escalation for any unresolved product, scope, behavior, or hard-to-reverse decision. Never turn an unanswered human-owned decision into an accepted decision or an assumption.
