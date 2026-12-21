@@ -2,31 +2,54 @@ import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
 
-const gates = [
+const stages = [
   {
-    gate: "H1",
-    where: "After discovery on the Full route",
-    why: "Choose the next thing to work on.",
+    name: "1. Discover and capture",
+    output: "Ranked discovery in docs/discoveries and backlog tickets with problem, outcome, evidence, constraints, done criteria, links, manual QA, and follow-up checklists.",
+    owner: "discover or direct ticket",
+    stop: "You select candidates or ask for tickets for all of them.",
   },
   {
-    gate: "H2",
-    where: "After spec on the Full route",
-    why: "Approve problem, scope, and success criteria.",
+    name: "2. Plan",
+    output: "Behavior and systems plan from design-tree grilling rounds, with GLOSSARY.md terms and qualifying ADRs written during the session.",
+    owner: "write-plan",
+    stop: "You approve the plan after a fresh confidence check.",
   },
   {
-    gate: "H3",
-    where: "Before Full-route ticket creation",
-    why: "Approve plan, slices, dependencies, and public issue creation.",
+    name: "3. Spec",
+    output: "Mechanical code-change plan with concrete touchpoints, interfaces, data shapes, exact test cases, and verification commands.",
+    owner: "write-spec",
+    stop: "You approve the spec separately before any code.",
   },
   {
-    gate: "H4",
-    where: "Before merge, deploy, or release on every route",
-    why: "Authorize hard-to-reverse actions.",
+    name: "4. Implement",
+    output: "Failing tests from the spec first, then minimum code and local commits.",
+    owner: "implement-ticket",
+    stop: "None unless blocked or the spec conflicts with code.",
   },
   {
-    gate: "H5",
-    where: "After document or knowledge updates that change durable decisions on any route",
-    why: "Approve durable decisions and glossary changes.",
+    name: "5. Multi-lens review",
+    output: "Four default fresh-context lenses hand findings to a judge that sets severity from confidence and impact.",
+    owner: "review-change",
+    stop: "Escalation for blocked, low confidence, high-impact ambiguity, or the 3-round cap.",
+  },
+  {
+    name: "6. Other validation",
+    output: "Commands, acceptance and end-to-end tests, migration dry runs, criteria evidence, and manual QA asks in the ticket.",
+    owner: "verify-change",
+    stop: "Manual QA or escalated validation gap.",
+  },
+  {
+    name: "7. Release",
+    output: "Release-readiness check against docs/agents/release.md, then merge, deploy or publish, and flag actions.",
+    owner: "release-change",
+    stop: "You approve the release after readiness passes.",
+  },
+  {
+    name: "8. Production follow-up",
+    output: "Health and success signals checked for the stated window, rollout and flag cleanup tracked, production issues linked, ticket closed.",
+    owner: "production-follow-up",
+    stop: "Production decisions or explicit risk acceptance.",
   },
 ] as const;
 
@@ -34,85 +57,78 @@ export function WorkflowPage<M>(h: Html.H<M>) {
   return h.div(
     h.h1("Workflow and gates"),
     h.p.class("lede").children(
-      "Delivery is a chain of small stages. Each stage owns one artifact, an independent adversarial check tries to break that artifact, and human gates sit at decisions that need authority or priority.",
+      "Delivery is a chain of stages that moves one ticket from discovery to production follow-up. Adversarial checks run in fresh context, confidence gates automatic progression, and human stops sit at judgment and authority points.",
     ),
     h.section.children(
-      h.h2("Quick and Full routes"),
-      h.pre(
-        h.code(
-          "Quick: implement -> verify -> review -> integrate\nFull:  discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> review -> integrate -> update knowledge",
-        ),
-      ),
+      h.h2("Stages"),
       h.p(
-        "Clear, low-risk, reversible changes use the Quick route: implement directly from the issue or request, verify, run a fresh review, then one H4 decision before merge; no discovery, brief, spec, plan, or ticket artifacts.",
+        "The lifecycle is: discover/ticket -> plan -> spec -> implement -> multi-lens review -> other validation -> release -> production follow-up.",
       ),
-      h.p(
-        "The Full route keeps the complete chain for unclear direction, multiple slices, higher risk, cross-repo work, or durable decisions.",
-      ),
-      h.p(
-        "Implementation requests authorize a local short-lived branch, worktree use per declared preference, and local commits without separate permission prompts. Branch creation and local commits are operational steps, not human gates.",
-      ),
-    ),
-    h.section.children(
-      h.h2("Escalation triggers"),
-      h.p("Escalate from Quick to Full and record why when any of these appears:"),
-      h.ul(
-        h.li("Intent, acceptance criteria, or product behavior becomes unclear and needs a human choice."),
-        h.li("Work spans multiple slices, tickets, repos, or public contracts."),
-        h.li("Risk is high or critical, or the change touches auth, payments, security, production data, destructive actions, or public writes."),
-        h.li("The change alters an accepted decision, architecture rule, glossary term, or ADR, which stops for H5."),
-        h.li("Review finds design or scope problems larger than the quick change."),
-        h.li("The user asks for a spec, plan, or ticket breakdown."),
-      ),
-    ),
-    h.section.children(
-      h.h2("Human gates"),
       h.div.class("table-wrap").children(
         h.table(
-          h.thead(h.tr(h.th("Gate"), h.th("Where"), h.th("Why"))),
+          h.thead(h.tr(h.th("Stage"), h.th("Skill"), h.th("Output"), h.th("Human stop"))),
           h.tbody(
-            gates.map((item) =>
-              h.tr.key(item.gate).children(
-                h.td(item.gate),
-                h.td(item.where),
-                h.td(item.why),
+            stages.map((stage) =>
+              h.tr.key(stage.name).children(
+                h.td(stage.name),
+                h.td(stage.owner),
+                h.td(stage.output),
+                h.td(stage.stop),
               ),
             ),
           ),
         ),
       ),
+    ),
+    h.section.children(
+      h.h2("How work moves"),
       h.p(
-        "Gates are risk-based. Quick work skips discovery and planning gates. Hard blockers, irreversible or high-risk changes, public ticket creation, and durable decisions need a human. H4 always requires explicit approval on every route.",
+        "Tickets are the unit of work, status, and gate record. They carry problem, intended outcome, evidence, constraints, done criteria, manual QA checklist, follow-up checklist, stage labels, approval records, decision overviews, and report links. Plan and spec live in repo docs and structured reports live under docs/reports/.",
+      ),
+      h.p(
+        "Planning is a behavior and systems thinking session. The agent maps decisions as a design tree, asks the frontier in numbered rounds with recommended answers, looks up facts itself, and waits between rounds. Settled glossary terms and qualifying ADRs are written during the session with in-round human confirmation. Product, scope, behavior, and hard-to-reverse tradeoffs go to you; routine reversible choices are recorded in the plan.",
+      ),
+      h.p(
+        "The spec is mechanical. It stops and sends behavior or scope gaps back to planning instead of deciding them. Implementation writes failing tests from the spec first, then minimum code to pass them.",
       ),
     ),
     h.section.children(
-      h.h2("Artifact challenges, verification, and review"),
+      h.h2("Multi-lens review and validation"),
       h.p(
-        "challenge-artifact runs an independent adversarial check on discovery, brief, spec, plan, ticket drafts, and knowledge updates before their gates. It returns only evidence-backed findings and never authorizes external side effects.",
+        "Multi-lens review runs four default lenses in fresh context: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. Extra risk lenses are added when needed. A judge dedupes findings, rejects weak ones with reasons, assigns final severity from confidence and impact, and returns one verdict and confidence. High confidence with high impact blocks; high confidence with lower impact goes to fix; low confidence with high impact escalates for audit; low confidence with low impact is advisory. Accepted findings route through the spec before implementation and the fix loop caps at 3 rounds.",
       ),
       h.p(
-        "After implementation, verify-change runs deterministic repository checks and maps each acceptance criterion to pass, fail, or not_run evidence. review-change then runs a fresh-context adversarial code review against the ticket, spec, plan, and verification report. Implementation is challenged in review-change after verification on every route.",
+        "Other validation observes the built result against acceptance criteria. It runs required commands, acceptance and end-to-end tests, migration dry runs, and manual QA asks recorded in the ticket. Review reads the diff; validation proves behavior.",
       ),
     ),
     h.section.children(
-      h.h2("Reports and evidence"),
+      h.h2("Release and production follow-up"),
       h.p(
-        "Every handoff carries a structured report with evidence, findings, assumptions, open questions, uncertainty, calibration state, and a gate input. Reports follow ReportSchema version 1 and use namespaced metrics where a stage needs them.",
+        "Release reads the repo contract in docs/agents/release.md for the deploy or publish command, environments, flags, rollback, observability, post-release checks, and follow-up window. A fresh release-readiness check covers migrations and data changes, config and secrets, flags and rollout, rollback, observability, and release notes. After explicit release approval the release skill performs merge, deploy or publish, and flag actions and records the result.",
       ),
       h.p(
-        "Evidence before confidence: record objective signals first, such as commands run, checks passed, files covered, and findings with locations. Uncertainty is uncalibrated unless outcome data backs a specific skill version, model, and harness; numeric probabilities require documented calibration records.",
+        "Production follow-up verifies success and health signals for the stated window or verifies expected behavior for non-deployed work, tracks rollout and flag cleanup in the ticket, opens linked tickets for production issues, and closes the ticket when follow-up passes or the human explicitly accepts the risk.",
+      ),
+    ),
+    h.section.children(
+      h.h2("Across every stage"),
+      h.p(
+        "Adversarial checks run at plan, spec, review/diff, and release readiness. Each returns pass, revise, or blocked plus confidence with tested evidence, risks, missing audits, and what would raise confidence. Pass with confidence at or above threshold (default 80) allows automatic progression. Revise loops automatically up to 3 fix-and-check rounds. Blocked checks, low confidence, missing audits, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
       ),
       h.p(
-        "Reports with humanReview.required true need a human to resolve or explicitly waive the listed reasons. Unattended runs never assume consent.",
+        "Every human decision leads with a plain-language overview: the choice, recommendation, options, consequences, and links. Keep it to one screen without report fields or gate jargon.",
+      ),
+      h.p(
+        "Every stage emits a structured report with outcome, checks, findings, severity, confidence, missing audits, and human review triggers. Confidence is uncalibrated until outcome data exists.",
       ),
       h.p(
         "See ",
         h.a.attr("href", githubDocUrl("docs/SDLC.md")).children("docs/SDLC.md"),
         " and ",
         h.a
-          .attr("href", githubDocUrl("docs/adr/0018-right-sized-routes-and-operational-authority.md"))
-          .children("ADR 0018: Right-sized routes and operational authority"),
-        " for the complete current policy.",
+          .attr("href", githubDocUrl("docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md"))
+          .children("ADR 0019: Personal SDLC with grilling, lenses, and confidence"),
+        " for the complete policy.",
       ),
     ),
   );

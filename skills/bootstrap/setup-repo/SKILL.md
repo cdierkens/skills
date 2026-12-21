@@ -1,6 +1,6 @@
 ---
 name: setup-repo
-description: Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, and GitHub CLI prerequisites.
+description: Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, a repo release contract, and GitHub CLI prerequisites.
 disable-model-invocation: true
 ---
 
@@ -41,7 +41,7 @@ To write the default GitHub config, run:
 node scripts/init-tracker.mjs --root <repo-root>
 ```
 
-This writes `docs/agents/issue-tracker.md` with provider `github`, CLI `gh`, minimum version, and labels `bug`, `idea`, and `skill`.
+This writes `docs/agents/issue-tracker.md` with provider `github`, CLI `gh`, minimum version, and default labels including ticket stage labels.
 
 ## 4. Add the AGENTS.md pointer
 
@@ -53,7 +53,26 @@ node scripts/init-agents.mjs --root <repo-root>
 
 This creates `AGENTS.md` when it is missing, or preserves existing content and adds an `## Agent skills` section linking `docs/agents/issue-tracker.md`. If `AGENTS.md` already references `docs/agents/issue-tracker.md`, the script leaves it unchanged. Read the JSON result: `ok`, `action`, `path`, and `pointer`.
 
-## 5. Set up tracker labels when asked
+## 5. Write the repo release contract
+
+Release behavior depends on the repo. Inspect its deploy and publish configuration, docs, scripts, workflows, environments, feature flags, and observability before writing anything. When the release path is clear, create or update `docs/agents/release.md` with:
+
+```markdown
+# Release Contract
+
+- **Release action:** merge, deploy, publish, or other outward path.
+- **Environments:**
+- **Commands:**
+- **Feature flags and rollout:**
+- **Rollback path:**
+- **Observability and health signals:**
+- **Post-release checks and success signals:**
+- **Follow-up window:**
+```
+
+If the repo has no release path yet or a required detail is unknown, leave a clearly marked `Unknown` and tell the user what is missing. Do not invent deploy commands or credentials.
+
+## 6. Set up tracker labels when asked
 
 Do not create or change labels unless the user asks. To preview which configured labels are missing, run:
 
@@ -69,13 +88,14 @@ node scripts/ensure-labels.mjs --root <repo-root> --apply
 
 Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions.
 
-## 6. Report
+## 7. Report
 
 Summarize:
 
 - Whether `gh` is installed, meets the minimum version, and is authenticated.
 - Whether the tracker config was created, left alone, or replaced.
 - Whether the `AGENTS.md` pointer was created, updated, or left unchanged.
+- Whether `docs/agents/release.md` was created, updated, or needs details from the user.
 - Which tracker labels exist, were created, or are still missing.
 - Any remediation steps still needed from the user.
 
@@ -86,5 +106,6 @@ Do not commit, push, or create issues unless the user asks.
 - `gh` check result is `ok: true`.
 - `docs/agents/issue-tracker.md` exists and parses as tracker config.
 - `AGENTS.md` exists and references `docs/agents/issue-tracker.md`.
+- `docs/agents/release.md` exists with the repo release path or clearly marked unknowns.
 - Tracker labels were left alone, or the labels the user asked for were created.
 - The user has the check result and any remediation still needed.

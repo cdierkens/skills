@@ -1,88 +1,65 @@
 ---
 name: implement-ticket
-description: Implement one GitHub Issue or clearly scoped Quick-route change against acceptance criteria with tests and a verification pass. Use when picking up a ticket or a clear small change for code work. Not for splitting specs, reviewing existing diffs, or pushing and merging unless asked.
+description: Implement an approved spec mechanically with TDD. Write failing tests from the spec first, then code to pass them. Use after spec approval. Not for planning, choosing behavior, writing the spec, or reviewing the diff.
 ---
 
-# Implement a ticket
+# Implement the approved spec
 
-Implement one issue or clearly scoped Quick-route change end to end in the current repository. Own code, tests, and verification. An implementation request authorizes creating or switching to a short-lived branch when on the default branch, using an existing or declared-preference isolated worktree, and making local commits at coherent checkpoints including review fixes. Leave pushes, pull request creation, merges, and tracker updates to explicit authorization or later stages.
+Apply one approved code-change spec in the current repository with as little thinking as possible. Own code, tests, and local commits. If the spec is missing a decision or conflicts with code, stop and route it back instead of designing in implementation.
 
 ## Read before editing
 
-1. Read the repo `AGENTS.md`, the linked spec, usually `docs/specs/YYYY-MM-DD-<slug>.md`, and the linked plan slice when the ticket or spec links one. On the Quick route there may be no spec or plan: use the issue or direct request and its `Done when` criteria as the brief. If those criteria are missing or ambiguous, stop and ask rather than inventing scope.
-2. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch the issue through the configured operations. If the config is missing, stop and point to `setup-repo`. Pasted ticket text or a direct request with acceptance criteria can proceed without tracker config.
-3. Read the code, tests, and verification commands around the change. Restate the acceptance criteria and the first failing test or reproduction you will use.
-4. If the ticket conflicts with the spec or code, or a material requirement is missing, stop and ask. In an unattended run, report the exact blocker instead of guessing.
-5. Check the working tree. Stop if unrelated changes are present. Never edit the default branch directly. If you are on the default branch, create and switch to a short-lived branch derived from the issue or request slug automatically and continue; no branch permission is needed. Follow an explicit user or repo worktree preference when present, and use an existing isolated worktree instead of creating another. Otherwise working in place on a short-lived branch is fine. Do not ask the user to approve branch or worktree mechanics.
+1. Read the ticket, `AGENTS.md`, the approved plan, and the approved spec. Require the plan and spec to be `status: active`. If either is missing or not active, stop and name the missing approval.
+2. Read the repo code, tests, scripts, and verification commands the spec names. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch it through configured operations; missing config stops and points to `setup-repo`.
+3. Check the working tree. Stop if unrelated changes are present. Never edit the default branch directly. If you are on the default branch, create and switch to a short-lived branch derived from the ticket slug automatically; no branch permission is needed. Follow an explicit worktree preference or use an existing isolated worktree. Do not ask about branch, worktree, or local commit mechanics.
+4. If the spec conflicts with current code, a test baseline fails unexpectedly, or a requirement is ambiguous, stop and route the gap to `write-plan` or `write-spec` with evidence.
 
-## Implement
+## Implement with tests first
 
-- Keep the change scoped to the ticket or request. Record unrelated cleanup as a follow-up.
-- For behavior changes, add a failing test or concrete reproduction first, then the minimum code to make it pass. For non-behavioral changes, explain why a test is not applicable.
-- Run the smallest relevant check while iterating, then the repository verification commands from `AGENTS.md` or package scripts. Do not skip failing tests or required checks.
-- Update current-state docs or references when the change makes them false.
-- Commit locally at coherent checkpoints as part of implementation, including commits that address review findings, so `verify-change` and `review-change` can run on a clean committed checkout. Do not ask for local commit permission. Do not push, open a pull request, close an issue, move a board column, or edit labels unless the user explicitly asks or a later integration approval authorizes it.
-- On the Quick route, record the route choice and skipped Full-route gates in the handoff report assumptions or issue note. If a Quick change triggers a Full-route escalation condition, stop the quick path, record the trigger, and begin the earliest needed Full-route stage (for example `discover`, `write-spec`, or H-Escalate for missing product criteria) instead of guessing.
+1. Write the failing tests from the spec first, exactly as specified. Run them and show they fail for the expected reason before producing code.
+2. Write the minimum code needed to make those tests pass. Follow the spec's touchpoints and data shapes. Do not add behavior, refactors, or cleanup outside the spec.
+3. Run the spec's verification commands and the repository checks from `AGENTS.md` or package scripts while iterating, then run the required repository checks.
+4. Update current-state docs or generated files only when the spec requires it.
+5. Commit locally at coherent checkpoints, including commits that address review findings. Do not ask for local commit permission. Do not push, open a pull request, close the issue, move a board, or edit labels unless the user explicitly asks or the release stage approval authorizes it.
+6. Set the ticket stage label to implementation when tracker config provides it.
 
 ## Report
 
-Write `docs/reports/implement-ticket-<issue-number>.report.json` as a `ReportSchema` version 1 JSON object, using a short ticket slug instead of a number when the ticket has no number:
+Write `docs/reports/implement-ticket-<ticket-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "implement-ticket"`, `subject` as the ticket reference, `outcome`, `recommendation`, `checks` covering `spec-prerequisites`, `tests-first`, `tests-pass`, `repo-checks`, and `scope`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists, `humanReview`, and `metrics` including `implement.tests_failed_before`, `implement.tests_passed`, `implement.files_changed`, and `implement.fix_round`. Use `outcome: "pass"` when every spec test passes and required checks are green, `"partial"` when some checks remain unverified, and `"blocked"` on missing active plan/spec, dirty tree, failing baseline, or a spec gap. Set `humanReview.required` true for blocked results, failed checks, or unresolved spec gaps.
 
-- `schemaVersion`: `1`
-- `skill`: `"implement-ticket"`
-- `skillVersion`: skill git SHA or content hash
-- `subject`: ticket reference or title
-- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
-- `recommendation`: `"proceed" | "revise" | "escalate"`
-- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
-- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
-- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
-- `openQuestions`: string array
-- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }` where `probability` is `0` to `1`
-- `humanReview`: `{ "required": boolean, "reasons": string[] }`
-- `metrics`: object mapping namespaced strings to numbers
+## Escalations
 
-Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
+When a missing product decision, access, baseline failure, or spec conflict stops work, lead with a decision overview:
 
-Use `outcome: "pass"` when criteria are met and required checks pass, `"partial"` when some work or verification remains unverified, and `"blocked"` on a product decision, missing access, dirty tree, failing baseline, or unresolved Quick-route escalation trigger. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for blockages, failed required checks, high uncertainty, high or critical findings, missing evidence, or unresolved product decisions.
-
-## Gate briefs
-
-When a missing product decision, access, baseline failure, or route-scope conflict requires H-Escalate, present a decision brief before the question:
-
-- **Decision:** the exact missing decision, access, or route-scope choice and choice requested.
+- **The choice:** what stopped implementation and the decision or access needed.
 - **Recommendation:** the conservative next step and why.
-- **If approved:** the exact action to take, such as escalating to the Full route or implementing after the missing decision is supplied.
-- **Not included:** no fixes, commits, pushes, PRs, or tracker writes beyond the approved scope.
-- **Evidence:** ticket or request, spec and plan when present, `AGENTS.md`, working-tree status, route choice, and the failing test or missing decision with links.
-- **Risks and unknowns:** failure impact, uncertainty, route scope, and reversibility.
-- **Alternatives:** provide the missing detail, revise scope, escalate route, or stop.
-- **Default:** no answer leaves the working tree unchanged.
-- **Answer:** `provide <decision or access>`, `revise <scope>`, `escalate <route>`, or `stop`.
+- **Options:** provide the missing detail, route back to plan or spec, revise scope, or stop.
+- **Consequences:** the accepted action and exact next step. No fixes, pushes, or tracker writes beyond the approved scope. The working tree stays unchanged until you answer.
+- **Links:** the ticket, plan, spec, failing test or missing decision, and report.
 
-Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
-
-## Follow-up candidates
-
-When the run finds unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
-
-- Title: <single-line title> | Source: <single-line source>
-
-Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it. Record unrelated cleanup as a follow-up candidate in the handoff, not a code or config change in this run.
+Keep it to one screen in plain language. Never ask only "approve?".
 
 ## Unattended runs
 
-Do not ask questions. Use evidence from the ticket, spec, plan, and repo to proceed. Branch creation and local commits are authorized, so do not block on them. Stop without speculative edits when a product decision, missing access, route-scope decision, or failing baseline blocks the work, and write the blocked report.
+Never ask questions. Use the ticket, plan, spec, and repo evidence to implement mechanically. Stop without speculative edits when a prerequisite, spec gap, failing baseline, or product decision blocks the work, and write the blocked report.
+
+## Follow-up candidates
+
+When implementation finds unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it.
 
 ## Handoff
 
-Report files changed, the report path, exact checks and outcomes, each acceptance criterion as pass/fail/unverified, manual verification steps if useful, route choice and skipped Full-route gates when Quick, follow-ups, and any blocker. When fixing review findings, include the prior review report path and round number in the handoff. Commit implementation and review fixes locally before handoff so `verify-change` and `review-change` run on a clean committed checkout whose HEAD matches the branch ref; `verify-change` ignores only exact `docs/reports/*.report.json` paths. Push or open a PR only when explicitly authorized. Hand off to `verify-change` with the branch or PR reference, ticket or request, spec and plan when present, and report path. `review-change` follows once verification passes.
+Report files changed, the report path, exact commands and outcomes, failing tests shown before implementation, passing tests, any route to spec, and manual verification if useful. Commit locally before handoff so `review-change` reviews a clean committed checkout whose HEAD matches the branch ref. Do not review your own work or push unless explicitly asked. Hand off to a fresh `review-change` run with the ticket, plan, spec, diff, and report.
 
 ## Done when
 
-- The implementation resolves the ticket or request acceptance criteria or reports what remains blocked.
-- Relevant tests and repository checks pass, or failures are reported with evidence.
-- Changes stay inside the ticket or request scope and the default branch was not edited.
-- A short-lived branch and local commits, including review fixes, were made without asking; no push, PR, or tracker update happened without explicit permission or H4 authorization.
-- Route choice and skipped Full-route gates are noted when the Quick route was used.
+- The approved plan and spec were present and active.
+- Failing tests from the spec were written and shown failing before implementation.
+- All spec tests and required checks pass, or blockers are reported with evidence.
+- Changes stay inside the spec and the default branch was not edited.
+- Local commits were made without asking; no push, PR, or tracker state change happened without authorization.
 - The handoff report exists and follows the report contract.

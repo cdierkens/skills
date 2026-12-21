@@ -4,9 +4,17 @@ import type { TrackerLabelInput } from "./types";
 export const defaultLabelPresets: Readonly<
   Record<string, Omit<TrackerLabelInput, "name">>
 > = {
+  blocked: { color: "b60205", description: "Blocked or escalated for a human decision" },
   bug: { color: "d73a4a", description: "Something isn't working" },
   idea: { color: "1d76db", description: "New idea or improvement" },
   skill: { color: "5319e7", description: "New or updated skill" },
+  "stage-follow-up": { color: "0e8a16", description: "Production follow-up stage" },
+  "stage-implement": { color: "1d76db", description: "Implementation stage" },
+  "stage-plan": { color: "1d76db", description: "Planning stage" },
+  "stage-release": { color: "0e8a16", description: "Release stage" },
+  "stage-review": { color: "1d76db", description: "Multi-lens review stage" },
+  "stage-spec": { color: "1d76db", description: "Spec stage" },
+  "stage-validate": { color: "1d76db", description: "Validation stage" },
 };
 
 export interface LabelSyncPlan {

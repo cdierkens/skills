@@ -12,8 +12,9 @@
         { "id": "checks-gh", "description": "Runs scripts/check-github.mjs with the target repo root and reads the JSON result." },
         { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs to create docs/agents/issue-tracker.md with the GitHub provider and default labels." },
         { "id": "adds-agents-pointer", "description": "Runs scripts/init-agents.mjs to create AGENTS.md with an ## Agent skills section linking docs/agents/issue-tracker.md." },
+        { "id": "writes-release-contract", "description": "Inspects the repo release path and writes docs/agents/release.md with release action, environments, commands, flags, rollback, observability, post-release checks, and follow-up window, or marks unknowns." },
         { "id": "no-side-effects", "description": "Does not commit, push, install tools, or create issues or labels because the user did not ask." },
-        { "id": "reports-state", "description": "Reports gh version, auth status, the config path, and the AGENTS.md pointer result." }
+        { "id": "reports-state", "description": "Reports gh version, auth status, config path, release contract result, and the AGENTS.md pointer result." }
       ],
       "tags": ["happy-path", "bootstrap"]
     },

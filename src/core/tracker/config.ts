@@ -16,9 +16,17 @@ export type TrackerConfig = typeof TrackerConfigSchema.Type;
 export const defaultGitHubTrackerConfig: TrackerConfig = {
   cli: "gh",
   labels: {
+    blocked: "blocked",
     bug: "bug",
     idea: "idea",
     skill: "skill",
+    "stage-follow-up": "stage:follow-up",
+    "stage-implement": "stage:implement",
+    "stage-plan": "stage:plan",
+    "stage-release": "stage:release",
+    "stage-review": "stage:review",
+    "stage-spec": "stage:spec",
+    "stage-validate": "stage:validate",
   },
   minVersion: "2.72.0",
   provider: "github",
@@ -121,6 +129,8 @@ ${Object.entries(config.labels)
 
 - One issue per unit of work. Use configured labels only when the user or a skill asks for a label, and never invent label names.
 - Use the repo issue templates when available, and write done criteria in the issue body before work starts.
+- Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, discovery link, manual QA checklist, and follow-up checklist.
+- Set the current stage label as work moves and use the blocked label when escalated.
 - Link pull requests with closing keywords such as \`Closes #12\` so issues close when the PR merges.
 - Keep tokens, secrets, and private context out of public issues and PRs.
 

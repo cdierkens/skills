@@ -169,12 +169,11 @@ describe("docs site", () => {
     }),
   );
 
-  it("renders landing purpose, route summary, and primary quickstart links", () => {
+  it("renders landing purpose, stage summary, and primary quickstart links", () => {
     const html = readPage("index.html");
     expect(html).toContain("Personal agent skills library");
-    expect(html).toContain("Quick");
-    expect(html).toContain("Full");
-    expect(html).toContain("Escalate from Quick to Full");
+    expect(html).toContain("eight-stage lifecycle");
+    expect(html).toContain("discover/ticket -&gt; plan -&gt; spec -&gt; implement");
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
@@ -300,26 +299,26 @@ describe("docs site", () => {
     }),
   );
 
-  it("renders workflow routes, escalation triggers, gates, challenges, verification, and report evidence", () => {
+  it("renders workflow stages, decision overviews, confidence, lens review, and reports", () => {
     const html = readPage("workflow.html");
     for (const text of [
-      "Quick",
-      "Full",
-      "Escalate from Quick to Full",
-      "H1",
-      "H2",
-      "H3",
-      "H4",
-      "H5",
-      "challenge-artifact",
-      "verify-change",
+      "Discover and capture",
+      "write-plan",
+      "write-spec",
+      "implement-ticket",
       "review-change",
+      "verify-change",
+      "release-change",
+      "production-follow-up",
+      "GLOSSARY.md",
+      "docs/agents/release.md",
+      "confidence",
+      "default 80",
+      "3-round cap",
+      "the choice, recommendation, options, consequences, and links",
       "report",
-      "evidence",
-      "uncertainty",
       "uncalibrated",
-      "ADR 0018",
-      "H4 always requires explicit approval",
+      "ADR 0019",
     ]) {
       expect(html).toContain(text);
     }
@@ -393,8 +392,7 @@ describe("docs site", () => {
       "OpenCode model-invoked skill discovery",
       "smoke-tested on 2026-12-20",
       "risk R16 remains open",
-      "Quick",
-      "Full",
+      "ticket move through the SDLC",
       "Success check",
     ]) {
       expect(html).toContain(text);

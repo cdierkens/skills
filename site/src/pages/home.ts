@@ -14,7 +14,7 @@ export function HomePage<M>(h: Html.H<M>) {
         "Personal agent skills library and the tooling that keeps it installable.",
       ),
       h.p(
-        "For developers and agents who want a repeatable, evidence-backed way to plan, build, verify, and ship software with AI coding assistants. The library ships focused skills for a right-sized SDLC plus an Effect-based CLI that validates, bundles, lists, and links them into local harness directories.",
+        "For developers and agents who want a repeatable, evidence-backed way to plan, build, verify, and ship software with AI coding assistants. The library ships focused skills for an eight-stage SDLC plus an Effect-based CLI that validates, bundles, lists, and links them into local harness directories.",
       ),
       h.div.class("actions").children(
         h.a
@@ -42,7 +42,7 @@ export function HomePage<M>(h: Html.H<M>) {
         ),
         h.a.class("card").attr("href", SiteRoute.Workflow.href()).children(
           h.h3("Workflow and gates"),
-          h.p("Understand right-sized Quick and Full routes, human gates, challenges, and evidence reports."),
+          h.p("Understand the eight-stage lifecycle, confidence checks, decision overviews, and human stops."),
         ),
         h.a.class("card").attr("href", SiteRoute.Reference.href()).children(
           h.h3("Reference"),
@@ -50,22 +50,22 @@ export function HomePage<M>(h: Html.H<M>) {
         ),
         h.a.class("card").attr("href", SiteRoute.Faq.href()).children(
           h.h3("FAQ and troubleshooting"),
-          h.p("Get unstuck on link freshness, collisions, harness compatibility, and route choice."),
+          h.p("Get unstuck on link freshness, collisions, harness compatibility, and the ticket lifecycle."),
         ),
       ),
     ),
     h.section.children(
       h.h2("How work moves"),
       h.p(
-        "Work is right-sized before it starts. Clear, low-risk, reversible changes use the Quick route: implement directly from the issue or request, verify, run a fresh review, then one H4 decision before merge; no discovery, brief, spec, plan, or ticket artifacts. The Full route keeps the complete chain for unclear direction, multiple slices, high risk, cross-repo work, or durable decisions.",
+        "Work moves from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Tickets are the unit of work, status, and gate record. Plan and spec are approved separately; release requires explicit approval; low confidence, missing audits, blocked checks, and product or hard-to-reverse decisions escalate to the human.",
       ),
       h.pre(
         h.code(
-          "Quick: implement -> verify -> review -> integrate\nFull:  discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> review -> integrate -> update knowledge",
+          "discover/ticket -> plan -> spec -> implement -> multi-lens review\n-> other validation -> release -> production follow-up",
         ),
       ),
       h.p(
-        "Escalate from Quick to Full when intent becomes unclear, work spans multiple slices or repos, risk is high or critical, reversibility is low, an accepted decision or glossary term changes, review finds design or scope problems, or the user asks for a spec, plan, or ticket breakdown.",
+        "Planning uses design-tree grilling rounds with recommended answers and writes glossary terms and qualifying ADRs during the session. Specs are mechanical code-change plans, and implementation writes failing tests from the spec first.",
       ),
       h.p(
         h.a

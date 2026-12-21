@@ -39,12 +39,12 @@ export function FaqPage<M>(h: Html.H<M>) {
       ),
     ),
     h.section.children(
-      h.h2("How do I choose a workflow route?"),
+      h.h2("How does a ticket move through the SDLC?"),
       h.p(
-        "Choose Quick for clear, low-risk, reversible changes in one repo or narrow surface with no durable decision or glossary change. Choose Full when direction is unclear, work spans multiple slices or repos, risk is high or critical, reversibility is low, an accepted decision or glossary term changes, or the user asks for a spec, plan, or ticket breakdown.",
+        "Tickets move from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Plan and spec are approved separately, and release requires explicit approval. Low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
       ),
       h.p(
-        "Success check: record the route choice in the implementation handoff or issue note. Quick work skips discovery, brief, spec, plan, and ticket artifacts; Full work has active artifacts and the expected H1-H3 gates before implementation. Escalate from Quick to Full and record why if any escalation trigger appears.",
+        "Success check: the ticket carries a current stage label, its plan and spec docs are approved before implementation, and every stage report lives under docs/reports/ and is linked from the ticket.",
       ),
     ),
     h.section.children(

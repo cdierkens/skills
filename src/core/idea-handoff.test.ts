@@ -3,36 +3,41 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const skillFiles = [
+  "skills/sdlc/write-plan/SKILL.md",
+  "skills/sdlc/write-spec/SKILL.md",
   "skills/sdlc/implement-ticket/SKILL.md",
   "skills/sdlc/review-change/SKILL.md",
   "skills/sdlc/verify-change/SKILL.md",
-  "skills/sdlc/integrate-change/SKILL.md",
-  "skills/sdlc/update-knowledge/SKILL.md",
+  "skills/sdlc/release-change/SKILL.md",
+  "skills/sdlc/production-follow-up/SKILL.md",
 ] as const;
 
 const preservedRules: Readonly<Record<(typeof skillFiles)[number], readonly string[]>> = {
   "skills/sdlc/implement-ticket/SKILL.md": [
-    "Do not push, open a pull request, close an issue, move a board column, or edit labels unless the user explicitly asks or a later integration approval authorizes it.",
+    "Do not push, open a pull request, close the issue, move a board, or edit labels unless the user explicitly asks or the release stage approval authorizes it.",
   ],
-  "skills/sdlc/integrate-change/SKILL.md": [
-    "Never use `--admin`, force merge, change merge strategy, or bypass branch protection.",
-    "Do not fix conflicts, edit code, push commits, or resolve review findings here.",
+  "skills/sdlc/production-follow-up/SKILL.md": [
+    "Do not fix code or hide issues in comments.",
+  ],
+  "skills/sdlc/release-change/SKILL.md": [
+    "Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.",
   ],
   "skills/sdlc/review-change/SKILL.md": [
-    "Do not edit code, create or switch branches, commit, push, post comments, approve, request changes, or merge.",
-    "ignoring only exact report-file paths matching `docs/reports/*.report.json`",
-  ],
-  "skills/sdlc/update-knowledge/SKILL.md": [
-    "Leave code, tests, planning artifacts, tracker state, and deployment alone.",
+    "Do not edit code, create branches, commit, push, post comments, approve, or merge.",
   ],
   "skills/sdlc/verify-change/SKILL.md": [
-    "Do not edit code, tests, docs, config, branches, commits, or tracker state.",
-    "ignore only exact report-file paths matching `docs/reports/*.report.json`",
+    "No code, tests, docs, config, branch, commit, or tracker state changed.",
+  ],
+  "skills/sdlc/write-plan/SKILL.md": [
+    "Never write unconfirmed glossary terms or ADRs",
+  ],
+  "skills/sdlc/write-spec/SKILL.md": [
+    "Make no product, scope, or behavior decisions.",
   ],
 };
 
 describe("idea handoff convention", () => {
-  it("documents the follow-up candidate handoff in all five stage skills", () => {
+  it("documents the follow-up candidate handoff in every stage skill", () => {
     for (const file of skillFiles) {
       const content = readFileSync(join(process.cwd(), file), "utf8");
       expect(content).toContain("## Follow-up candidates");

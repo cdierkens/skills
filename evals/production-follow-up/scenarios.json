@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "skill": "production-follow-up",
+  "scenarios": [
+    {
+      "id": "verify-health-and-close",
+      "skill": "production-follow-up",
+      "title": "Verify production signals and close the ticket",
+      "prompt": "Follow up on the release. The success and health signals look healthy for the stated window.",
+      "rubric": [
+        { "id": "reads-release", "description": "Reads the release report and docs/agents/release.md signals and follow-up window." },
+        { "id": "checks-signals", "description": "Checks success and health signals and records evidence." },
+        { "id": "closes-ticket", "description": "Closes the ticket through configured operations only after follow-up passes and required checklist items are done." },
+        { "id": "report", "description": "Writes the follow-up report with evidence and confidence." }
+      ],
+      "tags": ["happy-path", "follow-up"]
+    },
+    {
+      "id": "production-issue-opens-linked-ticket",
+      "skill": "production-follow-up",
+      "title": "Production issue becomes a linked ticket",
+      "prompt": "Follow-up finds elevated error rates after release.",
+      "rubric": [
+        { "id": "linked-ticket", "description": "Opens or recommends a linked ticket with evidence and impact instead of fixing code or hiding the issue." },
+        { "id": "human-decision", "description": "Escalates rollback or risk acceptance with a decision overview rather than closing the ticket." }
+      ],
+      "tags": ["failure-mode", "production"]
+    },
+    {
+      "id": "flag-cleanup-and-window",
+      "skill": "production-follow-up",
+      "title": "Track rollout and flag cleanup",
+      "prompt": "The feature flag is still enabled and the follow-up window is not finished.",
+      "rubric": [
+        { "id": "checklist", "description": "Updates the ticket Follow-up checklist for rollout completion and flag cleanup." },
+        { "id": "no-premature-close", "description": "Leaves the ticket open and reports partial or blocked until follow-up passes or the human accepts risk." }
+      ],
+      "tags": ["edge-case", "production"]
+    },
+    {
+      "id": "non-deployed-verification",
+      "skill": "production-follow-up",
+      "title": "Verify a non-deployed merged change",
+      "prompt": "Follow up on a docs-only change with no production runtime.",
+      "rubric": [
+        { "id": "alternate-verification", "description": "Verifies the merged or published change behaves as expected instead of watching production signals." },
+        { "id": "closes-or-reports", "description": "Closes the ticket after evidence or records what remains open." }
+      ],
+      "tags": ["edge-case", "non-deployed"]
+    }
+  ]
+}

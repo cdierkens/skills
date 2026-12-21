@@ -288,7 +288,18 @@ describe("makeGitHubTracker label operations", () => {
         labelsForConfig(defaultGitHubTrackerConfig),
       );
       expect(result).toEqual({
-        created: ["idea", "skill"],
+        created: [
+          "blocked",
+          "idea",
+          "skill",
+          "stage:follow-up",
+          "stage:implement",
+          "stage:plan",
+          "stage:release",
+          "stage:review",
+          "stage:spec",
+          "stage:validate",
+        ],
         existing: ["bug"],
       });
       expect(calls[0]?.args).toEqual([
@@ -310,13 +321,22 @@ describe("makeGitHubTracker label operations", () => {
       expect(calls[2]?.args).toEqual([
         "label",
         "create",
+        "blocked",
+        "--description",
+        "Blocked or escalated for a human decision",
+        "--color",
+        "b60205",
+      ]);
+      expect(calls[3]?.args).toEqual([
+        "label",
+        "create",
         "idea",
         "--description",
         "New idea or improvement",
         "--color",
         "1d76db",
       ]);
-      expect(calls[3]?.args).toEqual([
+      expect(calls[4]?.args).toEqual([
         "label",
         "create",
         "skill",

@@ -47,13 +47,14 @@ describe("README", () => {
     expect(readme).toContain("| ID | Bucket | Invocation | Description |");
   });
 
-  it("summarizes Quick and Full routes plus H1-H5 gates", () => {
-    expect(readme).toContain("Quick");
-    expect(readme).toContain("Full");
-    expect(readme).toContain("Escalate from Quick to Full");
-    for (const gate of ["H1", "H2", "H3", "H4", "H5"]) {
-      expect(readme).toContain(`| ${gate} |`);
-    }
+  it("summarizes the eight-stage SDLC, decision overviews, and confidence checks", () => {
+    expect(readme).toContain("## SDLC stages and gates");
+    expect(readme).toContain("discover/ticket -> plan -> spec -> implement -> multi-lens review");
+    expect(readme).toContain("production-follow-up");
+    expect(readme).toContain("GLOSSARY.md");
+    expect(readme).toContain("docs/agents/release.md");
+    expect(readme).toContain("Multi-lens review");
+    expect(readme).toContain("Decision overviews");
   });
 
   it("includes target flags, development commands, and catalog regeneration", () => {
