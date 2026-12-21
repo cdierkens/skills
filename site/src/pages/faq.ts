@@ -18,7 +18,7 @@ export function FaqPage<M>(h: Html.H<M>) {
         "Run npx skills add cdierkens/skills for a project install or npx skills add -g cdierkens/skills for a global install. Add -a <agent> to choose an agent, --skill <name> or --skill '*' to select a subset or all shipped skills, --list to preview, and --copy to copy files instead of linking. Direct installation needs Node.js with npx and network access.",
       ),
       h.p(
-        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. The skills CLI sends anonymous usage telemetry by default; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable it.",
+        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. These commands default to project scope; add -g for global installs (npx skills list -g, npx skills check -g, npx skills update -g, and npx skills remove -g <skill>). The skills CLI sends anonymous usage telemetry by default. DISABLE_TELEMETRY=1 and DO_NOT_TRACK=1 disable both anonymous telemetry and skills.sh security-audit requests; use --no-telemetry for a telemetry-only opt-out that keeps security audits enabled.",
       ),
       h.p(
         "As of 2026-12-21, this repository does not appear in skills.sh search, so install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; R16 remains open for other harnesses. See ",

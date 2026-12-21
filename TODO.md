@@ -2,7 +2,7 @@
 
 Live tracker for the skills library. Options, tradeoffs, and recommendations live in [docs/PLAN.md](docs/PLAN.md).
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## Now
 

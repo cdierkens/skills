@@ -28,9 +28,11 @@ npx skills add cdierkens/skills --list
 
 Project installs are the default. With `-a opencode`, project installs write `./.agents/skills/` and global installs write `~/.agents/skills/`; with `-a claude-code`, the paths are `./.claude/skills/` and `~/.claude/skills/`. Other agents use their own CLI target directories. Project installs record source, commit, and content hash in `skills-lock.json`; global installs use the CLI's global lock.
 
-Use `-a <agent>` to choose an agent, `--skill <name>` or `--skill '*'` to select skills, `--list` to preview available skills, `--copy` to copy files instead of linking, and `-y` for noninteractive runs. The CLI detects installed agents when no agent is specified.
+Use `-a <agent>` to choose an agent, `--skill <name>` or `--skill '*'` to select skills, `--list` to preview available skills, and `--copy` to copy files instead of linking. The CLI detects installed agents when no agent is specified. Use `-y` only for trusted sources or automation because it skips all confirmation prompts, including security-risk warnings; without `-y`, critical security findings fail closed in non-interactive runs.
 
-Manage installed skills with `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove <skill>`. The `skills` CLI sends anonymous usage telemetry by default; set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to disable it.
+Manage installed skills with `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove <skill>`. These commands default to project scope; add `-g` for global installs (`npx skills list -g`, `npx skills check -g`, `npx skills update -g`, and `npx skills remove -g <skill>`).
+
+The `skills` CLI sends anonymous usage telemetry by default. `DISABLE_TELEMETRY=1` and `DO_NOT_TRACK=1` disable both anonymous telemetry and skills.sh security-audit requests; use `--no-telemetry` for a telemetry-only opt-out that keeps security audits enabled.
 
 As of 2026-12-21, this repository does not appear in skills.sh search; install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; other harnesses remain unverified (R16). See [docs/reports/manual-validation-skills-cli-install.md](docs/reports/manual-validation-skills-cli-install.md) for the tested CLI version and scope.
 

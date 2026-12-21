@@ -28,13 +28,14 @@ describe("README", () => {
   });
 
   it("documents direct skills CLI installation before local development", () => {
-    const direct = readme.indexOf("### Install for use");
-    const local = readme.indexOf("### Local development");
-    expect(direct).toBeGreaterThan(-1);
-    expect(local).toBeGreaterThan(direct);
+    const directStart = readme.indexOf("### Install for use");
+    const localStart = readme.indexOf("### Local development");
+    expect(directStart).toBeGreaterThan(-1);
+    expect(localStart).toBeGreaterThan(directStart);
     expect(readme.indexOf("npx skills add cdierkens/skills")).toBeLessThan(
       readme.indexOf("git clone"),
     );
+    const direct = readme.slice(directStart, localStart).replaceAll("`", "");
     for (const text of [
       "npx skills add cdierkens/skills",
       "npx skills add -g cdierkens/skills",
@@ -45,7 +46,6 @@ describe("README", () => {
       "--skill <name>",
       "--skill '*'",
       "--copy",
-      "-y",
       "./.agents/skills/",
       "./.claude/skills/",
       "~/.agents/skills/",
@@ -53,18 +53,28 @@ describe("README", () => {
       "skills-lock.json",
       "record source, commit, and content hash",
       "Node.js with npx and network access",
+      "default to project scope; add -g for global installs",
       "npx skills list",
       "npx skills check",
       "npx skills update",
       "npx skills remove",
+      "npx skills list -g",
+      "npx skills check -g",
+      "npx skills update -g",
+      "npx skills remove -g <skill>",
       "DISABLE_TELEMETRY=1",
       "DO_NOT_TRACK=1",
+      "disable both anonymous telemetry and skills.sh security-audit requests",
+      "--no-telemetry",
+      "keeps security audits enabled",
+      "-y only for trusted sources or automation",
+      "skips all confirmation prompts, including security-risk warnings",
       "As of 2026-12-21",
       "does not appear in skills.sh search",
-      "R16",
+      "other harnesses remain unverified (R16)",
       "docs/reports/manual-validation-skills-cli-install.md",
     ]) {
-      expect(readme).toContain(text);
+      expect(direct).toContain(text);
     }
   });
 

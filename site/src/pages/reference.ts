@@ -4,10 +4,10 @@ import { githubDocUrl, siteConfig } from "../config";
 
 const commands = [
   { command: "npx skills add cdierkens/skills", meaning: "Install shipped skills without cloning this repo. Add -g for global, -a <agent> for a target, --skill <name> for a subset, --list to preview, or --copy for copied files." },
-  { command: "npx skills list", meaning: "List installed skills and status." },
-  { command: "npx skills check", meaning: "Check installed skills for upstream updates and local changes." },
-  { command: "npx skills update", meaning: "Update installed skills from tracked sources." },
-  { command: "npx skills remove <skill>", meaning: "Remove an installed skill." },
+  { command: "npx skills list", meaning: "List installed project skills and status. Add -g to list global skills." },
+  { command: "npx skills check", meaning: "Check installed project skills for upstream updates and local changes. Add -g for global skills." },
+  { command: "npx skills update", meaning: "Update installed project skills from tracked sources. Add -g for global skills." },
+  { command: "npx skills remove <skill>", meaning: "Remove an installed project skill. Add -g to remove a global skill." },
   { command: "pnpm dev validate", meaning: "Check skills, frontmatter, links, eval scenarios, and script mappings." },
   { command: "pnpm dev list [--json | --markdown]", meaning: "List shipped skills." },
   { command: "pnpm dev catalog --write", meaning: "Update the README catalog block from shipped skills and site/src/generated/skills.json with shipped entries plus deprecatedCount from shared discovery." },

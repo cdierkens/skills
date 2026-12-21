@@ -273,12 +273,22 @@ describe("docs site", () => {
       "~/.claude/skills/",
       "skills-lock.json",
       "record source, commit, and content hash",
+      "default to project scope; add -g for global installs",
       "npx skills list",
       "npx skills check",
       "npx skills update",
       "npx skills remove",
+      "npx skills list -g",
+      "npx skills check -g",
+      "npx skills update -g",
+      "npx skills remove -g &lt;skill&gt;",
       "DISABLE_TELEMETRY=1",
       "DO_NOT_TRACK=1",
+      "disable both anonymous telemetry and skills.sh security-audit requests",
+      "--no-telemetry",
+      "keeps security audits enabled",
+      "-y only for trusted sources or automation",
+      "skips all confirmation prompts, including security-risk warnings",
       "As of 2026-12-21",
       "does not appear in skills.sh search",
       "R16",
@@ -317,6 +327,15 @@ describe("docs site", () => {
     expect(projectSection).toContain("local dev links");
     expect(projectSection).toContain("should not be committed");
     expect(projectSection).toContain("--target with --project");
+    const successCheck = sectionFor(html, "Success check");
+    for (const text of [
+      "Direct install: npx skills list shows installed skills, and project skills-lock.json records source, commit, and content hash; global installs use -g and the CLI's global lock.",
+      "Local development: pnpm dev link --check exits 0",
+      "Local development: pnpm dev validate prints",
+      "Local development: pnpm dev catalog --check exits 0",
+    ]) {
+      expect(successCheck).toContain(text);
+    }
   });
 
   it.effect("renders the generated skills catalog and derived counts across pages", () =>
@@ -485,10 +504,10 @@ describe("docs site", () => {
       "npx skills update",
       "npx skills remove",
       "Install shipped skills without cloning this repo. Add -g for global, -a &lt;agent&gt; for a target, --skill &lt;name&gt; for a subset, --list to preview, or --copy for copied files.",
-      "List installed skills and status.",
-      "Check installed skills for upstream updates and local changes.",
-      "Update installed skills from tracked sources.",
-      "Remove an installed skill.",
+      "List installed project skills and status. Add -g to list global skills.",
+      "Check installed project skills for upstream updates and local changes. Add -g for global skills.",
+      "Update installed project skills from tracked sources. Add -g for global skills.",
+      "Remove an installed project skill. Add -g to remove a global skill.",
       "skills/&lt;bucket&gt;/&lt;id&gt;/SKILL.md",
       "bootstrap",
       "engineering",
@@ -539,6 +558,10 @@ describe("docs site", () => {
 
   it("renders FAQ troubleshooting, collision handling, harness compatibility, and route choice success checks", () => {
     const html = readPage("faq.html");
+    const directInstall = sectionFor(
+      html,
+      "How do I install skills without cloning?",
+    );
     for (const text of [
       "How do I install skills without cloning?",
       "npx skills add cdierkens/skills",
@@ -548,16 +571,28 @@ describe("docs site", () => {
       "--list",
       "--copy",
       "Node.js with npx and network access",
+      "default to project scope; add -g for global installs",
       "npx skills list",
       "npx skills check",
       "npx skills update",
       "npx skills remove",
+      "npx skills list -g",
+      "npx skills check -g",
+      "npx skills update -g",
+      "npx skills remove -g &lt;skill&gt;",
       "DISABLE_TELEMETRY=1",
       "DO_NOT_TRACK=1",
+      "disable both anonymous telemetry and skills.sh security-audit requests",
+      "--no-telemetry",
+      "keeps security audits enabled",
       "As of 2026-12-21",
       "does not appear in skills.sh search",
-      "R16",
+      "R16 remains open for other harnesses",
       "docs/reports/manual-validation-skills-cli-install.md",
+    ]) {
+      expect(directInstall).toContain(text);
+    }
+    for (const text of [
       "link freshness",
       "pnpm dev link --check",
       "collision",

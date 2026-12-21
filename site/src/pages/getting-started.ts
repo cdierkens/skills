@@ -48,10 +48,13 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
         "Project installs with -a opencode write ./.agents/skills/ and global installs write ~/.agents/skills/; with -a claude-code they write ./.claude/skills/ and ~/.claude/skills/. Other agents use their own CLI target directories. Project installs record source, commit, and content hash in skills-lock.json; global installs use the CLI's global lock.",
       ),
       h.p(
-        "Use -a <agent> to choose an agent, --skill <name> or --skill '*' to select skills, --list to preview, --copy to copy files instead of linking, and -y for noninteractive runs. The CLI detects installed agents when no agent is specified.",
+        "Use -a <agent> to choose an agent, --skill <name> or --skill '*' to select skills, --list to preview, and --copy to copy files instead of linking. The CLI detects installed agents when no agent is specified. Use -y only for trusted sources or automation because it skips all confirmation prompts, including security-risk warnings; without -y, critical security findings fail closed in non-interactive runs.",
       ),
       h.p(
-        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. The skills CLI sends anonymous usage telemetry by default; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable it.",
+        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. These commands default to project scope; add -g for global installs (npx skills list -g, npx skills check -g, npx skills update -g, and npx skills remove -g <skill>).",
+      ),
+      h.p(
+        "The skills CLI sends anonymous usage telemetry by default. DISABLE_TELEMETRY=1 and DO_NOT_TRACK=1 disable both anonymous telemetry and skills.sh security-audit requests; use --no-telemetry for a telemetry-only opt-out that keeps security audits enabled.",
       ),
       h.p(
         "As of 2026-12-21, this repository does not appear in skills.sh search; install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; other harnesses remain unverified (R16). See ",
@@ -121,13 +124,16 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
       h.h2("Success check"),
       h.ul(
         h.li(
-          `pnpm dev link --check exits 0 and reports ${skillCount} current, 0 missing, 0 mismatched, 0 stale, and 0 collisions for both default targets.`,
+          "Direct install: npx skills list shows installed skills, and project skills-lock.json records source, commit, and content hash; global installs use -g and the CLI's global lock.",
         ),
         h.li(
-          `pnpm dev validate prints Validated ${skillCount} skill(s), 0 draft(s), ${deprecatedCount} deprecated.`,
+          `Local development: pnpm dev link --check exits 0 and reports ${skillCount} current, 0 missing, 0 mismatched, 0 stale, and 0 collisions for both default targets.`,
         ),
         h.li(
-          `pnpm dev catalog --check exits 0 with Catalog is up to date (${skillCount} skill(s)).`,
+          `Local development: pnpm dev validate prints Validated ${skillCount} skill(s), 0 draft(s), ${deprecatedCount} deprecated.`,
+        ),
+        h.li(
+          `Local development: pnpm dev catalog --check exits 0 with Catalog is up to date (${skillCount} skill(s)).`,
         ),
       ),
       h.p(
