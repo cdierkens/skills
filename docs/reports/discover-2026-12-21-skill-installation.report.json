@@ -3,8 +3,8 @@
   "skill": "discover",
   "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
   "subject": "docs/discoveries/2026-12-21-skill-installation.md",
-  "outcome": "blocked",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "repo-context",
@@ -34,7 +34,7 @@
     {
       "id": "artifact",
       "status": "pass",
-      "evidence": "Wrote `docs/discoveries/2026-12-21-skill-installation.md` with status draft and Selection Pending human selection, plus challenge round reports 1 through 3. Fresh challenge round 3 returned pass/proceed with confidence 90 and no findings after fixing round 1 and 2 findings. No code, package, lockfile, config, ticket, branch, or unrelated docs changed; untracked ticket #37 files were left untouched. Ticket creation and selection remain pending human decision."
+      "evidence": "Wrote `docs/discoveries/2026-12-21-skill-installation.md` with status active after H1 selection of candidate 1 and recorded ticket https://github.com/cdierkens/skills/issues/38. Fresh challenge round 3 returned pass/proceed with confidence 90 and no findings after fixing round 1 and 2 findings. Tickets_created is 1 and the backlog ticket has no stage label. No code, package, lockfile, config, or unrelated docs changed; untracked ticket #37 files were left untouched."
     }
   ],
   "findings": [],
@@ -56,9 +56,9 @@
     }
   ],
   "openQuestions": [
-    "Which ranked candidate should become the next backlog ticket?",
-    "Should the direct `skills` CLI path be the recommended consumer install and clone plus pnpm link the contributor path?",
-    "If native plugin metadata is selected, should it ship in the same ticket as the direct CLI install path or separately?"
+    "During planning, decide whether the recommended consumer default is project or global scope and which CLI version or invocation form to document.",
+    "Whether to investigate skills.sh directory indexing separately; directory listing remains unverified beyond the observed search miss and 404.",
+    "Whether native plugin marketplace metadata should follow later as its own ticket."
   ],
   "uncertainty": {
     "level": "low",
@@ -66,15 +66,13 @@
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "H1 human selection of ranked candidates and ticket creation"
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "discovery.candidates": 5,
     "discovery.comparables": 5,
-    "discovery.tickets_created": 0,
+    "discovery.tickets_created": 1,
     "discovery.confidence": 90,
     "discovery.audits_missing": 0
   }

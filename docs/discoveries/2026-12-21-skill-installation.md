@@ -1,6 +1,6 @@
 ---
 title: Skill installation and distribution paths
-status: draft
+status: active
 date: 2026-12-21
 ---
 
@@ -133,4 +133,4 @@ Pages and behaviors not audited: only the listed READMEs/docs pages were read an
 
 ## Selection
 
-Pending human selection.
+H1 selected candidate 1, Document and validate direct installation through the `skills` CLI, on 2026-12-21. Backlog ticket: https://github.com/cdierkens/skills/issues/38. No stage label is applied to the backlog ticket; planning starts only when the ticket is pulled into planning.
