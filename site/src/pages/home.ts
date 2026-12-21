@@ -1,6 +1,8 @@
 import { Html } from "effect/ui/html";
 
+import { siteConfig } from "../config";
 import generatedCatalog from "../generated/skills.json";
+import { GitHubIcon } from "../github";
 import { SiteRoute } from "../routes";
 
 const skillCount = generatedCatalog.skills.length;
@@ -25,6 +27,10 @@ export function HomePage<M>(h: Html.H<M>) {
           .class("button secondary")
           .attr("href", SiteRoute.Skills.href())
           .children(`Browse the ${skillCount} skills`),
+        h.a
+          .class("button secondary github-button")
+          .attr("href", siteConfig.repositoryUrl)
+          .children(GitHubIcon(h), " Source on GitHub"),
       ),
     ),
     h.section.children(

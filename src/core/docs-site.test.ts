@@ -133,6 +133,9 @@ describe("docs site", () => {
         for (const path of navPaths) {
           expect(html).toContain(`href="${path}"`);
         }
+        expect(html).toContain('aria-label="View source code on GitHub"');
+        expect(html).toContain("Source on GitHub");
+        expect([...html.matchAll(/class="github-icon"/g)].length).toBeGreaterThanOrEqual(2);
         const outputHrefs = hrefs(html);
         expect(outputHrefs.some((href) => href.startsWith("docs/"))).toBe(false);
         expect(outputHrefs.some((href) => href.startsWith("/docs/"))).toBe(false);
@@ -199,6 +202,8 @@ describe("docs site", () => {
     expect(html).not.toContain("product or hard-to-reverse decisions escalate");
     expect(html).not.toContain("right-sized SDLC");
     expect(html).not.toContain("Quick and Full");
+    expect(html).toContain('class="button secondary github-button"');
+    expect(html).toContain("Source on GitHub");
   });
 
   it("renders exact page meta descriptions for the current SDLC", () => {
@@ -397,9 +402,14 @@ describe("docs site", () => {
           expect(card).toContain(
             `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${skill.path}"`,
           );
+          expect(card).toContain('class="github-source-link"');
+          expect(card).toContain(
+            `aria-label="View ${skill.path} source on GitHub"`,
+          );
         }
       }
       expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(count);
+      expect([...html.matchAll(/class="github-source-link"/g)]).toHaveLength(count);
       expect(html).toContain("Catalog entries list shipped skills; generated data also includes deprecatedCount.");
 
       const homeHtml = readPage("index.html");
@@ -542,6 +552,7 @@ describe("docs site", () => {
         `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${docPath}"`,
       );
     }
+    expect([...html.matchAll(/class="github-source-link"/g)]).toHaveLength(7);
   });
 
   it("renders Reference deployment prerequisites, manual command, domain, and rollback", () => {

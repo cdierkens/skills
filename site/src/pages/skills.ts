@@ -2,6 +2,7 @@ import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
 import generatedCatalog from "../generated/skills.json";
+import { GitHubIcon } from "../github";
 
 interface CatalogSkill {
   bucket: string;
@@ -50,8 +51,13 @@ export function SkillsPage<M>(h: Html.H<M>) {
                   h.p.class("skill-source").children(
                     "Source: ",
                     h.a
+                      .class("github-source-link")
                       .attr("href", githubDocUrl(skill.path))
-                      .children(skill.path),
+                      .attr(
+                        "aria-label",
+                        `View ${skill.path} source on GitHub`,
+                      )
+                      .children(GitHubIcon(h), " ", skill.path),
                   ),
                 ),
             ),

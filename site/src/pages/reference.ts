@@ -1,6 +1,7 @@
 import { Html } from "effect/ui/html";
 
 import { githubDocUrl, siteConfig } from "../config";
+import { GitHubIcon } from "../github";
 
 const commands = [
   { command: "npx skills add cdierkens/skills", meaning: "Install shipped skills without cloning this repo. Add -g for global, -a <agent> for a target, --skill <name> for a subset, --list to preview, or --copy to force copied files at every target. Single-target explicit installs copy files into that agent's directory by default; multi-target or detected-agent installs create canonical .agents/skills/ copies and symlink other target directories." },
@@ -111,8 +112,9 @@ export function ReferencePage<M>(h: Html.H<M>) {
               h.tr.key(doc.path).children(
                 h.td(
                   h.a
+                    .class("github-source-link")
                     .attr("href", githubDocUrl(doc.path))
-                    .children(doc.label),
+                    .children(GitHubIcon(h), " ", doc.label),
                 ),
                 h.td(doc.summary),
               ),
