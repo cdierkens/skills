@@ -36,6 +36,13 @@ describe("README", () => {
       readme.indexOf("git clone"),
     );
     const direct = readme.slice(directStart, localStart).replaceAll("`", "");
+    expect(direct).toMatch(/(?:^|\n)npx skills add cdierkens\/skills(?:\n|$)/);
+    expect(direct).toMatch(
+      /(?:^|\n)npx skills add -g cdierkens\/skills(?:\n|$)/,
+    );
+    expect(direct).toMatch(
+      /(?:^|\n)npx skills add cdierkens\/skills --list(?:\n|$)/,
+    );
     for (const text of [
       "npx skills add cdierkens/skills",
       "npx skills add -g cdierkens/skills",
@@ -53,19 +60,26 @@ describe("README", () => {
       "skills-lock.json",
       "record source, commit, and content hash",
       "Node.js with npx and network access",
-      "default to project scope; add -g for global installs",
-      "npx skills list",
-      "npx skills check",
-      "npx skills update",
-      "npx skills remove",
+      "Single-target explicit installs (-a opencode or -a claude-code) write copied files into that agent's directory by default.",
+      "Multi-target or detected-agent installs create canonical copies under .agents/skills/ and symlink other target directories to them.",
+      "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>.",
+      "list and remove default to project scope; add -g for global installs",
+      "check and update auto-detect scope when no flag is given",
+      "non-interactive runs use project scope when project skills exist and otherwise global",
+      "interactive update prompts for scope",
       "npx skills list -g",
+      "npx skills check -p",
       "npx skills check -g",
+      "npx skills update -p",
       "npx skills update -g",
       "npx skills remove -g <skill>",
       "DISABLE_TELEMETRY=1",
       "DO_NOT_TRACK=1",
       "disable both anonymous telemetry and skills.sh security-audit requests",
-      "--no-telemetry",
+      "pass --no-telemetry to add, check, update, or remove",
+      "list rejects --no-telemetry",
+      "listing performs no audit request",
+      "use the environment variables or omit the flag for list",
       "keeps security audits enabled",
       "-y only for trusted sources or automation",
       "skips all confirmation prompts, including security-risk warnings",

@@ -3,10 +3,10 @@ import { Html } from "effect/ui/html";
 import { githubDocUrl, siteConfig } from "../config";
 
 const commands = [
-  { command: "npx skills add cdierkens/skills", meaning: "Install shipped skills without cloning this repo. Add -g for global, -a <agent> for a target, --skill <name> for a subset, --list to preview, or --copy for copied files." },
+  { command: "npx skills add cdierkens/skills", meaning: "Install shipped skills without cloning this repo. Add -g for global, -a <agent> for a target, --skill <name> for a subset, --list to preview, or --copy to force copied files at every target. Single-target explicit installs copy files into that agent's directory by default; multi-target or detected-agent installs create canonical .agents/skills/ copies and symlink other target directories." },
   { command: "npx skills list", meaning: "List installed project skills and status. Add -g to list global skills." },
-  { command: "npx skills check", meaning: "Check installed project skills for upstream updates and local changes. Add -g for global skills." },
-  { command: "npx skills update", meaning: "Update installed project skills from tracked sources. Add -g for global skills." },
+  { command: "npx skills check", meaning: "Check installed skills for upstream updates and local changes. Auto-detects project when project skills exist, otherwise global; use -p or -g to force scope." },
+  { command: "npx skills update", meaning: "Update installed skills from tracked sources. Auto-detects project when project skills exist, otherwise global in non-interactive runs; interactive update prompts for scope; use -p or -g to force scope." },
   { command: "npx skills remove <skill>", meaning: "Remove an installed project skill. Add -g to remove a global skill." },
   { command: "pnpm dev validate", meaning: "Check skills, frontmatter, links, eval scenarios, and script mappings." },
   { command: "pnpm dev list [--json | --markdown]", meaning: "List shipped skills." },
