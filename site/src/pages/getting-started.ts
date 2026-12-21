@@ -20,11 +20,12 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
   return h.div(
     h.h1("Getting started"),
     h.p.class("lede").children(
-      "Go from a fresh clone to verified local skill links in a few commands.",
+      "Install the shipped skills with the skills CLI, or clone the repository to link and verify local development.",
     ),
     h.section.children(
       h.h2("Prerequisites"),
       h.ul(
+        h.li("Node.js with npx and network access for direct installation through the skills CLI."),
         h.li("Node.js 24.11.1 or newer for repository tooling, docs, and deployment."),
         h.li("pnpm 11.9.0, declared in packageManager."),
         h.li("Git, plus gh 2.72.0 or newer when using GitHub tracker operations."),
@@ -34,7 +35,34 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
       ),
     ),
     h.section.children(
-      h.h2("Clone and install"),
+      h.h2("Install for use"),
+      h.p(
+        "Install the shipped skills without cloning this repository using the community skills CLI. Project installs are the default; global installs add -g. This path needs Node.js with npx and network access.",
+      ),
+      h.pre(
+        h.code(
+          "npx skills add cdierkens/skills\nnpx skills add -g cdierkens/skills\nnpx skills add cdierkens/skills --list",
+        ),
+      ),
+      h.p(
+        "Project installs with -a opencode write ./.agents/skills/ and global installs write ~/.agents/skills/; with -a claude-code they write ./.claude/skills/ and ~/.claude/skills/. Other agents use their own CLI target directories. Project installs record source, commit, and content hash in skills-lock.json; global installs use the CLI's global lock.",
+      ),
+      h.p(
+        "Use -a <agent> to choose an agent, --skill <name> or --skill '*' to select skills, --list to preview, --copy to copy files instead of linking, and -y for noninteractive runs. The CLI detects installed agents when no agent is specified.",
+      ),
+      h.p(
+        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. The skills CLI sends anonymous usage telemetry by default; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable it.",
+      ),
+      h.p(
+        "As of 2026-12-21, this repository does not appear in skills.sh search; install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; other harnesses remain unverified (R16). See ",
+        h.a
+          .attr("href", githubDocUrl("docs/reports/manual-validation-skills-cli-install.md"))
+          .children("docs/reports/manual-validation-skills-cli-install.md"),
+        " for the tested CLI version and scope.",
+      ),
+    ),
+    h.section.children(
+      h.h2("Clone for local development"),
       h.pre(
         h.code(
           "git clone https://github.com/cdierkens/skills.git\ncd skills\npnpm install",

@@ -8,12 +8,33 @@ Public docs: [https://skills.dierkens.dev](https://skills.dierkens.dev).
 
 ## Prerequisites
 
+- Node.js with npx and network access for direct installation through the `skills` CLI.
 - Node.js 24.11.1 or newer (`>=24.11.1`) for repository tooling, docs, and deployment.
 - pnpm 11.9.0, declared in `packageManager`.
 - Git, plus `gh` 2.72.0 or newer when using GitHub tracker operations.
 - Installed skill scripts keep their own Node.js 22 or newer runtime prerequisite. The higher Node floor applies to the repository, docs, and deploy tooling.
 
 ## Quickstart
+
+### Install for use
+
+Install the shipped skills without cloning this repository using the community `skills` CLI. This path needs Node.js with npx and network access.
+
+```bash
+npx skills add cdierkens/skills
+npx skills add -g cdierkens/skills
+npx skills add cdierkens/skills --list
+```
+
+Project installs are the default. With `-a opencode`, project installs write `./.agents/skills/` and global installs write `~/.agents/skills/`; with `-a claude-code`, the paths are `./.claude/skills/` and `~/.claude/skills/`. Other agents use their own CLI target directories. Project installs record source, commit, and content hash in `skills-lock.json`; global installs use the CLI's global lock.
+
+Use `-a <agent>` to choose an agent, `--skill <name>` or `--skill '*'` to select skills, `--list` to preview available skills, `--copy` to copy files instead of linking, and `-y` for noninteractive runs. The CLI detects installed agents when no agent is specified.
+
+Manage installed skills with `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove <skill>`. The `skills` CLI sends anonymous usage telemetry by default; set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to disable it.
+
+As of 2026-12-21, this repository does not appear in skills.sh search; install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; other harnesses remain unverified (R16). See [docs/reports/manual-validation-skills-cli-install.md](docs/reports/manual-validation-skills-cli-install.md) for the tested CLI version and scope.
+
+### Local development
 
 Clone the repository, install dependencies, link the shipped skills into your harness directories, and check the result:
 

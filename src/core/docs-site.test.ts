@@ -180,13 +180,20 @@ describe("docs site", () => {
   it("renders landing purpose, stage summary, and primary quickstart links", () => {
     const html = readPage("index.html");
     expect(html).toContain("Personal agent skills library");
+    expect(html).toContain("Dierkens Agent Skills");
     expect(html).toContain("eight-stage lifecycle");
     expect(html).toContain("discover/ticket -&gt; plan -&gt; spec -&gt; implement");
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
     expect(html).toContain(
-      "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+      "Public docs for Dierkens Agent Skills, a personal agent skills library with direct skills CLI installation, an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+    );
+    expect(html).toContain(
+      "Install the shipped skills with the skills CLI, or clone the repo to link and verify local development.",
+    );
+    expect(html).not.toContain(
+      "Check prerequisites, clone the repo, install, link, and verify your local setup.",
     );
     expect(html).toContain("product, scope, behavior, or hard-to-reverse decisions escalate to the human");
     expect(html).not.toContain("product or hard-to-reverse decisions escalate");
@@ -198,7 +205,7 @@ describe("docs site", () => {
     const descriptions = [
       {
         description:
-          "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+          "Public docs for Dierkens Agent Skills, a personal agent skills library with direct skills CLI installation, an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
         file: "index.html",
       },
       {
@@ -208,13 +215,18 @@ describe("docs site", () => {
       },
       {
         description:
-          "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
+          "Troubleshooting and success checks for direct installation, link freshness, collisions, harness compatibility, and the ticket lifecycle.",
         file: "faq.html",
       },
       {
         description:
-          "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
+          "CLI and direct install commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
         file: "reference.html",
+      },
+      {
+        description:
+          "Direct skills CLI installation, local clone and link setup, prerequisites, harness targets, and success checks for Dierkens Agent Skills.",
+        file: "getting-started.html",
       },
     ] as const;
     for (const item of descriptions) {
@@ -230,15 +242,47 @@ describe("docs site", () => {
 
   it("renders getting started prerequisites, commands, targets, project scope, and success checks", () => {
     const html = readPage("getting-started.html");
+    const directInstall = html.indexOf("Install for use");
+    const localDevelopment = html.indexOf("Clone for local development");
+    expect(directInstall).toBeGreaterThan(-1);
+    expect(localDevelopment).toBeGreaterThan(directInstall);
     for (const text of [
       "Node.js 24.11.1",
       "Node.js 22",
+      "Node.js with npx and network access",
+      "Install the shipped skills with the skills CLI, or clone the repository to link and verify local development.",
       `git clone ${siteConfig.repositoryUrl}.git`,
       "cd skills",
       "pnpm install",
       "pnpm dev link",
       "pnpm dev link --check",
       "pnpm dev validate",
+      "npx skills add cdierkens/skills",
+      "npx skills add -g cdierkens/skills",
+      "npx skills add cdierkens/skills --list",
+      "-a &lt;agent&gt;",
+      "-a opencode",
+      "-a claude-code",
+      "--skill &lt;name&gt;",
+      "--skill '*'",
+      "--copy",
+      "-y",
+      "./.agents/skills/",
+      "./.claude/skills/",
+      "~/.agents/skills/",
+      "~/.claude/skills/",
+      "skills-lock.json",
+      "record source, commit, and content hash",
+      "npx skills list",
+      "npx skills check",
+      "npx skills update",
+      "npx skills remove",
+      "DISABLE_TELEMETRY=1",
+      "DO_NOT_TRACK=1",
+      "As of 2026-12-21",
+      "does not appear in skills.sh search",
+      "R16",
+      "docs/reports/manual-validation-skills-cli-install.md",
       "--target",
       "--all-targets",
       "--project",
@@ -435,6 +479,16 @@ describe("docs site", () => {
       "pnpm dev link --check",
       "pnpm docs:dev",
       "pnpm docs:build",
+      "npx skills add cdierkens/skills",
+      "npx skills list",
+      "npx skills check",
+      "npx skills update",
+      "npx skills remove",
+      "Install shipped skills without cloning this repo. Add -g for global, -a &lt;agent&gt; for a target, --skill &lt;name&gt; for a subset, --list to preview, or --copy for copied files.",
+      "List installed skills and status.",
+      "Check installed skills for upstream updates and local changes.",
+      "Update installed skills from tracked sources.",
+      "Remove an installed skill.",
       "skills/&lt;bucket&gt;/&lt;id&gt;/SKILL.md",
       "bootstrap",
       "engineering",
@@ -486,6 +540,24 @@ describe("docs site", () => {
   it("renders FAQ troubleshooting, collision handling, harness compatibility, and route choice success checks", () => {
     const html = readPage("faq.html");
     for (const text of [
+      "How do I install skills without cloning?",
+      "npx skills add cdierkens/skills",
+      "npx skills add -g cdierkens/skills",
+      "-a &lt;agent&gt;",
+      "--skill &lt;name&gt;",
+      "--list",
+      "--copy",
+      "Node.js with npx and network access",
+      "npx skills list",
+      "npx skills check",
+      "npx skills update",
+      "npx skills remove",
+      "DISABLE_TELEMETRY=1",
+      "DO_NOT_TRACK=1",
+      "As of 2026-12-21",
+      "does not appear in skills.sh search",
+      "R16",
+      "docs/reports/manual-validation-skills-cli-install.md",
       "link freshness",
       "pnpm dev link --check",
       "collision",

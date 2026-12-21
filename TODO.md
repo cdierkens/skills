@@ -151,6 +151,7 @@ Tracked as R11 and R12 in [docs/RISKS.md](docs/RISKS.md). Do not derail the init
 
 - [x] Add stats-ready eval scenarios for each promoted skill
 - [x] Add README catalog generation
-- [ ] Decide and add public install path (skills.sh, Claude plugin manifest, OpenCode catalog, or clone + CLI)
+- [x] Document and add the direct skills CLI install path (`npx skills add cdierkens/skills`)
+- [ ] Decide whether to add a native Claude plugin manifest or an OpenCode catalog
 - [ ] Add release and tag workflow if distribution needs versions
 - [ ] Add contribution guide and PR expectations once the repo is public

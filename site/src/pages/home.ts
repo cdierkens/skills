@@ -32,7 +32,7 @@ export function HomePage<M>(h: Html.H<M>) {
       h.div.class("card-grid").children(
         h.a.class("card").attr("href", SiteRoute.GettingStarted.href()).children(
           h.h3("Getting started"),
-          h.p("Check prerequisites, clone the repo, install, link, and verify your local setup."),
+          h.p("Install the shipped skills with the skills CLI, or clone the repo to link and verify local development."),
         ),
         h.a.class("card").attr("href", SiteRoute.Skills.href()).children(
           h.h3("Skills catalog"),

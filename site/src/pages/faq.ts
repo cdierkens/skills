@@ -13,6 +13,25 @@ export function FaqPage<M>(h: Html.H<M>) {
       "Common questions and success checks for installing, linking, and using the skills library.",
     ),
     h.section.children(
+      h.h2("How do I install skills without cloning?"),
+      h.p(
+        "Run npx skills add cdierkens/skills for a project install or npx skills add -g cdierkens/skills for a global install. Add -a <agent> to choose an agent, --skill <name> or --skill '*' to select a subset or all shipped skills, --list to preview, and --copy to copy files instead of linking. Direct installation needs Node.js with npx and network access.",
+      ),
+      h.p(
+        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. The skills CLI sends anonymous usage telemetry by default; set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable it.",
+      ),
+      h.p(
+        "As of 2026-12-21, this repository does not appear in skills.sh search, so install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; R16 remains open for other harnesses. See ",
+        h.a
+          .attr("href", githubDocUrl("docs/reports/manual-validation-skills-cli-install.md"))
+          .children("docs/reports/manual-validation-skills-cli-install.md"),
+        " for the tested CLI version and scope.",
+      ),
+      h.p(
+        "Success check: npx skills list shows the installed skills, and the project skills-lock.json records the source and commit.",
+      ),
+    ),
+    h.section.children(
       h.h2("How do I check link freshness?"),
       h.p(
         "Run pnpm dev link --check. It checks whether the local harness target directories match the shipped skill set without changing installed symlinks. It accepts the same target flags and defaults as link, cannot be combined with --force, and never creates target directories or changes files.",

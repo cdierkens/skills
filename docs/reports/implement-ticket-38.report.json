@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-direct-skills-install.md and spec docs/specs/2026-12-21-direct-skills-install.md are active; branch feat/direct-skills-install was clean and rebased onto origin/main 5b911de; ticket #38 was labeled stage:implement before edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 passed at confidence 93; spec challenge round 3 passed at confidence 92; both recommendation proceed with no missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added the spec tests in src/core/readme.test.ts and src/core/docs-site.test.ts first; `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` failed 6 tests (1 README, 5 docs-site) before documentation implementation, then passed 21 tests after edits."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Focused suite passed 2 files / 21 tests; full pnpm check passed 21 test files / 168 tests plus ESLint rule test, docs build, CLI/skill build, validation, catalog freshness, and generated freshness."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "`pnpm check` exited 0: lint, typecheck, site typecheck, docs build, 168 tests, ESLint rule test, 6 skill bundles, 15 validated skills (0 drafts, 4 deprecated), catalog up to date, and generated bundle freshness."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed 11 files: README, TODO, docs/PLAN, four site pages, site app metadata, two test files, and the manual validation report. No runtime code, package, lockfile, catalog, skill, eval, config, workflow, or deploy changes. Manual validation ran skills@1.12.1 in temp HOME/project for project/global, single/all, copy, agent paths, lockfile, lifecycle, and listing status."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Manual validation ran with temporary HOME and temporary projects, telemetry disabled, and skills@1.12.1; only OpenCode model-invoked discovery is claimed as harness smoke-tested.",
+      "impact": "medium",
+      "validation": "Validation outputs are recorded in docs/reports/manual-validation-skills-cli-install.md; Claude Code checks cover CLI target paths only."
+    },
+    {
+      "text": "Live docs deployment after merge remains gated on explicit release approval and Cloudflare credentials under docs/agents/release.md.",
+      "impact": "medium",
+      "validation": "Release stage runs deploy and post-release live-page checks separately."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan and spec challenges passed with no missing audits; tests failed for expected reasons before documentation changes and passed after; pnpm check and manual temp-environment validation are green. Live deployment and review remain later-stage work. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 6,
+    "implement.tests_passed": 168,
+    "implement.files_changed": 11,
+    "implement.fix_round": 0,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

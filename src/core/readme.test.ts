@@ -27,6 +27,47 @@ describe("README", () => {
     expect(readme).toContain("pnpm dev validate");
   });
 
+  it("documents direct skills CLI installation before local development", () => {
+    const direct = readme.indexOf("### Install for use");
+    const local = readme.indexOf("### Local development");
+    expect(direct).toBeGreaterThan(-1);
+    expect(local).toBeGreaterThan(direct);
+    expect(readme.indexOf("npx skills add cdierkens/skills")).toBeLessThan(
+      readme.indexOf("git clone"),
+    );
+    for (const text of [
+      "npx skills add cdierkens/skills",
+      "npx skills add -g cdierkens/skills",
+      "npx skills add cdierkens/skills --list",
+      "-a <agent>",
+      "-a opencode",
+      "-a claude-code",
+      "--skill <name>",
+      "--skill '*'",
+      "--copy",
+      "-y",
+      "./.agents/skills/",
+      "./.claude/skills/",
+      "~/.agents/skills/",
+      "~/.claude/skills/",
+      "skills-lock.json",
+      "record source, commit, and content hash",
+      "Node.js with npx and network access",
+      "npx skills list",
+      "npx skills check",
+      "npx skills update",
+      "npx skills remove",
+      "DISABLE_TELEMETRY=1",
+      "DO_NOT_TRACK=1",
+      "As of 2026-12-21",
+      "does not appear in skills.sh search",
+      "R16",
+      "docs/reports/manual-validation-skills-cli-install.md",
+    ]) {
+      expect(readme).toContain(text);
+    }
+  });
+
   it("links the canonical docs site and internal documentation map", () => {
     expect(readme).toContain(siteConfig.canonicalUrl);
     for (const target of [
