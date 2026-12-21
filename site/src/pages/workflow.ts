@@ -86,6 +86,9 @@ export function WorkflowPage<M>(h: Html.H<M>) {
         "Tickets are the unit of work, status, and gate record. They carry problem, intended outcome, evidence, constraints, done criteria, manual QA checklist, follow-up checklist, stage labels, approval records, decision overviews, and report links. Plan and spec live in repo docs and structured reports live under docs/reports/.",
       ),
       h.p(
+        "Stage labels are stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked when escalated. Backlog tickets carry no stage label until pulled into planning; each owning stage replaces the stage label.",
+      ),
+      h.p(
         "Planning is a behavior and systems thinking session. The agent maps decisions as a design tree, asks the frontier in numbered rounds with recommended answers, looks up facts itself, and waits between rounds. Settled glossary terms and qualifying ADRs are written during the session with in-round human confirmation. Product, scope, behavior, and hard-to-reverse tradeoffs go to you; routine reversible choices are recorded in the plan.",
       ),
       h.p(
@@ -98,6 +101,9 @@ export function WorkflowPage<M>(h: Html.H<M>) {
         "Multi-lens review runs four default lenses in fresh context: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. Extra risk lenses are added when needed. A judge dedupes findings, rejects weak ones with reasons, assigns final severity from confidence and impact, and returns one verdict and confidence. High confidence with high impact blocks; high confidence with lower impact goes to fix; low confidence with high impact escalates for audit; low confidence with low impact is advisory. Accepted findings route through the spec before implementation and the fix loop caps at 3 rounds.",
       ),
       h.p(
+        "Accepted findings create a new dated revision with Supersedes pointing at the prior active spec; the active spec body stays immutable and only its status metadata changes to superseded after the revision passes.",
+      ),
+      h.p(
         "Other validation observes the built result against acceptance criteria. It runs required commands, acceptance and end-to-end tests, migration dry runs, and manual QA asks recorded in the ticket. Review reads the diff; validation proves behavior.",
       ),
     ),
@@ -108,6 +114,9 @@ export function WorkflowPage<M>(h: Html.H<M>) {
       ),
       h.p(
         "Production follow-up verifies success and health signals for the stated window or verifies expected behavior for non-deployed work, tracks rollout and flag cleanup in the ticket, opens linked tickets for production issues, and closes the ticket when follow-up passes or the human explicitly accepts the risk.",
+      ),
+      h.p(
+        "Pull requests reference tickets without closing keywords. Only production-follow-up closes a ticket after follow-up passes or the human explicitly accepts remaining risk, and it must verify CLOSED readback.",
       ),
     ),
     h.section.children(
@@ -124,10 +133,14 @@ export function WorkflowPage<M>(h: Html.H<M>) {
       h.p(
         "See ",
         h.a.attr("href", githubDocUrl("docs/SDLC.md")).children("docs/SDLC.md"),
-        " and ",
+        ", ",
         h.a
           .attr("href", githubDocUrl("docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md"))
           .children("ADR 0019: Personal SDLC with grilling, lenses, and confidence"),
+        ", and ",
+        h.a
+          .attr("href", githubDocUrl("docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md"))
+          .children("ADR 0020: No auto-close on merge and required stage labels"),
         " for the complete policy.",
       ),
     ),

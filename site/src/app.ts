@@ -24,13 +24,13 @@ const navItems = [
 
 function pageDescription(route: SiteRouteValue): string {
   return SiteRoute.match(route, {
-    Faq: () => "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and workflow routes.",
+    Faq: () => "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
     GettingStarted: () => "Prerequisites, quickstart commands, harness targets, project scope, and success checks for Chris's Skills.",
-    Home: () => "Public docs for Chris's Skills, a personal agent skills library with a right-sized SDLC workflow.",
+    Home: () => "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
     NotFound: () => "The requested docs page was not found.",
-    Reference: () => "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, and risk docs.",
+    Reference: () => "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
     Skills: () => "Generated catalog of shipped skills grouped by bucket with invocation mode and source links.",
-    Workflow: () => "Quick and Full routes, escalation triggers, H1-H5 gates, adversarial challenges, verification, review, and report evidence.",
+    Workflow: () => "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
   });
 }
 

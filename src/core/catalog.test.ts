@@ -156,6 +156,7 @@ describe("runCatalog", () => {
       expect(siteData).toContain(
         JSON.stringify(
           {
+            deprecatedCount: 1,
             skills: [
               {
                 bucket: "bootstrap",
@@ -214,6 +215,54 @@ describe("runCatalog", () => {
       expect(
         readFileSync(join(root, "site/src/generated/skills.json"), "utf8"),
       ).toBe(siteBefore);
+    }),
+  );
+
+  it.effect("counts deprecated skills including two, zero, empty, and drift cases", () =>
+    Effect.gen(function* () {
+      const two = sampleRepo();
+      writeFile(
+        two,
+        "deprecated/older-skill/SKILL.md",
+        "---\nname: older-skill\ndescription: Older skill.\n---\n\n# Older\n",
+      );
+      yield* live(runCatalog(two, "write"));
+      const twoData = readFileSync(
+        join(two, "site/src/generated/skills.json"),
+        "utf8",
+      );
+      expect(twoData).toContain('"deprecatedCount": 2');
+
+      const empty = sampleRepo();
+      rmSync(join(empty, "deprecated"), { force: true, recursive: true });
+      mkdirSync(join(empty, "deprecated"));
+      yield* live(runCatalog(empty, "write"));
+      const emptyData = readFileSync(
+        join(empty, "site/src/generated/skills.json"),
+        "utf8",
+      );
+      expect(emptyData).toContain('"deprecatedCount": 0');
+
+      const missing = sampleRepo();
+      rmSync(join(missing, "deprecated"), { force: true, recursive: true });
+      yield* live(runCatalog(missing, "write"));
+      const missingData = readFileSync(
+        join(missing, "site/src/generated/skills.json"),
+        "utf8",
+      );
+      expect(missingData).toContain('"deprecatedCount": 0');
+
+      const drift = sampleRepo();
+      yield* live(runCatalog(drift, "write"));
+      writeFile(
+        drift,
+        "deprecated/new-skill/SKILL.md",
+        "---\nname: new-skill\ndescription: New deprecated skill.\n---\n\n# New\n",
+      );
+      const checked = yield* live(runCatalog(drift, "check"));
+      expect(checked.drift).toEqual([
+        "site/src/generated/skills.json is out of date; run pnpm dev catalog --write.",
+      ]);
     }),
   );
 

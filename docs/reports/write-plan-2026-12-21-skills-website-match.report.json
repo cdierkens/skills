@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:0731e91",
+  "subject": "docs/plans/2026-12-21-skills-website-match.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #37 is a direct ticket with problem, outcome, evidence, constraints, and split Manual QA and Follow-up checklists; required labels provisioned."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Cited site/src pages, catalog.ts, docs-site.test.ts, docs/agents/release.md, docs/reports/manual-validation-live-deploy.md, and docs/PLAN.md/README catalog wording."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Human confirmed production deploy scope, six-page structure, and dynamic deprecated counts; labels and QA/follow-up split resolved after challenge findings."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan has ticket, scope, behavior, approach, decisions, alternatives, repo facts, two vertical slices, verification, docs updates, rollback, risks, and no open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Approach keeps six pages and extends generated catalog site data with deprecatedCount from shared discovery; tradeoff recorded."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary terms or ADRs required for this plan."
+    }
+  ],
+  "findings": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan challenge round 4 passed with confidence 86, no findings, no missing audits; all human decisions resolved and approval recorded 2026-12-21.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 2,
+    "plan.questions": 3,
+    "plan.rounds": 4,
+    "plan.confidence": 86,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

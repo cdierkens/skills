@@ -5,7 +5,7 @@ import { githubDocUrl, siteConfig } from "../config";
 const commands = [
   { command: "pnpm dev validate", meaning: "Check skills, frontmatter, links, eval scenarios, and script mappings." },
   { command: "pnpm dev list [--json | --markdown]", meaning: "List shipped skills." },
-  { command: "pnpm dev catalog --write", meaning: "Update the README catalog block and site/src/generated/skills.json from skills/**/SKILL.md." },
+  { command: "pnpm dev catalog --write", meaning: "Update the README catalog block from shipped skills and site/src/generated/skills.json with shipped entries plus deprecatedCount from shared discovery." },
   { command: "pnpm dev catalog --check", meaning: "Fail on catalog drift or invalid README markers without writing." },
   { command: "pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]", meaning: "Symlink shipped skills into global or project target directories." },
   { command: "pnpm dev link --check", meaning: "Read-only installed link freshness diagnostic; exits 0 only when every selected target is clean." },
@@ -23,6 +23,7 @@ const docLinks = [
   { label: "docs/MEASUREMENT.md", path: "docs/MEASUREMENT.md", summary: "Report schema, evidence, uncertainty, and human-review rules." },
   { label: "docs/EVALS.md", path: "docs/EVALS.md", summary: "Acceptance scenarios and paired experiment protocol." },
   { label: "docs/RISKS.md", path: "docs/RISKS.md", summary: "Known failure modes and mitigations." },
+  { label: "docs/agents/release.md", path: "docs/agents/release.md", summary: "Repo release contract: release action, commands, rollback, observability, post-release checks, and follow-up window." },
 ] as const;
 
 export function ReferencePage<M>(h: Html.H<M>) {
@@ -73,7 +74,7 @@ export function ReferencePage<M>(h: Html.H<M>) {
         ),
       ),
       h.p(
-        "pnpm docs:build writes static HTML for every page into site/dist with no backend or network credentials. Catalog regeneration uses pnpm dev catalog --write. The site is live at https://skills.dierkens.dev.",
+        "pnpm docs:build writes static HTML for every page into site/dist with no backend or network credentials. Catalog regeneration uses pnpm dev catalog --write. Catalog regeneration writes shipped skill entries and deprecatedCount from shared discovery. The site is live at https://skills.dierkens.dev.",
       ),
     ),
     h.section.children(

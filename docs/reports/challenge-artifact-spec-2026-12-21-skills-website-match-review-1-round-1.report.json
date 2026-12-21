@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-skills-website-match-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec at docs/specs/2026-12-21-skills-website-match-review-1.md:19-28 addresses all four accepted review findings from docs/reports/review-change-skills-website-match-round-1.report.json: F1 FAQ catalog-freshness copy and section-scoped assertion, F2 non-negative deprecatedCount assertion, F3 per-page meta description assertions, and F4 exact workflow stage-label sentence assertion. Each fix stays inside approved plan Slice 1 at docs/plans/2026-12-21-skills-website-match.md:76-85 and ticket #37. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision. The FAQ catalog-freshness answer already had to include both `deprecated skill added or removed` and `deprecatedCount` in the approved prior spec at docs/specs/2026-12-21-skills-website-match.md:30,55; review F1 records the omitted copy. The other changes relax or tighten tests and bind existing workflow copy to an exact sentence, matching current site/src/pages/workflow.ts:89 and site/src/pages/faq.ts:54-60. No route, style, skill behavior, ReportSchema, CLI shape, or deploy change is proposed."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most touchpoints resolve at HEAD 18559342d5ed94be2d949219bd3c55f153ce8097: src/core/docs-site.test.ts:93-100 defines sectionFor; :314-315 asserts Number.isInteger and >0; :190-208 concatenates pages for meta checks; :329-330 and :371 contain the page-wide assertions; site/src/pages/faq.ts:57-61 lacks deprecatedCount in the catalog-freshness section; site/src/pages/workflow.ts:89 contains the exact stage-label sentence. However line 27 of the spec prescribes asserting the exact closed tag `<meta name=\"description\" content=\"...\">`, while the rendered HTML from `pnpm docs:build` emits `<meta name=\"description\" content=\"...\" data-eui>` on all four pages. The literal closed tag does not exist in the built HTML. See F1."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The spec at docs/specs/2026-12-21-skills-website-match-review-1.md:30-32 correctly states that no interface or generated-data shape changes are needed. site/src/generated/skills.json remains `{ deprecatedCount, skills }` with deprecatedCount 4 at site/src/generated/skills.json:1-2, and site/src/pages/faq.ts:6-7 already reads the generated skills length and deprecatedCount. Changing the test guard from >0 to >=0 keeps the existing SiteCatalogSchema number shape at src/core/docs-site.test.ts:53-64."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases at docs/specs/2026-12-21-skills-website-match-review-1.md:34-40 are exact and tied to the four findings. Case 1 fails before implementation because the current FAQ catalog-freshness section at site/src/pages/faq.ts:57-61 lacks deprecatedCount; case 2 keeps the integer assertion and accepts zero; case 3 asserts each page's exact description against that page so swapped descriptions fail; case 4 uses the full sentence confirmed present in built site/dist/workflow.html; case 5 preserves existing regression assertions. The literal markup defect in the touchpoint at line 27 is tracked as F1 under spec-touchpoints; the test case itself asks for per-page exact description assertions and remains achievable."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands `pnpm test` and `pnpm check` at docs/specs/2026-12-21-skills-website-match-review-1.md:42-45 exist in package.json: `test` runs vitest plus rules tests, and `check` runs lint, typecheck, typecheck:site, docs:build, test, build, validate, catalog --check, and generated-bundle freshness. Expected exit code 0 is concrete and repo-native; scope changes only FAQ copy and docs-site tests, so no catalog regeneration command is required."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at docs/specs/2026-12-21-skills-website-match-review-1.md:47-49 correctly state that only FAQ copy and docs-site tests change, with no generated data or current-state docs updates needed. Rollback at :51-53 is concrete: revert the review-fix commit if tests fail and stop if a finding requires behavior or scope outside the approved plan."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope at docs/specs/2026-12-21-skills-website-match-review-1.md:17-28 stays on the four accepted review findings and two allowed surfaces, `site/src/pages/faq.ts` and `src/core/docs-site.test.ts`. It adds no release, deploy, DNS, generated-data, style, navigation, skill-behavior, or SDLC work, matching plan non-goals at docs/plans/2026-12-21-skills-website-match.md:22-26 and Slice 1 file scope at :79."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at docs/specs/2026-12-21-skills-website-match-review-1.md:55-57. No unresolved product, scope, behavior, or hard-to-reverse decision needs routing to planning. F1 is an internal mechanical defect in the prescribed test markup and can be corrected in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-skills-website-match-review-1.md is a new dated revision with frontmatter title, status: draft, date: 2026-12-21, and `Supersedes: docs/specs/2026-12-21-skills-website-match.md` at :1-5, matching docs/SDLC.md:104,164-168. The prior spec remains active and its body is unchanged on branch feat/skills-website-match at HEAD 1855934. No earlier report exists for artifact key 2026-12-21-skills-website-match-review-1, so this is round 1; the artifact and earlier reports were not modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-skills-website-match-review-1.md:27 (docs-site test touchpoint). Trigger: the spec requires asserting the exact closed meta tag `<meta name=\"description\" content=\"...\">`, but site/src/app.ts:100 renders descriptions through Effect UI, which emits `<meta name=\"description\" content=\"...\" data-eui>` in built pages. Consequence: an implementation following the touchpoint literally fails every per-page meta assertion even when the descriptions are correct, causing rework; an implementer who notices the mismatch must choose a different assertion than the spec prescribes, which makes the spec non-mechanical and can leave the intended exact-tag coverage ambiguous. Fix direction: specify an assertion that matches rendered output, either an exact prefix `<meta name=\"description\" content=\"...\"` without the closing marker or a tag-level check for a meta element with name=\"description\" and the exact content (for example regex extraction or including the stable `data-eui` suffix if desired), against each of index.html, workflow.html, faq.html, and reference.html.",
+      "evidence": "docs/specs/2026-12-21-skills-website-match-review-1.md:27; site/src/app.ts:100; `pnpm docs:build` produced site/dist/index.html, site/dist/workflow.html, site/dist/faq.html, and site/dist/reference.html, each containing `<meta name=\"description\" content=\"...\" data-eui>`; a literal check for `<meta name=\"description\" content=\"...\">` on each built page returned false for all four pages.",
+      "location": "docs/specs/2026-12-21-skills-website-match-review-1.md:27"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The review findings F1-F4 in docs/reports/review-change-skills-website-match-round-1.report.json and approved prior spec define the required fix scope; Slice 2 release, deploy, and live follow-up remain outside this spec.",
+      "impact": "low",
+      "validation": "docs/reports/review-change-skills-website-match-round-1.report.json:65-93, docs/specs/2026-12-21-skills-website-match.md:22-56, and docs/plans/2026-12-21-skills-website-match.md:87-96."
+    },
+    {
+      "text": "The rendered Effect UI meta tag format with the `data-eui` attribute is the current build output for all four pages.",
+      "impact": "medium",
+      "validation": "`pnpm docs:build` at HEAD 18559342d5ed94be2d949219bd3c55f153ce8097 succeeded and all four built pages contained `data-eui` on the description meta tag."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read the draft review-fix spec, approved prior spec, approved plan, ticket #37 via gh, review round 1 report, docs/SDLC.md, package.json, src/core/docs-site.test.ts, site/src/pages/faq.ts, site/src/pages/workflow.ts, site/src/app.ts, and site/src/generated/skills.json at HEAD 18559342d5ed94be2d949219bd3c55f153ce8097. Ran `pnpm docs:build` and inspected built HTML for all four description meta tags and the workflow stage-label sentence. F1 is a concrete mechanical contradiction: the prescribed closed `<meta name=\"description\" content=\"...\">` tag does not exist in rendered HTML because Effect UI adds `data-eui`. No required audit is missing. Residual risk is limited to ordinary implementation drift after the assertion is corrected. Confidence would rise by replacing the literal closed-tag assertion with a per-page check that matches the rendered tag and rerunning a fresh challenge. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Confidence 76 is below the default 80 progression threshold because F1 leaves the prescribed metadata assertion incompatible with rendered HTML.",
+      "The spec needs revision and a fresh check before spec approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}

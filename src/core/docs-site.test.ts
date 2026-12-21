@@ -51,6 +51,7 @@ const pages = [
 const navPaths = pages.map((page) => page.path);
 
 const SiteCatalogSchema = Schema.Struct({
+  deprecatedCount: Schema.Number,
   skills: Schema.Array(
     Schema.Struct({
       bucket: Schema.String,
@@ -177,6 +178,47 @@ describe("docs site", () => {
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
+    expect(html).toContain(
+      "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+    );
+    expect(html).toContain("product, scope, behavior, or hard-to-reverse decisions escalate to the human");
+    expect(html).not.toContain("product or hard-to-reverse decisions escalate");
+    expect(html).not.toContain("right-sized SDLC");
+    expect(html).not.toContain("Quick and Full");
+  });
+
+  it("renders exact page meta descriptions for the current SDLC", () => {
+    const descriptions = [
+      {
+        description:
+          "Public docs for Chris's Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+        file: "index.html",
+      },
+      {
+        description:
+          "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
+        file: "workflow.html",
+      },
+      {
+        description:
+          "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
+        file: "faq.html",
+      },
+      {
+        description:
+          "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
+        file: "reference.html",
+      },
+    ] as const;
+    for (const item of descriptions) {
+      const html = readPage(item.file);
+      expect(html).toContain(
+        `<meta name="description" content="${item.description}"`,
+      );
+      expect(html).not.toContain("right-sized SDLC");
+      expect(html).not.toContain("Quick and Full");
+      expect(html).not.toContain("H1-H5");
+    }
   });
 
   it("renders getting started prerequisites, commands, targets, project scope, and success checks", () => {
@@ -278,20 +320,38 @@ describe("docs site", () => {
         }
       }
       expect([...html.matchAll(/data-skill-id="/g)]).toHaveLength(count);
+      expect(html).toContain("Catalog entries list shipped skills; generated data also includes deprecatedCount.");
 
       const homeHtml = readPage("index.html");
       expect(homeHtml).toContain(`Browse the ${count} skills`);
       expect(homeHtml).toContain(`Browse all ${count} shipped skills`);
+      expect(Number.isInteger(catalog.deprecatedCount)).toBe(true);
+      expect(catalog.deprecatedCount).toBeGreaterThanOrEqual(0);
       const faqHtml = readPage("faq.html");
       expect(faqHtml).toContain(
         `claude ~/.claude/skills: ${count} current, 0 missing`,
       );
+      expect(faqHtml).toContain(
+        `Validated ${count} skill(s), 0 draft(s), ${catalog.deprecatedCount} deprecated. The getting-started page reads deprecatedCount from generated site data.`,
+      );
+      expect(faqHtml).toContain("How are deprecated skills reported?");
+      expect(faqHtml).toContain("Backlog tickets have no stage label until planning.");
+      expect(faqHtml).toContain("Direct tickets skip discovery.");
+      expect(faqHtml).toContain(
+        "Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
+      );
+      const catalogFreshness = sectionFor(
+        faqHtml,
+        "Why did catalog freshness fail?",
+      );
+      expect(catalogFreshness).toContain("deprecated skill added or removed");
+      expect(catalogFreshness).toContain("deprecatedCount");
       const gettingStartedHtml = readPage("getting-started.html");
       expect(gettingStartedHtml).toContain(
         `reports ${count} current, 0 missing`,
       );
       expect(gettingStartedHtml).toContain(
-        `Validated ${count} skill(s), 0 draft(s), 0 deprecated.`,
+        `Validated ${count} skill(s), 0 draft(s), ${catalog.deprecatedCount} deprecated.`,
       );
       expect(gettingStartedHtml).toContain(
         `Catalog is up to date (${count} skill(s)).`,
@@ -319,6 +379,22 @@ describe("docs site", () => {
       "report",
       "uncalibrated",
       "ADR 0019",
+      "stage:plan",
+      "stage:spec",
+      "stage:implement",
+      "stage:review",
+      "stage:validate",
+      "stage:release",
+      "stage:follow-up",
+      "Stage labels are stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked when escalated.",
+      "Backlog tickets carry no stage label until pulled into planning",
+      "new dated revision",
+      "active spec body stays immutable",
+      "Supersedes",
+      "without closing keywords",
+      "CLOSED",
+      "follow-up window",
+      `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md"`,
     ]) {
       expect(html).toContain(text);
     }
@@ -340,6 +416,9 @@ describe("docs site", () => {
       "engineering",
       "meta",
       "sdlc",
+      "Update the README catalog block from shipped skills and site/src/generated/skills.json with shipped entries plus deprecatedCount from shared discovery.",
+      "Repo release contract: release action, commands, rollback, observability, post-release checks, and follow-up window.",
+      "Catalog regeneration writes shipped skill entries and deprecatedCount from shared discovery.",
     ]) {
       expect(html).toContain(text);
     }
@@ -350,6 +429,7 @@ describe("docs site", () => {
       "docs/MEASUREMENT.md",
       "docs/EVALS.md",
       "docs/RISKS.md",
+      "docs/agents/release.md",
     ]) {
       expect(html).toContain(
         `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/${docPath}"`,

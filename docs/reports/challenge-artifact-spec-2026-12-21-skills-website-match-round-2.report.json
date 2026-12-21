@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:12c198ab97c1bc01667217d43e85be5e3330ef4e",
+  "subject": "docs/specs/2026-12-21-skills-website-match.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Most of the approved plan traces cleanly: Slice 1 files and acceptance at docs/plans/2026-12-21-skills-website-match.md:79-83 map to the spec touchpoints at docs/specs/2026-12-21-skills-website-match.md:20-33 and tests at :45-56, including generated deprecatedCount, getting-started counts, metadata decision overviews, home.ts copy, docs/PLAN.md:250, and README wording. However spec:30 makes the new FAQ answer literal text `pnpm dev validate prints 15 skill(s), 0 draft(s), 4 deprecated.` That hardcodes both 15 and 4 in site copy, contradicting plan:49 (generate deprecated counts dynamically rather than hardcoding 4), plan:59 (hardcoded deprecated count or static success text rejected because it drifts), and plan:43 (counts cannot drift from repo state). See F3."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec introduces no new product, scope, or behavior decision beyond the approved plan. The plan's human decisions at docs/plans/2026-12-21-skills-website-match.md:47-49 authorize the deploy path in the ticket, six-page structure, and dynamic deprecated counts; the agent decisions at :50-53 authorize deprecatedCount, site wording updates, release/ADR links, and docs alignment. The spec keeps six pages, no new routes, no skill behavior changes, and no ReportSchema, CLI result shape, frontmatter, or deploy-config changes at docs/specs/2026-12-21-skills-website-match.md:18,41. F3 is a copy contradiction with the plan's dynamic-count decision that can be fixed mechanically, not a new product choice requiring planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited touchpoints resolve against current code at HEAD 12c198a: src/core/catalog.ts:65-93 has renderCatalogSiteData and runCatalog; src/core/discovery.ts:26-138 exports discoverSkills and discovers deprecated records; src/core/docs-site.test.ts:53-63 defines SiteCatalogSchema and :293-295 asserts the old zero-deprecated string; site/src/app.ts:25-34 holds page descriptions; getting-started.ts:4,6,98 imports generated data and needs deprecatedCount; home.ts:60 has the old escalation copy; workflow.ts, reference.ts, faq.ts, skills.ts, docs/PLAN.md:178,250, README.md:33,124,141, and site/src/generated/skills.json exist. However, site/src/pages/reference.ts:8 still describes catalog regeneration as updating README and site JSON from skills/**/SKILL.md only, and site/src/pages/faq.ts:53 lists catalog freshness triggers without deprecated skill changes. The spec at :29 adds new Reference Docs site copy but never updates the reference command row or the FAQ freshness answer, even though plan:50 requires updating site wording that describes catalog data as shipped-only and plan:36 states deprecated skill changes cause catalog drift failures. See F4."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The data shape is concrete and compatible. docs/specs/2026-12-21-skills-website-match.md:38 defines the top-level site JSON as the existing skills array plus deprecatedCount: number, currently 4 from deprecated document, integrate-change, split-tickets, and update-knowledge. Line 22 fixes `{ skills, deprecatedCount }` and line 39 fixes `renderCatalogSiteData(skills: readonly ListedSkill[], deprecatedCount: number): string` with deterministic two-space JSON and trailing newline. Line 40 requires `deprecatedCount: Schema.Number` in SiteCatalogSchema. Existing consumers home.ts, faq.ts, and skills.ts read only generatedCatalog.skills, so the added required field is additive and compatible. No storage, migration, CLI result shape, or ReportSchema change is proposed at :41."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "The spec adds the missing empty deprecated directory case at docs/specs/2026-12-21-skills-website-match.md:48 and exact page copy assertions at :52-56, and catalog tests 1-5 at :45-49 cover count 1, count 2, missing tree, empty tree, and drift. Residual gaps remain. Test 7 at :51 asserts Workflow metadata contains `eight-stage SDLC` lowercase, while the exact Workflow description at :25 starts `Eight-stage SDLC stages`, so a literal exact string assertion fails. Test 7 also uses fragments instead of asserting the exact Home, Workflow, FAQ, and Reference metadata descriptions required by touchpoint :24. Test 9 at :53 omits intermediate stage labels stage:spec, stage:implement, stage:review, stage:validate, and stage:release, omits `immutable` active spec wording, and checks only the text `ADR 0020` rather than the ADR 0020 link href. Test 10 at :54 checks only `Repo release contract` rather than the full purpose string and release.md link href. Test 11 at :55 omits the validation sentence from the new FAQ answer. See F1 and F2."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "All verification commands at docs/specs/2026-12-21-skills-website-match.md:58-64 exist in package.json: dev catalog via tsx src/cli.ts, docs:build via vite, test, and check. Current repo verification at HEAD 12c198a confirms `pnpm dev validate` prints `Validated 15 skill(s), 0 draft(s), 4 deprecated.` and `pnpm dev catalog --check` prints `Catalog is up to date (15 skill(s)).` `pnpm check` at package.json:27 runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and generated-bundle freshness. Expected outcomes are stated for catalog check, docs build, tests, and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec lists generated site/src/generated/skills.json, docs/PLAN.md lines 178 and 250, README.md lines 33, 124, and 141, site pages, and tests at docs/specs/2026-12-21-skills-website-match.md:32-33 and :66-71, fixing round 1 F4. Its rollback and stop points at :73-75 are concrete. The spec-docs check covers current-state docs and generated updates; the stale site page wording in reference.ts and faq.ts is recorded as a touchpoint finding in F4."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within Slice 1 and the plan decisions. The files at docs/specs/2026-12-21-skills-website-match.md:20-33 match the plan Slice 1 scope at plan:79, including home.ts added after round 1 and the skills.ts notice at spec:31, which traces to plan:50. No new routes, styles, skills, SDLC policy, ReportSchema, CLI result shape, or deploy/DNS work is included. Release and production follow-up remain Slice 2 work outside this code-change spec per plan:87-96."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at docs/specs/2026-12-21-skills-website-match.md:77-79, and no unresolved product, scope, behavior, or hard-to-reverse decision requires routing back to write-plan. The remaining findings are internal spec defects: a metadata case contradiction and weak assertions in F1-F2, a hardcoded FAQ count contradicting plan:49 and plan:59 in F3, and stale Reference and FAQ catalog wording in F4. Each can be fixed inside the spec without a new human decision."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-skills-website-match.md is a new untracked dated artifact with frontmatter title, status: draft, and date: 2026-12-21 at :1-5, matching the pre-approval spec state in docs/SDLC.md:64-72. Ticket #37 is OPEN with label stage:spec and records plan approval; the plan at docs/plans/2026-12-21-skills-website-match.md:3 has status active and cites plan challenge round 4 pass. One prior spec challenge report exists for this key, round 1, committed at 12c198a, so this is round 2. The artifact and prior reports were not modified during this challenge."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-skills-website-match.md app.ts touchpoint at line 25 and test case 7 at line 51. Trigger: the exact Workflow description starts `Eight-stage SDLC stages`, but test 7 requires the HTML to contain lowercase `eight-stage SDLC`, and test 7 checks only descriptive fragments even though touchpoint line 24 requires exact metadata descriptions. Consequence: a literal exact-string assertion fails against the specified copy, or an implementer weakens assertions and lets partial metadata pass. Fix direction: align casing in the Workflow description or test 7, and replace fragment checks with exact full-description assertions for Home, Workflow, FAQ, and Reference metadata with the old-term absence check."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-skills-website-match.md Code touchpoints at lines 28-30 and Test cases 9-11 at lines 53-55. Trigger: several required exact strings still have no failing assertion: test 9 checks only stage:plan, stage:follow-up, and blocked rather than all stage labels from stage:spec through stage:release, does not assert `immutable` active spec wording, and checks only text `ADR 0020` rather than its link; test 10 checks only `Repo release contract` rather than the full purpose string or release.md href; test 11 omits the validation sentence from the FAQ deprecated-skills answer. Consequence: implementation can omit required copy or links and still pass every specified test. Fix direction: add exact assertions for every listed string, all seven stage labels plus blocked, the ADR 0020 and release.md hrefs, the full release purpose text, and the FAQ validation sentence; or narrow the touchpoints to the tested copy."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-skills-website-match.md faq.ts touchpoint at line 30 and test case 11 at line 55; docs/plans/2026-12-21-skills-website-match.md decisions and rejected alternatives at lines 43, 49, and 59. Trigger: the new FAQ answer is specified as literal `pnpm dev validate prints 15 skill(s), 0 draft(s), 4 deprecated. The getting-started page reads deprecatedCount from generated site data.` That hardcodes 15 and 4 in public site copy despite the human decision to generate deprecated counts dynamically rather than hardcoding 4 and the rejected hardcoded-count alternative, and it omits the actual `Validated` prefix in validate output. Consequence: FAQ counts drift when skills change, contradicting the getting-started page and plan decision; test 11 does not catch this because it omits the counts sentence. Fix direction: build the FAQ answer from generated site counts using the existing skillCount value and generated deprecatedCount, match the command output wording (`Validated ${skillCount} skill(s), 0 draft(s), ${deprecatedCount} deprecated.`), and assert the rendered generated values in test 11."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-skills-website-match.md reference.ts touchpoint at line 29 and faq.ts touchpoint at line 30; site/src/pages/reference.ts:8, site/src/pages/faq.ts:53, and docs/plans/2026-12-21-skills-website-match.md:36,50. Trigger: after deprecatedCount is added, the Reference CLI command row still says catalog write updates the README block and site JSON from skills/**/SKILL.md only, and the FAQ catalog freshness answer still lists shipped-skill changes without deprecated skill additions or removals, while the spec adds a separate positive sentence and FAQ answer elsewhere. Consequence: public site copy still describes catalog generation as shipped-only and omits the deprecated-skill drift trigger the plan calls out. Fix direction: include the reference command meaning and FAQ catalog freshness answer in the touchpoints, reword both to mention shared discovery/deprecatedCount and deprecated skill changes, and add assertions for the updated copy."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved plan and ticket #37 are the authoritative scope, and Slice 2 release, deploy, and production follow-up actions happen after implementation and validation rather than inside this code-change spec.",
+      "impact": "low",
+      "validation": "Plan docs/plans/2026-12-21-skills-website-match.md:87-96 places release and follow-up in Slice 2, ticket #37 is labeled stage:spec, and plan challenge round 4 passed."
+    },
+    {
+      "text": "Current repository baseline is 15 shipped skills, 0 drafts, and 4 deprecated skills, and generated site catalog data currently has no deprecatedCount.",
+      "impact": "low",
+      "validation": "Ran `pnpm dev validate`, which printed Validated 15 skill(s), 0 draft(s), 4 deprecated., ran `pnpm dev catalog --check`, which printed Catalog is up to date (15 skill(s))., and read site/src/generated/skills.json."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read the revised draft spec, approved plan, ticket #37 via gh, round 1 spec report, plan challenge round 4 report, ADRs 0019 and 0020, docs/SDLC.md, docs/PLAN.md, README.md, docs/agents/release.md, package.json, src/core/catalog.ts, src/core/catalog.test.ts, src/core/list.ts, src/core/discovery.ts, src/core/validate.ts, src/core/docs-site.test.ts, src/core/readme.test.ts, src/core/contracts/report.ts, site/src/app.ts, all six site page modules, and site/src/generated/skills.json at HEAD 12c198a. Ran `pnpm dev validate` and `pnpm dev catalog --check`. No required audit is missing. Round 1 F1-F4 were addressed, but new or residual defects remain: F1 metadata case contradiction and non-exact assertions, F2 missing exact test assertions for listed touchpoints, F3 hardcoded FAQ counts contradicting the dynamic-count decision, and F4 stale Reference and FAQ catalog wording. Confidence would rise by fixing those four items and running a fresh spec challenge. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Confidence 78 is below the default 80 progression threshold because F1-F4 leave metadata test alignment, touchpoint copy assertions, dynamic FAQ counts, and stale public catalog wording unresolved.",
+      "The spec needs revision and a fresh check before it is clear for spec approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

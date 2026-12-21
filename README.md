@@ -30,7 +30,7 @@ pnpm dev validate
 
 ## Skills
 
-This catalog is generated from `skills/**/SKILL.md` by `pnpm dev catalog --write`. Do not edit the block by hand. `pnpm check` runs `pnpm dev catalog --check` and fails when the README catalog or `site/src/generated/skills.json` drifts from skill source.
+This catalog is generated from `skills/**/SKILL.md` by `pnpm dev catalog --write`; site catalog data also includes `deprecatedCount` from `deprecated/` discovery. Do not edit the block by hand. `pnpm check` runs `pnpm dev catalog --check` and fails when the README catalog or `site/src/generated/skills.json` drifts from skill source.
 
 <!-- skill-catalog:start -->
 | ID | Bucket | Invocation | Description |
@@ -121,7 +121,7 @@ pnpm build
 pnpm check
 ```
 
-`pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+`pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, or after adding or removing deprecated skills, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 ## Documentation map
 
@@ -138,7 +138,7 @@ pnpm check
 
 The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). The docs site lives in `site/` and uses Effect UI with Vite static prerender. Run `pnpm docs:dev` for local preview and `pnpm docs:build` to write static HTML for all six pages into `site/dist`; neither command needs a backend or Cloudflare credentials. `pnpm run typecheck:site` typechecks the site TypeScript, Vite config, and root Alchemy stack.
 
-Canonical URL, root base path `/`, and the GitHub repository URL used for internal doc links live in `site/src/config.ts`. Changing the canonical URL later means editing that config and the README URL. Catalog regeneration writes both the README block above and `site/src/generated/skills.json` from the same shipped skill source, and the site Skills page reads that generated data.
+Canonical URL, root base path `/`, and the GitHub repository URL used for internal doc links live in `site/src/config.ts`. Changing the canonical URL later means editing that config and the README URL. Catalog regeneration writes both the README block above from shipped skills and `site/src/generated/skills.json` with shipped entries plus `deprecatedCount` from shared discovery, and the site Skills page reads that generated data.
 
 ### Deployment
 

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/plans/2026-12-21-skills-website-match.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "The plan restates ticket #37's problem, intended outcome, and done criteria accurately at docs/plans/2026-12-21-skills-website-match.md:11, scopes site source, catalog data, tests, approved release, and live follow-up at :17-20, and preserves the ticket constraints and non-goals at :22-26. Ticket #37's manual QA and follow-up checklist items appear in Slice 2 acceptance at :88-89. The release-contract execution gaps are recorded under F1 and F2 rather than a dropped or broadened ticket scope."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach at plan:30-43 is grounded in the current repo: src/core/catalog.ts:65-74 writes site data from listSkills; src/core/list.ts:16-41 returns shipped skills only; src/core/discovery.ts:26-138 already returns deprecated tree records; src/core/validate.ts:55-58 counts them and src/cli.ts:56 prints the deprecated count. Extending catalog site data with one generated deprecatedCount from the same discovery is feasible without a new framework or route, and the tradeoff at plan:43 is explicit."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most repo facts at plan:61-68 resolve: site/src/app.ts:29,33 contain the quoted old metadata; site/src/pages/getting-started.ts:98 hardcodes 0 deprecated; `pnpm dev validate` printed `Validated 15 skill(s), 0 draft(s), 4 deprecated.`; site/src/generated/skills.json has 15 skills and no deprecated count; src/core/catalog.ts:90 uses listSkills; src/core/docs-site.test.ts:293-295 asserts 0 deprecated; git log confirms deploy commit 1c33109 and PR #36 merge 0731e91. However plan:67 misattributes the six-page post-release checks and `--yes` guidance to docs/agents/release.md, which does not contain either. See F3."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The three human decisions at plan:47-49 match the confirmed decisions in ticket #37 comment 2026-12-21T05:14:01Z. The agent decisions at plan:50-51 are routine reversible choices recorded for visibility, and rejected alternatives at plan:55-57 have reasons. No recorded decision contradicts ADR 0019, ADR 0020, or a settled human answer; the release and follow-up omissions are execution gaps in F1-F3."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The production deploy path, six-page structure, and dynamic deprecated count were all explicitly confirmed by the human in ticket #37's planning comment before this draft. No product, scope, behavior, or hard-to-reverse branch was silently assumed. The early-closure question raised by F2 is recorded in openQuestions for human answer."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Failure paths at plan:34-39 cover deprecated count drift, site content drift, missing approval or credentials, and missing or stale deployed pages. Slice 2's state path at plan:85-92 omits two required release-contract states: merging approved changes to main and checking the merged commit (docs/agents/release.md:3,12), and verifying the one-business-day follow-up window before closing ticket #37 (docs/agents/release.md:13; docs/SDLC.md:130-135). See F1 and F2."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 at plan:72-81 delivers an observable local outcome: generated deprecated count, updated site content and metadata, tests, and a passing local docs build. Slice 2 at plan:83-92 delivers the observable release and live-site follow-up outcome and depends on Slice 1. Both are vertical outcomes in a workable order, not horizontal layers. The missing contract steps are F1 and F2, not slice structure."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 verification at plan:78-79 is actionable and checks generated counts, drift, tests, docs build, and pnpm check, with acceptance criteria at plan:77 covering metadata, content, generated count 4, and getting-started output. Slice 2 verification at plan:89 omits the merged-commit pnpm check required by docs/agents/release.md:12, evidence that deploy ran from merged main, and the one-business-day health check required before closure by docs/agents/release.md:13. As written, Slice 2 can pass its listed checks while violating the release contract. See F1 and F2."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points at plan:96-99 cover missing credentials or approval, generated JSON shape breakage, stale CDN content, and no DNS changes, and each slice has rollback guidance at plan:81,92. However the plan omits the ticket-label prerequisite: ticket #37 currently has no labels (gh issue view 37 shows labels []) and its planning comment states the required stage labels have not been created in GitHub, while Slice 2 docs updates promise ticket stage, approval, and report records at plan:90. There is no provisioning step or stop point for that tracked-ticket failure. See F4."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Docs and generated-file updates are assigned: Slice 1 regenerates site/src/generated/skills.json and updates site pages and tests at plan:75,79; Slice 2 records the release result in docs/reports/manual-validation-live-deploy.md or a new report and updates ticket records at plan:90. No skill behavior docs or generated bundles change. The ticket-label provisioning gap is tracked under plan-risk F4."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md is a new untracked plan with correct frontmatter: title, status: draft, date: 2026-12-21. Draft status is correct before plan approval per docs/SDLC.md:62. No earlier plan or report was rewritten, and no prior challenge report exists for key 2026-12-21-skills-website-match, so this is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: Slice 2 scope, acceptance criteria, and verification at docs/plans/2026-12-21-skills-website-match.md:85-92. Trigger: docs/agents/release.md:3 defines the release action as deploying the docs site and merging approved changes to main, and line 12 requires pnpm check green on the merged commit. The plan lists only local pnpm check, release readiness, alchemy plan and deploy, curl checks, and gh issue view; it has no PR creation or merge step, no merged commit or sha, no check on merged main, and no requirement that the deploy serve merged main content. Consequence: release could deploy unmerged branch state and satisfy every stated Slice 2 check, expect ticket #37 closure, while main lacks the change and a later main deploy reverts the live site; release evidence would not prove compliance with the repo release contract or the ticket done criteria. Fix: add the PR and merge-to-main step after review, validation, and explicit approval, reference ticket #37 without closing keywords per ADR 0020 and docs/SDLC.md:169, require deploy from the merged main commit, and add pnpm check green on that merged commit plus the merged sha to Slice 2 acceptance and verification.",
+      "evidence": "docs/agents/release.md:3 (release action includes merge approved changes to main), :12 (post-release check requires pnpm check green on merged commit), :11 (CI check status as health signal); ticket #37 done criteria require release and deploy follow docs/agents/release.md; plan:85-92 contains no merge, PR, main branch, or merged-commit check; grep over the plan finds no merge step. ADR 0020:13-14 says PRs reference tickets without closing keywords and only production-follow-up closes tickets.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:85-92"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: Slice 2 value, acceptance criteria, failure paths, and rollback/stop at docs/plans/2026-12-21-skills-website-match.md:85,87-89,92. Trigger: docs/agents/release.md:13 sets the follow-up window to an immediate post-deploy check plus one business-day health check, and docs/SDLC.md:130-135 requires production follow-up to verify signals for the stated window and close only when follow-up passes or the human explicitly accepts remaining risk. The plan closes ticket #37 after deploy, immediate curl checks, manual QA, and a follow-up report, with no one-business-day health check, no wait state, and no human risk acceptance for earlier closure. Consequence: following the plan would close the ticket before the release contract's follow-up window passes, producing a follow-up report that claims success without the required evidence. Fix: add the one-business-day health check and its recorded evidence to Slice 2 acceptance, verification, and docs updates before closure, or record an explicit human decision accepting early closure risk per docs/SDLC.md:135; add a stop point if the delayed health check fails or cannot be scheduled.",
+      "evidence": "docs/agents/release.md:13 (Follow-up window: immediate post-deploy check plus one business-day health check); docs/SDLC.md:130-135 (production follow-up verifies against contract signals for a stated window and closes only after pass or explicit risk acceptance); plan:85-89 lists only deploy, curl checks, manual QA, and closure; plan:94-99 has no follow-up window risk or stop point.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:85-92"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: Repo facts at docs/plans/2026-12-21-skills-website-match.md:67 and Slice 2 verification at :89. Trigger: the plan says docs/agents/release.md specifies post-release checks for the six pages and that noninteractive deploy uses a reviewed plan and --yes. In the repo, release.md specifies the deploy command at line 7 and post-release checks at line 12 are pnpm check green on the merged commit, deployed URL serves the updated site, and no unrelated site changed; it contains no six-page check and no --yes instruction. The six-page check is in ticket #37 manual QA and docs/reports/manual-validation-live-deploy.md:38, and --yes is documented in that report at :4,20,34. Consequence: an implementer or reviewer trusting the citation cannot reconcile the plan with the release contract, and F1/F2 show the actual contract checks are the ones missing. Fix: correct Repo facts to cite release.md only for what it states, attribute the six-page check to ticket manual QA and the manual validation report, attribute --yes to the manual validation report, and make Slice 2 verification trace each source accurately.",
+      "evidence": "docs/agents/release.md:3-13 (command at :7, post-release checks at :12, follow-up window at :13; no six-page list and no --yes); docs/reports/manual-validation-live-deploy.md:4,20,34,38; ticket #37 body Manual QA section; plan:67,89.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:67,89"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: Slice 2 docs updates at docs/plans/2026-12-21-skills-website-match.md:90 and risks/stop points at :94-99. Trigger: the plan promises ticket #37 stage, approval, and report records, but `gh issue view 37` reports labels [] and the planning comment on the ticket states that the required stage labels have not been created in GitHub yet. docs/agents/issue-tracker.md:8-14 configures stage labels and ADR 0020:15 requires those label kinds. Consequence: stage updates and approval records on ticket #37 can fail or be skipped unless labels are provisioned first, leaving the ticket lifecycle record incomplete. Fix: add an explicit prerequisite or stop point for provisioning or verifying the required labels in GitHub before applying stage labels, or state that label provisioning is handled outside this ticket and record where.",
+      "evidence": "gh issue view 37 --json labels,comments returns labels [] and comment 2026-12-21T05:14:01Z noting stage:plan is configured but required stage labels have not been created in GitHub; docs/agents/issue-tracker.md:8-14,38-39; docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md:15-16; plan:90.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:90,94-99"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "docs/agents/release.md is the current accepted release contract for skills.dierkens.dev and applies to ticket #37.",
+      "impact": "medium",
+      "validation": "Plan revision should reflect release.md:3,12-13 directly, or update the release contract first if it is stale."
+    },
+    {
+      "text": "Catalog can derive deprecatedCount from the existing discoverSkills records with the same counting semantics as validate.ts's deprecated tree count.",
+      "impact": "low",
+      "validation": "Slice 1 catalog tests should cover present, empty, and missing deprecated trees and match the validate output for this repo."
+    },
+    {
+      "text": "The six-page curl checks come from ticket #37 manual QA and the manual validation report rather than docs/agents/release.md.",
+      "impact": "low",
+      "validation": "After F3 is corrected, keep the six-page checks in Slice 2 verification with citations to the ticket and manual validation report."
+    }
+  ],
+  "openQuestions": [
+    "Should ticket #37 close only after the one business-day health check in docs/agents/release.md:13, or has the human explicitly accepted the risk of closing after the immediate post-deploy check?",
+    "Should provisioning the missing GitHub stage labels for ticket #37 be included in this plan or handled outside this ticket?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read the draft plan, ticket #37 body, labels, and planning comment via gh, docs/SDLC.md, docs/agents/release.md, docs/agents/issue-tracker.md, ADR 0019, ADR 0020, the manual validation live-deploy report, package.json, site/src/app.ts, all six site page modules, site/src/config.ts, site/src/generated/skills.json, src/core/catalog.ts, src/core/catalog.test.ts, src/core/list.ts, src/core/discovery.ts, src/core/validate.ts, and src/core/docs-site.test.ts at HEAD 0731e91. Ran pnpm dev validate (confirmed Validated 15 skill(s), 0 draft(s), 4 deprecated.), pnpm dev list --json, and inspected the deprecated and drafts directories and recent git history. Live Cloudflare deploy, release-readiness challenge, and the future one-business-day follow-up check were not run and are not due for this plan gate. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity findings F1 and F2 require plan revision before approval to align Slice 2 with docs/agents/release.md merge, merged-commit check, and follow-up window requirements.",
+      "Open question asks whether the human accepts early ticket closure without the one-business-day health check.",
+      "Open question asks whether missing GitHub stage-label provisioning belongs in this plan."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 62,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 4
+  }
+}
