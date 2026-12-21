@@ -69,6 +69,8 @@ function SiteFooter<M>(h: Html.H<M>) {
       h.a
         .class("github-link")
         .attr("href", siteConfig.repositoryUrl)
+        .attr("data-umami-event", "outbound-project")
+        .attr("data-umami-event-network", "github")
         .children(GitHubIcon(h), " Source on GitHub"),
       " · ",
       h.a.attr("href", githubDocUrl("README.md")).children("Repository README"),
@@ -96,6 +98,8 @@ function SiteHeader<M>(h: Html.H<M>, route: SiteRouteValue) {
       h.a
         .class("github-link")
         .attr("href", siteConfig.repositoryUrl)
+        .attr("data-umami-event", "outbound-project")
+        .attr("data-umami-event-network", "github")
         .attr("aria-label", "View source code on GitHub")
         .attr("title", "View source code on GitHub")
         .children(GitHubIcon(h)),

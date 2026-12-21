@@ -30,6 +30,8 @@ export function HomePage<M>(h: Html.H<M>) {
         h.a
           .class("button secondary github-button")
           .attr("href", siteConfig.repositoryUrl)
+          .attr("data-umami-event", "outbound-project")
+          .attr("data-umami-event-network", "github")
           .children(GitHubIcon(h), " Source on GitHub"),
       ),
     ),

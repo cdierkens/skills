@@ -53,6 +53,8 @@ export function SkillsPage<M>(h: Html.H<M>) {
                     h.a
                       .class("github-source-link")
                       .attr("href", githubDocUrl(skill.path))
+                      .attr("data-umami-event", "outbound-source")
+                      .attr("data-umami-event-skill", skill.id)
                       .attr(
                         "aria-label",
                         `View ${skill.path} source on GitHub`,
