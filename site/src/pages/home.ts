@@ -9,7 +9,7 @@ export function HomePage<M>(h: Html.H<M>) {
   return h.div(
     h.section.class("hero").children(
       h.p.class("eyebrow").children("Public docs"),
-      h.h1("Chris's Skills"),
+      h.h1("Dierkens Agent Skills"),
       h.p.class("lede").children(
         "Personal agent skills library and the tooling that keeps it installable.",
       ),

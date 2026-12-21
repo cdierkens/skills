@@ -1,4 +1,4 @@
-# Chris's Skills
+# Dierkens Agent Skills
 
 Personal agent skills library and the tooling that keeps it installable.
 
