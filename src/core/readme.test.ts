@@ -95,7 +95,9 @@ describe("README", () => {
   });
 
   it("states honest docs site and deployment status plus the MIT license", () => {
-    expect(readme).toContain("No live deployment exists yet.");
+    expect(readme).toContain("deployed to Cloudflare on 2026-12-20");
+    expect(readme).toContain("https://skills.dierkens.dev");
+    expect(readme).not.toContain("No live deployment exists yet.");
     expect(readme).toContain("## License");
     expect(readme).toContain("MIT");
   });
@@ -104,7 +106,7 @@ describe("README", () => {
     for (const text of [
       deployCommand,
       destroyCommand,
-      "stack prepared; not deployed until an explicit credentialed command",
+      "deployed to Cloudflare on 2026-12-20",
       "Cloudflare.Website.EffectUI",
       "Node.js 24.11.1",
       "alchemy profile edit --add Cloudflare",
