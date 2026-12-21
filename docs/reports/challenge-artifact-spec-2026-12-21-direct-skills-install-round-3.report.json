@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces approved plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 and ticket #38 across all planned surfaces: README.md, site/src/pages/{getting-started,home,reference,faq}.ts, site/src/app.ts pageDescription, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, TODO.md:154, and docs/reports/manual-validation-skills-cli-install.md. Ticket #38 done criteria are covered in the change summary, data shapes, test cases, docs updates, and verification. Prior round 1 F3 is fixed: verification line 100 runs an explicit single-skill temp-project install `add cdierkens/skills --skill limited-comments -a opencode --copy -y` and report sections line 48 includes single-skill install (`--skill limited-comments`) plus all-15, global, agent-target, copy, lockfile, lifecycle, skills.sh status, and limitations sections. No plan-required scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec adds no new product, scope, or behavior decision. Human-confirmed plan decisions at docs/plans/2026-12-21-direct-skills-install.md:84-86 (project-scoped `npx skills add cdierkens/skills` first and `-g` next, Install for use before Local development, all-15 examples with `--skill`, `--list`, `--copy`) match spec lines 23-27, 39-42, and 69-91. Agent decisions at plan lines 90-95 (telemetry opt-outs, unpinned public examples with tested 1.12.1 record, dated skills.sh status without directory claim, no new ADR, deterministic static tests instead of network CLI tests in pnpm check, reuse of docs/agents/release.md) match the spec. Preserving PR #40's Dierkens Agent Skills brand is a current-state requirement, not a new decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified on branch feat/direct-skills-install at HEAD b57f1a34345fab04ce89e3f6c47cd93f5c131326, rebased onto current origin/main 5b911de7563b7afa506f75929221b13da5c76f03 (git merge-base equals 5b911de). The spec's cited targets resolve: README.md:9-29 holds Prerequisites and clone Quickstart with no direct-install content and preserves the listed later sections; site/src/pages/getting-started.ts is 113 lines with the cited old lede and Clone and install, Link and check, Targets and options, Project scope, and Success check sections; site/src/pages/home.ts:35 holds the old card copy; site/src/pages/reference.ts:5-17 is the commands table; site/src/pages/faq.ts is 71 lines with How do I check link freshness? first at line 16 and the named preserved sections; site/src/app.ts:25-35 holds the current Faq, GettingStarted, Home, Reference, Skills, and Workflow descriptions; src/core/readme.test.ts has the existing README tests including the `# Dierkens Agent Skills` title; src/core/docs-site.test.ts has the exact named landing, metadata, getting-started, reference, and FAQ tests, with no GettingStarted metadata row yet; docs/PLAN.md:245 holds the skills.sh row; TODO.md:154 holds the combined public install-path item. Prior round 2 F1 is fixed: spec line 113 now gates on current origin/main 5b911de (including PR #39 1c64437 and PR #40 brand rename), and the branch contains 5b911de."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No runtime types, schemas, storage, or migrations change. Exact strings and shapes are specified: direct-install command set, paths `./.agents/skills/`, `./.claude/skills/`, `~/.agents/skills/`, `~/.claude/skills/`, lockfile `skills-lock.json` with exact phrase `record source, commit, and content hash`, prerequisite `Node.js with npx and network access` alongside preserved Node 24.11.1 and Node 22 prerequisites, telemetry `DISABLE_TELEMETRY=1` and `DO_NOT_TRACK=1`, listing `As of 2026-12-21` and `does not appear in skills.sh search`, R16 harness scope, validation report path and sections, exact pageDescription values for Faq/GettingStarted/Home/Reference with Dierkens Agent Skills brand, exact Home card string, exact Getting Started lede and Clone for local development heading, exact Reference command rows and meanings, exact PLAN.md:245 row, and exact TODO.md:154 replacement items. Prior round 1 F1 is fixed: built-HTML assertions use escaped forms `-a &lt;agent&gt;` and `--skill &lt;name&gt;`, matching Effect UI escapeText, which escapes &, <, and > only (verified in effect@4.2.1 ui/html/internal/server.ts), so apostrophes in `--skill '*'` remain raw and `--copy` is unchanged."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-5 specify exact test names, ordering assertions, required strings, pre-implementation failure rationale, and built-HTML escaped assertions; test 6 correctly leaves runtime/catalog/deployment tests unchanged. Prior round 1 F2 is fixed: README test line 71 asserts `record source, commit, and content hash`; FAQ test line 90 asserts `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove`; Reference test line 86 asserts the full added meanings including `-g`, `-a &lt;agent&gt;`, `--skill &lt;name&gt;`, `--list`, and `--copy`. Prior round 2 F1 is fixed: test 3 now uses the Dierkens Agent Skills Home and GettingStarted pageDescription values, adds GettingStarted with `getting-started.html` to the metadata table, preserves PR #40 brand assertions and no-stale-SDLC phrase assertions, and asserts the new Home card while rejecting the old sentence. Current repo still has old strings and headings and lacks the new README, Reference, and FAQ content, so the specified tests fail before implementation."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Focused command `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` exists and passes on current HEAD (reproduced 2 files / 20 tests). `pnpm docs:build`, `pnpm check`, and `pnpm exec alchemy deploy --stage prod` match package.json scripts and docs/agents/release.md, and the six post-deploy routes `/`, `/getting-started`, `/skills`, `/workflow`, `/reference`, `/faq` match site/src/routes.ts. Prior round 1 F3 single-skill QA and F4 version-pinning issues are fixed: verification line 100 prefixes every manual QA command with `npx --yes skills@1.12.1`, covers single-skill, all-15, global, claude-code target path, copy fallback, list --json, check, update -y, remove -y, find miss, and skills.sh 404, and records outputs in the validation report. Public docs examples stay unpinned per plan line 91."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and test updates cover every plan target: README, Getting Started, Home, Reference, FAQ, site/src/app.ts metadata, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, TODO.md:154, and the new docs/reports/manual-validation-skills-cli-install.md with listed sections. The spec states no generated catalog diff is expected, no shipped skill or eval changes occur, and the release docs update is the existing live deployment through docs/agents/release.md rather than a config or workflow change. Rollback before release is concrete: revert docs/tests/PLAN/TODO changes and delete the manual validation report. No root GLOSSARY.md exists and ADR 0005 remains valid, so no ADR or glossary update is required."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan Slice 1 and ticket #38. The spec excludes application code, package configuration, generated skill catalog, shipped skills, eval scenarios, CI workflows, Cloudflare stack changes, npm package publishing, plugin manifests, release tags, new first-party copy command, skills.sh submission, and network CLI tests in pnpm check. Release deploy and live verification remain gated on explicit release approval using docs/agents/release.md. Adding `-y` as a documented noninteractive flag and renaming the second Getting Started heading to Clone for local development are mechanical doc details within approved scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at spec lines 118-120. No unresolved product, scope, behavior, or hard-to-reverse decision needs routing back to write-plan. Stop points are explicit for origin/main 5b911de not being an ancestor or overlap conflicts with PR #39/#40, CLI behavior mismatch during manual QA, missing network/npx, any behavior or scope gap during editing, and missing release approval or Cloudflare credentials. Prior round 2 stale-state contradiction is resolved by the updated rebase prerequisite and brand strings."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "The spec is a new dated artifact at docs/specs/2026-12-21-direct-skills-install.md with frontmatter title, status: draft, and date: 2026-12-21, matching pre-approval spec state. The approved plan docs/plans/2026-12-21-direct-skills-install.md has status: active and cites plan challenge round 6 pass / proceed at confidence 93. Ticket #38 is OPEN with label stage:spec and records plan approval. PR #39 merge 1c64437016e139cb85cdcab515b33fbcfd964127 and PR #40 merge 5b911de7563b7afa506f75929221b13da5c76f03 are on origin/main and ancestors of branch HEAD b57f1a3. Existing round 1 and round 2 spec challenge reports are unchanged; this check writes only round 3 and edits no artifact, code, docs, branch, commit, or tracker state."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The approved plan and ticket #38 are authoritative scope, and current origin/main 5b911de is the repository state to preserve when implementing; the branch is already rebased onto it.",
+      "impact": "low",
+      "validation": "Verified branch HEAD b57f1a3 has merge-base 5b911de with origin/main and includes PR #39 1c64437 and PR #40 5b911de."
+    },
+    {
+      "text": "skills@1.12.1 CLI behavior observed in discovery and planning (flags, paths, lockfile fields, lifecycle commands, find miss, skills.sh 404) remains representative for implementation manual QA.",
+      "impact": "medium",
+      "validation": "Spec verification requires temp-HOME and temp-project manual QA pinned to `npx --yes skills@1.12.1` with recorded outputs and stop-blocked escalation on CLI drift; actual runs occur during implementation validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Directly read and checked on 2026-12-21 in fresh context: full revised spec, ticket #38 via gh, approved plan, plan challenge round 6 report, linked discovery and discovery report, prior spec challenge rounds 1 and 2, README.md, site/src/pages/{getting-started,home,reference,faq}.ts, site/src/app.ts, site/src/routes.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md, TODO.md, docs/RISKS.md R16, docs/agents/release.md, ADR 0005, and src/core/contracts/report.ts. Verified branch HEAD b57f1a3, origin/main 5b911de, PR #39/#40 merge commits, and branch ancestry. Reproduced focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` (2 files / 20 tests passing). Confirmed Effect UI escapeText behavior for the specified escaped built-HTML assertions. All prior-round findings from rounds 1 and 2 are fixed. Residual gaps not re-run this round: full `pnpm check`, full temp-HOME/temp-project CLI lifecycle QA with skills@1.12.1, implementation diff, and live deployment; these are implementation or release-stage checks rather than missing spec audits. Missing audits: none required for the spec checklist. Confidence 92 reflects the clean evidence-backed spec and is limited by those later-stage checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 92,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 0,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

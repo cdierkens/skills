@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The spec traces the approved plan faithfully for the code, tests, and docs surfaces: README, Getting Started, Home, Reference, FAQ, site/src/app.ts metadata, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, TODO.md:154, and the new manual validation report match plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:120-157. Ticket #38 done criteria are represented in the change summary, data shapes, and docs updates. One plan verification requirement is dropped: plan line 140 requires the manual validation record to cover all-15 and single-skill selection, and plan line 153 requires single-skill and all-skill selection in manual QA, but spec Verification line 100 runs no explicit single-skill install and spec line 48 report sections omit single-skill selection. See F3."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec introduces no new product, scope, or behavior decision beyond the approved plan. The human-confirmed round 1 decisions at docs/plans/2026-12-21-direct-skills-install.md:84-86 (project-first ordering with global next, Install for use before Local development, all-15 examples with --skill, --list, and --copy) match spec lines 23-27, 39-42, and 69-91. Telemetry opt-outs, unpinned public examples with tested version 1.12.1 in the validation record, dated skills.sh listing status, no new ADR, no network CLI tests in pnpm check, and reuse of docs/agents/release.md match plan agent decisions at lines 90-95. Exact page copy, metadata, and test strings are mechanical translations within the approved plan, not new behavior."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against current HEAD 032a201 rebased on origin/main 1c64437016e139cb85cdcab515b33fbcfd964127. README.md:9-29 contains the cited Prerequisites and clone Quickstart with no direct-install content; site/src/pages/getting-started.ts:20-112 has the cited lede and Clone and install, Link and check, Targets and options, Project scope, and Success check sections with 7 target rows; site/src/pages/home.ts:35 has the old card copy; site/src/pages/reference.ts:5-17 has the commands table; site/src/pages/faq.ts has the How do I check link freshness? section first and the named preserved sections (the cited range 11-64 is approximate, file ends at 71); site/src/app.ts:25-35 has the current Faq, GettingStarted, Home, Reference, Skills, and Workflow descriptions; src/core/readme.test.ts has the named existing README tests; src/core/docs-site.test.ts has the named landing, metadata, getting-started, reference, and FAQ tests; docs/PLAN.md:245 has the skills.sh style install row; TODO.md:154 has the combined public install-path item. All files and functions resolve; no missing caller or generated file is proposed."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No runtime types, schemas, storage, or migrations change. The spec supplies exact required documentation strings, paths, telemetry variables, lifecycle commands, listing statement, R16 scope statement, validation report path and sections, exact pageDescription values for Faq, GettingStarted, Home, and Reference, exact Home card text, exact Getting Started lede and heading, exact Reference command rows, and exact docs/PLAN.md:245 and TODO.md:154 replacements. Path and lock descriptions match reproduced skills@1.12.1 behavior and plan line 52: project -a opencode uses ./.agents/skills/, -a claude-code uses ./.claude/skills/, global -g uses ~/.agents/skills/ or ~/.claude/skills/, project lock is skills-lock.json recording source, commit, and content hash. Existing Node 24.11.1 and Node 22 prerequisites stay alongside the direct-install prerequisite Node.js with npx and network access."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test case structure, names, ordering checks, and pre-implementation failure rationale are specified for README, Getting Started, Home/metadata, Reference, and FAQ, and test 6 correctly scopes runtime/catalog tests as unchanged. Two defects remain. F1: built HTML escapes angle brackets, so literal assertions for -a <agent> in built faq.html and getting-started.html cannot pass. Observed at current HEAD: pnpm docs:build emits skills/&lt;bucket&gt; in reference.html and existing docs-site.test.ts:414 asserts the escaped form, while spec line 90 requires faq.html to contain literal `-a <agent>` and spec line 76 pulls data-shape strings including `-a <agent>` into built HTML assertions. F2: tests do not assert several specified required strings, so implementation can omit them and stay green: test 1 checks only `skills-lock.json` not the required source, commit, and content hash pinning; test 5 omits the FAQ lifecycle commands npx skills list, check, update, remove even though spec line 27 requires them; test 4 checks only the prefix `Install shipped skills without cloning this repo.` and not the rest of the exact Reference meaning strings with -g, -a <agent>, --skill <name>, --list, and --copy."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Focused test command `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` works (reproduced 2 files / 20 tests passing on current HEAD), `pnpm docs:build` exists and emits six pages, `pnpm check` exists in package.json and runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and generated freshness, and release deploy follows docs/agents/release.md with the six site routes present in site/src/routes.ts. Manual CLI commands were spot-checked with skills@1.12.1 in temporary HOME and project directories: --version returns 1.12.1, add --help shows -g, -a, --skill, --list, --copy, -y, list --json returns JSON, check exists and returns 1 with no tracked global skills, find cdierkens returns no skills, and https://skills.sh/cdierkens/skills returns HTTP 404. F3: the manual QA step at line 100 omits the plan-required single-skill `--skill <name>` install and report section. F4: the manual QA step pins skills@1.12.1 for --version and add --list but leaves list --json, check, update -y, and remove unpinned as `npx skills`, which can invoke a different latest version than the recorded 1.12.1."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs updates cover every plan docs target: README.md, site Getting Started, Home, Reference, FAQ, site/src/app.ts metadata, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, TODO.md:154, and the new docs/reports/manual-validation-skills-cli-install.md with listed sections. The spec states no generated catalog diff is expected, no shipped skill or eval changes occur, and release is the existing docs deployment through docs/agents/release.md rather than a config or workflow change. Rollback before release is concrete: revert docs/tests/PLAN/TODO changes and delete the manual validation report. No ADR or glossary update is needed; no root GLOSSARY.md exists and ADR 0005 remains valid."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan Slice 1 and ticket #38. The spec excludes application code, package configuration, generated skill catalog, shipped skills, eval scenarios, CI workflows, Cloudflare stack changes, npm package publishing, plugin manifests, release tags, new copy-install commands, skills.sh submission, and network CLI tests in pnpm check. Release deploy and live verification remain gated on explicit release approval using docs/agents/release.md. Adding `-y` as a documented noninteractive flag and naming the second Getting Started section Clone for local development are small mechanical doc details within the approved direct-install documentation scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at spec lines 118-120. No unresolved product, scope, behavior, or hard-to-reverse decision needs routing back to write-plan. Stop points are explicit for missing PR #39 base commit, CLI behavior mismatch during manual QA, missing network/npx, missing release approval or credentials, and any behavior or scope gap. All findings F1-F4 are internal spec test and verification defects fixable inside the approved plan without a new human product decision."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "The spec is a new untracked dated artifact at docs/specs/2026-12-21-direct-skills-install.md with frontmatter title, status: draft, and date: 2026-12-21, matching pre-approval spec state. The approved plan docs/plans/2026-12-21-direct-skills-install.md has status: active and cites plan challenge round 6 pass / proceed with confidence 93. Ticket #38 is OPEN with label stage:spec and records the round 6 plan challenge and approval. Branch feat/direct-skills-install is at 032a201 with 1c64437016e139cb85cdcab515b33fbcfd964127 as ancestor and origin/main; no earlier spec challenge report exists for this key, so this is round 1. No artifact, code, docs, tracker state, or prior report was edited during this check beyond writing this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install.md Test cases 2 and 5 at lines 76 and 90. Trigger: built docs-site HTML escapes text angle brackets, so the rendered FAQ and Getting Started HTML contains `-a &lt;agent&gt;`, not literal `-a <agent>`. Test 5 explicitly requires `expect(html).toContain(\"-a <agent>\")` and test 2 requires built getting-started.html to contain data-shape strings including `-a <agent>`. Consequence: a literal assertion fails against the implemented copy, or an implementer emits raw unsafe HTML or weakens the assertion to make it pass. Fix direction: specify escaped forms for built-HTML assertions such as `-a &lt;agent&gt;`, matching the existing `skills/&lt;bucket&gt;` precedent in src/core/docs-site.test.ts:414, or assert on decoded text with a helper; keep raw `-a <agent>` assertions only for Markdown source."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install.md Test cases 1, 4, and 5 at lines 71, 86, and 90; data shapes and touchpoints at lines 27, 41, and 57-61. Trigger: several required strings have no assertion that would fail if omitted: README test checks `skills-lock.json` but never source, commit, or content hash pinning required at line 41 and plan line 138; FAQ test omits `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove` even though FAQ touchpoint line 27 requires lifecycle commands; Reference test asserts only the prefix `Install shipped skills without cloning this repo.` and not the listed -g, -a <agent>, --skill <name>, --list, and --copy details in the exact meanings at lines 57-61. Consequence: implementation can omit plan-required install guidance and still pass every spec test, causing review rework or unverified public docs. Fix direction: add exact assertions for lockfile source/commit/hash wording in README, all four lifecycle commands in FAQ, and the full added Reference meanings or at least each required flag phrase in the add and remove rows."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install.md Verification commands line 100 and manual validation report sections line 48; docs/plans/2026-12-21-direct-skills-install.md lines 140 and 153. Trigger: the approved plan requires manual validation in temporary HOME and project to exercise both all-15 and single-skill selection, but the spec QA sequence runs only all-15 installs and a claude-code target path check with no explicit `--skill <name>` single-skill install, and its report section list omits single-skill selection. Consequence: the documented `--skill <name>` subset path goes unverified in manual QA while the plan acceptance says single-skill and all-skill selection were exercised. Fix direction: add an explicit temp-project single-skill command such as `npx --yes skills@1.12.1 add cdierkens/skills --skill limited-comments -a opencode --copy -y` with path and lockfile inspection, and require a single-skill selection section in the validation report."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install.md Verification commands line 100. Trigger: the manual QA step pins `skills@1.12.1` for `--version` and `add ... --list`, but runs `npx skills list --json`, `npx skills check`, `npx skills update -y`, and `npx skills remove limited-comments -y` without the version pin. Consequence: if latest changes before QA, lifecycle results may come from a different CLI version than the recorded tested version 1.12.1, weakening the manual validation claim. Fix direction: pin every manual QA lifecycle command to `npx --yes skills@1.12.1` and record that same version for all outputs; public docs examples can stay unpinned per plan line 91."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved plan and ticket #38 are authoritative scope, and the checked-out branch at 032a201 is the implementation base rebased on origin/main 1c64437016e139cb85cdcab515b33fbcfd964127.",
+      "impact": "low",
+      "validation": "Verified with git merge-base and git log; plan status active and ticket #38 OPEN with stage:spec."
+    },
+    {
+      "text": "skills@1.12.1 CLI behavior observed on 2026-12-21 (flags, list --json, check, find miss, 404 listing status) remains representative for the manual validation gate; actual install/lifecycle runs happen during implementation QA.",
+      "impact": "medium",
+      "validation": "Spec already requires temp-project and temp-HOME manual validation with recorded outputs and stop-blocked on CLI drift; rerun in a temp environment and pin 1.12.1 for all QA commands."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Directly read and checked on 2026-12-21: full spec, ticket #38 via gh, approved plan, plan challenge round 6 report, linked discovery and discovery report, README.md, all relevant site pages, site/src/app.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md, TODO.md, docs/RISKS.md R16, docs/agents/release.md, site/src/routes.ts, and src/core/contracts/report.ts. Verified git HEAD 032a201, origin/main 1c64437016e139cb85cdcab515b33fbcfd964127, branch ancestry, plan status active, spec status draft with no prior spec challenge report. Ran focused tests (`pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts`, 2 files / 20 tests passing), `pnpm docs:build` (six pages), and temp-HOME/temp-project CLI spot checks with skills@1.12.1 (help flags, --version 1.12.1, list --json returns JSON, check exists, find cdierkens returns no skills, skills.sh HTTP 404). Verified Effect UI escapeText escapes `<` to `&lt;` in rendered HTML and existing docs-site tests assert escaped forms. Residual gaps not re-run this round: full `pnpm check`, complete temp-project install/update/remove flow, full agent target matrix, implementation diff, and live deployment. No required audits are missing for the spec checklist. Confidence is limited by F1-F4: two medium test defects and two low manual QA gaps requiring a revised spec and fresh check. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with medium findings F1 and F2 and confidence 75 below the default 80 progression threshold.",
+      "The spec needs a revised test and verification pass and a fresh challenge before spec approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 75,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}
