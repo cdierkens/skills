@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Approved plan docs/plans/2026-12-21-direct-skills-install.md is active; original spec docs/specs/2026-12-21-direct-skills-install.md was active before revision; review round 1 partial/revise accepted findings S1, S2, S3, T1, T2, T3, F2, F5 all stay within approved plan behavior and docs/test scope, so no new human approval is required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 passed confidence 93; original spec challenge round 3 passed confidence 92; both pass/proceed with no missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Revision cites README, site/src/pages/{getting-started,faq,reference}.ts, src/core/{readme,docs-site}.test.ts, TODO.md, manual validation report, review round 1 findings, and observed skills@1.12.1 env/flag/scope behavior."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Concrete updates mapped for README, Getting Started, FAQ, Reference meanings, both tests, TODO freshness date, and manual validation report; no runtime/package/catalog/workflow changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Six test cases specify README backtick-stripped slice with unique -y/R16 phrases, Getting Started escaped placeholders and scoped four Success check bullets, Reference meanings, FAQ section-scoped R16/global/telemetry assertions, TODO/manual evidence checks, and existing scope checks."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Focused Vitest, docs build, pnpm check, grep TODO, and clean-env temp-HOME/project manual commands cover seeded detection, default link, bare global, global lifecycle with --no-telemetry (except list), and listing status."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All eight accepted findings are mechanical docs/tests/evidence fixes within approved plan behavior and scope; no product or architecture decisions added; no glossary/ADR changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Manual validation for the review fix must clear host agent environment variables or use only HOME/PATH with seeded temp-HOME .claude to exercise agent detection accurately at skills@1.12.1.",
+      "impact": "medium",
+      "validation": "Implementation validation records the clean-env seed and detected agent; if detection cannot be exercised, limitations must state it and narrow docs."
+    },
+    {
+      "text": "The revised spec supersedes the original spec only after passing challenge round 3; original spec status is updated to superseded and the revision is linked from ticket #38.",
+      "impact": "low",
+      "validation": "Original spec frontmatter status changed to superseded; review-1 spec status active; ticket updated; no new human approval needed for within-plan fixes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-1 spec challenge round 3 passed at confidence 90 with no findings and no missing audits after fixing rounds 1 and 2. Repo files, skills@1.12.1 behavior, review findings, and tests were verified; implementation/test changes, full pnpm check, manual clean-env validation, and live release remain later-stage work. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 6,
+    "spec.touchpoints": 8,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

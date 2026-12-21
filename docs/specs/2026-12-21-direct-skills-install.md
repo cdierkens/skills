@@ -1,6 +1,6 @@
 ---
 title: Direct skill installation through the skills CLI
-status: active
+status: superseded
 date: 2026-12-21
 ---
 
