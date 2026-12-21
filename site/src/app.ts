@@ -3,6 +3,7 @@ import { Head } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
 
 import { canonicalPageUrl, githubDocUrl, siteConfig } from "./config";
+import { GitHubIcon } from "./github";
 import { FaqPage } from "./pages/faq";
 import { GettingStartedPage } from "./pages/getting-started";
 import { HomePage } from "./pages/home";
@@ -64,7 +65,12 @@ function SiteFooter<M>(h: Html.H<M>) {
       "Public docs: ",
       h.a.attr("href", siteConfig.canonicalUrl).children(siteConfig.canonicalUrl),
     ),
-    h.p(
+    h.p.class("footer-links").children(
+      h.a
+        .class("github-link")
+        .attr("href", siteConfig.repositoryUrl)
+        .children(GitHubIcon(h), " Source on GitHub"),
+      " · ",
       h.a.attr("href", githubDocUrl("README.md")).children("Repository README"),
       " · ",
       h.a.attr("href", githubDocUrl("docs/SDLC.md")).children("SDLC"),
@@ -77,14 +83,22 @@ function SiteFooter<M>(h: Html.H<M>) {
 function SiteHeader<M>(h: Html.H<M>, route: SiteRouteValue) {
   return h.header.class("site-header").children(
     h.a.class("brand").attr("href", SiteRoute.Home.href()).children("Dierkens Agent Skills"),
-    h.nav.class("site-nav").attr("aria-label", "Docs").children(
-      navItems.map((item) =>
-        h.a
-          .key(item.tag)
-          .attr("href", item.path)
-          .attrs(route._tag === item.tag ? { "aria-current": "page" } : {})
-          .children(item.label),
+    h.div.class("site-actions").children(
+      h.nav.class("site-nav").attr("aria-label", "Docs").children(
+        navItems.map((item) =>
+          h.a
+            .key(item.tag)
+            .attr("href", item.path)
+            .attrs(route._tag === item.tag ? { "aria-current": "page" } : {})
+            .children(item.label),
+        ),
       ),
+      h.a
+        .class("github-link")
+        .attr("href", siteConfig.repositoryUrl)
+        .attr("aria-label", "View source code on GitHub")
+        .attr("title", "View source code on GitHub")
+        .children(GitHubIcon(h)),
     ),
   );
 }
