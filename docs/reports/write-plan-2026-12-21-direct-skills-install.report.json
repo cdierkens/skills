@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/plans/2026-12-21-direct-skills-install.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #38 came from active discovery docs/discoveries/2026-12-21-skill-installation.md with candidate 1 selected; discovery challenge round 3 passed at confidence 90 with no missing audits. Tracker config was read and issue #38 was labeled stage:plan at planning start."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read README.md, site/src/pages/{getting-started,home,reference,faq}.ts, site/src/app.ts, src/core/{readme,docs-site}.test.ts, docs/PLAN.md, TODO.md, docs/RISKS.md, ADR 0005, release contract, and existing ticket #37/PR #39 overlap at 1c64437. Verified skills@1.12.1 project/global install behavior, agent-specific paths for opencode and claude-code, lockfile pinning, list/check/update/remove commands, listing 404, and pnpm check baseline (21 files / 165 tests)."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "One grilling round asked three questions with recommended answers; the human confirmed project-first with global -g, consumer-versus-contributor doc structure with site consistency updates, and all-15 examples with --skill/--list/--copy. Frontier is empty and no blocking open questions remain."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan includes ticket, scope/non-goals, behavior and failure paths, approach/tradeoffs, decisions, rejected alternatives, cited repo facts, one vertical slice with verification and docs updates, rollback/stop, risks, and no open questions. Prior challenge fixes aligned agent paths, ticket #37 merge dependency, live-page checks, TODO split, and app.ts overlap; final challenge round 6 passed."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Chosen approach documents the working skills CLI path first with static tests and manual validation, preserves local pnpm dev link, and records third-party CLI drift, project/global ordering, and ticket #37 overlap tradeoffs plus rejected package/plugin/copy/tag alternatives."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary terms or ADRs were required; the change fits existing ADR 0005 and docs/PLAN.md distribution table, and the plan records that rationale."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation depends on PR #39's merge commit 1c64437 being on origin/main and a clean rebase over ticket #37's site, catalog, and metadata changes; issue #37 tracker state does not block.",
+      "impact": "medium",
+      "validation": "Confirm origin/main contains 1c64437, rebase before implementation, preserve both changes, and rerun pnpm check plus focused docs-site tests."
+    },
+    {
+      "text": "The third-party skills CLI behavior observed at version 1.12.1 may change over time; manual validation records the tested version, paths, and scope limits, and CI does not call the network.",
+      "impact": "medium",
+      "validation": "Run temp-HOME/temp-project validation during implementation and stop if documented commands differ."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh plan challenge round 6 passed at confidence 93 with no findings and no missing audits after fixing rounds 1 through 5. Repo state, ticket #38, discovery history, ADR 0005, release contract, skills@1.12.1 temp install behavior, catalog/validation, and focused tests were verified. Remaining gaps are implementation, full pnpm check, and release deployment, which later stages cover. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 1,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 93,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

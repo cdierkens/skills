@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/plans/2026-12-21-direct-skills-install.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #38 (gh issue view 38 on 2026-12-21, state OPEN, label stage:plan) asks for `npx skills add cdierkens/skills` guidance in README and docs-site installation content covering target agent, project and global scope, `--copy` fallback, update/check/remove, lockfile and commit pinning, Node/npx and network prerequisites, honest skills.sh search status, telemetry opt-outs, intact contributor `pnpm dev link` instructions, no package publish/plugin manifest/release tags/new copy command, a manual smoke validation with tested CLI version and scope, updated tests, green `pnpm check`, and no harness claims beyond R16. The plan restates these constraints in Ticket line 19 and maps each into Scope and non-goals, Behavior and systems model, Slice 1, acceptance criteria, verification, and stop points. Current-state doc updates stay limited to docs/PLAN.md and TODO.md. No ticket outcome or constraint is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The plan uses the standard `skills/**/SKILL.md` layout with the ecosystem `skills` CLI rather than a first-party installer or plugin manifest, matching discovery candidate 1 and ADR 0005's local symlink architecture. Independently reproduced with skills@1.12.1 on 2026-12-21 in a temporary project and temporary HOME: `--version` returned 1.12.1; `add cdierkens/skills --skill limited-comments -a opencode --copy -y` exited 0 and wrote `.agents/skills/limited-comments/SKILL.md` plus `skills-lock.json` version 2 pinned to origin/main commit `1c64437016e139cb85cdcab515b33fbcfd964127` with installMode copy; `find cdierkens` returned `No skills found for \"cdierkens\"`; `https://skills.sh/cdierkens/skills` returned HTTP 404. Tradeoffs cover CLI drift, project-first ordering versus global `pnpm dev link`, and ticket #37 overlap, with rejected alternatives recorded. The stale #37 issue-state claim is recorded as F1 under plan-evidence."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve on this branch and on the required origin/main prerequisite: README.md is 167 lines with the cited sections; site/src/pages/getting-started.ts is 112 lines on this pre-rebase branch; site/src/pages/home.ts:14-36, site/src/app.ts page descriptions, site/src/pages/reference.ts, and site/src/pages/faq.ts contain the cited content; src/core/readme.test.ts and src/core/docs-site.test.ts contain the described static assertions; docs/PLAN.md:238-250 and TODO.md:81,114,154-155 match; ADR 0005 and docs/agents/release.md match; no GLOSSARY.md exists at root; PR #39's change list matches the cited implementation overlap set; origin/main is `1c64437016e139cb85cdcab515b33fbcfd964127`. `pnpm dev validate` reports 15 skills, 0 drafts, 4 deprecated; `pnpm dev catalog --check` reports up to date; focused readme/docs-site tests reproduced 19 passing tests. However F1 remains: lines 78, 117, 141, 156, and 161 say issue #37 remains open only for its one-business-day production follow-up health check, but issue #37 is CLOSED after explicit human risk acceptance waived that health check on 2026-12-21T16:46:08Z and the issue closed at 2026-12-21T16:46:11Z, before the plan was last modified at 2026-12-21T16:47:07Z."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan records three human-confirmed round 1 decisions (project-first ordering with global next, split Install for use and Local development structure, and all-15 examples with `--skill`, `--list`, `--copy`) with reasons, and separately records agent decisions for visibility (telemetry opt-outs with no untested claim, unpinned docs examples with tested version 1.12.1 in the validation record, dated listing observation, no new ADR or glossary terms, no network CLI commands in `pnpm check`, and reuse of the release contract). No decision contradicts ADR 0005, discovery candidate 1, or ticket constraints. Agent-specific install locations and CLI command behavior in lines 52-56 match reproduced skills@1.12.1 output and prior-round CLI checks."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The product and scope choices that need the human are recorded as human-confirmed in planning grilling round 1: primary scope ordering, documentation structure, and main example coverage. Non-goals resolve discovery open questions without silently assuming product scope: skills.sh listing submission, plugin/npm/copy-CLI/release-tag work stay out, and `pnpm dev link` remains the contributor path. The ticket #37 rebase dependency is recorded across Approach, Slice behavior, Depends on, and Risks rather than hidden, with the PR merge commit rather than issue closure as the ordering condition. The stale issue-state detail in F1 is a factual traceability defect, not an unrecorded product decision."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Line 52 states agent-specific project and global locations (`-a opencode` `.agents/skills` and `~/.agents/skills`, `-a claude-code` `.claude/skills` and `~/.claude/skills`, combined targets canonical `.agents/skills` files plus agent-specific symlinks, other agents follow the CLI table), and lines 83, 138, 140, and 143 reflect those paths. A fresh temporary project and temporary HOME run with skills@1.12.1 confirmed `-a opencode --copy` writes `.agents/skills/limited-comments/SKILL.md` and `skills-lock.json` pinned to `1c64437` with version 2 and installMode copy. Failure and recovery paths cover missing Node/npx or network access with blocked validation, wrong agent or scope with temp HOME/project isolation, `--copy` fallback, CLI command drift with stop rule, stale skills.sh listing status with pre-merge re-check, docs drift tests, ticket #37 rebase/conflict handling, and live-site persistence after a failed deploy."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 is a single coherent vertical documentation-and-validation slice with observable value (consumer install guidance, manual validation record, static tests) and explicit acceptance and verification. Round 3 F1 is fixed: Approach line 78, Slice behavior line 141, Depends on line 156, and Risk line 161 consistently say PR #39's merge commit `1c64437016e139cb85cdcab515b33fbcfd964127` must be on origin/main, require rebasing on it while preserving #37's site/pageDescription changes and these install changes, and stop only if the merge commit is missing from origin/main or overlap conflicts cannot be resolved cleanly. The prerequisite holds: `git ls-remote origin main` returns `1c64437`. The stale open-issue wording in F1 does not change the slice order or stop condition."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Focused verification runs `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` (reproduced 2 files / 19 tests passing), `pnpm docs:build` inspection, and `pnpm check`. Manual QA runs in temporary project and temporary HOME with pinned `skills@1.12.1`, covering `--list`, project and global installs, single-skill and all-skill selection, `--copy`, agent-specific target path checks for `-a opencode` and `-a claude-code`, `list`, `check`, `update -y`, and `remove ... -y`, files and lockfile inspection, and listing-status re-check. Acceptance line 148 and verification line 154 require all six live pages to return HTTP 200 and require the updated Getting Started, Home, Reference, and FAQ content to appear while Skills and Workflow remain intact. Route list in site/src/routes.ts and docs-site.test.ts confirms six pages; `skills find cdierkens` miss and skills.sh HTTP 404 were reproduced this round."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover ticket #37 file overlap with the PR #39 merge prerequisite and clear stop rule, third-party CLI behavior drift with tested version and stop-blocked rule, network or npx unavailability, stale skills.sh directory status with pre-merge re-check, docs-site deployment approval and failure, and scope creep from adjacent distribution candidates. Rollback is explicit and reversible: revert README/site/tests/PLAN/TODO changes and remove the manual validation record before release, with no package, config, generated skill data, or runtime code changes. The stale #37 issue-state wording is recorded as F1 under plan-evidence; risk coverage and stop conditions remain complete."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Line 55 and acceptance line 146 specify the exact TODO.md:154 edit as a checked item for the documented direct skills CLI install path plus a remaining open item covering native Claude plugin manifest or OpenCode catalog decisions, while release tags and vendoring stay open separately at TODO.md:155 and :81. Docs updates cover README, Getting Started, Home, Reference, FAQ, app.ts metadata, readme.test.ts, docs-site.test.ts, docs/PLAN.md distribution table, TODO.md, and the new docs/reports/manual-validation-skills-cli-install.md. The plan preserves ticket #37's merged pageDescription metadata and site updates after rebase. No GLOSSARY.md exists at root and no ADR is required because the change is reversible and fits ADR 0005."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "The plan is new at docs/plans/2026-12-21-direct-skills-install.md with frontmatter title, status: draft, and date: 2026-12-21, matching write-plan rules before approval. No earlier dated record was rewritten; branch feat/direct-skills-install contains the selected discovery commits b29ed80 and 3eedf0d, and ticket #38 carries label stage:plan. Before this report, only the new plan and rounds 1 through 4 reports were untracked. This round writes only the round 5 report and changes no artifact, code, docs, branches, commits, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "location": "docs/plans/2026-12-21-direct-skills-install.md:78,117,141,156,161",
+      "summary": "Location: Approach line 78, Repo facts line 117, Slice behavior line 141, Slice Depends on line 156, and Risk line 161. Trigger: the plan says issue #37 remains open only for its one-business-day production follow-up health check, but issue #37 closed at 2026-12-21T16:46:11Z after explicit human risk acceptance waived that one-business-day health check on 2026-12-21T16:46:08Z (approver Chris, direct instruction \"i don't think we need a one business day check\"). The plan was last modified at 2026-12-21T16:47:07Z, after the closure. Consequence: the plan's tracker-state statement is stale, and an implementer or reviewer may wait for or track a pending follow-up health check on #37 that will not happen; the merge prerequisite, ordering, and stop rule stay valid because they depend only on PR #39's merge commit being on origin/main, which holds. Fix direction: update all five mentions to say PR #39 merged at 1c64437, release and immediate live verification completed on 2026-12-21, and issue #37 closed the same day after explicit human risk acceptance waived the one-business-day health check (or drop the volatile issue-state detail and cite the merge commit only), keeping the rule that the merge commit on origin/main is the prerequisite and stopping only for a missing merge commit or unresolved overlap conflicts.",
+      "evidence": "Plan lines 78, 117, 141, 156, 161. `gh issue view 37 --json state,stateReason,closedAt,labels,comments` returns state CLOSED, stateReason COMPLETED, closedAt 2026-12-21T16:46:11Z, label stage:follow-up, and a closure comment at 2026-12-21T16:46:10Z recording the 16:46:08Z human waiver; an earlier comment at 2026-12-21T16:40:55Z records release, deploy, and immediate live verification complete. `gh api repos/cdierkens/skills/issues/37/events` returns the closed event at 2026-12-21T16:46:12Z by cdierkens. Plan file mtime is 2026-12-21T16:47:07Z. `gh pr view 39 --json state,mergedAt,mergeCommit` returns state MERGED, mergedAt 2026-12-21T16:39:23Z, mergeCommit oid `1c64437016e139cb85cdcab515b33fbcfd964127`; `git ls-remote origin main` returns that same commit."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human-confirmed grilling decisions recorded in the plan reflect the actual planning conversation; no transcript was available to the checker.",
+      "impact": "low",
+      "validation": "Confirm the recorded decisions at plan approval if needed."
+    },
+    {
+      "text": "skills@1.12.1 behavior observed on 2026-12-21 is representative for planning; the CLI may drift in later versions or on other agent targets.",
+      "impact": "medium",
+      "validation": "Re-run the documented commands in the manual validation slice and record the tested version and target paths."
+    },
+    {
+      "text": "Issue #37 is closed with its one-business-day health check waived by human risk acceptance, and the plan's implementation prerequisite remains PR #39's merge commit on origin/main; tracker state may change again but no longer affects this branch.",
+      "impact": "low",
+      "validation": "Re-check origin/main and issue #37 state before editing, and rebase on the merged origin/main as the plan requires."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Directly verified on 2026-12-21: the full revised plan, ticket #38, linked discovery and reports, prior round 1 through round 4 reports, README.md, site pages, site/src/app.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md, TODO.md, ADR 0005, docs/agents/release.md, origin/main commit, PR #39, and issue #37 including its latest release and closure comments and close event. Reproduced skills@1.12.1 `--version` 1.12.1, temp-project and temp-HOME `add cdierkens/skills --skill limited-comments -a opencode --copy -y` writing `.agents/skills/limited-comments/SKILL.md` and `skills-lock.json` pinned to origin/main commit 1c64437, `find cdierkens` returning no results, and skills.sh route HTTP 404; confirmed `pnpm dev validate` reports 15 skills/0 drafts/4 deprecated, `pnpm dev catalog --check` is up to date, and focused readme/docs-site tests pass 2 files / 19 tests. Round 1 findings F1-F5, round 2 F1, round 3 F1, and the release-verification part of round 4 F1 are fixed in substance. Missing audits: none required for the plan checklist. Residual gaps not re-exercised exhaustively this round: global installs, claude-code and combined target installs, full `pnpm check` lint/typecheck/build/docs build, implementation docs/tests, and live deployment. F1 is the directly evidenced stale issue-state wording written after #37 closed; correcting it and re-checking would raise confidence. Confidence 90 is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.confidence": 90,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 1
+  }
+}
