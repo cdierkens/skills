@@ -13,6 +13,25 @@ export function FaqPage<M>(h: Html.H<M>) {
       "Common questions and success checks for installing, linking, and using the skills library.",
     ),
     h.section.children(
+      h.h2("How do I install skills without cloning?"),
+      h.p(
+        "Run npx skills add cdierkens/skills for a project install or npx skills add -g cdierkens/skills for a global install. Add -a <agent> to choose an agent, --skill <name> or --skill '*' to select a subset or all shipped skills, --list to preview, and --copy to force copied files at every target instead of links. Single-target explicit installs (-a opencode or -a claude-code) write copied files into that agent's directory by default. Multi-target or detected-agent installs create canonical copies under .agents/skills/ and symlink other target directories to them. Direct installation needs Node.js with npx and network access.",
+      ),
+      h.p(
+        "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>. list and remove default to project scope; add -g for global installs (npx skills list -g, npx skills remove -g <skill>). check and update auto-detect scope when no flag is given: non-interactive runs use project scope when project skills exist and otherwise global, while interactive update prompts for scope. Use -p to force project scope or -g to force global scope (npx skills check -p, npx skills check -g, npx skills update -p, npx skills update -g). The skills CLI sends anonymous usage telemetry by default. DISABLE_TELEMETRY=1 and DO_NOT_TRACK=1 disable both anonymous telemetry and skills.sh security-audit requests. For a telemetry-only opt-out that keeps security audits enabled, pass --no-telemetry to add, check, update, or remove; list rejects --no-telemetry (listing performs no audit request), so use the environment variables or omit the flag for list.",
+      ),
+      h.p(
+        "As of 2026-12-21, this repository does not appear in skills.sh search, so install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; R16 remains open for other harnesses. See ",
+        h.a
+          .attr("href", githubDocUrl("docs/reports/manual-validation-skills-cli-install.md"))
+          .children("docs/reports/manual-validation-skills-cli-install.md"),
+        " for the tested CLI version and scope.",
+      ),
+      h.p(
+        "Success check: npx skills list shows installed skills, and project skills-lock.json records source, commit, and content hash; global installs use -g and the CLI's global lock.",
+      ),
+    ),
+    h.section.children(
       h.h2("How do I check link freshness?"),
       h.p(
         "Run pnpm dev link --check. It checks whether the local harness target directories match the shipped skill set without changing installed symlinks. It accepts the same target flags and defaults as link, cannot be combined with --force, and never creates target directories or changes files.",

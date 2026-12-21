@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised review-2 spec at docs/specs/2026-12-21-direct-skills-install-review-2.md traces approved plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 and ticket #38 across README.md, site/src/pages/getting-started.ts, site/src/pages/faq.ts, site/src/pages/reference.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, and docs/reports/manual-validation-skills-cli-install.md. It covers accepted findings M1, M2, M3, M4, and M5 from docs/reports/review-change-direct-skills-install-round-2.report.json within approved documentation, static test, and manual validation scope. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision. It documents observed skills@1.12.1 behavior: single-target explicit installs default to copy and multi-target or detected-agent installs use canonical copies plus symlinks (cached dist/_chunks/pipeline.mjs:1027-1029 defaultInstallMode, :1144-1153 resolveInstallMode; output.mjs:162 `copy →` label, :211 copied line, :326 Installed title); --copy forces copy mode; check and update auto-detect project when project skills exist and otherwise global in non-interactive runs with -p/-g forcing scope, while interactive update prompts (update.mjs:666-701, :1964-1968 check sets options.yes); list rejects --no-telemetry with exit 1 and SKILLS_UNKNOWN_OPTION (list.mjs:12-27, args.mjs:38-41, verified live); --no-telemetry disables telemetry while audit remains enabled unless env opt-out (cli.mjs:14-38, audit.mjs:56-65). The spec states no repo behavior change and no new human plan approval is required; skills/sdlc/write-spec/SKILL.md review-fix mode allows behavior/scope-preserving revisions without new approval."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files and sections exist on branch feat/direct-skills-install at HEAD af870482f43af5da15d88b03cb8bc8af48bfbd56: README.md Install for use lines 19-37, site/src/pages/getting-started.ts Install for use and Success check, site/src/pages/faq.ts direct-install section lines 15-33, site/src/pages/reference.ts commands table lines 5-22, src/core/readme.test.ts direct test lines 30-79, src/core/docs-site.test.ts Getting Started/Reference/FAQ tests, and docs/reports/manual-validation-skills-cli-install.md. Prior round 1 F1 is fixed: the reference.ts touchpoint now updates the `npx skills add cdierkens/skills` meaning and test case 4 covers it. Prior F2 is fixed: the manual validation touchpoint now names the real directory `.claude/skills/limited-comments` containing `SKILL.md`, quotes `copy → Claude Code`, `Installed 1 skill`, and `✓ limited-comments (copied)`, and keeps lock installMode difference. Prior F3 is fixed: Reference update meaning and Data shapes qualify non-interactive auto-detection and interactive update prompt."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No runtime data shapes, types, schemas, storage, or migrations change. Required exact documentation phrases at spec lines 70-85 match the prescribed README replacement sentences after backtick stripping and match plain-text Getting Started/FAQ rendering with HTML escaping of < as &lt;. Simulated the README direct-slice edits: all Data shapes phrases, all three boundary regexes for the add code-block lines, the exact `Manage installed skills with ...` sentence, and retained -y/audit/listing/R16 validation phrases are present. Reference add/check/update meanings at lines 83-85 match the touchpoint text exactly; the add meaning includes escaped `-a <agent>` and `--skill <name>` for HTML tests. FAQ success check line 82 aligns source, commit, and content hash plus global lock with Getting Started. Prior F4 casing is fixed: Data shapes line 76 and test case line 94 both use lowercase `interactive update prompts for scope`."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-5 map to M1-M5. Focused baseline `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` reproduced 2 files / 21 tests passing at HEAD af87048. New assertions target absent copy/link, scope auto-detect/-p/-g, telemetry qualification, default copy/symlink, FAQ success-check, and Reference meaning wording, so tests fail before implementation. Boundary regex assertions for the three add lines, exact Getting Started code block, exact lifecycle sentence, and FAQ exact add/lifecycle sentences address M4 and M3. Prior F4 is fixed in test case 2 line 94. Prior F5 is fixed in test case 3 line 99: it now states the exact add sentence and scoped R16 phrase are existing removal guards, while the test fails before implementation on the missing new lifecycle, copy/scope/telemetry, and success-check wording. Current faq.ts:18 and :24 confirm those existing strings. FAQ success check is scoped and asserted. Test case 5 updates manual validation evidence with grep/reading and no network in pnpm check."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Repository commands exist and are valid: focused vitest reproduced 2 files / 21 tests passing; `pnpm docs:build` and `pnpm check` are package scripts. Ran live `npx --yes skills@1.12.1 list --no-telemetry` in a temp HOME/project: exit 1 with `Error: [SKILLS_UNKNOWN_OPTION] Unknown option: --no-telemetry`. Cached skills@1.12.1 source confirms check/update parse -p/-g/--no-telemetry, non-interactive resolve selects project when hasProjectSkills() is true else global, check forces options.yes, interactive update prompts, list/remove default project, single-target installs default to copy with lock installMode omitted while explicit --copy records installMode copy, and output prints `copy →`, `Installed 1 skill`, and `limited-comments (copied)`. Spec verification lines 112-116 cover reconfirming default vs --copy entry type, global-only check/update auto-detection, project selection, -p/-g forcing, and list --no-telemetry exit code. Prior F2 wording is corrected in both touchpoint and verification."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec updates README, Getting Started, FAQ, Reference add/check/update meanings, README/docs-site tests, and docs/reports/manual-validation-skills-cli-install.md, with no generated catalog, shipped skill, eval, package, config, workflow, or TODO change beyond the review-1 date already present at TODO.md:5. Rollback reverts this review-fix commit and changes original active review-1 spec status to superseded only after this revision passes challenge. Prior F1 add-row meaning is now included in touchpoint, Data shapes, and Reference test. Prior F2 manual validation entry-type output and directory wording is corrected. Prior F3 Reference update interactive scope wording is corrected."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays inside approved plan behavior and ticket #38. Changes are documentation, static tests, and manual validation evidence only, with no runtime, package, catalog, skill, eval, workflow, deploy, DNS, or new product behavior change. The spec limits M2 and M5 wording to observed skills@1.12.1 behavior and notes no repo behavior change. Stop points remain explicit for behavior/scope changes, CLI contradictions beyond wording, and release approval or credentials."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at spec lines 129-131. All five prior round 1 findings F1-F5 are fixed mechanically inside the revision. No unresolved product, scope, behavior, or hard-to-reverse decision needs routing to write-plan. Stop points at lines 125-127 remain explicit for M1-M5 scope or behavior changes, observed CLI contradictions, and release approval or credentials."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-2.md is a new dated revision with title, status: draft, date: 2026-12-21, and `Supersedes: docs/specs/2026-12-21-direct-skills-install-review-1.md` at lines 1-6. The prior active review-1 spec body is unchanged and remains status: active at HEAD af87048; original spec is superseded. Ticket #38 is OPEN with label stage:review (read via gh JSON) and its body has not yet been updated for review round 2, which is post-pass handoff work. Only round 1 report exists for artifact key 2026-12-21-direct-skills-install-review-2, so this is round 2. Only this report was written; artifact, repo, and tracker state were not modified."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Accepted findings M1-M5 in docs/reports/review-change-direct-skills-install-round-2.report.json and the approved plan define review-fix scope; documentation, static test, and manual validation corrections stay within approved plan behavior and need no new human plan approval.",
+      "impact": "low",
+      "validation": "Spec Source lines 12-17 and Change summary line 21 match M1-M5; plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 covers README/site docs/tests/manual validation; skills/sdlc/write-spec/SKILL.md review-fix mode allows a revision without new plan approval when findings stay in scope."
+    },
+    {
+      "text": "Cached skills@1.12.1 package source and prior live observations represent the tested CLI version; implementation manual QA in temp HOME/project will reconfirm entry-type, output, and scope observations recorded in the manual validation report.",
+      "impact": "medium",
+      "validation": "Inspected cached skills@1.12.1 dist/_chunks pipeline.mjs, update.mjs, list.mjs, remove.mjs, args.mjs, output.mjs, audit.mjs, telemetry.mjs, cli.mjs, discovery.mjs and docs; ran live temp-HOME/project list --no-telemetry for exit code and diagnostic; spec verification lines 112-116 require fresh temp-HOME/project runs."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Read in fresh context on 2026-12-21: full review-2 spec, superseded review-1 spec, original spec, review round 1 and round 2 reports, ticket #38 via gh JSON, approved plan, plan challenge round 6 (pass/proceed, 93), original spec challenge round 3 (pass/proceed, 92), review-1 spec challenge rounds 1-3 (round 3 pass/proceed, 90), prior challenge report docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-review-2-round-1.report.json, README.md, site/src/pages/getting-started.ts, faq.ts, reference.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/reports/manual-validation-skills-cli-install.md, TODO.md, docs/PLAN.md, docs/SDLC.md, skills/sdlc/write-spec/SKILL.md, src/core/contracts/report.ts, and cached skills@1.12.1 dist source. Verified branch feat/direct-skills-install HEAD af870482f43af5da15d88b03cb8bc8af48bfbd56 and prior untracked state; built no repo outputs. Reproduced focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` (2 files / 21 tests passing). Ran live `npx --yes skills@1.12.1 list --no-telemetry` in temp HOME/project to confirm exit 1 with SKILLS_UNKNOWN_OPTION. Inspected update.mjs/list.mjs/remove.mjs/args.mjs/pipeline.mjs/output.mjs/audit.mjs/telemetry.mjs/cli.mjs/discovery.mjs for scope auto-detection, -p/-g, --no-telemetry and audit policy, default copy versus symlink behavior, lock installMode handling, and output strings. Verified prior findings F1-F5 are fixed. Missing audits: none required for the spec checklist; no documented calibration exists for this skill version, model, and harness. Residual risks: third-party CLI version drift, interactive TTY update prompt path confirmed from source but not exercised live, full pnpm check not re-run because it writes build outputs, implementation-time manual QA for entry type and auto-detect scope runs not executed by this checker, and live deployment remains later-stage approval-gated work. Running implementation focused tests and full pnpm check plus refreshed temp-HOME manual validation would raise confidence. Confidence 90 is above the default 80 progression threshold.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 90,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 0,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

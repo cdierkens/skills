@@ -180,13 +180,20 @@ describe("docs site", () => {
   it("renders landing purpose, stage summary, and primary quickstart links", () => {
     const html = readPage("index.html");
     expect(html).toContain("Personal agent skills library");
+    expect(html).toContain("Dierkens Agent Skills");
     expect(html).toContain("eight-stage lifecycle");
     expect(html).toContain("discover/ticket -&gt; plan -&gt; spec -&gt; implement");
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
     expect(html).toContain(
-      "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+      "Public docs for Dierkens Agent Skills, a personal agent skills library with direct skills CLI installation, an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+    );
+    expect(html).toContain(
+      "Install the shipped skills with the skills CLI, or clone the repo to link and verify local development.",
+    );
+    expect(html).not.toContain(
+      "Check prerequisites, clone the repo, install, link, and verify your local setup.",
     );
     expect(html).toContain("product, scope, behavior, or hard-to-reverse decisions escalate to the human");
     expect(html).not.toContain("product or hard-to-reverse decisions escalate");
@@ -198,7 +205,7 @@ describe("docs site", () => {
     const descriptions = [
       {
         description:
-          "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+          "Public docs for Dierkens Agent Skills, a personal agent skills library with direct skills CLI installation, an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
         file: "index.html",
       },
       {
@@ -208,13 +215,18 @@ describe("docs site", () => {
       },
       {
         description:
-          "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
+          "Troubleshooting and success checks for direct installation, link freshness, collisions, harness compatibility, and the ticket lifecycle.",
         file: "faq.html",
       },
       {
         description:
-          "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
+          "CLI and direct install commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
         file: "reference.html",
+      },
+      {
+        description:
+          "Direct skills CLI installation, local clone and link setup, prerequisites, harness targets, and success checks for Dierkens Agent Skills.",
+        file: "getting-started.html",
       },
     ] as const;
     for (const item of descriptions) {
@@ -230,15 +242,67 @@ describe("docs site", () => {
 
   it("renders getting started prerequisites, commands, targets, project scope, and success checks", () => {
     const html = readPage("getting-started.html");
+    const directInstall = html.indexOf("Install for use");
+    const localDevelopment = html.indexOf("Clone for local development");
+    expect(directInstall).toBeGreaterThan(-1);
+    expect(localDevelopment).toBeGreaterThan(directInstall);
+    expect(html).toContain(
+      "<pre><code>npx skills add cdierkens/skills\nnpx skills add -g cdierkens/skills\nnpx skills add cdierkens/skills --list</code></pre>",
+    );
     for (const text of [
       "Node.js 24.11.1",
       "Node.js 22",
+      "Node.js with npx and network access",
+      "Install the shipped skills with the skills CLI, or clone the repository to link and verify local development.",
       `git clone ${siteConfig.repositoryUrl}.git`,
       "cd skills",
       "pnpm install",
       "pnpm dev link",
       "pnpm dev link --check",
       "pnpm dev validate",
+      "npx skills add cdierkens/skills",
+      "npx skills add -g cdierkens/skills",
+      "npx skills add cdierkens/skills --list",
+      "-a &lt;agent&gt;",
+      "-a opencode",
+      "-a claude-code",
+      "--skill &lt;name&gt;",
+      "--skill '*'",
+      "--copy",
+      "-y",
+      "./.agents/skills/",
+      "./.claude/skills/",
+      "~/.agents/skills/",
+      "~/.claude/skills/",
+      "skills-lock.json",
+      "record source, commit, and content hash",
+      "Single-target explicit installs (-a opencode or -a claude-code) write copied files into that agent's directory by default.",
+      "Multi-target or detected-agent installs create canonical copies under .agents/skills/ and symlink other target directories to them.",
+      "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove &lt;skill&gt;.",
+      "list and remove default to project scope; add -g for global installs",
+      "check and update auto-detect scope when no flag is given",
+      "non-interactive runs use project scope when project skills exist and otherwise global",
+      "interactive update prompts for scope",
+      "npx skills list -g",
+      "npx skills check -p",
+      "npx skills check -g",
+      "npx skills update -p",
+      "npx skills update -g",
+      "npx skills remove -g &lt;skill&gt;",
+      "DISABLE_TELEMETRY=1",
+      "DO_NOT_TRACK=1",
+      "disable both anonymous telemetry and skills.sh security-audit requests",
+      "pass --no-telemetry to add, check, update, or remove",
+      "list rejects --no-telemetry",
+      "listing performs no audit request",
+      "use the environment variables or omit the flag for list",
+      "keeps security audits enabled",
+      "-y only for trusted sources or automation",
+      "skips all confirmation prompts, including security-risk warnings",
+      "As of 2026-12-21",
+      "does not appear in skills.sh search",
+      "R16",
+      "docs/reports/manual-validation-skills-cli-install.md",
       "--target",
       "--all-targets",
       "--project",
@@ -273,6 +337,15 @@ describe("docs site", () => {
     expect(projectSection).toContain("local dev links");
     expect(projectSection).toContain("should not be committed");
     expect(projectSection).toContain("--target with --project");
+    const successCheck = sectionFor(html, "Success check");
+    for (const text of [
+      "Direct install: npx skills list shows installed skills, and project skills-lock.json records source, commit, and content hash; global installs use -g and the CLI's global lock.",
+      "Local development: pnpm dev link --check exits 0",
+      "Local development: pnpm dev validate prints",
+      "Local development: pnpm dev catalog --check exits 0",
+    ]) {
+      expect(successCheck).toContain(text);
+    }
   });
 
   it.effect("renders the generated skills catalog and derived counts across pages", () =>
@@ -435,6 +508,16 @@ describe("docs site", () => {
       "pnpm dev link --check",
       "pnpm docs:dev",
       "pnpm docs:build",
+      "npx skills add cdierkens/skills",
+      "npx skills list",
+      "npx skills check",
+      "npx skills update",
+      "npx skills remove",
+      "Install shipped skills without cloning this repo. Add -g for global, -a &lt;agent&gt; for a target, --skill &lt;name&gt; for a subset, --list to preview, or --copy to force copied files at every target. Single-target explicit installs copy files into that agent's directory by default; multi-target or detected-agent installs create canonical .agents/skills/ copies and symlink other target directories.",
+      "List installed project skills and status. Add -g to list global skills.",
+      "Check installed skills for upstream updates and local changes. Auto-detects project when project skills exist, otherwise global; use -p or -g to force scope.",
+      "Update installed skills from tracked sources. Auto-detects project when project skills exist, otherwise global in non-interactive runs; interactive update prompts for scope; use -p or -g to force scope.",
+      "Remove an installed project skill. Add -g to remove a global skill.",
       "skills/&lt;bucket&gt;/&lt;id&gt;/SKILL.md",
       "bootstrap",
       "engineering",
@@ -485,6 +568,50 @@ describe("docs site", () => {
 
   it("renders FAQ troubleshooting, collision handling, harness compatibility, and route choice success checks", () => {
     const html = readPage("faq.html");
+    const directInstall = sectionFor(
+      html,
+      "How do I install skills without cloning?",
+    );
+    expect(directInstall).toContain(
+      "Run npx skills add cdierkens/skills for a project install or npx skills add -g cdierkens/skills for a global install.",
+    );
+    for (const text of [
+      "How do I install skills without cloning?",
+      "npx skills add cdierkens/skills",
+      "npx skills add -g cdierkens/skills",
+      "-a &lt;agent&gt;",
+      "--skill &lt;name&gt;",
+      "--list",
+      "--copy",
+      "Node.js with npx and network access",
+      "Single-target explicit installs (-a opencode or -a claude-code) write copied files into that agent's directory by default.",
+      "Multi-target or detected-agent installs create canonical copies under .agents/skills/ and symlink other target directories to them.",
+      "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove &lt;skill&gt;.",
+      "list and remove default to project scope; add -g for global installs",
+      "check and update auto-detect scope when no flag is given",
+      "non-interactive runs use project scope when project skills exist and otherwise global",
+      "interactive update prompts for scope",
+      "npx skills list -g",
+      "npx skills check -p",
+      "npx skills check -g",
+      "npx skills update -p",
+      "npx skills update -g",
+      "npx skills remove -g &lt;skill&gt;",
+      "DISABLE_TELEMETRY=1",
+      "DO_NOT_TRACK=1",
+      "disable both anonymous telemetry and skills.sh security-audit requests",
+      "pass --no-telemetry to add, check, update, or remove",
+      "list rejects --no-telemetry",
+      "listing performs no audit request",
+      "use the environment variables or omit the flag for list",
+      "As of 2026-12-21",
+      "does not appear in skills.sh search",
+      "R16 remains open for other harnesses",
+      "Success check: npx skills list shows installed skills, and project skills-lock.json records source, commit, and content hash; global installs use -g and the CLI's global lock.",
+      "docs/reports/manual-validation-skills-cli-install.md",
+    ]) {
+      expect(directInstall).toContain(text);
+    }
     for (const text of [
       "link freshness",
       "pnpm dev link --check",

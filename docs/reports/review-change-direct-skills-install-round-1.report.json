@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38 feat/direct-skills-install docs: document direct skill installation through the skills CLI (review round 1)",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/direct-skills-install HEAD matched reviewed commit f9c6dcadc3430da856762ce114b58c280ad3f155; origin/main matched 5b911de7563b7afa506f75929221b13da5c76f03; merge-base equals origin/main."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` on feat/direct-skills-install at f9c6dcadc3430da856762ce114b58c280ad3f155 was empty before this report was written. After writing only this report, the only untracked path is the allowed exact docs/reports/*.report.json path."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 at docs/reports/challenge-artifact-plan-2026-12-21-direct-skills-install-round-6.report.json records outcome pass, recommendation proceed, confidence 93, no findings, no missing audits. Spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-round-3.report.json records outcome pass, recommendation proceed, confidence 92, no findings, no missing audits. Both are at or above threshold 80."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lens reports ran against ticket #38, approved plan docs/plans/2026-12-21-direct-skills-install.md, approved spec docs/specs/2026-12-21-direct-skills-install.md, checker reports, full diff 5b911de...f9c6dcadc3430da856762ce114b58c280ad3f155, and repo access: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, and security-data-safety. No risk-specific lens was added because the change touches documentation, site copy, and static tests only, with no payment, auth, public API, migration, or deploy surface."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens 1 reported no findings. Verified README Install for use before Local development with project and global commands, flags, paths, lockfile notes, telemetry note, dated skills.sh status, R16 scope, and validation link; Getting Started, Home, Reference, FAQ, and app.ts metadata match the spec text; docs/PLAN.md:245 and TODO.md:154-155 match required edits; manual validation record exists; `pnpm check` passed. Accepted wording, test-assertion, and validation-coverage gaps are tracked under the other concerns."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Accepted F2 (Getting Started has no direct-install success check while FAQ does) and F5 (TODO last-updated date stale after edit). Rejected F1, F3, and F4 with reasons and evidence under judge-rejections."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted T1 (manual validation omits primary bare command, default link mode, and detection-selected target), T2 (README -y and R16 assertions pass on pre-existing text outside the new section), and T3 (FAQ R16 assertion passes on the pre-existing harness paragraph). Focused tests pass 2 files / 21 tests, but the named assertions are page-global or token-substring checks."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Accepted S1 (DISABLE_TELEMETRY/DO_NOT_TRACK also disable skills.sh security audits, docs describe telemetry only, validation ran with both set), S2 (lifecycle commands omit -g for global installs), and S3 (docs describe -y only as noninteractive without noting it skips security-risk confirmations). Verified against cached skills@1.12.1 package docs and dist source."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge received diff, ticket #38, approved plan, approved spec, checker reports, and all four lens reports. Adjudicated 11 reported findings with no exact duplicates merged: accepted 8 with fix dispositions (S1, S2, S3, T1, T2, T3, F2, F5), rejected 3 (F1, F3, F4) with reasons, and returned outcome partial, recommendation revise, confidence 90, humanReview.required false. Judge independently inspected README, site pages, app metadata, tests, TODO, PLAN, manual validation report, temp validation outputs and lockfiles, cached skills@1.12.1 package source/docs, and ran focused Vitest plus pnpm check."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected F1 duplicate agent-name mapping at site/src/pages/getting-started.ts:48,12,81-113, site/src/pages/faq.ts:18,53-59, README.md:29,98-108 (reason: tool boundary is explicit; `-a opencode` is the community skills CLI and `--target opencode` is pnpm dev link, sections name both tools and show accurate per-tool paths confirmed by validation lines 13-17, so the wrong-directory risk is a hypothetical clarity preference within spec-prescribed content; evidence: README.md:21,29,98-108, getting-started.ts:37-65,72-112, faq.ts:15-33,52-59). Rejected F3 CLI contract duplication at README.md:19-35, getting-started.ts:37-63, faq.ts:15-33, docs/PLAN.md:245, readme.test.ts:38-68, docs-site.test.ts:253-278,519-536 (reason: approved spec explicitly requires the exact strings on these surfaces and deterministic tests for them, the repo has no shared docs-copy module pattern, and centralizing site copy would not cover README/PLAN/tests while adding abstraction beyond ticket scope; static tests already fail on missing required strings; evidence: spec lines 39-48,69-91, existing page structure). Rejected F4 mixed-CLI Reference table at site/src/pages/reference.ts:5-22,37-41 and site/src/app.ts:31 (reason: approved spec explicitly requires adding these rows to the existing commands table, the command column and grouping separate `npx skills` from `pnpm dev`, the first meaning states it installs without cloning this repo, and Reference metadata already says CLI and direct install commands; splitting is presentation preference, not a supported defect; evidence: spec lines 26,56-61,86, reference.ts:5-22,37-55, app.ts:31, docs-site.test.ts:447-478)."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "Independently ran `pnpm check` on f9c6dcadc3430da856762ce114b58c280ad3f155; exited 0: eslint, tsc, site typecheck, Vite docs build, Vitest 21 files / 168 tests plus ESLint rules test, build of 6 skill bundles, validate 15 skill(s), 0 draft(s), 4 deprecated, catalog up to date (15 skill(s)), and skills/drafts clean. Also ran focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts`, 2 files / 21 tests passed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Docs present DISABLE_TELEMETRY=1 and DO_NOT_TRACK=1 as telemetry-only opt-outs, but in skills@1.12.1 both variables also disable skills.sh security audits; validation ran with both variables set without noting audit suppression. State that the env vars disable telemetry and security audits, document the verified --no-telemetry flag for telemetry-only opt-out, and record audit suppression in validation scope.",
+      "evidence": "README.md:33, site/src/pages/getting-started.ts:54, and site/src/pages/faq.ts:21 say the env vars disable anonymous telemetry only. docs/reports/manual-validation-skills-cli-install.md:7 says all commands set both env vars and lists no audit limitation. Cached skills@1.12.1 docs/troubleshooting.md:36-37,63 says both variables disable telemetry and security audits; README.md:99 says the same; dist/_chunks/audit.mjs:57-65 gates isAuditEnabled on those env vars; dist/cli.mjs:167 and dist/_chunks/add.mjs:904,957 expose --no-telemetry for per-invocation telemetry opt-out.",
+      "location": "README.md:33, site/src/pages/getting-started.ts:54, site/src/pages/faq.ts:21, docs/reports/manual-validation-skills-cli-install.md:7"
+    },
+    {
+      "id": "S2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Lifecycle commands are documented only in project-scope form immediately after documenting global installs, so global users get wrong or failed behavior from list/check/update/remove. Document global forms (list -g, check -g, update -g, remove -g <skill>) or state that default scope is project and -g is required, and add global lifecycle coverage to validation.",
+      "evidence": "README.md:33, site/src/pages/getting-started.ts:54, site/src/pages/faq.ts:21, and site/src/pages/reference.ts:7-10 list npx skills list/check/update/remove <skill> with no -g or scope caveat, while README.md:25 and getting-started.ts:44 document global installs with -g. Cached skills@1.12.1 docs/commands.md:145-156 shows `npx skills ls -g`, :214-237 shows `npx skills remove --global my-skill`, and :191-193 shows update -g/--global; dist/_chunks/list.mjs:48,96 defaults to project scope with a hint to use -g; dist/_chunks/remove.mjs:119,196-197 defaults to project and fails for globally tracked skills; dist/_chunks/update.mjs:668-700 selects project when project skills exist under -y or non-TTY. Validation report line 18 covers only project lifecycle.",
+      "location": "README.md:33, site/src/pages/getting-started.ts:54, site/src/pages/faq.ts:21, site/src/pages/reference.ts:7-10, docs/reports/manual-validation-skills-cli-install.md:18"
+    },
+    {
+      "id": "S3",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Docs describe -y only as noninteractive use without stating that it skips security-risk confirmation prompts and allows installs with critical risk findings that fail closed without -y in a non-TTY. Qualify -y as skipping all confirmations including security-risk warnings, recommend it only for trusted sources or automation with that caveat, or omit -y from consumer guidance.",
+      "evidence": "README.md:31 and site/src/pages/getting-started.ts:51 say only `-y for noninteractive runs`. Cached skills@1.12.1 docs/commands.md:68 describes -y as skip confirmation prompts and :203 says flagged updates warn and install with -y or no TTY; docs/commands.md:72,197 list --bypass-audit separately. dist/_chunks/add.mjs:377,689-700 sets explicitYes from -y and skips the critical-audit fail-closed branch when explicitYes is true, then confirmProceed returns immediately; dist/_chunks/update.mjs:603-616 and dist/_chunks/audit.mjs:277-292 do the same for flagged updates, while noninteractive runs without -y fail closed on critical findings.",
+      "location": "README.md:31, site/src/pages/getting-started.ts:51"
+    },
+    {
+      "id": "T1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Manual validation never runs the primary documented bare install, default link mode, or detection-selected target; every install uses explicit -a and --copy -y. Run bare `npx --yes skills@1.12.1 add cdierkens/skills -y` and a bare global form in temp HOME and temp project, record paths, symlinks, and lockfile, or state the limitation and narrow the docs claims.",
+      "evidence": "docs/reports/manual-validation-skills-cli-install.md:5,13-17 lists only commands with -a opencode or -a claude-code and --copy -y; temp validation lockfiles all contain `\"installMode\": \"copy\"` and no default-link symlink result is recorded; scope limitations at :38-44 do not disclose missing bare command, link default, or detection-selected target coverage. Docs show bare commands and claims at README.md:24,29,31, getting-started.ts:44,48,51, and faq.ts:18, including linking default and agent detection.",
+      "location": "docs/reports/manual-validation-skills-cli-install.md:5-7,12-18,38-44; README.md:24,29,31; site/src/pages/getting-started.ts:44,48,51"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). The new README test's `-y` and `R16` assertions pass on pre-existing README text outside the direct-install section, so removing them from the new section would not fail the test. Assert unique new phrases or slice README from `### Install for use` to `### Local development`, and use a token-aware regex for the short -y flag.",
+      "evidence": "src/core/readme.test.ts:48 asserts readme contains `-y`, which already matches `--yes` at README.md:166 and :176; line 64 asserts `R16`, which already matches the OpenCode smoke paragraph at README.md:110; the test loops over the whole README instead of the new section. Spec test case 1 requires the new direct-install section to carry these strings.",
+      "location": "src/core/readme.test.ts:48,64"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). The FAQ test's R16 assertion is page-global and cannot detect removal of R16 from the new direct-install answer because the existing harness paragraph also contains R16. Scope the assertion with sectionFor(html, \"How do I install skills without cloning?\") and assert a unique new phrase such as `R16 remains open for other harnesses`.",
+      "evidence": "src/core/docs-site.test.ts:535 asserts faqHtml contains `R16`, and :546 asserts `risk R16 remains open` from the pre-existing harness answer at site/src/pages/faq.ts:58; the new answer at faq.ts:24 says `R16 remains open for other harnesses`, so deleting that phrase from the new answer would still pass the test. Spec test case 5 requires R16 in the FAQ direct-install content.",
+      "location": "src/core/docs-site.test.ts:535,546; site/src/pages/faq.ts:24,58"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Getting Started has no success check for the primary direct-install path; its Success check section lists only pnpm dev commands, implying a clone is needed, while FAQ already gives a direct-install success check. Add a direct-install success check (npx skills list, skills-lock.json source/commit record, global lock note) and label the existing checks as local-development checks.",
+      "evidence": "site/src/pages/getting-started.ts:120-132 lists only pnpm dev link --check, pnpm dev validate, and pnpm dev catalog --check under the generic Success check heading; site/src/pages/faq.ts:30-32 gives `Success check: npx skills list shows the installed skills, and the project skills-lock.json records the source and commit.` Spec line 24 required preserving existing Success check content, so the gap is a spec-level completeness issue within the approved docs scope.",
+      "location": "site/src/pages/getting-started.ts:120-132; site/src/pages/faq.ts:30-32"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). TODO.md was edited on 2026-12-21 but its header still says `Last updated: 2026-12-20`. Update the date to 2026-12-21.",
+      "evidence": "TODO.md:5 reads `Last updated: 2026-12-20`; the diff changes TODO.md:154-155 on commit f9c6dcadc3430da856762ce114b58c280ad3f155 dated 2026-12-21, and the spec touchpoint requires two replacement items at TODO.md:154.",
+      "location": "TODO.md:5"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "skills@1.12.1 CLI behavior was verified against the cached package in the npx cache (README, docs, and dist source) rather than live network runs, matching the version pinned in the implementation validation report.",
+      "impact": "medium",
+      "validation": "Accepted security and validation findings cite cached skills@1.12.1 docs/commands.md, docs/troubleshooting.md, README.md, and dist/_chunks sources; later CLI versions could change flags or audit behavior and need re-validation."
+    },
+    {
+      "text": "Release deployment, live-page HTTP 200 checks, and the one-business-day follow-up remain later-stage work under docs/agents/release.md and are outside this review.",
+      "impact": "low",
+      "validation": "Plan and spec defer deploy and live verification to explicit release approval; this review found no deploy or configuration changes in the diff."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.9,
+    "basis": "Reviewed ticket #38, active plan, active spec, passing plan challenge round 6 (confidence 93), passing spec challenge round 3 (confidence 92), full 30-file diff 5b911de...f9c6dcadc3430da856762ce114b58c280ad3f155, README, site pages, app metadata, tests, docs/PLAN.md, TODO.md, manual validation report, and temp validation outputs and lockfiles. Verified CLI contract details in cached skills@1.12.1 package docs and source, ran focused Vitest (2 files / 21 tests) and full pnpm check (21 files / 168 tests plus rules, build, validate, catalog, generated checks) green. Adjudicated all 11 lens findings into 8 accepted fixes (S1, S2, S3, T1, T2, T3, F2, F5) and 3 rejections (F1, F3, F4). No missing audits. Residual risk is third-party CLI drift, unverified bare/default-link CLI runs in the validation record, live docs deployment at release, and human judgment on low-impact doc wording. Running bare and default-link CLI validation in temp HOME and project, re-checking skills.sh status before merge, and post-deploy live page verification would raise confidence. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 11,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 8,
+    "review.findings_rejected": 3,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

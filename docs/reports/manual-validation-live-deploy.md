@@ -44,5 +44,5 @@ A first `pnpm exec alchemy deploy --stage prod` without `--yes` made no changes 
 
 - This deploy served the state of `main` at `1c33109`; it did not include the local `feat/grilling-decisions-overview` branch.
 - The deployed Reference page still contained the pre-deploy status text. A follow-up docs change records this deployment and redeploys the refreshed site.
-- Rollback after a deploy is to redeploy a reverted revision or, with explicit approval and a reviewed plan, remove the prod stage resources with `pnpm exec alchemy destroy --stage prod`.
+- Rollback after a deploy is to redeploy a reverted revision or, with explicit approval and a reviewed plan, remove the prod stage resources with `pnpm exec alchemy destroy --stage prod --yes` (or omit `--yes` in an interactive shell, per `docs/agents/release.md`).
 - No test, CI job, or package script invokes deploy or changes DNS.

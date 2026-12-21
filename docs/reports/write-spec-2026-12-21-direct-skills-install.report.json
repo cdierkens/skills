@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-direct-skills-install.md is active, approved 2026-12-21, and plan challenge round 6 passed at confidence 93 with no missing audits. Branch feat/direct-skills-install is rebased onto origin/main 5b911de which contains PR #39 1c64437 and PR #40 brand rename."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "docs/reports/challenge-artifact-plan-2026-12-21-direct-skills-install-round-6.report.json outcome pass, recommendation proceed, confidence 93, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec cites current README.md, site/src/pages/{getting-started,home,reference,faq}.ts, site/src/app.ts, src/core/{readme,docs-site}.test.ts, docs/PLAN.md, TODO.md, docs/agents/release.md, and the manual validation report path; verified against origin/main 5b911de brand strings and existing assertions."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Concrete touchpoints cover README, four site pages plus app metadata, two test files, docs/PLAN.md, TODO.md, and docs/reports/manual-validation-skills-cli-install.md; no runtime code, catalog, package, or workflow changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Six numbered cases specify exact built-HTML escaping, ordering, command/path/lockfile/telemetry/listing assertions, full Reference meanings, FAQ lifecycle assertions, brand preservation, and unchanged catalog/runtime tests."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Focused Vitest files, docs build, pnpm check, temp-HOME/temp-project skills@1.12.1 manual commands (single-skill, all-15, global, agent paths, lifecycle, listing), and release-only deploy/live-page checks are named."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec mechanically translates the approved plan and stays inside docs/tests/evidence; branch base update to origin/main 5b911de preserves PR #39 and PR #40 facts without changing plan behavior. No open gaps."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Every manual QA command must run with npx --yes skills@1.12.1 in temporary HOME and project directories so the recorded version remains consistent and no real home or repo state is mutated.",
+      "impact": "medium",
+      "validation": "Implementation and verification run the named commands and record outputs in docs/reports/manual-validation-skills-cli-install.md."
+    },
+    {
+      "text": "Release deployment of the refreshed site still requires explicit release approval and Cloudflare credentials under docs/agents/release.md.",
+      "impact": "medium",
+      "validation": "Release stage checks approval, deploys, and verifies live pages separately after merge."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 3 passed at confidence 92 with no findings and no missing audits; human spec approval recorded 2026-12-21. Repo files, tests, origin/main 5b911de ancestry, PR #39/#40 changes, and temp-HOME skills@1.12.1 CLI behavior were verified; implementation, full pnpm check, end-to-end lifecycle QA, and live deployment remain later-stage work. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 6,
+    "spec.touchpoints": 11,
+    "spec.confidence": 92,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

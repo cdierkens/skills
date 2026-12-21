@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38 feat/direct-skills-install docs: document direct skill installation through the skills CLI (review round 2)",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/direct-skills-install HEAD matched reviewed commit af870482f43af5da15d88b03cb8bc8af48bfbd56. Merge-base with origin/main is 5b911de7563b7afa506f75929221b13da5c76f03; local origin/main advanced to aad425c01f4622a69155712808a1d040e37ea033 (favicon PR #41, outside this diff), so reviewed diff remains 5b911de...af87048."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written and remained empty after `pnpm check`. After writing this report, the only untracked path is the allowed exact docs/reports/review-change-direct-skills-install-round-2.report.json path."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 at docs/reports/challenge-artifact-plan-2026-12-21-direct-skills-install-round-6.report.json recorded pass/proceed, confidence 93, no findings, no missing audits. Original spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-round-3.report.json recorded pass/proceed, confidence 92, no missing audits. Review-fix spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-21-direct-skills-install-review-1-round-3.report.json recorded pass/proceed, confidence 90, no missing audits. All exceed threshold 80."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lens reports ran against ticket #38 (via gh), approved plan docs/plans/2026-12-21-direct-skills-install.md, active review-fix spec docs/specs/2026-12-21-direct-skills-install-review-1.md, superseded original spec, checker reports, implement report, manual validation report, and full diff 5b911de...af870482f43af5da15d88b03cb8bc8af48bfbd56: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, and security-data-safety. No risk-specific lens was added because the change is documentation, site copy, static tests, and manual validation only, with no runtime, package, catalog, deploy, auth, payment, or migration surface."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Accepted M1 (B1 + S2: generic --no-telemetry guidance is rejected by `skills list`) and M2 (B2 + AM2 + T1: manual validation omits the required single-target default symlink-versus-copy observation and public docs frame --copy as copy instead of linking although single-target explicit installs default to copy). Independent source inspection of cached skills@1.12.1 confirmed list.mjs:12-27 accepts only -g/-p/--json/--no-config/-a, pipeline.mjs:1027-1029 returns copy mode when targets share one base directory, and pipeline.mjs:1144-1153 omits installMode from the lock in that implicit copy case. Accepted M5 also records the check/update default-scope inaccuracy under the security-data-safety concern."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Accepted M2 (shared with behavior-plan-conformance and tests-edge-cases: same CLI default-mode behavior is framed inconsistently across README, Getting Started, FAQ, Reference, and manual validation) and M3 (FAQ direct-install success check says project skills-lock.json records source and commit while README and Getting Started say source, commit, and content hash plus a global lock note, and docs-site test does not assert FAQ success-check text)."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted M2 (T1: manual validation line 16 records only installMode lock differences for single-target default versus --copy, not directory-versus-symlink entry type required by review-fix spec line 53) and M4 (T2: bare project-scope command assertions pass on --list and -g variants). Focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` passed 2 files / 21 tests, and an in-memory mutation removing the bare README add line and all four bare lifecycle command mentions still left the assertion substring checks passing."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Accepted M1 (B1 + S2: --no-telemetry documentation fails with SKILLS_UNKNOWN_OPTION exit 1 on documented `npx skills list`) and M5 (S1: all four public surfaces say lifecycle commands default to project scope, but cached skills@1.12.1 update.mjs:677-701 with check forcing options.yes at :1964-1968 selects global when hasProjectSkills() is false, so check and update auto-detect other than the documented blanket default; list and remove do default project)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read the skill rules, repo AGENTS, ticket #38 via gh, plan, superseded spec, active review-fix spec, plan/spec checker reports, round 1 review report, implement report, manual validation report, current README/site pages/tests, full diff 5b911de...af87048, origin/main aad425c, and cached skills@1.12.1 source. Adjudicated 8 reported findings into 5 accepted findings (M1-M5) after merging 3 duplicate reports, rejected 0, and assigned final severity and disposition: M1 medium/fix, M2 medium/fix, M3 low/fix, M4 low/fix, M5 low/fix. Returned partial/revise, confidence 92, humanReview.required false."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings were rejected as weak, unsupported, or hypothetical. Three duplicate reports were merged into surviving findings with matching evidence: S2 (site pages --no-telemetry wording) merged into B1 at README.md:35, site/src/pages/getting-started.ts:57, site/src/pages/faq.ts:21; AM2 and T1 (manual validation default symlink-versus-copy gap) merged into B2 at docs/reports/manual-validation-skills-cli-install.md:16 and docs/specs/2026-12-21-direct-skills-install-review-1.md:53."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "Independently ran `pnpm check` on af870482f43af5da15d88b03cb8bc8af48bfbd56; exited 0: eslint, tsc, site typecheck, Vite docs build, Vitest 21 files / 168 tests plus ESLint rules test, tsdown build plus 6 skill script bundles, validate 15 skill(s) 0 draft(s) 4 deprecated, catalog up to date (15 skill(s)), and generated skills/drafts clean. Also ran focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts`, 2 files / 21 tests passed. `git status --porcelain --untracked-files=all` stayed empty after the checks."
+    }
+  ],
+  "findings": [
+    {
+      "id": "M1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium; merges B1 and S2). Public docs present `--no-telemetry` as a general telemetry-only opt-out, but skills@1.12.1 `list` rejects the flag as an unknown option with exit 1 while add/check/update/remove accept it. Scope `--no-telemetry` to add/check/update/remove and state that `list` rejects it (listing triggers no audit request; use `DISABLE_TELEMETRY=1`/`DO_NOT_TRACK=1` or omit the flag).",
+      "evidence": "README.md:35, site/src/pages/getting-started.ts:57, and site/src/pages/faq.ts:21 say `use --no-telemetry for a telemetry-only opt-out that keeps security audits enabled` without qualifying `list`. Validation report line 42 notes `list` rejects `--no-telemetry` and that list-only runs used DO_NOT_TRACK=1. Cached skills@1.12.1 dist/_chunks/list.mjs:12-27 parses only global/project/json/no-config/agent, dist/_chunks/args.mjs:39 emits SKILLS_UNKNOWN_OPTION for unknown options, and dist/_chunks/diagnostics.mjs:158 renders `Unknown option:`.",
+      "location": "README.md:35, site/src/pages/getting-started.ts:57, site/src/pages/faq.ts:21"
+    },
+    {
+      "id": "M2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium; merges B2, AM2, and T1). Manual validation does not record the required single-target default symlink-versus-copy entry-type observation, and observed CLI default contradicts the public `--copy` framing. skills@1.12.1 defaults to copy mode for explicit single-target installs (`-a claude-code`, `-a opencode`), writing real directories and omitting installMode from `skills-lock.json`, while combined or detected multi-target defaults create canonical `.agents/skills` copies plus agent symlinks. Docs say `--copy` copies files instead of linking, implying linking is the default for single-target installs. Record the entry type for default and `--copy` single-target runs and clarify that single-target defaults copy, multi-target defaults use canonical copies plus symlinks, and `--copy` forces copies.",
+      "evidence": "Review-fix spec line 53 explicitly required: default (non-`--copy`) install for `-a claude-code` in a temp project must inspect `./.claude/skills/limited-comments` symlink versus canonical copy and compare with `--copy`. docs/reports/manual-validation-skills-cli-install.md:16 records only that both runs wrote `.claude/skills/limited-comments/SKILL.md` and that default omitted installMode while `--copy` recorded installMode copy, omitting directory-versus-symlink entry type; line 13 records symlinks only for the bare multi-target detected run. Public docs at README.md:31, site/src/pages/getting-started.ts:51, site/src/pages/faq.ts:18, and site/src/pages/reference.ts:6 say `--copy` copies instead of linking. Cached skills@1.12.1 dist/_chunks/pipeline.mjs:1027-1029 returns `copy` when selected targets share one agent base directory or all own canonical directories; :1144-1153 leaves installMode out of the lock for implicit copy and writes `installMode: \"copy\"` only for explicit --copy; dist/_chunks/output.mjs:162 renders the `copy` summary label.",
+      "location": "docs/reports/manual-validation-skills-cli-install.md:16, README.md:31, site/src/pages/getting-started.ts:51, site/src/pages/faq.ts:18, site/src/pages/reference.ts:6"
+    },
+    {
+      "id": "M3",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low; AM1). The FAQ direct-install success check says the project `skills-lock.json` records the source and commit, while README and Getting Started say source, commit, and content hash and Getting Started notes the global lock. Align the FAQ wording and assert the FAQ direct-install success check in the docs-site test.",
+      "evidence": "site/src/pages/faq.ts:31 reads `Success check: npx skills list shows the installed skills, and the project skills-lock.json records the source and commit.` README.md:29 and site/src/pages/getting-started.ts:48 say project installs record source, commit, and content hash in `skills-lock.json` and global installs use the CLI's global lock; getting-started.ts:127 and docs-site.test.ts:325 assert the fuller direct-install success-check text. docs-site.test.ts:534-580 scopes direct-install FAQ assertions to the answer section but asserts only the page-global string `Success check`, not the FAQ success-check content.",
+      "location": "site/src/pages/faq.ts:31, src/core/docs-site.test.ts:534-580"
+    },
+    {
+      "id": "M4",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low; T2). Bare project-scope command assertions pass on `--list` and `-g` variants, so removing the bare documented commands or bare lifecycle sentence from docs would not fail tests. Assert exact bare command lines or boundary-aware patterns for `npx skills add cdierkens/skills` and `npx skills list`/`check`/`update`/`remove` across README direct slice, Getting Started, and FAQ.",
+      "evidence": "src/core/readme.test.ts:40-64 asserts `toContain(\"npx skills add cdierkens/skills\")` inside the direct slice, but README.md:26 contains `npx skills add cdierkens/skills --list`, and asserts bare `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove` while README.md:33 also contains all four `-g` variants. src/core/docs-site.test.ts:253-277 similarly checks getting-started.html, which contains both the bare add line and the `--list` variant at getting-started.ts:44; FAQ assertions at docs-site.test.ts:543 and :551-558 pass on the page's bare add sentence and `-g` forms. An in-memory mutation removing the bare add line from the README slice and removing the four bare lifecycle mentions still satisfied all five substring assertions.",
+      "location": "src/core/readme.test.ts:40-64, src/core/docs-site.test.ts:253-277, src/core/docs-site.test.ts:543-558"
+    },
+    {
+      "id": "M5",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low; S1). Public docs say all four lifecycle commands default to project scope and require `-g` for global, but check and update auto-detect: check forces yes and update runs noninteractively under `-y` or non-TTY, selecting project only when project skills exist and otherwise global. Distinguish list/remove default-project scope from check/update auto-detection (project only when project skills exist, otherwise global; `-p` forces project; `-g` forces global) and update Reference meanings and tests.",
+      "evidence": "README.md:33, site/src/pages/getting-started.ts:54, site/src/pages/faq.ts:21, and site/src/pages/reference.ts:7-9 state project default and `-g` for global. Cached skills@1.12.1 dist/_chunks/update.mjs:666-675 defines hasProjectSkills from `skills-lock.json` or `.agents/skills/*/SKILL.md`; :677-701 resolveUpdateScope returns global when `options.yes || !process.stdin.isTTY` and `hasProjectSkills()` is false, supports explicit project/global flags, and prompts only on interactive TTY; :1964-1968 sets `options.yes = true` for check. dist/_chunks/list.mjs:36-46 defaults project via `options.global ?? config?.scope === \"global\"`, and dist/_chunks/remove.mjs:119 defaults isGlobal to options.global only, so those two do match project default.",
+      "location": "README.md:33, site/src/pages/getting-started.ts:54, site/src/pages/faq.ts:21, site/src/pages/reference.ts:7-9"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "skills@1.12.1 CLI behavior is represented by the cached npx package at ~/.npm/_npx/06c3bbe8cbb7f62f/node_modules/skills, matching the version pinned in the manual validation report; later CLI versions may change flags, defaults, or lockfile fields.",
+      "impact": "medium",
+      "validation": "Cached package.json reports version 1.12.1. Findings M1, M2, and M5 cite its dist source, and manual validation lines 13-18 and 42 match those source paths; a later version or live rerun could change the contract and require re-validation."
+    },
+    {
+      "text": "The temporary-HOME manual validation runs recorded in docs/reports/manual-validation-skills-cli-install.md were not re-executed live by the judge; the judge verified their claims against the cached CLI source and repo evidence instead.",
+      "impact": "low",
+      "validation": "The single-target default-copy behavior in M2 is independently derived from dist/_chunks/pipeline.mjs:1027-1029 and :1144-1153, not only from the validation narrative."
+    },
+    {
+      "text": "origin/main advanced to aad425c01f4622a69155712808a1d040e37ea033 (favicon PR #41) after the reviewed merge-base 5b911de; that commit is not in the branch diff and does not change the reviewed change.",
+      "impact": "low",
+      "validation": "`git diff 5b911de...aad425c --stat` shows only favicon.svg, site/src/app.ts favicon metadata, and docs-site.test.ts favicon assertions; release merge will incorporate both."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.92,
+    "basis": "Reviewed ticket #38 via gh, approved plan, active review-fix spec, superseded spec, plan challenge round 6 (93), original spec challenge round 3 (92), review-fix spec challenge round 3 (90), round 1 review report, implement report, manual validation report, current README and site pages, tests, full diff 5b911de...af870482f43af5da15d88b03cb8bc8af48bfbd56, and post-merge-base origin/main aad425c. Independently inspected cached skills@1.12.1 source for list option parsing, check/update scope resolution, and default install mode, and ran an in-memory README assertion mutation. Ran focused Vitest (2 files / 21 tests) and full `pnpm check` (21 files / 168 tests plus lint, typecheck, site typecheck, docs build, build with 6 bundles, validate 15 skills / 0 drafts / 4 deprecated, catalog up to date, generated clean) green on the reviewed HEAD; tree stayed clean. Adjudicated 8 lens findings into 5 accepted fixes (M1-M5) after 3 duplicate merges and 0 rejections. Missing audits: none for the change. Residual risks: third-party CLI version drift, live temporary-HOME reruns not repeated by the judge, and later release deployment and six-page live verification under docs/agents/release.md. Re-running the single-target default and --copy CLI checks to record entry types, adding boundary-aware test assertions, updating the four docs surfaces, and rerunning focused tests and pnpm check would raise confidence. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 8,
+    "review.findings_merged": 3,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 0,
+    "review.confidence": 92,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

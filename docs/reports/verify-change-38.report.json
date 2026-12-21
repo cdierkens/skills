@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38 direct skills CLI installation",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "253e0f5395cd61a7c011dc13165db35a63ff602d on feat/direct-skills-install; git status --porcelain --untracked-files=all was empty before writing this report; merge-base is origin/main 3447a09."
+    },
+    {
+      "id": "review-gate-waiver",
+      "status": "pass",
+      "evidence": "Review round 3 report outcome fail/escalate due fix-loop-cap with two low report-accuracy findings R3-F1/F2; both fixed in commit 253e0f5. Human explicitly approved applying both fixes and moving to validation without another full review round on 2026-12-21."
+    },
+    {
+      "id": "command-focused-tests",
+      "status": "pass",
+      "evidence": "`pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` exited 0: 2 test files passed, 22 tests passed."
+    },
+    {
+      "id": "command-docs-build",
+      "status": "pass",
+      "evidence": "`pnpm docs:build` exited 0: Vite client and SSR builds succeeded with the docs assets emitted."
+    },
+    {
+      "id": "command-check",
+      "status": "pass",
+      "evidence": "`pnpm check` exited 0: lint, typecheck, site typecheck, docs build, Vitest 21 files / 169 tests, ESLint rule test, CLI/skill build of 6 bundles, 15 validated skills (0 drafts, 4 deprecated), catalog up to date, generated-bundle clean."
+    },
+    {
+      "id": "command-todo-date",
+      "status": "pass",
+      "evidence": "`grep -n \"Last updated: 2026-12-21\" TODO.md` printed line 5: `Last updated: 2026-12-21`."
+    },
+    {
+      "id": "command-manual-qa",
+      "status": "pass",
+      "evidence": "Temporary-HOME/project validation with `npx --yes skills@1.12.1` covered bare default install with clean-env seeded detection (15 canonical .agents/skills copies plus .claude/skills symlinks), single-skill `--copy` fallback, bare global install and global lock, default versus `--copy` single-target Claude Code entry type (real directory, not symlink; output/lock differences), project/global lifecycle commands, scope auto-detection and `-p`/`-g` forcing, `list --no-telemetry` exit 1 SKILLS_UNKNOWN_OPTION, `find cdierkens` miss and skills.sh 404; recorded in docs/reports/manual-validation-skills-cli-install.md."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Ticket #38 Manual QA checklist items both completed by the recorded temp-project/temp-HOME validation runs and marked checked: installed files/lockfile source+commit verified; update/check/remove, copy fallback, and skills.sh listing status verified."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "README direct-install content verified by src/core/readme.test.ts and pnpm check: project/global commands, agent/skill/copy flags, prerequisites, lockfile/content hash, lifecycle scope, telemetry/list qualification, dated skills.sh note, local clone/link retained."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Built Getting Started, Home, Reference, and FAQ HTML assertions pass in pnpm check; exact add block, lifecycle scope, copy/link defaults, telemetry qualification, Reference meanings, FAQ success check/R16 all verified."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "docs/PLAN.md distribution row updated; TODO.md replaced public-install item with checked direct path and open plugin/catalog decision; `Last updated: 2026-12-21` verified."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "docs/reports/manual-validation-skills-cli-install.md exists with tested CLI 1.12.1, clean temp environment, all command outputs, lockfile fields, entry types, scope auto-detection, telemetry/audit scope, and limitations; no unsupported harness claim."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "`pnpm check` passes on clean branch HEAD 253e0f5; release-stage deploy of refreshed site remains gated on explicit release approval and is handled by release-change/production-follow-up."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human waived an additional full review round after fixing the two low-impact review round 3 record-accuracy findings; latest review report remains the recorded fail/escalate cap report.",
+      "impact": "medium",
+      "validation": "Approval and fixes recorded in ticket #38 and commit 253e0f5; both report corrections verified."
+    },
+    {
+      "text": "Manual QA items were executed by the agent in isolated temp HOME/projects with recorded command outputs rather than interactive human-only inspection.",
+      "impact": "medium",
+      "validation": "Evidence in docs/reports/manual-validation-skills-cli-install.md; ticket checkboxes updated."
+    },
+    {
+      "text": "Live docs site has not been redeployed for this change; deployment and one-business-day health follow-up belong to release-stage work after explicit approval.",
+      "impact": "medium",
+      "validation": "Release-change requires explicit human release approval before push/merge/deploy; production-follow-up verifies live pages afterward."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All required checks ran on clean HEAD 253e0f5 and exited 0 (focused 22 tests, docs build, full 169 tests); all five plan criteria have concrete evidence; manual QA completed with temp-environment evidence. Residual risks are third-party CLI version drift, release-stage deployment, and human-waived additional review round recorded above. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 14,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 94,
+    "verify.audits_missing": 0
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan is active; review-2 spec docs/specs/2026-12-21-direct-skills-install-review-2.md is active and supersedes review-1 spec status superseded; branch feat/direct-skills-install was clean; ticket #38 is stage:implement; accepted round 2 findings M1-M5."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 passed confidence 93; original spec challenge round 3 passed 92; review-1 spec challenge round 3 passed 90; review-2 spec challenge round 2 passed 90; all proceed with no missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated src/core/readme.test.ts and src/core/docs-site.test.ts from review-2 spec first; focused `pnpm exec vitest run ...` failed 4 tests (1 README, 3 docs-site) before documentation edits, then passed 22 tests."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Focused suite passed 2 files / 22 tests; full pnpm check passed 21 test files / 169 tests plus ESLint rule test, docs build, CLI/skill build, validation, catalog freshness, and generated freshness."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "`pnpm check` exited 0: lint, typecheck, site typecheck, docs build, 169 tests, ESLint rule test, 6 skill bundles, 15 validated skills (0 drafts, 4 deprecated), catalog up to date, generated freshness."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review-fix round 2 changed 7 files: README, site getting-started/faq/reference, README/docs-site tests, and manual validation report. No runtime code, package, catalog, skill, eval, config, workflow, or deploy changes; no behavior outside approved plan."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Manual validation now records exact default vs --copy single-target entry types (real directory, not symlink), multi-target canonical copies plus symlinks, check/update auto-detect scope behavior, -p/-g forcing, and list --no-telemetry rejection.",
+      "impact": "medium",
+      "validation": "Recorded in docs/reports/manual-validation-skills-cli-install.md from temp HOME/project runs."
+    },
+    {
+      "text": "Interactive TTY prompts and flagged-skill audit warning/critical paths were not exercised; only OpenCode model-invoked discovery remains harness smoke-tested.",
+      "impact": "medium",
+      "validation": "Manual validation limitations state both gaps; release deployment remains separate approval-gated work."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan and spec challenges passed with no missing audits; 4 focused tests failed before fixes and passed after; pnpm check green with 169 tests; clean-env manual validation covers default/bare/global/lifecycle/copy/scope/telemetry behavior. Live deployment and review round 3 remain later-stage work. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 4,
+    "implement.tests_passed": 169,
+    "implement.files_changed": 7,
+    "implement.fix_round": 2,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

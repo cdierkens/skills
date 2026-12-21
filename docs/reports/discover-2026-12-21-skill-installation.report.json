@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/discoveries/2026-12-21-skill-installation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, README.md, TODO.md, docs/SDLC.md, docs/PLAN.md, docs/RISKS.md, docs/adr/0005-symlink-install-targets.md, package.json, src/cli.ts, src/core/link.ts, and docs/agents/issue-tracker.md at main 0731e91. `pnpm dev validate` reports 15 shipped skills, 0 drafts, 4 deprecated; `pnpm dev list --json` returns 15 shipped skills; `pnpm dev link --check` reports 15 current links in both default targets. The repo is public with homepage https://skills.dierkens.dev; package `chris-skills` is private at 0.0.0, npm returns 404, and there are no tags, releases, or `.claude-plugin` manifests."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "`gh issue list --state open` returned only issue #37 (`docs: make the skills website match the SDLC and skills`, label `stage:spec`, https://github.com/cdierkens/skills/issues/37), which concerns site content and is unrelated to installation. `gh pr list --state open` returned only PR #2 (`chore: Configure Renovate`, https://github.com/cdierkens/skills/pull/2), also unrelated. No existing issue or PR covers an install or distribution path."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Framed a public, harness-neutral personal agent skills library and audited five comparables accessed 2026-12-21 with URLs, observed features, table stakes, strengths, gaps, non-examples, and differentiation: vercel-labs/skills README plus commands/agents/creating-skills docs, mattpocock/skills README, obra/superpowers README plus OpenCode install docs, anthropics/skills README, and agentskills.io. Recorded direct CLI install compatibility and that skills.sh search does not list the repo; pages/behaviors not audited are listed."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Cites repo file paths and line ranges, skill counts, link-check results, package/tag/release state, and empirical CLI evidence: `skills@1.12.1` found 15 skills with `add cdierkens/skills --list` and installed `limited-comments` into a temp directory with temp HOME via `add ... --copy -y`, writing `.agents/skills/limited-comments/SKILL.md` and `skills-lock.json` pinned to commit `0731e91eac7fdd0bf8e94fb8c283737eb88a9c66` with hashes. `npx skills find cdierkens` returned no results and skills.sh repo page returned 404. Unverified other targets/modes, plugin schemas, and directory indexing are explicit unknowns. Round 3 challenge pass reported confidence 90 with no required audits missing."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Ranked five distinct candidates with outcome, evidence, impact, uncalibrated confidence, effort, risk, reversibility, unknowns, and ranking-change evidence: direct skills CLI documentation/validation; generated native plugin marketplace metadata; first-party installable package/OpenCode path; copy/snapshot mode with manifest; release tags/versioning. Candidate 1 ranks first because the ecosystem CLI already discovers all 15 skills and installs in a temp OpenCode project with a pinned lockfile, while preserving the local symlink workflow."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Wrote `docs/discoveries/2026-12-21-skill-installation.md` with status active after H1 selection of candidate 1 and recorded ticket https://github.com/cdierkens/skills/issues/38. Fresh challenge round 3 returned pass/proceed with confidence 90 and no findings after fixing round 1 and 2 findings. Tickets_created is 1 and the backlog ticket has no stage label. No code, package, lockfile, config, or unrelated docs changed; untracked ticket #37 files were left untouched."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The immediate audience is the user plus occasional outside developers and agents finding the public repository; quick one-command installation is more valuable now than broad marketplace coverage or marketing.",
+      "impact": "medium",
+      "validation": "Confirm the audience and desired install scope when selecting a candidate and during planning."
+    },
+    {
+      "text": "The standard `skills/<bucket>/<id>/SKILL.md` layout remains the single source of truth; any installation metadata should be generated and drift-checked from discovery.",
+      "impact": "medium",
+      "validation": "Planning for candidate 2 or 3 must preserve generated-manifest checks and avoid hand-maintained skill lists."
+    },
+    {
+      "text": "The direct `skills` CLI install already works for the shipped layout, but only version 1.12.1, one OpenCode target, copy mode, and one skill were exercised locally; other targets, modes, plugin schemas, and directory listing remain unverified.",
+      "impact": "medium",
+      "validation": "Record the tested CLI version in docs and plan any later validation slices with explicit scope."
+    }
+  ],
+  "openQuestions": [
+    "During planning, decide whether the recommended consumer default is project or global scope and which CLI version or invocation form to document.",
+    "Whether to investigate skills.sh directory indexing separately; directory listing remains unverified beyond the observed search miss and 404.",
+    "Whether native plugin marketplace metadata should follow later as its own ticket."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Repo state, skill counts, local link state, package/tag/manifest absence, temporary CLI install behavior, skills.sh search behavior, and five comparable docs pages were directly checked; fresh challenge round 3 passed at confidence 90 with no required audits missing. Residual risks are unexercised CLI targets/modes, unverified native plugin schemas, and reliance on external CLI version behavior. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "discovery.candidates": 5,
+    "discovery.comparables": 5,
+    "discovery.tickets_created": 1,
+    "discovery.confidence": 90,
+    "discovery.audits_missing": 0
+  }
+}

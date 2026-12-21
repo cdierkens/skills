@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces the approved plan and ticket #38 across README, Getting Started, Home, Reference, FAQ, site/src/app.ts metadata, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, TODO.md:154, and docs/reports/manual-validation-skills-cli-install.md. Prior round 1 F3 is fixed: verification line 100 now includes an explicit single-skill temp-project install (`add cdierkens/skills --skill limited-comments -a opencode --copy -y`) and report sections line 48 now includes single-skill install (`--skill limited-comments`). Current origin/main divergence from PR #40 is an external state conflict recorded under spec-touchpoints/spec-shapes/spec-tests rather than dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec introduces no new product, scope, or behavior decision. Human-confirmed plan decisions at docs/plans/2026-12-21-direct-skills-install.md:84-86 (project-first ordering with global next, Install for use before Local development, all-15 examples with --skill, --list, and --copy) match spec lines 23-27, 39-42, and 69-91. Agent decisions at plan lines 90-95 (telemetry opt-outs, unpinned public examples with tested 1.12.1 record, dated skills.sh listing status, no new ADR, no network CLI tests, reuse of docs/agents/release.md) match the spec. Preserving the merged PR #40 brand is an existing current-state requirement, not a new decision; the stale exact strings are captured under spec-touchpoints/spec-shapes/spec-tests."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "On branch feat/direct-skills-install at HEAD 032a201, the cited README.md, site/src/pages/getting-started.ts, home.ts, reference.ts, faq.ts, site/src/app.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, and TODO.md:154 line references match the spec. Prior round 1 F1 and F2 touchpoint anchors are fixed. However, current origin/main is 5b911de ('docs: rename public brand to Dierkens Agent Skills (#40)'), merged after branch base 1c64437, and changes README.md, package.json, site/src/app.ts, site/src/pages/home.ts, src/core/readme.test.ts, and src/core/docs-site.test.ts from Chris's Skills/chris-skills to Dierkens Agent Skills/dierkens-agent-skills. The spec's exact copy and test instructions are stale against current origin/main. See F1."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Prior round 1 F1 is fixed: built-HTML assertions now specify escaped forms such as `-a &lt;agent&gt;`, `--skill &lt;name&gt;`, and `--copy`, matching Effect UI's escaping observed in existing docs-site.test.ts:414. Path, lockfile, telemetry, lifecycle, listing, R16, Reference meanings, PLAN row, and TODO lines are specified. However, exact pageDescription values line 51 (`... success checks for Chris's Skills.`) and line 52 (`Public docs for Chris's Skills, ...`) use the old brand, while current origin/main site/src/app.ts uses `Dierkens Agent Skills` and #40 changed those exact strings. See F1."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Prior round 1 F2 is fixed: README test line 71 now asserts `record source, commit, and content hash`; FAQ test line 90 asserts `npx skills list`, `npx skills check`, `npx skills update`, and `npx skills remove`; Reference test line 86 asserts the full added meanings including -g, -a &lt;agent&gt;, --skill &lt;name&gt;, --list, and --copy. Test 6 correctly scopes existing runtime/catalog tests as unchanged. New defect F1: test case 3 lines 80-83 instructs updating exact metadata and landing assertions to the old `Chris's Skills` Home and GettingStarted pageDescription values and preserving existing README/docs-site tests whose brand assertions changed in PR #40 on current origin/main, so the specified test updates conflict with current main and would enforce reverting #40 after rebase or merge."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Focused command `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` exists and was reproduced on current branch HEAD 032a201 (2 files / 20 tests passing). `pnpm docs:build`, `pnpm check`, and post-release `pnpm exec alchemy deploy --stage prod` with HTTP 200 checks for all six routes in site/src/routes.ts match package scripts and docs/agents/release.md. Prior round 1 F4 is fixed: verification line 100 now prefixes the manual QA command set with `all with npx --yes skills@1.12.1`, and F3 single-skill QA was added. The stale rebase/stop condition against current origin/main is captured in F1."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs updates cover README.md, Getting Started, Home, Reference, FAQ, site/src/app.ts metadata, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md:245, TODO.md:154, and the new docs/reports/manual-validation-skills-cli-install.md with date, version, scope, temporary environment, discovery/list, single-skill, all-15 project, global, agent-target, copy, lockfile, lifecycle, skills.sh status, and limitations sections. No generated catalog or shipped skill change is expected; release uses the existing docs deployment contract through docs/agents/release.md; rollback before release is concrete (revert docs/tests/PLAN/TODO and delete the manual validation report). Brand preservation in exact copy/test strings is captured in F1."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan Slice 1 and ticket #38. The spec excludes application code, package configuration, generated skill catalog, shipped skills, eval scenarios, CI workflows, Cloudflare stack changes, npm publishing, plugin manifests, release tags, new copy-install commands, skills.sh submission, and network CLI tests in pnpm check. Release deploy stays gated on explicit release approval through docs/agents/release.md. No work beyond the plan is smuggled in."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at spec lines 118-120. No unresolved product, scope, or behavior decision needs routing to write-plan. Stop points are explicit for missing PR #39 base commit, CLI behavior mismatch during manual QA, missing network/npx, missing release approval or credentials, and any behavior or scope gap. The new origin/main brand divergence is a concrete stale-state contradiction, not an open product design gap, and is fixed through F1 with a fresh check."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "The spec is a new dated artifact at docs/specs/2026-12-21-direct-skills-install.md with frontmatter title, status: draft, and date: 2026-12-21. The approved plan remains active and cites plan challenge round 6 pass/proceed confidence 93. Ticket #38 is OPEN with label stage:spec and records the plan challenge and human plan approval. Branch feat/direct-skills-install is at 032a201 and contains 1c64437; origin/main is 5b911de with PR #40. No earlier spec round 2 report existed, earlier reports were not overwritten, and no artifact or repo state was edited during this check beyond writing this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install.md Source line 12, Code touchpoints lines 23-30, Data and interface shapes lines 50-55, Test cases lines 80-83, and Stop points line 113. Trigger: origin/main advanced past the branch base 1c64437 to 5b911de ('docs: rename public brand to Dierkens Agent Skills (#40)'), which changed README title, package.json name, site/src/app.ts pageDescription/pageTitle/brand strings, site/src/pages/home.ts H1, and readme/docs-site tests from Chris's Skills/chris-skills to Dierkens Agent Skills/dierkens-agent-skills, while this branch remains at 032a201 on the old brand and the spec's exact GettingStarted and Home pageDescription strings and test 3 metadata/landing assertions still require Chris's Skills. Consequence: implementing the exact strings on this branch and merging conflicts with or reverts PR #40's brand rename, the specified metadata assertions fail against current origin/main, and the stop point only checks that 1c64437 is present on origin/main rather than accounting for newer main changes. Fix direction: refresh the spec against current origin/main 5b911de, use Dierkens Agent Skills in the GettingStarted and Home pageDescription values and metadata/test expectations, preserve PR #40's README title/package/site brand assertions, and extend the rebase prerequisite and stop rule to current origin/main (or route the prerequisite change back to planning if required).",
+      "evidence": "git rev-parse origin/main returned 5b911de7563b7afa506f75929221b13da5c76f03; git show 5b911de --stat and git diff HEAD..origin/main show README.md, package.json, site/src/app.ts, site/src/pages/home.ts, src/core/readme.test.ts, and src/core/docs-site.test.ts changed to Dierkens Agent Skills; branch HEAD is 032a201910764367b1505d48f56d1a55929372eb, which still contains Chris's Skills in README.md:1, site/src/app.ts:28-29, home.ts:12, readme.test.ts:13, and docs-site.test.ts:43,182,194; git merge-base HEAD origin/main is 1c64437 and branch is not based on 5b911de; spec lines 51-52 contain Chris's Skills exact pageDescription values and line 113 only gates on 1c64437; focused tests on branch pass 2 files / 20 tests but do not exercise the current-main brand state.",
+      "location": "docs/specs/2026-12-21-direct-skills-install.md lines 12, 23-30, 50-55, 80-83, 113"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved plan and ticket #38 are authoritative scope, and current origin/main 5b911de is the repository state to preserve when this feature is rebased and merged; PR #40 is an accepted current-state brand rename.",
+      "impact": "high",
+      "validation": "Verified origin/main 5b911de and PR #40 diff against branch HEAD 032a201 via git; rebase/merge should be performed on current origin/main before implementation or the spec must explicitly route that prerequisite change."
+    },
+    {
+      "text": "skills@1.12.1 CLI behavior observed on 2026-12-21 remains representative for manual validation; actual install/lifecycle runs happen during implementation QA in temporary HOME/project directories.",
+      "impact": "medium",
+      "validation": "Spec requires temp-project and temp-HOME manual validation pinned to skills@1.12.1 with recorded outputs and stop-blocked on CLI drift."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Directly read and checked on 2026-12-21: full revised spec, ticket #38 via gh, approved plan, plan challenge round 6 report, linked discovery and discovery report, prior spec round 1 report, README.md, site pages, site/src/app.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md, TODO.md, docs/RISKS.md R16, docs/agents/release.md, site/src/routes.ts, and src/core/contracts/report.ts. Verified branch HEAD 032a201, origin/main 5b911de, branch ancestry through 1c64437, and PR #40 brand diff. Reproduced focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` (2 files / 20 tests passing). Prior findings F1-F4 from round 1 are fixed in the revised spec. Residual gaps not re-run this round: full `pnpm check`, complete temp-project/temp-HOME CLI lifecycle QA, implementation diff, and live deployment. No required audits are missing for the spec checklist. Confidence 70 is limited by F1: exact strings and test expectations are stale against current origin/main PR #40 and conflict with preserving its brand rename; confidence will rise after refreshing the spec against current origin/main and a fresh challenge. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with high finding F1: spec exact strings and tests conflict with current origin/main PR #40 brand rename.",
+      "Confidence 70 is below the default 80 progression threshold; the spec needs revision against current origin/main and a fresh challenge before spec approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 70,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

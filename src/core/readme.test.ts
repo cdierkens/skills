@@ -27,6 +27,71 @@ describe("README", () => {
     expect(readme).toContain("pnpm dev validate");
   });
 
+  it("documents direct skills CLI installation before local development", () => {
+    const directStart = readme.indexOf("### Install for use");
+    const localStart = readme.indexOf("### Local development");
+    expect(directStart).toBeGreaterThan(-1);
+    expect(localStart).toBeGreaterThan(directStart);
+    expect(readme.indexOf("npx skills add cdierkens/skills")).toBeLessThan(
+      readme.indexOf("git clone"),
+    );
+    const direct = readme.slice(directStart, localStart).replaceAll("`", "");
+    expect(direct).toMatch(/(?:^|\n)npx skills add cdierkens\/skills(?:\n|$)/);
+    expect(direct).toMatch(
+      /(?:^|\n)npx skills add -g cdierkens\/skills(?:\n|$)/,
+    );
+    expect(direct).toMatch(
+      /(?:^|\n)npx skills add cdierkens\/skills --list(?:\n|$)/,
+    );
+    for (const text of [
+      "npx skills add cdierkens/skills",
+      "npx skills add -g cdierkens/skills",
+      "npx skills add cdierkens/skills --list",
+      "-a <agent>",
+      "-a opencode",
+      "-a claude-code",
+      "--skill <name>",
+      "--skill '*'",
+      "--copy",
+      "./.agents/skills/",
+      "./.claude/skills/",
+      "~/.agents/skills/",
+      "~/.claude/skills/",
+      "skills-lock.json",
+      "record source, commit, and content hash",
+      "Node.js with npx and network access",
+      "Single-target explicit installs (-a opencode or -a claude-code) write copied files into that agent's directory by default.",
+      "Multi-target or detected-agent installs create canonical copies under .agents/skills/ and symlink other target directories to them.",
+      "Manage installed skills with npx skills list, npx skills check, npx skills update, and npx skills remove <skill>.",
+      "list and remove default to project scope; add -g for global installs",
+      "check and update auto-detect scope when no flag is given",
+      "non-interactive runs use project scope when project skills exist and otherwise global",
+      "interactive update prompts for scope",
+      "npx skills list -g",
+      "npx skills check -p",
+      "npx skills check -g",
+      "npx skills update -p",
+      "npx skills update -g",
+      "npx skills remove -g <skill>",
+      "DISABLE_TELEMETRY=1",
+      "DO_NOT_TRACK=1",
+      "disable both anonymous telemetry and skills.sh security-audit requests",
+      "pass --no-telemetry to add, check, update, or remove",
+      "list rejects --no-telemetry",
+      "listing performs no audit request",
+      "use the environment variables or omit the flag for list",
+      "keeps security audits enabled",
+      "-y only for trusted sources or automation",
+      "skips all confirmation prompts, including security-risk warnings",
+      "As of 2026-12-21",
+      "does not appear in skills.sh search",
+      "other harnesses remain unverified (R16)",
+      "docs/reports/manual-validation-skills-cli-install.md",
+    ]) {
+      expect(direct).toContain(text);
+    }
+  });
+
   it("links the canonical docs site and internal documentation map", () => {
     expect(readme).toContain(siteConfig.canonicalUrl);
     for (const target of [

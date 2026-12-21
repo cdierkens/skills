@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/plans/2026-12-21-direct-skills-install.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #38 (gh issue view 38, state OPEN, label stage:plan) asks to document `npx skills add cdierkens/skills` in README and docs site content with target agent, project/global scope, `--copy` fallback, update/check/remove, lockfile/commit pinning, and Node/npx/network prerequisites; state honestly that skills.sh search does not list the repo; note telemetry opt-outs; keep `pnpm dev link` and contributor instructions intact; avoid package publish, plugin manifest, release tags, and a new copy-install command; record a manual smoke validation with tested CLI version and scope; update tests; and keep `pnpm check` green with no harness claims beyond R16. The plan maps each item into Scope and non-goals, Behavior and systems model, Slice 1 Scope, Behavior and failure paths, Acceptance criteria, Verification, and Risks and stop points, and adds only current-state docs updates (docs/PLAN.md distribution table and TODO.md public install item). No ticket outcome or constraint is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach uses the existing standard `skills/**/SKILL.md` layout and the ecosystem `skills` CLI instead of a first-party installer or plugin manifest, which matches discovery candidate 1 and ADR 0005's local symlink architecture. Verified `skills@1.12.1 add cdierkens/skills --list` finds all 15 shipped skills and excludes the 4 deprecated skills, and a project install writes `skills-lock.json` version 2 with commit `0731e91eac7fdd0bf8e94fb8c283737eb88a9c66`. Tradeoffs cover third-party CLI version drift, project-first ordering differing from global `pnpm dev link`, and overlap with ticket #37; rejected alternatives cover plugin metadata, npm package, first-party copy mode, release tags, replacing clone/link, network CLI calls in CI, and pinning public examples. Approach is grounded in repo and behavior constraints, with the path-accuracy issue recorded as F1 under plan-evidence and plan-behavior-paths."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve: README.md is 167 lines with the stated sections; site/src/pages/getting-started.ts is 112 lines; home.ts, app.ts:28, reference.ts, and faq.ts contain the cited content; docs/PLAN.md:238-250, TODO.md:81,114,154-155, ADR 0005, docs/agents/release.md, and the discovery and challenge reports match; skills@1.12.1 `--version`, `--list` (15 skills), `find cdierkens` (no results), skills.sh HTTP 404, telemetry default and `DISABLE_TELEMETRY=1`/`DO_NOT_TRACK=1` opt-outs, project opencode install paths, global opencode copy path, and list/check/remove commands were reproduced. However, F1 shows the project and global install-location claims at lines 52, 83, 138, and 143 are only true for opencode/universal targets and are contradicted for claude-code targets. F4 shows the ticket #37 stage label at line 116 is stale: the issue currently carries `stage:validate`, not `stage:review`."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan records three human-confirmed round 1 decisions (project-first ordering with global next, split Install for use and Local development structure, and all-15 examples with `--skill`, `--list`, and `--copy`) with reasons, and separately records agent decisions for visibility (telemetry note, unpinned docs examples with tested version in the validation record, dated listing observation, no new ADR or glossary terms, no network CLI commands in `pnpm check`, and reuse of the release contract). No decision contradicts ADR 0005 or the accepted discovery candidate 1; unpinned public examples versus pinned validation record is a reversible routine choice. The inaccurate install-location parenthetical is handled as F1."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The product and scope choices that need the human are recorded as human-confirmed: primary scope ordering, documentation structure, and main example coverage. Non-goals resolve the discovery open questions without silently assuming product scope: skills.sh listing submission and plugin/npm/copy-CLI/release-tag work stay out of the ticket, and `pnpm dev link` remains the contributor path. Agent-recorded choices (telemetry wording, unpinned examples, test approach, no new ADR) are reversible and recorded for visibility rather than hidden."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Failure and recovery paths are otherwise present: missing Node/npx or network access, wrong agent or scope, `--copy` fallback, CLI command drift with stop rule, stale skills.sh listing status, docs drift tests, and live-site persistence after a failed deploy. F1 remains: the behavior model at line 52 states project scope writes `./.agents/skills/<id>/` and global scope writes `~/.agents/skills/<id>/` as if agent-independent. Reproduced with skills@1.12.1: `add cdierkens/skills --skill limited-comments -a claude-code -y` (and with `--copy`) wrote `./.claude/skills/limited-comments`; `add -g cdierkens/skills --skill limited-comments -a claude-code --copy -y` wrote `~/.claude/skills/limited-comments`; `-a opencode` wrote `.agents/skills` and `~/.agents/skills`; combined `-a opencode -a claude-code` wrote canonical `.agents/skills` copies plus `.claude/skills` symlinks. The behavior path for other agents is therefore inaccurate and under-specified."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Slice 1 is a single coherent vertical documentation slice with observable value (consumer install guidance, validation record, tests) and explicit acceptance and verification. However F2 shows an ordering contradiction: Approach line 77 says to rebase on merged ticket #37 work before implementation, Slice behavior line 140 only says what to do if ticket #37 has merged, Slice Depends on line 155 says `None`, and Risk line 160 only says stop before editing if conflicts cannot be preserved. Ticket #37 is still open and its branch modifies the same README, docs/PLAN.md, site pages, docs-site tests, catalog files, and generated skills.json, so the plan does not state whether Slice 1 waits, coordinates, or proceeds concurrently."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Verification includes focused tests (`pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts`), docs build, `pnpm check`, and explicit manual QA in temporary project and temporary HOME with pinned `skills@1.12.1`, covering `--list`, project/global installs, single/all skill selection, `--copy`, list/check/update/remove, lockfile inspection, and listing-status re-check. F3 remains: line 153 requires all six live pages to return HTTP 200 and show the new install guidance, but only Getting Started, Home, Reference, and FAQ are updated with install content; Skills and Workflow are unchanged. F1 also means the validation and tests need to assert the correct agent-dependent paths or qualify the documented examples."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover ticket #37 file overlap, third-party CLI behavior drift with tested version and stop-blocked rule, network or npx unavailability, stale skills.sh directory status, docs-site deployment approval and failure, and scope creep from adjacent distribution candidates. Rollback is explicit and reversible: revert README/site/tests/PLAN/TODO changes and remove the manual validation record before release; no package, config, runtime, or generated skill data changes. The #37 coordination rule needs consistency, recorded as F2 under plan-slices, but the risk itself is identified."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Docs updates cover README, Getting Started, Home, Reference, FAQ, app.ts metadata, readme.test.ts, docs-site.test.ts, docs/PLAN.md distribution table, TODO.md public install-path item, and the new manual validation record. No GLOSSARY.md exists and no ADR is required because the change is reversible and fits ADR 0005. F5 remains: TODO.md:154 is one combined item covering the direct install path, Claude plugin manifest, and OpenCode catalog, while acceptance line 145 says the item is updated/checked for this path while plugin manifest work remains open, leaving the exact edit ambiguous."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "The plan is new at docs/plans/2026-12-21-direct-skills-install.md with frontmatter title, status: draft, and date: 2026-12-21, matching write-plan rules before approval. No earlier dated plan or record was rewritten. Branch feat/direct-skills-install contains the selected discovery commits b29ed80 and 3eedf0d, the plan file is untracked, and ticket #38 carries label stage:plan. This check wrote only the round 1 report and changed no artifact, code, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-21-direct-skills-install.md:52,83,138,143",
+      "summary": "Location: Behavior and systems model line 52, Decisions line 83, and Slice acceptance lines 138 and 143. Trigger: the plan says project scope writes under `./.agents/skills/<id>/` and global scope writes under `~/.agents/skills/<id>/` without qualifying by target agent, but skills@1.12.1 writes to the selected agent directory: project `-a claude-code` (with or without `--copy`) wrote `./.claude/skills/limited-comments`; global `-a claude-code --copy` wrote `~/.claude/skills/limited-comments`; `-a opencode` wrote `.agents/skills` and `~/.agents/skills`; combined `-a opencode -a claude-code` wrote canonical `.agents/skills` copies plus `.claude/skills` symlinks. Consequence: README or site docs could publish wrong install locations for agents other than opencode, and validation limited to opencode would not catch it, causing reader confusion and rework. Fix direction: qualify project and global locations by agent (for example opencode/universal uses `.agents/skills` and `~/.agents/skills`; claude-code uses `.claude/skills` and `~/.claude/skills`; combined targets use canonical `.agents/skills` plus symlinks), or restrict documented examples to `-a opencode` and state other agents use their own directories, then reflect that path rule in the manual validation record and README/site tests.",
+      "evidence": "Commands run on 2026-12-21 in temporary projects and temporary HOME with `DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.12.1`: `add cdierkens/skills -a opencode -y` wrote `./.agents/skills/<id>` for 15 skills and `skills-lock.json` version 2 pinned to commit `0731e91eac7fdd0bf8e94fb8c283737eb88a9c66`; `add cdierkens/skills --skill limited-comments -a claude-code -y` and `--copy` wrote `./.claude/skills/limited-comments`; `add -g cdierkens/skills --skill limited-comments -a claude-code --copy -y` wrote `~/.claude/skills/limited-comments` and `~/.agents/.skill-lock.json`; `add -g cdierkens/skills --skill limited-comments -a opencode --copy -y` wrote `~/.agents/skills/limited-comments` and `~/.agents/.skill-lock.json`; `add cdierkens/skills --skill limited-comments -a opencode --copy -y` wrote `.agents/skills/limited-comments`; `add cdierkens/skills -a opencode -a claude-code -y` wrote `./.agents/skills/<id>` plus `./.claude/skills/<id>` symlinks. Plan lines 52, 83, 138, and 143."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-21-direct-skills-install.md:77,140,155,160",
+      "summary": "Location: Approach tradeoffs line 77, Slice behavior line 140, Slice Depends on line 155, and Risk line 160. Trigger: Approach says to rebase on merged ticket #37 work before implementation, but Slice 1 declares `Depends on: None` and behavior only says what to do if ticket #37 has merged; there is no instruction for the current state where #37 is open and its branch modifies the same README, docs/PLAN.md, site pages, and docs-site tests. Consequence: implementation may start on stale pages and tests, duplicate or drop #37's site and SDLC updates, or discover conflicts late, causing rework and ordering confusion. Fix direction: make the #37 coordination rule explicit and consistent: either list #37 merge as a prerequisite in Slice Depends on and stop points, or define how to branch, rebase, and preserve #37 changes while it is still open, and update Approach, Slice behavior, Depends on, and Risk to the same rule.",
+      "evidence": "Plan lines 77, 140, 155, 160. `gh issue view 37` on 2026-12-21 returns state OPEN with label `stage:validate`; `git branch` and worktree list show `feat/skills-website-match` at c32286a modifying README.md, docs/PLAN.md, site/src/app.ts, site/src/pages/{faq,getting-started,home,reference,skills,workflow}.ts, src/core/catalog.ts, src/core/catalog.test.ts, src/core/docs-site.test.ts, and site/src/generated/skills.json."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-21-direct-skills-install.md:147,153",
+      "summary": "Location: Slice acceptance line 147 and verification line 153. Trigger: verification requires checking all six live pages return HTTP 200 and show the new install guidance, but the plan updates install content only on Getting Started, Home, Reference, and FAQ; Skills and Workflow are out of scope and do not carry install guidance. Consequence: release verification as written cannot pass on the intended diff or invites a false or waived check. Fix direction: verify all six pages return HTTP 200 and specifically assert the new install guidance on the updated pages (Getting Started, Home, Reference, FAQ), while checking the unchanged pages still serve the updated site.",
+      "evidence": "Plan lines 26, 128-130, 138, 144, 147, 153; site routes in site/src/routes.ts and page list in src/core/docs-site.test.ts cover index, getting-started, skills, workflow, reference, and faq; plan scope modifies Getting started, Home card/metadata, Reference, FAQ, and app.ts metadata only."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/plans/2026-12-21-direct-skills-install.md:116",
+      "summary": "Location: Repo facts line 116. Trigger: the plan says ticket #37 is open at `stage:review` as of planning, but `gh issue view 37` on 2026-12-21 returns label `stage:validate`. Consequence: the stage and readiness claim is stale and could mislead coordination timing for the overlapping branch. Fix direction: update the label to the current value or state that #37 is open and advancing without pinning a volatile stage label, with the check date.",
+      "evidence": "Plan line 116; `gh issue view 37 --json labels` returns `stage:validate`; `gh issue list --state open` shows #37 and #38 only."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/plans/2026-12-21-direct-skills-install.md:27,134,145",
+      "summary": "Location: Scope line 27, Slice scope line 134, and Slice acceptance line 145. Trigger: TODO.md:154 is one combined item covering the direct install path, Claude plugin manifest, and OpenCode catalog; the plan says to update or check the item for this path while plugin manifest work remains open, which leaves unclear whether the combined item should be checked, split, or annotated. Consequence: implementation may check the item and imply plugin or catalog work is done, or leave it ambiguous and fail docs drift review. Fix direction: state the exact TODO.md edit, such as splitting or annotating the item to record the documented direct skills CLI path while keeping plugin manifest, OpenCode catalog, release tags, and vendoring open.",
+      "evidence": "Plan lines 27, 134, 145; TODO.md:154 `- [ ] Decide and add public install path (skills.sh, Claude plugin manifest, OpenCode catalog, or clone + CLI)`; TODO.md:81,114,155 track vendoring, upstream vendor, and release/tag work separately."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human-confirmed grilling decisions recorded in the plan reflect the actual planning conversation; no transcript was available to the checker.",
+      "impact": "low",
+      "validation": "Confirm the recorded decisions at plan approval if needed."
+    },
+    {
+      "text": "skills@1.12.1 behavior observed on 2026-12-21 is representative for planning; the CLI may drift in later versions or on other targets.",
+      "impact": "medium",
+      "validation": "Re-run the documented commands in the manual validation slice and record the tested version and target paths."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Directly verified on 2026-12-21: the plan, ticket #38, linked discovery and reports, README.md, site pages and app.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, docs/PLAN.md, TODO.md, ADR 0005, docs/agents/release.md, docs/RISKS.md, docs/SDLC.md, docs/agents/issue-tracker.md, and the ticket #37 issue and branch. Ran skills@1.12.1 in temporary projects and temporary HOME for version, --list (15 skills), find cdierkens (no results), project and global add with opencode and claude-code, --copy, list, check, and remove; checked https://skills.sh/cdierkens/skills returns HTTP 404; read the vercel-labs/skills README, docs/commands.md, docs/agents.md, and docs/troubleshooting.md for telemetry and command behavior. Missing audits: none required for the plan checklist. Residual gaps not exercised: skills update flow, the full agent target matrix beyond opencode and claude-code, implementation docs/tests, and live deployment. Findings F1 through F5 are directly evidenced. Confidence 82 is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 82,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 5
+  }
+}

@@ -24,11 +24,11 @@ const navItems = [
 
 function pageDescription(route: SiteRouteValue): string {
   return SiteRoute.match(route, {
-    Faq: () => "Troubleshooting and success checks for link freshness, collisions, harness compatibility, and the ticket lifecycle.",
-    GettingStarted: () => "Prerequisites, quickstart commands, harness targets, project scope, and success checks for Dierkens Agent Skills.",
-    Home: () => "Public docs for Dierkens Agent Skills, a personal agent skills library with an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
+    Faq: () => "Troubleshooting and success checks for direct installation, link freshness, collisions, harness compatibility, and the ticket lifecycle.",
+    GettingStarted: () => "Direct skills CLI installation, local clone and link setup, prerequisites, harness targets, and success checks for Dierkens Agent Skills.",
+    Home: () => "Public docs for Dierkens Agent Skills, a personal agent skills library with direct skills CLI installation, an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
     NotFound: () => "The requested docs page was not found.",
-    Reference: () => "CLI commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
+    Reference: () => "CLI and direct install commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
     Skills: () => "Generated catalog of shipped skills grouped by bucket with invocation mode and source links.",
     Workflow: () => "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
   });

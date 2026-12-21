@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/discoveries/2026-12-21-skill-installation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "The quoted goal matches the user request to research how other skills get installed because this repo landed on a manual approach. All five candidates advance making the library easier to install without losing the local pnpm dev link workflow. Constraints from AGENTS.md, docs/PLAN.md:175 and :238-250, TODO.md:81,114,154-155, and docs/RISKS.md:9,12,24 are respected. The discovery creates no code, package, lockfile, config, or GitHub ticket, and correctly excludes open issue #37 and open PR #2 as unrelated."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Re-verified on 2026-12-21: main is at 0731e91eac7fdd0bf8e94fb8c283737eb88a9c66 with PR #36 and PR #35 in history; the checkout is on unrelated ticket #37 branch challenge/spec-skills-website-match-r1 with no tracked changes. pnpm dev validate reports Validated 15 skill(s), 0 draft(s), 4 deprecated, pnpm dev list --json has 15 entries, and pnpm dev link --check reports 15 current links in claude and agents. package.json is private chris-skills 0.0.0, npm view chris-skills returns 404, git tag --list and gh release list are empty, .claude-plugin and any plugin, marketplace, or skills.sh manifest are absent, and gh repo view cdierkens/skills returns isPrivate false with homepage https://skills.dierkens.dev. Cited repo locations README.md:16-29,75-91, docs/PLAN.md:175,238-250,256, TODO.md:81,114,154-155, docs/RISKS.md:9,12,24, docs/reports/manual-validation-opencode-smoke.md, and src/core/link.ts:5-20 resolve as described; src/cli.ts exposes only validate, build, list, catalog, and link. A fresh temp-directory and temp-HOME rerun reproduced skills@1.12.1, Found 15 skills via --list listing the 15 shipped IDs and excluding the 4 deprecated skills, and add cdierkens/skills --skill limited-comments -a opencode --copy -y exiting 0 with .agents/skills/limited-comments/SKILL.md and skills-lock.json version 2 containing commit 0731e91eac7fdd0bf8e94fb8c283737eb88a9c66, computedHash 4ddd3cbc56f4a01be60bd885577f9713f03b73ee5454a18a6617f98a8d56ecad, installMode copy, skillPath skills/engineering/limited-comments/SKILL.md, source cdierkens/skills, and sourceType github. skills find cdierkens returned No skills found for \"cdierkens\" and https://skills.sh/cdierkens/skills returned HTTP 404; the response HTML carried the route title cdierkens/skills in its metadata. Round 1 findings F1, F2, and F3 are fixed: lines 50 and 52 now state Node/npx and network prerequisites, line 15 uses the actual homepage URL, and line 36 states 78 distinct agent IDs, which matches the 78 data IDs counted in docs/agents.md and the README's 4 named plus 74 more."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "gh issue list --state open returns only #37 docs: make the skills website match the SDLC and skills with stage:spec, whose scope is site content and the live site, not installation or distribution. gh pr list --state open returns only #2 chore: Configure Renovate. TODO.md:154,155,81,114 match the cited open items. Prior discoveries docs/discoveries/2026-12-20-docs-site-and-readme.md (selected the docs site plus README overhaul, no public install channel), docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md (deferred public install path, release tags, plugin manifests, and lockfiles), and docs/discoveries/2026-12-19-next-skills-slice.md (deferred public install path) are accurately summarized; this dated discovery updates that deferred area rather than duplicating an existing draft. src/cli.ts and src/core/link.ts provide local link freshness tooling only, and docs/reports/manual-validation-opencode-smoke.md records the OpenCode symlink smoke test."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "The discovery names the product category and user job, audits five comparables with URLs and a 2026-12-21 access date, and records observed behavior, table stakes, what works, gaps here, what not to copy, and differentiation, plus cross-comparable table stakes, non-examples, and unaudited pages and behaviors. Re-fetched pages confirm the substantive claims: vercel-labs/skills README and docs/commands.md, docs/agents.md, docs/creating-skills.md, and docs/troubleshooting.md cover GitHub, GitLab, Azure, git, local, and URL sources; project default and -g global scope; symlink default and --copy; 78 agent IDs with detection and selection; skills-lock.json v2 commit and content hash; commands find, use, sync, install, list, check, update, remove, init, config; npm and package.json sync; Claude plugin manifest discovery and skills.sh.json paths; and default-on telemetry with DISABLE_TELEMETRY and DO_NOT_TRACK opt-outs. mattpocock/skills README shows Claude Code, Codex, Copilot, Gemini CLI, and npx skills install commands, the duplicate-channel warning, auto-update behavior, pinning by commit, skills-lock.json recording the commit, and the per-repo setup skill. obra/superpowers README, .opencode/INSTALL.md, and .opencode/plugins/superpowers.js show per-harness native plugin installs, OpenCode V2 plugins config, a plugin that registers skills and injects the bootstrap through a session hook, old symlink migration, automatic updates, cache and Windows troubleshooting, verification prompt, and diagnosing-superpowers. anthropics/skills README shows /plugin marketplace add, document-skills and example-skills packs, Claude.ai availability, API upload, minimal frontmatter, and the Agent Skills standard. agentskills.io shows SKILL.md folders, optional scripts, references, and assets, progressive disclosure, client showcase, and open GitHub discussion. The pattern check is evaluated from available evidence, not not_run."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "The ranking is explicit from 1 to 5. Each candidate states impact, confidence with a basis and uncalibrated label, effort, risk, reversibility, unknowns, and what evidence would change its order. Candidate 1 leads because the skills CLI was directly observed finding all 15 skills and installing one into a temp OpenCode project with a commit-pinned lockfile, and its slice is documentation plus a smoke record. Candidate 2 follows as the native-manifest step with an unverified cross-harness schema, candidate 3 carries higher publishing and plugin-API surface, candidate 4 is a fallback already partly covered by the third-party --copy path, and candidate 5 is treated as a prerequisite inside candidates 2 or 3. The order is supported by verified evidence."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 1 outcome on line 50 states Node/npx and network access remain prerequisites, impact on line 52 states the direct path removes clone, pnpm install, and symlink steps while still requiring Node/npx and network access, and effort on line 54 calls for updating README prerequisites to distinguish consumer from contributor requirements. Other costs are recorded: telemetry and CLI version drift for candidate 1, cross-harness schema variance and generator work for candidate 2, npm publishing supply-chain and naming costs for candidate 3, target-directory mutation and manifest state for candidate 4, and stale versioning for candidate 5. Repository tooling Node 24.11.1+ and installed-script Node 22+ prerequisites match README.md:11-14."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "The alternatives section considers making the first-party CLI the only install path, copying skills from a repo setup script, and hosting an OpenCode HTTP catalog, with reasons tied to duplicated installer maintenance, drift, and docs/PLAN.md:247. Non-goals cover changing shipped, draft, or deprecated skill content, the live docs site, dierkens.dev, publishing during discovery, premature issues, eval tooling, link semantics, and the ticket #37 plan. Each candidate has one coherent outcome, and candidate 5 is framed as a prerequisite inside candidates 2 or 3 rather than a bundled unrelated change."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Every candidate lists unknowns and what evidence would change the ranking, covering project versus global scope, versioned npx syntax, skills.sh listing submission, plugin schema and pack grouping across harnesses, package naming and skills sync layout, copy manifest location and pruning, and tag granularity. The discovery discloses that only one CLI version, one target, and one skill were exercised locally and that other agents, symlink mode, global scope, update/remove, and package sync were read in docs but not run. Assumptions and open questions are explicit, and Selection remains Pending human selection."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date: 2026-12-21, matching the discover skill template that requires status: draft before human selection and status: active only after selection. The file is new at docs/discoveries/2026-12-21-skill-installation.md; no earlier dated discovery was modified and no duplicate draft exists. git status shows the discovery and prior ticket #37 artifacts as untracked and no tracked changes. This check wrote only docs/reports/challenge-artifact-discovery-2026-12-21-skill-installation-round-3.report.json and changed no repo code, docs, branches, commits, or tracker state."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The user goal is accurately quoted from the spawning request: discovery on how other skills get installed and why this repo landed on a manual approach.",
+      "impact": "low",
+      "validation": "Confirm goal wording at human selection if needed."
+    },
+    {
+      "text": "External comparable pages and CLI behavior were checked on 2026-12-21 and may change later.",
+      "impact": "low",
+      "validation": "Re-check cited URLs and the tested skills CLI version when writing install docs or planning a manifest."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified directly on 2026-12-21: main and branch state, tracker issue and PR lists, repo metadata, package metadata and npm 404, tags and releases, validate and link check output, CLI command surface, a fresh temp-HOME rerun of skills@1.12.1 version, find, --list, and add --copy with exact lockfile reproduction, skills.sh HTTP 404 and route title, and all five cited comparable URLs plus the README, docs, and plugin source behind their claims. Round 1 and round 2 findings are fixed. Missing audits: none required for the discovery checklist. Residual gaps disclosed by the artifact and not independently exercised here: other skills CLI targets and harnesses, symlink mode, global scope, update/remove/check flows, package sync, live skills.sh listing beyond the 404 check, and exact plugin marketplace schemas for Claude Code, Codex, and Copilot. These gaps do not block H1 because candidate 1's recommendation relies only on the verified skills CLI path, and exercising the remaining CLI flows or plugin schemas before planning candidates 2 or 3 would raise confidence further.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 90,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 0,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 9
+  }
+}

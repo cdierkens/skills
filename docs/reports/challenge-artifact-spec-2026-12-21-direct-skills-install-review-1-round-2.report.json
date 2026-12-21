@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised review-fix spec traces to approved plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 and ticket #38 across README.md, site/src/pages/getting-started.ts, site/src/pages/faq.ts, site/src/pages/reference.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, TODO.md:5, and docs/reports/manual-validation-skills-cli-install.md. It covers all eight accepted findings S1, S2, S3, T1, T2, T3, F2, and F5 from docs/reports/review-change-direct-skills-install-round-1.report.json within the approved docs, tests, and manual validation scope. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision. Telemetry/audit wording matches cached skills@1.12.1 docs/troubleshooting.md:36-37,63, dist/_chunks/audit.mjs:61, and dist/_chunks/cli.mjs:14-37; -y confirmation skipping and non-interactive critical fail-closed match dist/_chunks/add.mjs:377,692-699 and dist/_chunks/update.mjs:607-615; global lifecycle flags match docs/commands.md:168-239 and dist source. The seeded $HOME/.claude detection example matches dist/_chunks/discovery.mjs:183,844-851. Review-fix mode needs no new human approval when findings stay inside approved plan behavior and scope per skills/sdlc/write-spec/SKILL.md:85. Prior round 1 findings F1 through F4 are addressed in the revised wording: backticks are stripped in README assertions, the seeded detection run and fallback are added, stale line anchors are replaced with section and test names, and all four Success check bullets are scoped and labeled."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited files and sections exist at branch feat/direct-skills-install HEAD f9c6dcadc3430da856762ce114b58c280ad3f155: README.md Install for use lines 19-35, site/src/pages/getting-started.ts Install for use and Success check, site/src/pages/faq.ts direct-install section, site/src/pages/reference.ts commands table, src/core/readme.test.ts direct test, src/core/docs-site.test.ts Getting Started/Reference/FAQ tests, TODO.md:5, and docs/reports/manual-validation-skills-cli-install.md. Prior F3 stale line anchors are fixed. However, line 25 tells the implementer to replace the -y sentence in README.md, but README.md:31 has one sentence containing -a, --skill, --list, --copy, -y, and the agent-detection sentence follows; literal replacement would remove required strings asserted by Test case 1 line 77. See F2."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No runtime data shapes change. Required exact phrases in lines 62-71 match the prescribed README sentences after the line 44/76 backtick strip and match the Getting Started and FAQ plain-text rendering, with HTML escaping of < as &lt; noted. Reference meanings at lines 40-43 match Test case 3 line 87 exactly, and the four Success check bullet strings at lines 32-35 match Test case 2 line 82. Prior round 1 F1 backtick contradiction is fixed, and bare -y and R16 entries are explicitly removed from the README assertion list while unique replacement phrases are asserted."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-5 map to accepted findings S1, S2, S3, T1, T2, T3, F2, and F5. README direct-slice stripping and unique phrases resolve prior F1 and T2; Success check scoping and all four labeled bullets resolve prior F4 and F2; FAQ scoping with sectionFor and R16 removal from the page-global loop resolve prior T3. Reproduced baseline `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts`: 2 files / 21 tests pass. Test cases would fail before implementation overall, but Test case 4 line 92 claims the test fails before implementation because the new section lacks the unique R16 sentence, which is false: site/src/pages/faq.ts:24 already contains `R16 remains open for other harnesses` and built faq.html contains it. See F3."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Repository commands exist and are valid: focused Vitest command reproduced 2 files / 21 tests passing, `pnpm docs:build`, `pnpm check`, and TODO grep match package scripts and current files. Cached skills@1.12.1 source confirms `list -g --json`, `check -g`, `update -g -y`, and `remove -g limited-comments -y` parse, and `--no-telemetry` is accepted by add, check/update, and remove but not list. Two defects remain: the bare seeded-HOME detection run prescribes PATH isolation, but skills@1.12.1 runAdd calls detectAgent before chooseTargetAgents and host agent env vars such as OPENCODE=1 override temp-HOME detection, so following the spec in this environment does not exercise the detection branch (F1); and the global lifecycle commands at lines 54 and 107 omit --no-telemetry although line 55 says validation uses --no-telemetry where supported (F4)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated updates cover every review fix: README.md, Getting Started, FAQ, Reference lifecycle meanings, README and docs-site tests, TODO.md:5 freshness date to 2026-12-21, and docs/reports/manual-validation-skills-cli-install.md expanded for bare/default-link/global lifecycle runs, telemetry/audit scope, and observed paths/symlinks/lockfiles. No generated catalog, shipped skill, eval, package, config, or workflow changes are proposed. Rollback reverts the review-fix commit, and the original active spec changes only status metadata to superseded after this revision passes, matching docs/SDLC.md:164-168 and skills/sdlc/write-spec/SKILL.md:84-85."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays inside approved plan behavior and ticket #38. The spec limits changes to documentation, static tests, TODO freshness, and manual validation evidence, with no runtime, package, catalog, workflow, deploy, DNS, or new product behavior changes. Adding --no-telemetry and global lifecycle validation records existing verified CLI behavior and accepted review fixes. Release remains gated on explicit approval through docs/agents/release.md."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at spec lines 122-124. No unresolved product, scope, behavior, or hard-to-reverse decision needs routing back to write-plan. The remaining findings F1 through F4 are mechanical verification-method, wording, and test-evidence defects fixable inside the spec without a new human product decision. Stop points remain explicit for behavior/scope changes, CLI mismatches during validation, and release approval or credentials."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-1.md is a new dated revision with title, status: draft, date: 2026-12-21, and `Supersedes: docs/specs/2026-12-21-direct-skills-install.md` at lines 1-6. The prior active spec body is unchanged and still status: active at HEAD f9c6dcadc3430da856762ce114b58c280ad3f155. Ticket #38 is OPEN with label stage:spec. One prior report exists for artifact key 2026-12-21-direct-skills-install-review-1 (round 1, partial), so this is round 2. Only this report was written; artifact, repo, and tracker state were not modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-1.md lines 51 and 104. Trigger: the seeded bare-install verification says to seed an empty $HOME/.claude directory and isolate PATH if needed to avoid host agent detection, but skills@1.12.1 runAdd calls detectAgent() before chooseTargetAgents; when host agent env vars are present, detectAgent returns isAgent true, sets options.yes and options.agent = ensureUniversalAgents([hostAgent]), and chooseTargetAgents then takes the explicit-agent branch without ever calling detectInstalledAgents. detectAgent checks env vars (OPENCODE=1, OPENCODE_CLIENT, AI_AGENT, CLAUDECODE, CLAUDE_CODE, CURSOR_AGENT, CURSOR_TRACE_ID, GEMINI_CLI, CODEX_SANDBOX, CODEX_CI, CODEX_THREAD_ID, REPL_ID, COPILOT_MODEL, COPILOT_ALLOW_ALL, COPILOT_GITHUB_TOKEN, ANTIGRAVITY_AGENT, AUGMENT_AGENT) and /opt/.devin, not PATH. This session sets OPENCODE=1; reproduced detectAgent() returning {isAgent:true, agent:{name:\"opencode\"}} while detectInstalledAgents in a temp HOME with empty .claude returned [\"claude-code\"]. Consequence: following the spec literally in this harness still selects host opencode and copy mode instead of exercising temp-HOME detected claude-code with symlinks, so T1 detection-selected coverage remains unverified and the manual QA run needs rework or falls back to narrowing docs. Fix direction: replace PATH isolation with clearing or unsetting host agent env vars (for example OPENCODE, OPENCODE_CLIENT, AI_AGENT, CLAUDECODE, CLAUDE_CODE, CURSOR_*, GEMINI_CLI, CODEX_*, REPL_ID, COPILOT_*, ANTIGRAVITY_AGENT, AUGMENT_AGENT, CLAUDE_CONFIG_DIR, XDG_CONFIG_HOME, XDG_STATE_HOME) or run in a clean environment with only HOME and PATH, then run the seeded temp-HOME bare command; keep the unverified fallback.",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-1.md lines 51, 104. Cached skills@1.12.1 dist/_chunks/add.mjs:451-460 overrides options.agent from detectAgent(); dist/_chunks/libs/@vercel/detect-agent.mjs:69-137 checks env vars and /opt/.devin; dist/_chunks/pipeline.mjs:1202-1250 chooseTargetAgents returns explicit branch when options.agent is set; dist/_chunks/discovery.mjs:177-184,844-851 detects claude-code via $HOME/.claude. Current shell has OPENCODE=1; node import of cached detect.mjs and discovery.mjs returned detectAgent {isAgent:true, agent:{name:\"opencode\"}} with OPENCODE=1 and installed [\"claude-code\"] for seeded temp HOME, and detectAgent {isAgent:false} with a clean env.",
+      "location": "docs/specs/2026-12-21-direct-skills-install-review-1.md lines 51 and 104"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-1.md lines 24-25 and Test case 1 line 77. Trigger: line 25 says `Replace the -y sentence` in README.md, but current README.md:31 has no standalone -y sentence; its first sentence contains -a <agent>, --skill <name>, --skill '*', --list, --copy, and -y for noninteractive runs, followed by a separate agent-detection sentence. Replacing the containing sentence literally would delete -a, --skill, --list, and --copy from the direct slice, causing Test case 1 line 77 assertions for those original required strings to fail. Consequence: an implementer following line 25 literally hits test failures and must infer that only the -y clause should change, adding rework. Fix direction: state that the existing -a/--skill/--list/--copy sentence and agent-detection sentence stay, and replace only the `-y for noninteractive runs` clause with the new -y caveat sentence.",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-1.md lines 24-25, 77. README.md:31 contains `Use -a <agent> to choose an agent, --skill <name> or --skill '*' to select skills, --list to preview available skills, --copy to copy files instead of linking, and -y for noninteractive runs. The CLI detects installed agents when no agent is specified.` with backticks around flags. src/core/readme.test.ts:30-69 currently loops full README for -a <agent>, --skill <name>, --skill '*', and --copy.",
+      "location": "docs/specs/2026-12-21-direct-skills-install-review-1.md lines 24-25 and 77"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-1.md Test case 4 line 92. Trigger: the spec says the FAQ test fails before implementation because the new section lacks global/telemetry phrases and the unique R16 sentence, but site/src/pages/faq.ts:24 already contains `R16 remains open for other harnesses` and the built faq.html contains it before implementation. Consequence: the stated TDD failure evidence is inaccurate for the R16 assertion; the test still fails before implementation only on the new global lifecycle and telemetry/audit assertions. Fix direction: reword line 92 to say the test fails before implementation because the new global lifecycle and telemetry/audit phrases are absent, and note the scoped R16 assertion already passes at faq.ts:24 as a removal guard.",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-1.md line 92. site/src/pages/faq.ts:24 reads `As of 2026-12-21, this repository does not appear in skills.sh search, so install directly from GitHub. Only OpenCode model-invoked discovery has been smoke-tested in this repository; R16 remains open for other harnesses. See `. site/dist/faq.html contains the same sentence before implementation.",
+      "location": "docs/specs/2026-12-21-direct-skills-install-review-1.md line 92"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-1.md lines 54, 55, and 107. Trigger: line 55 says validation uses --no-telemetry so audit checks remain enabled where supported, and line 94 requires the validation report to state --no-telemetry, but the global lifecycle commands `check -g`, `update -g -y`, and `remove -g limited-comments -y` are listed without --no-telemetry. Cached skills@1.12.1 accepts --no-telemetry on check/update and remove; only list rejects it. Consequence: following the command list literally sends anonymous telemetry and contradicts the required report statement that validation uses --no-telemetry. Fix direction: add --no-telemetry to `check -g`, `update -g -y`, and `remove -g limited-comments -y` in lines 54 and 107, and state that `list -g --json` does not accept --no-telemetry.",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-1.md lines 54, 55, 94, 107. Cached skills@1.12.1 dist/_chunks/update.mjs:642-659 and dist/_chunks/remove.mjs:486-507 accept --no-telemetry; dist/_chunks/list.mjs:10-28 does not define it; dist/_chunks/cli.mjs:14-37 applies --no-telemetry to telemetry while enabling audit policy.",
+      "location": "docs/specs/2026-12-21-direct-skills-install-review-1.md lines 54, 55, and 107"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Accepted findings S1, S2, S3, T1, T2, T3, F2, and F5 in docs/reports/review-change-direct-skills-install-round-1.report.json and the approved plan and ticket define the review-fix scope; they stay within approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "Spec Source line 15 and Change summary line 20 match the eight accepted review findings; plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 and ticket #38 cover documentation, tests, and manual validation only; write-spec review-fix mode line 85 allows no new human approval when findings stay in scope."
+    },
+    {
+      "text": "Cached skills@1.12.1 package docs and dist source represent the tested CLI version for spec verification; live temp-HOME CLI installs occur during implementation manual QA per the spec.",
+      "impact": "medium",
+      "validation": "Both cached skills@1.12.1 package directories under ~/.npm/_npx were inspected for detection, audit gating, -y fail-closed behavior, lifecycle scope, and --no-telemetry parsing; direct node imports of cached detect and discovery modules confirmed host OPENCODE=1 detection override and seeded temp-HOME claude-code detection."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read in fresh context on 2026-12-21: the full revised spec, superseded original spec, review round 1 report, ticket #38 via gh, approved plan, plan challenge round 6, prior spec challenge round 1, docs/SDLC.md, skills/sdlc/write-spec/SKILL.md, src/core/contracts/report.ts, README.md, site/src/pages/getting-started.ts, site/src/pages/faq.ts, site/src/pages/reference.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, TODO.md, docs/PLAN.md, docs/reports/manual-validation-skills-cli-install.md, and built site HTML. Verified branch HEAD f9c6dcadc3430da856762ce114b58c280ad3f155 on feat/direct-skills-install, git status before writing, and round 1 report existence for artifact key 2026-12-21-direct-skills-install-review-1. Reproduced focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` (2 files / 21 tests passing). Inspected cached skills@1.12.1 docs/commands.md, docs/troubleshooting.md, docs/agents.md, dist/cli.mjs, dist/_chunks/add.mjs, audit.mjs, update.mjs, list.mjs, remove.mjs, pipeline.mjs, discovery.mjs, detect.mjs, and vendored detect-agent.mjs; ran read-only node imports of cached detect and discovery modules in the current environment and in a clean env with temp HOME seeded .claude. Verified prior round 1 findings F1, F3, and F4 are fixed; prior F2's seeded detection approach is present but has the host-env override flaw in F1. Missing audits: none required for the spec checklist. Residual risks: findings F1 through F4 need a revised spec and fresh challenge, plus implementation-time manual CLI runs and live deployment remain later-stage work. Confidence 76 is below the default 80 progression threshold and would rise after fixing F1 through F4 and running a fresh challenge. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with medium finding F1 on host agent environment detection overriding seeded temp-HOME detection, and low findings F2 through F4 on README wording ambiguity, Test case 4 failure rationale, and missing --no-telemetry on global lifecycle verification commands.",
+      "Confidence 76 is below the default 80 progression threshold, so the spec is not clear for spec approval or implementation yet."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}
