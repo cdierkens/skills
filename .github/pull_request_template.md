@@ -8,4 +8,4 @@ What changed and why?
 
 ## Issues
 
-Closes #
+References #

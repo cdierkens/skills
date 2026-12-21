@@ -18,7 +18,7 @@ const commands = [
 
 const docLinks = [
   { label: "docs/PLAN.md", path: "docs/PLAN.md", summary: "Accepted layout, tooling design, and distribution options." },
-  { label: "docs/SDLC.md", path: "docs/SDLC.md", summary: "Stage map, right-sized routes, adversarial challenges, and human gates." },
+  { label: "docs/SDLC.md", path: "docs/SDLC.md", summary: "Eight-stage SDLC map, grilling, confidence checks, and human stops." },
   { label: "docs/adr/", path: "docs/adr/", summary: "Accepted architecture and process decisions." },
   { label: "docs/MEASUREMENT.md", path: "docs/MEASUREMENT.md", summary: "Report schema, evidence, uncertainty, and human-review rules." },
   { label: "docs/EVALS.md", path: "docs/EVALS.md", summary: "Acceptance scenarios and paired experiment protocol." },

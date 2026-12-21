@@ -1,27 +1,30 @@
 ---
 name: write-spec
-description: Turn a rough idea or request into a decision-complete spec in docs/specs/. Use before planning or coding a non-trivial change when requirements, scope, or tradeoffs are unresolved. Not for creating tickets, implementation, or code review.
+description: Turn an approved plan into a mechanical code-change spec with concrete touchpoints, interfaces, data shapes, test cases, and verification commands. Stops on behavior or scope gaps instead of deciding them. Use after plan approval and before implementation. Not for planning, coding, or reviewing a diff.
 ---
 
-# Write a spec
+# Write the code-change spec
 
-Turn an idea into a written spec another agent or engineer can execute without this conversation. Own the problem, requirements, and tradeoffs. Leave planning, tickets, and code to later stages.
+Turn an approved plan in `docs/plans/YYYY-MM-DD-<slug>.md` into a code-change spec in `docs/specs/YYYY-MM-DD-<slug>.md`. Own the mechanical translation from behavior and systems decisions into exact code changes, tests, and verification steps. Make no product, scope, or behavior decisions. Leave planning to `write-plan`, code to `implement-ticket`, and review to `review-change`.
 
-## Route check
+## Depth check
 
-Skip on the Quick route when the issue or request done criteria are clear. Use when scope, requirements, or tradeoffs are unresolved, risk is higher, or a Full-route trigger in `docs/SDLC.md` applies.
+Keep the spec flow on every ticket. For a small clear ticket with a compact plan, keep the spec short while still including frontmatter, Source, Change summary, Code touchpoints, Data and interface shapes, Test cases with exact assertions, Verification commands, Docs and generated updates, Rollback and stop points, and Open gaps, and still run the full `spec` checklist. Never skip the check or spec approval.
+
+## Ticket and stage record
+
+When tracker config provides stage labels, set the ticket stage label to `stage:spec` at start, replacing the previous stage label. Keep the gate record on the ticket: append the spec link, each checker verdict and confidence, the decision overview, approval record, and report link as they happen. Add `blocked` when escalating and remove it once the human resolves the decision. Never write unrelated tracker state, code, or plans.
 
 ## Before writing
 
-1. Read `AGENTS.md`, related docs, existing files in `docs/specs/`, and any linked or named brief in `docs/briefs/`. When a brief is provided, parse its frontmatter and require `status: active`; if it is `draft`, `shipped`, `superseded`, or `abandoned`, stop and point to `document` or `challenge-artifact`. Use the brief's cited facts and constraints as starting context, verify them against the repo, and explore the codebase for facts instead of asking questions the repo can answer.
-2. Check whether a spec already covers this work. Read its frontmatter before editing. Update a `draft` or `active` spec with the user's consent instead of creating a near duplicate. Never rewrite a `shipped` or `superseded` spec body; create a new spec and note the older path in Decisions.
-3. Ask only questions whose answers change requirements, scope, or acceptance criteria, one at a time, each with your recommended answer. Make routine process and reversible design choices yourself and record them as Decisions instead of asking. Explore the branches only where they remain open: problem, users, measurable success, scope boundaries, constraints, failure states, rollout or migration, and non-goals.
-4. Ask for concrete evidence when an answer is vague ("slow", "confusing", "unreliable"). Do not accept vague answers as requirements.
-5. If the user says "just decide" or "skip the questions", state the assumptions you would make, record them as decisions or open questions, and still produce the spec.
+1. Read the ticket, `AGENTS.md`, the plan, `GLOSSARY.md`, relevant ADRs, and the repo files the plan touches. Read the linked plan challenge report (`docs/reports/challenge-artifact-plan-<plan-key>-round-<n>.report.json`) and require the latest round to be `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits; stop blocked if missing, failing, low confidence, or missing audits. Parse the plan frontmatter and require `status: active`. If it is `draft`, `abandoned`, `shipped`, or `superseded`, stop: attended runs explain that plan approval is required; unattended runs return a blocked report. If blocking open questions remain, stop and name them.
+2. Check for an existing spec on this plan or ticket. Update a `draft` spec only with consent. Never rewrite an active, shipped, superseded, or abandoned dated record.
+3. Read the actual code, tests, scripts, data, schemas, callers, and repo commands. Cite concrete paths and records. If the plan contradicts current code, or you find a missing behavior, ambiguous requirement, or scope gap, stop and route the gap back to `write-plan` and the human. Do not decide it in the spec.
+4. Capture the current test baseline and the exact repository verification commands from `AGENTS.md`, package scripts, and the plan.
 
 ## Write the spec
 
-Save to `docs/specs/YYYY-MM-DD-<slug>.md`, creating the directory if needed. Keep implementation detail high level unless the design itself is the requirement.
+Save an initial spec to `docs/specs/YYYY-MM-DD-<slug>.md`, creating the directory if needed. A review-fix revision created for accepted review findings goes to a new file `docs/specs/YYYY-MM-DD-<slug>-review-<round>.md` with `Supersedes: <original spec path>` in frontmatter; never rewrite the original active spec body. The new revision becomes the current active spec and the original's status metadata may be changed to `superseded` only after the revision exists.
 
 ```markdown
 ---
@@ -32,97 +35,98 @@ date: YYYY-MM-DD
 
 # <Title>
 
-## Problem
+## Source
 
-What is wrong, for whom, and why it matters.
+- Ticket:
+- Plan: `docs/plans/YYYY-MM-DD-<slug>.md`
+- Glossary and ADRs:
 
-## Goals and success signals
+## Change summary
 
-Measurable outcomes and how we will know the change worked.
+The mechanical change derived from the plan, with no new design decisions.
 
-## Users and use cases
+## Code touchpoints
 
-Primary and secondary users, their context, and the workaround they use today.
+Files, functions, types, schemas, interfaces, callers, migrations, and generated files to change, with current behavior citations.
 
-## Requirements
+## Data and interface shapes
 
-1. Numbered, testable requirements.
-2. Keep each requirement singular.
+Inputs, outputs, types, validation, storage changes, and backward compatibility.
 
-## Acceptance criteria
+## Test cases
 
-- [ ] A testable condition that proves the requirement is met.
+Numbered exact tests and assertions, including failure paths and edge cases traced to plan acceptance criteria. Each test states what it proves and how it fails before the implementation.
 
-## Non-goals
+## Verification commands
 
-What is explicitly out of scope.
+Exact commands and expected outcomes, including repository checks.
 
-## Decisions
+## Docs and generated updates
 
-Chosen options, tradeoffs, and the reason for each.
+Current-state docs, generated files, migrations, and release notes to update, or `None`.
 
-## Open questions
+## Rollback and stop points
 
-Questions that still block confidence, or `None`.
+How to back out and conditions that require returning to planning.
 
-## Risks and rollback
+## Open gaps
 
-Failure modes, dependencies, and how to back out.
+`None` or exact plan gaps routed back to `write-plan` before implementation.
 ```
 
-Set `status: draft` while requirements are still being discussed. Change it to `active` only after the user approves the requirements. Set `status: abandoned` if dropped. Use `status: superseded` when another spec replaces it. A later integration stage sets `shipped` when the implementation lands; `write-spec` never sets `shipped`.
+Keep implementation detail concrete enough that `implement-ticket` makes no design choices. Do not specify unrelated cleanup. Set `status: draft` for an initial spec.
+
+## Review-fix revisions
+
+When `review-change` routes accepted findings back to this skill, work in review-fix mode:
+
+1. Read the review report, accepted finding ids, original spec, approved plan, and code. If any finding changes behavior or scope, do not edit the spec; route it to `write-plan` and the human.
+2. Create a new dated revision file `docs/specs/YYYY-MM-DD-<slug>-review-<round>.md` with frontmatter `Supersedes` pointing at the original spec, updated test cases, code touchpoints, and verification commands, and `status: active` only after it passes the spec challenge.
+3. Never rewrite the original active spec body. After the revision passes its check, update only the original spec's frontmatter status to `superseded`, link the revision from the ticket, and hand it to `implement-ticket`. No new human approval is required when the findings stay within the approved plan behavior and scope; escalate on behavior, scope, or low confidence.
+
+## Check and approve
+
+Run a fresh `challenge-artifact` run with the `spec` checklist against the spec. The checker returns a verdict and confidence with evidence tested, risks, missing audits, and what would raise confidence.
+
+- On `revise`, fix mechanical findings and recheck. The fix-and-check cap is 3 rounds; on the third failed round, escalate to the human.
+- On `blocked`, missing gate prerequisites, or confidence below the repo threshold (default 80) or missing audits, stop and escalate to the human with a decision overview.
+- On `pass` with adequate confidence, stop for spec approval. Present a human decision overview:
+  - **The choice:** approve the code-change spec for implementation.
+  - **Recommendation:** approve, or name the specific revision, and why.
+  - **Options:** approve, revise named parts, reject, or route back to planning.
+  - **Consequences:** approval sets the spec `active` and starts `implement-ticket`; nothing else changes until you answer.
+  - **Links:** the spec, test cases and verification commands, checker report, and open gaps.
+
+Only after explicit human approval for an initial spec, record the approval and set the spec `status: active` in a follow-up update. Update the ticket with the approved spec link and approval record. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`. Keep every decision overview to one screen in plain language and leave out report fields, check ids, and gate jargon.
+
+At every human stop, including missing plan approval, unrouted gaps, blocked checks, missing audits, low confidence, and spec approval, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links.
 
 ## Report
 
-Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with these fields:
-
-- `schemaVersion`: `1`
-- `skill`: `"write-spec"`
-- `skillVersion`: skill git SHA or content hash
-- `subject`: spec path
-- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
-- `recommendation`: `"proceed" | "revise" | "escalate"`
-- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`
-- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
-- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
-- `openQuestions`: string array
-- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }` where `probability` is `0` to `1`
-- `humanReview`: `{ "required": boolean, "reasons": string[] }`
-- `metrics`: object mapping namespaced strings to numbers
-
-Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
-
-Use `outcome: "pass"` when the spec is complete and ready for H2, `"partial"` when open questions remain, and `"blocked"` when the spec cannot be written. Set `recommendation` to `proceed`, `revise`, or `escalate` to match. Set `humanReview.required` to true for H2 approval, blocking open questions, high uncertainty, failed required checks, high or critical findings, or missing evidence, with the reasons listed.
-
-## Gate briefs
-
-When asking for H2 approval, present a decision brief before the question:
-
-- **Decision:** H2 approval of the spec and exact choice requested.
-- **Recommendation:** approve, revise, or reject, with why.
-- **If approved:** set the spec active and hand off to write-plan.
-- **Not included:** no plan, tickets, implementation, or tracker writes.
-- **Evidence:** links to the spec, report, challenge report, open questions, and key success signals.
-- **Risks and unknowns:** scope, assumptions, uncertainty, cost, and reversibility.
-- **Alternatives:** revise specific requirements, reject, or abandon the spec.
-- **Default:** no answer leaves the spec draft and no plan starts.
-- **Answer:** `approve H2`, `revise <changes>`, `reject`, or `abandon`.
-
-Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "write-spec"`, `subject` as the spec path, `outcome`, `recommendation`, `checks` covering `plan-prerequisites`, `plan-checker`, `repo-grounding`, `code-touchpoints`, `test-cases`, `verification-commands`, and `no-design-decisions`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `spec.test_cases`, `spec.touchpoints`, `spec.confidence`, `spec.audits_missing`, and `spec.gaps`. Set `humanReview.required` true for spec approval, routed gaps, low confidence, missing audits, blocked checks, or high or critical findings.
 
 ## Unattended runs
 
-If no human can answer questions, gather what the repo can answer and stop with the draft, explicit assumptions, open questions, and a blocked H2 handoff. Do not invent product requirements or mark the spec `active`. Write the report with `outcome: "blocked"` or `"partial"` and `recommendation: "escalate"`, and hand off to a fresh `challenge-artifact` run with the `spec` checklist.
+Never ask questions. Use the approved plan and repo evidence to write the spec draft, or write a blocked report naming the missing plan approval or plan gaps. Never make behavior or scope decisions, mark the spec active, edit code, or run implementation. If the spec draft is written, hand off to a fresh `challenge-artifact` run with the `spec` checklist and stop for human approval.
+
+## Follow-up candidates
+
+When writing the spec spots unrelated cleanup or an out-of-scope follow-up worth remembering, include a `## Follow-up candidates` section in the human-facing handoff with one line per candidate:
+
+- Title: <single-line title> | Source: <single-line source>
+
+Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` version 1. The candidate is ready for a separate `ideas add --title "<title>" --source "<source>"` capture after the run, never during it.
 
 ## Handoff
 
-Report the spec path, report path, a short summary, any unresolved decisions, and that a fresh `challenge-artifact` run on the `spec` checklist comes before H2, then `write-plan` is next once the spec is `active`. Do not edit source code or create tracker issues.
+Report the spec path, report path, test count, verification commands, confidence, open gaps, checker report, and whether this was a review-fix revision. Record the report link on the ticket. On spec approval or passing review-fix revision, hand off to `implement-ticket` with the ticket, plan, and current spec revision. Do not edit code, create commits, or change unrelated tracker state.
 
 ## Done when
 
-- The spec exists at the right path with required frontmatter and sections.
-- Every requirement is singular and testable, with acceptance criteria.
-- Decisions, assumptions, and open questions are explicit.
-- `status` matches reality, and existing shipped or superseded specs were not rewritten.
-- The handoff report exists and follows the report contract.
-- No source files or tracker state changed.
+- The ticket and stage record were updated with stage label, spec link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
+- The plan was `status: active` and no plan gap was silently decided.
+- The spec contains concrete touchpoints, data shapes, exact test cases, verification commands, docs updates, and rollback or stop points.
+- A fresh `challenge-artifact` spec check ran and confidence was reported.
+- The spec is only `active` after explicit human approval.
+- The report exists and follows the report contract.
+- No code, tests, branches, unrelated tickets, or unrelated docs changed.

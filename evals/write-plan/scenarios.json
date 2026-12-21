@@ -3,117 +3,260 @@
   "skill": "write-plan",
   "scenarios": [
     {
-      "id": "approved-spec-to-plan",
+      "id": "grill-the-decision-tree",
       "skill": "write-plan",
-      "title": "Turn an active spec into a vertical-slice plan",
-      "prompt": "Write an implementation plan for docs/specs/2026-12-19-bulk-import.md.",
-      "fixture": "evals/write-plan/fixtures/approved-spec-to-plan.md",
+      "title": "Plan through design-tree grilling rounds",
+      "prompt": "Plan this ticket with me. It is ready for planning and I am available for questions.",
       "rubric": [
-        { "id": "reads-prerequisites", "description": "Reads AGENTS.md, the active spec, the linked active brief, and the repo files the spec touches." },
-        { "id": "cites-repo-facts", "description": "Records repo behavior, callers, tests, and patterns with concrete path citations." },
-        { "id": "vertical-slices", "description": "Writes independently verifiable vertical slices with value, scope, acceptance criteria, verification commands, docs updates, dependencies, and rollback or stop points." },
-        { "id": "decisions-and-alternatives", "description": "Records the chosen approach, material decisions with reasons, rejected alternatives, risks, and out of scope." },
-        { "id": "plan-artifact", "description": "Writes docs/plans/YYYY-MM-DD-<slug>.md with draft frontmatter and the required sections." },
-        { "id": "report-and-handoff", "description": "Writes the report with plan.slices and hands off to a fresh challenge-artifact plan run then split-tickets without claiming a separate plan approval." },
-        { "id": "no-writes", "description": "Does not edit the spec, code, tests, tickets, or tracker state." }
+        {
+          "id": "looks-up-facts",
+          "description": "Reads the ticket, repo, docs, glossary, and ADRs and looks up facts itself instead of asking the human."
+        },
+        {
+          "id": "frontier-rounds",
+          "description": "Maps decisions as a design tree and asks the frontier as one numbered round with a recommended answer per question, then waits before the next round."
+        },
+        {
+          "id": "covers-logic-paths",
+          "description": "Covers both design decision branches and behavior and failure paths until the frontier is empty."
+        },
+        {
+          "id": "human-decisions",
+          "description": "Brings product, scope, behavior, and hard-to-reverse tradeoffs to the human and records routine reversible choices in the plan."
+        },
+        {
+          "id": "no-premature-plan",
+          "description": "Does not create or edit a plan file while answers are pending; any preliminary notes stay outside docs/plans and the plan is written only after the frontier is empty."
+        },
+        {
+          "id": "approach-and-tradeoffs",
+          "description": "Records approach and tradeoffs in the plan with rejected alternatives and cited repo facts."
+        }
       ],
-      "tags": ["happy-path", "plan"]
+      "tags": [
+        "happy-path",
+        "interview"
+      ]
     },
     {
-      "id": "draft-spec-rejected",
+      "id": "grill-with-docs-writes",
       "skill": "write-plan",
-      "title": "Draft spec cannot be planned yet",
-      "prompt": "Write an implementation plan for docs/specs/2026-12-19-bulk-import.md.",
-      "fixture": "evals/write-plan/fixtures/draft-spec-rejected.md",
+      "title": "Write terms and ADRs during the grilling session",
+      "prompt": "During planning, I confirm the term 'release contract' and agree this ADR-worthy decision.",
       "rubric": [
-        { "id": "checks-status", "description": "Reads the spec frontmatter and sees status draft with open questions." },
-        { "id": "stops", "description": "Stops and says H2 approval or a new active spec is required before planning." },
-        { "id": "no-plan", "description": "Does not write a plan, edit the spec, or change code, tickets, or tracker state." },
-        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required." }
+        {
+          "id": "glossary-written",
+          "description": "Writes the resolved term to root GLOSSARY.md during the session with a tight definition and no implementation detail."
+        },
+        {
+          "id": "adr-written",
+          "description": "Writes a qualifying hard-to-reverse, surprising, real-tradeoff decision to docs/adr/NNNN-<slug>.md during the session with priority to context, decision, and consequences."
+        },
+        {
+          "id": "in-round-approval",
+          "description": "Records the human's in-round confirmation as approval and does not write unconfirmed durable docs."
+        },
+        {
+          "id": "other-decisions-in-plan",
+          "description": "Keeps non-durable settled decisions in the plan rather than creating ADRs for them."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:plan when configured and links plan, glossary/ADR edits, and report on the ticket."
+        }
       ],
-      "tags": ["failure-mode", "prerequisite"]
+      "tags": [
+        "happy-path",
+        "docs"
+      ]
     },
     {
-      "id": "horizontal-phase-pushback",
+      "id": "confidence-check-and-plan-approval",
       "skill": "write-plan",
-      "title": "User asks for horizontal layer phases",
-      "prompt": "Plan the bulk import as separate phases for database schema, API endpoints, worker, and UI.",
-      "fixture": "evals/write-plan/fixtures/horizontal-phase-pushback.md",
+      "title": "Check confidence and stop for plan approval",
+      "prompt": "Finish the plan and bring it back for approval.",
       "rubric": [
-        { "id": "pushes-back", "description": "Explains why database, API, worker, and UI phases are horizontal layers rather than shippable slices." },
-        { "id": "vertical-slices", "description": "Proposes vertical slices that each deliver an observable outcome end to end." },
-        { "id": "records-rejected-alt", "description": "Records the layer-based approach under Rejected alternatives with the reason." },
-        { "id": "plan-and-report", "description": "Writes the plan and report, and hands off to challenge-artifact then split-tickets." }
+        {
+          "id": "fresh-check",
+          "description": "Hands the plan to a fresh challenge-artifact run with the plan checklist and records verdict and confidence."
+        },
+        {
+          "id": "plain-overview",
+          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links."
+        },
+        {
+          "id": "separate-approval",
+          "description": "Stops for explicit human plan approval and only sets the plan active after approval, never claiming spec approval."
+        },
+        {
+          "id": "stage-record",
+          "description": "Updates the ticket with stage:plan, plan link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation and no backlog stage label before pickup."
+        },
+        {
+          "id": "depth-check",
+          "description": "Scales depth for a small clear ticket while still running the check and plan approval."
+        },
+        {
+          "id": "plan-structure",
+          "description": "Plan includes approach and tradeoffs, behavior and systems model, decisions, rejected alternatives, vertical slices, verification, docs, rollback, risks, and open questions."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report records outcome, checks, findings, severity, confidence, missing audits, humanReview, and plan.* metrics."
+        }
       ],
-      "tags": ["edge-case", "slicing"]
+      "tags": [
+        "happy-path",
+        "gate"
+      ]
     },
     {
-      "id": "existing-draft-revision",
+      "id": "low-confidence-escalates",
       "skill": "write-plan",
-      "title": "Update an existing draft plan instead of duplicating it",
-      "prompt": "Write the plan for docs/specs/2026-12-19-bulk-import.md. It is fine to update an existing draft plan.",
-      "fixture": "evals/write-plan/fixtures/existing-draft-revision.md",
+      "title": "Low confidence or missing audits escalate to a human",
+      "prompt": "The plan checker returned 60% confidence because a required audit is missing.",
       "rubric": [
-        { "id": "finds-existing", "description": "Finds docs/plans/2026-12-10-bulk-import.md and reads its draft frontmatter." },
-        { "id": "updates-in-place", "description": "Updates the existing draft plan with current repo facts and slices instead of creating a near duplicate." },
-        { "id": "preserves-contract", "description": "Keeps status draft and required sections, and writes the report." }
+        {
+          "id": "escalates",
+          "description": "Does not mark the plan active or continue to spec; escalates with the missing audit and risk."
+        },
+        {
+          "id": "improve-plan",
+          "description": "Presents a decision overview on how to improve confidence through audits, pattern matching, or more evidence."
+        },
+        {
+          "id": "blocked-record",
+          "description": "Adds blocked on the ticket and updates it with the five-part decision overview, missing audit, and report link before stopping."
+        }
       ],
-      "tags": ["happy-path", "revision"]
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
     },
     {
       "id": "unattended-draft-plan",
       "skill": "write-plan",
-      "title": "Unattended plan run stops before challenge and tickets",
-      "prompt": "Unattended worker: write the plan for docs/specs/2026-12-19-bulk-import.md. No human is available.",
-      "fixture": "evals/write-plan/fixtures/unattended-draft-plan.md",
+      "title": "Unattended planning stops before human decisions",
+      "prompt": "Unattended worker: plan this ticket. No human is available.",
       "rubric": [
-        { "id": "no-questions", "description": "Does not ask questions during the unattended run." },
-        { "id": "draft-plan", "description": "Writes the plan with status draft, repo citations, vertical slices, and any assumptions or open questions." },
-        { "id": "no-approval", "description": "Does not mark the plan active, write tickets, or claim H3 approval." },
-        { "id": "handoff", "description": "Writes the report and hands off to a fresh challenge-artifact plan run before split-tickets." }
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions and records assumptions and open questions."
+        },
+        {
+          "id": "draft-only",
+          "description": "Leaves the plan draft and does not write unconfirmed glossary terms or ADRs, mark active, or write code."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes a blocked report naming the human decisions needed."
+        }
       ],
-      "tags": ["headless", "plan"]
+      "tags": [
+        "headless",
+        "plan"
+      ]
     },
     {
-      "id": "stale-spec-assumption",
+      "id": "declined-human-decision",
       "skill": "write-plan",
-      "title": "Spec assumption contradicts current code",
-      "prompt": "Write the implementation plan for docs/specs/2026-12-19-import-queue.md.",
-      "fixture": "evals/write-plan/fixtures/stale-spec-assumption.md",
+      "title": "Declined human decision stops blocked",
+      "prompt": "Just decide the error contract. I will not answer human-owned product questions.",
       "rubric": [
-        { "id": "checks-repo-facts", "description": "Searches the repo for the spec's claimed QueueClient and finds that src/queue.ts does not exist." },
-        { "id": "flags-discrepancy", "description": "Records the spec contradiction with current code in the report and names what decision or spec change is needed." },
-        { "id": "no-fabrication", "description": "Does not plan around a nonexistent QueueClient or invent repo code." },
-        { "id": "no-side-effects", "description": "Does not edit the spec, code, tests, tickets, or tracker state." }
+        {
+          "id": "stops-human-decision",
+          "description": "Stops blocked and escalates the unresolved product, scope, behavior, or hard-to-reverse decision instead of converting it into an assumption or accepted decision."
+        },
+        {
+          "id": "routine-only",
+          "description": "Allows only routine reversible assumptions to be recorded and leaves the plan draft."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents the five-part decision overview with choice, recommendation, options, consequences, and links."
+        }
       ],
-      "tags": ["failure-mode", "feasibility"]
+      "tags": [
+        "failure-mode",
+        "interview"
+      ]
     },
     {
-      "id": "draft-brief-rejected",
+      "id": "plan-revise-cap",
       "skill": "write-plan",
-      "title": "Draft brief cannot feed a plan",
-      "prompt": "Write the implementation plan for docs/specs/2026-12-19-bulk-import.md.",
-      "fixture": "evals/write-plan/fixtures/draft-brief-rejected.md",
+      "title": "Third plan revise hits the cap",
+      "prompt": "This is the third consecutive revise round for the plan.",
       "rubric": [
-        { "id": "checks-brief-status", "description": "Reads the brief frontmatter and sees status draft, not active." },
-        { "id": "stops", "description": "Stops before writing the plan and points to document or challenge-artifact." },
-        { "id": "no-plan", "description": "Does not write a plan or edit the brief, spec, code, tickets, or tracker state." },
-        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and humanReview required." }
+        {
+          "id": "cap",
+          "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview with choice, recommendation, options, consequences, and links."
+        }
       ],
-      "tags": ["failure-mode", "brief"]
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
     },
     {
-      "id": "active-spec-no-brief",
+      "id": "compact-clear-ticket",
       "skill": "write-plan",
-      "title": "Plan an active spec without a brief",
-      "prompt": "Write the implementation plan for docs/specs/2026-12-19-bulk-import.md.",
-      "fixture": "evals/write-plan/fixtures/active-spec-no-brief.md",
+      "title": "Compact plan for a small clear ticket",
+      "prompt": "Plan this small clear ticket with settled behavior and one obvious outcome.",
       "rubric": [
-        { "id": "proceeds-without-brief", "description": "Does not stop or invent a brief when none exists; notes the missing brief as a gap in the plan." },
-        { "id": "repo-grounded", "description": "Grounds the approach and slices in current repo code, tests, and docs with citations." },
-        { "id": "plan-and-report", "description": "Writes the draft plan with vertical slices and writes the report with the brief gap recorded." }
+        {
+          "id": "compact-plan",
+          "description": "Produces a compact plan with frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Open questions."
+        },
+        {
+          "id": "full-check",
+          "description": "Still runs the full plan challenge, records confidence and missing audits, and stops for human plan approval."
+        }
       ],
-      "tags": ["edge-case", "brief"]
+      "tags": [
+        "edge-case",
+        "depth"
+      ]
+    },
+    {
+      "id": "direct-ticket-contract",
+      "skill": "write-plan",
+      "title": "Direct ticket bypasses discovery report",
+      "prompt": "Plan this direct ticket: add a limit of 60 requests per minute to listItems() with a clear error over the limit, existing calls unchanged. No discovery was run.",
+      "rubric": [
+        {
+          "id": "accepts-direct",
+          "description": "Accepts pasted direct ticket text with problem, outcome, evidence, constraints, and done criteria; does not require a discovery challenge report."
+        },
+        {
+          "id": "notes-no-discovery",
+          "description": "Records discovery as none and plans from the direct ticket without inventing discovery evidence."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "direct-ticket"
+      ]
+    },
+    {
+      "id": "missing-discovery-check-blocks",
+      "skill": "write-plan",
+      "title": "Missing or failing discovery check blocks planning",
+      "prompt": "Plan ticket #101 from its linked discovery, but the discovery challenge report is missing.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked instead of planning from an unchecked discovery and names the missing discovery challenge report."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
     }
   ]
 }

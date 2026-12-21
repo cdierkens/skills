@@ -2,7 +2,7 @@
 
 Personal agent skills library and the tooling that keeps it installable.
 
-For developers and agents who want a repeatable, evidence-backed way to plan, build, verify, and ship software with AI coding assistants. The library ships focused skills for a right-sized SDLC plus an Effect-based CLI that validates, bundles, lists, and links them into local harness directories.
+For developers and agents who want a repeatable, evidence-backed way to plan, build, verify, and ship software with AI coding assistants. The library ships focused skills for an eight-stage SDLC plus an Effect-based CLI that validates, bundles, lists, and links them into local harness directories.
 
 Public docs: [https://skills.dierkens.dev](https://skills.dierkens.dev).
 
@@ -35,49 +35,42 @@ This catalog is generated from `skills/**/SKILL.md` by `pnpm dev catalog --write
 <!-- skill-catalog:start -->
 | ID | Bucket | Invocation | Description |
 | --- | --- | --- | --- |
-| [`setup-repo`](skills/bootstrap/setup-repo/SKILL.md) | `bootstrap` | user-invoked | Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, and GitHub CLI prerequisites. |
+| [`setup-repo`](skills/bootstrap/setup-repo/SKILL.md) | `bootstrap` | user-invoked | Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, a repo release contract, and GitHub CLI prerequisites. |
 | [`effect-preflight`](skills/engineering/effect-preflight/SKILL.md) | `engineering` | model-invoked | Use before writing or editing any TypeScript file to enforce Effect 4 patterns and block escape hatches like try/catch, throw, Promise, sync Schema decoding, console, or type assertions. |
 | [`limited-comments`](skills/engineering/limited-comments/SKILL.md) | `engineering` | model-invoked | Use when writing, editing, reviewing, or cleaning up code comments. Decides when a comment earns its place and when to delete it or replace it with clearer code. |
 | [`audit-skills`](skills/meta/audit-skills/SKILL.md) | `meta` | user-invoked | Audit existing skills against the library's layout, eval, and measurement rules and write a structured audit report. |
 | [`write-skill`](skills/meta/write-skill/SKILL.md) | `meta` | user-invoked | Create, revise, or audit a skill in this library. Use when adding a new skill, changing an existing skill's behavior, or checking one against the accepted layout and measurement rules. |
-| [`challenge-artifact`](skills/sdlc/challenge-artifact/SKILL.md) | `sdlc` | model-invoked | Run an independent adversarial check on a discovery, brief, specification, plan, ticket drafts, or knowledge update before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes. |
-| [`discover`](skills/sdlc/discover/SKILL.md) | `sdlc` | model-invoked | Find and rank evidence-backed candidates for the next unit of work in a repo using repo evidence and comparable-product pattern matching, then stop for H1 focus selection. Use when asked what to work on next, for a discovery pass, or to turn a goal into ranked options. Not for writing specs, plans, tickets, or code. |
-| [`document`](skills/sdlc/document/SKILL.md) | `sdlc` | model-invoked | Write an evidence-backed brief for a selected discovery, cite the repo's current state, and route durable changes through H5. Use after discover selects a focus and before write-spec. Not for writing specs, plans, tickets, or code. |
+| [`challenge-artifact`](skills/sdlc/challenge-artifact/SKILL.md) | `sdlc` | model-invoked | Run an independent adversarial check on a discovery, plan, spec, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes. |
+| [`discover`](skills/sdlc/discover/SKILL.md) | `sdlc` | model-invoked | Rank evidence-backed candidates for the next unit of work with comparable-product pattern matching, present a human decision overview, and create backlog tickets for the selected candidates. Use when you do not know what to work on. Not for planning, implementation, or reviewing code. |
 | [`idea-inbox`](skills/sdlc/idea-inbox/SKILL.md) | `sdlc` | model-invoked | Capture, validate, query, and triage repo ideas in IDEAS.md using the local ideas CLI. Use when adding an idea, checking inbox formatting, listing or searching ideas, showing an entry, or moving entries between Inbox, Next, Parked, and Done. Not for creating GitHub issues, tracking approved work, or writing project docs. |
-| [`implement-ticket`](skills/sdlc/implement-ticket/SKILL.md) | `sdlc` | model-invoked | Implement one GitHub Issue or clearly scoped Quick-route change against acceptance criteria with tests and a verification pass. Use when picking up a ticket or a clear small change for code work. Not for splitting specs, reviewing existing diffs, or pushing and merging unless asked. |
-| [`integrate-change`](skills/sdlc/integrate-change/SKILL.md) | `sdlc` | model-invoked | Merge an approved pull request, close linked issues, and verify the resulting state after explicit H4 approval. Use after a clean review and green checks when integration is authorized. Not for implementing fixes, reviewing changes, or deploying. |
-| [`review-change`](skills/sdlc/review-change/SKILL.md) | `sdlc` | model-invoked | Review a diff, branch, or pull request for concrete defects, missing tests, and spec mismatches, returning only evidence-backed findings. Use before merging a change or when asked for code review. Not for implementing fixes, assessing review feedback you received, or applying changes. |
-| [`split-tickets`](skills/sdlc/split-tickets/SKILL.md) | `sdlc` | model-invoked | Break an approved spec and its challenge-passed plan into small vertical GitHub Issues with acceptance criteria and dependency order. Use after write-plan when a plan needs actionable tickets. Not for writing specs or plans, implementing tickets, or creating duplicate local backlog files. |
-| [`update-knowledge`](skills/sdlc/update-knowledge/SKILL.md) | `sdlc` | model-invoked | Capture verified facts, durable decisions, and glossary terms after a merged change into a cited knowledge update record, current-state docs, ADRs, glossary, and evals, then run an independent knowledge challenge and stop for H5 on durable changes. Use after integrate-change. Not for code changes, deployment, or rewriting dated records. |
-| [`verify-change`](skills/sdlc/verify-change/SKILL.md) | `sdlc` | model-invoked | Run deterministic repository checks against a change and map each acceptance criterion to pass, fail, or not_run evidence. Use after implement-ticket and before review-change. Not for code review, fixing failures, or merging. |
-| [`write-plan`](skills/sdlc/write-plan/SKILL.md) | `sdlc` | model-invoked | Turn an approved spec into a vertical-slice implementation plan with verification commands, docs updates, and rollback points. Use after write-spec and before split-tickets. Not for changing the spec, writing tickets, implementing code, or reviewing a diff. |
-| [`write-spec`](skills/sdlc/write-spec/SKILL.md) | `sdlc` | model-invoked | Turn a rough idea or request into a decision-complete spec in docs/specs/. Use before planning or coding a non-trivial change when requirements, scope, or tradeoffs are unresolved. Not for creating tickets, implementation, or code review. |
+| [`implement-ticket`](skills/sdlc/implement-ticket/SKILL.md) | `sdlc` | model-invoked | Implement an approved spec mechanically with TDD. Write failing tests from the spec first, then code to pass them. Use after spec approval. Not for planning, choosing behavior, writing the spec, or reviewing the diff. |
+| [`production-follow-up`](skills/sdlc/production-follow-up/SKILL.md) | `sdlc` | model-invoked | Verify a released change in its real environment against success and health signals, track rollout and feature flag cleanup, open linked tickets for production issues, and close the ticket when follow-up passes or risk is accepted. Use after release-change. Not for implementing fixes or deploying. |
+| [`release-change`](skills/sdlc/release-change/SKILL.md) | `sdlc` | model-invoked | Release a validated change using the repo release contract. Run the release-readiness check, stop for explicit human release approval, then merge, deploy or publish, and turn on flags as the repo requires. Use after validation passes. Not for implementing fixes, reviewing code, or production follow-up. |
+| [`review-change`](skills/sdlc/review-change/SKILL.md) | `sdlc` | model-invoked | Run four default fresh-context review lenses against a change and hand their findings to a judge that sets severity from confidence and impact. Returns evidence-backed findings and one verdict. Use before validation and release. Not for implementing fixes, changing the spec, or merging. |
+| [`verify-change`](skills/sdlc/verify-change/SKILL.md) | `sdlc` | model-invoked | Validate the built result against the plan acceptance criteria through repository checks, acceptance and end-to-end tests, migration dry runs, and manual QA asks. Use after multi-lens review passes and before release. Not for code review, fixing failures, or deploying. |
+| [`write-plan`](skills/sdlc/write-plan/SKILL.md) | `sdlc` | model-invoked | Plan behavior and systems for one ticket through design-tree grilling rounds, capture settled terms and ADRs, run an adversarial confidence check, and stop for plan approval before spec. Use after a ticket is pulled into planning. Not for writing code, specs, or implementation. |
+| [`write-spec`](skills/sdlc/write-spec/SKILL.md) | `sdlc` | model-invoked | Turn an approved plan into a mechanical code-change spec with concrete touchpoints, interfaces, data shapes, test cases, and verification commands. Stops on behavior or scope gaps instead of deciding them. Use after plan approval and before implementation. Not for planning, coding, or reviewing a diff. |
 <!-- skill-catalog:end -->
 
-## Workflow and gates
+## SDLC stages and gates
 
-Delivery is a chain of small stages. Each stage owns one artifact, an independent adversarial check tries to break that artifact, and human gates sit at decisions that need authority or priority.
+Delivery is a chain of stages that moves one ticket from discovery to production follow-up.
 
 ```text
-Quick: implement -> verify -> review -> integrate
-Full:  discover -> document -> spec -> plan -> split-tickets -> implement -> verify -> review -> integrate -> update knowledge
+discover/ticket -> plan -> spec -> implement -> multi-lens review -> other validation -> release -> production follow-up
 ```
 
-Work is right-sized before it starts. Clear, low-risk, reversible changes use the Quick route: implement directly from the issue or request, verify, run a fresh review, then one H4 decision before merge; no discovery, brief, spec, plan, or ticket artifacts. The Full route keeps the chain above for unclear direction, multiple slices, higher risk, cross-repo work, or durable decisions. Escalate from Quick to Full when intent becomes unclear, work spans multiple slices or repos, risk is high or critical, reversibility is low, an accepted decision or glossary term changes, review finds design or scope problems, or the user asks for a spec, plan, or ticket breakdown.
+- **Plan** is a behavior and systems thinking session: design-tree grilling rounds with recommended answers, glossary terms in `GLOSSARY.md` and qualifying ADRs written during the session, and a human plan approval after a fresh confidence check.
+- **Spec** turns the approved plan into a mechanical code-change plan with exact tests and verification commands. It stops on behavior gaps instead of deciding them. Human spec approval is separate from plan approval.
+- **Implement** writes failing tests from the spec first, then code to pass them.
+- **Multi-lens review** runs behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety lenses in fresh contexts. A judge dedupes findings and sets severity from confidence and impact. Accepted findings route through the spec before implementation and the fix loop caps at 3 rounds.
+- **Other validation** runs commands, acceptance and end-to-end tests, migration dry runs, and manual QA asks recorded in the ticket.
+- **Release** reads the repo's `docs/agents/release.md` contract, runs a release-readiness check, stops for human release approval, and performs merge, deploy, publish, and flag actions.
+- **Production follow-up** verifies health and success signals, tracks rollout and flag cleanup, opens linked tickets for production issues, and closes the ticket when follow-up passes or risk is accepted.
 
-Implementation requests authorize a local short-lived branch, worktree use per declared preference, and local commits without separate permission prompts. See [docs/SDLC.md](docs/SDLC.md) and [ADR 0018](docs/adr/0018-right-sized-routes-and-operational-authority.md).
+Every stage emits a structured report under `docs/reports/` with evidence, findings, confidence, and missing audits. Adversarial checks return pass, revise, or blocked plus confidence; low confidence, missing audits, and blocked checks escalate to the human. Decision overviews are plain language: the choice, recommendation, options, consequences, and links.
 
-| Gate | Where | Why |
-| --- | --- | --- |
-| H1 | After discovery on the Full route | Choose the next thing to work on |
-| H2 | After spec on the Full route | Approve problem, scope, and success criteria |
-| H3 | Before Full-route ticket creation | Approve plan, slices, dependencies, and public issue creation |
-| H4 | Before merge, deploy, or release on every route | Authorize hard-to-reverse actions |
-| H5 | After document or knowledge updates that change durable decisions on any route | Approve durable decisions and glossary changes |
-
-Adversarial checks run in a fresh context after each Full-route artifact that has a defined challenge and for code review on every route, and only return evidence-backed findings. They never authorize external side effects.
-
-Gates are risk-based. Quick work skips discovery and planning gates; hard blockers, irreversible or high-risk changes, H4 before merge, H5 for durable decisions, and public ticket creation always need a human. H4 always requires explicit approval on every route.
+Human stops are plan approval, spec approval, release approval, manual QA, production decisions, and escalations. Tickets are the unit of work, status, and gate record with stage labels, approval records, overviews, report links, manual QA, and follow-up checklists. See [docs/SDLC.md](docs/SDLC.md) and [ADR 0019](docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md).
 
 ## Install targets
 
@@ -133,7 +126,7 @@ pnpm check
 ## Documentation map
 
 - Public docs site: [https://skills.dierkens.dev](https://skills.dierkens.dev)
-- [docs/SDLC.md](docs/SDLC.md): stage map, right-sized routes, adversarial challenges, and human gates
+- [docs/SDLC.md](docs/SDLC.md): eight-stage SDLC map, grilling, confidence checks, and human stops
 - [docs/PLAN.md](docs/PLAN.md): accepted layout, tooling design, and distribution options
 - [docs/adr/](docs/adr/): accepted architecture and process decisions
 - [docs/MEASUREMENT.md](docs/MEASUREMENT.md): report schema, evidence, uncertainty, and human-review rules

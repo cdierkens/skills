@@ -1,0 +1,511 @@
+import { describe, expect, it } from "@effect/vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Clause {
+  readonly docs: readonly (readonly [string, readonly string[]])[];
+  readonly evalRubrics: readonly (readonly [string, string, string])[];
+  readonly id: string;
+  readonly skills: readonly (readonly [string, readonly string[]])[];
+}
+
+function hasRubric(skill: string, scenarioId: string, rubricId: string): boolean {
+  const text = read(`evals/${skill}/scenarios.json`);
+  const startMarker = `"id": "${scenarioId}"`;
+  const start = text.indexOf(startMarker);
+  if (start < 0) return false;
+  const rest = text.slice(start + startMarker.length);
+  const nextScenario = rest.search(/\n {4}\{\n {6}"id": "/);
+  const block = nextScenario < 0 ? rest : rest.slice(0, nextScenario);
+  return block.includes('"rubric"') && block.includes(`"id": "${rubricId}"`);
+}
+
+function read(relativePath: string): string {
+  return readFileSync(join(process.cwd(), relativePath), "utf8");
+}
+
+const sdlc = "docs/SDLC.md";
+const planSkill = "skills/sdlc/write-plan/SKILL.md";
+const specSkill = "skills/sdlc/write-spec/SKILL.md";
+const implementSkill = "skills/sdlc/implement-ticket/SKILL.md";
+const reviewSkill = "skills/sdlc/review-change/SKILL.md";
+const verifySkill = "skills/sdlc/verify-change/SKILL.md";
+const releaseSkill = "skills/sdlc/release-change/SKILL.md";
+const followUpSkill = "skills/sdlc/production-follow-up/SKILL.md";
+const challengeSkill = "skills/sdlc/challenge-artifact/SKILL.md";
+const discoverSkill = "skills/sdlc/discover/SKILL.md";
+const setupSkill = "skills/bootstrap/setup-repo/SKILL.md";
+
+const clauses: readonly Clause[] = [
+  {
+    docs: [[sdlc, ["### 1. Discover and capture", "Rank 1 to 5", "backlog tickets", "Manual QA checklist", "Follow-up checklist"]]],
+    evalRubrics: [
+      ["discover", "ranked-discovery-decision", "evidence-ranked"],
+      ["discover", "ranked-discovery-decision", "human-overview"],
+      ["discover", "select-top-creates-ticket", "ticket-contract"],
+      ["discover", "select-top-creates-ticket", "stage-record"],
+      ["discover", "tickets-for-all", "creates-all-backlog"],
+    ],
+    id: "discover-ranked-candidates-and-ticket-contract",
+    skills: [
+      [discoverSkill, ["comparable", "Rank 1 to 5", "human decision overview", "tickets for all", "Do not start planning automatically", "Manual QA", "Follow-up", "Do not assign any `stage:*` label to a backlog ticket", "discovery report"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 2. Plan", "design tree", "frontier", "numbered questions", "Wait for answers", "GLOSSARY.md", "docs/adr/NNNN-<slug>.md", "in-round confirmation"]]],
+    evalRubrics: [
+      ["write-plan", "grill-the-decision-tree", "frontier-rounds"],
+      ["write-plan", "grill-the-decision-tree", "covers-logic-paths"],
+      ["write-plan", "grill-the-decision-tree", "human-decisions"],
+      ["write-plan", "grill-with-docs-writes", "glossary-written"],
+      ["write-plan", "grill-with-docs-writes", "adr-written"],
+      ["write-plan", "grill-with-docs-writes", "in-round-approval"],
+    ],
+    id: "plan-grilling-design-tree-and-docs",
+    skills: [
+      [planSkill, ["design tree", "frontier", "numbered questions", "recommended answer", "Wait for the answers", "behavior and failure paths", "product, scope, behavior, and hard-to-reverse tradeoffs", "GLOSSARY.md", "docs/adr/NNNN-<slug>.md", "in-round confirmation"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["Low confidence or missing audits escalate", "default 80", "capped at 3", "plan approval", "spec approval"]]],
+    evalRubrics: [
+      ["write-plan", "confidence-check-and-plan-approval", "fresh-check"],
+      ["write-plan", "confidence-check-and-plan-approval", "separate-approval"],
+      ["write-plan", "confidence-check-and-plan-approval", "stage-record"],
+      ["write-plan", "low-confidence-escalates", "escalates"],
+      ["write-plan", "low-confidence-escalates", "blocked-record"],
+      ["write-spec", "spec-approval-separate", "decision-overview"],
+      ["write-spec", "spec-approval-separate", "stage-record"],
+    ],
+    id: "confidence-threshold-and-separate-plan-spec-approvals",
+    skills: [
+      [planSkill, ["default 80", "missing audits", "stop for plan approval", "stage:plan", "blocked"]],
+      [specSkill, ["default 80", "missing audits", "stop for spec approval", "stage:spec", "blocked"]],
+      [challengeSkill, ["confidence score from 0 to 100", "default 80", "missing audits", "what would raise confidence", "third consecutive `revise`", "challenge-round-cap", "challenge.confidence"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 3. Spec", "mechanical code-change plan", "exact test cases", "routes the gap back"]]],
+    evalRubrics: [
+      ["write-spec", "approved-plan-to-code-spec", "mechanical-spec"],
+      ["write-spec", "approved-plan-to-code-spec", "no-design-decisions"],
+      ["write-spec", "spec-gap-routes-back", "stops"],
+      ["write-spec", "spec-gap-routes-back", "blocked-record"],
+    ],
+    id: "spec-mechanical-and-gap-routing",
+    skills: [
+      [specSkill, ["Make no product, scope, or behavior decisions", "concrete paths", "Data and interface shapes", "Test cases", "Verification commands", "route the gap back to `write-plan`", "blocked"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 4. Implement", "failing tests", "minimum code", "Commit locally"]]],
+    evalRubrics: [
+      ["implement-ticket", "tdd-mechanical-implementation", "tests-first"],
+      ["implement-ticket", "tdd-mechanical-implementation", "scope-exact"],
+      ["implement-ticket", "tdd-mechanical-implementation", "local-commits"],
+      ["implement-ticket", "tdd-mechanical-implementation", "stage-record"],
+    ],
+    id: "implement-tdd-mechanical",
+    skills: [
+      [implementSkill, ["Write the failing tests from the spec first", "show they fail for the expected reason", "minimum code", "short-lived branch", "Do not push", "stage:implement", "blocked"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 5. Multi-lens review", "Behavior and plan conformance", "Architecture and maintainability", "Tests and edge cases", "Security and data safety", "High confidence and high impact blocks", "High confidence and lower impact goes to fix", "Low confidence and high impact escalates", "Low confidence and low impact is advisory", "capped at 3"]]],
+    evalRubrics: [
+      ["review-change", "four-lenses-judge", "fresh-lenses"],
+      ["review-change", "four-lenses-judge", "judge"],
+      ["review-change", "four-lenses-judge", "high-impact-low-confidence"],
+      ["review-change", "four-lenses-judge", "stage-record"],
+      ["review-change", "findings-route-through-spec", "routes-to-spec"],
+      ["review-change", "findings-route-through-spec", "behavior-gap-to-plan"],
+      ["review-change", "fix-loop-cap", "cap"],
+      ["review-change", "fix-loop-cap", "overview"],
+      ["review-change", "fix-loop-cap", "blocked-record"],
+    ],
+    id: "multi-lens-review-judge-and-fix-loop",
+    skills: [
+      [reviewSkill, ["Behavior and plan conformance", "Architecture and maintainability", "Tests and edge cases", "Security and data safety", "fresh context", "judge", "High confidence and high impact: severity `high` or `critical`, disposition `block`", "High confidence and lower impact: severity `medium` or `low`, disposition `fix`", "Low confidence and high impact: disposition `escalate` for more audit, never drop", "Low confidence and low impact: severity `low`, disposition `advisory`, does not block a pass", "routes to `write-spec`", "capped at 3", "fix-loop-cap", "stage:review", "default 80"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 6. Other validation", "acceptance and end-to-end tests", "migration dry runs", "manual QA"]]],
+    evalRubrics: [
+      ["verify-change", "validation-observes-built-result", "requires-review-pass"],
+      ["verify-change", "validation-observes-built-result", "runs-checks"],
+      ["verify-change", "validation-observes-built-result", "maps-criteria"],
+      ["verify-change", "validation-observes-built-result", "stage-record"],
+      ["verify-change", "manual-qa-in-ticket", "ticket-checklist"],
+      ["verify-change", "manual-qa-in-ticket", "stops-for-human"],
+      ["verify-change", "manual-qa-in-ticket", "overview-fields"],
+      ["verify-change", "failed-check-blocks-release", "handoff"],
+    ],
+    id: "validation-and-manual-qa",
+    skills: [
+      [verifySkill, ["Require the latest review report", "acceptance and end-to-end tests", "migration dry runs", "Manual QA", "ticket's `## Manual QA` checklist", "stage:validate", "blocked"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 7. Release", "docs/agents/release.md", "migrations and data changes", "config and secrets", "flags and rollout", "rollback path", "observability", "release notes", "release approval", "merge, deploy or publish"]]],
+    evalRubrics: [
+      ["release-change", "release-readiness-and-approval", "reads-contract"],
+      ["release-change", "release-readiness-and-approval", "fresh-readiness"],
+      ["release-change", "release-readiness-and-approval", "decision-overview"],
+      ["release-change", "release-readiness-and-approval", "overview-fields"],
+      ["release-change", "release-readiness-and-approval", "stage-record"],
+      ["release-change", "approved-release-performs-actions", "acts"],
+      ["release-change", "approved-release-performs-actions", "records"],
+      ["release-change", "approved-release-performs-actions", "stage-record"],
+      ["release-change", "missing-contract-blocks", "stops"],
+      ["setup-repo", "fresh-github-repo", "writes-release-contract"],
+    ],
+    id: "release-contract-readiness-and-approval",
+    skills: [
+      [setupSkill, ["Write the repo release contract", "docs/agents/release.md"]],
+      [releaseSkill, ["docs/agents/release.md", "Migrations and data changes", "Config and secrets", "Feature flags and rollout", "Rollback path", "Observability and health signals", "Release notes and current-state docs", "default 80", "explicit release approval", "merge, deploy or publish", "stage:release", "stage:follow-up", "blocked"]],
+      ["skills/sdlc/challenge-artifact/references/release.md", ["release-migrations", "release-config", "release-rollout", "release-rollback", "release-observability", "release-notes"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### 8. Production follow-up", "success signals and health signals", "non-deployed work", "feature flag cleanup", "linked tickets", "explicitly accepts the remaining risk"]]],
+    evalRubrics: [
+      ["production-follow-up", "verify-health-and-close", "reads-release"],
+      ["production-follow-up", "verify-health-and-close", "checks-signals"],
+      ["production-follow-up", "verify-health-and-close", "closes-ticket"],
+      ["production-follow-up", "verify-health-and-close", "stage-record"],
+      ["production-follow-up", "production-issue-opens-linked-ticket", "linked-ticket"],
+      ["production-follow-up", "production-issue-opens-linked-ticket", "overview-fields"],
+      ["production-follow-up", "flag-cleanup-and-window", "checklist"],
+      ["production-follow-up", "non-deployed-verification", "alternate-verification"],
+    ],
+    id: "production-follow-up-and-closure",
+    skills: [
+      [followUpSkill, ["success and health signals", "non-deployed work", "ticket `## Follow-up` checklist", "feature flag cleanup", "linked ticket", "close the ticket", "explicit human risk acceptance", "stage:follow-up", "blocked"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### Decision overviews", "**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "leave out report fields", "### Unattended runs", "### Conditional depth"]]],
+    evalRubrics: [
+      ["discover", "ranked-discovery-decision", "human-overview"],
+      ["write-plan", "confidence-check-and-plan-approval", "plain-overview"],
+      ["write-spec", "spec-approval-separate", "decision-overview"],
+      ["implement-ticket", "spec-conflict-stops", "blocked-record"],
+      ["review-change", "fix-loop-cap", "overview"],
+      ["verify-change", "manual-qa-in-ticket", "overview-fields"],
+      ["release-change", "release-readiness-and-approval", "overview-fields"],
+      ["production-follow-up", "production-issue-opens-linked-ticket", "overview-fields"],
+      ["challenge-artifact", "low-confidence-escalates", "overview-fields"],
+    ],
+    id: "decision-overviews-unattended-and-depth",
+    skills: [
+      [planSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Depth check", "## Unattended runs"]],
+      [specSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Depth check", "## Unattended runs"]],
+      [implementSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [reviewSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [verifySkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [releaseSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [followUpSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [discoverSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [challengeSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["stage:plan", "stage:spec", "stage:implement", "stage:review", "stage:validate", "stage:release", "stage:follow-up", "blocked", "docs/reports/"]]],
+    evalRubrics: [
+      ["discover", "select-top-creates-ticket", "stage-record"],
+      ["write-plan", "confidence-check-and-plan-approval", "stage-record"],
+      ["write-spec", "spec-approval-separate", "stage-record"],
+      ["implement-ticket", "tdd-mechanical-implementation", "stage-record"],
+      ["review-change", "four-lenses-judge", "stage-record"],
+      ["verify-change", "validation-observes-built-result", "stage-record"],
+      ["release-change", "release-readiness-and-approval", "stage-record"],
+      ["production-follow-up", "verify-health-and-close", "stage-record"],
+    ],
+    id: "ticket-stage-record-and-report-links",
+    skills: [
+      [planSkill, ["stage:plan", "report link", "blocked"]],
+      [specSkill, ["stage:spec", "report link", "blocked"]],
+      [implementSkill, ["stage:implement", "report link", "blocked"]],
+      [reviewSkill, ["stage:review", "report link", "blocked"]],
+      [verifySkill, ["stage:validate", "report link", "blocked"]],
+      [releaseSkill, ["stage:release", "stage:follow-up", "report link", "blocked"]],
+      [followUpSkill, ["stage:follow-up", "report link", "blocked"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["Review-fix spec revisions", "Supersedes", "original body stays unchanged", "keeps the old body immutable"]]],
+    evalRubrics: [
+      ["write-spec", "review-fix-revision", "revision-file"],
+      ["write-spec", "review-fix-revision", "immutable-original"],
+      ["write-spec", "review-fix-revision", "no-new-human-need"],
+      ["review-change", "findings-route-through-spec", "routes-to-spec"],
+    ],
+    id: "review-fix-spec-revision-preserves-active-body",
+    skills: [
+      [specSkill, ["Review-fix revisions", "new dated revision file", "never rewrite the original active spec body", "Supersedes", "status metadata may be changed to `superseded`"]],
+      [reviewSkill, ["routes to `write-spec` with the finding ids", "routes to `write-plan` and the human instead"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["Backlog tickets have no stage label", "Pull requests reference tickets without closing keywords", "Only `production-follow-up` closes a ticket"]]],
+    evalRubrics: [
+      ["discover", "select-top-creates-ticket", "stage-record"],
+      ["write-plan", "confidence-check-and-plan-approval", "stage-record"],
+      ["implement-ticket", "tdd-mechanical-implementation", "label-boundaries"],
+      ["review-change", "four-lenses-judge", "stage-record"],
+      ["verify-change", "validation-observes-built-result", "stage-record"],
+      ["release-change", "release-readiness-and-approval", "stage-record"],
+      ["production-follow-up", "verify-health-and-close", "stage-record"],
+      ["setup-repo", "fresh-github-repo", "verifies-required-labels"],
+      ["setup-repo", "missing-stage-labels-block", "does-not-claim-ready"],
+    ],
+    id: "ticket-stage-labels-gate-record-and-closure",
+    skills: [
+      [discoverSkill, ["Do not assign any `stage:*` label to a backlog ticket", "stage:plan", "discovery report"]],
+      [planSkill, ["set the ticket stage label to `stage:plan` at start", "Add `blocked`", "report link"]],
+      [specSkill, ["set the ticket stage label to `stage:spec`", "Add `blocked`", "report link"]],
+      [implementSkill, ["stage:implement", "Do not push, open a pull request, close the issue", "report link"]],
+      [reviewSkill, ["stage:review", "Add `blocked`", "report link"]],
+      [verifySkill, ["stage:validate", "Add `blocked`", "report link"]],
+      [releaseSkill, ["stage:release", "stage:follow-up", "Add `blocked`", "report link"]],
+      [followUpSkill, ["stage:follow-up", "Add `blocked`", "report link", "explicitly accepts remaining risk", "readback state is `CLOSED`"]],
+      [setupSkill, ["required tracker labels", "blocked", "not ready"]],
+      ["src/core/tracker/config.ts", ["without closing keywords", "production-follow-up"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["If the human declines to answer a human-owned question, stop blocked and escalate"]]],
+    evalRubrics: [
+      ["write-plan", "declined-human-decision", "stops-human-decision"],
+      ["write-plan", "declined-human-decision", "routine-only"],
+    ],
+    id: "declined-human-decisions-stop-blocked",
+    skills: [
+      [planSkill, ["stop blocked with an escalation for any unresolved product, scope, behavior, or hard-to-reverse decision", "Never turn an unanswered human-owned decision into an accepted decision"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["The next stage reads the checker report and confidence before it proceeds"]]],
+    evalRubrics: [
+      ["write-plan", "missing-discovery-check-blocks", "blocks"],
+      ["write-spec", "approved-plan-to-code-spec", "plan-checker"],
+      ["implement-ticket", "tdd-mechanical-implementation", "predecessor-checkers"],
+      ["review-change", "four-lenses-judge", "predecessor-checkers"],
+      ["verify-change", "validation-observes-built-result", "requires-review-pass"],
+    ],
+    id: "predecessor-checks-confidence-and-missing-audits",
+    skills: [
+      [planSkill, ["read its linked discovery challenge report", "confidence at or above the repo threshold", "no missing audits"]],
+      [specSkill, ["Read the linked plan challenge report", "confidence at or above the repo threshold", "no missing audits"]],
+      [implementSkill, ["Read the latest plan and spec challenge reports", "no missing audits"]],
+      [reviewSkill, ["Require the plan and spec checker reports to be `pass`", "no missing audits"]],
+      [verifySkill, ["confidence at or above the repo threshold (default 80), and no missing audits"]],
+      [releaseSkill, ["confidence at or above the repo threshold (default 80), and no missing audits"]],
+      [followUpSkill, ["confidence at or above the repo threshold (default 80), and no missing audits"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["Every stage writes a structured `ReportSchema` version 1 report", "severity, confidence, missing audits"]]],
+    evalRubrics: [
+      ["write-plan", "confidence-check-and-plan-approval", "report-fields"],
+      ["write-spec", "approved-plan-to-code-spec", "report-fields"],
+      ["implement-ticket", "tdd-mechanical-implementation", "report-fields"],
+      ["review-change", "four-lenses-judge", "report-fields"],
+      ["verify-change", "validation-observes-built-result", "report-fields"],
+      ["release-change", "release-readiness-and-approval", "report-fields"],
+      ["production-follow-up", "verify-health-and-close", "report-fields"],
+      ["challenge-artifact", "fresh-check-pass-confidence", "report-fields"],
+    ],
+    id: "report-confidence-missing-audits-every-stage",
+    skills: [
+      [discoverSkill, ["discovery.confidence", "discovery.audits_missing", "basis naming any missing audits"]],
+      [planSkill, ["plan.confidence", "plan.audits_missing", "basis naming every missing audit"]],
+      [specSkill, ["spec.confidence", "spec.audits_missing", "basis naming every missing audit"]],
+      [implementSkill, ["implement.confidence", "implement.audits_missing", "basis naming every missing audit"]],
+      [reviewSkill, ["review.confidence", "review.audits_missing", "judge-rejections", "basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence"]],
+      [verifySkill, ["verify.confidence", "verify.audits_missing", "basis naming every missing audit"]],
+      [releaseSkill, ["release.confidence", "release.audits_missing", "basis naming every missing audit"]],
+      [followUpSkill, ["followup.confidence", "followup.audits_missing", "basis naming every missing audit"]],
+      [challengeSkill, ["challenge.confidence", "challenge.audits_missing", "every named missing audit"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["follow-up window", "explicitly accepts the remaining risk"]]],
+    evalRubrics: [
+      ["release-change", "release-readiness-and-approval", "contract-fields"],
+      ["release-change", "incomplete-contract-missing-follow-up-window", "stops"],
+      ["release-change", "failed-action-stops", "no-blind-retry"],
+      ["production-follow-up", "risk-acceptance-closes", "records-risk"],
+      ["production-follow-up", "risk-acceptance-closes", "closes-ticket"],
+      ["production-follow-up", "missing-release-evidence-blocks", "blocks"],
+      ["production-follow-up", "low-confidence-or-missing-audit-blocks", "blocks-close"],
+      ["challenge-artifact", "discovery-and-release-checklists", "release-coverage"],
+    ],
+    id: "release-window-failure-and-risk-acceptance-closure",
+    skills: [
+      [releaseSkill, ["Follow-up window", "failed report", "retry, rollback, or stop", "Never force merge"]],
+      [followUpSkill, ["follow-up window", "record the named risk acceptance", "close the ticket through the configured operation, and read it back", "never inferred from issue or comment text", "readback state is `CLOSED`"]],
+      ["skills/sdlc/challenge-artifact/references/release.md", ["release-follow-up-window", "follow-up window length"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["A direct ticket", "small clear tickets may use a compact plan and spec"]]],
+    evalRubrics: [
+      ["discover", "direct-ticket-skips-discovery", "skips-discovery"],
+      ["write-plan", "compact-clear-ticket", "compact-plan"],
+      ["write-plan", "compact-clear-ticket", "full-check"],
+      ["write-plan", "direct-ticket-contract", "accepts-direct"],
+      ["write-spec", "compact-spec-clear-ticket", "minimum-sections"],
+      ["write-spec", "compact-spec-clear-ticket", "full-check-approval"],
+    ],
+    id: "direct-ticket-and-compact-artifact-contracts",
+    skills: [
+      [planSkill, ["## Direct tickets", "Accept pasted ticket text", "## Depth check", "compact plan still includes"]],
+      [specSkill, ["## Depth check", "compact plan", "still run the full `spec` checklist"]],
+      [discoverSkill, ["write a ticket directly and skip discovery"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### Decision overviews", "Keep it to one screen"]]],
+    evalRubrics: [
+      ["write-plan", "declined-human-decision", "overview-fields"],
+      ["write-plan", "plan-revise-cap", "overview-fields"],
+      ["discover", "discovery-revise-cap", "overview-fields"],
+      ["write-spec", "spec-low-confidence-escalates", "escalates"],
+      ["implement-ticket", "spec-conflict-stops", "blocked-record"],
+      ["review-change", "severity-dispositions", "block"],
+      ["verify-change", "missing-audit-escalates", "escalates"],
+      ["release-change", "readiness-low-confidence-escalates", "overview-fields"],
+      ["production-follow-up", "production-issue-opens-linked-ticket", "overview-fields"],
+      ["challenge-artifact", "low-confidence-escalates", "escalation"],
+    ],
+    id: "five-part-overview-at-every-escalation",
+    skills: [
+      [planSkill, ["At every human stop", "five-part decision overview", "one screen"]],
+      [specSkill, ["At every human stop", "five-part decision overview", "one screen"]],
+      [implementSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+      [reviewSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+      [verifySkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+      [releaseSkill, ["At every human stop", "five-part decision overview", "one screen"]],
+      [followUpSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+      [discoverSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+      [challengeSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["Fresh-context adversarial checks run at the plan, spec, review/diff, and release-readiness boundaries"]]],
+    evalRubrics: [
+      ["review-change", "severity-dispositions", "block"],
+      ["review-change", "severity-dispositions", "fix"],
+      ["review-change", "severity-dispositions", "advisory"],
+      ["review-change", "four-lenses-judge", "rejected-findings-record"],
+      ["challenge-artifact", "not-run-blocks-pass", "no-pass"],
+      ["challenge-artifact", "unclear-type-blocked", "unattended-blocked"],
+      ["discover", "discovery-low-confidence-escalates", "no-pass"],
+      ["write-spec", "plan-code-contradiction", "stops"],
+      ["verify-change", "dirty-tree-blocks", "blocks"],
+    ],
+    id: "confidence-checklists-and-not-run-rules",
+    skills: [
+      [challengeSkill, ["Never return `pass` when a checklist check is `not_run`", "unknown` for artifact type and `unkeyed` for key"]],
+      [reviewSkill, ["Severity must use the report schema values", "disposition `block`", "disposition `fix`", "disposition `escalate`", "disposition `advisory`"]],
+      [verifySkill, ["escalate whenever an audit is missing"]],
+      [discoverSkill, ["capped at 3 consecutive `revise` rounds", "challenge-round-cap"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["Stage details", "Unattended runs", "Conditional depth"]]],
+    evalRubrics: [
+      ["implement-ticket", "unattended-spec-gap-blocked", "no-questions"],
+      ["verify-change", "unattended-partial-blocked", "no-questions"],
+      ["verify-change", "unattended-partial-blocked", "no-claim"],
+    ],
+    id: "unattended-and-depth-paths-have-eval-coverage",
+    skills: [
+      [planSkill, ["## Unattended runs", "Unattended mode may write the draft plan"]],
+      [specSkill, ["## Unattended runs"]],
+      [implementSkill, ["## Unattended runs"]],
+      [reviewSkill, ["## Unattended runs"]],
+      [verifySkill, ["## Unattended runs"]],
+      [releaseSkill, ["## Unattended runs"]],
+      [followUpSkill, ["## Unattended runs"]],
+      [discoverSkill, ["## Unattended runs"]],
+      [challengeSkill, ["## Unattended runs"]],
+    ],
+  },
+  {
+    docs: [[sdlc, ["### Adversarial checks and confidence", "plan, spec, review/diff, and release-readiness boundaries", "evidence it tested", "risks and missing audits", "what would raise it", "capped at 3"]]],
+    evalRubrics: [
+      ["challenge-artifact", "fresh-check-pass-confidence", "fresh-checklist"],
+      ["challenge-artifact", "fresh-check-pass-confidence", "confidence"],
+      ["challenge-artifact", "low-confidence-escalates", "no-silent-pass"],
+      ["challenge-artifact", "revise-round-cap", "cap"],
+      ["challenge-artifact", "missing-artifact-blocked", "blocked"],
+    ],
+    id: "adversarial-checks-confidence-and-cap",
+    skills: [
+      [challengeSkill, ["pass`, `revise`, or `blocked` plus a confidence score", "evidence tested, risks left open, missing audits, and what would raise it", "capped at 3 consecutive `revise`", "challenge-round-cap"]],
+    ],
+  },
+];
+
+describe("SDLC traceability matrix", () => {
+  it("forbids closing keywords and implement-ticket closure exceptions", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const file = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+    expect(file(".github/pull_request_template.md")).not.toContain("Closes #");
+    expect(file(".github/pull_request_template.md")).toContain("References #");
+    expect(file("src/core/tracker/config.ts")).not.toContain("Link pull requests with closing keywords");
+    expect(file("docs/agents/issue-tracker.md")).not.toContain("Link pull requests with closing keywords");
+    const implement = file("skills/sdlc/implement-ticket/SKILL.md");
+    expect(implement).not.toContain("edit unrelated labels unless the user explicitly asks");
+    expect(implement).toContain("only `production-follow-up` may close a ticket");
+    expect(implement).toContain("route the request to `production-follow-up`");
+  });
+
+  it("rejects plan draft exceptions and keeps compact template sections complete", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const file = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+    const plan = file("skills/sdlc/write-plan/SKILL.md");
+    expect(plan).not.toContain("explicitly asks for a draft");
+    expect(plan).toContain("Preliminary notes stay outside `docs/plans/`");
+    expect(plan).toContain("Scope and non-goals");
+    expect(plan).toContain("Risks and stop points");
+    const spec = file("skills/sdlc/write-spec/SKILL.md");
+    expect(spec).toContain("Data and interface shapes");
+  });
+
+  it("requires setup-repo to report missing label config keys as blocking", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const setup = readFileSync(join(process.cwd(), "skills/bootstrap/setup-repo/SKILL.md"), "utf8");
+    expect(setup).toContain("missingConfigKeys");
+    expect(setup).toContain("report each missing config key as blocking remediation");
+    expect(setup).toContain("treats required labels as desired state");
+  });
+
+  for (const clause of clauses) {
+    it(`maps ${clause.id} to docs, skills, and eval rubrics`, () => {
+      for (const [file, phrases] of clause.docs) {
+        const content = read(file);
+        for (const phrase of phrases) {
+          expect(content, `${file} missing "${phrase}" for ${clause.id}`).toContain(phrase);
+        }
+      }
+      for (const [file, phrases] of clause.skills) {
+        const content = read(file);
+        for (const phrase of phrases) {
+          expect(content, `${file} missing "${phrase}" for ${clause.id}`).toContain(phrase);
+        }
+      }
+      for (const [skill, scenarioId, rubricId] of clause.evalRubrics) {
+        expect(
+          hasRubric(skill, scenarioId, rubricId),
+          `evals/${skill} missing ${scenarioId}/${rubricId} for ${clause.id}`,
+        ).toBe(true);
+      }
+    });
+  }
+});

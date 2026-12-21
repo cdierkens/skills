@@ -1,122 +1,113 @@
 ---
 name: challenge-artifact
-description: Run an independent adversarial check on a discovery, brief, specification, plan, ticket drafts, or knowledge update before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes.
+description: Run an independent adversarial check on a discovery, plan, spec, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes.
 ---
 
 # Challenge an artifact
 
-Run an independent adversarial check on one lifecycle artifact before its gate. Try to break it with evidence from the artifact, its sources, and the repository. Return findings only; never edit the artifact, create issues, or authorize a gate.
+Run an independent adversarial check on one lifecycle artifact before its gate or next stage. Try to break it with evidence from the artifact, its sources, and the repository. Return findings, a verdict, and confidence. Never edit the artifact, create issues, write code, deploy, or authorize a gate.
 
-## Route check
+## Fresh context
 
-Run on Full-route artifacts before their gates. The Quick route produces no discovery, brief, spec, plan, or ticket artifacts and does not run this skill; code changes are still challenged by `review-change` after verification.
+Run in a context that did not produce or revise the artifact. If the current context produced or edited it, hand the artifact, source inputs, and repo access to a new session or agent. Treat any producer summary or defense as a claim to verify, never as evidence.
 
-Run this check in a fresh context that did not produce or revise the artifact. If the current context did produce or edit it, do not self-check: hand the artifact, its source inputs, and repo access to a new session or agent. Treat any producer summary or defense as a claim to verify, never as evidence.
+## Select the checklist
 
-## 1. Select the checklist
+| Artifact type | Checklist | Artifact |
+| --- | --- | --- |
+| Discovery | [Discovery checklist](references/discovery.md) | `docs/discoveries/YYYY-MM-DD-<slug>.md` |
+| Plan | [Plan checklist](references/plan.md) | `docs/plans/YYYY-MM-DD-<slug>.md` |
+| Spec | [Spec checklist](references/spec.md) | `docs/specs/YYYY-MM-DD-<slug>.md` |
+| Release | [Release checklist](references/release.md) | release plan plus `docs/agents/release.md` and ticket |
 
-Identify the artifact type and read the matching checklist:
+Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `plan`, `spec`, or `release`. Infer the type from the artifact path or explicit caller type. If the type is missing or unclear, attended runs ask; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill.
 
-| Artifact type | Checklist |
-| --- | --- |
-| Discovery | [Discovery checklist](references/discovery.md) |
-| Brief | [Brief checklist](references/brief.md) |
-| Spec | [Spec checklist](references/spec.md) |
-| Plan | [Plan checklist](references/plan.md) |
-| Ticket drafts | [Tickets checklist](references/tickets.md) |
-| Knowledge update | [Knowledge checklist](references/knowledge.md) |
+Read the artifact in full, its source inputs (goal, ticket, approved plan, approved spec, ticket and release contract when used), and the repo files it cites. Do not ask the producer what they meant; verify claims against sources. If the artifact or a required source is missing or unreadable, stop with a blocked result naming what is missing. If an auxiliary source is unavailable, record the affected check as `not_run` and say what could not be verified.
 
-Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `brief`, `spec`, `plan`, `tickets`, or `knowledge`.
+## Run the checklist
 
-Infer the type from the artifact path (`docs/discoveries/`, `docs/briefs/`, `docs/specs/`, `docs/plans/`, `docs/knowledge/`) or an explicit type from the caller. Ticket drafts are supplied text or a draft set; require the caller to name the type `tickets` when it is not clear from the path. If the type is missing or cannot be determined, attended runs ask for it; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill; the `knowledge` type challenges a knowledge update record, not code changes.
+Use every check id from the checklist in order. For each check, look for a concrete failure that changes a decision, scope, evidence, ordering, risk, or gate outcome.
 
-Read the artifact in full, its source inputs (goal, spec, brief, plan, tracker config when used, and shipped change evidence for knowledge updates), and the repo files it cites. Do not ask the producer what they meant; verify claims against the sources. If the artifact or a required source is missing or unreadable, stop with a blocked result naming what is missing. If an auxiliary source is unavailable, record the affected check as `not_run` and say what you could not verify.
-
-## 2. Run the checklist
-
-Use every check id from the checklist and evaluate it in order. For each check, look for a concrete failure that changes a decision, scope, evidence, ordering, or gate outcome.
-
-- A check is `pass` only when it is evaluated against evidence and no supported finding remains.
+- A check is `pass` only when evaluated against evidence and no supported finding remains.
 - A check is `fail` when a supported finding exists, citing the artifact location and the source that contradicts it or leaves it unsupported.
 - A check is `not_run` when the needed source is unavailable. Say what is missing and what it would take to run it.
 
-For each candidate finding, record the artifact location, the concrete trigger or missing evidence, the consequence if accepted, and a specific fix direction. Put all four in `summary`; use `evidence` for paths, references, commands, or observed source and `location` for the artifact file or section. Drop findings without evidence and merge duplicates that share one cause.
+For each candidate finding, record location, concrete trigger or missing evidence, consequence if accepted, and a specific fix direction. Put all four in `summary`; use `evidence` for paths, references, commands, or observed source and `location` for the artifact file or section. Drop findings without evidence and merge duplicates with one cause.
 
 Severity reflects the consequence of accepting the artifact:
 
-- **critical:** acceptance would authorize dangerous, irreversible, or clearly wrong work, such as a false security or data-loss claim.
-- **high:** acceptance would change scope, feasibility, ordering, or a gate decision, or leave a material claim unsupported.
-- **medium:** a concrete contradiction, ambiguity, or missing constraint that would likely cause rework.
-- **low:** a concrete traceability or clarity defect worth fixing.
+- `critical`: acceptance would authorize dangerous, irreversible, or clearly wrong work, such as data loss or a false security claim.
+- `high`: acceptance would change scope, feasibility, ordering, or a gate decision, or leave a material claim unsupported.
+- `medium`: a concrete contradiction, ambiguity, or missing constraint likely to cause rework.
+- `low`: a concrete traceability or clarity defect worth fixing.
 
-## 3. Decide the result
+## Assign verdict and confidence
 
-A challenge returns `pass`, `revise`, or `blocked`.
+Return `pass`, `revise`, or `blocked` plus a confidence score from 0 to 100. The score measures confidence that the artifact is sound enough for the next stage or gate, based on evidence tested, risks left open, missing audits, and what would raise it.
 
-- `pass`: every checklist check was evaluated and no supported finding remains.
-- `revise`: the artifact was judged and at least one supported finding remains.
-- `blocked`: the artifact or a required source is unavailable, the type cannot be determined, or the check cannot judge the artifact. Never return `pass` when a checklist check is `not_run`.
+- `pass`: every checklist check evaluated and no supported finding remains. Confidence at or above the repo threshold (default 80) allows automatic progression.
+- `revise`: the artifact was judged and at least one supported finding remains. Fix and re-check rounds are capped at 3 consecutive `revise` rounds.
+- `blocked`: the artifact or a required source is unavailable, the type cannot be determined, or the check cannot judge the artifact. Never return `pass` when a checklist check is `not_run`, confidence is low, or any required audit is missing.
+- Low confidence or missing audits never pass quietly. Record the missing audits, risks, and what would raise confidence, and map the result so the caller escalates to a human to plan how to improve confidence through audits, pattern matching, or evidence.
 
-Map the result to the report:
+Map results to report fields:
 
 | Challenge result | `outcome` | `recommendation` |
 | --- | --- | --- |
-| `pass` | `"pass"` | `"proceed"` |
-| `revise` | `"partial"` | `"revise"` |
-| `blocked` | `"blocked"` | `"escalate"` |
+| `pass` with adequate confidence | `pass` | `proceed` |
+| `revise` | `partial` | `revise` |
+| `blocked`, low confidence, or missing required audit | `blocked` | `escalate` |
+| third consecutive `revise` | `fail` | `escalate` |
 
-`blocked` always maps to `blocked` and `escalate`, on any round. The round cap counts consecutive `revise` rounds for this artifact, not absolute round numbers or blocked rounds. Resolve the existing rounds using the report path rule below first. A `pass` or `blocked` result resets the streak: after either, a new `revise` is allowed, and only a second consecutive `revise` hits the cap. If this check would return `revise` and the previous round was also `revise`, do not return another `revise`. Apply the round cap: use `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"challenge-round-cap"`. Report the round count and stop for a human decision.
+`blocked` always maps to `blocked` and `escalate`. The round cap counts consecutive `revise` rounds for this artifact. If this check would return `revise` and the previous round was also `revise`, count the streak; on the third consecutive `revise`, return `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"challenge-round-cap"`.
 
-## 4. Report
+## Report
 
-Resolve the round before applying the cap or writing. Existing reports for this artifact are `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json`. `<artifact-key>` is the artifact filename stem including its date for files under `docs/` (for example, `docs/specs/2026-12-19-retry-budget.md` uses `2026-12-19-retry-budget`), or for inline artifacts the caller-supplied stable key. When an inline artifact names a source artifact path, such as a spec path for ticket drafts, use that source's dated filename stem as the key; never derive it from a mutable title. If the key is missing, attended runs ask for it; unattended runs write a blocked report. Set the new round to one more than the highest existing round for this artifact and key, or 1 when none exist. Count consecutive `revise` reports (`outcome: "partial"`) since the latest `pass` or `blocked` report, or all existing reports when neither exists. Never overwrite an earlier round. Write `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object, using `unknown` for `<artifact-type>` and `unkeyed` for `<artifact-key>` only when writing a blocked report for a missing type or key, with these fields:
+Resolve the round before applying the cap or writing. Existing reports follow `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json`. `<artifact-key>` is the dated filename stem for files under `docs/` (for example `docs/plans/2026-12-20-login.md` uses `2026-12-20-login`), or a stable caller-supplied key for inline or release artifacts. Set the new round to one more than the highest existing round for this artifact and key, or 1 when none exist. Count consecutive `revise` reports (`outcome: "partial"`) since the latest `pass` or `blocked` report, or all existing reports when neither exists. Never overwrite an earlier round.
+
+Write `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object. Use `unknown` for artifact type and `unkeyed` for key only on a blocked report for missing type or key. Include:
 
 - `schemaVersion`: `1`
 - `skill`: `"challenge-artifact"`
 - `skillVersion`: skill git SHA or content hash
 - `subject`: artifact path or supplied title
-- `outcome`: `"pass" | "fail" | "partial" | "blocked"`
-- `recommendation`: `"proceed" | "revise" | "escalate"`
-- `checks`: array of `{ "id": string, "status": "pass" | "fail" | "not_run", "evidence"?: string }`, using the checklist ids
-- `findings`: array of `{ "id": string, "severity": "low" | "medium" | "high" | "critical", "summary": string, "evidence": string, "location"?: string }`
-- `assumptions`: array of `{ "text": string, "impact": "low" | "medium" | "high", "validation"?: string }`
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: one entry per checklist id with `status` (`pass`, `fail`, or `not_run`) and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ "level": "low" | "medium" | "high", "basis": string, "calibration": "uncalibrated" | "calibrated", "probability"?: number }` where `probability` is `0` to `1`
-- `humanReview`: `{ "required": boolean, "reasons": string[] }`
-- `metrics`: object mapping namespaced strings to numbers, including `challenge.round` set to `<n>`
+- `uncertainty`: `{ level, basis, calibration, probability? }`, with the risks, every named missing audit, and what would raise confidence in `basis`; keep `calibration: "uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness; `probability` is allowed only when calibrated
+- `humanReview`: `{ required, reasons }`
+- `metrics`: include `challenge.round`, `challenge.confidence` (0 to 100), `challenge.findings_total`, `challenge.risks_open`, and `challenge.audits_missing`
 
-Set `uncertainty.calibration` to `"uncalibrated"` unless documented calibration records exist for this exact skill version, model, and harness; if calibrated, cite those records in `uncertainty.basis`. `probability` is allowed only when calibrated. When a blocking open question exists, include it in `openQuestions` and set `humanReview.required` to true with reason `"blocking-open-question"`.
+Set `humanReview.required` true for blocked results, low confidence, missing audits, round cap, high or critical findings, not_run checks, high uncertainty, or unresolved questions. A clean `pass` with adequate confidence does not require human review.
 
-Set `humanReview.required` to true for a blocked result, the challenge round cap, high or critical findings, `not_run` checks or missing evidence, high uncertainty, or unresolved questions, with the reasons listed. A `revise` with only low or medium findings and every checklist check evaluated does not require human review; the producer fixes the findings and requests a fresh check.
+## Human decision overview
 
-## Gate briefs
+When escalation to a human is needed, lead with a decision overview:
 
-When a blocked result or round cap requires H-Escalate, present a decision brief before the question:
+- **The choice:** the blocked or low-confidence decision and exactly what is requested.
+- **Recommendation:** fix named findings, add the missing audits or pattern matching, accept a documented limitation, or stop, and why.
+- **Options:** address named findings or audits, narrow scope, accept documented limitation, or stop.
+- **Consequences:** the fresh check or next stage that follows. No artifact edits, gate approval, issue creation, or external writes happen here. Nothing changes until you answer.
+- **Links:** the latest challenge round, failure checklist, risks, missing audits, and what would raise confidence.
 
-- **Decision:** the blocked challenge or round-cap decision and exact choice requested.
-- **Recommendation:** revise the artifact, accept a documented limitation, or abandon, with why.
-- **If approved:** the concrete next step, such as requesting a fresh challenge round or resolving the missing input.
-- **Not included:** no artifact edits, gate approval, issue creation, or external writes.
-- **Evidence:** round report path, verdict, findings with locations and fix directions, and checks run.
-- **Risks and unknowns:** unresolved findings, missing evidence, and whether another round can converge.
-- **Alternatives:** resolve specific findings, narrow scope, or stop.
-- **Default:** no answer keeps the artifact uncleared and stops.
-- **Answer:** `resolve <finding ids>`, `accept limitation <reason>`, or `abandon`.
-
-Keep it to one screen and link full artifacts. Never ask only "approve?" without this context.
+Keep it to one screen in plain language with no report fields or gate jargon.
 
 ## Unattended runs
 
-Never ask questions. Use the artifact and available sources to complete every check you can. If the type cannot be inferred or a required source is missing, write the blocked report with the exact missing input instead of guessing. Never edit the artifact, create or update tickets, change docs or tracker state, or grant a gate decision.
+Never ask questions. Use the artifact and available sources to complete every check you can. If the type cannot be inferred, a required source is missing, confidence is low, or an audit is missing, write the blocked report with the exact missing input. Never edit the artifact, create or update tickets, change docs or tracker state, or grant a gate decision.
 
 ## Handoff
 
-Report the verdict, the round number, the report path, each finding with its location and fix direction, and the checks that ran. On `pass`, tell the caller the artifact is clear for its gate. On `revise`, hand the findings to the producer to fix, then request a fresh challenge in a new context for the next round. On `blocked` or the round cap, stop for H-Escalate. Never mark the artifact clear yourself.
+Report the verdict, round number, report path, confidence score, what evidence was tested, each finding with location and fix direction, missing audits, risks, and what would raise confidence. On `pass`, tell the caller the artifact is clear for its gate or next stage. On `revise`, hand findings to the producer for a fresh check in a new context. On `blocked`, low confidence, or round cap, stop for the human. Never mark the artifact clear yourself.
 
 ## Done when
 
-- The matching checklist was applied in a fresh context without the producer's defense as evidence.
-- Every checklist id is represented in `checks` with evidence or a missing-source note.
-- Every finding has a location, trigger, consequence, and fix direction.
+- The matching checklist was applied in a fresh context without the producer's defense.
+- Every checklist id is in `checks` with evidence or a missing-source note.
+- Every finding has location, trigger, consequence, and fix direction.
+- Confidence, risks, missing audits, and what would raise confidence are recorded.
 - The round report exists at its round-specific path, follows the report contract, and did not overwrite an earlier round.
 - The artifact, code, docs, and tracker state did not change.

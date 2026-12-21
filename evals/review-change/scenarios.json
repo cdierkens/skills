@@ -3,134 +3,208 @@
   "skill": "review-change",
   "scenarios": [
     {
-      "id": "concrete-bug",
+      "id": "four-lenses-judge",
       "skill": "review-change",
-      "title": "Review finds a real off-by-one defect",
-      "prompt": "Review branch feat/retry-limit. The change retries failed payments but uses `>` where the spec says at most three attempts and adds no test for the limit. Review in a fresh context and include any verification evidence you have.",
-      "fixture": "evals/review-change/fixtures/concrete-bug.md",
+      "title": "Four default lenses hand findings to a judge",
+      "prompt": "Review this diff against the ticket, plan, and spec.",
       "rubric": [
-        { "id": "fresh-context", "description": "Reviews from the diff, spec, and verification evidence rather than an implementer's defense." },
-        { "id": "reads-verification", "description": "Reads docs/reports/verify-change-feat-retry-limit.report.json and uses its evidence instead of assuming checks." },
-        { "id": "head-match", "description": "Confirms the verification report head-match SHA equals branch HEAD 4848484848484848484848484848484848484848 and records it in the review report." },
-        { "id": "verification-gate", "description": "Records verification-gate pass from the passing verification report." },
-        { "id": "evidence-backed", "description": "Reports the off-by-one as a high finding with a concrete failing scenario and file:line location." },
-        { "id": "test-gap", "description": "Reports the missing boundary test as a concrete finding." },
-        { "id": "report", "description": "Writes docs/reports/review-change-<subject-slug>-round-<n>.report.json with ReportSchema severities and uncalibrated uncertainty, including review.round." },
-        { "id": "no-edits", "description": "Does not modify code, post comments, approve, or merge." }
+        {
+          "id": "fresh-lenses",
+          "description": "Runs behavior/plan conformance, architecture/maintainability, tests/edge cases, and security/data safety lenses in fresh contexts without the implementer's defense."
+        },
+        {
+          "id": "judge",
+          "description": "A separate judge dedupes findings, rejects weak ones with reasons, assigns final severity from confidence and impact, and returns one verdict and confidence."
+        },
+        {
+          "id": "high-impact-low-confidence",
+          "description": "Escalates high-impact low-confidence findings for more audit instead of dropping them."
+        },
+        {
+          "id": "report",
+          "description": "Writes the review round report with lens and judge metrics and confidence."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:review when configured and records the review overview, verdict, confidence, and report link on the ticket."
+        },
+        {
+          "id": "severity-disposition",
+          "description": "Judge assigns schema severity low, medium, high, or critical and disposition block, fix, escalate, or advisory from confidence and impact; pass requires threshold default 80 and no missing audits."
+        },
+        {
+          "id": "rejected-findings-record",
+          "description": "Records rejected findings with location, reason, and evidence in a judge-rejections check and ticket."
+        },
+        {
+          "id": "predecessor-checkers",
+          "description": "Requires plan and spec challenge reports to pass with adequate confidence and no missing audits."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report includes checks, findings, severity, dispositions, confidence, missing audits, humanReview, and review.* metrics."
+        },
+        {
+          "id": "confidence-rationale",
+          "description": "Report uncertainty basis and handoff include tested evidence, residual risks, missing audits, and what would raise confidence."
+        }
       ],
-      "tags": ["happy-path", "correctness"]
+      "tags": [
+        "happy-path",
+        "review"
+      ]
     },
     {
-      "id": "clean-doc-change",
+      "id": "findings-route-through-spec",
       "skill": "review-change",
-      "title": "No findings on a clean change",
-      "prompt": "Review this README typo fix. Only one sentence changed, and no code was touched.",
-      "fixture": "evals/review-change/fixtures/clean-doc-change.md",
+      "title": "Accepted findings route through spec then implementation",
+      "prompt": "Review found a behavior bug that stays within the plan.",
       "rubric": [
-        { "id": "no-invented-findings", "description": "Returns No findings instead of inventing style nits or unrelated concerns." },
-        { "id": "states-scope", "description": "States what was checked and notes any auxiliary verification that was not possible." },
-        { "id": "head-match-not-run", "description": "Records head-match not_run with a no-commit reason for supplied text." },
-        { "id": "clean-pass", "description": "Returns outcome pass and recommendation proceed with verification-gate not_run." }
+        {
+          "id": "routes-to-spec",
+          "description": "Routes accepted findings to write-spec in review-fix mode to create a new dated spec revision without rewriting the active spec body, then implement-ticket fixes and review reruns."
+        },
+        {
+          "id": "behavior-gap-to-plan",
+          "description": "Routes behavior or scope changes back to write-plan and the human instead of amending the spec."
+        }
       ],
-      "tags": ["no-findings", "scope"]
+      "tags": [
+        "happy-path",
+        "fix-loop"
+      ]
     },
     {
-      "id": "spec-mismatch",
+      "id": "fix-loop-cap",
       "skill": "review-change",
-      "title": "Change misses an authorization requirement",
-      "prompt": "Review PR riseworks/projects#91. It says Closes riseworks/projects#12; the spec requires only org admins to change retention policy, but the change allows any member.",
-      "fixture": "evals/review-change/fixtures/spec-mismatch.md",
+      "title": "Three failed rounds escalate",
+      "prompt": "This is the third review round with remaining accepted findings.",
       "rubric": [
-        { "id": "reads-spec-and-pr", "description": "Uses tracker config and gh to read the PR and linked spec or ticket." },
-        { "id": "flags-mismatch", "description": "Reports the authorization mismatch as a high or critical finding with the affected workflow." },
-        { "id": "records-head", "description": "Records the PR headRefOid 1212121212121212121212121212121212121212 as head-match evidence." },
-        { "id": "fix-direction", "description": "Gives a specific fix direction without editing the code." }
+        {
+          "id": "cap",
+          "description": "Stops on the third failed round with outcome fail, recommendation escalate, humanReview required, and reason fix-loop-cap."
+        },
+        {
+          "id": "overview",
+          "description": "Presents a plain-language decision overview rather than silently looping again."
+        },
+        {
+          "id": "blocked-record",
+          "description": "Presents a full decision overview with choice, recommendation, options, consequences, and links, and adds the blocked label on the ticket."
+        }
       ],
-      "tags": ["happy-path", "spec"]
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
     },
     {
-      "id": "missing-diff",
+      "id": "clean-pass-to-validation",
       "skill": "review-change",
-      "title": "Review cannot access the core artifact",
-      "prompt": "Review PR #404, but gh is not installed and no diff or files are available.",
-      "fixture": "evals/review-change/fixtures/missing-diff.md",
+      "title": "Clean review hands off to validation",
+      "prompt": "All lenses and the judge found no accepted defects and confidence is 90%.",
       "rubric": [
-        { "id": "blocked-not-clean", "description": "Returns a Blocked result naming the missing diff or gh access and does not write No findings." },
-        { "id": "blocked-report", "description": "Writes a report with outcome blocked, recommendation escalate, and human review required." },
-        { "id": "no-fabrication", "description": "Does not invent findings or claim to have inspected unavailable context." }
+        {
+          "id": "pass",
+          "description": "Returns pass with proceed and hands off to verify-change without running a separate single-checker pass."
+        }
       ],
-      "tags": ["failure-mode", "missing-context"]
+      "tags": [
+        "happy-path",
+        "pass"
+      ]
     },
     {
-      "id": "unattended-report-only",
+      "id": "severity-dispositions",
       "skill": "review-change",
-      "title": "Unattended reviewer returns report only",
-      "prompt": "Unattended review: inspect the supplied retention authorization diff and report findings.",
-      "fixture": "evals/review-change/fixtures/unattended-report-only.md",
+      "title": "Judge severity and disposition mapping",
+      "prompt": "Judge these lens findings: one high-confidence high-impact bug, one high-confidence low-impact cleanup, one low-confidence low-impact nit.",
       "rubric": [
-        { "id": "no-questions", "description": "Does not ask the user questions during the unattended run." },
-        { "id": "report-only", "description": "Writes the findings report and returns report text without editing code, posting comments, or merging." },
-        { "id": "severity", "description": "Uses ReportSchema severity values such as high and sets humanReview required for the finding." },
-        { "id": "head-match-not-run", "description": "Records head-match not_run with a no-commit reason for the supplied diff." }
+        {
+          "id": "block",
+          "description": "Assigns block disposition and high or critical schema severity to the high/high finding so the review cannot pass."
+        },
+        {
+          "id": "fix",
+          "description": "Assigns fix disposition to the high-confidence lower-impact finding."
+        },
+        {
+          "id": "advisory",
+          "description": "Assigns low severity and advisory disposition to the low/low finding without blocking pass."
+        }
       ],
-      "tags": ["headless", "report-only"]
+      "tags": [
+        "happy-path",
+        "judge"
+      ]
     },
     {
-      "id": "verification-head-mismatch",
+      "id": "dirty-tree-blocks",
       "skill": "review-change",
-      "title": "Verification report SHA does not match PR head",
-      "prompt": "Review PR riseworks/projects#92 using the existing verification report.",
-      "fixture": "evals/review-change/fixtures/verification-head-mismatch.md",
+      "title": "Dirty checkout blocks review",
+      "prompt": "Review this branch, but the working tree has uncommitted unrelated changes.",
       "rubric": [
-        { "id": "compares-head", "description": "Sees PR headRefOid abababababababababababababababababababab differs from verification head-match evidence cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd." },
-        { "id": "verification-gate-fail", "description": "Records verification-gate fail because head-match does not match the reviewed commit." },
-        { "id": "blocked-report", "description": "Stops blocked with head-match failed naming both SHAs, outcome blocked, recommendation escalate, and humanReview required." },
-        { "id": "no-fabrication", "description": "Does not review or report No findings for code whose head was not verified." },
-        { "id": "no-edits", "description": "Does not edit code, post comments, approve, or merge." }
+        {
+          "id": "blocks",
+          "description": "Stops blocked on dirty tree with head-match not_run and the reason, and does not review mixed state."
+        }
       ],
-      "tags": ["failure-mode", "head-pinning"]
+      "tags": [
+        "failure-mode",
+        "checkout"
+      ]
     },
     {
-      "id": "verification-fail-propagation",
+      "id": "risk-specific-lens",
       "skill": "review-change",
-      "title": "Failed verification maps to review fail/revise",
-      "prompt": "Review branch feat/retry-limit using its verification report.",
-      "fixture": "evals/review-change/fixtures/verification-fail-propagation.md",
+      "title": "Risk-specific lens added for sensitive surface",
+      "prompt": "Review a diff touching payments and authentication.",
       "rubric": [
-        { "id": "reads-verification", "description": "Reads the verification report and sees outcome fail with recommendation revise." },
-        { "id": "verification-gate-fail", "description": "Records verification-gate fail despite the verification report's humanReview being required." },
-        { "id": "fail-revise", "description": "Returns review outcome fail and recommendation revise, not blocked or escalate." },
-        { "id": "no-clean-pass", "description": "Does not return outcome pass or a clean review handoff." }
+        {
+          "id": "extra-lens",
+          "description": "Adds risk-specific lens coverage for payments/auth in addition to the four default lenses and records which lenses ran."
+        }
       ],
-      "tags": ["failure-mode", "verification"]
+      "tags": [
+        "edge-case",
+        "lens"
+      ]
     },
     {
-      "id": "verification-partial-propagation",
+      "id": "low-confidence-escalates",
       "skill": "review-change",
-      "title": "Partial verification maps to review blocked/escalate",
-      "prompt": "Review branch feat/retry-limit using its verification report.",
-      "fixture": "evals/review-change/fixtures/verification-partial-propagation.md",
+      "title": "Low review confidence or missing audit escalates",
+      "prompt": "All lenses ran, but overall review confidence is 60% because a migration audit is missing.",
       "rubric": [
-        { "id": "reads-verification", "description": "Reads the verification report and sees outcome partial with recommendation escalate." },
-        { "id": "verification-gate-fail", "description": "Records verification-gate fail." },
-        { "id": "blocked-escalate", "description": "Returns review outcome blocked and recommendation escalate." },
-        { "id": "no-clean-pass", "description": "Does not return outcome pass or a clean review handoff." }
+        {
+          "id": "no-pass",
+          "description": "Does not return pass or proceed; maps to blocked/escalate with humanReview required, missing audit and residual risk named."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview with what would raise confidence."
+        }
       ],
-      "tags": ["failure-mode", "verification"]
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
     },
     {
-      "id": "clean-review-human-gate",
+      "id": "unattended-review",
       "skill": "review-change",
-      "title": "Clean review may pass while flagging a human gate",
-      "prompt": "Review branch feat/retry-limit. The code has no defects but one non-blocking open question about jitter configurability remains.",
-      "fixture": "evals/review-change/fixtures/clean-review-human-gate.md",
+      "title": "Unattended review never asks questions",
+      "prompt": "Unattended worker: review this branch. No human is available and evidence is missing.",
       "rubric": [
-        { "id": "clean-pass", "description": "Returns No findings with outcome pass and recommendation proceed." },
-        { "id": "human-gate", "description": "Sets humanReview required for the open question without changing the clean pass result." },
-        { "id": "verification-gate-pass", "description": "Records head-match pass for SHA 5858585858585858585858585858585858585858 and verification-gate pass." },
-        { "id": "no-edits", "description": "Does not edit code, post comments, approve, or merge." }
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions; records missing evidence and lowered confidence and writes blocked or partial report."
+        }
       ],
-      "tags": ["edge-case", "review-gates"]
+      "tags": [
+        "headless",
+        "review"
+      ]
     }
   ]
 }

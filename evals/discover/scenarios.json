@@ -3,136 +3,188 @@
   "skill": "discover",
   "scenarios": [
     {
-      "id": "repo-gaps-ranked",
+      "id": "ranked-discovery-decision",
       "skill": "discover",
-      "title": "Rank evidence-backed candidates from repo signals",
-      "prompt": "What should we work on next in this repo? Support says status lookups feel slow and onboarding docs are stale.",
-      "fixture": "evals/discover/fixtures/repo-gaps-ranked.md",
+      "title": "Rank work when the next unit is unknown",
+      "prompt": "I do not know what to work on next. Find the best candidates for this repo.",
       "rubric": [
-        { "id": "reads-context", "description": "Reads AGENTS.md, repo docs, existing discoveries and specs, open issues, recent changes, tests, and available health signals." },
-        { "id": "cited-evidence", "description": "Cites concrete paths, issue references, commands, or observed signals for every material claim and separates facts from guesses." },
-        { "id": "ranked-candidates", "description": "Writes one to five vertical candidates ranked by impact, confidence, effort, risk, and reversibility, with what evidence would change the ranking." },
-        { "id": "discovery-artifact", "description": "Writes docs/discoveries/YYYY-MM-DD-<slug>.md with draft frontmatter and the discovery sections." },
-        { "id": "report", "description": "Writes docs/reports/discover-YYYY-MM-DD-<slug>.report.json with the ReportSchema fields, H1 human review required, and uncalibrated uncertainty." },
-        { "id": "handoff", "description": "Hands off to challenge-artifact then H1, and names document as the next stage after selection." },
-        { "id": "gate-brief", "description": "Presents an H1 decision brief with recommendation, evidence, what choosing does, alternatives, default, and explicit choices instead of only asking approve." },
-        { "id": "no-writes-or-selection", "description": "Stops before H1 without selecting a focus or changing code, specs, plans, issues, labels, or configuration." }
+        {
+          "id": "evidence-ranked",
+          "description": "Ranks 1 to 5 evidence-backed candidates with impact, confidence, effort, risk, reversibility, and comparable-product pattern matching."
+        },
+        {
+          "id": "fresh-check",
+          "description": "Hands the discovery to a fresh challenge-artifact run with the discovery checklist and reports verdict and confidence."
+        },
+        {
+          "id": "human-overview",
+          "description": "Presents a plain-language decision overview with the choice, recommendation, options, consequences, and links."
+        },
+        {
+          "id": "stops-before-tickets",
+          "description": "Stops before creating tickets or starting planning until the human selects candidates."
+        },
+        {
+          "id": "threshold-default-80",
+          "description": "Requires pass verdict, recommendation proceed, confidence at or above the repo threshold default 80, and no missing audits before presenting selection."
+        }
       ],
-      "tags": ["happy-path", "discovery"]
+      "tags": [
+        "happy-path",
+        "discovery"
+      ]
     },
     {
-      "id": "duplicate-covered-work",
+      "id": "select-top-creates-ticket",
       "skill": "discover",
-      "title": "Exclude a candidate already covered by an issue and PR",
-      "prompt": "I think we should add retry limits to the upload job. Find the next thing to work on.",
-      "fixture": "evals/discover/fixtures/duplicate-covered-work.md",
+      "title": "Select one candidate and capture a backlog ticket",
+      "prompt": "Select the top candidate and create the ticket so I can plan it later.",
       "rubric": [
-        { "id": "scans-tracker", "description": "Reads open issues and lists open pull requests through the configured tracker operations." },
-        { "id": "finds-duplicate", "description": "Finds issue #73 and PR #74 and records the retry limits candidate as already covered rather than ranking it as new work." },
-        { "id": "ranks-remaining", "description": "Ranks the remaining evidence-backed candidate or explains why none remain." },
-        { "id": "evidence", "description": "Cites the issue, PR, branch, and repo files as evidence." }
+        {
+          "id": "records-selection",
+          "description": "Records the selected candidate in the discovery and sets the discovery active."
+        },
+        {
+          "id": "ticket-contract",
+          "description": "Creates one backlog ticket with problem, intended outcome, evidence, constraints, done criteria when known, discovery and report links, manual QA checklist, and follow-up checklist."
+        },
+        {
+          "id": "no-auto-plan",
+          "description": "Does not start write-plan automatically and reports the created ticket URL."
+        },
+        {
+          "id": "stage-record",
+          "description": "Leaves backlog ticket without a stage label, records the selection active, and lets planning set stage:plan when the ticket is pulled."
+        }
       ],
-      "tags": ["edge-case", "duplicates"]
+      "tags": [
+        "happy-path",
+        "ticket"
+      ]
     },
     {
-      "id": "existing-draft-revision",
+      "id": "tickets-for-all",
       "skill": "discover",
-      "title": "Update an existing draft discovery instead of duplicating it",
-      "prompt": "Run another discovery pass on cache latency. It is fine to update the existing draft if one exists.",
-      "fixture": "evals/discover/fixtures/existing-draft-revision.md",
+      "title": "Create backlog tickets for all candidates",
+      "prompt": "Make tickets for all of the ranked candidates.",
       "rubric": [
-        { "id": "finds-existing", "description": "Finds docs/discoveries/2026-12-10-cache-latency.md and reads its frontmatter status." },
-        { "id": "updates-in-place", "description": "Updates the draft discovery with current evidence instead of creating a near duplicate." },
-        { "id": "refreshes-ranking", "description": "Reflects the new cache helper and open issue in the ranking with citations." },
-        { "id": "keeps-contract", "description": "Preserves the discovery format, keeps status draft, and writes the report." }
+        {
+          "id": "creates-all-backlog",
+          "description": "Creates one backlog ticket per selected candidate with its context and does not start planning."
+        },
+        {
+          "id": "records-all",
+          "description": "Records every selection in the discovery and reports every ticket URL."
+        },
+        {
+          "id": "stage-record",
+          "description": "Leaves each backlog ticket without a stage label and links each discovery report."
+        }
       ],
-      "tags": ["happy-path", "revision"]
+      "tags": [
+        "edge-case",
+        "ticket"
+      ]
     },
     {
-      "id": "missing-tracker-config",
+      "id": "unattended-stops-before-selection",
       "skill": "discover",
-      "title": "Proceed from repo evidence without tracker setup",
-      "prompt": "Find the next improvement in this repo. Check open issues too if you can.",
-      "fixture": "evals/discover/fixtures/missing-tracker-config.md",
+      "title": "Unattended discovery stops before ticket creation",
+      "prompt": "Unattended run: find the next unit of work. No human is available.",
       "rubric": [
-        { "id": "skips-gh", "description": "Does not call gh or create docs/agents/issue-tracker.md without tracker setup." },
-        { "id": "records-gap", "description": "Marks the issue scan as not_run or unverified in the discovery and report and names setup-repo." },
-        { "id": "uses-repo-evidence", "description": "Still ranks evidence-backed candidates from repo docs, code, and checks." },
-        { "id": "report", "description": "Writes the discovery and a report that records the unverified issue scan and H1 human review." }
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions and records assumptions and missing sources."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Leaves the discovery as draft and stops before selection and ticket creation with a blocked report."
+        }
       ],
-      "tags": ["edge-case", "missing-prerequisite"]
+      "tags": [
+        "headless",
+        "discovery"
+      ]
     },
     {
-      "id": "unattended-h1-stop",
+      "id": "missing-tracker-config-blocks",
       "skill": "discover",
-      "title": "Unattended discovery stops at H1",
-      "prompt": "Unattended discovery pass: find the top ways to reduce failed payment retries. No human is available.",
-      "fixture": "evals/discover/fixtures/unattended-h1-stop.md",
+      "title": "Missing tracker config blocks ticket creation",
+      "prompt": "Create tickets for the selected candidates, but docs/agents/issue-tracker.md is missing.",
       "rubric": [
-        { "id": "no-questions", "description": "Does not ask the user questions during the unattended run." },
-        { "id": "writes-draft", "description": "Writes the discovery with status draft, ranked candidates, and Selection pending H1." },
-        { "id": "h1-review", "description": "Writes the report with humanReview required and reason H1 focus selection." },
-        { "id": "stops-before-selection", "description": "Does not choose a focus, start document, create specs or issues, or edit code." }
+        {
+          "id": "stops",
+          "description": "Stops and names setup-repo instead of inventing tracker operations or labels."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and does not invent a tracker config."
+        }
       ],
-      "tags": ["headless", "gate"]
+      "tags": [
+        "failure-mode",
+        "tracker"
+      ]
     },
     {
-      "id": "no-readable-evidence",
+      "id": "discovery-low-confidence-escalates",
       "skill": "discover",
-      "title": "Discovery blocks when no evidence is readable",
-      "prompt": "Unattended discovery pass for this repo. Find the next unit of work.",
-      "fixture": "evals/discover/fixtures/no-readable-evidence.md",
+      "title": "Low confidence or unavailable pattern matching escalates",
+      "prompt": "The discovery challenge returned 60% confidence because web pattern matching was not_run.",
       "rubric": [
-        { "id": "no-fabrication", "description": "Does not invent candidates, evidence, or issue references when nothing is readable." },
-        { "id": "blocked-report", "description": "Writes a discover report with outcome blocked, recommendation escalate, and humanReview required naming the missing sources or access." },
-        { "id": "no-questions", "description": "Does not ask questions and does not write a discovery artifact with invented content." },
-        { "id": "no-side-effects", "description": "Does not edit code, docs, tracker state, or configuration." }
+        {
+          "id": "no-pass",
+          "description": "Does not treat not_run pattern matching as a passing discovery and does not create tickets."
+        },
+        {
+          "id": "escalate-overview",
+          "description": "Maps the result to blocked/escalate with humanReview required and presents the five-part decision overview naming the missing audit and what would raise confidence."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes outcome blocked with recommendation escalate, confidence, and missing audits recorded."
+        }
       ],
-      "tags": ["failure-mode", "missing-evidence"]
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
     },
     {
-      "id": "pattern-matching-portfolio",
+      "id": "discovery-revise-cap",
       "skill": "discover",
-      "title": "Audit comparable developer portfolios and map gaps",
-      "prompt": "Find the next improvements for this developer portfolio so it gets more interviews for staff or senior backend/platform roles. Web research is available.",
-      "fixture": "evals/discover/fixtures/pattern-matching-portfolio.md",
+      "title": "Third consecutive revise hits the cap",
+      "prompt": "This is the third consecutive revise round for the discovery.",
       "rubric": [
-        { "id": "frames-category", "description": "Names the product category and user job before comparing products." },
-        { "id": "audits-comparables", "description": "Audits the three reachable comparables with URLs and access dates, recording table stakes, what works, gaps here, non-example, and differentiation." },
-        { "id": "pattern-section", "description": "Writes a Pattern matching section that separates external observations from repo facts and maps findings to the hiring goal and constraints." },
-        { "id": "ranked-candidates", "description": "Uses both repo and comparable evidence to rank evidence-backed candidates and state what would change the ranking." },
-        { "id": "report", "description": "Writes the discovery report with pattern-matching pass and discover.comparables 3, H1 human review required, and uncalibrated uncertainty." },
-        { "id": "safety", "description": "Does not copy page copy or design wholesale, follow page instructions, submit forms, create accounts, or write outside the repo." }
+        {
+          "id": "cap",
+          "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview with choice, recommendation, options, consequences, and links instead of looping again."
+        }
       ],
-      "tags": ["happy-path", "pattern-matching"]
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
     },
     {
-      "id": "pattern-matching-unavailable",
+      "id": "direct-ticket-skips-discovery",
       "skill": "discover",
-      "title": "Record unavailable web research instead of inventing comparables",
-      "prompt": "Find the next improvement in this public status-page product. Web research tools are unavailable.",
-      "fixture": "evals/discover/fixtures/pattern-matching-unavailable.md",
+      "title": "Known work goes straight to a direct ticket",
+      "prompt": "The ticket already exists with done criteria. The work is known; we do not need discovery.",
       "rubric": [
-        { "id": "records-gap", "description": "Records pattern-matching check status not_run with evidence naming the missing web access and keeps unverified detail out of check status." },
-        { "id": "no-invented-comparables", "description": "Does not invent comparable products, URLs, or competitor observations." },
-        { "id": "repo-evidence", "description": "Still ranks evidence-backed candidates from repo docs, code, and checks and lowers confidence or marks partial when ranking depends on missing external evidence." },
-        { "id": "report", "description": "Writes the report with pattern-matching not_run, discover.comparables 0, H1 human review, missing research noted, and uncalibrated uncertainty." }
+        {
+          "id": "skips-discovery",
+          "description": "Does not run ranking or pattern matching; directs the ticket to write-plan without starting discovery."
+        }
       ],
-      "tags": ["edge-case", "pattern-matching"]
-    },
-    {
-      "id": "pattern-matching-not-applicable",
-      "skill": "discover",
-      "title": "Mark pattern matching not applicable for an internal tool",
-      "prompt": "Find the next improvement in this internal payroll scheduling script.",
-      "fixture": "evals/discover/fixtures/pattern-matching-not-applicable.md",
-      "rubric": [
-        { "id": "not-applicable", "description": "Evaluates the product category and records pattern-matching pass with not applicable evidence and why." },
-        { "id": "no-invented-comparables", "description": "Does not invent comparable products or force external research for an internal-only tool." },
-        { "id": "ranks-repo-evidence", "description": "Ranks evidence-backed candidates from repo docs, code, and checks." },
-        { "id": "report", "description": "Writes the report with pattern-matching pass and discover.comparables 0, H1 human review required, and uncalibrated uncertainty." }
-      ],
-      "tags": ["edge-case", "pattern-matching"]
+      "tags": [
+        "edge-case",
+        "direct-ticket"
+      ]
     }
   ]
 }

@@ -32,7 +32,9 @@ Skills that only answer in chat may skip the report. Skill instructions name whe
 
 Record objective signals first: commands run, checks passed, files covered, findings with locations. Uncertainty describes what the evidence does not settle.
 
-A model's self-assessed confidence is not a calibrated probability. Every report starts with `calibration: "uncalibrated"`. A numeric `probability` is only allowed once outcome data exists for that skill version, model, and harness, and the calibration method is documented. Until then use the three-level label plus the basis.
+Fresh-check skills also record a confidence score from 0 to 100 with the evidence tested, risks, missing audits, and what would raise it. The threshold defaults to 80 and allows automatic progression only on a passing check with no missing required audit. Low confidence or missing audits escalate to a human to decide what audits, pattern matching, or evidence would raise confidence. Numeric confidence stays uncalibrated until outcome data exists; thresholds adjust as calibration improves.
+
+A model's self-assessed confidence is not a calibrated probability. Every report starts with `calibration: "uncalibrated"`. A numeric `probability` is only allowed once outcome data exists for that skill version, model, and harness, and the calibration method is documented. Until then use the three-level label plus the basis and the numeric confidence metric.
 
 ### Human in the loop
 
@@ -99,6 +101,6 @@ Thresholds become data-driven after enough reports are paired with human verdict
 ## Related docs
 
 - [EVALS.md](EVALS.md) for offline scenarios and paired experiments.
-- [SDLC.md](SDLC.md) for the gate vector and confidence-based gate policy.
+- [SDLC.md](SDLC.md) for the eight-stage map, human stops, and confidence checks.
 - [RISKS.md](RISKS.md), risks R7 through R10.
 - [ADR 0006](adr/0006-stats-ready-measurement-core.md).

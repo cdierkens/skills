@@ -1,12 +1,43 @@
-import type { TrackerConfig } from "./config";
 import type { TrackerLabelInput } from "./types";
+
+import { defaultGitHubTrackerConfig, type TrackerConfig } from "./config";
+
+export const requiredLabelKinds = [
+  "blocked",
+  "stage-follow-up",
+  "stage-implement",
+  "stage-plan",
+  "stage-release",
+  "stage-review",
+  "stage-spec",
+  "stage-validate",
+] as const;
+
+export const requiredLabelNames = [
+  "blocked",
+  "stage:follow-up",
+  "stage:implement",
+  "stage:plan",
+  "stage:release",
+  "stage:review",
+  "stage:spec",
+  "stage:validate",
+] as const;
 
 export const defaultLabelPresets: Readonly<
   Record<string, Omit<TrackerLabelInput, "name">>
 > = {
+  blocked: { color: "b60205", description: "Blocked or escalated for a human decision" },
   bug: { color: "d73a4a", description: "Something isn't working" },
   idea: { color: "1d76db", description: "New idea or improvement" },
   skill: { color: "5319e7", description: "New or updated skill" },
+  "stage-follow-up": { color: "0e8a16", description: "Production follow-up stage" },
+  "stage-implement": { color: "1d76db", description: "Implementation stage" },
+  "stage-plan": { color: "1d76db", description: "Planning stage" },
+  "stage-release": { color: "0e8a16", description: "Release stage" },
+  "stage-review": { color: "1d76db", description: "Multi-lens review stage" },
+  "stage-spec": { color: "1d76db", description: "Spec stage" },
+  "stage-validate": { color: "1d76db", description: "Validation stage" },
 };
 
 export interface LabelSyncPlan {
@@ -37,6 +68,15 @@ export function labelsForConfig(
   return labels;
 }
 
+export function missingRequiredLabelKinds(
+  config: TrackerConfig,
+): readonly string[] {
+  return requiredLabelKinds.filter((kind) => {
+    const name = config.labels[kind]?.trim() ?? "";
+    return name === "";
+  });
+}
+
 export function planLabelSync(
   desired: readonly TrackerLabelInput[],
   current: readonly { readonly name: string }[],
@@ -58,4 +98,17 @@ export function planLabelSync(
     }
   }
   return { existing, missing };
+}
+
+export function requiredLabelsForConfig(
+  config: TrackerConfig,
+): readonly TrackerLabelInput[] {
+  const labels: Record<string, string> = { ...config.labels };
+  for (const kind of requiredLabelKinds) {
+    if ((labels[kind]?.trim() ?? "") === "") {
+      const fallback = defaultGitHubTrackerConfig.labels[kind];
+      if (fallback !== undefined) labels[kind] = fallback;
+    }
+  }
+  return labelsForConfig({ ...config, labels });
 }

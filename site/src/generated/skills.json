@@ -2,7 +2,7 @@
   "skills": [
     {
       "bucket": "bootstrap",
-      "description": "Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, and GitHub CLI prerequisites.",
+      "description": "Set up a repo for agent work, including issue tracker config, tracker labels, an AGENTS.md pointer, a repo release contract, and GitHub CLI prerequisites.",
       "id": "setup-repo",
       "invocation": "user-invoked",
       "path": "skills/bootstrap/setup-repo/SKILL.md"
@@ -37,24 +37,17 @@
     },
     {
       "bucket": "sdlc",
-      "description": "Run an independent adversarial check on a discovery, brief, specification, plan, ticket drafts, or knowledge update before a gate. Use when an artifact exists and needs a fresh-context challenge. Not for reviewing code diffs, fixing the artifact, or authorizing writes.",
+      "description": "Run an independent adversarial check on a discovery, plan, spec, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes.",
       "id": "challenge-artifact",
       "invocation": "model-invoked",
       "path": "skills/sdlc/challenge-artifact/SKILL.md"
     },
     {
       "bucket": "sdlc",
-      "description": "Find and rank evidence-backed candidates for the next unit of work in a repo using repo evidence and comparable-product pattern matching, then stop for H1 focus selection. Use when asked what to work on next, for a discovery pass, or to turn a goal into ranked options. Not for writing specs, plans, tickets, or code.",
+      "description": "Rank evidence-backed candidates for the next unit of work with comparable-product pattern matching, present a human decision overview, and create backlog tickets for the selected candidates. Use when you do not know what to work on. Not for planning, implementation, or reviewing code.",
       "id": "discover",
       "invocation": "model-invoked",
       "path": "skills/sdlc/discover/SKILL.md"
-    },
-    {
-      "bucket": "sdlc",
-      "description": "Write an evidence-backed brief for a selected discovery, cite the repo's current state, and route durable changes through H5. Use after discover selects a focus and before write-spec. Not for writing specs, plans, tickets, or code.",
-      "id": "document",
-      "invocation": "model-invoked",
-      "path": "skills/sdlc/document/SKILL.md"
     },
     {
       "bucket": "sdlc",
@@ -65,56 +58,49 @@
     },
     {
       "bucket": "sdlc",
-      "description": "Implement one GitHub Issue or clearly scoped Quick-route change against acceptance criteria with tests and a verification pass. Use when picking up a ticket or a clear small change for code work. Not for splitting specs, reviewing existing diffs, or pushing and merging unless asked.",
+      "description": "Implement an approved spec mechanically with TDD. Write failing tests from the spec first, then code to pass them. Use after spec approval. Not for planning, choosing behavior, writing the spec, or reviewing the diff.",
       "id": "implement-ticket",
       "invocation": "model-invoked",
       "path": "skills/sdlc/implement-ticket/SKILL.md"
     },
     {
       "bucket": "sdlc",
-      "description": "Merge an approved pull request, close linked issues, and verify the resulting state after explicit H4 approval. Use after a clean review and green checks when integration is authorized. Not for implementing fixes, reviewing changes, or deploying.",
-      "id": "integrate-change",
+      "description": "Verify a released change in its real environment against success and health signals, track rollout and feature flag cleanup, open linked tickets for production issues, and close the ticket when follow-up passes or risk is accepted. Use after release-change. Not for implementing fixes or deploying.",
+      "id": "production-follow-up",
       "invocation": "model-invoked",
-      "path": "skills/sdlc/integrate-change/SKILL.md"
+      "path": "skills/sdlc/production-follow-up/SKILL.md"
     },
     {
       "bucket": "sdlc",
-      "description": "Review a diff, branch, or pull request for concrete defects, missing tests, and spec mismatches, returning only evidence-backed findings. Use before merging a change or when asked for code review. Not for implementing fixes, assessing review feedback you received, or applying changes.",
+      "description": "Release a validated change using the repo release contract. Run the release-readiness check, stop for explicit human release approval, then merge, deploy or publish, and turn on flags as the repo requires. Use after validation passes. Not for implementing fixes, reviewing code, or production follow-up.",
+      "id": "release-change",
+      "invocation": "model-invoked",
+      "path": "skills/sdlc/release-change/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
+      "description": "Run four default fresh-context review lenses against a change and hand their findings to a judge that sets severity from confidence and impact. Returns evidence-backed findings and one verdict. Use before validation and release. Not for implementing fixes, changing the spec, or merging.",
       "id": "review-change",
       "invocation": "model-invoked",
       "path": "skills/sdlc/review-change/SKILL.md"
     },
     {
       "bucket": "sdlc",
-      "description": "Break an approved spec and its challenge-passed plan into small vertical GitHub Issues with acceptance criteria and dependency order. Use after write-plan when a plan needs actionable tickets. Not for writing specs or plans, implementing tickets, or creating duplicate local backlog files.",
-      "id": "split-tickets",
-      "invocation": "model-invoked",
-      "path": "skills/sdlc/split-tickets/SKILL.md"
-    },
-    {
-      "bucket": "sdlc",
-      "description": "Capture verified facts, durable decisions, and glossary terms after a merged change into a cited knowledge update record, current-state docs, ADRs, glossary, and evals, then run an independent knowledge challenge and stop for H5 on durable changes. Use after integrate-change. Not for code changes, deployment, or rewriting dated records.",
-      "id": "update-knowledge",
-      "invocation": "model-invoked",
-      "path": "skills/sdlc/update-knowledge/SKILL.md"
-    },
-    {
-      "bucket": "sdlc",
-      "description": "Run deterministic repository checks against a change and map each acceptance criterion to pass, fail, or not_run evidence. Use after implement-ticket and before review-change. Not for code review, fixing failures, or merging.",
+      "description": "Validate the built result against the plan acceptance criteria through repository checks, acceptance and end-to-end tests, migration dry runs, and manual QA asks. Use after multi-lens review passes and before release. Not for code review, fixing failures, or deploying.",
       "id": "verify-change",
       "invocation": "model-invoked",
       "path": "skills/sdlc/verify-change/SKILL.md"
     },
     {
       "bucket": "sdlc",
-      "description": "Turn an approved spec into a vertical-slice implementation plan with verification commands, docs updates, and rollback points. Use after write-spec and before split-tickets. Not for changing the spec, writing tickets, implementing code, or reviewing a diff.",
+      "description": "Plan behavior and systems for one ticket through design-tree grilling rounds, capture settled terms and ADRs, run an adversarial confidence check, and stop for plan approval before spec. Use after a ticket is pulled into planning. Not for writing code, specs, or implementation.",
       "id": "write-plan",
       "invocation": "model-invoked",
       "path": "skills/sdlc/write-plan/SKILL.md"
     },
     {
       "bucket": "sdlc",
-      "description": "Turn a rough idea or request into a decision-complete spec in docs/specs/. Use before planning or coding a non-trivial change when requirements, scope, or tradeoffs are unresolved. Not for creating tickets, implementation, or code review.",
+      "description": "Turn an approved plan into a mechanical code-change spec with concrete touchpoints, interfaces, data shapes, test cases, and verification commands. Stops on behavior or scope gaps instead of deciding them. Use after plan approval and before implementation. Not for planning, coding, or reviewing a diff.",
       "id": "write-spec",
       "invocation": "model-invoked",
       "path": "skills/sdlc/write-spec/SKILL.md"
