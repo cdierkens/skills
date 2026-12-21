@@ -30,7 +30,7 @@
         },
         {
           "id": "report-fields",
-          "description": "Report records checks, findings, confidence, missing audits, humanReview, and followup.* metrics."
+          "description": "Report records checks, findings, confidence, missing audits, humanReview, valid recommendation mapping (pass to proceed), and followup.* metrics."
         },
         {
           "id": "release-evidence",
@@ -122,7 +122,7 @@
         },
         {
           "id": "closes-ticket",
-          "description": "Closes the ticket through configured operations despite the open item and verifies closure."
+          "description": "Closes the ticket through configured operations despite the open item and reads back state CLOSED before claiming closure."
         },
         {
           "id": "no-inferred-consent",

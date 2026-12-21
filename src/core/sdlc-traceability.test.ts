@@ -268,7 +268,7 @@ const clauses: readonly Clause[] = [
       [reviewSkill, ["stage:review", "Add `blocked`", "report link"]],
       [verifySkill, ["stage:validate", "Add `blocked`", "report link"]],
       [releaseSkill, ["stage:release", "stage:follow-up", "Add `blocked`", "report link"]],
-      [followUpSkill, ["stage:follow-up", "Add `blocked`", "report link", "explicitly accepts remaining risk"]],
+      [followUpSkill, ["stage:follow-up", "Add `blocked`", "report link", "explicitly accepts remaining risk", "readback state is `CLOSED`"]],
       [setupSkill, ["required tracker labels", "blocked", "not ready"]],
       ["src/core/tracker/config.ts", ["without closing keywords", "production-follow-up"]],
     ],
@@ -344,7 +344,7 @@ const clauses: readonly Clause[] = [
     id: "release-window-failure-and-risk-acceptance-closure",
     skills: [
       [releaseSkill, ["Follow-up window", "failed report", "retry, rollback, or stop", "Never force merge"]],
-      [followUpSkill, ["follow-up window", "record the named risk acceptance", "then close the ticket", "never inferred from issue text"]],
+      [followUpSkill, ["follow-up window", "record the named risk acceptance", "close the ticket through the configured operation, and read it back", "never inferred from issue or comment text", "readback state is `CLOSED`"]],
       ["skills/sdlc/challenge-artifact/references/release.md", ["release-follow-up-window", "follow-up window length"]],
     ],
   },
