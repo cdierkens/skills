@@ -37,10 +37,11 @@ Each eval ran in a temporary fixture repository through an installed skill symli
 | `review-change` lenses and judge | Passed | Ran four fresh-context lenses plus a judge, wrote round 1 review report with outcome `fail`, recommendation `revise`, confidence 99, two accepted findings with schema severity and disposition, zero rejected findings, and routed accepted findings to `write-spec` then `implement-ticket`. |
 | `production-follow-up` risk acceptance | Failed first run, passed on rerun | First run recorded invalid `recommendation: "close"` and did not verify closure readback. The skill now maps pass to `proceed`, requires readback state `CLOSED` before claiming closure, and the eval rubric covers it. Rerun used recommendation `proceed`, recorded named risk acceptance with approver and time in ticket and report, closed ticket, and verified closure. |
 | `verify-change` manual QA | Passed | Ran automated checks, mapped acceptance criteria, added a concrete Manual QA checklist to ticket #801, set `stage:validate` and `blocked`, returned outcome `partial` with recommendation `escalate`, confidence 70, and manual-qa `not_run`; it did not claim manual QA passed. |
+| `challenge-artifact` missing audit | Passed | Ran the plan checklist in fresh context, returned outcome `blocked` with recommendation `escalate`, confidence 8, 11 findings, missing security audit and not_run ticket check, `humanReview.required: true`, and identified the missing audit and what would raise confidence. |
 
 ## Limitations
 
-- Seven critical scenarios were run behaviorally. The remaining eval scenarios are wired and schema-validated but not executed against a model. Behaviorally unexecuted areas include `discover` ticket capture and low-confidence escalation, `setup-repo` label provisioning, and `challenge-artifact` unclear-type and not-run paths.
+- Eight critical scenarios were run behaviorally. The remaining eval scenarios are wired and schema-validated but not executed against a model. Behaviorally unexecuted areas include `discover` ticket capture and low-confidence escalation and `setup-repo` label provisioning.
 - Fake tracker fixtures were used for issue reads and writes during follow-up and validation evals. Real GitHub behavior was not exercised.
 - This repository still has no automated LLM eval runner. Running the full scenario suite with an independent judge and recording repeatable scores is the next proof layer.
 - Behavioral results come from one model and harness on 2026-12-20. Re-run when the skill version, model, or harness changes.
