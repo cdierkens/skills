@@ -23,6 +23,9 @@ export function SkillsPage<M>(h: Html.H<M>) {
     h.p.class("notice").children(
       "This catalog is generated data from site/src/generated/skills.json. Update it with pnpm dev catalog --write; pnpm check fails when it drifts from skill source.",
     ),
+    h.p.class("notice").children(
+      "Catalog entries list shipped skills; generated data also includes deprecatedCount.",
+    ),
     ...buckets.map((bucket) => {
       const bucketSkills = skills.filter((skill) => skill.bucket === bucket);
       return h.section

@@ -4,6 +4,7 @@ import { githubDocUrl } from "../config";
 import generatedCatalog from "../generated/skills.json";
 
 const skillCount = generatedCatalog.skills.length;
+const deprecatedCount = generatedCatalog.deprecatedCount;
 
 export function FaqPage<M>(h: Html.H<M>) {
   return h.div(
@@ -41,16 +42,22 @@ export function FaqPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("How does a ticket move through the SDLC?"),
       h.p(
-        "Tickets move from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Plan and spec are approved separately, and release requires explicit approval. Low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
+        "Tickets move from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Plan and spec are approved separately, and release requires explicit approval. Low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human. Backlog tickets have no stage label until planning. Direct tickets skip discovery. Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
       ),
       h.p(
         "Success check: the ticket carries a current stage label, its plan and spec docs are approved before implementation, and every stage report lives under docs/reports/ and is linked from the ticket.",
       ),
     ),
     h.section.children(
+      h.h2("How are deprecated skills reported?"),
+      h.p(
+        `pnpm dev validate prints Validated ${skillCount} skill(s), 0 draft(s), ${deprecatedCount} deprecated. The getting-started page reads deprecatedCount from generated site data.`,
+      ),
+    ),
+    h.section.children(
       h.h2("Why did catalog freshness fail?"),
       h.p(
-        "A shipped skill description, invocation mode, skill list, README catalog block, site catalog data, or README marker changed without regenerating the catalog. Run pnpm dev catalog --write and commit the updated README.md and site/src/generated/skills.json. Success check: pnpm dev catalog --check exits 0 with Catalog is up to date and no generated diff remains.",
+        "A shipped skill description, invocation mode, skill list, deprecated skill added or removed, README catalog block, site catalog data, or README marker changed without regenerating the catalog. Run pnpm dev catalog --write and commit the updated README.md and site/src/generated/skills.json. Success check: pnpm dev catalog --check exits 0 with Catalog is up to date and no generated diff remains.",
       ),
       h.p(
         "See ",

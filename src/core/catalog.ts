@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
+import { discoverSkills } from "./discovery";
 import { CatalogError, CliError, type FrontmatterError } from "./errors";
 import { type ListedSkill, listSkills } from "./list";
 
@@ -62,7 +63,10 @@ export function renderCatalogMarkdown(
   return lines.join("\n");
 }
 
-export function renderCatalogSiteData(skills: readonly ListedSkill[]): string {
+export function renderCatalogSiteData(
+  skills: readonly ListedSkill[],
+  deprecatedCount: number,
+): string {
   const entries = sortCatalogSkills(skills).map((skill) => ({
     bucket: skill.bucket,
     description: skill.description,
@@ -70,7 +74,7 @@ export function renderCatalogSiteData(skills: readonly ListedSkill[]): string {
     invocation: skill.invocation,
     path: skill.path,
   }));
-  return `${JSON.stringify({ skills: entries }, null, 2)}\n`;
+  return `${JSON.stringify({ deprecatedCount, skills: entries }, null, 2)}\n`;
 }
 
 export function runCatalog(
@@ -88,9 +92,13 @@ export function runCatalog(
     const readmePath = path.join(root, "README.md");
     const siteDataPath = path.join(root, ...siteDataRelativePath.split("/"));
     const skills = yield* listSkills(root);
+    const discovery = yield* discoverSkills(root);
+    const deprecatedCount = discovery.records.filter(
+      (record) => record.tree === "deprecated",
+    ).length;
     const readme = yield* fs.readFileString(readmePath);
     const expectedReadme = yield* updateCatalogReadme(readme, skills);
-    const expectedSiteData = renderCatalogSiteData(skills);
+    const expectedSiteData = renderCatalogSiteData(skills, deprecatedCount);
 
     if (mode === "write") {
       yield* fs.makeDirectory(path.dirname(siteDataPath), { recursive: true });

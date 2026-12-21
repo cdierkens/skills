@@ -57,7 +57,7 @@ export function HomePage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("How work moves"),
       h.p(
-        "Work moves from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Tickets are the unit of work, status, and gate record. Plan and spec are approved separately; release requires explicit approval; low confidence, missing audits, blocked checks, and product or hard-to-reverse decisions escalate to the human.",
+        "Work moves from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Tickets are the unit of work, status, and gate record. Plan and spec are approved separately; release requires explicit approval; low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
       ),
       h.pre(
         h.code(

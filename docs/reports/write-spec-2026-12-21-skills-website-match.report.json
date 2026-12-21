@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:0731e91",
+  "subject": "docs/specs/2026-12-21-skills-website-match.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-skills-website-match.md is active with plan report pass and challenge round 4 pass confidence 86."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "docs/reports/challenge-artifact-plan-2026-12-21-skills-website-match-round-4.report.json outcome pass, recommendation proceed, confidence 86, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec cites site/src/app.ts, pages, catalog.ts, tests, docs/PLAN.md, README.md, docs/agents/release.md, and generated skills.json."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Concrete touchpoints for catalog generation, site metadata/pages, tests, docs/PLAN.md, README.md, and regenerated site data."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "12 numbered exact test cases cover counts, empty/missing deprecated tree, drift, generated validation copy, exact metadata, page copy, links, and FAQ/skills text."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Catalog write/check, docs build, tests, and pnpm check."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec follows approved plan decisions and makes only mechanical code/test translation choices."
+    }
+  ],
+  "findings": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 3 passed with confidence 88, no findings, no missing audits. Exact copy, tests, and docs touchpoints are mapped to the approved plan.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 12,
+    "spec.touchpoints": 10,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

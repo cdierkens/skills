@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/plans/2026-12-21-skills-website-match.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "The plan at docs/plans/2026-12-21-skills-website-match.md:11 restates ticket #37's problem, outcome, and done criteria, scopes site source, generated catalog, tests, approved release, and live follow-up at :17-20, and preserves the ticket constraints and non-goals at :22-26. Ticket #37's six-page manual QA and live follow-up checklist items appear in Slice 2 acceptance at :89. The remaining findings are execution and documentation gaps, not dropped or broadened ticket scope."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach at plan:30-43 is grounded in current repo code: src/core/catalog.ts:65-74 writes site data from listSkills; src/core/list.ts:16-41 returns shipped skills only; src/core/discovery.ts:26-138 returns deprecated tree records; src/core/validate.ts:55-58 counts them and src/cli.ts:56 prints the deprecated count. Extending catalog site data with one generated deprecatedCount from the same discovery is feasible, and the tradeoff at plan:43 is explicit. Current-state documentation of the catalog contract is tracked under F2."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All cited repo facts resolve at HEAD 0731e91. site/src/app.ts:29,33 contain the quoted old metadata; site/src/pages/getting-started.ts:98 hardcodes 0 deprecated; `pnpm dev validate` printed `Validated 15 skill(s), 0 draft(s), 4 deprecated.`; site/src/generated/skills.json has 15 skills and no deprecated count; src/core/catalog.ts:90 uses listSkills; src/core/docs-site.test.ts:293-295 asserts the old 0 deprecated string; git log confirms deploy commit 1c33109 and PR #36 merge 0731e91. The corrected release.md and manual-validation attributions at plan:67 match docs/agents/release.md:3,7,12-13 and docs/reports/manual-validation-live-deploy.md:4,20,34,38. Label scope detail is tracked under F4."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "The human decisions at plan:47-49 match ticket #37 comment 2026-12-21T05:14:01Z, and the agent decisions at :50-51 are recorded. However the release decision at plan:47 says release approval is required before deploy, while release-change SKILL.md:59-61 and docs/SDLC.md:124-126 require explicit release approval before any outward release action, and docs/agents/release.md:3 makes merge to main part of the release action. Slice 2 scope and verification also place merge before release readiness and approval. See F1."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The production deploy path, six-page structure, and dynamic deprecated count were confirmed by the human in ticket #37's planning comment. The early-closure risk from round 1 now has an explicit human acceptance branch at plan:86,88,89,101. Label provisioning is conditioned on user approval at plan:68,87,98. No product or behavior branch was silently assumed; the label outcome ambiguity is tracked under F3."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Slice 1 failure paths at plan:34-38 and Slice 2 paths at :88,93 cover deprecated count drift, content drift, missing approval or credentials, failed deploy, live page failures, and the delayed health check. Two contradictions remain: Slice 2 lists merge before release readiness and approval while the failure path says missing approval blocks push/PR/merge/deploy (F1), and label failure is described both as stopping only stage-label updates and as stopping push/merge/deploy entirely (F3)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 at plan:72-82 delivers an observable local outcome: generated deprecatedCount, updated site content and metadata, tests, and a passing docs build. Slice 2 at :84-93 delivers release and live follow-up and depends on Slice 1. Both are vertical outcomes in a workable order. The release gate ordering inside Slice 2 is F1, not a slice-structure failure."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 verification at plan:78-79 checks generated counts, drift, tests, docs build, and pnpm check. Slice 2 verification at :90 adds merged-commit pnpm check, curl checks, delayed health check, and gh issue view, addressing round 1's missing checks. However the verification command order lists `gh pr create`, `gh pr merge --match-head-commit`, `gh pr checks`, `git rev-parse origin/main`, merged-main `pnpm check`, and only then the release-change readiness report and approved deploy. That order does not verify approval before merged changes to main or match the stated failure path. See F1."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points at plan:96-101 cover credentials, approval, generated JSON shape, stale CDN content, the delayed health check, and no DNS changes, with slice rollback guidance at :82,93. The label stop point at :93 says stop before push/merge/deploy if labels fail, while :88 says labels missing or unapproved stop stage-label updates and report blocker and :90 allows records with a documented label blocker. The stop rule is contradictory. See F3. The required-label set also omits the blocked label and the repo fact at :68 does not note its absence. See F4."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "The plan assigns updates to generated site/src/generated/skills.json, tests, and site pages at plan:76,78,80, and release records at :90-91. It omits current-state docs that state the catalog walks shipped skills only, which the new deprecatedCount behavior contradicts. See F2."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md is a new untracked plan with correct frontmatter: title, status: draft, date: 2026-12-21. Draft status is correct before plan approval per docs/SDLC.md:62. No earlier plan or report was rewritten. Round 1 report exists, so this is round 2 at a new path."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: Decisions at docs/plans/2026-12-21-skills-website-match.md:47, Slice 2 scope and acceptance at :87,89-90, and failure and stop paths at :88,97. Trigger: release-change SKILL.md:55-61 requires release readiness, then explicit human release approval, then merge/deploy as approved outward actions, and line 96 requires approval before any outward action; docs/SDLC.md:124-126 and docs/agents/release.md:3 define release as merge plus deploy after approval. The plan lists push, PR, merge, merged-commit check, later release readiness, and explicit release approval in that order, while the failure path says missing release approval blocks push/PR/merge/deploy and the risk stop says stop before push/merge/deploy (omitting PR). Consequence: following the plan's stated sequence can merge to main before readiness and before the release gate, making the failure-path guarantee false and violating the release contract. Fix: choose one ordering and state it consistently: run readiness and obtain explicit release approval before push/PR/merge/deploy, then merge pinned to the reviewed SHA, record the merged SHA, verify pnpm check on merged main, deploy from merged main, and verify the live site. Update Decisions line 47, scope, acceptance, verification command order, failure paths, and stop points to match, or record a human decision if any outward action must precede release approval."
+      ,
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md:19,47,87-90,97; skills/sdlc/release-change/SKILL.md:45-64,96; docs/SDLC.md:118-126,177; docs/agents/release.md:3; docs/agents/release.md:12 (post-release merged-commit check).",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:47,87-90,97"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: Slice 1 scope and docs updates at docs/plans/2026-12-21-skills-website-match.md:76,80 and approach at :30,43. Trigger: the plan commits to generate deprecatedCount from discovery across the deprecated tree, but docs/PLAN.md:178 states `catalog` walks `skills/` only through the shared discovery path, README.md:141 says catalog regeneration writes site JSON from the same shipped skill source, and site/src/pages/skills.ts:21,24 and reference.ts:8 describe catalog data as generated from skills/**/SKILL.md. Slice 1 docs updates list only generated skills.json, tests, and site pages and say no skill behavior docs changed, without naming docs/PLAN.md or README. Consequence: after implementation, current-state docs contradict the catalog's deprecatedCount source and behavior, violating plan-docs and the ticket's requirement that docs stay aligned, and tests will not catch the stale claims. Fix: update docs/PLAN.md:178 to describe shipped skill entries plus deprecatedCount from the same discovery, update README.md:141 and any site Reference/Skills/FAQ wording that implies the whole site JSON comes only from skills/, and include those files in Slice 1 scope and docs updates, with assertions where current tests cover site wording."
+      ,
+      "evidence": "docs/PLAN.md:177-178 (catalog walks skills/ only); README.md:141 (same shipped skill source); site/src/pages/skills.ts:21,24; site/src/pages/reference.ts:8; plan:30,43,76,80.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:76,80"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: Slice 2 scope, failure paths, docs updates, rollback, and risks at docs/plans/2026-12-21-skills-website-match.md:87-90,93,98. Trigger: the plan says provision or verify stage labels with user approval, that labels missing or unapproved stop stage-label updates and report a blocker, that records can be written after labels exist or with a documented label blocker, and also that work must stop before push/merge/deploy if labels fail. ADR 0020:14-16 and docs/agents/issue-tracker.md:38-39,43-47 make stage labels required when configured and public tracker changes gated. Consequence: when labels are absent and label creation is not approved, the plan simultaneously requires stopping the release before push/merge/deploy and allows continuing with a documented label blocker, so implementers cannot determine the gate outcome or what Slice 2 acceptance allows. Fix: choose one rule and state it everywhere: either make label provisioning or a recorded human waiver a prerequisite before outward actions, or allow release after release approval while omitting stage-label updates and recording the label blocker in ticket and report. Remove the conflicting stop clause or docs-update allowance and add the chosen outcome to acceptance criteria."
+      ,
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md:87-90,93,98; docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md:14-16; docs/agents/issue-tracker.md:38-39,43-47; ticket #37 comment 2026-12-21T05:14:01Z; `gh label list` shows no stage labels.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:87-93,98"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: Repo facts at docs/plans/2026-12-21-skills-website-match.md:68 and Slice 2 label scope at :87,98. Trigger: ADR 0020:15 and docs/agents/issue-tracker.md:38-39 define the required label kinds as blocked plus the seven stage labels. `gh label list` shows neither the stage labels nor blocked in the repository, but plan:68 says only that the repo label list does not contain the stage labels and plan:87,98 scope only stage labels. Consequence: provisioning or verifying only stage labels leaves blocked missing, so an escalation cannot set the required blocked label and the ticket lifecycle record remains incomplete under ADR 0020. Fix: state that both stage labels and blocked are absent, and include blocked in label provisioning or verification scope, risk/stop handling, and acceptance evidence."
+      ,
+      "evidence": "docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md:15; docs/agents/issue-tracker.md:8-14,38-39; `gh label list --limit 100` output at HEAD 0731e91 lacks stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked; plan:68,87,98.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:68,87,98"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "docs/agents/release.md and the release-change skill define the current accepted release contract for skills.dierkens.dev, including merge as part of the release action and explicit human approval before outward actions.",
+      "impact": "medium",
+      "validation": "Revise Slice 2 ordering and decisions to follow release-change:45-64 and release.md:3,12; or record a human-approved waiver if an outward action must occur before release approval."
+    },
+    {
+      "text": "Catalog can derive deprecatedCount from the same discoverSkills records with the same counting semantics as validate.ts while keeping shipped skill entries unchanged.",
+      "impact": "low",
+      "validation": "Slice 1 catalog tests should cover present, empty, and missing deprecated trees and match validate output for this repo; current-state docs should be updated as in F2."
+    },
+    {
+      "text": "Required GitHub labels can be provisioned through existing tracker setup tooling after user approval, without changing the release path.",
+      "impact": "low",
+      "validation": "Revise the label stop rule and required label set as in F3 and F4, and verify labels after approval."
+    }
+  ],
+  "openQuestions": [
+    "Should missing or unapproved GitHub label provisioning block the entire release before push/PR/merge/deploy, or should release proceed after release approval with a documented label blocker and no stage-label updates?",
+    "Does the human want push and PR creation gated by release approval along with merge and deploy, or is there a separate explicit approval for push/PR before release approval?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read the revised draft plan, ticket #37 body, labels, and planning comment via gh, docs/SDLC.md, docs/agents/release.md, docs/agents/issue-tracker.md, ADR 0019, ADR 0020, docs/PLAN.md, README.md, docs/reports/manual-validation-live-deploy.md, package.json, the release-change, review-change, verify-change, and production-follow-up skill contracts, site/src/app.ts, all six site page modules, site/src/config.ts, site/src/generated/skills.json, src/core/catalog.ts, src/core/catalog.test.ts, src/core/list.ts, src/core/discovery.ts, src/core/validate.ts, src/core/docs-site.test.ts, and src/core/readme.test.ts at HEAD 0731e91. Ran `pnpm dev validate` (confirmed Validated 15 skill(s), 0 draft(s), 4 deprecated.), `gh issue view 37`, `gh label list --limit 100`, and inspected git history and status. Round 1 findings F1-F3 are substantially addressed; F4 is partially addressed but introduced the label stop contradiction and omitted blocked. A new release approval ordering finding remains high. Live Cloudflare deploy, release-readiness challenge, and the future one-business-day follow-up check are not due for this plan gate and were not run. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated. Confidence would rise with a single consistent post-approval release sequence, a decided label-blocker rule including blocked, updated catalog current-state docs, and a fresh challenge round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity finding F1 leaves the release approval and merge ordering contradictory in Slice 2.",
+      "F2 leaves current-state docs contradicting the planned catalog behavior.",
+      "F3 leaves the label provisioning stop rule contradictory and F4 omits the required blocked label.",
+      "Open questions ask for the label blocker gate rule and whether push/PR wait for release approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 68,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 5
+  }
+}

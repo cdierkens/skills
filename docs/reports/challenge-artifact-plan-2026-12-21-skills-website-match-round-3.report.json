@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/plans/2026-12-21-skills-website-match.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "The plan at docs/plans/2026-12-21-skills-website-match.md:11 restates ticket #37's problem, intended outcome, and done criteria, scopes site source, generated catalog, tests, approved release, and live follow-up at :17-20, and preserves the ticket constraints and non-goals at :22-26. The six-page manual QA and follow-up checklist items appear in Slice 2 acceptance at :91. The remaining findings are gate-prerequisite and ordering gaps, not dropped or broadened ticket scope."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach at plan:30-43 is grounded in current repo code: src/core/catalog.ts:90 uses listSkills; src/core/list.ts:16-41 returns shipped skills only through getShippedSkills; src/core/discovery.ts:26-138 already discovers deprecated tree records; src/core/validate.ts:55-58 counts them. Extending site catalog data with deprecatedCount from the same discovery is feasible, and the tradeoff at plan:43 is explicit."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All cited repo facts resolve at HEAD 0731e91. site/src/app.ts:29,33 contain the quoted old metadata; site/src/pages/getting-started.ts:98 hardcodes 0 deprecated; `pnpm dev validate` printed `Validated 15 skill(s), 0 draft(s), 4 deprecated.`; site/src/generated/skills.json has 15 skills and no deprecated count; src/core/docs-site.test.ts:53-63,293-295 asserts the catalog schema and old 0 deprecated string; `gh issue view 37` shows labels [] and `gh label list --limit 100` lacks the stage labels and blocked. The release.md and manual-validation attributions at plan:67-69 match docs/agents/release.md:3,6-13 and docs/reports/manual-validation-live-deploy.md:4,20,34,38. The label and manual-QA process conflicts are recorded under F1 and F2."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "The human decisions at plan:47-49 match ticket #37 comment 2026-12-21T05:14:01Z, and agent decisions at :50-52 are recorded. However the label decision at plan:52 makes provisioning or verifying required labels a prerequisite before outward actions, while Slice 2 scope at :89 orders fresh review and validation before label provisioning and lists provisioning inside Slice 2. All intervening SDLC stages require stage-label updates on the ticket under docs/agents/issue-tracker.md:3-14 and the stage skills. See F2."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The production deploy path, six-page structure, and dynamic deprecated count were confirmed by the human in ticket #37's planning comment. The early-closure risk has an explicit human acceptance branch at plan:86,88,91,101. Label provisioning is conditioned on user approval at plan:52,68,87,98. F1 and F2 are missing gate-prerequisite and ordering paths, and their fixes need explicit human agreement, recorded in openQuestions rather than silently assumed product scope."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Slice 1 failure paths at plan:79 and Slice 2 paths at :88,90,93 cover count drift, content drift, missing approval or credentials, failed deploy, live page failures, and the delayed health check. Two required states remain missing: the pre-release validation and release-prerequisite path for ticket #37's after-deploy manual QA item (F1), and the state where spec, implement, review, and validate stages must set stage labels before Slice 2 provisions missing labels (F2)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 at plan:75-84 delivers an observable local outcome: generated deprecatedCount, updated site content and metadata, tests, and a passing local docs build. Slice 2 at :86-95 delivers release and live follow-up and depends on Slice 1. Both are vertical outcomes with observable value. The label provisioning placement inside Slice 2 and the manual QA prerequisite gap are tracked under F1 and F2, not slice decomposition."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 verification at plan:81 checks generated counts, drift, tests, docs build, and pnpm check. Slice 2 verification at :92 adds merge, merged-main check, deploy plan, six-page curl checks, delayed health check, and gh issue view. However acceptance at :91 requires validation pass and manual QA checked while the only ticket manual QA item runs after deploy, and verify-change SKILL.md:26,33 plus release-change SKILL.md:24 require no unresolved manual QA and a passing validation report before release. Verification also orders required-label verification after the release-change readiness report at :92 and provides no label provisioning step before review/validation stage records. See F1 and F2."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points at plan:97-104 cover credentials, approval, label blocker, generated JSON shape, stale CDN content, delayed health check, and no DNS changes, with slice rollback at :84,95. They omit the stop path when release-change blocks on the unresolved post-deploy manual QA prerequisite (F1) and do not treat missing labels as blocking earlier stage records before Slice 2 (F2)."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Docs and generated-file updates are assigned: Slice 1 regenerates site/src/generated/skills.json, updates site pages, tests, docs/PLAN.md, and README.md at plan:78,80,82; Slice 2 records release results under docs/reports and updates ticket stage, approval, and report records after labels exist at :93. No skill behavior docs or generated bundles change."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md is a new untracked plan with correct frontmatter: title, status: draft, date: 2026-12-21. Draft status is correct before plan approval per docs/SDLC.md:62. No earlier dated record was rewritten. Rounds 1 and 2 reports exist, so this is round 3 at a new path."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: Slice 2 scope, acceptance criteria, failure paths, and verification at docs/plans/2026-12-21-skills-website-match.md:89-92 and risks at :97-104. Trigger: ticket #37's only Manual QA item is `After deploy, check all six pages return HTTP 200 and show current SDLC evidence.` The plan requires fresh validation and release readiness before explicit release approval, then deploy, then live manual QA, and requires validation and manual QA checked in acceptance. verify-change SKILL.md:26,33 says manual QA must be recorded in the ticket, never claimed passed without human confirmation, and validation passes only when no manual QA remains. release-change SKILL.md:24 requires the validation report to pass with recommendation proceed and confidence at or above threshold and requires no unresolved manual QA item, or it stops without releasing. Before deploy the after-deploy manual QA item cannot be resolved, so the plan cannot both satisfy validation and release prerequisites and keep its current sequence. Consequence: release-change must stop blocked before release approval, or the operator must bypass a required release prerequisite; Slice 2 acceptance cannot be met as written. Fix: state how the post-deploy manual QA prerequisite is handled before release. Either add pre-release manual QA that verify-change can check and move the after-deploy six-page check to the Follow-up checklist with human agreement, or record an explicit human decision accepting deferral/waiver of the manual QA item before release and reflect it in Slice 2 acceptance, failure paths, stop points, and verification.",
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md:89-92,97-104; ticket #37 body Manual QA checklist; skills/sdlc/verify-change/SKILL.md:26,33; skills/sdlc/release-change/SKILL.md:24; docs/SDLC.md:112-126,132-135.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:89-92,97-104"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: Decisions at docs/plans/2026-12-21-skills-website-match.md:52 and Slice 2 scope, acceptance, verification, and docs updates at :89-93. Trigger: docs/agents/issue-tracker.md:3-14 provides all seven stage labels and blocked, ADR 0020:14-16 makes stage labels required ticket state, and each stage skill sets its ticket stage label at start and requires the label or blocker in its done record (write-plan SKILL.md:20-22, write-spec SKILL.md:14-16, implement-ticket SKILL.md:24, review-change SKILL.md:10-12, verify-change SKILL.md:10-12). `gh issue view 37` shows labels [] and `gh label list --limit 100` lacks every stage label and blocked. The plan places provisioning or verifying labels inside Slice 2 after fresh review and validation of Slice 1, and verification checks labels only after the release-change readiness report. Spec, implement, review, and validate stages occur before that point and must update stage labels and ticket records, while the plan's own rule says stop rather than proceed with partial stage records. Consequence: the intervening stages cannot satisfy their ticket stage-record done conditions; they either block before Slice 2 or proceed without required labels, contradicting ADR 0020. Fix: make user-approved label provisioning or verification a prerequisite before spec/implement stage work begins (and record the outcome of that approval), or explicitly state a human-approved exception for stage labels until Slice 2 and the stop behavior for the intervening stages. Update Decisions, Slice 2 scope and order, verification sequence, acceptance criteria, and risks to match.",
+      "evidence": "docs/plans/2026-12-21-skills-website-match.md:52,68,87,89-93,100; docs/agents/issue-tracker.md:3-14,38-47; docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md:14-16; skills/sdlc/write-plan/SKILL.md:20-22; skills/sdlc/write-spec/SKILL.md:14-16; skills/sdlc/implement-ticket/SKILL.md:24; skills/sdlc/review-change/SKILL.md:10-12; skills/sdlc/verify-change/SKILL.md:10-12; `gh issue view 37 --json labels` returns []; `gh label list --limit 100` lacks all stage labels and blocked.",
+      "location": "docs/plans/2026-12-21-skills-website-match.md:52,89-93"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "docs/agents/release.md, release-change, and verify-change define the current release and validation prerequisites for ticket #37.",
+      "impact": "medium",
+      "validation": "Revise Slice 2 to handle the post-deploy manual QA prerequisite explicitly, or record a human-approved process change before release."
+    },
+    {
+      "text": "Ticket #37's Manual QA item remains after-deploy unless the human agrees to move it to follow-up or accept the deferral.",
+      "impact": "medium",
+      "validation": "Record the human decision on manual QA placement or waiver in the plan."
+    },
+    {
+      "text": "The GitHub stage labels and blocked remain absent until user-approved provisioning, and every stage skill applies its stage-label requirement when tracker config declares labels.",
+      "impact": "low",
+      "validation": "Provision or verify labels before stage work that must record stage labels, and record approval in the plan/ticket."
+    }
+  ],
+  "openQuestions": [
+    "Should user-approved provisioning of the missing GitHub labels and blocked happen before spec/implement/review/validate stage work, or has the human approved an exception for stage labels until Slice 2?",
+    "How should ticket #37's post-deploy manual QA item be handled before release: add pre-release manual QA that verify-change can check and move the after-deploy six-page check to Follow-up, or record explicit human acceptance of the deferred manual QA prerequisite?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read the revised draft plan, ticket #37 body, labels, and planning comment via gh, docs/SDLC.md, docs/agents/release.md, docs/agents/issue-tracker.md, ADR 0019, ADR 0020, docs/PLAN.md, README.md, docs/reports/manual-validation-live-deploy.md, package.json, the release-change, verify-change, review-change, write-plan, write-spec, and implement-ticket skill contracts, site/src/app.ts, all six site page modules, site/src/generated/skills.json, src/core/catalog.ts, src/core/catalog.test.ts, src/core/list.ts, src/core/discovery.ts, src/core/validate.ts, src/core/docs-site.test.ts, and src/core/readme.test.ts at HEAD 0731e91. Ran `pnpm dev validate` (confirmed Validated 15 skill(s), 0 draft(s), 4 deprecated.), `gh issue view 37`, `gh label list --limit 100`, and inspected git history and status. Round 2 findings F1-F4 are addressed for release approval ordering, docs/PLAN and README wording, label stop consistency, and blocked label scope. New evidence-tested findings remain: the post-deploy manual QA prerequisite conflicts with verify-change and release-change, and label provisioning is placed after stages that need stage labels. Live Cloudflare deploy, release-readiness challenge, and the future one-business-day follow-up check are not due for this plan gate and were not run. No documented calibration records exist for this skill version, model, and harness, so uncertainty is uncalibrated. Confidence would rise with a decided manual QA path that satisfies pre-release validation and release prerequisites, and with label provisioning scheduled before the stages that require stage labels.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "High-severity finding F1 leaves the post-deploy manual QA prerequisite incompatible with verify-change and release-change as planned.",
+      "High-severity finding F2 places user-approved label provisioning after stages that require stage labels and ticket records.",
+      "Open questions ask the human to decide label provisioning timing and the manual QA deferral/waiver path."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 60,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 4
+  }
+}
