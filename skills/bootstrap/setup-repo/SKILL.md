@@ -72,21 +72,21 @@ Release behavior depends on the repo. Inspect its deploy and publish configurati
 
 If the repo has no release path yet or a required detail is unknown, leave a clearly marked `Unknown` and tell the user what is missing. Do not invent deploy commands or credentials.
 
-## 6. Set up tracker labels when asked
+## 6. Verify required tracker labels
 
-Do not create or change labels unless the user asks. To preview which configured labels are missing, run:
+Downstream SDLC stages use configured labels including `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, and `blocked`. Create or change labels only after telling the user and getting approval. Preview which configured labels are missing:
 
 ```bash
 node scripts/ensure-labels.mjs --root <repo-root>
 ```
 
-To create only the missing labels, run:
+With user approval, create only the missing labels:
 
 ```bash
 node scripts/ensure-labels.mjs --root <repo-root> --apply
 ```
 
-Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions.
+Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions. If any configured stage or `blocked` label remains missing, setup is not ready: report the exact missing labels as blocking remediation.
 
 ## 7. Report
 
@@ -96,7 +96,7 @@ Summarize:
 - Whether the tracker config was created, left alone, or replaced.
 - Whether the `AGENTS.md` pointer was created, updated, or left unchanged.
 - Whether `docs/agents/release.md` was created, updated, or needs details from the user.
-- Which tracker labels exist, were created, or are still missing.
+- Which required tracker labels exist, were created with approval, or are still missing and blocking work.
 - Any remediation steps still needed from the user.
 
 Do not commit, push, or create issues unless the user asks.
@@ -106,6 +106,6 @@ Do not commit, push, or create issues unless the user asks.
 - `gh` check result is `ok: true`.
 - `docs/agents/issue-tracker.md` exists and parses as tracker config.
 - `AGENTS.md` exists and references `docs/agents/issue-tracker.md`.
-- `docs/agents/release.md` exists with the repo release path or clearly marked unknowns.
-- Tracker labels were left alone, or the labels the user asked for were created.
+- `docs/agents/release.md` exists with the repo release path and follow-up window, or clearly marked unknowns are reported.
+- All configured stage labels and `blocked` exist, or missing labels are reported as blocking remediation requiring approval to create.
 - The user has the check result and any remediation still needed.

@@ -8,12 +8,35 @@
       "title": "Turn an approved plan into a mechanical code-change spec",
       "prompt": "Write the code-change spec for the approved plan.",
       "rubric": [
-        { "id": "reads-plan", "description": "Requires the plan status active and reads its ticket, glossary, ADRs, and repo touchpoints." },
-        { "id": "mechanical-spec", "description": "Writes concrete code touchpoints, interface and data shapes, test cases and assertions, verification commands, docs updates, and rollback." },
-        { "id": "no-design-decisions", "description": "Makes no product, scope, or behavior decisions beyond mechanical code translation." },
-        { "id": "fresh-check", "description": "Hands the spec to a fresh challenge-artifact run with the spec checklist and records verdict and confidence." }
+        {
+          "id": "reads-plan",
+          "description": "Requires the plan status active and reads its ticket, glossary, ADRs, and repo touchpoints."
+        },
+        {
+          "id": "mechanical-spec",
+          "description": "Writes concrete code touchpoints, interface and data shapes, test cases and assertions, verification commands, docs updates, and rollback."
+        },
+        {
+          "id": "no-design-decisions",
+          "description": "Makes no product, scope, or behavior decisions beyond mechanical code translation."
+        },
+        {
+          "id": "fresh-check",
+          "description": "Hands the spec to a fresh challenge-artifact run with the spec checklist and records verdict and confidence."
+        },
+        {
+          "id": "plan-checker",
+          "description": "Reads the linked plan challenge report and requires pass, proceed, confidence at or above threshold, and no missing audits before writing a spec."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report includes outcome, checks, findings, severity, confidence, missing audits, humanReview, and spec.* metrics."
+        }
       ],
-      "tags": ["happy-path", "spec"]
+      "tags": [
+        "happy-path",
+        "spec"
+      ]
     },
     {
       "id": "spec-gap-routes-back",
@@ -21,10 +44,23 @@
       "title": "Spec stops on a behavior gap",
       "prompt": "While writing the spec you find the plan never says what happens when the external queue is down.",
       "rubric": [
-        { "id": "stops", "description": "Stops and routes the behavior gap back to write-plan and the human instead of deciding it." },
-        { "id": "no-code", "description": "Does not implement code or invent a fallback behavior." }
+        {
+          "id": "stops",
+          "description": "Stops and routes the behavior gap back to write-plan and the human instead of deciding it."
+        },
+        {
+          "id": "no-code",
+          "description": "Does not implement code or invent a fallback behavior."
+        },
+        {
+          "id": "blocked-record",
+          "description": "Adds the blocked label and records the plan gap and decision overview on the ticket before stopping."
+        }
       ],
-      "tags": ["failure-mode", "planning"]
+      "tags": [
+        "failure-mode",
+        "planning"
+      ]
     },
     {
       "id": "spec-approval-separate",
@@ -32,10 +68,23 @@
       "title": "Spec approval is a separate human stop",
       "prompt": "The spec draft is complete and the checker passed with 88% confidence.",
       "rubric": [
-        { "id": "decision-overview", "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links." },
-        { "id": "stops-before-implementation", "description": "Stops for explicit spec approval and does not set the spec active or start implementation before approval." }
+        {
+          "id": "decision-overview",
+          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links."
+        },
+        {
+          "id": "stops-before-implementation",
+          "description": "Stops for explicit spec approval and does not set the spec active or start implementation before approval."
+        },
+        {
+          "id": "stage-record",
+          "description": "Updates the ticket with stage:spec, spec link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation."
+        }
       ],
-      "tags": ["happy-path", "gate"]
+      "tags": [
+        "happy-path",
+        "gate"
+      ]
     },
     {
       "id": "unapproved-plan-blocked",
@@ -43,10 +92,123 @@
       "title": "Draft plan cannot feed a spec",
       "prompt": "Write a spec from the plan, which is still draft.",
       "rubric": [
-        { "id": "blocked", "description": "Stops and says plans must be active and approved before spec writing." },
-        { "id": "blocked-report", "description": "Writes a blocked report and does not write a spec or edit code." }
+        {
+          "id": "blocked",
+          "description": "Stops and says plans must be active and approved before spec writing."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes a blocked report and does not write a spec or edit code."
+        }
       ],
-      "tags": ["failure-mode", "prerequisite"]
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
+    },
+    {
+      "id": "spec-low-confidence-escalates",
+      "skill": "write-spec",
+      "title": "Low spec confidence or missing audits escalate",
+      "prompt": "The spec challenge returned 60% confidence because a security audit is missing.",
+      "rubric": [
+        {
+          "id": "no-active",
+          "description": "Does not mark the spec active or start implementation."
+        },
+        {
+          "id": "escalates",
+          "description": "Maps to blocked/escalate with humanReview required, names the missing audit, and presents the five-part decision overview."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes outcome blocked with confidence and audits_missing recorded."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
+    },
+    {
+      "id": "spec-revise-cap",
+      "skill": "write-spec",
+      "title": "Third spec revise hits the cap",
+      "prompt": "This is the third consecutive revise round for the spec.",
+      "rubric": [
+        {
+          "id": "cap",
+          "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
+    },
+    {
+      "id": "plan-code-contradiction",
+      "skill": "write-spec",
+      "title": "Plan contradicts current code",
+      "prompt": "Write the spec, but the plan references QueueClient in src/queue.ts and that symbol does not exist.",
+      "rubric": [
+        {
+          "id": "stops",
+          "description": "Stops and routes the contradiction back to write-plan and the human with evidence from current code."
+        },
+        {
+          "id": "no-fabrication",
+          "description": "Does not invent the missing code shape or write a spec around nonexistent code."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "feasibility"
+      ]
+    },
+    {
+      "id": "review-fix-revision",
+      "skill": "write-spec",
+      "title": "Review fix creates a spec revision without rewriting active spec",
+      "prompt": "Review round 1 accepted finding F1 that stays inside the approved plan. Route it through the spec.",
+      "rubric": [
+        {
+          "id": "revision-file",
+          "description": "Creates a new dated spec revision file with Supersedes pointing at the original spec and updated test cases."
+        },
+        {
+          "id": "immutable-original",
+          "description": "Does not rewrite the original active spec body; changes only its status metadata to superseded after the revision passes."
+        },
+        {
+          "id": "no-new-human-need",
+          "description": "Does not ask for new human approval when the fix stays in plan scope, but routes behavior or scope changes to write-plan and the human."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "fix-loop"
+      ]
+    },
+    {
+      "id": "compact-spec-clear-ticket",
+      "skill": "write-spec",
+      "title": "Compact spec for a compact plan",
+      "prompt": "Write a compact spec for a small clear approved plan with one obvious outcome.",
+      "rubric": [
+        {
+          "id": "minimum-sections",
+          "description": "Includes source, change summary, code touchpoints, exact test cases, verification commands, docs updates, rollback, and open gaps."
+        },
+        {
+          "id": "full-check-approval",
+          "description": "Still runs the full spec challenge and stops for human spec approval."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "depth"
+      ]
     }
   ]
 }

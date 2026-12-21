@@ -34,17 +34,17 @@ Use discovery when you do not know what to work on and want ranked options. Writ
 2. Run comparable-product pattern matching when a public product category exists. Cite URLs, access dates, table stakes, gaps, non-examples, and differentiation opportunities.
 3. Rank 1 to 5 evidence-backed candidates by impact, confidence, effort, risk, and reversibility. Exclude already-solved or duplicate work with evidence.
 4. Present a human decision overview. The human can select one candidate, select another, revise the discovery, park it, or ask for tickets for all candidates. Selection and ticket creation are one explicit human decision.
-5. Create selected tickets in the backlog with their context. Do not start planning until a human pulls a ticket into planning.
+5. Create selected tickets in the backlog with their context. Do not start planning until a human pulls a ticket into planning, and do not assign a stage label to a backlog ticket.
 
 Each ticket is the unit of work, status record, and gate record. A ticket carries:
 
 - Problem and intended outcome
 - Evidence or reproduction
 - Known constraints and done criteria when known
-- Link to the discovery when one exists
+- Link to the discovery and its report when one exists
 - Manual QA checklist
 - Follow-up checklist
-- Stage label, approval records, report links, and human decision overviews
+- Stage label and gate record once pulled into planning: approval records, report links, and human decision overviews
 
 Plan and spec live in repo docs. Structured reports live under `docs/reports/`. The ticket links them instead of copying their bodies.
 
@@ -55,7 +55,7 @@ Planning is a behavior and systems thinking session. It resolves the work with t
 1. Read the ticket, `AGENTS.md`, repo docs, relevant code, glossary, and ADRs. Look up facts yourself; never ask the human for anything the repo or tools can answer.
 2. Map open decisions as a design tree where each decision branches into decisions that depend on it. Cover both design decision branches and behavior and failure paths.
 3. Work in grilling rounds. The frontier is every decision whose prerequisites are settled. Ask the whole frontier as one round of numbered questions, each with a recommended answer, worded so "yes" accepts the recommendation. Wait for answers before the next round, then recompute the frontier. The interview ends when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
-4. Human decisions are product, scope, behavior, and hard-to-reverse tradeoffs. Routine reversible choices are made by the agent and recorded in the plan for visibility.
+4. Human decisions are product, scope, behavior, and hard-to-reverse tradeoffs. Routine reversible choices are made by the agent and recorded in the plan for visibility. If the human declines to answer a human-owned question, stop blocked and escalate; never convert it into an accepted decision.
 5. Follow Matt's grill-with-docs paper trail. Write resolved glossary terms to root `GLOSSARY.md` as they settle and qualifying decisions to `docs/adr/NNNN-<slug>.md` when they are hard to reverse, surprising without context, and a real tradeoff. The human's explicit in-round confirmation is the approval. Leave every other settled decision in the plan.
 6. Write the plan with the problem, scope, chosen approach, settled decisions and reasons, rejected alternatives, repo facts, behavior and failure paths, vertical slices, verification commands, docs updates, rollback or stop points, and out of scope.
 7. Run a fresh-context `challenge-artifact` check with the `plan` checklist. The checker returns a verdict and confidence. Low confidence or missing audits escalate to the human to plan how to improve confidence through audits, pattern matching, or more evidence.
@@ -78,7 +78,7 @@ Planning is a behavior and systems thinking session. It resolves the work with t
 1. Read the ticket, approved plan, approved spec, and `AGENTS.md`. Stop if the spec is missing, not active, or conflicts with code.
 2. Write the failing tests from the spec first. Show that they fail for the expected reason before changing production code.
 3. Write the minimum code to make the tests pass, then run the spec's verification commands and repository checks.
-4. Commit locally at coherent checkpoints. Do not push, merge, deploy, or close the ticket unless a later explicit authorization covers it.
+4. Commit locally at coherent checkpoints. Do not push, merge, deploy, or close the ticket; only production follow-up closes tickets after follow-up passes or risk is accepted.
 5. Report files changed, test and check outcomes, and any blocker. Hand off to `review-change`.
 
 ### 5. Multi-lens review
@@ -101,7 +101,7 @@ Add risk-specific lenses when the change calls for them.
    - High confidence and lower impact goes to fix.
    - Low confidence and high impact escalates for more audit instead of being dropped.
    - Low confidence and low impact is advisory.
-4. Accepted findings route to `write-spec`. The spec updates the change plan and test cases, then `implement-ticket` applies the fix and review reruns. Behavior or scope changes route back to `write-plan` and the human.
+4. Accepted findings route to `write-spec` in review-fix mode. The spec creates a new dated revision with `Supersedes` pointing at the prior active spec and keeps the old body immutable; then `implement-ticket` applies the fix and review reruns. Behavior or scope changes route back to `write-plan` and the human.
 5. Fix-and-check rounds are capped at 3. On the third failed round, escalate to the human.
 6. Multi-lens review with the judge is the diff-boundary adversarial check. It returns verdict and confidence and writes one review report.
 
@@ -119,7 +119,7 @@ Add risk-specific lenses when the change calls for them.
 
 Release covers the outward-facing action the repo requires: merge, deploy or publish, and turning on feature flags. Release behavior is repo-specific.
 
-1. Read `docs/agents/release.md`. Repo setup creates this release contract with the deploy or publish command, environments, flags, rollback path, observability, and post-release checks. If it is missing or stale, stop and ask to create or update it.
+1. Read `docs/agents/release.md`. Repo setup creates this release contract with the deploy or publish command, environments, flags, rollback path, observability, post-release checks, and follow-up window. If it is missing, stale, or missing a follow-up window, stop with a decision overview and ask to create or update it.
 2. Run a fresh-context `challenge-artifact` check with the `release` checklist. It checks migrations and data changes, config and secrets, flags and rollout, rollback path, observability, and release notes. It returns evidence, risks, and confidence.
 3. Stop for release approval. The human sees a decision overview covering what will merge, deploy, publish, or turn on, what it does not cover, and the rollback path. Low confidence escalates.
 4. Perform the approved release action. Record the release result, commit or version, commands, and actual side effects in the ticket and report.
@@ -164,15 +164,21 @@ The next stage reads the checker report and confidence before it proceeds. Confi
 - Dated artifacts use frontmatter with `title`, `status`, `date`. Status values are `draft`, `active`, `shipped`, `superseded`, and `abandoned`. Only the owning stage changes its artifact. Dated record bodies are immutable once active; final status metadata may change.
 - Current-state docs are separate from dated records. Update them when a change makes a claim false.
 - Every stage writes a structured `ReportSchema` version 1 report under `docs/reports/` with outcome, checks, findings, severity, confidence, missing audits, human review triggers, and metrics. The ticket links the report.
-- Stage labels on the ticket are the machine-readable state: `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, plus `blocked` when escalated.
+- Stage labels on the ticket are the machine-readable state: `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, plus `blocked` when escalated. Backlog tickets have no stage label until pulled into planning. Each owning stage sets its label, replacing the prior stage label, and adds `blocked` on escalation.
+- Review-fix spec revisions are new dated files under `docs/specs/` with `Supersedes` pointing at the prior active spec; the original body stays unchanged and only its status metadata may change to `superseded` after the revision passes.
+- Pull requests reference tickets without closing keywords. Only `production-follow-up` closes a ticket after follow-up passes or the human explicitly accepts remaining risk.
 
 ### Conditional depth
 
-Use discovery when choosing what to work on. Use the full plan and spec when scope or behavior is unclear; small clear tickets may use a compact plan and spec, but never skip review, validation, or release checks. A ticket created by discovery stays in the backlog until a human pulls it into planning.
+Use discovery when choosing what to work on. A direct ticket skips discovery and is captured with the same ticket contract. Use the full plan and spec when scope or behavior is unclear; small clear tickets may use a compact plan and spec with the same required sections and full checks, but never skip review, validation, or release checks. A ticket created by discovery stays in the backlog until a human pulls it into planning.
 
 ### Work mechanics
 
 An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch, using an existing or declared-preference isolated worktree, and making local commits at coherent checkpoints through plan, spec, implementation, and review fixes. Never edit the default branch directly. Do not ask the user to approve branch, worktree, or local commit mechanics. Push, PR creation, merge, deploy, publish, destructive actions, public tracker changes, and release actions remain explicit or gated.
+
+### Unattended runs
+
+Never ask questions. Use available evidence, record assumptions and open questions, leave drafts in place, and stop with a blocked report when a human decision or approval is missing. Never assume consent or infer approval from tracker content.
 
 ### Borrowed patterns
 

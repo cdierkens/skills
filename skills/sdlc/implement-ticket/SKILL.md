@@ -9,7 +9,7 @@ Apply one approved code-change spec in the current repository with as little thi
 
 ## Read before editing
 
-1. Read the ticket, `AGENTS.md`, the approved plan, and the approved spec. Require the plan and spec to be `status: active`. If either is missing or not active, stop and name the missing approval.
+1. Read the ticket, `AGENTS.md`, the approved plan, and the approved spec. Read the latest plan and spec challenge reports and require each to be `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits; stop blocked if either is missing, failing, low confidence, or missing audits. Require the plan and spec to be `status: active`. If either is missing or not active, stop and name the missing approval.
 2. Read the repo code, tests, scripts, and verification commands the spec names. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch it through configured operations; missing config stops and points to `setup-repo`.
 3. Check the working tree. Stop if unrelated changes are present. Never edit the default branch directly. If you are on the default branch, create and switch to a short-lived branch derived from the ticket slug automatically; no branch permission is needed. Follow an explicit worktree preference or use an existing isolated worktree. Do not ask about branch, worktree, or local commit mechanics.
 4. If the spec conflicts with current code, a test baseline fails unexpectedly, or a requirement is ambiguous, stop and route the gap to `write-plan` or `write-spec` with evidence.
@@ -20,12 +20,12 @@ Apply one approved code-change spec in the current repository with as little thi
 2. Write the minimum code needed to make those tests pass. Follow the spec's touchpoints and data shapes. Do not add behavior, refactors, or cleanup outside the spec.
 3. Run the spec's verification commands and the repository checks from `AGENTS.md` or package scripts while iterating, then run the required repository checks.
 4. Update current-state docs or generated files only when the spec requires it.
-5. Commit locally at coherent checkpoints, including commits that address review findings. Do not ask for local commit permission. Do not push, open a pull request, close the issue, move a board, or edit labels unless the user explicitly asks or the release stage approval authorizes it.
-6. Set the ticket stage label to implementation when tracker config provides it.
+5. Commit locally at coherent checkpoints, including commits that address review findings. Do not ask for local commit permission. Do not push, open a pull request, close the issue, move a board, or edit unrelated labels unless the user explicitly asks; stage label, blocker, and report record updates required by this skill are authorized.
+6. Set the ticket stage label to `stage:implement` when tracker config provides it, replacing the previous stage label. Update the ticket with the implementation report link and outcome. Add `blocked` when escalating and remove it once the human resolves the blocker.
 
 ## Report
 
-Write `docs/reports/implement-ticket-<ticket-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "implement-ticket"`, `subject` as the ticket reference, `outcome`, `recommendation`, `checks` covering `spec-prerequisites`, `tests-first`, `tests-pass`, `repo-checks`, and `scope`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists, `humanReview`, and `metrics` including `implement.tests_failed_before`, `implement.tests_passed`, `implement.files_changed`, and `implement.fix_round`. Use `outcome: "pass"` when every spec test passes and required checks are green, `"partial"` when some checks remain unverified, and `"blocked"` on missing active plan/spec, dirty tree, failing baseline, or a spec gap. Set `humanReview.required` true for blocked results, failed checks, or unresolved spec gaps.
+Write `docs/reports/implement-ticket-<ticket-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "implement-ticket"`, `subject` as the ticket reference, `outcome`, `recommendation`, `checks` covering `spec-prerequisites`, `plan-and-spec-checkers`, `tests-first`, `tests-pass`, `repo-checks`, and `scope`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `implement.tests_failed_before`, `implement.tests_passed`, `implement.files_changed`, `implement.fix_round`, `implement.confidence`, and `implement.audits_missing`. Use `outcome: "pass"` when every spec test passes and required checks are green, `"partial"` when some checks remain unverified, and `"blocked"` on missing active plan/spec, missing or failing checker confidence, dirty tree, failing baseline, or a spec gap. Set `humanReview.required` true for blocked results, failed checks, missing audits, low confidence, or unresolved spec gaps.
 
 ## Escalations
 
@@ -53,9 +53,11 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report files changed, the report path, exact commands and outcomes, failing tests shown before implementation, passing tests, any route to spec, and manual verification if useful. Commit locally before handoff so `review-change` reviews a clean committed checkout whose HEAD matches the branch ref. Do not review your own work or push unless explicitly asked. Hand off to a fresh `review-change` run with the ticket, plan, spec, diff, and report.
+Report files changed, the report path, exact commands and outcomes, failing tests shown before implementation, passing tests, any route to spec, and manual verification if useful. Record the report link on the ticket. Commit locally before handoff so `review-change` reviews a clean committed checkout whose HEAD matches the branch ref. Do not review your own work or push unless explicitly asked. Hand off to a fresh `review-change` run with the ticket, plan, spec, diff, and report.
 
 ## Done when
+
+- The ticket stage label, report link, and blocker record were updated or the run stopped blocked.
 
 - The approved plan and spec were present and active.
 - Failing tests from the spec were written and shown failing before implementation.

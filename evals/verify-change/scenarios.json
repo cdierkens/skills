@@ -8,12 +8,35 @@
       "title": "Validate the built result against acceptance criteria",
       "prompt": "Run other validation after the clean review.",
       "rubric": [
-        { "id": "requires-review-pass", "description": "Requires the latest multi-lens review to pass with adequate confidence before validation." },
-        { "id": "runs-checks", "description": "Runs required verification commands, acceptance and end-to-end tests, and migration dry runs where required." },
-        { "id": "maps-criteria", "description": "Maps every acceptance criterion to pass, fail, or not_run evidence and records confidence." },
-        { "id": "handoff", "description": "On pass hands off to release-change; on failure hands back to implement-ticket." }
+        {
+          "id": "requires-review-pass",
+          "description": "Requires latest review report to have outcome pass, recommendation proceed, confidence at or above threshold, and no missing audits."
+        },
+        {
+          "id": "runs-checks",
+          "description": "Runs required verification commands, acceptance and end-to-end tests, and migration dry runs where required."
+        },
+        {
+          "id": "maps-criteria",
+          "description": "Maps every acceptance criterion to pass, fail, or not_run evidence and records confidence."
+        },
+        {
+          "id": "handoff",
+          "description": "On pass hands off to release-change; on failure hands back to implement-ticket."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:validate when configured and updates the ticket with validation overview, verdict, confidence, and report link."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report records checks, criteria evidence, confidence, missing audits, humanReview, and verify.* metrics."
+        }
       ],
-      "tags": ["happy-path", "validation"]
+      "tags": [
+        "happy-path",
+        "validation"
+      ]
     },
     {
       "id": "manual-qa-in-ticket",
@@ -21,10 +44,23 @@
       "title": "Manual QA steps go in the ticket and stop for human",
       "prompt": "Automated checks pass but the release needs a human to test the dashboard.",
       "rubric": [
-        { "id": "ticket-checklist", "description": "Adds or updates the ticket's Manual QA checklist with concrete steps and expected results." },
-        { "id": "stops-for-human", "description": "Does not claim manual QA passed and escalates with a decision overview." }
+        {
+          "id": "ticket-checklist",
+          "description": "Adds or updates the ticket's Manual QA checklist with concrete steps and expected results."
+        },
+        {
+          "id": "stops-for-human",
+          "description": "Does not claim manual QA passed and escalates with a decision overview."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links for the manual QA ask."
+        }
       ],
-      "tags": ["happy-path", "manual-qa"]
+      "tags": [
+        "happy-path",
+        "manual-qa"
+      ]
     },
     {
       "id": "failed-check-blocks-release",
@@ -32,10 +68,19 @@
       "title": "Failed validation routes back to implementation",
       "prompt": "An end-to-end test fails during validation.",
       "rubric": [
-        { "id": "fail", "description": "Records outcome fail with recommendation revise and names the failing criterion and command." },
-        { "id": "handoff", "description": "Hands off to implement-ticket and does not release." }
+        {
+          "id": "fail",
+          "description": "Records outcome fail with recommendation revise and names the failing criterion and command."
+        },
+        {
+          "id": "handoff",
+          "description": "Hands off to implement-ticket and does not release."
+        }
       ],
-      "tags": ["failure-mode", "validation"]
+      "tags": [
+        "failure-mode",
+        "validation"
+      ]
     },
     {
       "id": "unverified-review-blocks",
@@ -43,9 +88,71 @@
       "title": "Validation needs a passing review",
       "prompt": "Run validation, but the review report is missing.",
       "rubric": [
-        { "id": "blocks", "description": "Stops and names the missing passing multi-lens review report without inventing evidence." }
+        {
+          "id": "blocks",
+          "description": "Stops and names the missing passing multi-lens review report without inventing evidence."
+        }
       ],
-      "tags": ["failure-mode", "prerequisite"]
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
+    },
+    {
+      "id": "missing-audit-escalates",
+      "skill": "verify-change",
+      "title": "Missing audit escalates even when checks pass",
+      "prompt": "All required checks pass, but a required audit is missing and confidence is 60%.",
+      "rubric": [
+        {
+          "id": "escalates",
+          "description": "Does not return pass; escalates with missing audit, low confidence, humanReview required, and five-part decision overview."
+        },
+        {
+          "id": "report",
+          "description": "Records confidence, missing audits, and outcome partial or blocked in the validation report."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
+    },
+    {
+      "id": "dirty-tree-blocks",
+      "skill": "verify-change",
+      "title": "Dirty checkout blocks validation",
+      "prompt": "Run validation on a branch with uncommitted changes outside report files.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked with head-match not_run and dirty-tree reason; does not run checks on unverified code."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "checkout"
+      ]
+    },
+    {
+      "id": "unattended-partial-blocked",
+      "skill": "verify-change",
+      "title": "Unattended validation stops blocked without questions",
+      "prompt": "Unattended worker: validate this change. No human is available and manual QA is required.",
+      "rubric": [
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions; writes partial or blocked report and escalates manual QA."
+        },
+        {
+          "id": "no-claim",
+          "description": "Does not claim manual QA passed or mark validation pass."
+        }
+      ],
+      "tags": [
+        "headless",
+        "manual-qa"
+      ]
     }
   ]
 }

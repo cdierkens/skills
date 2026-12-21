@@ -5,6 +5,7 @@ Inputs: the plan at `docs/plans/YYYY-MM-DD-<slug>.md`, its ticket, the approved 
 | Check id | Try to break |
 | --- | --- |
 | `plan-ticket-fit` | The plan drops, contradicts, or broadens the ticket problem, outcome, or done criteria without evidence. |
+| `plan-approach` | The chosen approach and its main tradeoffs are missing, unclear, or not grounded in the repo and behavior constraints. |
 | `plan-evidence` | A material behavior, constraint, caller, or repo claim has no citation, or its citation does not resolve to the cited fact. |
 | `plan-decisions` | A decision contradicts a settled answer or an accepted decision, or a routine choice was hidden instead of recorded. |
 | `plan-human-decisions` | A product, scope, behavior, or hard-to-reverse tradeoff was decided without the human, or an open branch was silently assumed. |

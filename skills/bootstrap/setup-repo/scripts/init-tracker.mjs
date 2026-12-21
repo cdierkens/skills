@@ -219,7 +219,7 @@ ${Object.entries(e.labels).map(([e,t])=>`- ${e}: \`${t}\` labels carry ${e} work
 - Use the repo issue templates when available, and write done criteria in the issue body before work starts.
 - Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, discovery link, manual QA checklist, and follow-up checklist.
 - Set the current stage label as work moves and use the blocked label when escalated.
-- Link pull requests with closing keywords such as \`Closes #12\` so issues close when the PR merges.
+- Reference tickets in pull requests without closing keywords; \`production-follow-up\` closes the ticket after follow-up passes or the human explicitly accepts remaining risk.
 - Keep tokens, secrets, and private context out of public issues and PRs.
 
 ## Operations

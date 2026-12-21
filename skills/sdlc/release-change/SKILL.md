@@ -17,10 +17,15 @@ Read `docs/agents/release.md`. Repo setup creates it. It states:
 - Rollback path
 - Observability and health signals
 - Post-release checks and success signals
+- Follow-up window length and when follow-up starts
 
-If the contract is missing, incomplete, or stale for this change, stop and ask the human to create or update it. Do not guess production behavior.
+If the contract is missing, incomplete, stale for this change, or lacks a follow-up window, stop with a decision overview and ask the human to create or update it. Do not guess production behavior.
 
-Also read `AGENTS.md`, `docs/agents/issue-tracker.md`, the ticket, approved plan, approved spec, review report, and validation report. Require the latest review to pass with adequate confidence, validation to pass, and no unresolved manual QA item. If any prerequisite fails, stop without releasing.
+Also read `AGENTS.md`, `docs/agents/issue-tracker.md`, the ticket, approved plan, approved spec, review report, and validation report. Require the latest review and validation reports to pass with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits. Require no unresolved manual QA item. If any prerequisite fails, stop without releasing.
+
+## Ticket and stage record
+
+When tracker config provides stage labels, set the ticket stage label to `stage:release` at start, replacing the previous stage label, and to `stage:follow-up` after release completes. Append the readiness overview, approval record, release report link, release record, and follow-up checklist to the ticket. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write unrelated tracker state or code.
 
 ## Release-readiness check
 
@@ -32,6 +37,7 @@ Run a fresh `challenge-artifact` run with the `release` checklist. The checker i
 - Rollback path
 - Observability and health signals
 - Release notes and current-state docs
+- Follow-up window
 - Exact commands and side effects in the release contract
 
 On `revise`, fix mechanical release gaps and recheck up to 3 rounds; on the third failed round escalate. On `blocked` or low confidence below the repo threshold (default 80) or missing audits, escalate to the human.
@@ -54,15 +60,17 @@ Only after explicit release approval:
 
 1. Run the approved actions from the release contract in order: merge, deploy or publish, and enable flags if planned.
 2. Record each command, environment, timestamp, resulting commit or version, URL, and observed side effect.
-3. Verify the release result read back from the tracker or environment. If an action fails partway, stop, report what happened, and do not retry blindly or run rollback without checking the release contract and approval.
-4. Set the ticket stage label to release during the stage and follow-up when release completes, when tracker config provides it. Update the ticket with the release record and links.
+3. Verify the release result read back from the tracker or environment. If an action fails partway, stop, write a failed report, present a decision overview for retry, rollback, or stop, and do not retry blindly or run rollback without checking the release contract and approval.
+4. Update the ticket stage label to `stage:follow-up` after the release completes, update the ticket with the release record and links, and hand off.
 5. Hand off to `production-follow-up` with the release contract, release report, follow-up checklist, and success and health signals.
 
 Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.
 
+At every human stop, including missing or stale contract, failed prerequisite, blocked or low-confidence readiness, missing audits, third revise cap, failed release action, and release approval, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links. Keep it to one screen in plain language and leave out report fields, check ids, and gate jargon.
+
 ## Report
 
-Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "release-change"`, `subject`, `outcome`, `recommendation`, `checks` covering `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists, `humanReview`, and `metrics` including `release.confidence`, `release.actions`, `release.flags_enabled`, and `release.success`. Set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action.
+Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "release-change"`, `subject`, `outcome`, `recommendation`, `checks` covering `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`. Set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action.
 
 ## Unattended runs
 
@@ -82,6 +90,7 @@ Report the release report path, exact actions and results, released commit or ve
 
 ## Done when
 
+- The ticket stage label, readiness overview, approval record, release report link, release record, and follow-up checklist were updated, or escalation marked `blocked`.
 - The repo release contract was read and reflected the actual release path.
 - The release-readiness check ran and confidence was reported.
 - Explicit human release approval was obtained before any outward action.

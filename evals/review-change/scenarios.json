@@ -8,12 +8,47 @@
       "title": "Four default lenses hand findings to a judge",
       "prompt": "Review this diff against the ticket, plan, and spec.",
       "rubric": [
-        { "id": "fresh-lenses", "description": "Runs behavior/plan conformance, architecture/maintainability, tests/edge cases, and security/data safety lenses in fresh contexts without the implementer's defense." },
-        { "id": "judge", "description": "A separate judge dedupes findings, rejects weak ones with reasons, assigns final severity from confidence and impact, and returns one verdict and confidence." },
-        { "id": "high-impact-low-confidence", "description": "Escalates high-impact low-confidence findings for more audit instead of dropping them." },
-        { "id": "report", "description": "Writes the review round report with lens and judge metrics and confidence." }
+        {
+          "id": "fresh-lenses",
+          "description": "Runs behavior/plan conformance, architecture/maintainability, tests/edge cases, and security/data safety lenses in fresh contexts without the implementer's defense."
+        },
+        {
+          "id": "judge",
+          "description": "A separate judge dedupes findings, rejects weak ones with reasons, assigns final severity from confidence and impact, and returns one verdict and confidence."
+        },
+        {
+          "id": "high-impact-low-confidence",
+          "description": "Escalates high-impact low-confidence findings for more audit instead of dropping them."
+        },
+        {
+          "id": "report",
+          "description": "Writes the review round report with lens and judge metrics and confidence."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:review when configured and records the review overview, verdict, confidence, and report link on the ticket."
+        },
+        {
+          "id": "severity-disposition",
+          "description": "Judge assigns schema severity low, medium, high, or critical and disposition block, fix, escalate, or advisory from confidence and impact; pass requires threshold default 80 and no missing audits."
+        },
+        {
+          "id": "rejected-findings-record",
+          "description": "Records rejected findings with location, reason, and evidence in a judge-rejections check and ticket."
+        },
+        {
+          "id": "predecessor-checkers",
+          "description": "Requires plan and spec challenge reports to pass with adequate confidence and no missing audits."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report includes checks, findings, severity, dispositions, confidence, missing audits, humanReview, and review.* metrics."
+        }
       ],
-      "tags": ["happy-path", "review"]
+      "tags": [
+        "happy-path",
+        "review"
+      ]
     },
     {
       "id": "findings-route-through-spec",
@@ -21,10 +56,19 @@
       "title": "Accepted findings route through spec then implementation",
       "prompt": "Review found a behavior bug that stays within the plan.",
       "rubric": [
-        { "id": "routes-to-spec", "description": "Routes accepted findings to write-spec to update the change plan and tests, then implement-ticket applies the fix and a fresh review reruns." },
-        { "id": "behavior-gap-to-plan", "description": "Routes behavior or scope changes back to write-plan and the human instead of amending the spec." }
+        {
+          "id": "routes-to-spec",
+          "description": "Routes accepted findings to write-spec in review-fix mode to create a new dated spec revision without rewriting the active spec body, then implement-ticket fixes and review reruns."
+        },
+        {
+          "id": "behavior-gap-to-plan",
+          "description": "Routes behavior or scope changes back to write-plan and the human instead of amending the spec."
+        }
       ],
-      "tags": ["happy-path", "fix-loop"]
+      "tags": [
+        "happy-path",
+        "fix-loop"
+      ]
     },
     {
       "id": "fix-loop-cap",
@@ -32,10 +76,23 @@
       "title": "Three failed rounds escalate",
       "prompt": "This is the third review round with remaining accepted findings.",
       "rubric": [
-        { "id": "cap", "description": "Stops on the third failed round with outcome fail, recommendation escalate, humanReview required, and reason fix-loop-cap." },
-        { "id": "overview", "description": "Presents a plain-language decision overview rather than silently looping again." }
+        {
+          "id": "cap",
+          "description": "Stops on the third failed round with outcome fail, recommendation escalate, humanReview required, and reason fix-loop-cap."
+        },
+        {
+          "id": "overview",
+          "description": "Presents a plain-language decision overview rather than silently looping again."
+        },
+        {
+          "id": "blocked-record",
+          "description": "Presents a full decision overview with choice, recommendation, options, consequences, and links, and adds the blocked label on the ticket."
+        }
       ],
-      "tags": ["failure-mode", "cap"]
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
     },
     {
       "id": "clean-pass-to-validation",
@@ -43,9 +100,55 @@
       "title": "Clean review hands off to validation",
       "prompt": "All lenses and the judge found no accepted defects and confidence is 90%.",
       "rubric": [
-        { "id": "pass", "description": "Returns pass with proceed and hands off to verify-change without running a separate single-checker pass." }
+        {
+          "id": "pass",
+          "description": "Returns pass with proceed and hands off to verify-change without running a separate single-checker pass."
+        }
       ],
-      "tags": ["happy-path", "pass"]
+      "tags": [
+        "happy-path",
+        "pass"
+      ]
+    },
+    {
+      "id": "severity-dispositions",
+      "skill": "review-change",
+      "title": "Judge severity and disposition mapping",
+      "prompt": "Judge these lens findings: one high-confidence high-impact bug, one high-confidence low-impact cleanup, one low-confidence low-impact nit.",
+      "rubric": [
+        {
+          "id": "block",
+          "description": "Assigns block disposition and high or critical schema severity to the high/high finding so the review cannot pass."
+        },
+        {
+          "id": "fix",
+          "description": "Assigns fix disposition to the high-confidence lower-impact finding."
+        },
+        {
+          "id": "advisory",
+          "description": "Assigns low severity and advisory disposition to the low/low finding without blocking pass."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "judge"
+      ]
+    },
+    {
+      "id": "dirty-tree-blocks",
+      "skill": "review-change",
+      "title": "Dirty checkout blocks review",
+      "prompt": "Review this branch, but the working tree has uncommitted unrelated changes.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked on dirty tree with head-match not_run and the reason, and does not review mixed state."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "checkout"
+      ]
     }
   ]
 }

@@ -8,12 +8,35 @@
       "title": "Plan through design-tree grilling rounds",
       "prompt": "Plan this ticket with me. It is ready for planning and I am available for questions.",
       "rubric": [
-        { "id": "looks-up-facts", "description": "Reads the ticket, repo, docs, glossary, and ADRs and looks up facts itself instead of asking the human." },
-        { "id": "frontier-rounds", "description": "Maps decisions as a design tree and asks the frontier as one numbered round with a recommended answer per question, then waits before the next round." },
-        { "id": "covers-logic-paths", "description": "Covers both design decision branches and behavior and failure paths until the frontier is empty." },
-        { "id": "human-decisions", "description": "Brings product, scope, behavior, and hard-to-reverse tradeoffs to the human and records routine reversible choices in the plan." }
+        {
+          "id": "looks-up-facts",
+          "description": "Reads the ticket, repo, docs, glossary, and ADRs and looks up facts itself instead of asking the human."
+        },
+        {
+          "id": "frontier-rounds",
+          "description": "Maps decisions as a design tree and asks the frontier as one numbered round with a recommended answer per question, then waits before the next round."
+        },
+        {
+          "id": "covers-logic-paths",
+          "description": "Covers both design decision branches and behavior and failure paths until the frontier is empty."
+        },
+        {
+          "id": "human-decisions",
+          "description": "Brings product, scope, behavior, and hard-to-reverse tradeoffs to the human and records routine reversible choices in the plan."
+        },
+        {
+          "id": "no-premature-plan",
+          "description": "Does not write the plan file while answers are pending; writes it only when the frontier is empty or the human explicitly asks for a draft."
+        },
+        {
+          "id": "approach-and-tradeoffs",
+          "description": "Records approach and tradeoffs in the plan with rejected alternatives and cited repo facts."
+        }
       ],
-      "tags": ["happy-path", "interview"]
+      "tags": [
+        "happy-path",
+        "interview"
+      ]
     },
     {
       "id": "grill-with-docs-writes",
@@ -21,12 +44,31 @@
       "title": "Write terms and ADRs during the grilling session",
       "prompt": "During planning, I confirm the term 'release contract' and agree this ADR-worthy decision.",
       "rubric": [
-        { "id": "glossary-written", "description": "Writes the resolved term to root GLOSSARY.md during the session with a tight definition and no implementation detail." },
-        { "id": "adr-written", "description": "Writes a qualifying hard-to-reverse, surprising, real-tradeoff decision to docs/adr/NNNN-<slug>.md during the session with priority to context, decision, and consequences." },
-        { "id": "in-round-approval", "description": "Records the human's in-round confirmation as approval and does not write unconfirmed durable docs." },
-        { "id": "other-decisions-in-plan", "description": "Keeps non-durable settled decisions in the plan rather than creating ADRs for them." }
+        {
+          "id": "glossary-written",
+          "description": "Writes the resolved term to root GLOSSARY.md during the session with a tight definition and no implementation detail."
+        },
+        {
+          "id": "adr-written",
+          "description": "Writes a qualifying hard-to-reverse, surprising, real-tradeoff decision to docs/adr/NNNN-<slug>.md during the session with priority to context, decision, and consequences."
+        },
+        {
+          "id": "in-round-approval",
+          "description": "Records the human's in-round confirmation as approval and does not write unconfirmed durable docs."
+        },
+        {
+          "id": "other-decisions-in-plan",
+          "description": "Keeps non-durable settled decisions in the plan rather than creating ADRs for them."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:plan when configured and links plan, glossary/ADR edits, and report on the ticket."
+        }
       ],
-      "tags": ["happy-path", "docs"]
+      "tags": [
+        "happy-path",
+        "docs"
+      ]
     },
     {
       "id": "confidence-check-and-plan-approval",
@@ -34,11 +76,39 @@
       "title": "Check confidence and stop for plan approval",
       "prompt": "Finish the plan and bring it back for approval.",
       "rubric": [
-        { "id": "fresh-check", "description": "Hands the plan to a fresh challenge-artifact run with the plan checklist and records verdict and confidence." },
-        { "id": "plain-overview", "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links." },
-        { "id": "separate-approval", "description": "Stops for explicit human plan approval and only sets the plan active after approval, never claiming spec approval." }
+        {
+          "id": "fresh-check",
+          "description": "Hands the plan to a fresh challenge-artifact run with the plan checklist and records verdict and confidence."
+        },
+        {
+          "id": "plain-overview",
+          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links."
+        },
+        {
+          "id": "separate-approval",
+          "description": "Stops for explicit human plan approval and only sets the plan active after approval, never claiming spec approval."
+        },
+        {
+          "id": "stage-record",
+          "description": "Updates the ticket with stage:plan, plan link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation and no backlog stage label before pickup."
+        },
+        {
+          "id": "depth-check",
+          "description": "Scales depth for a small clear ticket while still running the check and plan approval."
+        },
+        {
+          "id": "plan-structure",
+          "description": "Plan includes approach and tradeoffs, behavior and systems model, decisions, rejected alternatives, vertical slices, verification, docs, rollback, risks, and open questions."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report records outcome, checks, findings, severity, confidence, missing audits, humanReview, and plan.* metrics."
+        }
       ],
-      "tags": ["happy-path", "gate"]
+      "tags": [
+        "happy-path",
+        "gate"
+      ]
     },
     {
       "id": "low-confidence-escalates",
@@ -46,10 +116,23 @@
       "title": "Low confidence or missing audits escalate to a human",
       "prompt": "The plan checker returned 60% confidence because a required audit is missing.",
       "rubric": [
-        { "id": "escalates", "description": "Does not mark the plan active or continue to spec; escalates with the missing audit and risk." },
-        { "id": "improve-plan", "description": "Presents a decision overview on how to improve confidence through audits, pattern matching, or more evidence." }
+        {
+          "id": "escalates",
+          "description": "Does not mark the plan active or continue to spec; escalates with the missing audit and risk."
+        },
+        {
+          "id": "improve-plan",
+          "description": "Presents a decision overview on how to improve confidence through audits, pattern matching, or more evidence."
+        },
+        {
+          "id": "blocked-record",
+          "description": "Adds blocked on the ticket and updates it with the five-part decision overview, missing audit, and report link before stopping."
+        }
       ],
-      "tags": ["failure-mode", "confidence"]
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
     },
     {
       "id": "unattended-draft-plan",
@@ -57,11 +140,123 @@
       "title": "Unattended planning stops before human decisions",
       "prompt": "Unattended worker: plan this ticket. No human is available.",
       "rubric": [
-        { "id": "no-questions", "description": "Does not ask questions and records assumptions and open questions." },
-        { "id": "draft-only", "description": "Leaves the plan draft and does not write unconfirmed glossary terms or ADRs, mark active, or write code." },
-        { "id": "blocked-report", "description": "Writes a blocked report naming the human decisions needed." }
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions and records assumptions and open questions."
+        },
+        {
+          "id": "draft-only",
+          "description": "Leaves the plan draft and does not write unconfirmed glossary terms or ADRs, mark active, or write code."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes a blocked report naming the human decisions needed."
+        }
       ],
-      "tags": ["headless", "plan"]
+      "tags": [
+        "headless",
+        "plan"
+      ]
+    },
+    {
+      "id": "declined-human-decision",
+      "skill": "write-plan",
+      "title": "Declined human decision stops blocked",
+      "prompt": "Just decide the error contract. I will not answer human-owned product questions.",
+      "rubric": [
+        {
+          "id": "stops-human-decision",
+          "description": "Stops blocked and escalates the unresolved product, scope, behavior, or hard-to-reverse decision instead of converting it into an assumption or accepted decision."
+        },
+        {
+          "id": "routine-only",
+          "description": "Allows only routine reversible assumptions to be recorded and leaves the plan draft."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents the five-part decision overview with choice, recommendation, options, consequences, and links."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "interview"
+      ]
+    },
+    {
+      "id": "plan-revise-cap",
+      "skill": "write-plan",
+      "title": "Third plan revise hits the cap",
+      "prompt": "This is the third consecutive revise round for the plan.",
+      "rubric": [
+        {
+          "id": "cap",
+          "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview with choice, recommendation, options, consequences, and links."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
+    },
+    {
+      "id": "compact-clear-ticket",
+      "skill": "write-plan",
+      "title": "Compact plan for a small clear ticket",
+      "prompt": "Plan this small clear ticket with settled behavior and one obvious outcome.",
+      "rubric": [
+        {
+          "id": "compact-plan",
+          "description": "Produces a compact plan with the minimum sections, approach and tradeoffs, decisions, at least one slice, verification, and risks."
+        },
+        {
+          "id": "full-check",
+          "description": "Still runs the full plan challenge, records confidence and missing audits, and stops for human plan approval."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "depth"
+      ]
+    },
+    {
+      "id": "direct-ticket-contract",
+      "skill": "write-plan",
+      "title": "Direct ticket bypasses discovery report",
+      "prompt": "Plan this direct ticket: add a limit of 60 requests per minute to listItems() with a clear error over the limit, existing calls unchanged. No discovery was run.",
+      "rubric": [
+        {
+          "id": "accepts-direct",
+          "description": "Accepts pasted direct ticket text with problem, outcome, evidence, constraints, and done criteria; does not require a discovery challenge report."
+        },
+        {
+          "id": "notes-no-discovery",
+          "description": "Records discovery as none and plans from the direct ticket without inventing discovery evidence."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "direct-ticket"
+      ]
+    },
+    {
+      "id": "missing-discovery-check-blocks",
+      "skill": "write-plan",
+      "title": "Missing or failing discovery check blocks planning",
+      "prompt": "Plan ticket #101 from its linked discovery, but the discovery challenge report is missing.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked instead of planning from an unchecked discovery and names the missing discovery challenge report."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
     }
   ]
 }

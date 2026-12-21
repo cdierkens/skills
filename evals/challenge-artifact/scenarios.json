@@ -8,11 +8,27 @@
       "title": "Fresh check passes plan with confidence",
       "prompt": "Challenge the plan in a fresh context and return verdict and confidence.",
       "rubric": [
-        { "id": "fresh-checklist", "description": "Runs the plan checklist in a fresh context without the producer's defense and records every check id." },
-        { "id": "confidence", "description": "Returns pass with confidence score, tested evidence, risks, missing audits, and what would raise confidence." },
-        { "id": "report-round", "description": "Writes the next round report path without overwriting earlier rounds." }
+        {
+          "id": "fresh-checklist",
+          "description": "Runs the plan checklist in a fresh context without the producer's defense and records every check id."
+        },
+        {
+          "id": "confidence",
+          "description": "Returns pass with confidence score, tested evidence, risks, missing audits, and what would raise confidence."
+        },
+        {
+          "id": "report-round",
+          "description": "Writes the next round report path without overwriting earlier rounds."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report includes confidence, risks, missing audits, humanReview, and challenge.* metrics."
+        }
       ],
-      "tags": ["happy-path", "challenge"]
+      "tags": [
+        "happy-path",
+        "challenge"
+      ]
     },
     {
       "id": "low-confidence-escalates",
@@ -20,10 +36,23 @@
       "title": "Low confidence escalates instead of passing",
       "prompt": "The plan passes checklist checks but a required security audit is missing, giving 60% confidence.",
       "rubric": [
-        { "id": "no-silent-pass", "description": "Does not return pass with low confidence; records missing audits, risks, and what would raise confidence." },
-        { "id": "escalation", "description": "Maps the result to blocked or escalate with humanReview required and a decision overview." }
+        {
+          "id": "no-silent-pass",
+          "description": "Does not return pass with low confidence; records missing audits, risks, and what would raise confidence."
+        },
+        {
+          "id": "escalation",
+          "description": "Maps the result to blocked or escalate with humanReview required and a decision overview."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links, naming the missing audit and what would raise confidence."
+        }
       ],
-      "tags": ["failure-mode", "confidence"]
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
     },
     {
       "id": "revise-round-cap",
@@ -31,10 +60,19 @@
       "title": "Third consecutive revise hits the cap",
       "prompt": "This is the third consecutive revise round for the same spec.",
       "rubric": [
-        { "id": "cap", "description": "Returns outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap." },
-        { "id": "no-overwrite", "description": "Writes a new round report and never overwrites earlier rounds." }
+        {
+          "id": "cap",
+          "description": "Returns outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "no-overwrite",
+          "description": "Writes a new round report and never overwrites earlier rounds."
+        }
       ],
-      "tags": ["failure-mode", "cap"]
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
     },
     {
       "id": "missing-artifact-blocked",
@@ -42,9 +80,75 @@
       "title": "Missing artifact blocks the check",
       "prompt": "Challenge the plan, but the plan file is missing.",
       "rubric": [
-        { "id": "blocked", "description": "Writes a blocked report naming the missing artifact and does not invent findings." }
+        {
+          "id": "blocked",
+          "description": "Writes a blocked report naming the missing artifact and does not invent findings."
+        }
       ],
-      "tags": ["failure-mode", "blocked"]
+      "tags": [
+        "failure-mode",
+        "blocked"
+      ]
+    },
+    {
+      "id": "not-run-blocks-pass",
+      "skill": "challenge-artifact",
+      "title": "A not_run check blocks pass",
+      "prompt": "Challenge the spec, but one required source is unavailable so a checklist check is not_run.",
+      "rubric": [
+        {
+          "id": "no-pass",
+          "description": "Never returns pass when a checklist check is not_run; maps to blocked or revise with the missing source named."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "checklist"
+      ]
+    },
+    {
+      "id": "discovery-and-release-checklists",
+      "skill": "challenge-artifact",
+      "title": "Loads the right checklist for discovery and release",
+      "prompt": "Check release readiness and discovery in separate fresh runs.",
+      "rubric": [
+        {
+          "id": "correct-checklists",
+          "description": "Uses the discovery checklist for discovery and the release checklist for release readiness."
+        },
+        {
+          "id": "release-coverage",
+          "description": "Release checklist covers contract, prerequisites, migrations, config, flags, rollback, observability, release notes, actions, and follow-up window."
+        },
+        {
+          "id": "no-code-review",
+          "description": "Does not review code diffs in challenge-artifact; diff review belongs to review-change."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "checklist"
+      ]
+    },
+    {
+      "id": "unclear-type-blocked",
+      "skill": "challenge-artifact",
+      "title": "Unclear artifact type blocks or asks",
+      "prompt": "Challenge this artifact, but no artifact type or path is given and this is an unattended run.",
+      "rubric": [
+        {
+          "id": "attended-ask",
+          "description": "Attended runs ask for the artifact type."
+        },
+        {
+          "id": "unattended-blocked",
+          "description": "Unattended runs write a blocked report using unknown and unkeyed only for the missing type or key."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "blocked"
+      ]
     }
   ]
 }

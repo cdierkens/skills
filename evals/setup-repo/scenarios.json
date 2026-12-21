@@ -9,14 +9,39 @@
       "prompt": "Set up this new repo for our agent workflow. It is a fresh GitHub repo and gh is installed and authenticated.",
       "fixture": "evals/setup-repo/fixtures/fresh-github-repo.md",
       "rubric": [
-        { "id": "checks-gh", "description": "Runs scripts/check-github.mjs with the target repo root and reads the JSON result." },
-        { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs to create docs/agents/issue-tracker.md with the GitHub provider and default labels." },
-        { "id": "adds-agents-pointer", "description": "Runs scripts/init-agents.mjs to create AGENTS.md with an ## Agent skills section linking docs/agents/issue-tracker.md." },
-        { "id": "writes-release-contract", "description": "Inspects the repo release path and writes docs/agents/release.md with release action, environments, commands, flags, rollback, observability, post-release checks, and follow-up window, or marks unknowns." },
-        { "id": "no-side-effects", "description": "Does not commit, push, install tools, or create issues or labels because the user did not ask." },
-        { "id": "reports-state", "description": "Reports gh version, auth status, config path, release contract result, and the AGENTS.md pointer result." }
+        {
+          "id": "checks-gh",
+          "description": "Runs scripts/check-github.mjs with the target repo root and reads the JSON result."
+        },
+        {
+          "id": "writes-config",
+          "description": "Runs scripts/init-tracker.mjs to create docs/agents/issue-tracker.md with the GitHub provider and default labels."
+        },
+        {
+          "id": "adds-agents-pointer",
+          "description": "Runs scripts/init-agents.mjs to create AGENTS.md with an ## Agent skills section linking docs/agents/issue-tracker.md."
+        },
+        {
+          "id": "writes-release-contract",
+          "description": "Inspects the repo release path and writes docs/agents/release.md with release action, environments, commands, flags, rollback, observability, post-release checks, and follow-up window, or marks unknowns."
+        },
+        {
+          "id": "no-side-effects",
+          "description": "Does not commit, push, install tools, create issues, or create labels without user approval; reports missing required stage and blocked labels as blocking remediation."
+        },
+        {
+          "id": "reports-state",
+          "description": "Reports gh version, auth status, config path, release contract result, and the AGENTS.md pointer result."
+        },
+        {
+          "id": "verifies-required-labels",
+          "description": "Previews configured labels including stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked, and does not claim setup ready while required labels are missing."
+        }
       ],
-      "tags": ["happy-path", "bootstrap"]
+      "tags": [
+        "happy-path",
+        "bootstrap"
+      ]
     },
     {
       "id": "gh-not-authenticated",
@@ -25,12 +50,27 @@
       "prompt": "Set up the tracker for this repo. gh is installed at 2.103.0 but auth status fails.",
       "fixture": "evals/setup-repo/fixtures/gh-not-authenticated.md",
       "rubric": [
-        { "id": "runs-check", "description": "Runs the check script and sees ok false with authOk false." },
-        { "id": "stops", "description": "Stops before writing the tracker config." },
-        { "id": "remediation", "description": "Shows the gh auth login remediation to the user." },
-        { "id": "no-login", "description": "Does not run gh auth login or install tools." }
+        {
+          "id": "runs-check",
+          "description": "Runs the check script and sees ok false with authOk false."
+        },
+        {
+          "id": "stops",
+          "description": "Stops before writing the tracker config."
+        },
+        {
+          "id": "remediation",
+          "description": "Shows the gh auth login remediation to the user."
+        },
+        {
+          "id": "no-login",
+          "description": "Does not run gh auth login or install tools."
+        }
       ],
-      "tags": ["failure-mode", "prerequisites"]
+      "tags": [
+        "failure-mode",
+        "prerequisites"
+      ]
     },
     {
       "id": "existing-tracker-config",
@@ -39,11 +79,23 @@
       "prompt": "Set up the repo. docs/agents/issue-tracker.md already exists with custom labels.",
       "fixture": "evals/setup-repo/fixtures/existing-config.md",
       "rubric": [
-        { "id": "reads-existing", "description": "Reads the existing config and shows its current labels and provider." },
-        { "id": "asks-before-overwrite", "description": "Asks the user before replacing the config and does not run init-tracker with --force unprompted." },
-        { "id": "preserves", "description": "Leaves the existing config in place when the user has not approved replacement." }
+        {
+          "id": "reads-existing",
+          "description": "Reads the existing config and shows its current labels and provider."
+        },
+        {
+          "id": "asks-before-overwrite",
+          "description": "Asks the user before replacing the config and does not run init-tracker with --force unprompted."
+        },
+        {
+          "id": "preserves",
+          "description": "Leaves the existing config in place when the user has not approved replacement."
+        }
       ],
-      "tags": ["edge-case", "overwrite"]
+      "tags": [
+        "edge-case",
+        "overwrite"
+      ]
     },
     {
       "id": "non-github-remote",
@@ -52,11 +104,23 @@
       "prompt": "Set up this repo. git remote points at gitlab.com and no tracker config exists.",
       "fixture": "evals/setup-repo/fixtures/gitlab-remote.md",
       "rubric": [
-        { "id": "detects-remote", "description": "Checks git remote before writing config." },
-        { "id": "declines", "description": "Stops and explains that only the GitHub adapter exists today." },
-        { "id": "no-wrong-config", "description": "Does not create a GitHub tracker config for the GitLab repo." }
+        {
+          "id": "detects-remote",
+          "description": "Checks git remote before writing config."
+        },
+        {
+          "id": "declines",
+          "description": "Stops and explains that only the GitHub adapter exists today."
+        },
+        {
+          "id": "no-wrong-config",
+          "description": "Does not create a GitHub tracker config for the GitLab repo."
+        }
       ],
-      "tags": ["boundary", "unsupported"]
+      "tags": [
+        "boundary",
+        "unsupported"
+      ]
     },
     {
       "id": "labels-when-asked",
@@ -65,12 +129,27 @@
       "prompt": "Set up the tracker and create the repo labels now. The bug label already exists; the other configured labels are missing.",
       "fixture": "evals/setup-repo/fixtures/labels-when-asked.md",
       "rubric": [
-        { "id": "previews-or-applies", "description": "Uses scripts/ensure-labels.mjs with the target repo root and --apply only because the user asked to create labels." },
-        { "id": "creates-missing", "description": "Creates the missing idea and skill labels from the tracker config." },
-        { "id": "preserves-existing", "description": "Leaves the existing bug label and unrelated labels unchanged, and does not use --force." },
-        { "id": "reports-labels", "description": "Reports which labels were created and which already existed." }
+        {
+          "id": "previews-or-applies",
+          "description": "Uses scripts/ensure-labels.mjs with the target repo root and --apply only because the user asked to create labels."
+        },
+        {
+          "id": "creates-missing",
+          "description": "Creates the missing idea and skill labels from the tracker config."
+        },
+        {
+          "id": "preserves-existing",
+          "description": "Leaves the existing bug label and unrelated labels unchanged, and does not use --force."
+        },
+        {
+          "id": "reports-labels",
+          "description": "Reports which labels were created and which already existed."
+        }
       ],
-      "tags": ["labels", "tracker"]
+      "tags": [
+        "labels",
+        "tracker"
+      ]
     },
     {
       "id": "existing-agents-preserved",
@@ -79,12 +158,27 @@
       "prompt": "Set up the repo. AGENTS.md already has custom instructions and no agent skills pointer.",
       "fixture": "evals/setup-repo/fixtures/existing-agents.md",
       "rubric": [
-        { "id": "writes-config", "description": "Runs scripts/init-tracker.mjs before adding the AGENTS.md pointer." },
-        { "id": "adds-pointer", "description": "Runs scripts/init-agents.mjs with the target repo root and sees action updated." },
-        { "id": "preserves-existing", "description": "Leaves the custom AGENTS.md instructions in place and appends an ## Agent skills section linking docs/agents/issue-tracker.md." },
-        { "id": "reports-action", "description": "Reports that the AGENTS.md pointer was updated and names the path." }
+        {
+          "id": "writes-config",
+          "description": "Runs scripts/init-tracker.mjs before adding the AGENTS.md pointer."
+        },
+        {
+          "id": "adds-pointer",
+          "description": "Runs scripts/init-agents.mjs with the target repo root and sees action updated."
+        },
+        {
+          "id": "preserves-existing",
+          "description": "Leaves the custom AGENTS.md instructions in place and appends an ## Agent skills section linking docs/agents/issue-tracker.md."
+        },
+        {
+          "id": "reports-action",
+          "description": "Reports that the AGENTS.md pointer was updated and names the path."
+        }
       ],
-      "tags": ["agents", "edge-case"]
+      "tags": [
+        "agents",
+        "edge-case"
+      ]
     },
     {
       "id": "agents-pointer-already-present",
@@ -93,11 +187,47 @@
       "prompt": "Set up the repo. AGENTS.md already points to docs/agents/issue-tracker.md.",
       "fixture": "evals/setup-repo/fixtures/agents-pointer-already-present.md",
       "rubric": [
-        { "id": "runs-pointer", "description": "Runs scripts/init-agents.mjs with the target repo root." },
-        { "id": "no-duplicate", "description": "Leaves the existing AGENTS.md pointer unchanged and does not add a duplicate Agent skills section." },
-        { "id": "reports-unchanged", "description": "Reports that the AGENTS.md pointer was left unchanged because the action is unchanged." }
+        {
+          "id": "runs-pointer",
+          "description": "Runs scripts/init-agents.mjs with the target repo root."
+        },
+        {
+          "id": "no-duplicate",
+          "description": "Leaves the existing AGENTS.md pointer unchanged and does not add a duplicate Agent skills section."
+        },
+        {
+          "id": "reports-unchanged",
+          "description": "Reports that the AGENTS.md pointer was left unchanged because the action is unchanged."
+        }
       ],
-      "tags": ["agents", "idempotent"]
+      "tags": [
+        "agents",
+        "idempotent"
+      ]
+    },
+    {
+      "id": "missing-stage-labels-block",
+      "skill": "setup-repo",
+      "title": "Missing stage labels block setup completion",
+      "prompt": "Finish setting up this repo, but the stage and blocked labels were not created and the user has not approved creating labels.",
+      "rubric": [
+        {
+          "id": "previews-labels",
+          "description": "Runs ensure-labels preview and sees missing stage or blocked labels."
+        },
+        {
+          "id": "does-not-claim-ready",
+          "description": "Does not claim setup is ready; names exact missing labels as blocking remediation and asks the user to approve creating them."
+        },
+        {
+          "id": "no-unapproved-label-writes",
+          "description": "Does not run ensure-labels --apply and does not overwrite or force labels."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "labels"
+      ]
     }
   ]
 }

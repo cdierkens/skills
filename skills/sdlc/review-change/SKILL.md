@@ -5,7 +5,11 @@ description: Run four default fresh-context review lenses against a change and h
 
 # Review the change across lenses
 
-Review a diff, branch, or pull request against its ticket, plan, and spec. Run the default review lenses in fresh contexts, then have a judge adjudicate their findings into one review record with a verdict and confidence. Do not edit code, create branches, commit, push, post comments, approve, or merge.
+Review a diff, branch, or pull request against its ticket, plan, and spec. Run the default review lenses in fresh contexts, then have a judge adjudicate their findings into one review record with a verdict and confidence. Do not edit code, create branches, commit, push, post PR comments, approve, or merge. Ticket record updates below are allowed and required.
+
+## Ticket and stage record
+
+When tracker config provides stage labels, set the ticket stage label to `stage:review` at start, replacing the previous stage label. Append the review record overview, verdict, confidence, and report link to the ticket. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write code, specs, or unrelated tracker state.
 
 ## Resolve the change
 
@@ -13,7 +17,7 @@ Review a diff, branch, or pull request against its ticket, plan, and spec. Run t
 - A branch or commit: require a clean working tree using `git status --porcelain --untracked-files=all`, ignoring only exact `docs/reports/*.report.json` paths. Record the reviewed full 40-character commit SHA. Block on dirty tree or HEAD mismatch.
 - Supplied files or diff text: review exactly that artifact and record the commit as unavailable.
 
-Read the ticket, plan, approved spec, repository `AGENTS.md`, full files around changed lines when available, and checker reports. Do not accept the implementer's self-justification as evidence. If required auxiliary context is missing, record the gap and lower confidence or block.
+Read the ticket, plan, approved spec, repository `AGENTS.md`, full files around changed lines when available, and plan and spec checker reports. Require the plan and spec checker reports to be `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits; stop blocked if either is missing, failing, low confidence, or missing audits. Do not accept the implementer's self-justification as evidence. If required auxiliary context is missing, record the gap and lower confidence or block.
 
 ## Review lenses
 
@@ -34,20 +38,20 @@ A judge, separate from the lens authors, receives the diff, plan, spec, and ever
 
 1. Merges duplicates and rejects weak or unsupported findings, recording a one-line reason for each rejection.
 2. Scores each surviving finding on **confidence that it is real** and **impact if true**.
-3. Assigns final severity from confidence and impact:
-   - High confidence and high impact: block.
-   - High confidence and lower impact: fix.
-   - Low confidence and high impact: do not drop; escalate for more audit.
-   - Low confidence and low impact: advisory.
-4. Returns one review verdict, overall confidence, the findings with severity, and the lenses and checks run.
+3. Assigns final severity and disposition from confidence and impact. Severity must use the report schema values `low`, `medium`, `high`, or `critical`. Disposition names what to do with the finding:
+   - High confidence and high impact: severity `high` or `critical`, disposition `block`. The review cannot pass.
+   - High confidence and lower impact: severity `medium` or `low`, disposition `fix`.
+   - Low confidence and high impact: disposition `escalate` for more audit, never drop.
+   - Low confidence and low impact: severity `low`, disposition `advisory`, does not block a pass.
+4. Returns one review verdict, overall confidence, the findings with severity and disposition, the rejected findings with reasons, and the lenses and checks run.
 
-Lenses propose confidence; the judge sets final severity. Never drop a high-impact finding because confidence is low.
+Lenses propose confidence; the judge sets final severity and disposition. Never drop a high-impact finding because confidence is low. A pass requires every required lens evaluated, no `block` or `escalate` disposition, no missing audits, and overall confidence at or above the repo threshold (default 80). `block` within approved plan behavior routes through the spec fix loop; `block` on behavior or scope change routes to `write-plan` and the human; critical findings require human review.
 
 ## Route findings and loop
 
 Hand one review record back to the caller and write the report.
 
-- `pass` with adequate confidence hands off to `verify-change`.
+- `pass` with adequate confidence (at or above the repo threshold, default 80) hands off to `verify-change`.
 - `revise` with accepted findings routes to `write-spec` with the finding ids. The spec updates the change plan and test cases, then `implement-ticket` applies the fix and a fresh multi-lens review runs. A finding that changes behavior or scope routes to `write-plan` and the human instead.
 - `blocked`, low confidence, missing audits, or the fix cap escalate to the human.
 - Fix-and-check rounds are capped at 3. On the third failed round, write `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`.
@@ -62,12 +66,12 @@ Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `Re
 - `subject`: PR reference, branch, or artifact name
 - `outcome`: `pass`, `fail`, `partial`, or `blocked`
 - `recommendation`: `proceed`, `revise`, or `escalate`
-- `checks`: `head-match`, `lenses-run`, `judge`, and one check per required review concern, with evidence
-- `findings`: judge-adjudicated findings with final severity, evidence, and location
-- `assumptions`, `openQuestions`, `uncertainty`, and `humanReview`
-- `metrics`: include `review.round`, `review.lenses`, `review.findings_reported`, `review.findings_accepted`, `review.findings_rejected`, `review.confidence`, and `review.escalations`
+- `checks`: `head-match`, `lenses-run`, `judge`, `judge-rejections` naming each rejected finding with location, reason, and evidence, and one check per required review concern, with evidence
+- `findings`: judge-adjudicated accepted findings with final severity (`low`, `medium`, `high`, or `critical`), disposition in the summary, evidence, and location
+- `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, and `humanReview`
+- `metrics`: include `review.round`, `review.lenses`, `review.findings_reported`, `review.findings_accepted`, `review.findings_rejected`, `review.confidence`, `review.audits_missing`, and `review.escalations`
 
-Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`; findings that need a fix to `partial` or `fail` with `revise`; blocked, low confidence, missing audits, or cap to `escalate`. Set `humanReview.required` true for high or critical blocking findings, low confidence, missing audits, blocked review, cap, or unresolved questions. When a human decision is needed, lead with a decision overview:
+Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`; findings that need a fix to `partial` or `fail` with `revise`; blocked, low confidence, missing audits, or cap to `escalate`. Set `humanReview.required` true for critical findings, low confidence, missing audits, blocked review, cap, or unresolved questions. When a human decision is needed, lead with a decision overview:
 
 - **The choice:** what the review found and what decision is requested.
 - **Recommendation:** fix named findings, request more audit, accept risk, or stop, and why.
@@ -79,7 +83,7 @@ Keep it to one screen in plain language, no report fields or gate jargon.
 
 ## Unattended runs
 
-Never ask questions. Run every available lens and the judge, record missing evidence and lowered confidence, and write the review report. Block when the diff is unavailable, the checkout is dirty or mismatched, or required evidence cannot be obtained. Never edit code or post comments.
+Never ask questions. Run every available lens and the judge, record missing evidence and lowered confidence, and write the review report. Block when the diff is unavailable, the checkout is dirty or mismatched, or required evidence cannot be obtained. Never edit code or post PR comments; required ticket record updates still apply.
 
 ## Follow-up candidates
 
@@ -91,11 +95,12 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report the review report path and round, verdict, confidence, lenses run, accepted findings with severity and fix direction, rejected findings with reasons, and next stage. Hand `pass` to `verify-change`. Hand `revise` findings to `write-spec`, then `implement-ticket`, then a fresh review. Escalate blocked, low confidence, missing audits, or cap to the human. Do not merge or deploy.
+Report the review report path and round, verdict, confidence, lenses run, accepted findings with severity and fix direction, rejected findings with reasons, ticket record updates, and next stage. Hand `pass` to `verify-change`. Hand `revise` findings to `write-spec`, then `implement-ticket`, then a fresh review. Escalate blocked, low confidence, missing audits, or cap to the human. Do not merge or deploy.
 
 ## Done when
 
+- The ticket stage label, review record overview, verdict, confidence, and report link were updated, or escalation marked `blocked`.
 - Every default lens plus any risk-specific lens ran in fresh context.
 - The judge deduped findings, recorded rejected findings with reasons, assigned final severity from confidence and impact, and returned one verdict and confidence.
 - The review report exists at its next round path and follows the report contract.
-- No code, git state, or tracker state changed.
+- No code, git state, or unrelated tracker state changed.

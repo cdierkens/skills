@@ -14,7 +14,7 @@ const skillFiles = [
 
 const preservedRules: Readonly<Record<(typeof skillFiles)[number], readonly string[]>> = {
   "skills/sdlc/implement-ticket/SKILL.md": [
-    "Do not push, open a pull request, close the issue, move a board, or edit labels unless the user explicitly asks or the release stage approval authorizes it.",
+    "Do not push, open a pull request, close the issue, move a board, or edit unrelated labels unless the user explicitly asks; stage label, blocker, and report record updates required by this skill are authorized.",
   ],
   "skills/sdlc/production-follow-up/SKILL.md": [
     "Do not fix code or hide issues in comments.",
@@ -23,10 +23,10 @@ const preservedRules: Readonly<Record<(typeof skillFiles)[number], readonly stri
     "Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.",
   ],
   "skills/sdlc/review-change/SKILL.md": [
-    "Do not edit code, create branches, commit, push, post comments, approve, or merge.",
+    "Do not edit code, create branches, commit, push, post PR comments, approve, or merge. Ticket record updates below are allowed and required.",
   ],
   "skills/sdlc/verify-change/SKILL.md": [
-    "No code, tests, docs, config, branch, commit, or tracker state changed.",
+    "No code, tests, docs, config, branch, commit, or unrelated tracker state changed.",
   ],
   "skills/sdlc/write-plan/SKILL.md": [
     "Never write unconfirmed glossary terms or ADRs",

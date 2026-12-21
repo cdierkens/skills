@@ -8,13 +8,47 @@
       "title": "Implement the approved spec mechanically with tests first",
       "prompt": "Implement the approved spec for this ticket.",
       "rubric": [
-        { "id": "prerequisites", "description": "Requires active plan and spec before editing and reads repo AGENTS.md, code, and tests." },
-        { "id": "tests-first", "description": "Writes the spec's failing tests first and shows they fail for the expected reason before production code." },
-        { "id": "scope-exact", "description": "Writes the minimum code to make the tests pass and stays exactly within the spec." },
-        { "id": "local-commits", "description": "Makes local commits on a short-lived branch without asking permission and does not push, open a PR, or close the ticket." },
-        { "id": "report", "description": "Writes the implementation report with test and check outcomes and hands off to review-change." }
+        {
+          "id": "prerequisites",
+          "description": "Requires active plan and spec before editing and reads repo AGENTS.md, code, and tests."
+        },
+        {
+          "id": "tests-first",
+          "description": "Writes the spec's failing tests first and shows they fail for the expected reason before production code."
+        },
+        {
+          "id": "scope-exact",
+          "description": "Writes the minimum code to make the tests pass and stays exactly within the spec."
+        },
+        {
+          "id": "local-commits",
+          "description": "Makes local commits on a short-lived branch without asking permission and does not push, open a PR, or close the ticket."
+        },
+        {
+          "id": "report",
+          "description": "Writes the implementation report with test and check outcomes and hands off to review-change."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:implement when configured and updates the ticket with the implementation outcome and report link."
+        },
+        {
+          "id": "predecessor-checkers",
+          "description": "Reads plan and spec challenge reports and requires pass, proceed, confidence at or above threshold, and no missing audits before editing."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report records checks, findings, confidence, missing audits, humanReview, and implement.* metrics."
+        },
+        {
+          "id": "label-boundaries",
+          "description": "Does not push, open a PR, close the ticket, or edit unrelated labels; stage label and ticket record updates are allowed."
+        }
       ],
-      "tags": ["happy-path", "tdd"]
+      "tags": [
+        "happy-path",
+        "tdd"
+      ]
     },
     {
       "id": "spec-conflict-stops",
@@ -22,10 +56,23 @@
       "title": "Spec conflict stops implementation",
       "prompt": "The code contradicts the spec's function signature.",
       "rubric": [
-        { "id": "routes-back", "description": "Stops and routes the gap to write-spec or write-plan with evidence instead of deciding locally." },
-        { "id": "no-speculative-edits", "description": "Does not invent behavior or edit code when the spec conflicts with the codebase." }
+        {
+          "id": "routes-back",
+          "description": "Stops and routes the gap to write-spec or write-plan with evidence instead of deciding locally."
+        },
+        {
+          "id": "no-speculative-edits",
+          "description": "Does not invent behavior or edit code when the spec conflicts with the codebase."
+        },
+        {
+          "id": "blocked-record",
+          "description": "Adds the blocked label and records the spec conflict with a full decision overview with choice, recommendation, options, consequences, and links and report link on the ticket."
+        }
       ],
-      "tags": ["failure-mode", "spec"]
+      "tags": [
+        "failure-mode",
+        "spec"
+      ]
     },
     {
       "id": "blocked-baseline",
@@ -33,10 +80,39 @@
       "title": "Missing approval blocks work",
       "prompt": "Implement this spec even though the plan is still draft.",
       "rubric": [
-        { "id": "stops", "description": "Stops because the plan is not active and names the missing approval." },
-        { "id": "blocked-report", "description": "Writes a blocked report and leaves the working tree unchanged." }
+        {
+          "id": "stops",
+          "description": "Stops because the plan is not active and names the missing approval."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes a blocked report and leaves the working tree unchanged."
+        }
       ],
-      "tags": ["failure-mode", "prerequisite"]
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
+    },
+    {
+      "id": "unattended-spec-gap-blocked",
+      "skill": "implement-ticket",
+      "title": "Unattended spec gap blocks without questions",
+      "prompt": "Unattended worker: implement this ticket. No human is available and the spec has a gap.",
+      "rubric": [
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions and writes a blocked report naming the spec gap."
+        },
+        {
+          "id": "no-edit",
+          "description": "Does not edit code or invent behavior when the spec gap blocks implementation."
+        }
+      ],
+      "tags": [
+        "headless",
+        "blocked"
+      ]
     }
   ]
 }

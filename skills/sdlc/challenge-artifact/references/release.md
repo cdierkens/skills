@@ -13,5 +13,6 @@ Inputs: the release plan and ticket for the change, `docs/agents/release.md`, th
 | `release-observability` | Success signals, health signals, alerts, or post-release checks are missing. |
 | `release-notes` | Release notes, docs, or user communication are missing when required. |
 | `release-actions` | Exact commands, order, environment, or side effects are wrong or risky. |
+| `release-follow-up-window` | The follow-up window length or start is missing, unknown, or unsuitable for observing health and success signals. |
 
-A passing release check verifies the release plan matches the repo contract and has safe migration, config, rollout, rollback, observability, and docs coverage. Record confidence with tested evidence, risks, missing audits, and what would raise it. After `pass`, the human approves the release before any outward action.
+A passing release check verifies the release plan matches the repo contract and has safe migration, config, rollout, rollback, observability, docs, and follow-up coverage. Record confidence with tested evidence, risks, missing audits, and what would raise it. After `pass`, the human approves the release before any outward action.

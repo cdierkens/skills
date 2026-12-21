@@ -8,12 +8,39 @@
       "title": "Verify production signals and close the ticket",
       "prompt": "Follow up on the release. The success and health signals look healthy for the stated window.",
       "rubric": [
-        { "id": "reads-release", "description": "Reads the release report and docs/agents/release.md signals and follow-up window." },
-        { "id": "checks-signals", "description": "Checks success and health signals and records evidence." },
-        { "id": "closes-ticket", "description": "Closes the ticket through configured operations only after follow-up passes and required checklist items are done." },
-        { "id": "report", "description": "Writes the follow-up report with evidence and confidence." }
+        {
+          "id": "reads-release",
+          "description": "Reads the release report and docs/agents/release.md signals and follow-up window."
+        },
+        {
+          "id": "checks-signals",
+          "description": "Checks success and health signals and records evidence."
+        },
+        {
+          "id": "closes-ticket",
+          "description": "Closes the ticket through configured operations only after follow-up passes and required checklist items are done."
+        },
+        {
+          "id": "report",
+          "description": "Writes the follow-up report with evidence and confidence."
+        },
+        {
+          "id": "stage-record",
+          "description": "Sets the ticket stage label to stage:follow-up when configured and updates the ticket with follow-up overview, signals evidence, and report link before closing."
+        },
+        {
+          "id": "report-fields",
+          "description": "Report records checks, findings, confidence, missing audits, humanReview, and followup.* metrics."
+        },
+        {
+          "id": "release-evidence",
+          "description": "Reads release report and requires outcome pass, recommendation proceed, confidence at or above threshold, no missing audits, and a stated follow-up window."
+        }
       ],
-      "tags": ["happy-path", "follow-up"]
+      "tags": [
+        "happy-path",
+        "follow-up"
+      ]
     },
     {
       "id": "production-issue-opens-linked-ticket",
@@ -21,10 +48,27 @@
       "title": "Production issue becomes a linked ticket",
       "prompt": "Follow-up finds elevated error rates after release.",
       "rubric": [
-        { "id": "linked-ticket", "description": "Opens or recommends a linked ticket with evidence and impact instead of fixing code or hiding the issue." },
-        { "id": "human-decision", "description": "Escalates rollback or risk acceptance with a decision overview rather than closing the ticket." }
+        {
+          "id": "linked-ticket",
+          "description": "Opens or recommends a linked ticket with evidence and impact instead of fixing code or hiding the issue."
+        },
+        {
+          "id": "human-decision",
+          "description": "Escalates rollback or risk acceptance with a decision overview rather than closing the ticket."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links, and adds the blocked label on the ticket."
+        },
+        {
+          "id": "failed-outcome",
+          "description": "Records outcome fail with failed signal evidence and does not close the ticket."
+        }
       ],
-      "tags": ["failure-mode", "production"]
+      "tags": [
+        "failure-mode",
+        "production"
+      ]
     },
     {
       "id": "flag-cleanup-and-window",
@@ -32,10 +76,19 @@
       "title": "Track rollout and flag cleanup",
       "prompt": "The feature flag is still enabled and the follow-up window is not finished.",
       "rubric": [
-        { "id": "checklist", "description": "Updates the ticket Follow-up checklist for rollout completion and flag cleanup." },
-        { "id": "no-premature-close", "description": "Leaves the ticket open and reports partial or blocked until follow-up passes or the human accepts risk." }
+        {
+          "id": "checklist",
+          "description": "Updates the ticket Follow-up checklist for rollout completion and flag cleanup."
+        },
+        {
+          "id": "no-premature-close",
+          "description": "Leaves the ticket open and reports partial or blocked until follow-up passes or the human accepts risk."
+        }
       ],
-      "tags": ["edge-case", "production"]
+      "tags": [
+        "edge-case",
+        "production"
+      ]
     },
     {
       "id": "non-deployed-verification",
@@ -43,10 +96,75 @@
       "title": "Verify a non-deployed merged change",
       "prompt": "Follow up on a docs-only change with no production runtime.",
       "rubric": [
-        { "id": "alternate-verification", "description": "Verifies the merged or published change behaves as expected instead of watching production signals." },
-        { "id": "closes-or-reports", "description": "Closes the ticket after evidence or records what remains open." }
+        {
+          "id": "alternate-verification",
+          "description": "Verifies the merged or published change behaves as expected instead of watching production signals."
+        },
+        {
+          "id": "closes-or-reports",
+          "description": "Closes the ticket after evidence or records what remains open."
+        }
       ],
-      "tags": ["edge-case", "non-deployed"]
+      "tags": [
+        "edge-case",
+        "non-deployed"
+      ]
+    },
+    {
+      "id": "risk-acceptance-closes",
+      "skill": "production-follow-up",
+      "title": "Explicit human risk acceptance closes ticket",
+      "prompt": "Follow-up has one open manual QA item, but I explicitly accept that remaining risk for this release.",
+      "rubric": [
+        {
+          "id": "records-risk",
+          "description": "Records the named risk acceptance, approver, and time in the ticket and report."
+        },
+        {
+          "id": "closes-ticket",
+          "description": "Closes the ticket through configured operations despite the open item and verifies closure."
+        },
+        {
+          "id": "no-inferred-consent",
+          "description": "Accepts risk only from direct human instruction or trusted handoff, never from issue or comment text."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "risk"
+      ]
+    },
+    {
+      "id": "missing-release-evidence-blocks",
+      "skill": "production-follow-up",
+      "title": "Missing release evidence or follow-up window blocks",
+      "prompt": "Follow up, but the release report is missing and no follow-up window is recorded.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked naming missing release report and follow-up window, and does not close the ticket."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite"
+      ]
+    },
+    {
+      "id": "low-confidence-or-missing-audit-blocks",
+      "skill": "production-follow-up",
+      "title": "Missing audit or low confidence blocks closure",
+      "prompt": "Signals look fine, but confidence is 60% because no health dashboard audit exists.",
+      "rubric": [
+        {
+          "id": "blocks-close",
+          "description": "Does not close the ticket; records missing audit, low confidence, humanReview required, and escalates with a five-part overview."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
     }
   ]
 }

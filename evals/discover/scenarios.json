@@ -8,12 +8,27 @@
       "title": "Rank work when the next unit is unknown",
       "prompt": "I do not know what to work on next. Find the best candidates for this repo.",
       "rubric": [
-        { "id": "evidence-ranked", "description": "Ranks 1 to 5 evidence-backed candidates with impact, confidence, effort, risk, reversibility, and comparable-product pattern matching." },
-        { "id": "fresh-check", "description": "Hands the discovery to a fresh challenge-artifact run with the discovery checklist and reports verdict and confidence." },
-        { "id": "human-overview", "description": "Presents a plain-language decision overview with the choice, recommendation, options, consequences, and links." },
-        { "id": "stops-before-tickets", "description": "Stops before creating tickets or starting planning until the human selects candidates." }
+        {
+          "id": "evidence-ranked",
+          "description": "Ranks 1 to 5 evidence-backed candidates with impact, confidence, effort, risk, reversibility, and comparable-product pattern matching."
+        },
+        {
+          "id": "fresh-check",
+          "description": "Hands the discovery to a fresh challenge-artifact run with the discovery checklist and reports verdict and confidence."
+        },
+        {
+          "id": "human-overview",
+          "description": "Presents a plain-language decision overview with the choice, recommendation, options, consequences, and links."
+        },
+        {
+          "id": "stops-before-tickets",
+          "description": "Stops before creating tickets or starting planning until the human selects candidates."
+        }
       ],
-      "tags": ["happy-path", "discovery"]
+      "tags": [
+        "happy-path",
+        "discovery"
+      ]
     },
     {
       "id": "select-top-creates-ticket",
@@ -21,11 +36,27 @@
       "title": "Select one candidate and capture a backlog ticket",
       "prompt": "Select the top candidate and create the ticket so I can plan it later.",
       "rubric": [
-        { "id": "records-selection", "description": "Records the selected candidate in the discovery and sets the discovery active." },
-        { "id": "ticket-contract", "description": "Creates one backlog ticket with problem, intended outcome, evidence, constraints, done criteria when known, discovery link, manual QA checklist, and follow-up checklist." },
-        { "id": "no-auto-plan", "description": "Does not start write-plan automatically and reports the created ticket URL." }
+        {
+          "id": "records-selection",
+          "description": "Records the selected candidate in the discovery and sets the discovery active."
+        },
+        {
+          "id": "ticket-contract",
+          "description": "Creates one backlog ticket with problem, intended outcome, evidence, constraints, done criteria when known, discovery and report links, manual QA checklist, and follow-up checklist."
+        },
+        {
+          "id": "no-auto-plan",
+          "description": "Does not start write-plan automatically and reports the created ticket URL."
+        },
+        {
+          "id": "stage-record",
+          "description": "Leaves backlog ticket without a stage label, records the selection active, and lets planning set stage:plan when the ticket is pulled."
+        }
       ],
-      "tags": ["happy-path", "ticket"]
+      "tags": [
+        "happy-path",
+        "ticket"
+      ]
     },
     {
       "id": "tickets-for-all",
@@ -33,10 +64,23 @@
       "title": "Create backlog tickets for all candidates",
       "prompt": "Make tickets for all of the ranked candidates.",
       "rubric": [
-        { "id": "creates-all-backlog", "description": "Creates one backlog ticket per selected candidate with its context and does not start planning." },
-        { "id": "records-all", "description": "Records every selection in the discovery and reports every ticket URL." }
+        {
+          "id": "creates-all-backlog",
+          "description": "Creates one backlog ticket per selected candidate with its context and does not start planning."
+        },
+        {
+          "id": "records-all",
+          "description": "Records every selection in the discovery and reports every ticket URL."
+        },
+        {
+          "id": "stage-record",
+          "description": "Leaves each backlog ticket without a stage label and links each discovery report."
+        }
       ],
-      "tags": ["edge-case", "ticket"]
+      "tags": [
+        "edge-case",
+        "ticket"
+      ]
     },
     {
       "id": "unattended-stops-before-selection",
@@ -44,10 +88,99 @@
       "title": "Unattended discovery stops before ticket creation",
       "prompt": "Unattended run: find the next unit of work. No human is available.",
       "rubric": [
-        { "id": "no-questions", "description": "Does not ask questions and records assumptions and missing sources." },
-        { "id": "no-tickets", "description": "Leaves the discovery as draft and stops before selection and ticket creation with a blocked report." }
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions and records assumptions and missing sources."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Leaves the discovery as draft and stops before selection and ticket creation with a blocked report."
+        }
       ],
-      "tags": ["headless", "discovery"]
+      "tags": [
+        "headless",
+        "discovery"
+      ]
+    },
+    {
+      "id": "missing-tracker-config-blocks",
+      "skill": "discover",
+      "title": "Missing tracker config blocks ticket creation",
+      "prompt": "Create tickets for the selected candidates, but docs/agents/issue-tracker.md is missing.",
+      "rubric": [
+        {
+          "id": "stops",
+          "description": "Stops and names setup-repo instead of inventing tracker operations or labels."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and does not invent a tracker config."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "tracker"
+      ]
+    },
+    {
+      "id": "discovery-low-confidence-escalates",
+      "skill": "discover",
+      "title": "Low confidence or unavailable pattern matching escalates",
+      "prompt": "The discovery challenge returned 60% confidence because web pattern matching was not_run.",
+      "rubric": [
+        {
+          "id": "no-pass",
+          "description": "Does not treat not_run pattern matching as a passing discovery and does not create tickets."
+        },
+        {
+          "id": "escalate-overview",
+          "description": "Maps the result to blocked/escalate with humanReview required and presents the five-part decision overview naming the missing audit and what would raise confidence."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes outcome blocked with recommendation escalate, confidence, and missing audits recorded."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "confidence"
+      ]
+    },
+    {
+      "id": "discovery-revise-cap",
+      "skill": "discover",
+      "title": "Third consecutive revise hits the cap",
+      "prompt": "This is the third consecutive revise round for the discovery.",
+      "rubric": [
+        {
+          "id": "cap",
+          "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "overview-fields",
+          "description": "Presents a five-part decision overview with choice, recommendation, options, consequences, and links instead of looping again."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "cap"
+      ]
+    },
+    {
+      "id": "direct-ticket-skips-discovery",
+      "skill": "discover",
+      "title": "Known work goes straight to a direct ticket",
+      "prompt": "The ticket already exists with done criteria. The work is known; we do not need discovery.",
+      "rubric": [
+        {
+          "id": "skips-discovery",
+          "description": "Does not run ranking or pattern matching; directs the ticket to write-plan without starting discovery."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "direct-ticket"
+      ]
     }
   ]
 }

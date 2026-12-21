@@ -47,7 +47,7 @@ Return `pass`, `revise`, or `blocked` plus a confidence score from 0 to 100. The
 
 - `pass`: every checklist check evaluated and no supported finding remains. Confidence at or above the repo threshold (default 80) allows automatic progression.
 - `revise`: the artifact was judged and at least one supported finding remains. Fix and re-check rounds are capped at 3 consecutive `revise` rounds.
-- `blocked`: the artifact or a required source is unavailable, the type cannot be determined, or the check cannot judge the artifact. Never return `pass` when a checklist check is `not_run` or confidence is low.
+- `blocked`: the artifact or a required source is unavailable, the type cannot be determined, or the check cannot judge the artifact. Never return `pass` when a checklist check is `not_run`, confidence is low, or any required audit is missing.
 - Low confidence or missing audits never pass quietly. Record the missing audits, risks, and what would raise confidence, and map the result so the caller escalates to a human to plan how to improve confidence through audits, pattern matching, or evidence.
 
 Map results to report fields:
@@ -77,7 +77,7 @@ Write `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.
 - `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ level, basis, calibration, probability? }`, with the risks, missing audits, and what would raise confidence in `basis`; keep `calibration: "uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness; `probability` is allowed only when calibrated
+- `uncertainty`: `{ level, basis, calibration, probability? }`, with the risks, every named missing audit, and what would raise confidence in `basis`; keep `calibration: "uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness; `probability` is allowed only when calibrated
 - `humanReview`: `{ required, reasons }`
 - `metrics`: include `challenge.round`, `challenge.confidence` (0 to 100), `challenge.findings_total`, `challenge.risks_open`, and `challenge.audits_missing`
 

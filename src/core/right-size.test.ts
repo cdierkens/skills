@@ -97,11 +97,13 @@ describe("personal SDLC map", () => {
       "Tests and edge cases",
       "Security and data safety",
       "judge",
-      "High confidence and high impact: block",
-      "Low confidence and high impact: do not drop; escalate for more audit",
+      "High confidence and high impact: severity `high` or `critical`, disposition `block`",
+      "High confidence and lower impact: severity `medium` or `low`, disposition `fix`",
+      "Low confidence and high impact: disposition `escalate` for more audit, never drop",
+      "Low confidence and low impact: severity `low`, disposition `advisory`, does not block a pass",
       "capped at 3",
       "fix-loop-cap",
-      "routes to `write-spec`",
+      "routes to `write-spec` with the finding ids",
     ]) {
       expect(review).toContain(text);
     }
