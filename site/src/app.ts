@@ -98,6 +98,7 @@ export const App = Html.component({
   head: ({ model }) => [
     Head.title(pageTitle(model.route)),
     HtmlHead.meta({ content: pageDescription(model.route), name: "description" }),
+    HtmlHead.link({ href: "/favicon.svg", rel: "icon", type: "image/svg+xml" }),
     HtmlHead.link({ href: canonicalPageUrl(pagePath(model.route)), rel: "canonical" }),
     HtmlHead.lang("en"),
   ],

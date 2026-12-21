@@ -124,6 +124,12 @@ describe("docs site", () => {
           .find((tag) => tag.includes('rel="canonical"'));
         expect(canonicalTag).toBeDefined();
         expect(canonicalTag).toContain(`href="${expectedCanonical}"`);
+        const iconTag = [...html.matchAll(/<link[^>]*>/g)]
+          .map((match) => match[0])
+          .find((tag) => tag.includes('rel="icon"'));
+        expect(iconTag).toBeDefined();
+        expect(iconTag).toContain('href="/favicon.svg"');
+        expect(iconTag).toContain('type="image/svg+xml"');
         for (const path of navPaths) {
           expect(html).toContain(`href="${path}"`);
         }
@@ -132,6 +138,7 @@ describe("docs site", () => {
         expect(outputHrefs.some((href) => href.startsWith("/docs/"))).toBe(false);
         expect(outputHrefs.some((href) => href.startsWith("../docs/"))).toBe(false);
       }
+      expect(existsSync(join(siteDist, "favicon.svg"))).toBe(true);
     }),
   );
 
