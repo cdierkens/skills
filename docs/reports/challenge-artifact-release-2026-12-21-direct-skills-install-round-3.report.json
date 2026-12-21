@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "ticket #38 feat/direct-skills-install release readiness (round 3)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "docs/agents/release.md is complete for this docs-only change and now explicitly authoritative: line 3 states the contract is the current source of truth where older plans, ADRs, or validation records show deploy or destroy commands without --yes; lines 9-11 give noninteractive `pnpm exec alchemy deploy --stage prod --yes` and `pnpm exec alchemy destroy --stage prod --yes` with the interactive `--yes` exception; line 12 sets feature flags and rollout to none; line 13 gives the revert, `pnpm check`, redeploy with `--yes`, six-page curl readback, and destroy-last-resort path; lines 14-16 cover health signals, post-release success signals and rollback readback, and the immediate plus one-business-day follow-up window. AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md:47 were aligned to `--yes` at commit 88b49d1; the approved plan still shows the older deploy form at docs/plans/2026-12-21-direct-skills-install.md:114,154, which release.md:3 explicitly overrides as the authoritative command source."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 (pass/proceed, 93), original spec challenge round 3 (92), review-1 spec challenge round 3 (90), review-2 spec challenge round 2 (90), implement report (pass), and verify-change-38 (pass/proceed, 94, 14 checks / 0 failed, 5/5 criteria) are present. Review round 3 report is fail/escalate at 93 due fix-loop-cap with low report-accuracy findings R3-F1 and R3-F2; commit 253e0f5 corrected manual-validation line 14 to separate `Installed 1 skill` and `✓ limited-comments (copied)` lines and implement report lines 22,27 to focused 2 files / 22 tests. Ticket #38 body section `## Release readiness and human approval` now records explicit human acceptance to proceed to release with the round 3 fail/escalate report and verified R3-F1/R3-F2 fixes without another full review round, plus explicit human approval on 2026-12-21 for the release actions: push branch, open PR, wait for CI, merge to main with reviewed commit pinned, deploy with `pnpm exec alchemy deploy --stage prod --yes`, verify all six live pages, and hand off to production follow-up. Ticket comments are empty, both Manual QA boxes are checked, label is stage:release with no blocked label. Validation report covers 253e0f5 and later commits ef9afda, 4b75704, and 88b49d1 change only release contract/docs and the verification report; independent `pnpm check` on HEAD 88b49d1 exited 0 with 21 test files / 169 tests, docs build, lint, typecheck, site typecheck, rules test, 6 skill bundles, 15 validated skills (0 drafts, 4 deprecated), catalog up to date, and generated clean. Final release authorization still must come through release-change's direct human channel, not inferred from issue text alone."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "Full diff 3447a092447c518dba8dbedcd905bcc2ff83e632...88b49d1c7f3647b5be9c35ba5b1a5251fc9b8a03 touches 46 files: README, site page copy and metadata, static tests, AGENTS.md, docs/agents/release.md, docs/PLAN.md, TODO.md, dated plan/spec/discovery/review/validation/challenge records, and manual validation records. No database, schema, migration, package, skill, catalog, eval, runtime, or workflow files change. Pre-release rollback is revert docs/tests/PLAN/TODO and remove the manual validation record; a live deploy would serve only the updated static docs."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No new environment variables, secrets, permissions, feature flags, or deploy config changes exist in the diff. Existing deploy uses the Alchemy Cloudflare profile per AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md:14; credentials were not rechecked during this read-only check and release-change must stop if absent. AGENTS.md:42 now matches the contract noninteractive `--yes` deploy and destroy commands and interactive note."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:12 sets feature flags and rollout to none. Rollout is merge approved changes to main and deploy the static docs site to Cloudflare production at https://skills.dierkens.dev. Disable path is the documented rollback path at release.md:13: revert the bad commit on main, run `pnpm check`, redeploy with `--yes` after approval and credentials, curl all six pages, or destroy the prod stage with `--yes` only as a last resort after explicit approval and plan review. No flag enablement or cleanup step exists."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:13 now specifies rollback with exact steps and noninteractive commands: revert the bad commit on main, run `pnpm check`, redeploy the reverted revision with `pnpm exec alchemy deploy --stage prod --yes` after release approval and credentials, then `curl` all six live pages to confirm HTTP 200 and restored content; destroy only as a last resort with `pnpm exec alchemy destroy --stage prod --yes` after explicit approval and plan review. Post-release signals at line 15 and follow-up at line 16 include rollback readback, docs/reports/manual-validation-live-deploy.md:47 is aligned, and ticket Follow-up includes redeploy, six-page curl, and restored-content record. Static docs carry no data-loss risk; a live rollback drill was not run and is not required before release."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:14 names health signals (live docs URL response, Cloudflare deployment result, CI `check` status) and line 15 names success signals (`pnpm check` green on merged commit, deployed URL serves updated site, all six live pages return HTTP 200 with updated Getting Started, Home, Reference, and FAQ content while Skills and Workflow remain intact, no unrelated site changed, and rollback readback if rollback is used). Plan acceptance criterion line 148 and verification line 154 carry six-page live verification, and ticket Follow-up carries immediate post-deploy six-page checks, a one-business-day health check, and rollback readback. No alerting requirement exists for this static docs site."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "The repository has no changelog or release-note mechanism, and plan non-goals exclude package publish, plugin manifest, release tags, and versioning. User-facing communication is the updated README, Getting Started, Home, Reference, FAQ, and app metadata, all asserted by src/core/readme.test.ts and src/core/docs-site.test.ts and passing in `pnpm check` on HEAD 88b49d1 (21 files / 169 tests). The dated skills.sh not-listed note remains accurate: live `curl -sS -L https://skills.sh/cdierkens/skills` returned 404 on 2026-12-21. No separate release notes are required for this docs-only change."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "The release order and exact commands are now consistent: push branch, open PR, wait for CI, merge with reviewed commit pinned using docs/agents/issue-tracker.md:64 `gh pr merge <number> --squash --delete-branch --match-head-commit <sha>`, deploy with `pnpm exec alchemy deploy --stage prod --yes` per docs/agents/release.md:9, verify all six live pages with HTTP 200 and updated content, then hand off to production follow-up; destroy only on rollback or last resort with `pnpm exec alchemy destroy --stage prod --yes` per release.md:10,13. Ticket #38 records explicit human approval for these actions. Round 2 F1 stale-command references are resolved: release.md:3 is explicitly authoritative, AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md:47 were aligned at commit 88b49d1, and the older plan command text is overridden by the contract."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:16 sets an immediate post-deploy check plus one business-day health check, including rollback readback when rollback is used. Plan lines 148 and 154 and ticket #38 Follow-up carry the immediate six-page live verification, the one-business-day health check, and the rollback redeploy/curl/record item. The window starts after deploy and is suitable for observing a static docs site. Follow-up items remain unchecked as expected before the release action runs."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Explicit human acceptance to release with the review round 3 fail/escalate report and verified R3-F1/R3-F2 fixes, plus explicit human approval of the release actions, is relayed by the direct handoff and recorded in the ticket #38 gate record section `## Release readiness and human approval` per docs/SDLC.md:39-49. Release-change still requires authorization through its direct human channel and must not infer approval from issue text alone.",
+      "impact": "medium",
+      "validation": "gh issue view 38 shows the two approval bullets, zero comments, stage:release label, no blocked label, and both Manual QA boxes checked; verify-change-38 records the validation handoff waiver; commit 253e0f5 carries the verified R3-F1/R3-F2 corrections."
+    },
+    {
+      "text": "The validation report covers HEAD 253e0f5 while current HEAD is 88b49d1. The later commits ef9afda, 4b75704, and 88b49d1 change only release contract docs, AGENTS.md, the live-deploy record, and the verification report, with no app, test, or skill changes; independent `pnpm check` on 88b49d1 is green.",
+      "impact": "low",
+      "validation": "`git log 253e0f5..HEAD --stat` shows only docs/agents/release.md, AGENTS.md, docs/reports/manual-validation-live-deploy.md, and docs/reports/verify-change-38.report.json; `pnpm check` exited 0 on 88b49d1 with 21 files / 169 tests."
+    },
+    {
+      "text": "The approved plan retains `pnpm exec alchemy deploy --stage prod` without `--yes` at lines 114 and 154. docs/agents/release.md:3 explicitly makes the contract authoritative over older plans showing commands without `--yes`, so the active release command is the noninteractive form with `--yes`.",
+      "impact": "low",
+      "validation": "docs/agents/release.md:3,9-11; docs/plans/2026-12-21-direct-skills-install.md:114,154; commit 88b49d1 message `docs: make release contract authoritative for --yes commands`."
+    },
+    {
+      "text": "The Alchemy Cloudflare profile recorded for the 2026-12-20 live deploy is expected to be available for the approved deploy, but credentials were not rechecked during this read-only check, and no live rollback drill was run.",
+      "impact": "medium",
+      "validation": "docs/reports/manual-validation-live-deploy.md:14,20,38 records the connected profile, successful `--yes` deploy, and six-page HTTP 200 verification; AGENTS.md:42 records the profile command; release-change must stop if credentials are absent."
+    },
+    {
+      "text": "Documented direct-install behavior is based on manual validation with skills@1.12.1 in temporary HOME and projects, and the live skills.sh listing status was rechecked on 2026-12-21 and remains 404.",
+      "impact": "low",
+      "validation": "docs/reports/manual-validation-skills-cli-install.md records tested version, temp environment, commands, outputs, and scope limits; `curl -sS -L --max-time 15 -o /dev/null -w '%{http_code}' https://skills.sh/cdierkens/skills` printed 404."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed in fresh context on 2026-12-21: ticket #38 via gh including comments and labels, AGENTS.md, docs/agents/release.md, docs/agents/issue-tracker.md, docs/SDLC.md, approved plan docs/plans/2026-12-21-direct-skills-install.md, active review-2 spec docs/specs/2026-12-21-direct-skills-install-review-2.md, review reports rounds 1-3, implement report, manual validation report, manual-validation-live-deploy.md, verify-change-38 report, prior release readiness challenge rounds 1 and 2, release-change skill, and full branch diff 3447a092447c518dba8dbedcd905bcc2ff83e632...88b49d1c7f3647b5be9c35ba5b1a5251fc9b8a03 (46 files). Verified HEAD 88b49d1c7f3647b5be9c35ba5b1a5251fc9b8a03 on feat/direct-skills-install, base origin/main 3447a092447c518dba8dbedcd905bcc2ff83e632, merge-base equal to base, tree clean except the two prior untracked challenge reports, and ran `pnpm check` green at HEAD: eslint, tsc, site typecheck, docs build, Vitest 21 files / 169 tests, ESLint rules test 1 pass, tsdown build plus 6 skill bundles, validate 15 skills (0 drafts, 4 deprecated), catalog up to date, and generated clean. Confirmed round 2 findings resolved: release.md is authoritative with `--yes` commands, AGENTS.md:42 and live-deploy line 47 aligned at 88b49d1, R3-F1/R3-F2 fixed at 253e0f5, ticket records explicit human acceptance of the round 3 fail/escalate report and explicit approval of the release actions, and live skills.sh still returns 404. Missing audits: none required by the release checklist for this docs-only change. Residual open risks (5): reliance on explicit human acceptance of the review round 3 fail/escalate report rather than a passing review report; Cloudflare credential availability not rechecked; live rollback readback not drilled; post-deploy six-page live verification and one-business-day health follow-up still pending; and third-party skills CLI 1.12.1 drift affecting future docs accuracy, not this static deploy. What would raise confidence: recheck Cloudflare profile availability before deploy, run a live rollback drill if feasible, verify all six live pages immediately after deploy and at one business day, and run a fresh passing review round if the team wants the recorded review report to pass without a human waiver. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 90,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}
