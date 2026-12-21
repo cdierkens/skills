@@ -1,6 +1,6 @@
 ---
 title: Direct skills CLI installation review fixes
-status: active
+status: superseded
 date: 2026-12-21
 Supersedes: docs/specs/2026-12-21-direct-skills-install.md
 ---

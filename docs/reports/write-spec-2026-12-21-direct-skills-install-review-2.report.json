@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Approved plan and active review-1 spec are in place; review round 2 partial/revise accepted M1-M5 stay within approved docs/test/evidence scope, so no new human approval is required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 6 passed confidence 93; original spec challenge round 3 passed 92; review-1 spec challenge round 3 passed 90; all with no missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Review-2 spec cites README.md, Getting Started, FAQ, Reference, README/docs-site tests, manual validation report, review round 2 findings, and observed skills@1.12.1 CLI behavior for copy/link defaults, check/update scope auto-detection, and list rejecting --no-telemetry."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Concrete updates mapped for README, Getting Started, FAQ, Reference add/check/update meanings, both tests, and manual validation report; no runtime/package/catalog/workflow changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Six test cases specify boundary-aware code-block and lifecycle sentence assertions, new copy/link/scope/telemetry phrases, aligned FAQ success check, Reference add/check/update full meanings, manual evidence updates, and existing checks remaining green."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Focused Vitest, docs build, pnpm check, and temp-HOME/project manual commands cover default vs --copy entry types, check/update scope auto-detection and -p/-g forcing, list --no-telemetry rejection, and existing lifecycle/listing runs."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "M1-M5 are mechanical documentation/test accuracy fixes within approved plan; M2 documents observed CLI copy/link behavior accurately without changing this repo's behavior or scope."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Manual validation must reconfirm default single-target entry types, check/update auto-detection, -p/-g forcing, and list --no-telemetry rejection at implementation time.",
+      "impact": "medium",
+      "validation": "Spec verification commands run temp-HOME/project checks and update the manual validation report."
+    },
+    {
+      "text": "Interactive TTY prompting is documented from cached skills@1.12.1 source/docs and not exercised in noninteractive validation.",
+      "impact": "low",
+      "validation": "Validation limitations will state interactive prompts were not exercised."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-2 spec challenge round 2 passed at confidence 90 with no findings and no missing audits after fixing round 1. Repo files, tests, cached CLI source, and list failure behavior were verified; implementation, full pnpm check, manual validation refresh, and release remain later-stage work. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 6,
+    "spec.touchpoints": 7,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

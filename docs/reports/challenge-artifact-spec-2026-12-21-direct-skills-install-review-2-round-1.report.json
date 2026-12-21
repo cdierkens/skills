@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:0731e91eac7fdd0bf8e94fb8c283737eb88a9c66",
+  "subject": "docs/specs/2026-12-21-direct-skills-install-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The review round 2 fix spec at docs/specs/2026-12-21-direct-skills-install-review-2.md traces approved plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 and ticket #38 across README.md, site/src/pages/getting-started.ts, site/src/pages/faq.ts, site/src/pages/reference.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, and docs/reports/manual-validation-skills-cli-install.md. It covers accepted findings M1, M2, M3, M4, and M5 from docs/reports/review-change-direct-skills-install-round-2.report.json within approved documentation, static test, and manual validation scope. No required plan scope is dropped, though Reference add-row and interactive update wording gaps remain under findings F1 and F3."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision. It documents observed skills@1.12.1 behavior: single-target explicit installs default to copy and multi-target or detected installs use canonical copies plus symlinks (pipeline.mjs defaultInstallMode and resolveInstallMode; live temp run created a real directory and printed copy mode); --copy forces copy mode; check and update auto-detect project when project skills exist and otherwise global in non-interactive runs with -p/-g forcing scope (update.mjs:666-701, 1964-1968); list rejects --no-telemetry with exit 1 and SKILLS_UNKNOWN_OPTION (list.mjs:10-27, args.mjs:38-41, verified live). The spec explicitly states no repo behavior change and no new human plan approval is required; review-fix revisions within approved plan behavior need no additional plan approval per skills/sdlc/write-spec/SKILL.md:81-85."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited files and sections exist on branch feat/direct-skills-install at HEAD af870482f43af5da15d88b03cb8bc8af48bfbd56: README.md Install for use lines 19-37, site/src/pages/getting-started.ts Install for use and Success check, site/src/pages/faq.ts direct-install section lines 15-33, site/src/pages/reference.ts commands table lines 5-22, src/core/readme.test.ts direct test lines 30-79, src/core/docs-site.test.ts Getting Started/Reference/FAQ tests lines 236-340, 466-492, and 516-600, and docs/reports/manual-validation-skills-cli-install.md. Accepted M2 names site/src/pages/reference.ts:6 in its location, and current reference.ts:6 says `... or --copy for copied files.`; the spec's reference.ts touchpoint lines 35-39 lists only list/check/update/remove meanings and omits the add-row meaning, leaving that cited surface unchanged. See F1. The manual validation touchpoint line 61 also misstates the real directory path and quoted default output. See F2."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No runtime data shapes, types, schemas, storage, or migrations change. Required exact documentation phrases at spec lines 69-83 match the prescribed README replacement sentences after backtick stripping and match plain-text Getting Started/FAQ rendering with HTML escaping of < as &lt;. Simulated the README direct-slice edits: all Data shapes phrases, boundary regexes for the three add lines, and the exact Manage sentence are present. Reference check/update meanings match Data shapes lines 82-83 (though their interactive nuance needs correction under F3). FAQ success check matches Getting Started wording."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-5 map to M1-M5. Focused baseline `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` passes 2 files / 21 tests on HEAD af87048; new assertions target absent new phrases/meanings and would fail before implementation except removal guards. README boundary regexes match the three code-block lines after backtick stripping; exact lifecycle sentence covers bare commands; Getting Started exact code block and FAQ exact add sentence cover the M4 bare commands. Two test-spec defects remain: Test case 2 line 92 requires capitalized `Interactive update prompts for scope` while Data shapes line 75 and the prescribed sentence use lowercase `interactive update prompts for scope` (F4), and Test case 3 line 97 claims FAQ lacks exact sentences although the exact add sentence and scoped R16 phrase already exist at faq.ts:18 and :24 (F5)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Repository commands exist and are valid: `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` reproduced 2 files / 21 tests passing; `pnpm docs:build` and `pnpm check` are package scripts. Verified cached skills@1.12.1 and live temp-HOME/project runs: single-target default `-a claude-code` created real directory `.claude/skills/limited-comments` with SKILL.md, printed `copy → Claude Code`, note title `Installed 1 skill` and `✓ limited-comments (copied)`, and lock lacked installMode; `list --no-telemetry` exited 1 with `Error: [SKILLS_UNKNOWN_OPTION] Unknown option: --no-telemetry`; check/update parse -p/-g/--no-telemetry and resolve project when hasProjectSkills() is true else global for non-interactive/yes runs, while interactive update prompts; list/remove default project. Verification line 112-113 align with observed flags, though line 111's expected output quote needs fixing with F2. Full pnpm check was not re-run because it rebuilds generated outputs; docs/tests only change leaves prior green gate unaffected."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "The spec updates README, Getting Started, FAQ, Reference lifecycle meanings, README/docs-site tests, and docs/reports/manual-validation-skills-cli-install.md, with no generated catalog, shipped skill, eval, package, config, or workflow updates. Rollback reverts this review-fix commit and changes original review-1 spec status to superseded only after this revision passes challenge. Defects: site/src/pages/reference.ts:6 add-row meaning cited by M2 is omitted from the touchpoint (F1), Reference/Data shapes update meaning omits that interactive update prompts for scope while primary docs say it (F3), and the prescribed manual validation entry-type phrase misquotes CLI output and calls the SKILL.md file a directory (F2)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays inside approved plan behavior and ticket #38. Changes are documentation, static tests, and manual validation evidence only, with no runtime, package, catalog, skill, eval, workflow, deploy, DNS, or new product behavior changes. The spec explicitly limits M2 and M5 wording to observed skills@1.12.1 behavior and notes no repo behavior change. Release remains gated on explicit approval and credentials per docs/agents/release.md."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None at spec lines 127-129. No unresolved product, scope, behavior, or hard-to-reverse decision needs routing to write-plan. The findings F1-F5 are mechanical touchpoint, wording, output-quote, and test-rationale defects fixable inside the review-fix spec. Stop points remain explicit for behavior/scope changes, observed CLI contradictions, and release approval or credentials."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-direct-skills-install-review-2.md is a new dated revision with title, status: draft, date: 2026-12-21, and `Supersedes: docs/specs/2026-12-21-direct-skills-install-review-1.md` at lines 1-6. The prior active review-1 spec body is unchanged and remains status: active at HEAD af87048; original spec is superseded. Ticket #38 is OPEN with label stage:review (read via gh) and links prior rounds. No existing challenge report for artifact key 2026-12-21-direct-skills-install-review-2 exists, so this is round 1 and the report path was free before writing. Only this report was written; artifact, repo, and tracker state were not modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-2.md lines 35-39 and site/src/pages/reference.ts:6. Trigger: accepted finding M2 names site/src/pages/reference.ts:6 as one of the public docs surfaces saying `--copy` copies files (listing `--copy for copied files`), and current reference.ts:6 still reads `Install shipped skills without cloning this repo. Add -g for global, -a <agent> for a target, --skill <name> for a subset, --list to preview, or --copy for copied files.` The spec's reference.ts touchpoint changes only list/check/update/remove meanings (and marks list/remove unchanged) but never updates the add-row meaning or its exact assertion in src/core/docs-site.test.ts:478. Consequence: implementing the spec leaves the Reference page still implying copies require `--copy` without stating single-target default copy or multi-target canonical-copy-plus-symlink defaults, so accepted finding M2 is only partially addressed on a cited public surface and will likely be re-raised in review. Fix direction: add a mechanical touchpoint for the `npx skills add cdierkens/skills` meaning, for example `Install shipped skills without cloning this repo. Add -g for global, -a <agent> for a target, --skill <name> for a subset, --list to preview, or --copy to force copied files at every target.`, add it to Data shapes required phrases, and update the Reference test assertion at src/core/docs-site.test.ts:478 accordingly."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-2.md line 61 and verification lines 111-112. Trigger: line 61 says both single-target Claude Code runs create a real directory `.claude/skills/limited-comments/SKILL.md` (not a symlink) and says default printed `copy → Claude Code` and `Installed 1 skill (copied)`. Live skills@1.12.1 output and cached dist/_chunks/output.mjs show the real directory is `.claude/skills/limited-comments` containing `SKILL.md`, and the default output prints summary line `copy → Claude Code`, then note title `Installed 1 skill` with body `✓ limited-comments (copied)` and `→ ./.claude/skills/limited-comments`; there is no contiguous `Installed 1 skill (copied)` line. Consequence: the manual validation report would quote a string the CLI never prints and conflate file and directory, weakening evidence accuracy for M2. Fix direction: reword line 61 to `create a real directory .claude/skills/limited-comments containing SKILL.md (not a symlink); default printed copy → Claude Code and Installed 1 skill with ✓ limited-comments (copied)` and keep the verified lock facts (default locks omit installMode; `--copy` records installMode: \"copy\")."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-2.md line 38, Data shapes line 83, and test case 4 line 100; site/src/pages/reference.ts:9. Trigger: the Reference update meaning required by the spec is `Update installed skills from tracked sources. Auto-detects project when project skills exist, otherwise global; use -p or -g to force scope.` But line 27 of the same spec documents that interactive update prompts for scope, and cached update.mjs resolveUpdateScope only auto-detects when options.yes or !process.stdin.isTTY; in an interactive TTY without flags or -y it prompts for Update scope. Consequence: the Reference page contradicts README/Getting Started/FAQ and the actual CLI for interactive `npx skills update`, leaving an accuracy gap within M5's auto-detection documentation. Fix direction: qualify the Reference update meaning, for example `Update installed skills from tracked sources. Non-interactive runs auto-detect project when project skills exist, otherwise global; interactive runs prompt for scope; use -p or -g to force scope.`, update Data shapes line 83 and the Reference test expectation; check can keep the auto-detect wording because check forces yes/noninteractive behavior."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-2.md test case 2 line 92 and Data shapes line 75. Trigger: line 92 says `include \\`Interactive update prompts for scope\\` casing as needed (\\`interactive update prompts for scope\\` appears in sentence).` Required exact phrase at line 75 and the prescribed README/Getting Started sentence use lowercase `interactive update prompts for scope` (`while interactive update prompts for scope.` after backtick stripping). Consequence: asserting the capitalized string quoted in test case 2 fails against the prescribed page text. Fix direction: state the lowercase phrase `interactive update prompts for scope` once in test case 2, matching Data shapes line 75, and remove the capitalized variant."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-direct-skills-install-review-2.md test case 3 line 97 and code touchpoints line 59. Trigger: line 97 says the FAQ test fails before implementation because FAQ lacks exact sentences/new phrases and old success wording omits content hash/global lock. Current site/src/pages/faq.ts:18 already contains the exact add sentence `Run npx skills add cdierkens/skills for a project install or npx skills add -g cdierkens/skills for a global install.` and line 24 already contains `R16 remains open for other harnesses`, so the add sentence and R16 assertions already pass before implementation; only the new lifecycle sentence, copy/scope/telemetry phrases, and success check fail. Consequence: the TDD failure rationale is inaccurate for those existing strings, repeating the class of rationale defect accepted in review round 1 F3. Fix direction: reword line 97 to say the FAQ test fails before implementation on the missing new lifecycle sentence, copy/scope/telemetry phrases, and aligned success check, and note the exact add sentence and scoped R16 assertion are existing removal guards."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Accepted findings M1-M5 in docs/reports/review-change-direct-skills-install-round-2.report.json and the approved plan define review-fix scope; documentation/test/validation corrections stay within approved plan behavior and need no new human plan approval.",
+      "impact": "low",
+      "validation": "Spec Source lines 12-17 and Change summary line 21 match M1-M5; plan Slice 1 at docs/plans/2026-12-21-direct-skills-install.md:122-157 covers README/site docs/tests/manual validation; skills/sdlc/write-spec/SKILL.md:81-85 allows review-fix revision without new plan approval when scope is unchanged."
+    },
+    {
+      "text": "Cached skills@1.12.1 package source and docs represent the tested CLI version; live validation in the implementation will confirm observations in temp HOME/project.",
+      "impact": "medium",
+      "validation": "Inspected cached skills@1.12.1 dist/_chunks/pipeline.mjs, update.mjs, list.mjs, remove.mjs, args.mjs, output.mjs, discovery.mjs; ran live temp-HOME single-target default install and list --no-telemetry for output, entry type, lock fields, and error code."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Read in fresh context on 2026-12-21: full review-2 spec, superseded review-1 spec, original spec, review round 1 and round 2 reports, ticket #38 via gh, approved plan, plan challenge round 6 (pass/proceed, 93), review-1 spec challenge rounds 1-3 (round 3 pass/proceed, 90), README.md, site/src/pages/getting-started.ts, faq.ts, reference.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, TODO.md, docs/PLAN.md, docs/reports/manual-validation-skills-cli-install.md, and cached skills@1.12.1 dist source. Verified branch HEAD af870482f43af5da15d88b03cb8bc8af48bfbd56 and prior untracked state; built no repo outputs. Reproduced focused `pnpm exec vitest run src/core/readme.test.ts src/core/docs-site.test.ts` (2 files / 21 tests passing). Ran live temp-HOME/project skills@1.12.1 single-target `-a claude-code` default install to confirm real directory entry type, `copy → Claude Code` summary, `Installed 1 skill` note with `limited-comments (copied)`, and lock without installMode; ran `list --no-telemetry` to confirm exit 1 with SKILLS_UNKNOWN_OPTION; inspected update.mjs/list.mjs/remove.mjs/args.mjs/pipeline.mjs/output.mjs for scope auto-detection, -p/-g, --no-telemetry, default copy versus symlink behavior. Missing audits: none required for the spec checklist; no documented calibration exists for this skill version, model, and harness. Residual risks: third-party CLI version drift, interactive TTY prompt path confirmed from source but not exercised live, full pnpm check not re-run because it writes build outputs, and live deployment remains later-stage approval-gated work. Fixing F1-F5 in the spec, then running implementation focused tests and full pnpm check plus refreshed temp-HOME validation, would raise confidence. Confidence 78 is below the default 80 progression threshold."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with medium finding F1 on the omitted Reference add-row wording cited by accepted M2 and low findings F2-F5 on manual validation output quote/directory wording, Reference interactive update scope wording, test casing, and FAQ fail-before rationale.",
+      "Confidence 78 is below the default 80 progression threshold, so the spec is not clear for spec approval or implementation yet."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}
