@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Dierkens Agent Skills">
+  <rect width="128" height="128" rx="28" fill="#1F5C45"/>
+  <path d="M24 38H40C54 38 62 48 62 64C62 80 54 90 40 90H24Z" fill="none" stroke="#F7F5EF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M105 48C102 43 97 40 91 40C81 40 75 45 75 52C75 60 82 62 91 65C100 68 106 71 106 80C106 87 98 91 89 91C82 91 75 88 70 83" fill="none" stroke="#F7F5EF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
