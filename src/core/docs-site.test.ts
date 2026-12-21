@@ -363,7 +363,8 @@ describe("docs site", () => {
     for (const text of [
       deployCommand,
       destroyCommand,
-      "stack prepared; not deployed until an explicit credentialed command",
+      "deployed to Cloudflare on 2026-12-20",
+      "live at https://skills.dierkens.dev",
       "Cloudflare.Website.EffectUI",
       "Node.js 24.11.1",
       "alchemy profile edit --add Cloudflare",
