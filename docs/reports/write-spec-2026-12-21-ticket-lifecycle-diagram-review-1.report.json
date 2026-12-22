@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md is status active with no open questions. Review report docs/reports/review-change-ticket-49-round-1.report.json routed accepted finding F1 through write-spec review-fix mode and confirmed it stays within approved plan behavior and scope, so no new human approval is required. The original spec docs/specs/2026-12-21-ticket-lifecycle-diagram.md was marked superseded after the review-1 revision existed and passed its check."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 report docs/reports/challenge-artifact-plan-2026-12-21-ticket-lifecycle-diagram-round-2.report.json is outcome pass, recommendation proceed, confidence 90, findings_total 0, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified package.json:29 check:generated currently covers only skills drafts and package.json:30 orders docs:build before check:generated; README.md:148, AGENTS.md:40, docs/PLAN.md:181, site/src/pages/reference.ts:22, and skills/engineering/effect-preflight/SKILL.md:69 describe pnpm check coverage; .github/workflows/ci.yml:19 runs pnpm check; focused docs-site suite passes 14 tests before the new test. Review-fix spec challenge round 2 passed with confidence 91, no findings, no missing audits."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact edits: package.json check:generated path list adds site/public/diagrams; README.md, AGENTS.md, docs/PLAN.md, site/src/pages/reference.ts, and skills/engineering/effect-preflight/SKILL.md check-coverage sentences; one new package wiring test in src/core/docs-site.test.ts; no CI, render script, page behavior, CSS, or SVG changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec test case 1 decodes package.json scripts and asserts exact check:generated command covering skills drafts site/public/diagrams plus docs:build present before check:generated; test case 2 keeps existing FAQ and diagram asset tests green at 15 focused tests; test case 3 verifies sdlc-workflow.svg stays byte-identical."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists focused vitest 15 tests, pnpm docs:diagram with clean diagram status, pnpm test, pnpm check ending in check:generated covering site/public/diagrams, and a manual negative check using an output-affecting render-source edit so docs:build regeneration creates the expected tracked SVG diff."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The revision applies only accepted finding F1 and its concrete fix directions from the review report. It makes no product, scope, or behavior decisions and does not touch rejected finding F2."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Updating the public Reference command table and effect-preflight check description keeps all current-state pnpm check descriptions accurate after adding diagram freshness.",
+      "impact": "low",
+      "validation": "Diff docs-site and validation checks remain green."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-1 spec challenge round 2 passed with confidence 91, no findings, and no missing audits after fixing three round 1 findings. Current package scripts, docs, CI, and focused tests were verified; implementation, full pnpm check, browser QA, and release remain later-stage work. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 3,
+    "spec.touchpoints": 7,
+    "spec.confidence": 91,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

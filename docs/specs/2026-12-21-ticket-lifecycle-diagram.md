@@ -1,6 +1,6 @@
 ---
 title: Animated ticket lifecycle diagram on the FAQ code spec
-status: active
+status: superseded
 date: 2026-12-21
 ---
 
