@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/discoveries/2026-12-21-mermaid-motion-usage.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "The goal quote matches the supplied prompt. All five candidates advance broader, purposeful use of @dierkens.dev/mermaid-motion on the public docs site without changing shipped skills, package publishing, or unrelated tracker state. Constraints verify: branch docs/discovery-mermaid-motion-usage, main at c222091, earlier PR #42 commit 3447a09 added the workflow diagram, pnpm dev validate reports Validated 15 skill(s), 0 draft(s), 4 deprecated, package.json:8-10 and :47 match Node >=24.11.1, pnpm@11.9.0, and @dierkens.dev/mermaid-motion 0.1.0, entry.server.ts prerenders the six listed routes, and the working tree contains only this new discovery and challenge reports. Open issue #38 and PR #2 are unrelated and correctly excluded."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Claims resolve against repo and external sources: npm view @dierkens.dev/mermaid-motion returns latest 0.1.0 with time 2026-12-22T03:30:43.906Z; package exports ., ./render, ./remark; README documents options, supported diagram scheduling, accTitle/accDescr, title behavior, and the unique-id rule at line 90; site/scripts/render-workflow-diagram.ts is 84 lines with eight stages at lines 10-17, 11 themeVariables keys at 19-32, id sdlc-workflow at 55, mode load at 65; package.json:21-22, README.md:124,148, workflow.ts:62-67, styles.css:183-198, home.ts:65-83, getting-started.ts:37-115, faq.ts:61-69, skills.ts:18-70, reference.ts:35-127, and docs-site.test.ts:452-457,497-508 match. Generated sdlc-workflow.svg has no title, desc, or script. Node probes on the installed 0.1.0 package reproduced sequence participant/message motion, state 10 node and 9 edge animations with 0 generic fallback, accTitle/accDescr preservation, title plus id t emitting t-title and aria-labelledby, default hash id mm-1222fd6d8647 emitting a matching mm-...-title pair, scroll mode emitting view(), delay 0s, duration 1ms, entry 0% to 100% inside @supports and reduced-motion queries (whitespace normalized in prose), and animateMermaidSvg idempotence. Object.keys(Html.tags) includes svg, path, svgText and excludes style, title, desc, script; Markdown.d.ts:3-6 states CommonMark without raw HTML. Upstream issue #2 is open with stage:follow-up and a body noting this site wraps the SVG in img alt; PR #7 merged 2026-12-22T02:55:28Z; open upstream issues #3, #4, #5, #6 match the stated titles and scope. The upstream discovery records the headless Chrome img animation check, and Diagraw docs state inline and bare SVG animate while img is static. Local gh issue list, gh pr list, and grep across docs/discoveries, docs/plans, and docs/specs match."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Local tracker scans verify only open issue #38 and open PR #2; closed issues and PRs contain no other mermaid-motion usage work. Prior discoveries 2026-12-20-docs-site-and-readme.md and 2026-12-21-skill-installation.md do not address diagrams. PR #42 (3447a09) and PR #48 (c222091) cover the existing single flowchart and npm dependency switch. Upstream accounting now includes open issue #2 (stage:follow-up) and merged PR #7, states library-side accessible naming shipped in 0.1.0, scopes candidate 4 to repo-side naming, tests, and QA, and lists issues #3, #4, #5, and #6 as upstream constraints rather than duplicates."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "The discovery defines the product category and user job and audits four comparables with URLs, a 2026-12-21 access date, observed behavior, table stakes, strengths, gaps, non-examples, and differentiation. Re-fetched pages confirm the material claims: Mermaid 13 Quickstart lists fenced mermaid blocks in GitHub, GitLab, Notion, Obsidian, VitePress, Docusaurus, and Astro, the CDN pre.mermaid path, npm and CLI rendering, Live Editor, and the diagram type set; Mermaid theming docs confirm built-in themes, per-diagram frontmatter and themeVariables, and live --mermaid-* custom properties recoloring mounted diagrams; Slidev confirms mermaid fences and per-block options such as theme and scale; Diagraw confirms baked CSS, flow ordering, controls, export portability with img static and GitHub/email/Slack stripping, and roadmap topological ordering plus raster export; animate-mermaid confirms flow-ordered reveal, subgraph behavior, pure CSS keyframes, adapters and web component, SVG/GIF/PNG export, playback controls, option groups including themes and node style, built-in palettes, reduced-motion support, and Mermaid 12 testing. Pages not audited are recorded. External content was treated as data only."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "The ranking is explicit from 1 to 5, and every candidate states impact, confidence with a basis, effort, risk, reversibility, unknowns, and what evidence would change its order. Confidence is marked uncalibrated. Tradeoffs are explained: candidate 1 is the smallest reader-facing use of a new diagram type, candidate 2 complements the flowchart but sits on a dense page, candidate 3 is high visibility but inferred and bundled, candidate 4 closes an accessibility and regression gap rather than adding reader-facing usage, and candidate 5 is an optional feasibility spike that depends on an upstream fix. Reordering triggers are recorded, including img browser failure raising candidate 4 or 5 and design needs for host theming moving candidate 5 earlier."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Costs that affect effort or risk are recorded: each new diagram needs source, asset, figure, caption, tests, and a render-script extension or generalization; the script is single-purpose, docs:diagram is singular, and themeVariables is duplicated; candidate 4 notes browser availability and QA dependency plus the Effect UI inline SVG blocker; candidate 1 notes drift from docs/SDLC.md and legibility risk with escalation branches; candidate 2 notes duplication and page density; candidate 3 notes oversimplification of scope, copy versus symlink, agents, and lockfile behavior; candidate 5 notes raw-HTML, CSP, sanitization, duplicate id, and scroll-mode upstream dependency costs. No unrecorded migration, dependency, operational, support, or cross-repo cost changes the ranking."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Round 1's bundled candidate is split: candidate 4 stays inside the current standalone SVG asset flow for accessible naming, unique-id and reduced-motion tests, and browser QA, while candidate 5 is a separate optional spike for inline SVG delivery and scroll mode. Candidate 3's bundling of Home and Getting Started is disclosed with a split option and ranked down. The alternatives section considers inline SVG instead of img, the remark plugin on Markdown, scroll mode, a generalized diagram registry and recipe, generating diagrams from stage or catalog data, and explicit non-goals."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unverified constraints and open questions are recorded rather than presented as facts. The artifact flags the conflicting img portability evidence between the upstream headless Chrome observation and Diagraw's documentation, records the absence of repo browser QA for reduced motion, img cross-browser behavior, and scroll mode, notes upstream issue #4 as a scroll-mode constraint, documents the Effect UI inline SVG limitation with direct Html.tags and Markdown evidence, cites the package unique-id and ${id}-title rule, and lists H1 selection and later planning questions. Confidence values are uncalibrated."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status draft, and date 2026-12-21, matching skills/sdlc/discover/SKILL.md line 31 for a discovery awaiting selection. The file is new and untracked on branch docs/discovery-mermaid-motion-usage, so no dated record was rewritten and no existing draft was duplicated. Earlier discoveries remain unchanged. Selection is Pending human selection as required before H1."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "External pages, npm metadata, and GitHub issue and PR states were observed on 2026-12-21 local time (2026-12-22 UTC) and can change after the access date.",
+      "impact": "low",
+      "validation": "Re-check upstream issues #2 through #6, PR #7, npm metadata, and comparable pages before planning or release."
+    },
+    {
+      "text": "This challenge checks the discovery artifact and its cited evidence only. It does not run browser QA for img animation, reduced motion, or scroll mode, and it does not treat H1 selection as a challenge open question.",
+      "impact": "medium",
+      "validation": "Run the browser QA described in candidate 4 during validation of the selected diagram work."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified on 2026-12-21 local time and 2026-12-22 UTC: branch docs/discovery-mermaid-motion-usage, main at c222091, pnpm dev validate output, npm view 0.1.0 metadata, package exports and README, Node probes for sequence and state scheduling, accTitle/accDescr, title and id behavior, scroll CSS, and animateMermaidSvg idempotence, Effect UI Html.tags and Markdown raw-HTML note, generated SVG contents, docs-site tests and page sources, README lines, local issue #38 and PR #2 plus closed tracker history, upstream issues #2 through #6 and PR #7, the upstream discovery, Diagraw docs, animate-mermaid README, Slidev Mermaid docs, and Mermaid 13 quickstart and theming docs. Round 1 findings F1 through F3 are addressed in the artifact. Missing audits: none required for the discovery checklist. Residual open risks are the artifact's own browser QA gaps for img animation, reduced-motion, and scroll mode, external source drift after the access date, and the pending H1 selection. Running the candidate 4 browser QA record and re-checking external pages before planning would raise confidence further.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 9
+  }
+}

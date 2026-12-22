@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/discoveries/2026-12-21-mermaid-motion-usage.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "The goal quote matches the supplied prompt. All five candidates advance broader, purposeful use of @dierkens.dev/mermaid-motion on the public docs site without changing shipped skills, package publishing, or unrelated tracker state. Constraints verify: branch docs/discovery-mermaid-motion-usage, main at c222091, pnpm dev validate reports 15 shipped skills, 0 drafts, 4 deprecated, package.json:8-10 and :47 match Node >=24.11.1, pnpm@11.9.0, and @dierkens.dev/mermaid-motion 0.1.0, and the discovery records only this artifact and no code, deploy, or ticket changes. Open issue #38 and PR #2 are unrelated and correctly excluded."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Most claims verify directly: npm view @dierkens.dev/mermaid-motion returns version 0.1.0 with 0.1.0 published at 2026-12-22T03:30:43.906Z; package.json exports ., ./render, and ./remark; README lines 124 and 148 match; site/scripts/render-workflow-diagram.ts is 84 lines with eight stages, 11 themeVariables keys, id sdlc-workflow, and mode load; site/src/pages/workflow.ts:62-67 embeds the SVG through h.img.attrs; the generated SVG has zero title or desc elements; the cited FAQ, Home, Getting Started, Skills, Reference, routes, entry.server, styles, and docs-site tests resolve; Node probes reproduced sequence participant/message attributes, state 10 nodes and 9 edges with 0 generic fallbacks, accTitle/accDescr preservation, title emission with aria-labelledby, scroll mode view() CSS and reduced-motion query, and animateMermaidSvg idempotence; Html.tags includes svg, path, and svgText but not style, title, desc, or script; Markdown.d.ts documents CommonMark without raw HTML; gh issue list returns only #38 and gh pr list returns only PR #2; the working tree has pre-existing untracked reports. However, F2 shows the title-id probe omits the id option used and misses the README unique-id constraint."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "fail",
+      "evidence": "Local tracker scans and repo searches verify: only issue #38 and PR #2 are open, a grep for mermaid across docs/discoveries, docs/plans, and docs/specs finds only this discovery, prior discoveries do not cover diagrams, and PR #42 (3447a09) plus PR #48 (c222091) cover the single existing flowchart and npm dependency switch. However, F1 shows the upstream issue accounting is incomplete: cdierkens/mermaid-motion has five open issues, including #2 Add accessible names to inline SVG diagrams with stage:follow-up, and PR #7 merged accessible SVG titles and scoped the package to @dierkens.dev on 2026-12-22T02:54:45Z. The artifact lists only open issues #3, #4, #5, and #6 and misses that #2 and PR #7 directly cover the accessible-naming portion of candidate 4 and the inline SVG question."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "The discovery frames the product category and user job and audits four comparables with URLs, a 2026-12-21 access date, observed features, table stakes, strengths, gaps, non-examples, and differentiation. Re-fetched pages confirm the substantive claims: Diagraw docs describe baked SVG stylesheets, flow ordering, controls, export portability with inline and bare SVG animating and img static, GitHub/email/Slack stripping, and roadmap topological ordering plus raster export; animate-mermaid README confirms flow-ordered reveal, subgraph behavior, pure CSS keyframes, adapters and web component, SVG/GIF/PNG export, playback controls, options including themes and node style, built-in palettes, reduced-motion support, and Mermaid 12 testing; Slidev Mermaid docs confirm fenced mermaid blocks and per-block options such as theme and scale; Mermaid 13 theming docs confirm built-in themes, per-diagram configuration, themeVariables, and live --mermaid-* custom properties. Pages not audited are recorded. External content was treated as data only."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "The ranking is explicit from 1 to 5, and every candidate states impact, confidence with a basis, effort, risk, reversibility, unknowns, and what evidence would change its order. Confidence is marked uncalibrated with observed evidence and open design questions. The ranking explains tradeoffs for each position: candidate 1 is the smallest new reader-facing diagram, candidate 2 is higher value but sits on an already dense page, candidate 3 is highly visible but inferred and bundled, candidate 4 improves existing and future diagrams rather than adding new ones, and candidate 5 is enabling work that should follow one or two real diagrams. Candidate-level evidence that would reorder the list is recorded, including browser failure for img animation raising candidate 4 sharply and multiple diagram selections raising candidate 5."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Hidden costs and prerequisites are recorded where they affect effort or risk: each new diagram needs source, asset, figure, caption, tests, and a render-script extension or generalization; candidate 5 covers the single-purpose script, singular docs:diagram command, duplicated theme, deterministic output, and build breakage risk; candidate 4 notes browser availability and QA dependency plus the Effect UI inline SVG blocker; candidate 1 notes diagram drift from docs/SDLC.md and legibility risk with escalation branches; candidate 3 notes potential oversimplification of scope, copy versus symlink, multiple agents, and lockfile behavior. No unrecorded migration, dependency, operational, support, or cross-repo cost changes the ranking."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "fail",
+      "evidence": "The alternatives section considers inline SVG, the remark plugin on Markdown, scroll mode, generating diagrams from stage or catalog data, and explicit non-goals. Candidate 3's bundling of Home and Getting Started is disclosed with a split option and ranks down for it. However, F3 shows candidate 4 still bundles several distinct outcomes in one candidate: accessible naming and regression tests, manual browser QA, an inline SVG feasibility spike, and a scroll-mode usability investigation. The artifact mentions optional scope or a separate follow-up, but does not actually separate the feasibility spike into its own candidate despite it potentially becoming a prerequisite for candidates 1 through 3."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unverified constraints and open questions are recorded rather than dressed up as facts. The artifact flags the conflicting img portability evidence between the upstream headless Chrome observation and Diagraw's documentation, notes the absence of a repo browser QA record for reduced motion, img cross-browser behavior, and scroll mode, records upstream issue #4 as a scroll-mode constraint, marks the Effect UI inline SVG limitation with direct Html.tags and Markdown evidence, and lists H1 selection and later planning questions. Confidence values are marked uncalibrated. F2 covers one documented package constraint that the title-id probe and open question should cite, but the artifact does not present it as settled fact."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status draft, and date 2026-12-21, matching the discover template for a discovery awaiting human selection. The file is new and untracked on branch docs/discovery-mermaid-motion-usage, so no dated record was rewritten and no existing draft was duplicated. Earlier discoveries remain unchanged. Selection is Pending human selection as required before H1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "The upstream issue and duplicate scan omits open issue #2 (stage:follow-up) and merged PR #7, which directly cover accessible SVG naming. The artifact says open upstream issues are #3, #4, #5, and #6, but cdierkens/mermaid-motion actually has five open issues, including #2 titled Add accessible names to inline SVG diagrams. PR #7 added accessible SVG titles and scoped the package to @dierkens.dev, and issue #2 is now in production follow-up. Consequence: H1 and the producer may miss that library-side naming support shipped in 0.1.0 and that an upstream ticket already covers accessible naming and references this repo's img workaround, causing incomplete duplicate accounting or redundant scope in candidate 4. Fix direction: add issue #2 and PR #7 to Signals observed and Duplicates and already-solved work, state that library-side title and accTitle support shipped in 0.1.0 and #2 is in follow-up, and scope candidate 4's remaining work to repo-side diagram naming, tests, QA, and the inline SVG question rather than library API work.",
+      "evidence": "Artifact line 133: 'open issues #3, #4, #5, and #6 covering regression coverage, scroll-mode flow order, public docs/demo with theming recipes, and npm publishing follow-up.' Observed `gh issue list --repo cdierkens/mermaid-motion --state open` returned #6, #5, #4, #3, and #2. `gh issue view 2 --repo cdierkens/mermaid-motion` shows title 'Add accessible names to inline SVG diagrams', createdAt 2026-12-21T19:23:09Z, updatedAt 2026-12-22T03:43:16Z, label stage:follow-up, and body stating the skills docs site wraps its standalone SVG in an img with alt text. `gh pr list --repo cdierkens/mermaid-motion --state all` shows PR #7 'Add accessible SVG titles and scope package to @dierkens.dev' merged 2026-12-22T02:54:45Z. Installed package README lines 54-63, 90, and 119 document accTitle/accDescr and title behavior.",
+      "location": "docs/discoveries/2026-12-21-mermaid-motion-usage.md:133 (also :39)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "The Node probe for the title option reports a title id of t-title without stating the id option that produced it, and the candidate misses the package's documented unique-id rules. Passing title: Ticket flow with no id produces a hash-derived root id and title id, not t-title; t-title appears only when id: t is passed. The package README also states that repeated direct renders of the same source need distinct id values and that explicit root ids reserve the derived ${id}-title id, so foo and foo-title must not be combined in one page. Consequence: candidate 4's planned unique-id tests or open question about assigning ids as diagrams multiply could assert the wrong id shape or overlook a documented collision rule, causing rework. Fix direction: record the exact id passed in the probe or show the default hash-derived output, and cite the README unique-id guidance in candidate 4, updating the open question to the remaining repo design choice.",
+      "evidence": "Artifact line 35: 'Passing `title: \"Ticket flow\"` produced `<title id=\"t-title\">Ticket flow</title>` and `aria-labelledby=\"t-title\"`.' Ran `renderMermaidMotion('flowchart TD\\n  A --> B', { title: 'Ticket flow' })` with the installed 0.1.0 package and observed root id mm-1222fd6d8647, aria-labelledby mm-1222fd6d8647-title, and `<title id=\"mm-1222fd6d8647-title\">Ticket flow</title>`. Re-running with `{ id: 't', title: 'Ticket flow' }` produced aria-labelledby t-title and `<title id=\"t-title\">Ticket flow</title>`. node_modules/@dierkens.dev/mermaid-motion/README.md:90 says: 'Repeat direct renders of the same source in one page with distinct `id` values so root and `<title>` ids stay unique. Explicit root ids also reserve the derived `${id}-title` title id, so do not combine `foo` with `foo-title` in one page.' Artifact line 149 asks how unique ids should be assigned as diagrams multiply.",
+      "location": "docs/discoveries/2026-12-21-mermaid-motion-usage.md:35 (also :97 and :149)"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Candidate 4 bundles several distinct outcomes with different effort, risk, and prerequisites: accessible naming and regression tests for existing and future diagrams, a manual browser QA record for img animation and reduced motion, an inline SVG feasibility spike for Effect UI, and a scroll-mode usability investigation. The artifact calls the latter parts optional scope or a separate follow-up but still presents them as one candidate with a combined effort of small to medium and a trigger that could make the spike a prerequisite for candidates 1 through 3. Consequence: a ticket created from candidate 4 could mix a small local accessibility fix with a feasibility spike that gates other diagram work, obscuring scope and ordering. Fix direction: split candidate 4 into a local accessibility and verification candidate (naming, unique-id and reduced-motion tests, browser QA record) and a separate optional feasibility-spike candidate for inline SVG and scroll mode, then update the ranking and what-would-change-the-ranking notes accordingly.",
+      "evidence": "Artifact lines 97-105: candidate 4 outcome includes accessible names and descriptions, tests for names, unique ids, no script, reduced-motion guard and motion attributes, a manual browser QA record, and, if host CSS theming or scroll mode is wanted, a feasibility spike covering inline SVG in Effect UI and scroll mode before upstream issue #4. Effort line 101 says small for names and tests, medium if the spike is included, and to keep those as explicit optional scope or a separate follow-up. Line 105 says if inline SVG is required for theming or scroll, the feasibility spike becomes a prerequisite for candidates 1 through 3 and should move earlier. The discovery checklist flags a candidate that bundles several unrelated outcomes.",
+      "location": "docs/discoveries/2026-12-21-mermaid-motion-usage.md:95-105"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "External pages, npm metadata, and GitHub issue and PR states were observed on 2026-12-21 local time (2026-12-22 UTC) and can change after the access date.",
+      "impact": "low",
+      "validation": "Re-check upstream issues #2 through #6, PRs #7 through #9, npm metadata, and comparable pages before planning or release."
+    },
+    {
+      "text": "The challenge checks the discovery artifact and its cited evidence only. It does not run browser QA for img animation, reduced motion, or scroll mode, and it does not treat H1 selection as a challenge open question.",
+      "impact": "medium",
+      "validation": "Run the browser QA described in candidate 4 during validation of the selected diagram work."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-21 local time and 2026-12-22 UTC: branch docs/discovery-mermaid-motion-usage, main at c222091, pnpm dev validate output, npm view 0.1.0 metadata, package exports and README, Node probes for sequence and state scheduling, accTitle/accDescr, title and id behavior, scroll CSS, and animateMermaidSvg idempotence, Effect UI Html.tags and Markdown raw-HTML note, generated SVG contents, docs-site tests and page sources, README lines, local issue #38 and PR #2, upstream issues #2 through #6 and PRs #7 through #9, the upstream discovery, Diagraw docs, animate-mermaid README, Slidev Mermaid docs, and Mermaid 13 theming docs. Three medium findings require local edits to upstream duplicate accounting, title-id evidence, and candidate splitting. Missing audits: none required for the discovery checklist. Residual open risks are the artifact's own browser QA gaps for img animation, reduced-motion, and scroll mode, and the pending H1 selection. Fixing F1 through F3 would raise confidence that the discovery is clean for H1 selection.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 80,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 9
+  }
+}
