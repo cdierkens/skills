@@ -608,6 +608,13 @@ describe("docs site", () => {
     expect(svg).toContain("revise, max 3");
   });
 
+  it("renders the feedback link in the site footer", () => {
+    const html = readPage("index.html");
+    expect(html).toContain('href="https://github.com/cdierkens/skills/issues"');
+    expect(html).toContain('data-umami-event="feedback-click"');
+    expect(html).toContain(">Feedback</a>");
+  });
+
   it("renders reference commands, layout, and configured GitHub doc links", () => {
     const html = readPage("reference.html");
     for (const text of [
