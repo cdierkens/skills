@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Traces the active plan: shared LifecycleFigure with the plan's exact alt and caption on Home, Workflow, and FAQ; Home pre replacement; Workflow figure and line 71 removal; .lifecycle-diagram selector migration; 438px track and 68rem collapse; 30rem full bleed (390 - 16 - 2 = 372; 372/404 = 92.1%, matching the plan's ~92%); slice 2 removal of the workflow source and asset plus its tests; README and release-contract updates. Ticket #51 is OPEN with idea and stage:spec and records the plan approval. The plan's DOM-order line 28 still says a paragraph in the Workflow grid, but plan lines 25, 49, 87 and acceptance line 89 say to drop the duplicate lifecycle line, and the spec follows the explicit removal."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revised spec follows the plan's phase model (hidden at 100%, per-element-type reveal durations 320/180/260/220, one shared cycle) and the plan's 390px scale instead of deciding new behavior. The 2000ms pause, 200ms fade, timing function, and 438px/68rem layout are mechanical tuning inside the plan's open parameters ('short reveal fraction', 'keep the pause long', decisions 9 and 13). No product, scope, or behavior decision is made in place of write-plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve at 3e82749: render-diagrams.ts:64-93 diagram entries and :106-134 render/write pipeline; home.ts:70-74 stage line; workflow.ts:62-67 figure and :68-88 stages section with its only paragraph at 70-72; faq.ts:66-74 figure; styles.css:183-204 card/image rules and :206 caption; docs-site.test.ts:211, 475-501, 503-546, 548-559, 561-595; README.md:124,148; docs/agents/release.md:15; package.json:21-22,24,30. The new module site/scripts/loop-diagram-motion.ts and test src/core/loop-diagram-motion.test.ts are real targets (site/tsconfig.json includes scripts; vitest.config.ts:6 includes src/**/*.test.ts)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "F1 and F2. The slot shape is now concrete ({ effect, delayMs: number of milliseconds, tagIndex: start offset }), the attribute token is pinned by the expected draw-0/marker-70/pop-140/rise-210 values, and the root id/title/desc/aria/404x840/data-mm-mode invariants are stated. But the keyframe template contradicts its own startStop definition for the zero-delay slot, and the attribute insertion literal lacks a separator and a rule for offset shifts."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1 and F2. Strong parts: the unit-test values are arithmetically consistent with cycle 2530 (recomputed 2.7668, 12.6482, 9.8814, 5.5336, 15.8103, 8.3004, 16.996, 92.0949), the fixture now has edge draw plus marker, node body, and label slots with asserted data-mm-loop values, the media-block test takes the last style and matches body attributes to rule selectors, and the test path matches vitest.config.ts:6. Remaining: the expected draw-0 string contradicts the startStop formula, and the exact inserted attribute form is neither pinned nor asserted as well-formed. Residual nit: test case 7 still lists a shell git grep as a test, though it now also appears in the verification commands."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands come from the repo: package.json:21 docs:diagram, :30 check, :24 test/vitest. Expected outcomes are concrete: regenerated diagrams leave site/public/diagrams clean, the two named vitest files pass, pnpm check exits 0, git grep after slice 2 matches only historical records (current-state references are README.md:148, render-diagrams.ts:66-67, workflow.ts:65, docs-site.test.ts:505,550, and the asset, all named touchpoints), and browser QA covers two-time captures, reduced motion, and 1280/1024/390 layouts. Browser QA is manual with no command, which is a residual risk, not a missing audit."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state references match: README.md:124 says 'generated SDLC diagrams', README.md:148 names both assets, docs/agents/release.md:15 has two 'both diagram assets' phrases. The spec updates all three, keeps the rollback readback general, lists the regenerated ticket SVG and deleted workflow SVG, and gives per-slice rollback. Generic references (site/src/pages/reference.ts:22, docs/PLAN.md:181, AGENTS.md:40, skills/engineering/effect-preflight/SKILL.md:69) stay true with one asset. ADR 0019 and 0020 already cover the lifecycle and stage labels; no new term or ADR is needed."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Every change traces to plan decisions 1-13 and slices 1-2: the loop post-process, shared figure, three-page adoption, selector migration and grid, narrow-screen padding, test updates, slice 2 removal, README and release contract. Extracting the post-process into site/scripts/loop-diagram-motion.ts and placing its test in src/core are mechanical file-layout choices forced by vitest.config.ts:6. No out-of-plan work found."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is honest at the plan level. F1 and F2 are mechanical contradictions in the spec's emission rules, not missing product, scope, or behavior decisions that need write-plan. The plan's phase model, per-type durations, and 390px scale are followed."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title, status: draft, and date: 2026-12-22 are valid before approval (docs/SDLC.md lists draft). The spec is a new untracked file at 3e82749; git status shows only it and the round 1-2 reports; no dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: spec lines 42, 52, and 126. Trigger: generate the zero-delay slot (draw-0). Consequence: startStop is defined as `0%` when start is 0, and the keyframe template appends another `%`, so the literal algorithm emits `0%%{stroke-dashoffset:1}`, which is invalid CSS, while the expected unit-test string is `0%{stroke-dashoffset:1}`; the implementer must silently correct the spec before the test can pass. Fix direction: define startStop without a trailing percent in the zero case (`0`, keeping `0%,<start>` for the non-zero case) or drop the template's `%`, and keep the expected test string.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:42 (`<startStop>%{<from>}`), :52 (`otherwise 0%`), :126 (`0%{stroke-dashoffset:1}` expected).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:42,52,126"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: spec line 37 (step 5). Trigger: insert the recorded attribute at tagIndex. Consequence: the literal string has no separating space, so inserting it immediately after the tag name yields `<pathdata-mm-loop=\"draw-91\" d=...>` (invalid), and 'in one pass from the recorded indices' does not say how earlier insertions adjust later offsets, so a naive ascending slice loop corrupts later tags; both can pass a substring-based test while breaking the diagram in the browser. Fix direction: insert ` data-mm-loop=\"...\"` (leading space) after the tag name or after its existing whitespace, specify a single left-to-right rebuild with a cursor over slots sorted by tagIndex, and assert a well-formed start tag in the unit test.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:37; site/public/diagrams/ticket-lifecycle.svg edge markup `<g ... data-mm=\"edge\" ...>` and `<path ... class=\"mm-draw\" .../>` shows the space that follows each tag name.",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:37"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan is approved. This is taken from the plan frontmatter status: active and ticket #51's body, which records the human approval on 2026-12-22 and the handoff to write-spec; the approval transcript itself was not available.",
+      "impact": "medium",
+      "validation": "Confirm at the spec gate record."
+    },
+    {
+      "text": "The committed ticket-lifecycle.svg is the current @dierkens.dev/mermaid-motion 0.1.0 output; an upgrade could change the group structure or the duration variables.",
+      "impact": "medium",
+      "validation": "Re-run the structural probe after any mermaid-motion upgrade."
+    },
+    {
+      "text": "The vitest suite and pnpm check could not be run in this isolated worktree because node_modules/vitest/vitest.mjs is missing, and browser QA was not run; all findings are static against the spec and repo sources.",
+      "impact": "low",
+      "validation": "Run pnpm check and the browser QA after a clean install."
+    }
+  ],
+  "openQuestions": [
+    "Should the zero-delay keyframe be `0%` (matching the expected test) with startStop defined as `0`, or should the template drop its percent and startStop keep `0%`?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-22 in the isolated worktree at 3e82749 on feat/51-lifecycle-diagrams: the full revised spec, the round 1 and 2 reports, the active plan, ticket #51 via gh (OPEN, idea and stage:spec, approval recorded), AGENTS.md, docs/SDLC.md, docs/PLAN.md, ADR context, render-diagrams.ts, the home/workflow/faq pages, styles.css, github.ts, docs-site.test.ts, vitest.config.ts, both tsconfigs, README.md, docs/agents/release.md, package.json, the committed ticket-lifecycle.svg and sdlc-workflow.svg, and the installed mermaid-motion README. Ran structural probes on the real SVG (17 edge groups each with one mm-draw and one mm-marker, 11 node groups each with one mm-body, one label group, max --mm-delay 1870ms, max marker 1795ms, cycle 4190ms), recomputed every expected fixture percentage with Node, checked the 390px arithmetic (372/404 = 92.1%), and enumerated current-state sdlc-workflow references. Could not run vitest or pnpm check because node_modules/vitest/vitest.mjs is missing, and did not run browser QA. No audit is named by the spec checklist, so none is missing. Risks: the literal emission defects, the unbuilt loop, browser rendering of the loop, and Linux SVG determinism. What would raise confidence: exact emission rules, a green pnpm check, and the browser QA captures.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "medium-severity findings remain",
+      "low confidence (62, below 80)",
+      "vitest and browser QA could not be run"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 62,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

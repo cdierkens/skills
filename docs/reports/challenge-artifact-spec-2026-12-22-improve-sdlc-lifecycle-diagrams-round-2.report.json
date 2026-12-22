@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "F1. Traced to the plan: shared LifecycleFigure with the plan's alt and caption, three-page adoption, Home pre replacement, Workflow figure plus line 71 removal, selector migration, 438px/68rem grid, 30rem full bleed with the plan's ~92% at 390px (390 - 16 - 2 = 372; 372/404 = 92.1%), docs-site test updates, slice 2 removal, README and release-contract updates. Dropped: plan line 26 puts every animated element on one shared cycle, but spec step 3 rejects mm-marker (present in all 17 edge groups) or, if read as a tolerated list, never loops it, and the data-mm=\"label\" group is never touched. Ticket #51 is OPEN with idea and stage:spec labels."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The round 1 behavior gaps now follow the plan: keyframes end at 100%{<from>} (hidden at 100%, plan line 26), the 390px figure has 372px of image content at ~92% (plan lines 14, 27, 56), and the Workflow replacement drops the lifecycle paragraph exactly. The remaining numbers (320/260ms reveals, 2000ms pause, 200ms fade) are spec-level tuning the plan leaves open ('short reveal fraction', 'keep the pause long'). F1 is a mechanical contradiction with the plan, not a new product decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "F1. Resolved since round 1: render-diagrams.ts:115-130 is scoped to the ticket SVG (line 58), LifecycleFigure has no return annotation matching site/src/github.ts:3, and the Workflow replacement is exact (workflow.ts:62-67 figure, :68-88 section, :70-72 the only paragraph). Still wrong: steps 2-3 scan only data-mm=\"edge\"/\"node\" groups and reject mm-marker, which every edge group contains, and the label group is never scanned or looped."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "F4. The slot shape { effect, delay, childIndex } (line 35) never defines delay's type or unit or what childIndex indexes, and the attribute value <effect>-<delay> (line 37) is only pinned by the expected test names mm-loop-draw-0 and mm-loop-pop-70. Otherwise specified: complete SVG strings in and out with LoopMotionError (line 29), and root id, title, desc, aria attributes, 404x840 dimensions, and data-mm-mode load unchanged (line 138)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F2, F3, F5. Resolved since round 1: the unit test path src/core/loop-diagram-motion.test.ts matches vitest.config.ts:6 and is in the verification command; percentage formatting is exact (toFixed(4): 2.9289, 13.3891, 13.8075, 91.6318); one shared duration, the Home stage-line negative, and join(siteDist, ...) are asserted. Remaining: the media-block assertion (F2), the fixture has no marker or label and never asserts the inserted attributes (F3), and test case 7 lists a shell git grep as a test (F5)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "F1. Commands are real (package.json:21-22 docs:diagram and docs:build, :30 check) and the QA widths match the plan (1280, 1024, 390) with reduced-motion and two-time captures. But 'pnpm docs:diagram exits 0' cannot hold while step 3 rejects every edge's mm-marker, and the two-time capture cannot show a clean cycle while the marker and label animations never reset. The 390px QA now matches the plan's ~92%."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "README.md:124 and :148 and docs/agents/release.md:15 are the current-state references, and the spec names the right replacement intent for each (release.md:15 has two 'both diagram assets' phrases and the spec keeps the rollback readback general). Generated updates (regenerated ticket-lifecycle.svg, deleted sdlc-workflow.svg) and per-slice rollback are included. ADR 0019 and 0020 already cover the lifecycle and stage labels; no new term or ADR is needed."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Every change traces to the approved plan: the loop post-process, the shared figure on three pages, the selector migration and grid, the 390px full bleed (plan decision 13), the test updates, the slice 2 removal, and README and release.md. Extracting the post-process into site/scripts/loop-diagram-motion.ts is a mechanical file-layout choice. No out-of-plan work found."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is honest for plan-level gaps now: the 390px scale (plan decision 13) and the 100%-hidden phase model follow the plan. F1-F5 are mechanical defects in the spec's algorithm, shapes, and tests, not unrecorded product, scope, or behavior decisions that need write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title, status: draft, and date: 2026-12-22 are valid before approval (docs/SDLC.md:164 lists draft). The spec is a new untracked file in the worktree (git status shows only it and the round 1 report); no dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: spec lines 34-35 (withLoopingMotion steps 2-3) and line 126. Trigger: run the post-process on the real site/public/diagrams/ticket-lifecycle.svg. Consequence: all 17 edge segments contain both the mapped <path class=\"mm-draw\"> and a <path class=\"marker mm-marker\">, and step 3 fails on any animated class other than the mapped child (it names mm-marker), so the first edge raises LoopMotionError and pnpm docs:diagram, docs:build, and check cannot pass in slice 1; the single data-mm=\"label\" group (--mm-delay:1202ms, animated by [data-mm=\"label\"]{animation:mm-rise ...}) is never scanned or looped. If the parenthetical is meant as a tolerated list instead, the marker (299ms delay, 180ms duration) and label keep their one-shot animations and never reset, so the plan's clean shared loop still fails and the pause shows orphaned arrowheads and a stuck label. Fix direction: derive one slot per animated element from the style rules (edge .mm-draw from --mm-delay, edge .mm-marker from --mm-marker-delay, node > .mm-body from --mm-delay, label group from --mm-delay), emit a keyframe and rule per slot with the matching per-type duration (320/180/260/220), and keep a fixture that includes a marker and a label.",
+      "evidence": "site/public/diagrams/ticket-lifecycle.svg: 17 <g data-mm=\"edge\" style=\"--mm-delay:...;--mm-marker-delay:...\"> each containing one .mm-draw and one .mm-marker; 11 <g data-mm=\"node\"> each with one .mm-body; one <g data-mm=\"label\" style=\"--mm-delay:1202ms\">; rules [data-mm=\"edge\"] .mm-marker{animation:mm-fade var(--mm-marker-duration) ease-out var(--mm-marker-delay) both} and [data-mm=\"label\"]{animation:mm-rise var(--mm-label-duration) ease-out var(--mm-delay) both}; max --mm-delay 1870ms so cycle 4190ms.",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:34-35,126"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: spec line 125 (ticket asset test) and line 144 (test case 2). Trigger: write the reduced-motion assertion as described. Consequence: the asset already contains @media (prefers-reduced-motion: no-preference){...} for the original rules before the appended <style>, so brace-matching from the first occurrence encloses the original block and a correct implementation fails the test; and data-mm-loop attributes are inserted in the SVG body by step 5, outside any style media block, so 'every data-mm-loop occurrence lies inside the appended media block' is unsatisfiable as written. Fix direction: take the last <style> (or the style text containing mm-loop-), assert it starts with the media opening, brace-match to its end, require every mm-loop- keyframe and rule inside that range, and check each body data-mm-loop attribute has a matching rule there; add a negative fixture with a loop rule outside the block.",
+      "evidence": "site/public/diagrams/ticket-lifecycle.svg style block: the original @media (prefers-reduced-motion: no-preference){ ... } spans style lines 4-17, before the appended style; spec step 5 inserts data-mm-loop on the animated child tags; the round 1 fix direction asked to extract the appended style and brace-match it.",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:125,144"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: spec line 126 (new unit test). Trigger: run the described fixture through the algorithm. Consequence: the fixture edge <g data-mm=\"edge\" style=\"--mm-delay:0ms\"><path class=\"mm-draw\"/></g> has no .mm-marker and there is no label group, so the test passes for an implementation that cannot process the real asset (F1); it also asserts only keyframes and rule bodies, never the inserted data-mm-loop values. Fix direction: build the fixture from real markup (edge group with --mm-delay and --mm-marker-delay plus mm-draw and mm-marker children, a label group, a node with mm-body) and assert each emitted data-mm-loop attribute.",
+      "evidence": "spec line 126; real structure in site/public/diagrams/ticket-lifecycle.svg (edge groups carry --mm-delay and --mm-marker-delay; markers and the label group are animated).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:126"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: spec lines 35 and 37. Trigger: implement the slot builder. Consequence: childIndex is listed in the slot shape but never defined or used, and delay's type is not stated (number of ms or the captured string), so two implementers can produce different shapes; the attribute value format <effect>-<delay> is only pinned by the expected test names mm-loop-draw-0 and mm-loop-pop-70. Fix direction: define delay as a number in milliseconds and either give childIndex a purpose (for example the index of the mapped child in the group) or drop it; state that the attribute token is the integer delay without 'ms'.",
+      "evidence": "spec line 35 ({ effect: \"draw\" | \"pop\", delay, childIndex }), line 37 (data-mm-loop=\"<effect>-<delay>\"), line 126 (mm-loop-draw-0, mm-loop-pop-70).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:35,37"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: spec line 149 (test case 7). Trigger: map the test cases to the test files. Consequence: git grep sdlc-workflow is a shell check, not a vitest test, and the spec's verification commands omit it, so the check that no current-state reference survives slice 2 is neither automated nor listed as verification. Fix direction: move the git grep to the slice 2 verification commands (as the plan does) and keep only the existsSync negative assertion as the test.",
+      "evidence": "spec line 149; plan line 101 (verification: git grep matches only historical records); package.json:24 (test = vitest run).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md:149"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan is approved. This is taken from the plan frontmatter status: active and ticket #51's planning section; the approval transcript itself was not available.",
+      "impact": "medium",
+      "validation": "Confirm at the spec gate record."
+    },
+    {
+      "text": "The committed ticket-lifecycle.svg is the current @dierkens.dev/mermaid-motion 0.1.0 output; a package upgrade could change the animation structure (the plan records this risk).",
+      "impact": "medium",
+      "validation": "Re-run the structural probes after any mermaid-motion upgrade."
+    },
+    {
+      "text": "The vitest suite and pnpm check could not be run in this isolated worktree because node_modules/vitest/vitest.mjs is missing; all findings are static against the spec and repo sources.",
+      "impact": "low",
+      "validation": "Run pnpm check after a clean install or in CI."
+    }
+  ],
+  "openQuestions": [
+    "Should the edge marker and label join the shared loop (one slot each, using --mm-marker-delay), or is there a visual reason to leave them on one-shot animations?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-22 in the isolated worktree at 3e82749 on branch feat/51-lifecycle-diagrams against the revised spec, the approved plan, the round 1 report, ticket #51 via gh (OPEN, idea and stage:spec), docs/SDLC.md, docs/PLAN.md, ADR context, AGENTS.md, site/scripts/render-diagrams.ts, site/src/pages/{home,workflow,faq}.ts, site/src/styles.css, site/src/github.ts, src/core/docs-site.test.ts, vitest.config.ts, tsconfig.json, site/tsconfig.json, README.md, docs/agents/release.md, package.json, the committed ticket-lifecycle.svg and sdlc-workflow.svg, and the installed @dierkens.dev/mermaid-motion README. Ran structural probes over the real SVG (28 delay-bearing groups, 17 edge segments each with one mm-draw and one mm-marker, 11 node segments each with one mm-body, one label group, max --mm-delay 1870ms, cycle 4190ms) and computed the 390px width from the CSS (372/404 = 92.1%). Could not run vitest or pnpm check because node_modules/vitest/vitest.mjs is missing, and did not run browser QA. No audit is named by the spec checklist, so none is missing. Risks: the unbuilt loop implementation, the marker and label behavior in a browser, and the unverified plan approval transcript. What would raise confidence: a loop covering every animated element, a discriminating media-block test, a real-markup fixture, and a green pnpm check.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding",
+      "low confidence (50, below the 80 threshold)"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 50,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5
+  }
+}
