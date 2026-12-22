@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #49 review-fix 1",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md is active; review-fix spec docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md is active after challenge round 2 passed at confidence 91, superseding docs/specs/2026-12-21-ticket-lifecycle-diagram.md. Ticket #49 was open with stage:implement. Working tree changes were limited to the spec touchpoints; pre-existing untracked reports from earlier ticket work were left untouched."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 passed with recommendation proceed, confidence 90, findings_total 0, audits_missing 0. Review-fix spec challenge round 2 passed with recommendation proceed, confidence 91, findings_total 0, audits_missing 0 after round 1 findings were fixed."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added the spec test 'enforces diagram asset freshness after the docs build' to src/core/docs-site.test.ts before implementation and ran pnpm vitest run src/core/docs-site.test.ts. Result before code: 1 failed and 14 passed. The failure was the exact check:generated command assertion because the script still covered only skills drafts."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementation, pnpm vitest run src/core/docs-site.test.ts passed 15 tests. pnpm check passed lint (after fixing one dot-notation lint error), typecheck, site typecheck, docs:build, 21 test files and 171 tests plus the ESLint rule test, build, validate (15 skills, 0 drafts, 4 deprecated), catalog check, and check:generated covering skills drafts site/public/diagrams."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm docs:diagram exited 0 and git status --porcelain -- site/public/diagrams stayed empty, so both SVGs remain byte-identical. Manual negative check: temporarily changed the ticket lifecycle source label to 'revise, max 4', ran pnpm docs:build, and pnpm check:generated exited 1 with ' M site/public/diagrams/ticket-lifecycle.svg'; restoring the source and rerunning pnpm docs:diagram returned the tree to clean. pnpm check exited 0 on the committed tree."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed exactly the spec touchpoints: package.json check:generated path list; pnpm check descriptions in README.md:148, AGENTS.md:40, docs/PLAN.md:181, site/src/pages/reference.ts:22, and skills/engineering/effect-preflight/SKILL.md:69; and one package wiring test in src/core/docs-site.test.ts. No diagram content, FAQ copy, CSS, render script behavior, CI, generated SVG bytes, push, PR, or unrelated tracker changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "check:generated also fails on any uncommitted change under skills/ or drafts/, which is pre-existing behavior; during implementation pnpm check therefore fails until the changes are committed.",
+      "impact": "low",
+      "validation": "pnpm check passed after committing the implementation at 2c56bd0."
+    },
+    {
+      "text": "Manual browser QA from the original ticket remains deferred to verify-change.",
+      "impact": "medium",
+      "validation": "Run the ticket Manual QA checks before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan and review-fix spec challenges passed with confidence 90 and 91 and no missing audits. The focused test failed before implementation for the expected reason and passed after; focused suite passed 15 tests; full pnpm check passed; diagram freshness negative check failed as expected and the tree was restored clean. Residual risk is unrun browser QA from the original ticket. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 171,
+    "implement.files_changed": 7,
+    "implement.fix_round": 1,
+    "implement.confidence": 91,
+    "implement.audits_missing": 0
+  }
+}
