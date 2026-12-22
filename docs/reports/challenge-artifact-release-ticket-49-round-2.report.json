@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #49 release",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "fail",
+      "evidence": "The contract exists and is complete on its face: release action is deploy the docs site plus merge approved changes to main (docs/agents/release.md:5), environments are Cloudflare production for site/ at https://skills.dierkens.dev plus main (line 6), commands are `pnpm check` and `pnpm exec alchemy deploy --stage prod --yes` with destroy only after approval (lines 7-11), no feature flags (line 12), rollback (line 13), health signals (line 14), post-release success signals (line 15), and the immediate plus one-business-day follow-up window (line 16). The plan matches the commands, environments, flag state, rollback steps, and follow-up window. It disagrees with line 15's page list: the contract says Getting Started, Home, Reference, and FAQ content is updated while Skills and Workflow remain intact, but this branch changes only site/src/pages/faq.ts and site/src/pages/reference.ts among the six pages (git diff --stat origin/main...HEAD -- site/src/pages), and the plan expects Home, Getting Started, Skills, and Workflow unchanged (F1)."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #49 carries stage:release and no blocked label (gh issue view 49). Plan and original spec were approved by the human on 2026-12-21; the active review-1 spec is the review-fix revision, which the ticket records as needing no new approval because it stays inside approved plan behavior (docs/SDLC.md:104 routes accepted findings to write-spec review-fix mode). Plan challenge round 2 is pass/proceed at 90 and review-fix spec challenge round 2 is pass/proceed at 91 (reports present under docs/reports). Latest review is round 3 pass/proceed at 95 with 0 missing audits; validation is pass/proceed at 92 with 0 missing audits; both Manual QA items were confirmed by the human on 2026-12-22. Release tip 861eadd differs from the validated d2d7e52 only in docs/reports/verify-change-ticket-49.report.json (git diff --stat d2d7e52..HEAD)."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "No database, schema, or data migration. The change is the diagram render script rename and extension, one generated SVG, FAQ and Reference page edits, CSS, tests, the check:generated path addition, and docs/reports records. Deployment replaces static Cloudflare Worker assets, and rollback redeploys a reverted revision, so nothing is transformed or lost."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No new environment variables, secrets, permissions, or feature flags: docs/agents/release.md:12 says none, and the diff adds no config surface. Deploy uses the existing Alchemy Cloudflare profile (AGENTS.md:42; docs/reports/manual-validation-live-deploy.md) and site/src/deploy-config.ts targets skills.dierkens.dev through Cloudflare.Website.EffectUI (alchemy.run.ts). Credentials were not rechecked in this read-only check (assumption)."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No flags or staged rollout: docs/agents/release.md:12 and the plan say none. Rollout is merge to main plus one deploy of the static docs site. The disable path is the documented rollback: revert, `pnpm check`, redeploy after approval, six-page curl readback, and destroy only as a last resort with approval and plan review."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "The rollback path matches docs/agents/release.md:13: revert the bad commit on main, run `pnpm check`, redeploy the reverted revision after release approval and credentials, curl all six pages to confirm restored content, and destroy the prod stage only as a last resort with explicit approval. The site is static, so no data is lost. The path reuses the deploy the release exercises, and no separate drill is planned (risk). The missing diagram-asset assertion in the rollback readback is assessed under release-observability (F2)."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Improved and partly verified: the plan now records six-page HTTP status and content type, per-page content, the ticket SVG with content-type and body assertions, and an unrelated-page check. Live checks on 2026-12-22 confirm all six pages return exactly '200 text/html', that /diagrams/ticket-lifecycle.svg currently returns '200 text/html' from the SPA fallback like a nonexistent path, and that the committed site/public/diagrams/ticket-lifecycle.svg contains data-mermaid-motion=\"true\", four mm-draw occurrences, ticket-lifecycle-title, and no <script, so the planned assertions are meaningful and satisfiable. Remaining gaps: (1) /diagrams/sdlc-workflow.svg is never checked even though the contract says Workflow remains intact and the same render script produces both assets (F2); (2) the Getting Started assertion 'stage/deprecated content' is not executable because the page has the deprecated count sentence and no stage content (F3); (3) 'Confirm no unrelated page changed' has no pre-deploy baseline, so an unrelated change that preserves the asserted strings would go unnoticed (F4)."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "The repository has no changelog or release-note mechanism, and the release contract does not require one. User-facing communication ships with the site: the new FAQ figure and figcaption and the updated Reference command description; the README diagram note is part of the change. No package, version, or tag is published."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Round 1 F1 is resolved: the plan now puts the human release approval gate at step 2, before the squash merge (step 3) and the deploy (step 5), with an explicit 'no production or tracker state changes before approval' and an overview naming the ticket, merge SHA, deploy command, no-flag rollout, and rollback. The merge command `gh pr merge --squash --delete-branch --match-head-commit <sha>` is valid and pins the approved head; the deploy command matches docs/agents/release.md:9 exactly; step 4 runs `pnpm check` on the merged commit (package.json:30); the PR references #49 without closing keywords per docs/SDLC.md:169. CI runs on pull_request (.github/workflows/ci.yml), so the step 1 CI requirement is executable."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan step 7 carries docs/agents/release.md:16's immediate post-deploy check plus one business-day health check, starting after the deploy. That window is suitable for a static docs site. The exact signals for the business-day check are not spelled out (risk), but the window length and start are explicit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "The release contract's post-release page list and the plan's expected page changes disagree, and the plan resolves it silently. Trigger: the operator runs the step 6 readback and finds Getting Started and Home unchanged while docs/agents/release.md:15 names them as updated. Consequence: either a false release failure or an ignored contract signal, and the approval overview does not tell the human which interpretation applies. Fix direction: reconcile before the gate, either update the contract's success signal to be change-relative (all six pages 200; pages changed by this release serve their updated content; every other page stays intact) or state explicitly in the plan that Getting Started and Home are expected unchanged for #49 and have the human accept that reading.",
+      "evidence": "docs/agents/release.md:15 ('curl all six pages returns HTTP 200 with updated Getting Started, Home, Reference, and FAQ content while Skills and Workflow remain intact'); the line was introduced in 339724a (docs: document direct skills CLI installation (#43)), which changed exactly those four site pages; git diff --stat origin/main...HEAD -- site/src/pages shows only faq.ts and reference.ts for this branch; release plan step 6 expects Reference and FAQ changed and the other four intact.",
+      "location": "release plan step 6; docs/agents/release.md:15"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Diagram asset coverage is asymmetric. Trigger: the deployed site drops or corrupts /diagrams/sdlc-workflow.svg, or a rollback follows a diagram failure. Consequence: the Workflow page still shows its h1 so the plan's text check passes, and the rollback readback checks no SVG at all, so a broken diagram can be marked successful or a bad rollback can be marked restored. Fix direction: curl /diagrams/sdlc-workflow.svg and assert 200 image/svg+xml plus a stable token (id=\"sdlc-workflow\", data-mermaid-motion=\"true\", no <script), and include both diagram assets in the rollback readback.",
+      "evidence": "site/src/pages/workflow.ts:62-65 embeds /diagrams/sdlc-workflow.svg; package.json:21-22 renders both diagrams from site/scripts/render-diagrams.ts; live check on 2026-12-22 returns 200 image/svg+xml for the workflow SVG with id=\"sdlc-workflow\", data-mermaid-motion=\"true\", and mm-draw; release plan step 6 checks only ticket-lifecycle.svg; the rollback path curls only six pages.",
+      "location": "release plan step 6 and rollback path"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "The Getting Started readback assertion is not executable as written. Trigger: the operator looks for 'stage' content on /getting-started. Consequence: the check is ambiguous, so the page is either marked unverified or falsely failed while the rest of the readback proceeds. Fix direction: assert exact strings, for example 'Getting started', 'Install for use', and 'Validated N skill(s), 0 draft(s), N deprecated.' (or the install command block).",
+      "evidence": "Release plan step 6 ('Getting Started contains its stage/deprecated content'); site/src/pages/getting-started.ts has the deprecated count sentence at line 133 and no stage content; curl https://skills.dierkens.dev/getting-started on 2026-12-22 shows 'Validated 15 skill(s), 0 draft(s), 4 deprecated.' and no stage:* mentions.",
+      "location": "release plan step 6"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "The 'no unrelated page changed' check has no baseline or method. Trigger: an unrelated page changes in a way that keeps the asserted strings. Consequence: the contract's 'no unrelated site changed' signal is effectively unverified while the plan claims to confirm it. Fix direction: before deploy, save the six page bodies (or sha256 hashes); after deploy, diff them and show only /reference and /faq changed, recording the diff.",
+      "evidence": "Release plan step 6 ('Confirm no unrelated page changed beyond the expected Reference and FAQ content'); docs/agents/release.md:15 lists no unrelated site changed as a success signal; site/src/pages has exactly six routes (faq, getting-started, home, reference, skills, workflow), so a baseline comparison is straightforward.",
+      "location": "release plan step 6"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The release tip 861eadd differs from the validated commit d2d7e52 only in docs/reports/verify-change-ticket-49.report.json; code, tests, and assets are identical.",
+      "impact": "low",
+      "validation": "`git diff --stat d2d7e52..HEAD` shows only that report file (97 insertions)."
+    },
+    {
+      "text": "The Alchemy Cloudflare profile is available on the release machine as recorded for the 2026-12-20 live deploy, but credentials were not rechecked during this read-only check.",
+      "impact": "medium",
+      "validation": "AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md record the connected profile; release-change must stop if credentials are absent."
+    },
+    {
+      "text": "The concurrent feedback-links commit 9e47b49 is not part of this release; the release ships only ticket #49 content at 861eadd.",
+      "impact": "low",
+      "validation": "`git merge-base --is-ancestor 9e47b49 HEAD` exits 1, `git branch -a --contains 9e47b49` shows feedback-links, and the branch is 0 behind and 14 ahead of origin/main at c222091."
+    },
+    {
+      "text": "Release approval is a separate human gate after this readiness check; this report authorizes nothing and performs no push, merge, deploy, destroy, or tracker change.",
+      "impact": "high",
+      "validation": "Ticket #49 has stage:release and no recorded release approval; docs/SDLC.md:124 and release-change require explicit human approval."
+    },
+    {
+      "text": "Ticket stage and release-record updates plus the production-follow-up handoff are owned by release-change and are not enumerated in the release plan.",
+      "impact": "low",
+      "validation": "skills/sdlc/release-change/SKILL.md:26-28,64-65 require the stage label, ticket record, and follow-up handoff; docs/SDLC.md:125-126 records the same."
+    }
+  ],
+  "openQuestions": [
+    "Is docs/agents/release.md:15's page list meant as the pages changed by a release, or as a standing content check for all six pages (F1)?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context check on 2026-12-22 in the isolated worktree at 861eadd: read ticket #49, the approved plan, the active review-1 spec, review rounds 1-3, the validation report, docs/agents/release.md, docs/SDLC.md, AGENTS.md, alchemy.run.ts, site/src/deploy-config.ts, package.json, and the release-change skill; verified a clean tree, 0 behind and 14 ahead of origin/main at c222091, 9e47b49 on feedback-links and not an ancestor, and d2d7e52..861eadd touching only the validation report; curled the six live pages (all 200 text/html), the two diagram paths, and a nonexistent path; checked the site pages and the committed SVG tokens. Missing audits: none required by the release checklist for this docs and tooling change. Risks open: contract page-set interpretation (F1), incomplete diagram and Getting Started readback (F2, F3), no unrelated-page baseline (F4), Cloudflare credentials not rechecked, rollback not drilled, cross-platform SVG determinism exercised only by PR CI, and the one-business-day health check's exact signals undefined. What would raise confidence: reconcile the contract page set, add the workflow SVG and rollback asset assertions, use exact Getting Started strings, capture a pre-deploy baseline, and add a credentials preflight. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 (release contract page expectations) needs disposition before the release gate",
+      "low findings F2-F4 leave parts of the post-deploy and rollback readback incomplete or unexecutable",
+      "release approval itself is a separate human gate after this readiness check; this report does not authorize push, merge, deploy, destroy, or tracker changes"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 84,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}
