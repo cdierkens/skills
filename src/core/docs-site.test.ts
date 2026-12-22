@@ -449,6 +449,34 @@ describe("docs site", () => {
     }),
   );
 
+  it("renders the ticket lifecycle diagram and caption on the FAQ", () => {
+    const html = readPage("faq.html");
+    const section = sectionFor(html, "How does a ticket move through the SDLC?");
+    expect(section).toContain('<figure class="faq-diagram">');
+    expect(section).toContain('src="/diagrams/ticket-lifecycle.svg"');
+    expect(section).toContain(
+      'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
+    );
+    expect(section).toContain(
+      "<figcaption>Ticket lifecycle from backlog to closed. Each owning stage replaces the previous stage label; blocked or low-confidence checks escalate to the human, and the review fix loop caps at 3 rounds.</figcaption>",
+    );
+    const figureIndex = section.indexOf('class="faq-diagram"');
+    const introIndex = section.indexOf(
+      "Tickets move from discover or a direct ticket",
+    );
+    const successIndex = section.indexOf(
+      "Success check: the ticket carries a current stage label",
+    );
+    expect(introIndex).toBeGreaterThan(-1);
+    expect(figureIndex).toBeGreaterThan(introIndex);
+    expect(successIndex).toBeGreaterThan(figureIndex);
+    expect(section).toContain("Backlog tickets have no stage label until planning.");
+    expect(section).toContain("Direct tickets skip discovery.");
+    expect(section).toContain(
+      "Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
+    );
+  });
+
   it("renders workflow stages, decision overviews, confidence, lens review, and reports", () => {
     const html = readPage("workflow.html");
     expect(html).toContain('src="/diagrams/sdlc-workflow.svg"');
@@ -505,6 +533,42 @@ describe("docs site", () => {
     expect(svg).toContain("@keyframes mm-draw");
     expect(svg).toContain("@media (prefers-reduced-motion: no-preference)");
     expect(svg).not.toContain("<script");
+  });
+
+  it("ships the self-contained animated ticket lifecycle diagram asset", () => {
+    const svg = readFileSync(
+      join(siteDist, "diagrams", "ticket-lifecycle.svg"),
+      "utf8",
+    );
+    expect(svg).toContain('id="ticket-lifecycle"');
+    expect(svg).toContain(
+      '<title id="ticket-lifecycle-title">Ticket lifecycle</title>',
+    );
+    expect(svg).toContain(
+      '<desc id="ticket-lifecycle-desc">A ticket moves from Backlog with no stage label',
+    );
+    expect(svg).toContain('aria-labelledby="ticket-lifecycle-title"');
+    expect(svg).toContain('aria-describedby="ticket-lifecycle-desc"');
+    expect(svg).toContain('data-mermaid-motion="true"');
+    expect(svg).toContain('data-mm-mode="load"');
+    expect(svg).toContain('width="404"');
+    expect(svg).toContain('height="840"');
+    expect(svg).toContain("@keyframes mm-draw");
+    expect(svg).toContain("@media (prefers-reduced-motion: no-preference)");
+    expect(svg).not.toContain("<script");
+    for (const label of [
+      "stage:plan",
+      "stage:spec",
+      "stage:implement",
+      "stage:review",
+      "stage:validate",
+      "stage:release",
+      "stage:follow-up",
+    ]) {
+      expect(svg).toContain(label);
+    }
+    expect(svg).toContain('data-ast="n:Blocked"');
+    expect(svg).toContain("revise, max 3");
   });
 
   it("renders reference commands, layout, and configured GitHub doc links", () => {

@@ -180,12 +180,18 @@ li {
   max-width: 58ch;
 }
 
-.workflow-diagram {
+.workflow-diagram,
+.faq-diagram {
   margin: 2rem 0 0;
   text-align: center;
 }
 
-.workflow-diagram img {
+.faq-diagram {
+  margin-bottom: 2rem;
+}
+
+.workflow-diagram img,
+.faq-diagram img {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.9rem;
@@ -195,6 +201,15 @@ li {
   max-width: 100%;
   padding: 1rem;
   width: auto;
+}
+
+.faq-diagram figcaption {
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  margin: 0.75rem auto 0;
+  max-width: 52ch;
+  text-align: center;
 }
 
 .actions {
