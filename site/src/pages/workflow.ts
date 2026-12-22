@@ -1,6 +1,7 @@
 import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
+import { LifecycleFigure } from "../lifecycle-figure";
 
 const stages = [
   {
@@ -59,27 +60,21 @@ export function WorkflowPage<M>(h: Html.H<M>) {
     h.p.class("lede").children(
       "Delivery is a chain of stages that moves one ticket from discovery to production follow-up. Adversarial checks run in fresh context, confidence gates automatic progression, and human stops sit at judgment and authority points.",
     ),
-    h.figure.class("workflow-diagram").children(
-      h.img.attrs({
-        alt: "Eight-stage SDLC workflow: discover and capture, plan, spec, implement, multi-lens review, other validation, release, and production follow-up.",
-        src: "/diagrams/sdlc-workflow.svg",
-      }),
-    ),
-    h.section.children(
-      h.h2("Stages"),
-      h.p(
-        "The lifecycle is: discover/ticket -> plan -> spec -> implement -> multi-lens review -> other validation -> release -> production follow-up.",
-      ),
-      h.div.class("table-wrap").children(
-        h.table(
-          h.thead(h.tr(h.th("Stage"), h.th("Skill"), h.th("Output"), h.th("Human stop"))),
-          h.tbody(
-            stages.map((stage) =>
-              h.tr.key(stage.name).children(
-                h.td(stage.name),
-                h.td(stage.owner),
-                h.td(stage.output),
-                h.td(stage.stop),
+    h.section.class("diagram-grid").children(
+      LifecycleFigure(h),
+      h.div(
+        h.h2("Stages"),
+        h.div.class("table-wrap").children(
+          h.table(
+            h.thead(h.tr(h.th("Stage"), h.th("Skill"), h.th("Output"), h.th("Human stop"))),
+            h.tbody(
+              stages.map((stage) =>
+                h.tr.key(stage.name).children(
+                  h.td(stage.name),
+                  h.td(stage.owner),
+                  h.td(stage.output),
+                  h.td(stage.stop),
+                ),
               ),
             ),
           ),

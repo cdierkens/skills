@@ -1,0 +1,234 @@
+import { Effect, Schema } from "effect";
+
+export class LoopMotionError extends Schema.TaggedError<LoopMotionError>()(
+  "LoopMotionError",
+  { message: Schema.String },
+) {}
+
+export const LOOP_PAUSE_MS = 2000;
+export const LOOP_FADE_OUT_MS = 200;
+
+export const effectDurations = {
+  draw: 320,
+  marker: 180,
+  pop: 260,
+  rise: 220,
+} as const;
+
+type EffectKey = keyof typeof effectDurations;
+
+interface Keyframes {
+  readonly from: string;
+  readonly to: string;
+}
+
+interface Slot {
+  readonly delayMs: number;
+  readonly effect: EffectKey;
+  readonly tagIndex: number;
+}
+
+const keyframeNames: Record<EffectKey, string> = {
+  draw: "mm-draw",
+  marker: "mm-fade",
+  pop: "mm-pop",
+  rise: "mm-rise",
+};
+
+const expectedClasses: Record<EffectKey, readonly string[]> = {
+  draw: ["mm-draw", "marker mm-marker"],
+  marker: ["marker mm-marker"],
+  pop: ["mm-body"],
+  rise: [],
+};
+
+const formatPercent = (value: number): string =>
+  value.toFixed(4).replace(/\.?0+$/, "");
+
+export function withLoopingMotion(
+  svg: string,
+): Effect.Effect<string, LoopMotionError> {
+  return Effect.suspend(() => {
+    const slots = collectSlots(svg);
+    if (slots instanceof LoopMotionError) return Effect.fail(slots);
+    if (slots.length === 0) {
+      return Effect.fail(new LoopMotionError({ message: "no animated elements" }));
+    }
+    const tagIndices = new Set(slots.map((slot) => slot.tagIndex));
+    if (tagIndices.size !== slots.length) {
+      return Effect.fail(new LoopMotionError({ message: "duplicate slot tag" }));
+    }
+    const keyframes: Record<EffectKey, Keyframes> = {
+      draw: { from: "", to: "" },
+      marker: { from: "", to: "" },
+      pop: { from: "", to: "" },
+      rise: { from: "", to: "" },
+    };
+    const effectKeys: readonly EffectKey[] = ["draw", "marker", "pop", "rise"];
+    for (const effect of effectKeys) {
+      const frames = readKeyframes(svg, effect);
+      if (frames instanceof LoopMotionError) return Effect.fail(frames);
+      keyframes[effect] = frames;
+    }
+    const maxDelay = Math.max(...slots.map((slot) => slot.delayMs));
+    const cycle = maxDelay + effectDurations.draw + LOOP_PAUSE_MS;
+    const holdEnd = 100 - (LOOP_FADE_OUT_MS / cycle) * 100;
+    const unique = new Map<string, Slot>();
+    for (const slot of slots) {
+      unique.set(`${slot.effect}-${slot.delayMs}`, slot);
+    }
+    const keyframeCss: string[] = [];
+    const ruleCss: string[] = [];
+    for (const [key, slot] of unique) {
+      const start = (slot.delayMs / cycle) * 100;
+      const revealEnd =
+        ((slot.delayMs + effectDurations[slot.effect]) / cycle) * 100;
+      const startStop = start > 0 ? `0%,${formatPercent(start)}%` : "0%";
+      const { from, to } = keyframes[slot.effect];
+      keyframeCss.push(
+        `@keyframes mm-loop-${key}{${startStop}{${from}}${formatPercent(revealEnd)}%,${formatPercent(holdEnd)}%{${to}}100%{${from}}}`,
+      );
+      ruleCss.push(
+        `[data-mm-loop="${key}"]{animation-name:mm-loop-${key} !important;animation-delay:0s !important;animation-duration:${cycle}ms !important;animation-iteration-count:infinite !important;animation-fill-mode:both !important;animation-timing-function:cubic-bezier(.2,.8,.2,1) !important}`,
+      );
+    }
+    let cursor = 0;
+    let body = "";
+    for (const slot of [...slots].sort((left, right) => left.tagIndex - right.tagIndex)) {
+      body += svg.slice(cursor, slot.tagIndex);
+      body += ` data-mm-loop="${slot.effect}-${slot.delayMs}"`;
+      cursor = slot.tagIndex;
+    }
+    body += svg.slice(cursor);
+    const style = `<style>@media (prefers-reduced-motion: no-preference){${keyframeCss.join("")}${ruleCss.join("")}}</style>`;
+    return Effect.succeed(body.replace("</svg>", `${style}</svg>`));
+  });
+}
+
+function checkAnimatedClasses(
+  svg: string,
+  from: number,
+  to: number,
+  effect: EffectKey,
+): LoopMotionError | undefined {
+  const allowed = expectedClasses[effect];
+  for (const match of svg.slice(from, to).matchAll(/class="([^"]*mm-[^"]*)"/g)) {
+    const value = match[1] ?? "";
+    if (!allowed.includes(value)) {
+      return new LoopMotionError({
+        message: `unmapped animated class ${value}`,
+      });
+    }
+  }
+  return undefined;
+}
+
+function collectSlots(svg: string): LoopMotionError | readonly Slot[] {
+  const slots: Slot[] = [];
+  const groups = [...svg.matchAll(/<g\b[^>]*\bdata-mm="(edge|node|label)"[^>]*>/g)];
+  for (const [index, match] of groups.entries()) {
+    const tag = match[0];
+    const kind = match[1];
+    const segmentStart = (match.index ?? 0) + tag.length;
+    const segmentEnd = groups[index + 1]?.index ?? svg.length;
+
+    if (kind === "label") {
+      const delayMs = readDelay(tag, "--mm-delay");
+      if (delayMs === undefined) {
+        return new LoopMotionError({ message: "label group has no delay" });
+      }
+      slots.push({
+        delayMs,
+        effect: "rise",
+        tagIndex: tagIndexAfterName(svg, match.index ?? 0),
+      });
+      continue;
+    }
+
+    if (kind === "node") {
+      const delayMs = readDelay(tag, "--mm-delay");
+      const child = findChildTag(svg, segmentStart, segmentEnd, "mm-body");
+      if (delayMs === undefined || child instanceof LoopMotionError) {
+        return (
+          child instanceof LoopMotionError
+            ? child
+            : new LoopMotionError({ message: "node group has no delay" })
+        );
+      }
+      const problem = checkAnimatedClasses(svg, segmentStart, segmentEnd, "pop");
+      if (problem) return problem;
+      slots.push({
+        delayMs,
+        effect: "pop",
+        tagIndex: tagIndexAfterName(svg, child.tagStart),
+      });
+      continue;
+    }
+
+    const drawDelay = readDelay(tag, "--mm-delay");
+    const markerDelay = readDelay(tag, "--mm-marker-delay");
+    const draw = findChildTag(svg, segmentStart, segmentEnd, "mm-draw");
+    const marker = findChildTag(svg, segmentStart, segmentEnd, "marker mm-marker");
+    if (
+      drawDelay === undefined ||
+      markerDelay === undefined ||
+      draw instanceof LoopMotionError ||
+      marker instanceof LoopMotionError
+    ) {
+      return new LoopMotionError({ message: "edge group is missing delay or child" });
+    }
+    const problem = checkAnimatedClasses(svg, segmentStart, segmentEnd, "draw");
+    if (problem) return problem;
+    slots.push(
+      { delayMs: drawDelay, effect: "draw", tagIndex: tagIndexAfterName(svg, draw.tagStart) },
+      { delayMs: markerDelay, effect: "marker", tagIndex: tagIndexAfterName(svg, marker.tagStart) },
+    );
+  }
+  return slots;
+}
+
+function findChildTag(
+  svg: string,
+  from: number,
+  to: number,
+  className: string,
+): LoopMotionError | { tag: string; tagStart: number; } {
+  const marker = svg.indexOf(`class="${className}"`, from);
+  if (marker === -1 || marker >= to) {
+    return new LoopMotionError({
+      message: `missing animated element ${className}`,
+    });
+  }
+  const tagStart = svg.lastIndexOf("<", marker);
+  const tagEnd = svg.indexOf(">", marker);
+  if (tagStart < from || tagEnd === -1 || tagEnd >= to) {
+    return new LoopMotionError({
+      message: `malformed animated element ${className}`,
+    });
+  }
+  return { tag: svg.slice(tagStart, tagEnd + 1), tagStart };
+}
+
+function readDelay(tag: string, variable: string): number | undefined {
+  const match = new RegExp(`${variable}:(\\d+)ms`).exec(tag);
+  return match?.[1] === undefined ? undefined : Number(match[1]);
+}
+
+function readKeyframes(
+  svg: string,
+  effect: EffectKey,
+): Keyframes | LoopMotionError {
+  const name = keyframeNames[effect];
+  const match = new RegExp(
+    `@keyframes ${name}\\{from\\{([^}]*)\\}to\\{([^}]*)\\}\\}`,
+  ).exec(svg);
+  if (match?.[1] === undefined || match[2] === undefined) {
+    return new LoopMotionError({ message: `missing keyframes ${name}` });
+  }
+  return { from: match[1], to: match[2] };
+}
+
+function tagIndexAfterName(svg: string, tagStart: number): number {
+  const name = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(svg.slice(tagStart));
+  return name?.[1] === undefined ? tagStart : tagStart + 1 + name[1].length;
+}

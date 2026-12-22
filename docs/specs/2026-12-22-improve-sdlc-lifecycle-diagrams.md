@@ -39,7 +39,7 @@ Behavior:
 
 ```
 @media (prefers-reduced-motion: no-preference){
-@keyframes mm-loop-<effect>-<delay>{<startStop>%{<from>}<revealEnd>%,<holdEnd>%{<to>}100%{<from>}}
+@keyframes mm-loop-<effect>-<delay>{<startStop>{<from>}<revealEnd>%,<holdEnd>%{<to>}100%{<from>}}
 [data-mm-loop="<effect>-<delay>"]{animation-name:mm-loop-<effect>-<delay> !important;animation-delay:0s !important;animation-duration:<cycle>ms !important;animation-iteration-count:infinite !important;animation-fill-mode:both !important;animation-timing-function:cubic-bezier(.2,.8,.2,1) !important}
 }
 ```
@@ -49,7 +49,7 @@ Definitions:
 - `start = delay / cycle * 100`
 - `revealEnd = (delay + effectDurations[effect]) / cycle * 100`
 - `holdEnd = 100 - LOOP_FADE_OUT_MS / cycle * 100`
-- `startStop` is `0,<start>` when `start > 0`, otherwise `0`, so the template's trailing `%` yields `0%` or `0%,<start>%`.
+- `startStop` is `0%` when `start` is 0, otherwise `0%,<start>%`.
 - Percentages format as `value.toFixed(4)` with trailing zeros and a trailing dot stripped (`2.9289`, `13.3891`, `91.6318`, `0`).
 - `<from>` and `<to>` are the extracted declarations verbatim.
 

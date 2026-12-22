@@ -208,7 +208,13 @@ describe("docs site", () => {
     expect(html).toContain("Personal agent skills library");
     expect(html).toContain("Dierkens Agent Skills");
     expect(html).toContain("eight-stage lifecycle");
-    expect(html).toContain("discover/ticket -&gt; plan -&gt; spec -&gt; implement");
+    expect(html).toContain('<figure class="lifecycle-diagram">');
+    expect(html).toContain('class="diagram-grid"');
+    expect(html).toContain(
+      'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
+    );
+    expect(html).toContain("<figcaption>Ticket lifecycle from backlog to closed.");
+    expect(html).not.toContain("discover/ticket -&gt;");
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
@@ -475,7 +481,7 @@ describe("docs site", () => {
   it("renders the ticket lifecycle diagram and caption on the FAQ", () => {
     const html = readPage("faq.html");
     const section = sectionFor(html, "How does a ticket move through the SDLC?");
-    expect(section).toContain('<figure class="faq-diagram">');
+    expect(section).toContain('<figure class="lifecycle-diagram">');
     expect(section).toContain('src="/diagrams/ticket-lifecycle.svg"');
     expect(section).toContain(
       'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
@@ -483,7 +489,7 @@ describe("docs site", () => {
     expect(section).toContain(
       "<figcaption>Ticket lifecycle from backlog to closed. Each owning stage replaces the previous stage label; blocked or low-confidence checks escalate to the human, and the review fix loop caps at 3 rounds.</figcaption>",
     );
-    const figureIndex = section.indexOf('class="faq-diagram"');
+    const figureIndex = section.indexOf('class="lifecycle-diagram"');
     const introIndex = section.indexOf(
       "Tickets move from discover or a direct ticket",
     );
@@ -502,10 +508,15 @@ describe("docs site", () => {
 
   it("renders workflow stages, decision overviews, confidence, lens review, and reports", () => {
     const html = readPage("workflow.html");
-    expect(html).toContain('src="/diagrams/sdlc-workflow.svg"');
+    expect(html).toContain('<figure class="lifecycle-diagram">');
+    expect(html).toContain('class="diagram-grid"');
+    expect(html).toContain('src="/diagrams/ticket-lifecycle.svg"');
     expect(html).toContain(
-      'alt="Eight-stage SDLC workflow: discover and capture, plan, spec, implement, multi-lens review, other validation, release, and production follow-up."',
+      'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
     );
+    expect(html).toContain("<figcaption>Ticket lifecycle from backlog to closed.");
+    expect(html).not.toContain("workflow-diagram");
+    expect(html).not.toContain("The lifecycle is:");
     for (const text of [
       "Discover and capture",
       "write-plan",
@@ -545,17 +556,10 @@ describe("docs site", () => {
     }
   });
 
-  it("ships the self-contained animated workflow diagram asset", () => {
-    const svg = readFileSync(
-      join(siteDist, "diagrams", "sdlc-workflow.svg"),
-      "utf8",
+  it("no longer ships the retired workflow diagram asset", () => {
+    expect(existsSync(join(siteDist, "diagrams", "sdlc-workflow.svg"))).toBe(
+      false,
     );
-    expect(svg).toContain('data-mermaid-motion="true"');
-    expect(svg).toContain('data-mm-mode="load"');
-    expect(svg).toContain('width="168"');
-    expect(svg).toContain("@keyframes mm-draw");
-    expect(svg).toContain("@media (prefers-reduced-motion: no-preference)");
-    expect(svg).not.toContain("<script");
   });
 
   it("ships the self-contained animated ticket lifecycle diagram asset", () => {
@@ -592,6 +596,43 @@ describe("docs site", () => {
     }
     expect(svg).toContain('data-ast="n:Blocked"');
     expect(svg).toContain("revise, max 3");
+    const appended = svg.slice(svg.lastIndexOf("<style>"));
+    expect(
+      appended.startsWith(
+        '<style>@media (prefers-reduced-motion: no-preference){',
+      ),
+    ).toBe(true);
+    const mediaStart = appended.indexOf("{");
+    let depth = 0;
+    let mediaEnd = -1;
+    for (let index = mediaStart; index < appended.length; index += 1) {
+      if (appended[index] === "{") depth += 1;
+      else if (appended[index] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          mediaEnd = index;
+          break;
+        }
+      }
+    }
+    expect(mediaEnd).toBeGreaterThan(mediaStart);
+    const inside = appended.slice(mediaStart, mediaEnd + 1);
+    expect(inside).toContain("mm-loop-");
+    expect(inside).toContain("animation-iteration-count:infinite !important");
+    expect(inside).toContain("animation-delay:0s !important");
+    const durations = [
+      ...inside.matchAll(/animation-duration:(\d+)ms !important/g),
+    ].map((match) => match[1]);
+    expect(durations.length).toBeGreaterThan(0);
+    expect(new Set(durations).size).toBe(1);
+    const loopSlots = [...svg.matchAll(/data-mm-loop="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(loopSlots.length).toBeGreaterThan(0);
+    for (const slot of loopSlots) {
+      expect(inside).toContain(`[data-mm-loop="${slot}"]`);
+    }
+    expect(appended.slice(mediaEnd)).not.toContain("mm-loop-");
   });
 
   it("renders reference commands, layout, and configured GitHub doc links", () => {

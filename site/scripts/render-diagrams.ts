@@ -2,19 +2,12 @@ import { renderMermaidMotion } from "@dierkens.dev/mermaid-motion/render";
 import { NodeServices } from "@effect/platform-node";
 import { Cause, Effect, Exit, FileSystem, Option, Path, Schema } from "effect";
 
+import { withLoopingMotion } from "./loop-diagram-motion";
+
 class DiagramRenderError extends Schema.TaggedError<DiagramRenderError>()(
   "DiagramRenderError",
   { message: Schema.String },
 ) {}
-
-const workflowSource = `flowchart TD
-  discover["1. Discover and capture"] --> plan["2. Plan"]
-  plan --> spec["3. Spec"]
-  spec --> implement["4. Implement"]
-  implement --> review["5. Multi-lens review"]
-  review --> validate["6. Other validation"]
-  validate --> release["7. Release"]
-  release --> followup["8. Production follow-up"]`;
 
 const ticketLifecycleSource = `stateDiagram-v2
   accTitle: Ticket lifecycle
@@ -63,20 +56,6 @@ const themeVariables = {
 
 const diagrams = [
   {
-    fileName: "sdlc-workflow.svg",
-    id: "sdlc-workflow",
-    mermaidConfig: {
-      flowchart: {
-        nodeSpacing: 20,
-        padding: 8,
-        rankSpacing: 20,
-      },
-      theme: "base",
-      themeVariables,
-    },
-    source: workflowSource,
-  },
-  {
     fileName: "ticket-lifecycle.svg",
     id: "ticket-lifecycle",
     mermaidConfig: {
@@ -124,9 +103,13 @@ const program = Effect.gen(function* () {
               mode: "load",
             }),
         });
+        const looped =
+          diagram.id === "ticket-lifecycle"
+            ? yield* withLoopingMotion(svg)
+            : svg;
         yield* fs.writeFileString(
           path.join(outputDir, diagram.fileName),
-          withIntrinsicSize(svg),
+          withIntrinsicSize(looped),
         );
       }),
     { discard: true },
