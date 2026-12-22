@@ -1,6 +1,6 @@
 ---
 title: Animated ticket lifecycle diagram on the FAQ
-status: draft
+status: active
 date: 2026-12-21
 ---
 

@@ -3,8 +3,8 @@
   "skill": "write-plan",
   "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
   "subject": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md",
-  "outcome": "blocked",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "ticket-prerequisites",
@@ -19,7 +19,7 @@
     {
       "id": "frontier-resolved",
       "status": "pass",
-      "evidence": "Planning round 1 asked three human decisions: diagram content, FAQ placement with unchanged prose and figcaption, and centered card visual treatment at natural size. The human answered yes to all three recommendations on 2026-12-21. No frontier questions remain; exact alt and caption copy and all seven stage-state blocked transitions are recorded in the plan."
+      "evidence": "Planning round 1 asked three human decisions: diagram content, FAQ placement with unchanged prose and figcaption, and centered card visual treatment at natural size. The human answered yes to all three recommendations on 2026-12-21. No frontier questions remain; exact alt and caption copy and all seven stage-state blocked transitions are recorded in the plan. The human explicitly approved the plan on 2026-12-21; plan status was set to active and handoff to write-spec was recorded on ticket #49."
     },
     {
       "id": "plan-structure",
@@ -53,14 +53,12 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "Verified ticket #49, discovery reports, repo code, tests, package behavior, and docs on 2026-12-21. Fresh plan challenge round 2 passed all eleven checks with confidence 90, no findings, and no missing audits after round 1 findings F1 through F4 were fixed. Residual risks are unrun browser QA for img animation, reduced motion, and label readability, possible layout drift if exact Mermaid source differs, and deterministic output drift on a future Mermaid or mermaid-motion upgrade. No documented calibration exists for this skill version, model, and harness.",
+    "basis": "Verified ticket #49, discovery reports, repo code, tests, package behavior, and docs on 2026-12-21. Fresh plan challenge round 2 passed all eleven checks with confidence 90, no findings, and no missing audits after round 1 findings F1 through F4 were fixed. The human explicitly approved the plan on 2026-12-21 and the plan was set active. Residual risks are unrun browser QA for img animation, reduced motion, and label readability, possible layout drift if exact Mermaid source differs, and deterministic output drift on a future Mermaid or mermaid-motion upgrade. No documented calibration exists for this skill version, model, and harness.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Plan approval pending"
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "plan.slices": 2,
