@@ -27,6 +27,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261217.1
         version: 5.20261217.1
+      '@dierkens.dev/mermaid-motion':
+        specifier: 0.1.0
+        version: 0.1.0
       '@effect/vitest':
         specifier: ^4.2.1
         version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)))
@@ -45,9 +48,6 @@ importers:
       eslint-plugin-perfectionist:
         specifier: ^5.14.0
         version: 5.14.0(eslint@10.17.0)(typescript@6.0.3)
-      mermaid-motion:
-        specifier: github:cdierkens/mermaid-motion#851fed374d3bc4e632ccdf4559e76bf0985cdf84
-        version: https://codeload.github.com/cdierkens/mermaid-motion/tar.gz/851fed374d3bc4e632ccdf4559e76bf0985cdf84
       tsdown:
         specifier: ^0.23.11
         version: 0.23.11(tsx@4.23.16)(typescript@6.0.3)
@@ -263,6 +263,10 @@ packages:
 
   '@cloudflare/workers-types@5.20261217.1':
     resolution: {integrity: sha512-0Mav2trcrOoKasQhMZ23WjvmwMMRGfM2obbKsn24dWEq6i/75pZHy/4qNLkqrPQZjNG1N02o3zZokwbw74Zdqg==}
+
+  '@dierkens.dev/mermaid-motion@0.1.0':
+    resolution: {integrity: sha512-KZw4ceZz4bniG3ER7s5pSfKyoJlb5Vhd6oIZK8f9Iqe/2uhOIvHtkDQRrzi4kq2/c7YnD5XViSaWe8Ni4OM3Bw==}
+    engines: {node: '>=20'}
 
   '@distilled.cloud/acme@1.0.0-rc.23':
     resolution: {integrity: sha512-RF3fiPyhl+jZIV3R6AEP94chdd5G0JHJap8E4ammY3/GXzQaH8Jmvl5RU8qMSKjOeU8yYjx/pVr+xwSS8ZRGvw==}
@@ -1772,11 +1776,6 @@ packages:
   magic-string@1.5.1:
     resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
 
-  mermaid-motion@https://codeload.github.com/cdierkens/mermaid-motion/tar.gz/851fed374d3bc4e632ccdf4559e76bf0985cdf84:
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/cdierkens/mermaid-motion/tar.gz/851fed374d3bc4e632ccdf4559e76bf0985cdf84}
-    version: 0.1.0
-    engines: {node: '>=20'}
-
   mermaid@13.0.0:
     resolution: {integrity: sha512-0Uk8PJOpT+swi1Pl+tuja0rpeBFNpC8KXNQwFqyBvggxR3ywmM6fA4JJDSJCTjFvPHSjlly7dsuedjHZR4GGIQ==}
     engines: {node: '>=20'}
@@ -2355,6 +2354,13 @@ snapshots:
     optional: true
 
   '@cloudflare/workers-types@5.20261217.1': {}
+
+  '@dierkens.dev/mermaid-motion@0.1.0':
+    dependencies:
+      dom-serializer: 3.2.0
+      domhandler: 6.0.1
+      htmlparser2: 12.0.0
+      mermaid: 13.0.0
 
   '@distilled.cloud/acme@1.0.0-rc.23(effect@4.2.1)':
     dependencies:
@@ -3517,13 +3523,6 @@ snapshots:
   magic-string@1.5.1:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
-
-  mermaid-motion@https://codeload.github.com/cdierkens/mermaid-motion/tar.gz/851fed374d3bc4e632ccdf4559e76bf0985cdf84:
-    dependencies:
-      dom-serializer: 3.2.0
-      domhandler: 6.0.1
-      htmlparser2: 12.0.0
-      mermaid: 13.0.0
 
   mermaid@13.0.0:
     dependencies:
