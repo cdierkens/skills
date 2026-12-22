@@ -610,9 +610,13 @@ describe("docs site", () => {
 
   it("renders the feedback link in the site footer", () => {
     const html = readPage("index.html");
-    expect(html).toContain('href="https://github.com/cdierkens/skills/issues"');
-    expect(html).toContain('data-umami-event="feedback-click"');
-    expect(html).toContain(">Feedback</a>");
+    const footerStart = html.indexOf('<p class="footer-links">');
+    expect(footerStart).toBeGreaterThan(-1);
+    const footerEnd = html.indexOf("</p>", footerStart);
+    const footer = html.slice(footerStart, footerEnd);
+    expect(footer).toContain(`href="${repositoryUrl}/issues"`);
+    expect(footer).toContain('data-umami-event="feedback-click"');
+    expect(footer).toContain(">Feedback</a>");
   });
 
   it("renders reference commands, layout, and configured GitHub doc links", () => {
