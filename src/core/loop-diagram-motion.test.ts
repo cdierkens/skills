@@ -3,22 +3,82 @@ import { Effect } from "effect";
 
 import { withLoopingMotion } from "../../site/scripts/loop-diagram-motion";
 
-const fixture = [
-  '<svg xmlns="http://www.w3.org/2000/svg">',
-  "<style>",
+const keyframes = [
   "@keyframes mm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}",
   "@keyframes mm-fade{from{opacity:0}to{opacity:1}}",
   "@keyframes mm-pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}",
   "@keyframes mm-rise{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}",
-  "</style>",
-  '<g data-mm="edge" style="--mm-delay:0ms;--mm-marker-delay:70ms">',
-  '<path class="mm-draw"/>',
-  '<path class="marker mm-marker"/>',
-  "</g>",
-  '<g data-mm="node" style="--mm-delay:140ms"><g class="mm-body"/></g>',
-  '<g data-mm="label" style="--mm-delay:210ms"></g>',
-  "</svg>",
 ].join("");
+
+const wrap = (body: string, style = keyframes) =>
+  `<svg xmlns="http://www.w3.org/2000/svg"><style>${style}</style>${body}</svg>`;
+
+const edge = (id = "edge0", extra = "") =>
+  `<g data-mm="edge" data-id="${id}" style="--mm-delay:0ms;--mm-marker-delay:70ms"><path class="mm-draw"/>${extra}<path class="marker mm-marker"/></g>`;
+
+const node = (effect = "pop") =>
+  `<g data-mm="node" data-id="node0" data-mm-effect="${effect}" style="--mm-delay:140ms"><g class="mm-body"/></g>`;
+
+const label = (child = "") =>
+  `<g data-mm="label" data-id="label0" style="--mm-delay:210ms">${child}</g>`;
+
+const fixture = wrap(`${edge()}${node()}${label()}`);
+
+const failureCases = [
+  {
+    message: "missing keyframes mm-rise",
+    name: "fails when a keyframe is missing",
+    svg: wrap(label(), keyframes.replace(/@keyframes mm-rise\{[^}]*\}[^}]*\}/, "")),
+  },
+  {
+    message: "group edge0: missing animated element marker mm-marker",
+    name: "fails when an edge lacks its marker",
+    svg: wrap(
+      `<g data-mm="edge" data-id="edge0" style="--mm-delay:0ms;--mm-marker-delay:70ms"><path class="mm-draw"/></g>`,
+    ),
+  },
+  {
+    message: "group node0: missing animated element mm-body",
+    name: "fails when a node lacks its body",
+    svg: wrap(
+      `<g data-mm="node" data-id="node0" data-mm-effect="pop" style="--mm-delay:140ms"></g>`,
+    ),
+  },
+  {
+    message: "group node0: unsupported node effect fade",
+    name: "fails on an unsupported node effect",
+    svg: wrap(node("fade")),
+  },
+  {
+    message: "group message0: unsupported data-mm message",
+    name: "fails on an unknown data-mm group",
+    svg: wrap('<g data-mm="message" data-id="message0"></g>'),
+  },
+  {
+    message: "group label0: unmapped animated class mm-message-text",
+    name: "fails on an animated label child",
+    svg: wrap(label('<text class="mm-message-text"/>')),
+  },
+  {
+    message: "group edge0: multiple animated elements mm-draw",
+    name: "fails on multiple animated children",
+    svg: wrap(
+      `<g data-mm="edge" data-id="edge0" style="--mm-delay:0ms;--mm-marker-delay:70ms"><path class="mm-draw"/><path class="mm-draw"/><path class="marker mm-marker"/></g>`,
+    ),
+  },
+  {
+    message: "group edge0: edge has no draw delay",
+    name: "fails when an edge has no draw delay",
+    svg: wrap(
+      `<g data-mm="edge" data-id="edge0" style="--mm-marker-delay:70ms"><path class="mm-draw"/><path class="marker mm-marker"/></g>`,
+    ),
+  },
+  {
+    message: "no animated elements",
+    name: "fails when there are no animated elements",
+    svg: wrap(""),
+  },
+] as const;
 
 describe("withLoopingMotion", () => {
   it.effect("rewrites every animated element onto one shared cycle", () =>
@@ -46,8 +106,29 @@ describe("withLoopingMotion", () => {
       expect(looped).toContain("animation-delay:0s !important");
       expect(looped).toContain("animation-iteration-count:infinite !important");
       const appended = looped.slice(looped.lastIndexOf("<style>"));
-      expect(appended.startsWith('<style>@media (prefers-reduced-motion: no-preference){')).toBe(true);
-      expect(appended).not.toContain("animation-duration:0ms");
+      expect(
+        appended.startsWith(
+          '<style>@media (prefers-reduced-motion: no-preference){',
+        ),
+      ).toBe(true);
+      for (const match of appended.matchAll(
+        /\[data-mm-loop="[^"]+"\]\{animation-name:(mm-loop-[^ ]+)/g,
+      )) {
+        expect(appended).toContain(`@keyframes ${match[1]}{`);
+      }
+      for (const match of appended.matchAll(/@keyframes (mm-loop-[^{]+)\{/g)) {
+        expect(appended).toContain(`animation-name:${match[1]} `);
+      }
     }),
   );
+
+  for (const testCase of failureCases) {
+    it.effect(testCase.name, () =>
+      Effect.gen(function* () {
+        const error = yield* Effect.flip(withLoopingMotion(testCase.svg));
+        expect(error._tag).toBe("LoopMotionError");
+        expect(error.message).toContain(testCase.message);
+      }),
+    );
+  }
 });

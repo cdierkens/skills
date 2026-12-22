@@ -110,13 +110,14 @@ function checkAnimatedClasses(
   from: number,
   to: number,
   effect: EffectKey,
+  group: string,
 ): LoopMotionError | undefined {
   const allowed = expectedClasses[effect];
   for (const match of svg.slice(from, to).matchAll(/class="([^"]*mm-[^"]*)"/g)) {
     const value = match[1] ?? "";
     if (!allowed.includes(value)) {
       return new LoopMotionError({
-        message: `unmapped animated class ${value}`,
+        message: `group ${group}: unmapped animated class ${value}`,
       });
     }
   }
@@ -125,18 +126,29 @@ function checkAnimatedClasses(
 
 function collectSlots(svg: string): LoopMotionError | readonly Slot[] {
   const slots: Slot[] = [];
-  const groups = [...svg.matchAll(/<g\b[^>]*\bdata-mm="(edge|node|label)"[^>]*>/g)];
+  const groups = [...svg.matchAll(/<g\b[^>]*\bdata-mm="([^"]+)"[^>]*>/g)];
   for (const [index, match] of groups.entries()) {
     const tag = match[0];
-    const kind = match[1];
+    const kind = match[1] ?? "";
+    const id = groupId(tag, index);
     const segmentStart = (match.index ?? 0) + tag.length;
     const segmentEnd = groups[index + 1]?.index ?? svg.length;
 
     if (kind === "label") {
       const delayMs = readDelay(tag, "--mm-delay");
       if (delayMs === undefined) {
-        return new LoopMotionError({ message: "label group has no delay" });
+        return new LoopMotionError({
+          message: `group ${id}: label has no delay`,
+        });
       }
+      const problem = checkAnimatedClasses(
+        svg,
+        segmentStart,
+        segmentEnd,
+        "rise",
+        id,
+      );
+      if (problem) return problem;
       slots.push({
         delayMs,
         effect: "rise",
@@ -146,16 +158,25 @@ function collectSlots(svg: string): LoopMotionError | readonly Slot[] {
     }
 
     if (kind === "node") {
-      const delayMs = readDelay(tag, "--mm-delay");
-      const child = findChildTag(svg, segmentStart, segmentEnd, "mm-body");
-      if (delayMs === undefined || child instanceof LoopMotionError) {
-        return (
-          child instanceof LoopMotionError
-            ? child
-            : new LoopMotionError({ message: "node group has no delay" })
-        );
+      const effect = /data-mm-effect="([^"]*)"/.exec(tag)?.[1] ?? "pop";
+      if (effect !== "pop") {
+        return new LoopMotionError({
+          message: `group ${id}: unsupported node effect ${effect}`,
+        });
       }
-      const problem = checkAnimatedClasses(svg, segmentStart, segmentEnd, "pop");
+      const delayMs = readDelay(tag, "--mm-delay");
+      if (delayMs === undefined) {
+        return new LoopMotionError({ message: `group ${id}: node has no delay` });
+      }
+      const child = findChildTag(svg, segmentStart, segmentEnd, "mm-body", id);
+      if (child instanceof LoopMotionError) return child;
+      const problem = checkAnimatedClasses(
+        svg,
+        segmentStart,
+        segmentEnd,
+        "pop",
+        id,
+      );
       if (problem) return problem;
       slots.push({
         delayMs,
@@ -165,23 +186,51 @@ function collectSlots(svg: string): LoopMotionError | readonly Slot[] {
       continue;
     }
 
+    if (kind !== "edge") {
+      return new LoopMotionError({
+        message: `group ${id}: unsupported data-mm ${kind}`,
+      });
+    }
+
     const drawDelay = readDelay(tag, "--mm-delay");
     const markerDelay = readDelay(tag, "--mm-marker-delay");
-    const draw = findChildTag(svg, segmentStart, segmentEnd, "mm-draw");
-    const marker = findChildTag(svg, segmentStart, segmentEnd, "marker mm-marker");
-    if (
-      drawDelay === undefined ||
-      markerDelay === undefined ||
-      draw instanceof LoopMotionError ||
-      marker instanceof LoopMotionError
-    ) {
-      return new LoopMotionError({ message: "edge group is missing delay or child" });
+    if (drawDelay === undefined) {
+      return new LoopMotionError({ message: `group ${id}: edge has no draw delay` });
     }
-    const problem = checkAnimatedClasses(svg, segmentStart, segmentEnd, "draw");
+    if (markerDelay === undefined) {
+      return new LoopMotionError({
+        message: `group ${id}: edge has no marker delay`,
+      });
+    }
+    const draw = findChildTag(svg, segmentStart, segmentEnd, "mm-draw", id);
+    if (draw instanceof LoopMotionError) return draw;
+    const marker = findChildTag(
+      svg,
+      segmentStart,
+      segmentEnd,
+      "marker mm-marker",
+      id,
+    );
+    if (marker instanceof LoopMotionError) return marker;
+    const problem = checkAnimatedClasses(
+      svg,
+      segmentStart,
+      segmentEnd,
+      "draw",
+      id,
+    );
     if (problem) return problem;
     slots.push(
-      { delayMs: drawDelay, effect: "draw", tagIndex: tagIndexAfterName(svg, draw.tagStart) },
-      { delayMs: markerDelay, effect: "marker", tagIndex: tagIndexAfterName(svg, marker.tagStart) },
+      {
+        delayMs: drawDelay,
+        effect: "draw",
+        tagIndex: tagIndexAfterName(svg, draw.tagStart),
+      },
+      {
+        delayMs: markerDelay,
+        effect: "marker",
+        tagIndex: tagIndexAfterName(svg, marker.tagStart),
+      },
     );
   }
   return slots;
@@ -192,21 +241,34 @@ function findChildTag(
   from: number,
   to: number,
   className: string,
-): LoopMotionError | { tag: string; tagStart: number; } {
-  const marker = svg.indexOf(`class="${className}"`, from);
-  if (marker === -1 || marker >= to) {
+  group: string,
+): LoopMotionError | { tag: string; tagStart: number } {
+  const marker = `class="${className}"`;
+  const first = svg.indexOf(marker, from);
+  if (first === -1 || first >= to) {
     return new LoopMotionError({
-      message: `missing animated element ${className}`,
+      message: `group ${group}: missing animated element ${className}`,
     });
   }
-  const tagStart = svg.lastIndexOf("<", marker);
-  const tagEnd = svg.indexOf(">", marker);
+  const second = svg.indexOf(marker, first + 1);
+  if (second !== -1 && second < to) {
+    return new LoopMotionError({
+      message: `group ${group}: multiple animated elements ${className}`,
+    });
+  }
+  const tagStart = svg.lastIndexOf("<", first);
+  const tagEnd = svg.indexOf(">", first);
   if (tagStart < from || tagEnd === -1 || tagEnd >= to) {
     return new LoopMotionError({
-      message: `malformed animated element ${className}`,
+      message: `group ${group}: malformed animated element ${className}`,
     });
   }
   return { tag: svg.slice(tagStart, tagEnd + 1), tagStart };
+}
+
+function groupId(tag: string, index: number): string {
+  const match = /data-id="([^"]*)"/.exec(tag);
+  return match?.[1] ?? `group ${index}`;
 }
 
 function readDelay(tag: string, variable: string): number | undefined {

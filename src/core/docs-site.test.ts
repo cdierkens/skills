@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { createBuilder } from "vite";
 
 import { siteConfig } from "../../site/src/config";
+import { lifecycleCaption } from "../../site/src/lifecycle-figure";
 
 const root = process.cwd();
 const canonicalUrl = siteConfig.canonicalUrl;
@@ -213,7 +214,8 @@ describe("docs site", () => {
     expect(html).toContain(
       'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
     );
-    expect(html).toContain("<figcaption>Ticket lifecycle from backlog to closed.");
+    expect(html).toContain(`<figcaption>${lifecycleCaption}</figcaption>`);
+    expect([...html.matchAll(/class="lifecycle-diagram"/g)].length).toBe(1);
     expect(html).not.toContain("discover/ticket -&gt;");
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
@@ -486,9 +488,8 @@ describe("docs site", () => {
     expect(section).toContain(
       'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
     );
-    expect(section).toContain(
-      "<figcaption>Ticket lifecycle from backlog to closed. Each owning stage replaces the previous stage label; blocked or low-confidence checks escalate to the human, and the review fix loop caps at 3 rounds.</figcaption>",
-    );
+    expect(section).toContain(`<figcaption>${lifecycleCaption}</figcaption>`);
+    expect([...section.matchAll(/class="lifecycle-diagram"/g)].length).toBe(1);
     const figureIndex = section.indexOf('class="lifecycle-diagram"');
     const introIndex = section.indexOf(
       "Tickets move from discover or a direct ticket",
@@ -514,7 +515,8 @@ describe("docs site", () => {
     expect(html).toContain(
       'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
     );
-    expect(html).toContain("<figcaption>Ticket lifecycle from backlog to closed.");
+    expect(html).toContain(`<figcaption>${lifecycleCaption}</figcaption>`);
+    expect([...html.matchAll(/class="lifecycle-diagram"/g)].length).toBe(1);
     expect(html).not.toContain("workflow-diagram");
     expect(html).not.toContain("The lifecycle is:");
     for (const text of [
@@ -625,14 +627,47 @@ describe("docs site", () => {
     ].map((match) => match[1]);
     expect(durations.length).toBeGreaterThan(0);
     expect(new Set(durations).size).toBe(1);
-    const loopSlots = [...svg.matchAll(/data-mm-loop="([^"]+)"/g)].map(
+    const body = svg.slice(0, svg.lastIndexOf("<style>"));
+    const loopSlots = [...body.matchAll(/data-mm-loop="([^"]+)"/g)].map(
       (match) => match[1],
     );
-    expect(loopSlots.length).toBeGreaterThan(0);
-    for (const slot of loopSlots) {
-      expect(inside).toContain(`[data-mm-loop="${slot}"]`);
-    }
+    expect(loopSlots.length).toBe(46);
+    const ruleSlots = [...inside.matchAll(/\[data-mm-loop="([^"]+)"\]/g)].map(
+      (match) => match[1],
+    );
+    const uniqueBody = [...new Set(loopSlots)].sort();
+    const uniqueRules = [...new Set(ruleSlots)].sort();
+    expect(uniqueRules).toEqual(uniqueBody);
+    expect(uniqueRules.length).toBe(uniqueBody.length);
     expect(appended.slice(mediaEnd)).not.toContain("mm-loop-");
+  });
+
+  it("lays out the lifecycle figure in a capped two-column grid", () => {
+    const css = readFileSync(join(root, "site", "src", "styles.css"), "utf8");
+    expect(css).toContain("grid-template-columns: 438px minmax(0, 1fr);");
+    expect(css).toMatch(
+      /@media \(max-width: 68rem\) \{\n  \.diagram-grid \{\n    grid-template-columns: minmax\(0, 1fr\);/,
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 30rem\) \{\n  \.lifecycle-diagram \{\n    margin-inline: -1rem;/,
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 30rem\) \{[\s\S]*?\.lifecycle-diagram img \{\n    padding: 0\.5rem;/,
+    );
+    expect(css).toContain(".diagram-grid .lifecycle-diagram {\n  margin-block: 0;\n}");
+    expect(css).not.toMatch(/\.diagram-grid \.lifecycle-diagram \{\n  margin: 0;/);
+    const svg = readFileSync(
+      join(siteDist, "diagrams", "ticket-lifecycle.svg"),
+      "utf8",
+    );
+    const width = Number(/width="(\d+)"/.exec(svg)?.[1]);
+    expect(width + 32 + 2).toBe(438);
+  });
+
+  it("does not reference the retired workflow diagram", () => {
+    for (const page of pages) {
+      expect(readPage(page.file)).not.toContain("sdlc-workflow");
+    }
   });
 
   it("renders reference commands, layout, and configured GitHub doc links", () => {

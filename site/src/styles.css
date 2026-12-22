@@ -181,12 +181,8 @@ li {
 }
 
 .lifecycle-diagram {
-  margin: 2rem 0 0;
+  margin: 2rem 0;
   text-align: center;
-}
-
-.lifecycle-diagram {
-  margin-bottom: 2rem;
 }
 
 .lifecycle-diagram img {
@@ -216,6 +212,10 @@ li {
   gap: 2rem;
   grid-template-columns: 438px minmax(0, 1fr);
   margin-top: 2rem;
+}
+
+.diagram-grid .lifecycle-diagram {
+  margin-block: 0;
 }
 
 @media (max-width: 68rem) {
