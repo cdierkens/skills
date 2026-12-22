@@ -1,6 +1,6 @@
+import { renderMermaidMotion } from "@dierkens.dev/mermaid-motion/render";
 import { NodeServices } from "@effect/platform-node";
 import { Cause, Effect, Exit, FileSystem, Option, Path, Schema } from "effect";
-import { renderMermaidMotion } from "@dierkens.dev/mermaid-motion/render";
 
 class WorkflowDiagramError extends Schema.TaggedError<WorkflowDiagramError>()(
   "WorkflowDiagramError",
