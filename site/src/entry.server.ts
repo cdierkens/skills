@@ -17,4 +17,5 @@ export const prerender = [
   SiteRoute.Workflow.href(),
   SiteRoute.Reference.href(),
   SiteRoute.Faq.href(),
+  SiteRoute.Privacy.href(),
 ];

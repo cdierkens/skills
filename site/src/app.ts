@@ -7,6 +7,7 @@ import { GitHubIcon } from "./github";
 import { FaqPage } from "./pages/faq";
 import { GettingStartedPage } from "./pages/getting-started";
 import { HomePage } from "./pages/home";
+import { PrivacyPage } from "./pages/privacy";
 import { ReferencePage } from "./pages/reference";
 import { SkillsPage } from "./pages/skills";
 import { WorkflowPage } from "./pages/workflow";
@@ -29,6 +30,7 @@ function pageDescription(route: SiteRouteValue): string {
     GettingStarted: () => "Direct skills CLI installation, local clone and link setup, prerequisites, harness targets, and success checks for Dierkens Agent Skills.",
     Home: () => "Public docs for Dierkens Agent Skills, a personal agent skills library with direct skills CLI installation, an eight-stage SDLC workflow, grilling rounds, confidence checks, and decision overviews.",
     NotFound: () => "The requested docs page was not found.",
+    Privacy: () => "How the Dierkens Agent Skills docs site handles analytics, links, and privacy choices.",
     Reference: () => "CLI and direct install commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
     Skills: () => "Generated catalog of shipped skills grouped by bucket with invocation mode and source links.",
     Workflow: () => "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
@@ -41,6 +43,7 @@ function pagePath(route: SiteRouteValue): string {
     GettingStarted: () => SiteRoute.GettingStarted.href(),
     Home: () => SiteRoute.Home.href(),
     NotFound: () => "/404",
+    Privacy: () => SiteRoute.Privacy.href(),
     Reference: () => SiteRoute.Reference.href(),
     Skills: () => SiteRoute.Skills.href(),
     Workflow: () => SiteRoute.Workflow.href(),
@@ -53,6 +56,7 @@ function pageTitle(route: SiteRouteValue): string {
     GettingStarted: () => "Getting started · Dierkens Agent Skills",
     Home: () => "Dierkens Agent Skills",
     NotFound: () => "Page not found · Dierkens Agent Skills",
+    Privacy: () => "Privacy notice · Dierkens Agent Skills",
     Reference: () => "Reference · Dierkens Agent Skills",
     Skills: () => "Skills · Dierkens Agent Skills",
     Workflow: () => "Workflow and gates · Dierkens Agent Skills",
@@ -78,6 +82,10 @@ function SiteFooter<M>(h: Html.H<M>) {
       h.a.attr("href", githubDocUrl("docs/SDLC.md")).children("SDLC"),
       " · ",
       h.a.attr("href", githubDocUrl("docs/PLAN.md")).children("Plan"),
+      " · ",
+      h.a
+        .attr("href", SiteRoute.Privacy.href())
+        .children("Privacy"),
     ),
   );
 }
@@ -138,6 +146,7 @@ export const App = Html.component({
                 h.a.attr("href", SiteRoute.Home.href()).children("Back to home"),
               ),
             ),
+          Privacy: () => PrivacyPage(h),
           Reference: () => ReferencePage(h),
           Skills: () => SkillsPage(h),
           Workflow: () => WorkflowPage(h),
