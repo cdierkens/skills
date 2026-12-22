@@ -26,7 +26,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "check:generated": "test -z \"$(git status --porcelain -- skills drafts)\"",
+    "check:generated": "test -z \"$(git status --porcelain -- skills drafts site/public/diagrams)\"",
     "check": "pnpm lint && pnpm typecheck && pnpm run typecheck:site && pnpm docs:build && pnpm test && pnpm build && pnpm validate && pnpm dev catalog --check && pnpm check:generated"
   },
   "dependencies": {

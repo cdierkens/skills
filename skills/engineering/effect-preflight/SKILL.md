@@ -66,4 +66,4 @@ Before writing logic, define the failure modes as typed errors. Prefer `Schema.T
 - No raw `try/catch`, `throw`, `new Promise`, `Promise.*`, `console.*`, `process.exit`, type assertions, sync Schema decoders, or direct JSON parsing remain.
 - Every failure is a typed error or a modeled outcome.
 - Side effects use Effect services and Layers.
-- `pnpm check` passes: lint, typecheck, tests, build, validate, and generated-bundle freshness.
+- `pnpm check` passes: lint, typecheck, tests, build, validate, and generated-bundle and diagram freshness.

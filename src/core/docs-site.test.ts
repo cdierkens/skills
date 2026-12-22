@@ -180,6 +180,29 @@ describe("docs site", () => {
     }),
   );
 
+  it.effect("enforces diagram asset freshness after the docs build", () =>
+    Effect.gen(function* () {
+      const packageJson = readFileSync(join(root, "package.json"), "utf8");
+      const parsed = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(
+          Schema.Struct({
+            scripts: Schema.Record(Schema.String, Schema.String),
+          }),
+        ),
+      )(packageJson);
+      expect(parsed.scripts["check:generated"]).toBe(
+        'test -z "$(git status --porcelain -- skills drafts site/public/diagrams)"',
+      );
+      const check = parsed.scripts.check ?? "";
+      expect(check).toContain("pnpm docs:build");
+      expect(check).toContain("pnpm check:generated");
+      const docsBuildIndex = check.indexOf("pnpm docs:build");
+      const generatedIndex = check.indexOf("pnpm check:generated");
+      expect(docsBuildIndex).toBeGreaterThanOrEqual(0);
+      expect(generatedIndex).toBeGreaterThan(docsBuildIndex);
+    }),
+  );
+
   it("renders landing purpose, stage summary, and primary quickstart links", () => {
     const html = readPage("index.html");
     expect(html).toContain("Personal agent skills library");

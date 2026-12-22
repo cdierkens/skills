@@ -145,7 +145,7 @@ pnpm build
 pnpm check
 ```
 
-`pnpm docs:diagram` regenerates the animated diagrams at `site/public/diagrams/sdlc-workflow.svg` and `site/public/diagrams/ticket-lifecycle.svg` with `@dierkens.dev/mermaid-motion`; `pnpm docs:build` runs it before the Vite build. `pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, or after adding or removing deprecated skills, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+`pnpm docs:diagram` regenerates the animated diagrams at `site/public/diagrams/sdlc-workflow.svg` and `site/public/diagrams/ticket-lifecycle.svg` with `@dierkens.dev/mermaid-motion`; `pnpm docs:build` runs it before the Vite build. `pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle and diagram freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, or after adding or removing deprecated skills, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 ## Documentation map
 

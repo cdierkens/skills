@@ -19,7 +19,7 @@ const commands = [
   { command: "pnpm docs:dev", meaning: "Run the local Effect UI docs dev server." },
   { command: "pnpm docs:build", meaning: "Build the static Effect UI docs site into site/dist." },
   { command: "pnpm run typecheck:site", meaning: "Typecheck the docs site TypeScript and Vite config." },
-  { command: "pnpm check", meaning: "Run lint, typecheck, tests, site build, CLI build, validate, catalog freshness, and generated-bundle freshness." },
+  { command: "pnpm check", meaning: "Run lint, typecheck, tests, site build, CLI build, validate, catalog freshness, and generated-bundle and diagram freshness." },
 ] as const;
 
 const docLinks = [
