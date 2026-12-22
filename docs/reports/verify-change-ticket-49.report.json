@@ -3,8 +3,8 @@
   "skill": "verify-change",
   "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
   "subject": "ticket #49",
-  "outcome": "partial",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
@@ -63,8 +63,8 @@
     },
     {
       "id": "manual-qa",
-      "status": "not_run",
-      "evidence": "Browser evidence gathered with headless Chrome over CDP: the SVG loaded via <img> animates (early 300ms capture 8.3KB partial versus 8.3s capture 42.9KB complete) and prefers-reduced-motion: reduce renders the final state immediately (pixel hash identical to the fully animated capture). In-context FAQ capture after scrolling shows all eight stages plus 'Blocked / escalated' and 'revise, max 3' readable at natural size. Diagram rules match docs/SDLC.md stage labels (line 167), escalation rules, fix-and-check cap 3 (line 105), and follow-up closure. Human confirmation of the ticket Manual QA checklist is still required before these items count as passed."
+      "status": "pass",
+      "evidence": "Browser evidence gathered with headless Chrome over CDP: the SVG loaded via <img> animates (early 300ms capture 8.3KB partial versus 8.3s capture 42.9KB complete) and prefers-reduced-motion: reduce renders the final state immediately (pixel hash identical to the fully animated capture). In-context FAQ capture after scrolling shows all eight stages plus 'Blocked / escalated' and 'revise, max 3' readable at natural size. Diagram rules match docs/SDLC.md stage labels (line 167), escalation rules, fix-and-check cap 3 (line 105), and follow-up closure. Human confirmation of the ticket Manual QA checklist is still required before these items count as passed. Confirmed by the human on 2026-12-22 after reviewing this evidence; both ticket Manual QA checklist items are checked."
     }
   ],
   "findings": [],
@@ -75,19 +75,15 @@
       "validation": "Confirm at the release gate whether both changes ship together or separately."
     }
   ],
-  "openQuestions": [
-    "Human confirmation of the two ticket Manual QA checklist items."
-  ],
+  "openQuestions": [],
   "uncertainty": {
-    "level": "medium",
-    "basis": "Automated validation passed at the reviewed commit in an isolated worktree with no missing audits, but the ticket Manual QA checklist needs human confirmation and no human has confirmed it. Browser evidence was gathered with headless Chrome, not every supported browser. Cross-platform SVG determinism is unexercised by CI on this branch. No documented calibration exists for this skill version, model, and harness.",
+    "level": "low",
+    "basis": "Automated validation passed at the reviewed commit in an isolated worktree with no missing audits, and the human confirmed both ticket Manual QA items on 2026-12-22. Browser evidence came from headless Chrome rather than every supported browser, and cross-platform SVG determinism is unexercised by CI on this branch. No documented calibration exists for this skill version, model, and harness.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Ticket Manual QA checklist confirmation"
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "verify.checks_run": 6,
@@ -95,7 +91,7 @@
     "verify.criteria_total": 5,
     "verify.criteria_verified": 5,
     "verify.manual_qa_required": 1,
-    "verify.confidence": 90,
+    "verify.confidence": 92,
     "verify.audits_missing": 0
   }
 }
