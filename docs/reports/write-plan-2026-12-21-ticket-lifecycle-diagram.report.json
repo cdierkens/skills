@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #49 with problem, intended outcome, evidence, constraints, done criteria, discovery links, Manual QA, and Follow-up. Discovery challenge round 2 passed with recommendation proceed, confidence 88, and no missing audits. No existing plan exists for this ticket. Set ticket #49 stage label to stage:plan and confirmed no prior stage label."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, ADR 0019, ADR 0020, site/src/pages/faq.ts, workflow.ts, reference.ts, site/src/styles.css, site/scripts/render-workflow-diagram.ts, package.json, README.md, src/core/docs-site.test.ts, and installed @dierkens.dev/mermaid-motion 0.1.0 README. Baseline pnpm test passed 21 files and 169 tests plus the ESLint rule test; pnpm dev validate reported 15 skills, 0 drafts, 4 deprecated. Node probes verified state diagram layout, motion, native title/desc, aria references, labels, and reduced-motion media."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Planning round 1 asked three human decisions: diagram content, FAQ placement with unchanged prose and figcaption, and centered card visual treatment at natural size. The human answered yes to all three recommendations on 2026-12-21. No frontier questions remain; exact alt and caption copy and all seven stage-state blocked transitions are recorded in the plan."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "The plan contains frontmatter status draft, Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, two vertical slices with value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop, Risks and stop points, and Open questions set to None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Chosen approach extends the existing render script into two diagram definitions sharing theme and intrinsic-size logic, renames the script file while keeping pnpm docs:diagram and the workflow output path stable, uses stateDiagram-v2 with native accTitle/accDescr and unique id ticket-lifecycle, and adds a FAQ figure with exact alt and figcaption plus shared card styling. Tradeoffs and rejected alternatives (minimal diagram, horizontal layout, notes, flowchart, inline SVG, separate script, workflow cleanup, prose rewrite) are recorded."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary terms or ADRs are needed. This is a small reversible docs-site diagram addition using accepted decisions in ADR 0019 and ADR 0020; GLOSSARY.md does not exist and was not created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The diagram source model and exact copy recorded in the plan are the intended content; write-spec may choose exact Mermaid source formatting that preserves the tested labels, title, desc, dimensions, and motion output.",
+      "impact": "low",
+      "validation": "Confirm exact Mermaid source and page markup in the spec and keep the plan acceptance criteria."
+    },
+    {
+      "text": "Browser QA for img load animation, reduced motion, and label readability is deferred to ticket Manual QA in slice 2 and may uncover a limitation to escalate rather than fix in this ticket.",
+      "impact": "medium",
+      "validation": "Run the ticket Manual QA browser checks before release; if img animation fails in a supported browser, stop and escalate per the plan."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified ticket #49, discovery reports, repo code, tests, package behavior, and docs on 2026-12-21. Fresh plan challenge round 2 passed all eleven checks with confidence 90, no findings, and no missing audits after round 1 findings F1 through F4 were fixed. Residual risks are unrun browser QA for img animation, reduced motion, and label readability, possible layout drift if exact Mermaid source differs, and deterministic output drift on a future Mermaid or mermaid-motion upgrade. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval pending"
+    ]
+  },
+  "metrics": {
+    "plan.slices": 2,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 90,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
