@@ -24,7 +24,7 @@
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "After implementation, pnpm vitest run src/core/docs-site.test.ts passed 15 tests. pnpm check passed lint (after fixing one dot-notation lint error), typecheck, site typecheck, docs:build, 21 test files and 171 tests plus the ESLint rule test, build, validate (15 skills, 0 drafts, 4 deprecated), catalog check, and check:generated covering skills drafts site/public/diagrams."
+      "evidence": "After implementation, pnpm vitest run src/core/docs-site.test.ts passed 15 tests. pnpm check passed lint (after fixing one dot-notation lint error), typecheck, site typecheck, docs:build, 21 test files and 172 tests plus the ESLint rule test, build, validate (15 skills, 0 drafts, 4 deprecated), catalog check, and check:generated covering skills drafts site/public/diagrams."
     },
     {
       "id": "repo-checks",
@@ -62,7 +62,7 @@
   },
   "metrics": {
     "implement.tests_failed_before": 1,
-    "implement.tests_passed": 171,
+    "implement.tests_passed": 172,
     "implement.files_changed": 7,
     "implement.fix_round": 1,
     "implement.confidence": 91,
