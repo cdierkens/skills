@@ -1,6 +1,6 @@
 ---
 title: More ways to use mermaid-motion on the docs site
-status: draft
+status: active
 date: 2026-12-21
 ---
 
@@ -152,4 +152,4 @@ Pages and behaviors not audited: Mermaid Live Editor interaction, Slidev's demo 
 
 ## Selection
 
-Pending human selection.
+H1 selected candidate 1, Add an animated ticket lifecycle state diagram to the FAQ, on 2026-12-21. Backlog ticket: https://github.com/cdierkens/skills/issues/49. No stage label is applied to the backlog ticket; planning starts only when the ticket is pulled into planning.

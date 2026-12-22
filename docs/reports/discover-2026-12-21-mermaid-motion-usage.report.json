@@ -3,8 +3,8 @@
   "skill": "discover",
   "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
   "subject": "docs/discoveries/2026-12-21-mermaid-motion-usage.md",
-  "outcome": "blocked",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "repo-context",
@@ -34,7 +34,7 @@
     {
       "id": "artifact",
       "status": "pass",
-      "evidence": "Wrote docs/discoveries/2026-12-21-mermaid-motion-usage.md with status draft and Selection Pending human selection. Challenge round 1 findings F1 through F3 were fixed in the discovery and round 2 passed at confidence 88; both challenge reports are preserved. This report records pending human selection and ticket creation, so tickets_created is 0 and humanReview is required. No code, package, deploy, or tracker state changed."
+      "evidence": "Wrote docs/discoveries/2026-12-21-mermaid-motion-usage.md with status active after H1 selected candidate 1 and recorded ticket https://github.com/cdierkens/skills/issues/49. Fresh challenge round 1 findings F1 through F3 were fixed in the discovery and round 2 passed at confidence 88; both challenge reports are preserved. Tickets_created is 1 and the backlog ticket has no stage label. No code, package, deploy, or unrelated tracker state changed."
     }
   ],
   "findings": [],
@@ -56,28 +56,25 @@
     }
   ],
   "openQuestions": [
-    "Which candidate or candidates should become backlog tickets at H1?",
-    "Should the next diagram work add a state diagram to FAQ, a sequence diagram to Workflow, both, or entry-point diagrams on Home and Getting Started?",
-    "Is inline SVG delivery worth a dedicated feasibility spike now, or is standalone img load mode sufficient for the site?",
-    "Should the first diagram ticket also extend the render script to multiple diagrams, or keep the current script until a registry is clearly needed?",
-    "During planning, decide whether site diagrams use accTitle/accDescr, the title option, or both, and which id naming scheme respects the package's distinct-id and ${id}-title rules.",
+    "During planning for ticket #49, decide the exact state model, placement, and caption on the FAQ page, and whether to show the blocked or escalation path and 3-round fix cap inline or as a simplified note.",
+    "During planning for ticket #49, decide whether to extend the existing render script minimally for a second diagram or defer any general registry refactor.",
+    "During planning for ticket #49, decide whether site diagrams use accTitle/accDescr, the title option, or both, and which id naming scheme respects the package's distinct-id and ${id}-title rules.",
+    "For future candidates, decide whether inline SVG delivery is worth a dedicated feasibility spike and whether Home and Getting Started entry-point diagrams are worth separate tickets.",
     "Should mermaid-motion usage documentation live in this repo's README and Reference page, or wait for upstream issue #5's public docs and demo?"
   ],
   "uncertainty": {
     "level": "low",
-    "basis": "Repo state, package metadata, installed package behavior, Effect UI constraints, generated SVG contents, site sources and tests, tracker state, upstream issues and PR, and four comparable pages were directly checked on 2026-12-21. Fresh challenge round 2 passed all nine discovery checks with confidence 88, no findings, and no missing audits after round 1 findings F1 through F3 were fixed. Residual risks are the unrun browser QA for img animation, reduced motion, and scroll mode, external source drift after the access date, and the pending human selection. No documented calibration exists for this skill version, model, and harness.",
+    "basis": "Repo state, package metadata, installed package behavior, Effect UI constraints, generated SVG contents, site sources and tests, tracker state, upstream issues and PR, and four comparable pages were directly checked on 2026-12-21. Fresh challenge round 2 passed all nine discovery checks with confidence 88, no findings, and no missing audits after round 1 findings F1 through F3 were fixed. H1 selected candidate 1 and backlog ticket #49 was created without a stage label. Residual risks are the unrun browser QA for img animation, reduced motion, and scroll mode, external source drift after the access date, and design details left for planning ticket #49. No documented calibration exists for this skill version, model, and harness.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Pending human selection and ticket creation"
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "discovery.candidates": 5,
     "discovery.comparables": 4,
-    "discovery.tickets_created": 0,
+    "discovery.tickets_created": 1,
     "discovery.confidence": 88,
     "discovery.audits_missing": 0
   }
