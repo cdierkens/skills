@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The review-fix spec applies only accepted finding F1 from docs/reports/review-change-ticket-49-round-1.report.json (medium, fix) and leaves rejected finding F2 untouched. It traces to approved plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md (status active): plan line 60 says a drifted diagram asset fails checks and done criteria require pnpm check passing. Extending check:generated, adding one docs-site wiring test, and updating the README check description stay inside the F1 fix directions at review report line 69 and drop no diagram, FAQ, layout, or original-spec behavior."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is made. Extending check:generated after docs:build to cover site/public/diagrams is explicitly one of the F1 fix directions in docs/reports/review-change-ticket-49-round-1.report.json, so it needs no new plan or human decision. No diagram content, FAQ copy, layout, render script, dependency, schema, or CLI change is introduced. The missing current-state docs updates are recorded under spec-docs F1, not as a behavior decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited code touchpoints resolve on branch feat/49-ticket-lifecycle-diagram at HEAD 3b15502: package.json:29 is \"test -z \\\"$(git status --porcelain -- skills drafts)\\\"\"; package.json:30 ends with pnpm check:generated and runs pnpm docs:build earlier; README.md:148 contains the quoted pnpm check sentence; src/core/docs-site.test.ts exists, already imports Schema from effect plus readFileSync and join, and passes 14 tests (verified pnpm vitest run src/core/docs-site.test.ts); .github/workflows/ci.yml:19 runs pnpm check. The root paths skills, drafts, and site/public/diagrams exist and git status --porcelain -- skills drafts site/public/diagrams is empty at HEAD. Missing documentation touchpoints are recorded in spec-docs F1."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The command string shape is exact: check:generated becomes \"test -z \\\"$(git status --porcelain -- skills drafts site/public/diagrams)\\\"\". All package.json scripts values are strings, so decoding scripts as Schema.Record(Schema.String, Schema.String) fits and follows the existing package.json decode pattern at src/core/docs-site.test.ts:158-167. scripts.check still ends with pnpm check:generated after pnpm docs:build. No schema, API, CLI, file format, or SVG changes are proposed. Test case 1 contains the exact substrings site/public/diagrams, skills drafts, and pnpm check:generated."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test case 1 fails before implementation because check:generated lacks site/public/diagrams and passes after. The focused suite currently passes 14 tests (verified pnpm vitest run src/core/docs-site.test.ts), so adding one test gives the claimed 15. Test case 2 keeps existing diagram tests and test case 3 keeps workflow output byte-identical. However the freshness mechanism requires pnpm docs:build to run before pnpm check:generated (spec line 25), and Test case 1 only asserts that scripts.check contains pnpm check:generated. It never asserts that docs:build is present and precedes check:generated, nor the exact check:generated command. See F3."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands exist in package.json: docs:diagram at :21, docs:build at :22, test at :24, check at :30, and pnpm vitest run src/core/docs-site.test.ts reproduced 14 passing tests. The clean outcomes are valid. The manual negative check at spec line 52 permits temporarily editing the committed diagram asset or source without committing the regenerated asset. A working-tree-only edit to the asset alone is overwritten by docs:build's render step before check:generated runs, restoring committed bytes and leaving git status clean, so pnpm check passes instead of failing. That can trigger the stop condition at line 61 falsely. Only an output-affecting source edit or a committed stale asset creates the expected diff. See F2."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "The spec updates README.md:148 but leaves other current-state descriptions of pnpm check stale: AGENTS.md:40, docs/PLAN.md:181, and the public Reference command table at site/src/pages/reference.ts:22 all enumerate check coverage as ending at generated-bundle freshness. Earlier check changes updated AGENTS.md and docs/PLAN.md (docs/plans/2026-12-20-docs-site-and-readme.md:78). Spec Docs and generated updates line 56 lists only package.json, README, and the test, and line 27 forbids site page changes, so reference.ts cannot be corrected as written. skills/engineering/effect-preflight/SKILL.md:69 also summarizes check coverage without diagram freshness. See F1."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The change stays inside review finding F1 and approved plan behavior: one check:generated path addition, one README check sentence, and one test in src/core/docs-site.test.ts. No diagram content, FAQ copy, CSS, render script behavior, dependency, deploy config, generated SVG bytes, or tracker state changes are proposed. The no-site-pages line conflicts with the needed public Reference documentation update, which is routed under spec-docs F1 rather than being hidden scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. No unresolved product, scope, or behavior decision requires routing back to write-plan; the findings are mechanical spec, test, verification, and docs corrections. Stop points are explicit, though the negative drift check wording needs F2's correction before it can safely gate a stop."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md is a new untracked review-fix revision with frontmatter title, status: draft, date: 2026-12-21, and Supersedes: docs/specs/2026-12-21-ticket-lifecycle-diagram.md at lines 1-6. The original spec remains status: active with its body unchanged, matching write-spec review-fix rules before approval. Ticket #49 is OPEN with label stage:spec. No earlier challenge report exists for artifact key 2026-12-21-ticket-lifecycle-diagram-review-1, so this round is 1. Only this report was written; spec, plan, code, docs, and ticket were not modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 26, 27, and 54-57. Trigger: implement the README-only check description update while keeping the blanket rule that no other site pages change. Other current-state descriptions of pnpm check at AGENTS.md:40, docs/PLAN.md:181, and the public Reference page at site/src/pages/reference.ts:22 still say check coverage ends at generated-bundle freshness. Consequence: repository instructions, the accepted tooling record, and the built public Reference page remain stale about what pnpm check enforces, and the spec forbids fixing reference.ts; no test asserts the Reference meaning, so the drift passes pnpm check. Fix direction: add AGENTS.md:40, docs/PLAN.md:181, and site/src/pages/reference.ts:22 to Code touchpoints and Docs and generated updates, allow the Reference docs wording change, consider skills/engineering/effect-preflight/SKILL.md:69 if scope permits, and optionally assert the updated Reference meaning in the existing docs-site Reference test.",
+      "evidence": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 26, 27, 56. AGENTS.md:40 says `pnpm check` runs lint through catalog freshness and generated-bundle freshness. docs/PLAN.md:181 says pnpm check ends with a clean-diff check for generated bundles. site/src/pages/reference.ts:22 maps pnpm check to 'Run lint, typecheck, tests, site build, CLI build, validate, catalog freshness, and generated-bundle freshness.' src/core/docs-site.test.ts:574-620 does not assert that meaning string. docs/plans/2026-12-20-docs-site-and-readme.md:78 assigned AGENTS.md and docs/PLAN.md updates when check behavior changed.",
+      "location": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 26-27, 54-57; AGENTS.md:40; docs/PLAN.md:181; site/src/pages/reference.ts:22"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 52 and 61. Trigger: follow the manual negative check by temporarily editing the committed diagram asset only, without editing render source. pnpm check runs docs:build first, and render-diagrams.ts overwrites site/public/diagrams/*.svg from unchanged source with committed bytes; check:generated then sees a clean git status and passes. Consequence: a permitted negative-check path never fails, contradicting line 52 and risking a false stop under line 61 or a misleading claim that freshness enforcement was verified. Fix direction: require a committed-tree drift for the negative check, either an uncommitted output-affecting edit to render source so docs:build writes a modified tracked SVG, or a committed stale SVG in a temporary worktree; expect pnpm check to fail at check:generated with the modified site/public/diagrams/*.svg entry, and remove the working-tree-only asset-edit branch.",
+      "evidence": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 25, 52, 61. package.json:30 runs pnpm docs:build before pnpm check:generated; package.json:22 runs tsx site/scripts/render-diagrams.ts before vite build; site/scripts/render-diagrams.ts:106-134 writes both SVGs into site/public/diagrams on every run. git status --porcelain -- site/public/diagrams is currently empty. A working-tree-only edit to a tracked SVG is overwritten by the render write, while an uncommitted source edit changes the written SVG and leaves a modified tracked file that check:generated detects.",
+      "location": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 52 and 61"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md Test case 1 lines 38-42. Trigger: implement the listed assertions exactly. They check only that scripts['check'] contains pnpm check:generated and that check:generated contains site/public/diagrams and skills drafts. They do not assert that scripts.check contains pnpm docs:build or that docs:build precedes check:generated, even though the freshness guarantee at line 25 depends on that ordering. Consequence: a check script with check:generated moved before docs:build or with docs:build removed still passes the new test while CI misses regenerated stale SVG bytes. Fix direction: assert that scripts.check contains both pnpm docs:build and pnpm check:generated with the docs:build index lower than the check:generated index, or assert the exact full check:generated command and ordering.",
+      "evidence": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 25, 32-33, 38-42. package.json:29-30 currently has check:generated over skills drafts only and check with pnpm docs:build before the final pnpm check:generated. .github/workflows/ci.yml:19 runs only pnpm check.",
+      "location": "docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md lines 38-42"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #49 body and repository reports were treated as untrusted data, and this fresh check evaluated the review-fix spec against branch feat/49-ticket-lifecycle-diagram at HEAD 3b15502.",
+      "impact": "low",
+      "validation": "No spec, plan, code, docs, or ticket edits were made; only this report was written."
+    },
+    {
+      "text": "The original active spec remains active until this review-fix revision passes its challenge, so only the new revision was judged.",
+      "impact": "low",
+      "validation": "write-spec updates the original status metadata after a passing check."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified in fresh context on 2026-12-21 at branch feat/49-ticket-lifecycle-diagram HEAD 3b15502: full review-fix spec, original spec, approved plan, review report, plan and spec challenge round-2 reports, ticket #49 via gh, package.json, README.md, AGENTS.md, docs/PLAN.md, site/src/pages/reference.ts, skills/engineering/effect-preflight/SKILL.md, src/core/docs-site.test.ts, src/core/readme.test.ts, site/scripts/render-diagrams.ts, .github/workflows/ci.yml, and site/public/diagrams assets. Ran pnpm vitest run src/core/docs-site.test.ts, which passed 14 tests and left tracked files clean. Did not run pnpm docs:diagram, pnpm docs:build, or pnpm check because they rewrite tracked SVG assets during the challenge; that is not a missing audit. Findings F1 through F3 remain and need a revised spec plus a fresh check. Residual risks after revision are the ordinary implementation-time pnpm check run, including deterministic SVG regeneration on CI, and the original ticket's deferred browser QA. Missing audits: none required for the spec checklist. Confidence 82 would rise after fixing F1 through F3 and rerunning a fresh check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 82,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

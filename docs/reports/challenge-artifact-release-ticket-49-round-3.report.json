@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #49 release",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "docs/agents/release.md at 57a658d is present and complete: release action is deploy the docs site plus merge approved changes to main (line 5), environments are Cloudflare production for site/ at https://skills.dierkens.dev plus main (line 6), commands are `pnpm check` and `pnpm exec alchemy deploy --stage prod --yes` with destroy only after approval (lines 7-11), no flags (line 12), rollback (line 13), health signals (line 14), post-release signals (line 15), and the follow-up window (line 16). Commit 57a658d rewrote line 15 from the fixed four-page list to change-relative wording ('the ticket's expected content changes and every other page intact') and added both diagram assets to the post-release and rollback readback, which resolves round 2 F1. The plan's commands, environments, flag state, rollback steps, and follow-up window match the contract."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #49 is OPEN with stage:release and no blocked label (gh issue view 49). Plan and spec were approved by the human on 2026-12-21; the active spec is the review-fix revision docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md, which the ticket records as needing no new approval because it stays inside approved plan behavior (docs/SDLC.md:104). Latest review is round 3 pass/proceed at 95 with 0 missing audits (docs/reports/review-change-ticket-49-round-3.report.json); validation is pass/proceed at 92 with 0 missing audits and both Manual QA items confirmed by the human on 2026-12-22 (docs/reports/verify-change-ticket-49.report.json). HEAD 57a658d differs from the validated d2d7e52 only in docs/agents/release.md and the validation report (`git diff --stat d2d7e52..HEAD`), so code, tests, and assets are unchanged since validation."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "No database, schema, or data migration. The change is a diagram render script rename and extension, one generated SVG, FAQ and Reference page edits, CSS, tests, the check:generated path addition, README/AGENTS/PLAN/effect-preflight description updates, and docs/reports records. Deployment replaces static Cloudflare Worker assets, and rollback redeploys a reverted revision, so nothing is transformed or lost."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No new environment variables, secrets, permissions, or feature flags: docs/agents/release.md:12 says none and the diff adds no config surface. Deploy uses the existing Alchemy Cloudflare profile documented at AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md. alchemy.run.ts:11-14 deploys Cloudflare.Website.EffectUI, and site/src/deploy-config.ts:2-5 targets skills.dierkens.dev with root site/. Credentials were not rechecked in this read-only check (assumption and risk)."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No flags or staged rollout: docs/agents/release.md:12 and the plan say none. Rollout is one squash merge to main plus one deploy of the static docs site. The disable path is the documented rollback: revert on main, `pnpm check`, redeploy after approval, curl readback of six pages and both diagram assets, and destroy only as a last resort with explicit approval."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "The rollback path matches docs/agents/release.md:13 and :15: revert the bad commit on main, run `pnpm check`, redeploy the reverted revision with `pnpm exec alchemy deploy --stage prod --yes` after release approval and credentials, curl all six pages and both diagram assets to confirm restored content, and destroy the prod stage only as a last resort with explicit approval and plan review. The site is static, so no data is lost. Risk: the restored-content readback has no saved baseline to compare against and the plan does not explicitly say to record its output."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "The plan now covers both diagram assets with content type and body assertions (data-mermaid-motion, mm-draw, no <script, ticket-lifecycle-title, id=\"sdlc-workflow\"), exact page anchors for all six pages, and a pre/post baseline, which resolves round 2 F2 and F3. The baseline comparison is not executable as intended. F1: the branch changes site/src/styles.css, the site bundles one content-hashed CSS asset referenced by every page, and all six live pages currently reference /assets/index-ELqb9GFH.css while the 57a658d build in site/dist references /assets/index-BHnzCCNc.css, so every page's HTML hash will change, not only /reference and /faq. F2: the baseline snapshot is the first bullet of step 6, after the step 5 deploy it must precede."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "The repository has no changelog or release-note mechanism and the release contract does not require one. User-facing communication ships with the site: the new FAQ figure, alt text, and figcaption, plus the updated Reference command description. The README diagram note is part of the change. No package, version, or tag is published."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "The human approval gate is step 2, before the step 3 squash merge and the step 5 deploy, with an explicit statement that no production or tracker state changes before approval and an overview naming the ticket and change, the merge at the recorded head SHA, the deploy command, the no-flag rollout, and the rollback path. `gh pr merge --squash --delete-branch --match-head-commit <sha>` is valid and pins the approved head; the deploy command matches docs/agents/release.md:9 exactly; step 4 runs `pnpm check` on the merged commit (package.json:30) before deploying; the PR references #49 without closing keywords per docs/SDLC.md:169; CI runs `pnpm check` on pull requests."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan step 7 carries docs/agents/release.md:16's immediate post-deploy check plus one business-day health check. The business-day check now names its signals: refetch the six pages and both SVGs, expect HTTP 200 with the same hashes as post-deploy, confirm the Cloudflare deployment is healthy and the CI check is green, and roll back otherwise. That window is suitable for observing a static docs site."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "The baseline diff expects only /reference and /faq to change, but every page will change because all six pages reference one content-hashed CSS asset whose content this branch edits. Trigger: the operator captures the baseline, deploys, refetches, and sees /, /getting-started, /skills, and /workflow changed too. Consequence: the 'no unrelated page changed' signal becomes uninterpretable, so an operator may false-fail the release or dismiss a real unrelated change. Fix direction: normalize the stylesheet href (or compare rendered text or main content) before hashing, or explicitly expect all six pages to differ only in the CSS asset href and assert exactly that, recording the normalized diff.",
+      "evidence": "Live on 2026-12-22: all six pages (/, /getting-started, /skills, /workflow, /reference, /faq) contain href=\"/assets/index-ELqb9GFH.css\". The 57a658d build in site/dist has href=\"/assets/index-BHnzCCNc.css\" on all six pages. site/src/styles.css differs from origin/main (sha256 4f52dcd1bb14ff9e85e17b65dc9c27aac1e0b327b42f0c0c39961e01ebde2d03 versus 7007d9f38c5f0ea9c5dd5d39ae049927549040439f8201325ff1b4a579bec629), and Vite content-hashes the single bundled CSS asset. Release plan step 6 expects '/reference and /faq changed; /, /getting-started, /skills, /workflow unchanged'.",
+      "location": "release plan step 6 baseline diff; docs/agents/release.md:15"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "The baseline snapshot is ordered after the deploy it must precede. Trigger: the operator follows the numbered steps, deploys at step 5, then reaches the step 6 bullet 'Baseline snapshot before deploy'. Consequence: the baseline equals the post-deploy state, the diff is empty, and the no-unrelated-change check silently proves nothing. Fix direction: make the baseline its own numbered step before the deploy (for example step 5 baseline, step 6 deploy, step 7 readback) and record the hashes before any deploy command runs.",
+      "evidence": "Release plan step 5 is 'Deploy from main: pnpm exec alchemy deploy --stage prod --yes'; step 6 is 'Post-deploy readback' and its first bullet is 'Baseline snapshot before deploy: fetch the six pages and both diagram URLs ... with SHA-256 hashes'. The words 'before deploy' contradict the step order.",
+      "location": "release plan steps 5-6"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The release tip 57a658d differs from the validated commit d2d7e52 only in docs/agents/release.md and docs/reports/verify-change-ticket-49.report.json; code, tests, and assets are identical.",
+      "impact": "low",
+      "validation": "`git diff --stat d2d7e52..HEAD` shows exactly docs/agents/release.md (2 lines) and docs/reports/verify-change-ticket-49.report.json (97 insertions)."
+    },
+    {
+      "text": "The Alchemy Cloudflare profile is available on the release machine as recorded for the 2026-12-20 live deploy, but credentials were not rechecked during this read-only check.",
+      "impact": "medium",
+      "validation": "AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md record the connected profile; the deploy fails loudly if the profile is absent."
+    },
+    {
+      "text": "The concurrent feedback-links commit 9e47b49 is not part of this release; the release ships only ticket #49 content.",
+      "impact": "low",
+      "validation": "`git merge-base --is-ancestor 9e47b49 HEAD` exits 1, 9e47b49 is contained only by the feedback-links branch, and the branch is 15 ahead and 0 behind origin/main at c222091."
+    },
+    {
+      "text": "Release approval is a separate human gate after this readiness check; this report authorizes nothing and performs no push, merge, deploy, destroy, or tracker change.",
+      "impact": "high",
+      "validation": "Ticket #49 has stage:release and no recorded release approval; docs/SDLC.md:124 and release-change require explicit human approval."
+    },
+    {
+      "text": "Ticket stage updates, the release record, and the production-follow-up handoff are owned by release-change and are not enumerated in the release plan.",
+      "impact": "low",
+      "validation": "skills/sdlc/release-change/SKILL.md:26-28,61-65 require the stage label, ticket record, and follow-up handoff."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context check on 2026-12-22 in the isolated worktree at 57a658d: read ticket #49, the approved plan, the active review-1 spec, review round 3, the validation report, docs/agents/release.md, docs/SDLC.md, AGENTS.md, alchemy.run.ts, site/src/deploy-config.ts, package.json, and the release-change skill; verified a tree clean except the two prior challenge reports, 15 ahead and 0 behind origin/main at c222091, 9e47b49 only on feedback-links, d2d7e52..57a658d touching only the release contract and validation report, and the workflow SVG byte-identical to the live asset. Curled the six live pages (all 200 text/html), both diagram paths (workflow 200 image/svg+xml, ticket 200 text/html SPA fallback like a nonexistent path), and checked the committed SVG tokens and exact page anchors against source and live content. Missing audits: none required by the release checklist for this docs and tooling change. Risks open: Cloudflare credentials not rechecked; rollback not drilled and its readback has no saved baseline; the Getting Started anchor pins live counts (15 skills, 4 deprecated) that a concurrent main change could invalidate; cross-platform SVG determinism is exercised only by PR CI; the one-business-day health check relies on manual recording. What would raise confidence: fix F1 and F2, add a credentials preflight, and compare the rollback readback against the saved baseline. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: this is the third consecutive revise round for the ticket #49 release artifact",
+      "medium finding F1: the baseline diff expectation is wrong because the shared content-hashed CSS asset changes every page",
+      "low finding F2: the baseline snapshot is ordered after the deploy it must precede",
+      "confidence 78 is below the repo threshold of 80",
+      "release approval itself is a separate human gate after this readiness check; this report does not authorize push, merge, deploy, destroy, or tracker changes"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

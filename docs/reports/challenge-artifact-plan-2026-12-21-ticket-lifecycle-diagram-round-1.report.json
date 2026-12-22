@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "fail",
+      "evidence": "The plan restates ticket #49's problem, intended outcome, scope, non-goals, and done criteria, and preserves the static build-time standalone SVG, accessible naming, tests, and README constraints. However, plan lines 15 and 75 say the diagram covers 'the eight stage labels' while the ticket intended outcome lists seven labels (stage:plan through stage:follow-up) and docs/SDLC.md:167 lists seven stage:* labels plus blocked. Plan line 48 also limits Blocked / escalated transitions to Plan, Spec, Review, Validate, and Release, while the ticket Manual QA requires comparing diagram states and transitions against docs/SDLC.md escalation rules. Findings F1 and F2."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The stateDiagram-v2 approach is grounded in the FAQ's lifecycle question and discovery candidate 1. A Node probe against installed @dierkens.dev/mermaid-motion 0.1.0 using the shared themeVariables, id 'ticket-lifecycle', mode 'load', respectReducedMotion true, accTitle/accDescr, no title option, and state spacing {nodeSpacing: 10, padding: 4, rankSpacing: 20} produced viewBox '0 0 372 758', 11 data-mm=node animations, 15 data-mm=edge animations, 0 generic fallbacks, native title id 'ticket-lifecycle-title', desc id 'ticket-lifecycle-desc', aria-labelledby/aria-describedby, @keyframes mm-draw, @media (prefers-reduced-motion: no-preference), and no script. The approach extends the single render script with shared palette and withIntrinsicSize, and records rejected alternatives (separate script, registry, horizontal layout, notes, flowchart, inline SVG, prose rewrite) with reasons and the tall-image tradeoff."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "All cited repo facts resolve: faq.ts:61-69, docs/SDLC.md:10-19 and :167, ADR 0019 line 16, render-workflow-diagram.ts lines 10-17, 19-32, 34-43, 54-66, 68-73, package.json:21-22 and :47, workflow.ts:62-67, styles.css:183-198, docs-site.test.ts:420-438, 452-457, 497-508, README.md:124,137,148, and installed package README lines 54-63, 90, 119. Reproduced baseline: pnpm dev validate printed 15 skills, 0 drafts, 4 deprecated; pnpm vitest run passed 21 files and 169 tests; the render probe matched the plan's 372x758 and 11-node/15-edge claims. However, plan line 48's material claim that Blocked / escalated receives transitions from the check and human-stop stages Plan, Spec, Review, Validate, and Release does not match docs/SDLC.md:15 (Implement human stop: 'None unless blocked') and :19 (Production follow-up human stop: 'Production decisions or explicit risk acceptance'); FAQ prose at faq.ts:64 also says blocked checks and human decisions escalate. Finding F1."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Planning round 1 human decisions and agent decisions are recorded with reasons, and agent choices (accTitle/accDescr with explicit id and no title, load mode, shared theme, compact spacing, script rename, focused tests, README update, no glossary/ADR) are visible. However, the recorded human decision at line 75 says 'all eight stage labels', contradicting the settled SDLC stage-label set at docs/SDLC.md:167 (seven stage:* labels plus blocked). Also, slice 2 acceptance depends on exact alt and figcaption copy that is not recorded as either a human or agent decision anywhere in the plan. Findings F2 and F4."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The plan records three human decisions accepted 2026-12-21: full compact state diagram with Backlog/no stage label, seven stage-labeled states, CLOSED, Blocked / escalated, and Review->Implement revise max 3; figure placement after the first FAQ paragraph before the success check with prose unchanged and a figcaption; and centered card treatment at natural width/height. These cover product, scope, and behavior tradeoffs, and routine choices are recorded as agent decisions. Ticket #49 carries stage:plan and no comments or decision transcript, so the plan's decision record is the available record; F2 and F3/F4 are tracked as findings rather than silently assumed branches."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "The plan covers invalid Mermaid source/render failure, filesystem write failure, missing/drifted asset, workflow byte regression, reduced-motion behavior, screen-reader naming, unreadable labels, and rollback per slice. It omits escalation transitions from Implement and Production follow-up (F1), has no defined failure/stop path if browser QA finds the <img> SVG static rather than animated on load even though the ticket requires load animation (F3), and leaves the alt/figcaption content under-specified for slice 2 behavior and tests (F4)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical, observable slices: Slice 1 delivers the generated ticket-lifecycle asset, workflow asset byte stability, asset tests, and README updates; Slice 2 delivers the FAQ figure, caption, shared styling, page assertions, and manual QA, depending on Slice 1. Each slice has observable value and independent verification commands; ordering is valid and neither is a horizontal layer."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 and Slice 2 list real commands (pnpm docs:diagram, git diff --exit-code site/public/diagrams/sdlc-workflow.svg, pnpm vitest run src/core/docs-site.test.ts, pnpm docs:build, pnpm check) and docs-site.test.ts builds the site with Vite in beforeAll, so running it after docs:diagram is workable. The probe also confirms the asset assertions for title/desc/aria/motion/reduced-motion/no-script and stage:* tokens. However, Slice 2 acceptance requires the built FAQ page to contain 'the exact descriptive alt' and 'the caption text' without those strings defined in the plan (F4). Probe caveat: Mermaid wraps multi-word node labels in <tspan> elements (for example 'Blocked /' + 'escalated' and 'Backlog (no' + 'stage label)'), so raw SVG substring assertions for those node labels need markup normalization or matching against the accDescr; stage:* tokens and 'revise, max 3' are contiguous."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover workflow SVG byte changes, unreadable labels, package-upgrade dimension/id drift, <img> cross-browser conflict, reduced-motion/accessibility regression, build failure, and tracker scope, with per-slice rollback. The known <img> animation portability conflict (upstream headless Chrome observation versus Diagraw's static-in-img documentation) is recorded only as 'manual QA records what is observed; inline SVG is out of scope' with no stop/escalation or acceptance decision if the animation does not play, despite ticket Manual QA requiring it (F3). Adding escalation edges for F1 would also change the pinned 372x758 dimensions and 15-edge count, so acceptance criteria/tests need re-probing."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slice 1 assigns README.md:124 plural diagrams and README.md:148 both output files with the scoped @dierkens.dev/mermaid-motion package name; README.md:137 command listing stays accurate. No GLOSSARY.md exists and no new glossary terms are needed; ADR 0019 and ADR 0020 are accepted and relevant. FAQ prose and docs/SDLC.md stay unchanged, and the new asset path site/public/diagrams/ticket-lifecycle.svg plus docs-site test updates are recorded. No catalog or generated skill bundle updates are required."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md is a new untracked plan with frontmatter title, status: draft, and date: 2026-12-21; draft status is correct before plan approval per write-plan and docs/SDLC.md:62. No earlier dated plan or report was rewritten, and no prior challenge report exists for this artifact key, so round 1 is a new path. The challenge did not edit the plan, code, docs, or ticket."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md:48 (Behavior and systems model, Diagram model)",
+      "summary": "The planned Blocked / escalated state receives transitions only from Plan, Spec, Review, Validate, and Release, omitting the conditional human-stop/escalation paths at Implement and Production follow-up. Trigger: compare against docs/SDLC.md:15 (Implement human stop 'None unless blocked'), docs/SDLC.md:19 (Production follow-up human stop 'Production decisions or explicit risk acceptance'), FAQ prose site/src/pages/faq.ts:64 (blocked checks and human decisions escalate), and ticket #49 Manual QA (compare states and transitions against SDLC escalation rules). Consequence: the shipped diagram and caption would misstate escalation relative to the authoritative SDLC, fail the ticket's manual QA, and force rework of the diagram, tests, and pinned 372x758/15-edge acceptance values. Fix direction: either add Implement --> Blocked and Follow-up --> Blocked (then re-probe dimensions and edge count and update acceptance criteria/tests) or explicitly record and justify the narrower stage set and reconcile it with docs/SDLC.md and the FAQ/caption.",
+      "evidence": "docs/SDLC.md:15,19; site/src/pages/faq.ts:64; ticket #49 Manual QA item 2; plan lines 48, 119, 131; Node probe of installed @dierkens.dev/mermaid-motion 0.1.0 confirmed the current five-stage escalation model produces 15 edges."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md:15,75 (Ticket intended outcome; Decisions)",
+      "summary": "The plan says the diagram covers 'the eight stage labels' and the human decision says 'all eight stage labels', but the SDLC has seven stage:* labels (stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up) plus blocked; discover is a stage without a stage label, and Backlog has none. Trigger: docs/SDLC.md:167 and the plan's own main flow at line 47 list seven stage labels, and ticket #49 intended outcome also lists seven. Consequence: an implementer or test author could add an eighth stage label or expect eight in the asset, causing scope and test confusion. Fix direction: change 'eight stage labels' to 'seven stage labels' (or 'all seven stage:* labels') at lines 15 and 75 and align tests with the seven labels.",
+      "evidence": "docs/SDLC.md:167 lists seven stage labels plus blocked; plan lines 15,47,75; ticket #49 intended outcome; Node probe found all seven stage:* tokens contiguous in the rendered SVG."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md:141 (Risks and stop points), :131,:134 (Slice 2 verification and stop)",
+      "summary": "The known <img> animation portability conflict has no failure/stop decision branch. The risk records that prior headless Chrome observation conflicts with Diagraw's note that animated SVG is static in <img> and says only 'manual QA records what is observed; inline SVG is out of scope', while ticket #49 Manual QA and done criteria require the animation to play on load. Trigger: browser QA shows the FAQ <img> does not animate on load in a supported browser. Consequence: Slice 2 cannot meet the ticket's manual QA/done criteria, and the plan has no recorded path to stop, escalate, accept static output, or trigger discovery candidate 5, leaving an unplanned decision. Fix direction: add a stop/escalation branch for failed load animation in a supported browser and state whether static fallback is acceptable or requires a human decision, referencing candidate 5 and inline SVG being out of scope.",
+      "evidence": "plan lines 131,134,141; docs/discoveries/2026-12-21-mermaid-motion-usage.md:38,50,117,148; ticket #49 Manual QA item 1; installed package README documents reduced-motion behavior but does not promise <img> animation."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-21-ticket-lifecycle-diagram.md:130 (Slice 2 acceptance criteria), :42,:69,:129",
+      "summary": "Slice 2 acceptance requires the built FAQ page to contain 'the exact descriptive alt' and 'the caption text', but the plan never defines the alt string or figcaption copy; it only describes what the caption should summarize. Trigger: write-spec/implement must invent user-facing copy to write tests against the acceptance criteria. Consequence: copy is decided outside the plan, acceptance is not traceable or testable from the plan, and wording may need rework or human review. Fix direction: record the exact alt and figcaption text in the plan (or change acceptance to semantic checks and explicitly assign copy to write-spec with human review).",
+      "evidence": "plan lines 42,69,129,130; no alt or figcaption literal appears anywhere in the plan; ticket #49 asks for descriptive alt and concise caption or surrounding text without fixing strings."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The render probe used a plausible Mermaid source matching the plan's diagram model, accTitle/accDescr, and compact state spacing; exact source wording may change layout details, though the probe reproduced 372x758, 11 nodes, 15 edges, accessible naming, reduced-motion media, and no script.",
+      "impact": "medium",
+      "validation": "Write-spec should pin the exact Mermaid source and re-run the render probe and asset tests, especially if F1 adds escalation edges."
+    },
+    {
+      "text": "Ticket #49 has no comments or planning transcript; the plan's 2026-12-21 human decision record is the available record of human acceptance.",
+      "impact": "medium",
+      "validation": "Confirm the recorded human decisions and gate record on ticket #49 before plan approval."
+    },
+    {
+      "text": "Browser QA for <img> load animation, reduced motion, and label readability is deferred to Slice 2 validation as the plan states.",
+      "impact": "medium",
+      "validation": "Complete the ticket Manual QA checklist in a browser during verify-change and record the observed behavior, including any F3 animation failure."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified directly on 2026-12-21: plan, ticket #49, linked discovery and both reports, docs/SDLC.md, ADR 0019/0020, site/scripts/render-workflow-diagram.ts, package.json, site/src/pages/faq.ts and workflow.ts, site/src/styles.css, src/core/docs-site.test.ts, README.md, installed @dierkens.dev/mermaid-motion 0.1.0 README, Effect UI Html.tags, and git status. Ran pnpm dev validate (15 skills, 0 drafts, 4 deprecated), pnpm vitest run (21 files, 169 tests), and Node render probes reproducing the 372x758 state diagram, 11 node and 15 edge animations, 0 generic fallbacks, native title/desc and aria references, keyframes, reduced-motion media, and no script; also probed alternate state-description syntax (same dimensions) and without state spacing (432x981). Missing audits: none required for the plan checklist. Residual open risks: F1-F4 revisions, unrun browser QA for <img> animation/reduced motion/readability, and possible layout/dimension changes if escalation transitions change. Fixing F1-F4 and re-probing plus completing browser QA would raise confidence. No documented calibration exists for this skill version, model, and harness, so calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 80,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 6
+  }
+}

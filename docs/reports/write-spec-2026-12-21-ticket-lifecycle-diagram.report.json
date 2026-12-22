@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-21-ticket-lifecycle-diagram.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md is status active after explicit human approval on 2026-12-21, has no blocking open questions, and ticket #49 carries stage:spec. Plan challenge round 2 passed with recommendation proceed, confidence 90, no findings, and no missing audits. No existing spec exists for this ticket. The human explicitly approved the spec on 2026-12-21; spec status was set to active and handoff to implement-ticket was recorded on ticket #49."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Read docs/reports/challenge-artifact-plan-2026-12-21-ticket-lifecycle-diagram-round-2.report.json: outcome pass, recommendation proceed, confidence 90, findings_total 0, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified site/scripts/render-workflow-diagram.ts, package.json scripts, site/src/pages/faq.ts, site/src/styles.css, src/core/docs-site.test.ts, README.md, docs/SDLC.md, ADR 0019, ADR 0020, and installed @dierkens.dev/mermaid-motion 0.1.0 behavior. Baseline pnpm test passed 21 files and 169 tests plus ESLint rule test; pnpm dev validate reported 15 skills, 0 drafts, 4 deprecated."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names concrete touchpoints: rename and extend site/scripts/render-diagrams.ts with exact workflow and ticket lifecycle sources, shared themeVariables, withIntrinsicSize, diagrams array with as const, DiagramRenderError, sequential Effect render loop, and output writes; package.json docs:diagram and docs:build paths; generated ticket-lifecycle.svg and unchanged sdlc-workflow.svg; exact FAQ figure markup and placement; exact CSS rules for faq-diagram; docs-site test additions; and README lines 124 and 148 wording."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists four test cases with exact assertions: ticket lifecycle SVG root id, title, desc, aria references, motion flags, 404x840 dimensions, keyframes, reduced-motion media, no script, seven stage labels, data-ast n:Blocked, and revise max 3; FAQ figure source, exact alt and figcaption, placement between first paragraph and success check, and unchanged prose; workflow diagram regression via existing tests and byte-identical git diff; render failure path retained as typed DiagramRenderError and non-zero entrypoint, verified by code review."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm docs:diagram, git diff --exit-code site/public/diagrams/sdlc-workflow.svg, pnpm docs:build, pnpm vitest run src/core/docs-site.test.ts, pnpm test, pnpm check, and the ticket Manual QA browser and SDLC rule checks with the escalation stop if img load animation fails in a supported browser."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translates the approved plan without new product, scope, or behavior decisions. The only correction was mechanical typing: diagrams array uses as const and no mermaid type import, fixing round 1 typecheck finding F1. Exact source, copy, CSS, test assertions, and rollback stop points match the plan. No open gaps."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Exact Mermaid source formatting, alt, caption, CSS, and test assertions in the spec reproduce the plan's approved content and deterministic output.",
+      "impact": "low",
+      "validation": "Implement-ticket applies the spec mechanically and verifies pnpm docs:diagram, byte-identical workflow SVG, docs-site tests, and pnpm check."
+    },
+    {
+      "text": "Browser QA for img load animation, reduced motion, and label readability is deferred to verify-change and may trigger the plan's escalation stop if animation fails in a supported browser.",
+      "impact": "medium",
+      "validation": "Run the ticket Manual QA checks before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified plan status and challenge report, ticket stage label, repo files, baseline tests, package behavior, and exact spec source rendering by the fresh challenge round 2. Challenge round 2 passed all ten spec checks with confidence 92, no findings, and no missing audits after round 1 finding F1 was fixed. The human explicitly approved the spec on 2026-12-21 and the spec was set active. Residual risks are unrun browser QA for img animation, reduced motion, and label readability, code-review-only coverage of the script failure path, and deterministic output drift on future Mermaid or mermaid-motion upgrades. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 9,
+    "spec.confidence": 92,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

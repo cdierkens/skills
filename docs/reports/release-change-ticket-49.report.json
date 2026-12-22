@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #49",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "docs/agents/release.md read at 57a658d: release action is deploy the docs site and merge approved changes to main; commands pnpm check and pnpm exec alchemy deploy --stage prod --yes; no feature flags; rollback revert plus redeploy plus curl readback; follow-up window immediate plus one business day. The stale page list was made change-relative at 57a658d with human direction."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Latest review round 3 is pass/proceed at confidence 95; validation report is pass/proceed at confidence 92 after the human confirmed both Manual QA items on 2026-12-22; plan and review-fix spec are active; no unresolved manual QA item remains."
+    },
+    {
+      "id": "readiness",
+      "status": "fail",
+      "evidence": "Release readiness challenge rounds: round 1 revise (80), round 2 revise (84), round 3 fail/escalate (78, below the 80 threshold) at the 3-round cap. Round 3 confirmed round 2 findings F1-F3 resolved and F4 partly resolved, but found the baseline diff expected set wrong because a content-hashed CSS asset changes the href on all six pages, and the baseline bullet was ordered after the deploy it must precede. The process escalates at the cap."
+    },
+    {
+      "id": "release-approval",
+      "status": "not_run",
+      "evidence": "No release approval has been given. The cap escalation needs a human decision on whether to accept the mechanical readback corrections and approve the release, run an extra readiness check, defer, or reject."
+    },
+    {
+      "id": "release-action",
+      "status": "not_run",
+      "evidence": "Nothing was pushed, merged, or deployed. The branch remains local at 57a658d in the isolated worktree."
+    },
+    {
+      "id": "release-result",
+      "status": "not_run",
+      "evidence": "No release action to verify; production is unchanged."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "medium",
+      "summary": "Readiness cap escalation. The post-deploy baseline diff must normalize the content-hashed CSS asset href (or expect all six pages to differ only in that href) before comparing page hashes, and the baseline snapshot must be its own step before the deploy. Both are readback mechanics with no production behavior change.",
+      "evidence": "docs/reports/challenge-artifact-release-ticket-49-round-3.report.json findings F1 (medium) and F2 (low), confidence 78.",
+      "location": "release plan steps 5-6; docs/agents/release.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The two readback corrections are mechanical and can be applied without another readiness round if the human accepts them.",
+      "impact": "medium",
+      "validation": "Human decision at the cap escalation."
+    }
+  ],
+  "openQuestions": [
+    "Accept the readback corrections and approve the release, run an extra readiness check, defer, or reject?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Readiness did not reach a passing verdict within the 3-round cap; the remaining findings concern verification mechanics, not production behavior. The human must decide. Cloudflare credentials and the rollback path are unverified and no deploy has run. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Release readiness cap escalation",
+      "Release approval"
+    ]
+  },
+  "metrics": {
+    "release.confidence": 70,
+    "release.audits_missing": 0,
+    "release.actions": 0,
+    "release.flags_enabled": 0,
+    "release.success": 0
+  }
+}

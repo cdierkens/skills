@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "feat/49-ticket-lifecycle-diagram",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 3b15502006a58ee33921ece0ee6d317643f5e97b matches branch feat/49-ticket-lifecycle-diagram HEAD and diff 999269b..3b15502."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all has no tracked or untracked changes outside pre-existing docs/reports/*.report.json files, which are ignored by the review-change rule."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 passed with recommendation proceed, confidence 90, no findings, no missing audits. Spec challenge round 2 passed with recommendation proceed, confidence 92, no findings, no missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "All four default lenses ran in fresh contexts: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. No risk-specific lens was required."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens verified all plan/spec touchpoints, exact diagram source and SVG attributes, FAQ figure placement and exact alt/figcaption, unchanged workflow page and byte-identical sdlc-workflow.svg, unchanged FAQ prose and docs/SDLC.md, and passing focused tests. No supported findings."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Lens reported F1: committed diagram assets have no freshness enforcement, so pnpm check can pass while site/public/diagrams/*.svg are stale relative to render source, dev server, or deployed site. F2 was reported but rejected by the judge as a hypothetical future-maintenance concern."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Lens verified 14 focused docs-site tests pass, lint and site typecheck pass, temp render is byte-identical, invalid Mermaid diagram exits 1 with DiagramRenderError and writes no ticket asset, and mutation probes show dimension and label assertions catch topology and label regressions. No supported findings."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Lens verified hardcoded diagram sources/configs, static escaped alt and caption, generated SVG with no script/event handlers/external refs, typed DiagramRenderError and nonzero exit, sequential writes anchored to import.meta.dirname, and no schema, secret, permission, or migration changes. No supported findings."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge adjudicated four lens reports, merged no duplicates, accepted F1 with confidence 90 and impact medium, severity medium, disposition fix, and rejected F2. Verdict revise with overall confidence 90; no block or escalate disposition, no critical finding, no missing audits, no human review required."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected F2 (lifecycle rules duplicated across render script, FAQ copy, workflow page, tests, and docs/SDLC.md): hypothetical future-maintenance concern, not a present defect; all current copies agree and the approved plan keeps FAQ prose and fixed alt/caption copy authoritative, so a shared rules module would expand scope beyond the approved plan and spec. Evidence: site/scripts/render-diagrams.ts:19-47, site/src/pages/faq.ts:64-73, site/src/pages/workflow.ts:18-52,89-115, docs/SDLC.md:10-19,167, plan lines 35,42-45,73,80-89,101. Kept as residual maintenance risk."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "Implementation report records pnpm check green with 21 test files and 171 tests, pnpm docs:diagram passing, and workflow SVG diff empty. Judge reran focused docs-site tests (14 passed), pnpm typecheck:site, pnpm lint, and workflow diff check; full pnpm check was not rerun by the judge because docs:build writes committed SVG paths."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Disposition fix. Generated diagram assets have no freshness enforcement, so committed site/public/diagrams/*.svg can drift from render source. Trigger: edit ticketLifecycleSource, themeVariables, diagram definitions, or upgrade @dierkens.dev/mermaid-motion, then run pnpm check or CI without committing regenerated SVGs. Consequence: docs:build regenerates both SVGs in place under tracked site/public/diagrams, tests build Vite from the freshly regenerated files and assert only a subset of substrings, check:generated covers only skills drafts, CI runs pnpm check, docs:dev and the Alchemy Vite deploy skip the generator, so stale committed assets can pass checks and deploy. Fix direction: add a read-only freshness check that renders to a temp location or compares fresh output bytes against committed site/public/diagrams/*.svg and wire it into pnpm check and CI, or extend check:generated after docs:build to cover site/public/diagrams; update the spec's no-CLI-option constraint if a check mode or pure render export is added.",
+      "evidence": "package.json:20-22,29-30; site/scripts/render-diagrams.ts:106-134; src/core/docs-site.test.ts:25-34,538-572; site/public/diagrams/ticket-lifecycle.svg:1; .github/workflows/ci.yml:18-19; docs/PLAN.md:151,173,178,181; docs/agents/release.md; alchemy.run.ts:10-14. Plan line 60 claims a drifted diagram asset fails docs-site tests; current tests assert only substrings after docs:build mutates tracked files.",
+      "location": "package.json:22,29-30; site/scripts/render-diagrams.ts:106-134; site/public/diagrams/ticket-lifecycle.svg:1; src/core/docs-site.test.ts:538-572"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "F1 stays within approved plan behavior because the plan already claims drifted diagram assets fail docs-site tests, so it routes through write-spec review-fix mode without a new human behavior decision.",
+      "impact": "medium",
+      "validation": "Confirm the review-fix spec adds freshness enforcement without changing the approved FAQ diagram content, placement, or copy."
+    },
+    {
+      "text": "Manual browser QA for img load animation, reduced motion, readability, caption and alt accuracy, and SDLC rule accuracy remains deferred to verify-change.",
+      "impact": "medium",
+      "validation": "Run the ticket Manual QA checks before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All four default lenses ran in fresh context against full commit 3b15502006a58ee33921ece0ee6d317643f5e97b with clean tree ignoring pre-existing untracked reports. Plan and spec challenges passed at confidence 90 and 92 with no missing audits. Judge accepted one medium fix finding at confidence 90 and rejected one maintenance finding with reason. Residual risks: unrun browser QA, code-review-only failure-path coverage, future lifecycle-rule duplication drift, and the accepted freshness drift defect until fixed. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 2,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 1,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

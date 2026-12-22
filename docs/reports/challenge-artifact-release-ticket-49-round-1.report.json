@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #49 release",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "docs/agents/release.md is present and current: release action is deploy the docs site plus merge approved changes to main (line 5), Cloudflare production for site/ at https://skills.dierkens.dev plus main for tooling (line 6), noninteractive `pnpm check` and `pnpm exec alchemy deploy --stage prod --yes` with destroy only after approval (lines 7-11), no feature flags (line 12), rollback path (line 13), health signals (line 14), post-release checks (line 15), and the immediate plus one-business-day follow-up window (line 16). The plan's deploy and destroy commands, environments, flag state, rollback steps, and follow-up window match the contract. The post-release readback disagreement is assessed under release-observability (F2)."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #49 records human approval of the plan and original spec on 2026-12-21; the active review-1 spec is the review-fix revision and the ticket records that no new approval was required because it stays within approved plan behavior (docs/SDLC.md:104 routes accepted findings to write-spec review-fix mode). Latest review is round 3 pass/proceed at confidence 95 with 0 missing audits (round 2's record-only B1 was corrected at ce00108 and re-checked). Validation is pass/proceed at confidence 92 with 0 missing audits, and both Manual QA checklist items were confirmed by the human on 2026-12-22. Ticket #49 carries stage:release. The release tip 861eadd differs from validated d2d7e52 only in docs/reports/verify-change-ticket-49.report.json."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "No database, schema, or data migration: the change is the diagram render script, one generated SVG, two site pages, CSS, tests, the check:generated path addition, and docs/reports records. Deployment replaces static Cloudflare Worker assets, and rollback redeploys a reverted revision, so nothing is transformed or lost."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No new environment variables, secrets, permissions, or feature flags: docs/agents/release.md:12 says none and the diff adds no config surface. Deploy uses the existing Alchemy Cloudflare profile documented at AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md:14; site/src/deploy-config.ts targets skills.dierkens.dev through Cloudflare.Website.EffectUI. Credentials were not rechecked in this read-only check (assumption)."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No flags or staged rollout: docs/agents/release.md:12 and the plan say none. Rollout is merge to main plus one deploy of the static docs site. The disable path is the documented rollback: revert, `pnpm check`, redeploy after approval, curl readback, and destroy only as a last resort with approval and plan review."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "The plan's rollback matches docs/agents/release.md:13: revert the bad commit on main, run `pnpm check`, redeploy the reverted revision after release approval, curl all six pages to confirm restored content, and destroy the prod stage only as a last resort with explicit approval. The site is static, so no data is lost. The rollback reuses the deploy path the release exercises and includes curl readback; no separate drill is planned, which is acceptable here."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Post-release readback is incomplete against docs/agents/release.md:15. The plan (step 7) checks six-page HTTP 200 and updated FAQ content only, while this change also updates the Reference page (site/src/pages/reference.ts:22) and the contract requires Reference content, intact Skills and Workflow, and no unrelated site change. The SVG check is also imprecise: on 2026-12-22 https://skills.dierkens.dev/diagrams/ticket-lifecycle.svg returned HTTP 200 text/html from the SPA fallback, identical to a nonexistent path, while /diagrams/sdlc-workflow.svg returned 200 image/svg+xml, so a status-only or header-only readback can false-pass. CI and merged-commit checks are covered by plan steps 3 and 5 (F2)."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "The repository has no changelog or release-note mechanism and the release contract does not require one. User-facing communication is the updated FAQ figure and figcaption plus the updated Reference command description shipped with the site, and the README diagram note is already part of the change. No package, version, or tag is published."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Plan step 4 squash-merges the PR, but the only explicit approval marker is in step 6 (deploy). docs/SDLC.md:124 says the release approval decision overview covers what will merge, deploy, publish, or turn on, and skills/sdlc/release-change/SKILL.md:59-61 says to run merge and deploy only after explicit release approval. As written, the plan can be executed with the merge ahead of the gate. The deploy command itself is exact and matches docs/agents/release.md:9 (F1)."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "The plan carries docs/agents/release.md:16's immediate post-deploy check plus one business-day health check, starting after the deploy. That window is suitable for observing a static docs site, and the specific health signal for the business-day check is left to the follow-up checklist."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Approval-gate placement is ambiguous. The plan merges at step 4 but attaches 'With explicit release approval' only to the deploy at step 6. docs/SDLC.md:124 and release-change require the human release approval before the release action, and docs/agents/release.md:5 defines that action as deploy plus merge. Trigger: the operator follows the step order literally and merges before the release approval is recorded. Consequence: main receives the irreversible merge ahead of the gate, and the approval record covers only the deploy. Fix direction: state that all steps run only after the recorded release approval (place the gate before step 1 or step 4), drop the deploy-only wording, and have the approval overview name the exact merge SHA and deploy command.",
+      "evidence": "Release plan steps 4 and 6; docs/SDLC.md:124 ('Stop for release approval. The human sees a decision overview covering what will merge, deploy, publish, or turn on'); skills/sdlc/release-change/SKILL.md:59-61 ('Only after explicit release approval: 1. Run the approved actions from the release contract in order: merge, deploy or publish'); docs/agents/release.md:5.",
+      "location": "release plan steps 1-6"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Post-deploy readback does not map the contract success signals to exact assertions. The plan checks six-page HTTP 200 plus FAQ content, but this change also updates the Reference page's pnpm check description (site/src/pages/reference.ts:22), and docs/agents/release.md:15 requires updated Reference content, intact Skills and Workflow, and no unrelated site change. The SVG check is also unpinned: /diagrams/ticket-lifecycle.svg currently returns HTTP 200 text/html from the SPA fallback, so a status-only check would false-pass if the asset were missing. Trigger: a deploy that serves the old Reference page or omits the SVG. Consequence: the release is marked successful while a changed page is stale or the new asset is absent behind a 200 fallback. Fix direction: list per-page expected content (FAQ figure, Reference freshness sentence, Home/Getting Started/Skills/Workflow unchanged) and assert the SVG response is content-type image/svg+xml with data-mermaid-motion, mm-draw keyframes, ticket-lifecycle-title, and no script; record each output.",
+      "evidence": "docs/agents/release.md:15; site/src/pages/reference.ts:22; site/src/pages/faq.ts:66-73; live curl on 2026-12-22: /diagrams/ticket-lifecycle.svg -> 200 text/html 7094 bytes (same as a nonexistent path), /diagrams/sdlc-workflow.svg -> 200 image/svg+xml; release plan step 7.",
+      "location": "release plan step 7; docs/agents/release.md:15"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The release tip 861eadd differs from the validated commit d2d7e52 only in docs/reports/verify-change-ticket-49.report.json; code, tests, and assets are identical.",
+      "impact": "low",
+      "validation": "`git diff --stat d2d7e52..861eadd` shows only that report file (97 insertions)."
+    },
+    {
+      "text": "The Alchemy Cloudflare profile is available on the release machine as recorded for the 2026-12-20 live deploy, but credentials were not rechecked during this read-only check.",
+      "impact": "medium",
+      "validation": "AGENTS.md:42 and docs/reports/manual-validation-live-deploy.md:14 record the connected profile; release-change must stop if credentials are absent."
+    },
+    {
+      "text": "The concurrent feedback-links commit 9e47b49 is not part of this release; the release ships only ticket #49 content at 861eadd.",
+      "impact": "low",
+      "validation": "`git merge-base --is-ancestor 9e47b49 HEAD` returned false; the branch is 14 ahead and 0 behind origin/main."
+    },
+    {
+      "text": "Release approval is a separate human gate after this readiness check; this report authorizes nothing and performs no push, merge, deploy, destroy, or tracker change.",
+      "impact": "high",
+      "validation": "Ticket #49 has stage:release and no recorded release approval; docs/SDLC.md:124 and release-change require explicit human approval."
+    },
+    {
+      "text": "Ticket stage and release-record updates plus the production-follow-up handoff are owned by release-change and are not enumerated in the eight-step action plan.",
+      "impact": "low",
+      "validation": "skills/sdlc/release-change/SKILL.md:26-28,61-65 require the stage label, ticket record, and follow-up handoff."
+    }
+  ],
+  "openQuestions": [
+    "Does the explicit release approval cover the squash merge as well as the deploy (F1), or is the merge intentionally pre-approved?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context check on 2026-12-22 in the isolated worktree at 861eadd: read ticket #49, the approved plan, the active review-1 spec, review rounds 1-3, the validation report, docs/agents/release.md, AGENTS.md, alchemy.run.ts, site/src/deploy-config.ts, package.json, and the release-change skill; verified a clean tree, 14 ahead and 0 behind origin/main, 9e47b49 not an ancestor, and d2d7e52..861eadd touching only the validation report; curled the six live pages (all 200) and the diagram paths. Missing audits: none required by the release checklist for this docs and tooling change. Risks open: approval-gate placement (F1), incomplete post-deploy readback (F2), Cloudflare credentials not rechecked, rollback not drilled, and cross-platform SVG determinism unexercised by CI. What would raise confidence: place approval before any merge, map every contract success signal to an exact per-page and SVG assertion with recorded output, add a credentials preflight, and carry a rollback readback into the follow-up. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium findings F1 (approval-gate placement before the merge) and F2 (incomplete post-deploy readback) need disposition before the release gate",
+      "release approval itself is a separate human gate after this readiness check; this report does not authorize push, merge, deploy, destroy, or tracker changes"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 80,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

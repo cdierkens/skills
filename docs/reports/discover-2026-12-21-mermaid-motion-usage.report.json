@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/discoveries/2026-12-21-mermaid-motion-usage.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, README.md, package.json, docs/SDLC.md, docs/PLAN.md, TODO.md, site pages, site styles, site/scripts/render-workflow-diagram.ts, src/core/docs-site.test.ts, installed @dierkens.dev/mermaid-motion 0.1.0 package files, and the upstream mermaid-motion repository docs and issues on 2026-12-21. main is c222091 (PR #48 switched to npm 0.1.0); PR #42 added the single animated SDLC flowchart. pnpm dev validate reports 15 skills, 0 drafts, 4 deprecated. The site has six prerendered pages and one diagram asset referenced through img on the Workflow page."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "gh issue list --state open on cdierkens/skills returned only issue #38 (docs: document direct skill installation through the skills CLI, stage:follow-up), which is unrelated to diagrams. gh pr list --state open returned only PR #2 (chore: Configure Renovate), also unrelated. Upstream cdierkens/mermaid-motion issue #2 (accessible inline SVG names, stage:follow-up) and merged PR #7 are recorded as library-side work already shipped in 0.1.0; open issues #3, #4, #5, and #6 are recorded as upstream constraints or follow-ups. A grep for mermaid across docs/discoveries, docs/plans, and docs/specs found no prior discovery on this focus."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Framed a public docs site for a personal agent-skills library that uses build-time animated Mermaid diagrams to explain a multi-stage SDLC, its gates, and its install path. Audited four comparables with URLs and 2026-12-21 access dates: Mermaid official quickstart and theming docs, Slidev Mermaid feature docs, Diagraw docs and README, and animate-mermaid README. Recorded observed behavior, table stakes, what works, gaps here, what not to copy, differentiation, cross-comparable table stakes, non-examples, and pages or behaviors not audited."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Cites repo paths and line ranges for the one hardcoded flowchart, img usage, page content gaps, tests, README, and package scripts; npm registry metadata for 0.1.0; direct Node probes against installed 0.1.0 for sequence and state scheduling, accTitle/accDescr, title and id output, and scroll CSS; Effect UI Html.tags and Markdown raw-HTML constraints; generated SVG contents; upstream issues #2 through #6, PR #7, and the upstream discovery; and all four comparable pages. Browser QA for img animation, reduced motion, and scroll mode is explicitly recorded as not run. Fresh challenge round 2 returned pass/proceed at confidence 88 with no findings and no missing audits."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Ranked five distinct candidates with outcome, evidence, impact, uncalibrated confidence, effort, risk, reversibility, unknowns, and what would change the ranking: FAQ ticket lifecycle state diagram; Workflow stage handoff and human-gate sequence diagram; Home and Getting Started entry-point diagrams; accessible naming, unique-id, and reduced-motion verification; and an optional inline SVG and scroll-mode feasibility spike. Candidate 1 ranks first as the smallest reader-facing use of a new diagram type with low risk and high reversibility. The registry and docs-recipe idea is recorded as an alternative because it delivers no reader-facing usage by itself."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Wrote docs/discoveries/2026-12-21-mermaid-motion-usage.md with status active after H1 selected candidate 1 and recorded ticket https://github.com/cdierkens/skills/issues/49. Fresh challenge round 1 findings F1 through F3 were fixed in the discovery and round 2 passed at confidence 88; both challenge reports are preserved. Tickets_created is 1 and the backlog ticket has no stage label. No code, package, deploy, or unrelated tracker state changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The audience is readers of https://skills.dierkens.dev, and the next units of work should improve explanation of the SDLC, ticket lifecycle, and install path while keeping the docs site static, accessible, and easy to maintain.",
+      "impact": "medium",
+      "validation": "Confirm the audience and scope when selecting candidates at H1."
+    },
+    {
+      "text": "The docs site should keep using build-time mermaid-motion 0.1.0 output and pnpm check as the gate, with small purposeful diagrams paired with authoritative text and tables.",
+      "impact": "medium",
+      "validation": "Confirm in planning for any selected diagram candidate."
+    },
+    {
+      "text": "Prior headless Chrome evidence says the standalone workflow img animates on load, while Diagraw says img rendering is static; cross-browser behavior and reduced motion remain open QA rather than settled facts.",
+      "impact": "medium",
+      "validation": "Run the candidate 4 browser QA record or re-check the relevant browsers before relying on img animation."
+    }
+  ],
+  "openQuestions": [
+    "During planning for ticket #49, decide the exact state model, placement, and caption on the FAQ page, and whether to show the blocked or escalation path and 3-round fix cap inline or as a simplified note.",
+    "During planning for ticket #49, decide whether to extend the existing render script minimally for a second diagram or defer any general registry refactor.",
+    "During planning for ticket #49, decide whether site diagrams use accTitle/accDescr, the title option, or both, and which id naming scheme respects the package's distinct-id and ${id}-title rules.",
+    "For future candidates, decide whether inline SVG delivery is worth a dedicated feasibility spike and whether Home and Getting Started entry-point diagrams are worth separate tickets.",
+    "Should mermaid-motion usage documentation live in this repo's README and Reference page, or wait for upstream issue #5's public docs and demo?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Repo state, package metadata, installed package behavior, Effect UI constraints, generated SVG contents, site sources and tests, tracker state, upstream issues and PR, and four comparable pages were directly checked on 2026-12-21. Fresh challenge round 2 passed all nine discovery checks with confidence 88, no findings, and no missing audits after round 1 findings F1 through F3 were fixed. H1 selected candidate 1 and backlog ticket #49 was created without a stage label. Residual risks are the unrun browser QA for img animation, reduced motion, and scroll mode, external source drift after the access date, and design details left for planning ticket #49. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "discovery.candidates": 5,
+    "discovery.comparables": 4,
+    "discovery.tickets_created": 1,
+    "discovery.confidence": 88,
+    "discovery.audits_missing": 0
+  }
+}

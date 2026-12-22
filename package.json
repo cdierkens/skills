@@ -18,15 +18,15 @@
     "catalog": "tsx src/cli.ts catalog",
     "link": "tsx src/cli.ts link",
     "docs:dev": "vite --config site/vite.config.ts",
-    "docs:diagram": "tsx site/scripts/render-workflow-diagram.ts",
-    "docs:build": "tsx site/scripts/render-workflow-diagram.ts && vite build --config site/vite.config.ts",
+    "docs:diagram": "tsx site/scripts/render-diagrams.ts",
+    "docs:build": "tsx site/scripts/render-diagrams.ts && vite build --config site/vite.config.ts",
     "typecheck:site": "tsc --noEmit -p site/tsconfig.json",
     "test": "vitest run && pnpm test:rules",
     "test:rules": "node --test eslint-rules/*.test.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "check:generated": "test -z \"$(git status --porcelain -- skills drafts)\"",
+    "check:generated": "test -z \"$(git status --porcelain -- skills drafts site/public/diagrams)\"",
     "check": "pnpm lint && pnpm typecheck && pnpm run typecheck:site && pnpm docs:build && pnpm test && pnpm build && pnpm validate && pnpm dev catalog --check && pnpm check:generated"
   },
   "dependencies": {

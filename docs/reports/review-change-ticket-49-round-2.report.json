@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "feat/49-ticket-lifecycle-diagram review 2",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 24d75b0d8ac314cbf9e4062b267efeb322a5e376 matches branch feat/49-ticket-lifecycle-diagram HEAD and diff 3b15502..24d75b0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all showed no tracked or untracked changes outside pre-existing docs/reports/*.report.json files, which the review-change rule ignores."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 passed with confidence 90. Review-fix spec challenge round 2 passed with confidence 91 after round 1 findings were fixed. No missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "All four default lenses ran in fresh contexts against 3b15502..24d75b0: behavior and plan conformance, architecture and maintainability, tests and edge cases, security and data safety."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Lens verified every review-fix spec touchpoint and that accepted finding F1 is resolved, but reported B1: docs/reports/implement-ticket-49-review-1.report.json records 171 full-suite tests while the suite at 24d75b0 actually runs 21 files and 172 tests, and the report itself says the focused docs-site suite grew from 14 to 15."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Lens independently reproduced the negative drift case in a throwaway clone, confirmed byte-identical temp renders, check:generated passing on the clean tree, only one consumer plus the new test, CI already running pnpm check, and all five check-coverage descriptions updated. No supported findings."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Lens verified the spec test is meaningful through mutation probes (removing the diagrams path, removing docs:build, reordering all fail), independently reproduced the drift failure, confirmed 15 focused tests and eslint/typecheck/typecheck:site passing. No supported findings."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Lens verified fixed pathspec literals with no shell injection even for adversarial filenames, correct path handling and wiring, no secrets, permissions, or new write paths. No supported findings."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge accepted B1 with confidence 100, impact low, final severity low, disposition fix, record-only correction; rejected no findings and promoted no residual risks. Overall verdict revise with confidence 95; no block or escalate disposition, no missing audits, no human review required."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings were rejected because the other three lenses reported none. Judge declined to promote residual risks (check fails open if git errors, docs:build overwrites uncommitted SVG edits, string-based wiring test, orphan SVG not detected, single-machine determinism) because each is hypothetical or by design, not a present supported defect."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "Judge ran pnpm test (21 files, 172 tests plus ESLint rule test), focused docs-site suite (15 passed), pnpm lint, pnpm typecheck, pnpm typecheck:site, and pnpm check:generated on the clean tree. Full pnpm check was not rerun because docs:build rewrites tracked SVG paths; the implementation run recorded it green."
+  }
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "low",
+      "summary": "Record-only correction. The review-fix implementation report and the matching ticket line record 171 full-suite tests, but the suite at 24d75b0 runs 21 files and 172 tests. Fix by recording 172 or pasting the exact vitest summary in docs/reports/implement-ticket-49-review-1.report.json evidence and metric and in ticket #49. No code change or new spec is needed.",
+      "evidence": "pnpm test at 24d75b0 printed Test Files 21 passed (21), Tests 172 passed (172); the focused docs-site suite passes 15 tests; the report at docs/reports/implement-ticket-49-review-1.report.json:27 says 171 while also stating the focused suite grew from 14 to 15.",
+      "location": "docs/reports/implement-ticket-49-review-1.report.json:27,65; ticket #49 Implementation review-fix 1 section"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "B1 is a gate-record accuracy issue only and does not affect runtime, security, product behavior, or maintainability.",
+      "impact": "low",
+      "validation": "After correcting the record, a focused fresh check confirms the reviewed code is unchanged."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All four default lenses ran in fresh context against full commit 24d75b0d8ac314cbf9e4062b267efeb322a5e376 with a clean tree ignoring pre-existing untracked reports. Judge accepted one low record finding at confidence 100 with no other findings and no missing audits. Residual risks: unrun browser QA, string-based wiring test, single-machine SVG determinism, orphan SVG not detected, check fails open if git errors. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 95,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
