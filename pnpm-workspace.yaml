@@ -4,3 +4,4 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - rolldown-plugin-dts@0.31.3
   - tsdown@0.23.11
+  - '@dierkens.dev/mermaid-motion@0.1.0'
