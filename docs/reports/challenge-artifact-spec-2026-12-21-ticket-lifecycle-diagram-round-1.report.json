@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-21-ticket-lifecycle-diagram.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces approved plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md (status active) and ticket #49. Slice 1 maps script rename to site/scripts/render-diagrams.ts, package.json:21-22, shared themeVariables and withIntrinsicSize, exact ticketLifecycleSource and state spacing, generated ticket-lifecycle.svg, byte-stable sdlc-workflow.svg, asset test, and README.md:124,148. Slice 2 maps faq.ts figure, exact alt and figcaption matching plan lines 44-45, styles.css shared card and caption rules, and docs-site assertions. Plan diagram model at lines 49-54 is preserved: Backlog with no stage label, all seven stage:* labels, Blocked / escalated from all seven stage states, Review to Implement revise max 3, native accTitle/accDescr with id ticket-lifecycle and no title option, load mode, and reduced-motion behavior. No plan-required scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec adds no product, scope, or behavior decision. Exact alt text and figcaption copy at spec lines 37, 41, 144, and 145 match plan lines 44-45 verbatim. The exact Mermaid source translates the plan's settled diagram model at plan lines 49-54, and the plan challenge round 2 report explicitly asked write-spec to pin exact source wording. The error rename to DiagramRenderError follows plan line 87. CSS values reuse the existing workflow card declarations from site/src/styles.css:183-198 with caption styling within plan line 73. README wording at spec line 83 follows plan lines 27 and 125. No unresolved behavior or scope choice is decided silently."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Every cited touchpoint resolves on branch feat/49-ticket-lifecycle-diagram at HEAD f6367b6: site/scripts/render-workflow-diagram.ts lines 10-17 hold the workflow source, 19-32 the 11-key themeVariables, 34-43 withIntrinsicSize, 54-66 renderMermaidMotion with id sdlc-workflow and mode load, and 68-73 the write; package.json:21-22 defines docs:diagram and docs:build; site/src/pages/faq.ts:61-69 holds the two-paragraph section; site/src/styles.css:183-198 has .workflow-diagram and img rules; src/core/docs-site.test.ts:420-438, 452-457, and 497-508 hold the cited FAQ, workflow image, and workflow SVG assertions; README.md:124 and :148 match the current wording. A repo-wide grep finds no other references to render-workflow-diagram.ts or WorkflowDiagramError outside plans, discoveries, and reports. Effect UI Html.tags includes figure and figcaption, and a temporary copy of the FAQ snippet compiled under site/tsconfig.json strict settings. renderMermaidMotion options type is exported from @dierkens.dev/mermaid-motion/render."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are exact and verified with a fresh Node probe against installed @dierkens.dev/mermaid-motion 0.1.0 and mermaid 13.0.0: the exact ticketLifecycleSource plus shared themeVariables and state spacing renders viewBox 0 0 404 840, 11 node and 17 edge animations, 0 script tags, root id ticket-lifecycle, <title id=\"ticket-lifecycle-title\">Ticket lifecycle</title>, matching <desc id=\"ticket-lifecycle-desc\"> text, aria-labelledby, aria-describedby, data-mermaid-motion=\"true\", data-mm-mode=\"load\", @keyframes mm-draw, @media (prefers-reduced-motion: no-preference), all seven stage:* labels, data-ast=\"n:Blocked\", and revise, max 3; withIntrinsicSize produces width=\"404\" and height=\"840\". The existing workflow source/config renders byte-identical to the committed 9108-byte site/public/diagrams/sdlc-workflow.svg. However, the diagrams array shape at lines 26-29 and 121 fails site typechecking unless literal typing is preserved. Finding F1."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1 and 2 specify exact assertions and both fail before implementation because site/public/diagrams/ticket-lifecycle.svg and the FAQ figure are absent. Probe confirms all test 1 strings: ids, title, desc start text, aria references, motion flags, width 404 and height 840 after withIntrinsicSize, keyframes, reduced-motion media, no <script, seven stage:* tokens, data-ast=\"n:Blocked\", and revise, max 3. Effect UI figure.class rendering produces class=\"faq-diagram\", and test 2 ordering anchors exist in faq.ts:64 and :67. Existing docs-site test file passes 12 tests at current HEAD (pnpm vitest run src/core/docs-site.test.ts). Test case 3 keeps existing assertions and checks workflow byte stability. Test case 4 covers render failure only by code review with an explicit rationale that the script is an entrypoint and the plan adds no script test harness; no automated script-failure test is specified."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands at spec lines 154-160 are real repository commands: pnpm docs:diagram and pnpm docs:build exist at package.json:21-22, git diff --exit-code site/public/diagrams/sdlc-workflow.svg is valid, pnpm vitest run src/core/docs-site.test.ts ran cleanly at 12 passing tests, pnpm test and pnpm check exist at package.json:24 and :30, and manual QA matches ticket #49 Manual QA items. The Node probe verified expected asset outputs without writing to the repo. Full pnpm docs:diagram, pnpm docs:build, and pnpm check were not run this round because docs:diagram would add a repo file during the challenge; this is not a missing audit."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at spec lines 162-166 cover generated site/public/diagrams/ticket-lifecycle.svg, regenerated byte-identical sdlc-workflow.svg, README.md:124 and :148, package.json:21-22, render-diagrams.ts, faq.ts, styles.css, and docs-site.test.ts. No GLOSSARY.md exists, no new terms or ADR are needed, ADR 0019 and ADR 0020 already cover the 3-round cap and stage labels, and no skill files, catalog JSON, deploy config, or ReportSchema change is proposed. Rollback at line 170 is concrete, including deleting the new SVG and regenerating the unchanged workflow asset."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec lines 18-125 stay inside approved plan Slice 1 and Slice 2: two diagrams in the renamed render script, one new SVG asset, one FAQ figure with exact copy and shared CSS, docs-site tests, and README note. No dashboard, registry, remark plugin, inline SVG, scroll mode, client JavaScript, dependency change, deploy action, FAQ prose rewrite, workflow accessible-naming cleanup, or unrelated tracker state is included. Finding F1 is a mechanical typing defect inside the planned file shape, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at spec lines 172-174 is None. No missing behavior, ambiguous requirement, or plan contradiction requires routing back to write-plan. Exact source and config were probed against the installed package and match the plan's 404x840, 11-node, 17-edge layout; the one remaining defect is a mechanical TypeScript typing detail captured as F1."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-21-ticket-lifecycle-diagram.md is a new untracked dated artifact with frontmatter title, status: draft, and date: 2026-12-21 at lines 1-5, correct before spec approval per write-spec and docs/SDLC.md:164. The approved plan at docs/plans/2026-12-21-ticket-lifecycle-diagram.md:3 is status: active and was flipped from draft in commit f6367b6; plan challenge round 2 report is pass with confidence 90 and no missing audits. Ticket #49 is OPEN with label stage:spec and a body record of plan approval; no issue comments exist. No prior spec challenge report exists for this artifact key, so this challenge writes round 1 only and did not edit the spec, plan, code, docs, or ticket."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-ticket-lifecycle-diagram.md lines 26-29 (diagrams array touchpoint) and line 121 (diagram definition shape). Trigger: implementing lines 26-29 literally as `const diagrams = [ { ..., mermaidConfig: { flowchart: ..., theme: \"base\", themeVariables }, ... }, { ..., mermaidConfig: { state: ..., theme: \"base\", themeVariables }, ... } ]` without const assertion or explicit literal typing widens `theme` to `string`; passing `diagram.mermaidConfig` to `renderMermaidMotion` then fails TypeScript with TS2322 because MermaidConfig.theme expects a theme literal union. The spec only says InitializeConfig-compatible object, and mermaid is not a root dependency (node_modules/mermaid absent) so InitializeConfig is not directly importable from root. Consequence: a mechanical implementation hits a `pnpm run typecheck:site` and `pnpm check` failure and must choose an unrecorded typing mechanism before tests run. Fix direction: pin the typing by specifying `as const` on the diagrams array (verified to pass site tsconfig) or an explicit readonly diagram type derived from RenderMermaidMotionOptions with literal `theme: \"base\"` per entry, so implementation is mechanical.",
+      "evidence": "spec lines 26-29 and 121; site/tsconfig.json strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes; node_modules/@dierkens.dev/mermaid-motion/dist/render.d.ts declares mermaidConfig?: InitializeConfig from mermaid; `ls node_modules/mermaid` reports no such directory; a temporary copy of the exact spec refactor compiled with the site tsconfig settings failed TS2322 on diagram.mermaidConfig.theme and passed with `] as const;` on the diagrams array. Existing render-workflow-diagram.ts compiles only because theme: \"base\" is contextualized inline in the renderMermaidMotion call.",
+      "location": "docs/specs/2026-12-21-ticket-lifecycle-diagram.md:26-29,121"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Browser QA for load animation in supported browsers, reduced-motion finished state, and label readability remains deferred to verify-change and the ticket #49 Manual QA checklist as planned.",
+      "impact": "medium",
+      "validation": "Complete ticket #49 Manual QA in available browsers during verification and stop/escalate per plan line 65 and spec line 160 if load animation fails."
+    },
+    {
+      "text": "The render failure path remains verified by code review only; no automated script-failure test is required because the plan does not add a script test harness.",
+      "impact": "low",
+      "validation": "Review the renamed script for the DiagramRenderError catch mapper and process.exitCode = 1 failure handling, then run pnpm docs:diagram and pnpm docs:build during implementation validation."
+    },
+    {
+      "text": "The ticket #49 plan approval record is the body record dated 2026-12-21; the ticket has no comments, and the open label is stage:spec.",
+      "impact": "low",
+      "validation": "Confirm the gate record and stage label at the spec approval stop."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-21 in fresh context: full draft spec, approved plan, plan challenge round 2 report, ticket #49 via gh, ADR 0019 and ADR 0020, docs/SDLC.md:164-167, README.md:124 and :148, package.json:21-22 and :47, site/scripts/render-workflow-diagram.ts, site/src/pages/faq.ts, site/src/pages/workflow.ts, site/src/styles.css, src/core/docs-site.test.ts, installed @dierkens.dev/mermaid-motion 0.1.0 types and README, Effect UI Html.tags, and pnpm-lock.yaml. Ran pnpm vitest run src/core/docs-site.test.ts (12 tests passed). Ran Node probes reproducing the exact 404x840 ticket asset with native title/desc, aria references, 11 node and 17 edge animations, keyframes, reduced-motion media, no script, seven stage:* labels, data-ast n:Blocked, revise max 3, and byte-identical workflow output. Temporary TypeScript checks reproduced FAQ snippet compilation and the F1 theme widening failure without const typing. Missing audits: none required for the spec checklist. Residual open risks: F1 typing defect requires a spec fix; browser QA for animation, reduced motion, and readability is unrun; render failure path has code review coverage only; deterministic dimensions depend on the locked mermaid 13.0.0. Fixing F1 to pin literal typing and rechecking, then completing implementation browser QA, would raise confidence. No documented calibration exists for this skill version, model, and harness, so calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}
