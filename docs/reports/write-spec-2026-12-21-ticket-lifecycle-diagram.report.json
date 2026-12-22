@@ -3,13 +3,13 @@
   "skill": "write-spec",
   "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
   "subject": "docs/specs/2026-12-21-ticket-lifecycle-diagram.md",
-  "outcome": "blocked",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "plan-prerequisites",
       "status": "pass",
-      "evidence": "Plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md is status active after explicit human approval on 2026-12-21, has no blocking open questions, and ticket #49 carries stage:spec. Plan challenge round 2 passed with recommendation proceed, confidence 90, no findings, and no missing audits. No existing spec exists for this ticket."
+      "evidence": "Plan docs/plans/2026-12-21-ticket-lifecycle-diagram.md is status active after explicit human approval on 2026-12-21, has no blocking open questions, and ticket #49 carries stage:spec. Plan challenge round 2 passed with recommendation proceed, confidence 90, no findings, and no missing audits. No existing spec exists for this ticket. The human explicitly approved the spec on 2026-12-21; spec status was set to active and handoff to implement-ticket was recorded on ticket #49."
     },
     {
       "id": "plan-checker",
@@ -58,14 +58,12 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "Verified plan status and challenge report, ticket stage label, repo files, baseline tests, package behavior, and exact spec source rendering by the fresh challenge round 2. Challenge round 2 passed all ten spec checks with confidence 92, no findings, and no missing audits after round 1 finding F1 was fixed. Residual risks are unrun browser QA for img animation, reduced motion, and label readability, code-review-only coverage of the script failure path, and deterministic output drift on future Mermaid or mermaid-motion upgrades. No documented calibration exists for this skill version, model, and harness.",
+    "basis": "Verified plan status and challenge report, ticket stage label, repo files, baseline tests, package behavior, and exact spec source rendering by the fresh challenge round 2. Challenge round 2 passed all ten spec checks with confidence 92, no findings, and no missing audits after round 1 finding F1 was fixed. The human explicitly approved the spec on 2026-12-21 and the spec was set active. Residual risks are unrun browser QA for img animation, reduced motion, and label readability, code-review-only coverage of the script failure path, and deterministic output drift on future Mermaid or mermaid-motion upgrades. No documented calibration exists for this skill version, model, and harness.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Spec approval pending"
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "spec.test_cases": 4,
