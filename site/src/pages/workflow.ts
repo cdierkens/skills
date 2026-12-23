@@ -1,7 +1,6 @@
 import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
-import { LifecycleFigure } from "../lifecycle-figure";
 
 const stages = [
   {
@@ -60,26 +59,32 @@ export function WorkflowPage<M>(h: Html.H<M>) {
     h.p.class("lede").children(
       "Delivery is a chain of stages that moves one ticket from discovery to production follow-up. Adversarial checks run in fresh context, confidence gates automatic progression, and human stops sit at judgment and authority points.",
     ),
-    h.section.class("diagram-grid").children(
-      h.div(
-        h.h2("Stages"),
-        h.div.class("table-wrap").children(
-          h.table(
-            h.thead(h.tr(h.th("Stage"), h.th("Skill"), h.th("Output"), h.th("Human stop"))),
-            h.tbody(
-              stages.map((stage) =>
-                h.tr.key(stage.name).children(
-                  h.td(stage.name),
-                  h.td(stage.owner),
-                  h.td(stage.output),
-                  h.td(stage.stop),
-                ),
+    h.figure.class("workflow-strip").children(
+      h.img.attrs({
+        alt: "SDLC workflow strip: eight stages in a row, numbered 1 to 8: Discover, Plan, Spec, Implement, Review, Validate, Release, Follow-up. A review revision loop returns from Review to Implement and caps at 3 rounds. Blocked or low-confidence checks at any stage escalate to the human.",
+        src: "/diagrams/workflow-strip.svg",
+      }),
+      h.figcaption(
+        "Eight stages from Discover to Follow-up. Review can send a ticket back to Implement up to 3 times; blocked or low-confidence checks escalate to the human.",
+      ),
+    ),
+    h.section.children(
+      h.h2("Stages"),
+      h.div.class("table-wrap").children(
+        h.table(
+          h.thead(h.tr(h.th("Stage"), h.th("Skill"), h.th("Output"), h.th("Human stop"))),
+          h.tbody(
+            stages.map((stage) =>
+              h.tr.key(stage.name).children(
+                h.td(stage.name),
+                h.td(stage.owner),
+                h.td(stage.output),
+                h.td(stage.stop),
               ),
             ),
           ),
         ),
       ),
-      LifecycleFigure(h),
     ),
     h.section.children(
       h.h2("How work moves"),

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Round 1 F1 is resolved. The merged `.lifecycle-diagram` rule is `margin: 2rem 0;` (review-1 spec:36), preserving the FAQ's existing 2rem bottom margin (site/src/styles.css:183-190), and the grid reset is `.diagram-grid .lifecycle-diagram { margin-block: 0; }` (review-1 spec:37), which cannot override the 30rem `.lifecycle-diagram { margin-inline: -1rem; }` (site/src/styles.css:227-235) because margin-block and margin-inline are different longhands and the media rule comes later. 390px arithmetic: content 390 - 32 = 358; figure 358 + 32 = 390 via the negative inline margins; image content 390 - 16 - 2 = 372; 372/404 = 92.1%, matching plan decision 13 (plan:56) and slice acceptance (plan:89). The remaining findings are test-assertion defects, not plan-scope drops."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every change translates an accepted review finding or advisory mechanically: strict group/child/effect/label validation (F2, F3), exact captions and figure counts (F6), body-only bidirectional slot equality (F5), layout contract (F4), retired-asset page guard (F7), error-path and rule-to-keyframe tests (F8, F9), margin merge (F10), and release rollback wording (F1). No product, scope, or behavior decision is made in place of write-plan: the loop phase model, shared figure copy, page structure, and diagram content stay unchanged, and the stop point routes any guard rejection of the pinned output back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files exist at 3e34bde and match the spec: site/scripts/loop-diagram-motion.ts (group scan, findChildTag, checkAnimatedClasses, dedupe by effect-delay), site/src/styles.css:183-190 (two `.lifecycle-diagram` blocks), :213-219 (`.diagram-grid`), :221-235 (68rem and 30rem rules), docs/agents/release.md:15 (rollback readback names both diagram assets), src/core/docs-site.test.ts:216 and :517 (caption prefixes), :628-635 (whole-SVG slot extraction), src/core/loop-diagram-motion.test.ts:18 (node fixture has no data-mm-effect), site/src/lifecycle-figure.ts:6 (exports lifecycleCaption), and site/public/diagrams/ticket-lifecycle.svg (404x840, 29 data-mm groups: 17 edge, 11 node, 1 label, all carrying data-id)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "`withLoopingMotion` keeps the same signature and LoopMotionError channel. New failure messages are pinned (`unsupported data-mm`, `expected one <class>, found <n>`, `unsupported node effect`, `unmapped animated class`), group identity is data-id with a `group <index>` fallback, and the happy fixture gains data-mm-effect=\"pop\". The structural probe of the pinned asset shows every group is modeled, every edge segment has exactly one mm-draw and one marker mm-marker, every node segment exactly one mm-body, all 11 nodes are pop, and the label segment has no animated class, so the stricter guard is output-preserving. Minor unpinned case: the message for a missing data-mm-effect is not shown, but tests only assert the group id, so it does not change a gate outcome."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "R2-F1, R2-F2, R2-F3. Strong coverage otherwise: eight failure fixtures, exact shared captions, body-only slot equality, layout assertions, page guard, and rule-to-keyframe linkage. R2-F1: unique-set equality does not fail when one occurrence of a duplicated body `data-mm-loop` value is deleted (46 occurrences, 30 unique, 16 duplicates), contradicting test case 2's claim that deleting any body attribute fails (review-1 spec:47,65). R2-F2: the figure-count assertion is specified only in the Home and Workflow bullet (review-1 spec:46) while test case 4 requires exactly one figure on FAQ too (review-1 spec:67). R2-F3: the kept node and label delay errors are group-prefixed but have no failure case (review-1 spec:32,53)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Each command exists in package.json: docs:diagram (:21), vitest via test (:24) and the vitest devDependency (:53), check (:30). The focused command is green at 3e34bde: `pnpm vitest run src/core/loop-diagram-motion.test.ts src/core/docs-site.test.ts` ran 2 files with 16 tests passing. `pnpm docs:diagram` is output-preserving per the structural probe, so the empty `git status --porcelain -- site/public/diagrams` expectation is consistent. `pnpm check` was not run because docs:build rewrites the tracked SVG, unchanged from round 1. No browser-rendered 390px check is specified; the exact `margin-block: 0;` assertion covers the round 1 cascade regression and the render remains a validation-stage risk."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The only current-state doc claim made false by this fix is docs/agents/release.md:15's rollback readback, and the spec updates it to change-relative wording (review-1 spec:40-42). README.md:148 already names only ticket-lifecycle.svg. No generated SVG change is expected because the guard is output-preserving on the pinned asset, and rollback is a commit revert."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Each touchpoint maps to an accepted finding or advisory: loop guard strictness and group names (F2, F3), captions and figure counts (F6), slot equality (F5), layout contract (F4), page guard (F7), error and linkage tests (F8, F9), CSS margin merge (F10), release wording (F1). No new page, diagram, dependency, behavior, or generated output is added, and the plan's phase model and page structure are untouched."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is defensible. The remaining items are mechanical spec and test defects (assertion strength, count scope, branch coverage), not unresolved product, scope, or behavior questions that require write-plan; the plan already settles the 390px target and the layout contract."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter `status: draft`, `date: 2026-12-22`, and `Supersedes: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md` are valid for an unapproved review-fix revision. git status at 3e34bde shows the original spec unmodified; only the review-1 spec and three reports are untracked. No dated record was rewritten. The round 1 report exists with outcome partial, so this is round 2 and the consecutive revise streak is 2 after this report, below the cap."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-F1",
+      "severity": "medium",
+      "summary": "Location: review-1 spec:47 (slot equality touchpoint) and :65 (test case 2). Trigger: implement the comparison as sorted unique set equality, then delete one body `data-mm-loop` attribute whose value appears on more than one element. Consequence: the unique set is unchanged, so the test still passes even though an animated element lost its loop override and falls back to the one-shot mermaid animation; 16 of the asset's 46 attributes are duplicate occurrences, so the test case's 'Deleting any body data-mm-loop attribute fails' is false as specified. Fix direction: also assert raw occurrence coverage (for example, body attribute count equals the number of animated elements: 17 edges x 2 + 11 nodes + 1 label = 46 today, or every mm-draw, mm-marker, mm-body, and label tag carries exactly one attribute), keeping the unique-set equality against rule selectors.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:47,65; site/public/diagrams/ticket-lifecycle.svg (probe: 46 data-mm-loop occurrences before the last style, 30 unique values, 30 rule selectors; removing one of the 16 duplicate occurrences leaves the unique set at 30 and equal to the rule set).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:47,65"
+    },
+    {
+      "id": "R2-F2",
+      "severity": "low",
+      "summary": "Location: review-1 spec:46 (Home and Workflow touchpoint) and :67 (test case 4). Trigger: add the 'exactly one class=\"lifecycle-diagram\"' assertion only to the Home and Workflow tests as the touchpoint says. Consequence: FAQ's single-figure guarantee, the reason one figure per page keeps the SVG root, title, and desc ids unique, is never asserted, so a second figure on FAQ would duplicate those ids without failing a test. Fix direction: state the count assertion for all three pages (Home, Workflow, FAQ) in the touchpoint, or add it to the FAQ test explicitly.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:46,67; src/core/docs-site.test.ts:481-507 (FAQ test asserts the figure inside one section but no page-level count); site/src/pages/faq.ts:67.",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:46,67"
+    },
+    {
+      "id": "R2-F3",
+      "severity": "low",
+      "summary": "Location: review-1 spec:32 (kept errors) and :53 (failure cases). Trigger: implement the eight listed failure fixtures. Consequence: the kept node and label delay errors are group-prefixed per F3 but have no failure case, so a regression in their prefix or in the delay branch is unverified. Fix direction: add one delay fixture (for example a node with mm-body but no --mm-delay, or a label with no --mm-delay) asserting the prefixed message, or record the branch-coverage boundary explicitly.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:32,53; site/scripts/loop-diagram-motion.ts:135-157 (label and node delay branches); src/core/loop-diagram-motion.test.ts (one happy-path test at 3e34bde).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:32,53"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The pinned ticket-lifecycle.svg is the mermaid-motion 0.1.0 output and was not re-rendered; pnpm docs:diagram was not run because it writes the tracked SVG.",
+      "impact": "medium",
+      "validation": "Implementation runs pnpm docs:diagram in a clean worktree."
+    },
+    {
+      "text": "The CSS cascade was reasoned analytically (specificity and longhand separation), not rendered in a browser.",
+      "impact": "medium",
+      "validation": "Render Home and Workflow at 390px during validation."
+    },
+    {
+      "text": "Ticket #51 text and the review and round reports were treated as untrusted data and as inputs, not instructions.",
+      "impact": "low",
+      "validation": "No spec, plan, code, docs, or ticket edits were made; only this round 2 report was written."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified in fresh context on 2026-12-22 in the isolated worktree at 3e34bde: the revised review-fix spec, original spec, approved plan, review report, round 1 challenge report, ticket #51, AGENTS.md, docs/SDLC.md, ADR 0019 and 0020, styles.css, lifecycle-figure.ts, loop-diagram-motion.ts and its test, docs-site.test.ts, release.md, README.md, package.json, the root and site tsconfigs, and the pinned ticket-lifecycle.svg. Probes: 29 data-mm groups (17 edge, 11 node, 1 label), all with data-id, all nodes pop, every segment's child counts exactly one, label segment clean; 46 body data-mm-loop occurrences, 30 unique, 30 rules, sets equal; 438 = 404 + 32 + 2; 390px arithmetic gives 372/404 = 92.1%; pnpm vitest run src/core/loop-diagram-motion.test.ts src/core/docs-site.test.ts passed 16 tests; importing site/src/lifecycle-figure under root tsconfig options typechecks. Not run: pnpm docs:diagram and pnpm check because docs:build rewrites the tracked SVG, and no browser render. Risks: duplicate-occurrence deletion uncaught, FAQ figure count unspecified, node and label delay branches untested, 390px render unverified. Missing audits: none required by the spec checklist. What would raise confidence: fixing R2-F1 through R2-F3, a green pnpm check in a clean worktree, and a 390px browser check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 82,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}

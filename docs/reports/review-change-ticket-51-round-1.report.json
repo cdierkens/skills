@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "feat/51-lifecycle-diagrams",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 3e34bde on branch feat/51-lifecycle-diagrams; diff 92ed646..3e34bde."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status showed only the untracked implementation report outside docs/reports historical files."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan and spec checks ended fail at their 3-round caps (68 and 62) and both were approved by the human on 2026-12-22; the judge noted a literal reading would call this blocked but treated the recorded approvals as resolution."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context: behavior and plan conformance, architecture and maintainability, tests and edge cases, security and data safety."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Found release-contract rollback wording, unmodeled loop groups and multiple children, missing layout test, and prefix-only caption assertions."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Found duplicated duration constants, unmodeled effects, hardcoded 438px track, release-contract wording, duplicate lifecycle-diagram CSS with margin leak, and unnamed groups in errors."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Found the slot equality test passes with body attributes deleted, no LoopMotionError tests, multiple children accepted, label class check bypass, missing layout test, no rule-to-keyframe link test, no page guard for the retired asset, and release-contract wording."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "No findings. Verified slot mapping across all 29 groups, XML well-formedness, no script or external references, media-query containment, deterministic output, and no references to the deleted asset. Confidence 90."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge merged findings, accepted F1-F7 as fix (F4-F7 test-only) and F8-F10 as advisory, rejected A1, and returned verdict revise at confidence 86. It re-ran the full suite (22 files, 173 tests) and probed malformed fixtures. No critical finding, no missing audit, no human review required."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected A1 (effectDurations duplicates SVG root durations): the spec explicitly prescribes the constant and a library upgrade is an already recorded plan risk, so reading variables at runtime would be a design change."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "pnpm check was green at 3e34bde in the implementation stage; the judge re-ran the full vitest suite (22 files, 173 tests) and focused files (16 tests) rather than pnpm check because docs:build rewrites tracked SVG paths."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "docs/agents/release.md:15 rollback readback still says both diagram assets. Use general wording.",
+      "evidence": "git grep 'both diagram' matches only that line; site/public/diagrams holds only ticket-lifecycle.svg.",
+      "location": "docs/agents/release.md:15"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Loop guard accepts unmodeled animation: multiple children per group, unknown data-mm groups, and label children with animated classes pass silently. Require exactly one match, scan every group, run the class check for labels, and add failure tests.",
+      "evidence": "Probes with two mm-draw children, a data-mm=message group, and a label with mm-message-text returned success; spec step 2 requires LoopMotionError.",
+      "location": "site/scripts/loop-diagram-motion.ts:128,135-145,190"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "LoopMotionError messages do not name the failing group. Include data-id or kind and index.",
+      "evidence": "Messages such as edge group is missing delay or child are generic across 29 groups.",
+      "location": "site/scripts/loop-diagram-motion.ts:138,155,178,198,205,226"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Layout contract test from spec test case 5 is missing. Assert the 438px track (derived from the 404px SVG plus padding and border), the 68rem collapse, and the 30rem full-bleed and padding rules.",
+      "evidence": "No test reads styles.css for these rules.",
+      "location": "src/core/docs-site.test.ts"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Slot equality test passes for the wrong reason because it extracts attributes from the whole SVG including CSS selectors. Compare body-only attributes with rule selectors in both directions.",
+      "evidence": "Deleting every body attribute still passes.",
+      "location": "src/core/docs-site.test.ts:628-634"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Home and Workflow assert only the caption prefix. Assert the full caption and one figure per page.",
+      "evidence": "Lines 216 and 517 use a prefix; FAQ asserts the full string.",
+      "location": "src/core/docs-site.test.ts:216,517"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "No page-level guard against re-adding a reference to the retired workflow asset. Assert built pages contain no sdlc-workflow.svg.",
+      "evidence": "Only the dist file absence is checked at line 560.",
+      "location": "src/core/docs-site.test.ts:560"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "summary": "Advisory: no failure-path tests for LoopMotionError branches.",
+      "evidence": "One happy-path it.effect exists.",
+      "location": "src/core/loop-diagram-motion.test.ts"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "summary": "Advisory: no test ties each rule animation-name to a defined keyframe.",
+      "evidence": "Neither test parses animation-name.",
+      "location": "src/core/loop-diagram-motion.test.ts"
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "summary": "Advisory: .lifecycle-diagram is declared twice and its margins leak into .diagram-grid. Merge and scope or reset margins in the grid.",
+      "evidence": "styles.css:183-190 duplicates the selector; grid already has margin-top and gap.",
+      "location": "site/src/styles.css:183-190,213-219"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human approvals of the plan and spec at their caps satisfy the review checker gate.",
+      "impact": "medium",
+      "validation": "If a literal gate reading is required, ask the human to sign off on the capped checks; approvals are already on record."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four lenses ran against a full commit with a clean tree; the judge merged and adjudicated with probes and a full suite run (22 files, 173 tests). One finding was rejected with reason. Residual risks: loop visual quality and Safari/Firefox unverified, Linux SVG determinism, hardcoded durations, derived 438px track, and plan/spec checks that never passed before human approval. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 18,
+    "review.findings_merged": 7,
+    "review.findings_accepted": 10,
+    "review.findings_rejected": 1,
+    "review.confidence": 86,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

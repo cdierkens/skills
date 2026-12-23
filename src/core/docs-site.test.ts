@@ -13,7 +13,6 @@ import { join } from "node:path";
 import { createBuilder } from "vite";
 
 import { siteConfig } from "../../site/src/config";
-import { lifecycleCaption } from "../../site/src/lifecycle-figure";
 
 const root = process.cwd();
 const canonicalUrl = siteConfig.canonicalUrl;
@@ -209,14 +208,10 @@ describe("docs site", () => {
     expect(html).toContain("Personal agent skills library");
     expect(html).toContain("Dierkens Agent Skills");
     expect(html).toContain("eight-stage lifecycle");
-    expect(html).toContain('<figure class="lifecycle-diagram">');
-    expect(html).toContain('class="diagram-grid"');
-    expect(html).toContain(
-      'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
-    );
-    expect(html).toContain(`<figcaption>${lifecycleCaption}</figcaption>`);
-    expect([...html.matchAll(/class="lifecycle-diagram"/g)].length).toBe(1);
-    expect(html).not.toContain("discover/ticket -&gt;");
+    expect(html).toContain("discover/ticket -&gt; plan -&gt; spec -&gt; implement");
+    expect(html).not.toContain("workflow-strip");
+    expect(html).not.toContain("lifecycle-diagram");
+    expect(html).not.toContain("<figure");
     expect(html).toContain("Quickstart");
     expect(html).toContain('href="/getting-started"');
     expect(html).toContain('href="/skills"');
@@ -480,43 +475,38 @@ describe("docs site", () => {
     }),
   );
 
-  it("renders the ticket lifecycle diagram and caption on the FAQ", () => {
+  it("renders the SDLC FAQ answer without a diagram", () => {
     const html = readPage("faq.html");
     const section = sectionFor(html, "How does a ticket move through the SDLC?");
-    expect(section).toContain('<figure class="lifecycle-diagram">');
-    expect(section).toContain('src="/diagrams/ticket-lifecycle.svg"');
-    expect(section).toContain(
-      'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
-    );
-    expect(section).toContain(`<figcaption>${lifecycleCaption}</figcaption>`);
-    expect([...section.matchAll(/class="lifecycle-diagram"/g)].length).toBe(1);
-    const figureIndex = section.indexOf('class="lifecycle-diagram"');
-    const introIndex = section.indexOf(
-      "Tickets move from discover or a direct ticket",
-    );
-    const successIndex = section.indexOf(
-      "Success check: the ticket carries a current stage label",
-    );
-    expect(introIndex).toBeGreaterThan(-1);
-    expect(figureIndex).toBeGreaterThan(introIndex);
-    expect(successIndex).toBeGreaterThan(figureIndex);
+    expect(section).not.toContain("lifecycle-diagram");
+    expect(section).not.toContain("workflow-strip");
+    expect(section).not.toContain("ticket-lifecycle.svg");
+    expect(section).toContain("Tickets move from discover or a direct ticket");
     expect(section).toContain("Backlog tickets have no stage label until planning.");
     expect(section).toContain("Direct tickets skip discovery.");
     expect(section).toContain(
       "Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
     );
+    expect(section).toContain("Success check: the ticket carries a current stage label");
   });
 
   it("renders workflow stages, decision overviews, confidence, lens review, and reports", () => {
     const html = readPage("workflow.html");
-    expect(html).toContain('<figure class="lifecycle-diagram">');
-    expect(html).toContain('class="diagram-grid"');
-    expect(html).toContain('src="/diagrams/ticket-lifecycle.svg"');
+    expect(html).toContain('<figure class="workflow-strip">');
+    expect(html).toContain('src="/diagrams/workflow-strip.svg"');
     expect(html).toContain(
-      'alt="Ticket lifecycle state diagram: Backlog with no stage label moves through Plan (stage:plan), Spec (stage:spec), Implement (stage:implement), Review (stage:review), Validate (stage:validate), Release (stage:release), and Follow-up (stage:follow-up) to CLOSED. Blocked or escalated checks go to the human, and review revisions cap at 3 rounds."',
+      'alt="SDLC workflow strip: eight stages in a row, numbered 1 to 8: Discover, Plan, Spec, Implement, Review, Validate, Release, Follow-up. A review revision loop returns from Review to Implement and caps at 3 rounds. Blocked or low-confidence checks at any stage escalate to the human."',
     );
-    expect(html).toContain(`<figcaption>${lifecycleCaption}</figcaption>`);
-    expect([...html.matchAll(/class="lifecycle-diagram"/g)].length).toBe(1);
+    expect(html).toContain(
+      "<figcaption>Eight stages from Discover to Follow-up. Review can send a ticket back to Implement up to 3 times; blocked or low-confidence checks escalate to the human.</figcaption>",
+    );
+    expect([...html.matchAll(/class="workflow-strip"/g)].length).toBe(1);
+    const figureIndex = html.indexOf('<figure class="workflow-strip">');
+    const ledeIndex = html.indexOf("Delivery is a chain of stages");
+    const stagesIndex = html.indexOf("<h2>Stages</h2>");
+    expect(ledeIndex).toBeGreaterThan(-1);
+    expect(figureIndex).toBeGreaterThan(ledeIndex);
+    expect(stagesIndex).toBeGreaterThan(figureIndex);
     expect(html).not.toContain("workflow-diagram");
     expect(html).not.toContain("The lifecycle is:");
     for (const text of [
@@ -558,91 +548,84 @@ describe("docs site", () => {
     }
   });
 
-  it("no longer ships the retired workflow diagram asset", () => {
+  it("ships no retired diagram assets", () => {
     expect(existsSync(join(siteDist, "diagrams", "sdlc-workflow.svg"))).toBe(
+      false,
+    );
+    expect(existsSync(join(siteDist, "diagrams", "ticket-lifecycle.svg"))).toBe(
       false,
     );
   });
 
-  it("ships the self-contained animated ticket lifecycle diagram asset", () => {
+  it("ships the generated animated workflow strip asset", () => {
     const svg = readFileSync(
-      join(siteDist, "diagrams", "ticket-lifecycle.svg"),
+      join(siteDist, "diagrams", "workflow-strip.svg"),
       "utf8",
     );
-    expect(svg).toContain('id="ticket-lifecycle"');
+    expect(svg).toContain('id="workflow-strip"');
     expect(svg).toContain(
-      '<title id="ticket-lifecycle-title">Ticket lifecycle</title>',
+      '<title id="workflow-strip-title">SDLC workflow strip</title>',
     );
     expect(svg).toContain(
-      '<desc id="ticket-lifecycle-desc">A ticket moves from Backlog with no stage label',
+      '<desc id="workflow-strip-desc">Eight stages from Discover to Follow-up',
     );
-    expect(svg).toContain('aria-labelledby="ticket-lifecycle-title"');
-    expect(svg).toContain('aria-describedby="ticket-lifecycle-desc"');
-    expect(svg).toContain('data-mermaid-motion="true"');
-    expect(svg).toContain('data-mm-mode="load"');
-    expect(svg).toContain('width="404"');
-    expect(svg).toContain('height="840"');
-    expect(svg).toContain("@keyframes mm-draw");
-    expect(svg).toContain("@media (prefers-reduced-motion: no-preference)");
+    expect(svg).toContain('aria-labelledby="workflow-strip-title"');
+    expect(svg).toContain('aria-describedby="workflow-strip-desc"');
+    expect(svg).toContain('width="1000"');
+    expect(svg).toContain('height="168"');
+    expect(svg).toContain('viewBox="0 0 1000 168"');
+    expect(svg).toContain("animation-duration:4500ms");
+    expect(svg).toContain("animation-iteration-count:infinite");
     expect(svg).not.toContain("<script");
+    expect(svg).not.toContain("<marker");
+    expect(svg).not.toContain("marker-end");
     for (const label of [
-      "stage:plan",
-      "stage:spec",
-      "stage:implement",
-      "stage:review",
-      "stage:validate",
-      "stage:release",
-      "stage:follow-up",
+      ">1 Discover<",
+      ">2 Plan<",
+      ">3 Spec<",
+      ">4 Implement<",
+      ">5 Review<",
+      ">6 Validate<",
+      ">7 Release<",
+      ">8 Follow-up<",
     ]) {
       expect(svg).toContain(label);
     }
-    expect(svg).toContain('data-ast="n:Blocked"');
     expect(svg).toContain("revise, max 3");
-    const appended = svg.slice(svg.lastIndexOf("<style>"));
+    expect(svg).toContain(
+      "Blocked or low confidence at any stage: escalate to the human",
+    );
+    const styleStart = svg.lastIndexOf("<style>");
+    const before = svg.slice(0, styleStart);
+    expect(before).not.toContain("@keyframes");
+    expect(before).not.toContain("animation-");
+    const style = svg.slice(styleStart);
     expect(
-      appended.startsWith(
-        '<style>@media (prefers-reduced-motion: no-preference){',
+      style.startsWith(
+        "<style>@media (prefers-reduced-motion: no-preference){",
       ),
     ).toBe(true);
-    const mediaStart = appended.indexOf("{");
+    const open = style.indexOf("{");
     let depth = 0;
-    let mediaEnd = -1;
-    for (let index = mediaStart; index < appended.length; index += 1) {
-      if (appended[index] === "{") depth += 1;
-      else if (appended[index] === "}") {
+    let close = -1;
+    for (let index = open; index < style.length; index += 1) {
+      if (style[index] === "{") depth += 1;
+      else if (style[index] === "}") {
         depth -= 1;
         if (depth === 0) {
-          mediaEnd = index;
+          close = index;
           break;
         }
       }
     }
-    expect(mediaEnd).toBeGreaterThan(mediaStart);
-    const inside = appended.slice(mediaStart, mediaEnd + 1);
-    expect(inside).toContain("mm-loop-");
-    expect(inside).toContain("animation-iteration-count:infinite !important");
-    expect(inside).toContain("animation-delay:0s !important");
-    const durations = [
-      ...inside.matchAll(/animation-duration:(\d+)ms !important/g),
-    ].map((match) => match[1]);
-    expect(durations.length).toBeGreaterThan(0);
-    expect(new Set(durations).size).toBe(1);
-    const body = svg.slice(0, svg.lastIndexOf("<style>"));
-    const loopSlots = [...body.matchAll(/data-mm-loop="([^"]+)"/g)].map(
-      (match) => match[1],
-    );
-    expect(loopSlots.length).toBe(46);
-    const ruleSlots = [...inside.matchAll(/\[data-mm-loop="([^"]+)"\]/g)].map(
-      (match) => match[1],
-    );
-    const uniqueBody = [...new Set(loopSlots)].sort();
-    const uniqueRules = [...new Set(ruleSlots)].sort();
-    expect(uniqueRules).toEqual(uniqueBody);
-    expect(uniqueRules.length).toBe(uniqueBody.length);
-    expect(appended.slice(mediaEnd)).not.toContain("mm-loop-");
+    expect(close).toBeGreaterThan(open);
+    const inside = style.slice(open, close + 1);
+    expect(inside).toContain("@keyframes ws-pop-0{");
+    expect(inside).toContain(".ws-fade-1900{");
+    expect(style.slice(close)).not.toContain("@keyframes");
   });
 
-  it("lays out the lifecycle figure in a capped two-column grid", () => {
+  it("lays out and hides the workflow strip", () => {
     const css = readFileSync(join(root, "site", "src", "styles.css"), "utf8");
     const block = (marker: string): string => {
       const start = css.indexOf(marker);
@@ -657,28 +640,24 @@ describe("docs site", () => {
       }
       return "";
     };
-    expect(block(".diagram-grid {")).toContain(
-      "grid-template-columns: minmax(0, 1fr) 438px;",
+    expect(block(".workflow-strip img {")).toContain(
+      "width: min(100%, 1034px);",
     );
-    expect(css).toMatch(
-      /@media \(max-width: 68rem\) \{\n  \.diagram-grid \{\n    grid-template-columns: minmax\(0, 1fr\);/,
-    );
-    const narrow = block("@media (max-width: 30rem) {");
-    expect(narrow).toContain("margin-inline: -1rem;");
-    expect(narrow).toMatch(/\.lifecycle-diagram img \{\n    padding: 0\.5rem;/);
-    expect(css).toContain(".diagram-grid .lifecycle-diagram {\n  margin-block: 0;\n}");
-    expect(css).not.toMatch(/\.diagram-grid \.lifecycle-diagram \{\n  margin: 0;/);
-    const svg = readFileSync(
-      join(siteDist, "diagrams", "ticket-lifecycle.svg"),
-      "utf8",
-    );
-    const width = Number(/width="(\d+)"/.exec(svg)?.[1]);
-    expect(width + 32 + 2).toBe(438);
+    const narrow = block("@media (width < 62rem) {");
+    expect(narrow).toContain(".workflow-strip {");
+    expect(narrow).toContain("display: none;");
+    expect(css).not.toContain(".lifecycle-diagram");
+    expect(css).not.toContain(".diagram-grid");
+    expect(css).not.toContain("438px");
+    expect(css).not.toContain("68rem");
+    expect(css).not.toContain("30rem");
   });
 
-  it("does not reference the retired workflow diagram", () => {
+  it("does not reference retired diagrams", () => {
     for (const page of pages) {
-      expect(readPage(page.file)).not.toContain("sdlc-workflow");
+      const html = readPage(page.file);
+      expect(html).not.toContain("sdlc-workflow");
+      expect(html).not.toContain("ticket-lifecycle");
     }
   });
 

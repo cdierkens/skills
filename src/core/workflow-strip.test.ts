@@ -1,0 +1,134 @@
+import { describe, expect, it } from "@effect/vitest";
+import { Effect } from "effect";
+
+import {
+  buildWorkflowStrip,
+  WORKFLOW_STAGES,
+} from "../../site/scripts/workflow-strip";
+
+describe("buildWorkflowStrip", () => {
+  it.effect("renders the eight-stage strip with loop and escalation", () =>
+    Effect.gen(function* () {
+      const svg = yield* buildWorkflowStrip(WORKFLOW_STAGES);
+      expect(svg).toContain('id="workflow-strip"');
+      expect(svg).toContain(
+        '<title id="workflow-strip-title">SDLC workflow strip</title>',
+      );
+      expect(svg).toContain('aria-labelledby="workflow-strip-title"');
+      expect(svg).toContain('viewBox="0 0 1000 168"');
+      expect(svg).toContain('width="1000"');
+      expect(svg).toContain('height="168"');
+      expect(svg).toContain('rx="10"');
+      expect(svg).toContain('stroke-width="1.5"');
+      expect(svg).toContain('stroke-dasharray="1"');
+      expect(svg).not.toContain("<marker");
+      expect(svg).not.toContain("marker-end");
+      expect(svg).not.toContain("<script");
+      for (const label of [
+        ">1 Discover<",
+        ">2 Plan<",
+        ">3 Spec<",
+        ">4 Implement<",
+        ">5 Review<",
+        ">6 Validate<",
+        ">7 Release<",
+        ">8 Follow-up<",
+      ]) {
+        expect(svg).toContain(label);
+      }
+      expect(svg).toContain("revise, max 3");
+      expect(svg).toContain(
+        "Blocked or low confidence at any stage: escalate to the human",
+      );
+      expect(svg).toContain(
+        "@keyframes ws-pop-0{0%{opacity:0;transform:scale(.9)}5.7778%,93.3333%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}",
+      );
+      expect(svg).toContain(
+        "@keyframes ws-pop-1540{0%,34.2222%{opacity:0;transform:scale(.9)}40%,93.3333%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}",
+      );
+      expect(svg).toContain(
+        "@keyframes ws-draw-1620{0%,36%{stroke-dashoffset:1}42.6667%,93.3333%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}",
+      );
+      expect(svg).toContain(
+        ".ws-pop-0{animation-name:ws-pop-0;animation-duration:4500ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both;transform-box:fill-box;transform-origin:center}",
+      );
+      expect(svg).toContain(
+        ".ws-draw-220{animation-name:ws-draw-220;animation-duration:4500ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both}",
+      );
+      const styleStart = svg.lastIndexOf("<style>");
+      const before = svg.slice(0, styleStart);
+      expect(before).not.toContain("@keyframes");
+      expect(before).not.toContain("animation-");
+      const style = svg.slice(styleStart);
+      expect(
+        style.startsWith(
+          "<style>@media (prefers-reduced-motion: no-preference){",
+        ),
+      ).toBe(true);
+      const open = style.indexOf("{");
+      let depth = 0;
+      let close = -1;
+      for (let index = open; index < style.length; index += 1) {
+        if (style[index] === "{") depth += 1;
+        else if (style[index] === "}") {
+          depth -= 1;
+          if (depth === 0) {
+            close = index;
+            break;
+          }
+        }
+      }
+      expect(close).toBeGreaterThan(open);
+      const inside = style.slice(open, close + 1);
+      expect(inside).toContain("@keyframes ws-pop-0{");
+      expect(inside).toContain(".ws-fade-1900{");
+      expect(style.slice(close)).not.toContain("@keyframes");
+    }),
+  );
+
+  it.effect("trims padded stage names", () =>
+    Effect.gen(function* () {
+      const svg = yield* buildWorkflowStrip([
+        "Discover",
+        "  Plan  ",
+        "Spec",
+        "Implement",
+        "Review",
+        "Validate",
+        "Release",
+        "Follow-up",
+      ]);
+      expect(svg).toContain(">2 Plan<");
+      expect(svg).not.toContain("  Plan  ");
+    }),
+  );
+
+  it.effect("fails on the wrong number of stages", () =>
+    Effect.gen(function* () {
+      const error = yield* Effect.flip(
+        buildWorkflowStrip(WORKFLOW_STAGES.slice(0, 7)),
+      );
+      expect(error._tag).toBe("WorkflowStripError");
+      expect(error.message).toBe("workflow strip needs exactly 8 stages, got 7");
+    }),
+  );
+
+  it.effect("fails on an empty stage and names its 1-based index", () =>
+    Effect.gen(function* () {
+      const error = yield* Effect.flip(
+        buildWorkflowStrip([
+          "Discover",
+          "  ",
+          "Spec",
+          "Implement",
+          "Review",
+          "Validate",
+          "Release",
+          "Follow-up",
+        ]),
+      );
+      expect(error._tag).toBe("WorkflowStripError");
+      expect(error.message).toBe("stage 2 is empty");
+    }),
+  );
+});

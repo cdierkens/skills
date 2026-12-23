@@ -1,6 +1,6 @@
 ---
 title: Improve SDLC lifecycle diagrams code spec review 1
-status: active
+status: superseded
 date: 2026-12-22
 Supersedes: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams.md
 ---

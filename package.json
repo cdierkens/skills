@@ -44,7 +44,6 @@
     "alchemy": "2.0.0-beta.88",
     "eslint": "^10.17.0",
     "eslint-plugin-perfectionist": "^5.14.0",
-    "@dierkens.dev/mermaid-motion": "0.1.0",
     "tsdown": "^0.23.11",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

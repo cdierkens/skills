@@ -2,7 +2,6 @@ import { Html } from "effect/ui/html";
 
 import { githubDocUrl } from "../config";
 import generatedCatalog from "../generated/skills.json";
-import { LifecycleFigure } from "../lifecycle-figure";
 
 const skillCount = generatedCatalog.skills.length;
 const deprecatedCount = generatedCatalog.deprecatedCount;
@@ -64,7 +63,6 @@ export function FaqPage<M>(h: Html.H<M>) {
       h.p(
         "Tickets move from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Plan and spec are approved separately, and release requires explicit approval. Low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human. Backlog tickets have no stage label until planning. Direct tickets skip discovery. Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
       ),
-      LifecycleFigure(h),
       h.p(
         "Success check: the ticket carries a current stage label, its plan and spec docs are approved before implementation, and every stage report lives under docs/reports/ and is linked from the ticket.",
       ),

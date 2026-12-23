@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-23-compact-workflow-strip.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #51 is OPEN with labels idea and stage:plan. The revised plan keeps the ticket's three problems (repeat reveal, one treatment, wasted layout) and adopts the 2026-12-23 value audit's option 2: one compact Workflow strip above the stage table, Home and FAQ reverted to prose, tall state diagram and Mermaid retired. Done criteria match the audit recommendation and recorded human decisions. The ticket body still describes the prior active 2026-12-22 plan, which is recorded separately under F3."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "The approach (hand-built generated SVG, one controlled looping reveal, one pooled escalation note, hide narrow widths, retire Mermaid) is clear and alternatives are recorded. F1 remains: the readability grounding still ignores card chrome. The 1000px viewBox now fits the 1280px content area (1056px inner, 1022px inside the existing 1rem padding and 1px border), but line 29 derives the 56rem hide from 824px/12.4px without subtracting the 34px card chrome and treats 12.4px as the cutoff even though the plan rejects Mermaid's 12-13px labels. Slice 1 acceptance 'CSS caps the figure at 1000px' (line 84) is also ambiguous under border-box with 1rem padding: capping the figure or img outer box at 1000px renders the 1000px SVG at 966px (96.6%, 14.5px labels), not 100%."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve at 004e149: styles.css:126-131 content max-width 72rem and clamp padding, styles.css:183-235 lifecycle/grid rules, render-diagrams.ts and loop-diagram-motion.ts, pages home/workflow/faq, docs-site.test.ts retired-name guards at 520, 561-565, 679-683 and workflow/FAQ/tall-asset assertions, README.md:124,148, package.json:47, pnpm-workspace.yaml:7, AGENTS.md guardrails, eslint.config.js:61. F1: line 67 states inner width about 928px at 1024px and 734px at 768px; with 4vw padding the values are about 942px and 707px. Line 29's 12.4px at 896px ignores the 34px img padding/border (actual about 11.9px). The Mermaid measurements (1322x47, 1416-1484, 1493-1543x109) were not re-run and remain an assumption."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-5 are attributed to the human on 2026-12-23 (option 2, hand-built SVG, looping reveal, one escalation note, placement above Stages). Decisions 6-10 are agent choices with reasons: workflow-strip asset/id/class avoids the retired sdlc-workflow/workflow-diagram guards, 56rem hide, dependency removal, numbered short labels, exact alt and caption. Decision 10 records the exact strings. No decision contradicts ADR 0019, ADR 0020, or docs/SDLC.md stage order, 3-round cap, or escalation rule. The prior active plan's supersession is missing and handled under F3."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Human choices are recorded for scope, approach, animation, escalation note, and placement; routine choices (naming, breakpoint, dependency cleanup, labels, copy) are attributed to the agent with reasons. Open questions are empty. Assumption: the 2026-12-23 human decisions actually occurred; ticket #51 has no comment record of them, and its stage record still names the prior plan."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Reduced-motion static finished state, the looping reveal with exact timings (220ms stagger, 260ms pop, loop 1620ms/300ms, label 1800ms/260ms, note 1900ms/300ms, 2200ms reveal complete, 2000ms hold, 300ms fade, 4500ms cycle, infinite, delay 0s), narrow-width hide, removal path, and missing-stage failure are covered. F2: line 83 says a missing stage 'fails the builder through a thrown error mapped to the script's existing typed error path'. AGENTS.md Effect guardrails and eslint.config.js:61 forbid throw and raw try/catch, and render-diagrams.ts's only current typed error (DiagramRenderError) wraps the renderMermaidMotion promise that Slice 1 removes. No typed error or Effect error channel is defined for the strip builder."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices in valid order: Slice 1 builds the strip and places it on Workflow with tests and browser checks; Slice 2 removes the tall asset, shared helper, post-processor, and Home/FAQ figures and restores Home's text stage line; Slice 3 removes @dierkens.dev/mermaid-motion from package.json, lockfile, and pnpm-workspace.yaml and updates README. Each slice has value, scope, behavior, acceptance, verification, rollback/stop, and a clear dependency. F1/F2/F3 are detail gaps inside slices rather than slice ordering or value defects."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Commands pnpm docs:diagram, focused vitest, pnpm check, pnpm install --frozen-lockfile, and git grep are real. F1: Slice 1 layout QA covers 1280, 896, and 390 but not 1024 or the 56rem+1 range (897-960px) where the scaled strip falls below the plan's own 12.4px cutoff; it cannot catch the readability defect. F2: no acceptance or verification step requires the missing-stage failure to use a typed Effect error or asserts the no-throw rule; implementing the plan's wording would fail eslint and pnpm check. Loop acceptance now asserts duration/infinite/media placement, but still does not test the recorded per-cue keyframe offsets or hold/fade timing."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks cover font metrics, hand-authored loop CSS, hidden-figure layout gap, lockfile/workspace removal, and concurrent branch work; each slice has rollback/stop. F1 understates the mid-width readability risk: the stop point only checks wrapping/clipping at 100% on 1280px or clipped text at 896px, while the plan's 56rem hide still shows 15px labels at roughly 11.9-12.7px between 897px and 960px. F2 leaves the guardrail conflict and removed error path as an unrecorded implementation risk."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "README.md:124,148, package.json, lockfile, pnpm-workspace.yaml:7, and docs/agents/release.md wording are addressed; no GLOSSARY or ADR is required. F3: the prior plan docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md remains status: active and is named as the approved plan in ticket #51, while this replacement plan never states that it supersedes that plan or records the status/link updates. Two active plans would claim Home/Workflow/FAQ treatment with contradictory decisions."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "The revised plan is untracked at docs/plans/2026-12-23-compact-workflow-strip.md with title, status: draft, and date: 2026-12-23, correct before approval. No earlier dated record was rewritten in the worktree; the prior active plan's status gap is recorded under F3/plan-docs. Round 1 exists for this artifact key, so this writes round 2 only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: plan lines 28-29, 34, 67, 82, 84, 85, 114. Trigger: implement the 56rem hide and 1000px cap as written, then inspect layout just above 896px, at 1024px, and at 1280px. Consequence: the 56rem breakpoint is justified as 824px/12.4px at 896px, but that math ignores the existing card's 1rem padding and 1px border (34px horizontal in the repo's border-box img rules), so at 897px the 1000px SVG renders at about 791px and 15px labels render about 11.9px; up to about 960px labels stay below 13px, recreating the unreadable Mermaid size the plan rejects. Line 67 also records wrong inner widths for 1024px (about 928px stated, about 942px actual) and 768px (about 734px stated, about 707px actual). Separately, 'CSS caps the figure at 1000px' plus the existing border-box padding renders the SVG content at 966px (96.6%) at 1280px, not the claimed 100%. QA at 1280/896/390 misses the just-above-breakpoint range. Fix direction: apply the same content-box math used for 1280px (inner width minus 34px card chrome) to the breakpoint and the 1000px cap; state the minimum rendered label size (for example 12.5-13px) and derive the hide breakpoint from it (roughly 62-68rem, or adopt the round 1 68-72rem suggestion), clarify whether the hide rule is max-width or strictly below 56rem, make the cap target the 1000px SVG content (outer card about 1034px) or adjust card chrome, correct the 1024/768 widths, and add browser QA at 1280, 1024, 960, just above the breakpoint, the breakpoint itself, and 390."
+    ,
+      "evidence": "site/src/styles.css:126-131 (.content max-width 72rem, padding clamp(1rem,4vw,3rem), border-box), :188-198 (img box-sizing border-box, padding 1rem, 1px border, max-width 100%); plan lines 28-29,34,67,82,84,85,114; ticket #51's prior 12-13px Mermaid rejection and the value audit's readability test.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:28-29,67,82,84,114"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan lines 82-83, 85 (and effect-preflight constraint). Trigger: implement the missing-stage failure path in site/scripts/workflow-strip.ts. Consequence: the plan says a missing stage fails through a thrown error mapped to the script's existing typed error path, but AGENTS.md and eslint.config.js:61 forbid raw throw and try/catch in TypeScript, and the only existing typed error in render-diagrams.ts (DiagramRenderError) wraps renderMermaidMotion, which Slice 1 removes. Literal implementation fails lint or leaves failure handling to an ad hoc catch, and no typed error or failure test is specified. Fix direction: define a tagged typed error (for example WorkflowStripError via Schema.TaggedError) and have the builder return Effect.Effect<string, WorkflowStripError> or a typed result/outcome, failing through Effect.fail/yield* new WorkflowStripError; wire render-diagrams.ts to fail with that typed error and exit non-zero through the existing runPromiseExit boundary; update Slice 1 acceptance, specs, and verification to assert the typed failure and pnpm lint/pnpm check without throw or raw try/catch."
+    ,
+      "evidence": "AGENTS.md Effect guardrails (no raw try/catch and no throw; use Schema.TaggedError, Effect.fail, Effect.try only at boundaries with typed mapper); eslint.config.js:61; site/scripts/render-diagrams.ts:1-116 (DiagramRenderError only around renderMermaidMotion promise, loop post-processor call); plan lines 82-83,85.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:82-85"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: plan lines 11-13, 18, 44-53, 97-108. Trigger: approve this revised plan for ticket #51, then follow docs/SDLC.md status rules and the ticket's plan link. Consequence: docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md is still status: active and is the plan linked from ticket #51's stage record, while this replacement plan never names it, states that it supersedes it, or records the prior plan's transition to superseded and the ticket approval/link replacement. Two active plans on the same ticket carry contradictory page-treatment decisions. Fix direction: add a Supersedes line or body note naming docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md and the superseded decisions, and record that after this plan passes and is approved the prior plan's status metadata changes to superseded (body unchanged) and ticket #51's plan link, approval record, and stage record move to this plan."
+    ,
+      "evidence": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:3 (status: active) and its Decisions 1-2; ticket #51 body's Planning and approval section naming that plan active; docs/SDLC.md:164,168 (status values and metadata-only changes); plan lines 11-13,18,44-53,97-108.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:11-13,18,44-53,97-108"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human decisions dated 2026-12-23 (option 2 of the value audit, hand-built SVG, looping reveal, one escalation note, placement above Stages) were actually made by the human; ticket #51 has no comment record of them.",
+      "impact": "medium",
+      "validation": "Confirm decisions 1-5 at plan approval and record them on the ticket together with the new plan approval."
+    },
+    {
+      "text": "The Mermaid measurements in plan lines 34 and 73 (1322x47 compact, 1416-1484 with loop, 1493-1543x109 pooled) were not re-run in this check; the installed @dierkens.dev/mermaid-motion 0.1.0 package is present.",
+      "impact": "low",
+      "validation": "Re-run the flowchart LR probe if these measurements remain in the final plan, or keep them as recorded historical measurements."
+    },
+    {
+      "text": "Baseline tests were not re-run in this round; round 1 ran vitest 22 files / 185 tests at this tree, and git diff 4cd6a5b..004e149 contains only docs/discoveries/2026-12-23-lifecycle-diagram-value-audit.md, so the 004e149 code state matches the validated 4cd6a5b state.",
+      "impact": "low",
+      "validation": "Run pnpm check on the implementation branch before merge."
+    },
+    {
+      "text": "CSS animation inside an SVG loaded via img and the hand-authored loop keyframes have not been browser-tested because the strip is not implemented; the existing ticketed SVG uses the same img delivery and passes Chrome captures for the old loop.",
+      "impact": "medium",
+      "validation": "Browser QA in Chrome, Safari, and Firefox during verify-change, including the 56rem boundary and reduced motion."
+    },
+    {
+      "text": "The prior active plan is intended to be replaced by this plan rather than run in parallel; the ticket's older three-page outcome is superseded by the 2026-12-23 value audit and human decisions.",
+      "impact": "medium",
+      "validation": "Record the supersession and ticket plan-link replacement explicitly (F3)."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-23 against branch feat/51-lifecycle-diagrams at 004e149 with the untracked revised plan: full plan, value audit, round 1 report, ticket #51, AGENTS.md, docs/SDLC.md, docs/PLAN.md, ADR 0019/0020, prior active plan 2026-12-22, site pages, styles.css, docs-site.test.ts, render-diagrams.ts, loop-diagram-motion.ts, lifecycle-figure.ts, README.md, package.json, pnpm-workspace.yaml, eslint.config.js. Round 1 findings F2-F6 are resolved: fresh workflow-strip names avoid the retired sdlc-workflow/workflow-diagram guards; Slice 2 acceptance is narrowed to site source/assets while Slice 3 updates README; Slice 3 removes pnpm-workspace.yaml:7 and the lockfile entry; loop timing records a 4500ms cycle with 2000ms hold and 300ms fade; exact alt and caption copy is recorded. F1 is partly fixed (1000px viewBox fits the 1280px inner content) but breakpoint/card-chrome math and the 1000px cap wording remain wrong, and new F2/F3 were found. Could not verify: full pnpm check or tests in this read-only round (code unchanged since round 1's 22 files / 185 tests), the Mermaid measurement probes, the 2026-12-23 human decisions beyond the plan/audit, and browser rendering of the unbuilt strip. Missing audits: none required for the plan checklist. Risks: mid-width label scaling below the stated readability cutoff, border-box interaction with the 1000px cap, Effect guardrail violation on the failure path, and two active plans for ticket #51. What would raise confidence: fixing F1-F3 with corrected width/breakpoint math and browser measurements at 1280/1024/960/boundary/390, specifying typed Effect failure, and recording prior plan supersession."
+    ,
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "confidence below 80 threshold",
+      "plan needs revision before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 6
+  }
+}

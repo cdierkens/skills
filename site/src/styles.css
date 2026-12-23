@@ -180,12 +180,12 @@ li {
   max-width: 58ch;
 }
 
-.lifecycle-diagram {
+.workflow-strip {
   margin: 2rem 0;
   text-align: center;
 }
 
-.lifecycle-diagram img {
+.workflow-strip img {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.9rem;
@@ -194,43 +194,21 @@ li {
   height: auto;
   max-width: 100%;
   padding: 1rem;
-  width: auto;
+  width: min(100%, 1034px);
 }
 
-.lifecycle-diagram figcaption {
+.workflow-strip figcaption {
   color: var(--muted);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.9rem;
   margin: 0.75rem auto 0;
-  max-width: 52ch;
+  max-width: 60ch;
   text-align: center;
 }
 
-.diagram-grid {
-  align-items: start;
-  display: grid;
-  gap: 2rem;
-  grid-template-columns: minmax(0, 1fr) 438px;
-  margin-top: 2rem;
-}
-
-.diagram-grid .lifecycle-diagram {
-  margin-block: 0;
-}
-
-@media (max-width: 68rem) {
-  .diagram-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 30rem) {
-  .lifecycle-diagram {
-    margin-inline: -1rem;
-  }
-
-  .lifecycle-diagram img {
-    padding: 0.5rem;
+@media (width < 62rem) {
+  .workflow-strip {
+    display: none;
   }
 }
 
