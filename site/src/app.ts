@@ -86,6 +86,11 @@ function SiteFooter<M>(h: Html.H<M>) {
       h.a
         .attr("href", SiteRoute.Privacy.href())
         .children("Privacy"),
+      " · ",
+      h.a
+        .attr("href", `${siteConfig.repositoryUrl}/issues`)
+        .attr("data-umami-event", "feedback-click")
+        .children("Feedback"),
     ),
   );
 }

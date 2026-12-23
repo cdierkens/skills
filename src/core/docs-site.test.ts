@@ -608,6 +608,17 @@ describe("docs site", () => {
     expect(svg).toContain("revise, max 3");
   });
 
+  it("renders the feedback link in the site footer", () => {
+    const html = readPage("index.html");
+    const footerStart = html.indexOf('<p class="footer-links">');
+    expect(footerStart).toBeGreaterThan(-1);
+    const footerEnd = html.indexOf("</p>", footerStart);
+    const footer = html.slice(footerStart, footerEnd);
+    expect(footer).toContain(`href="${repositoryUrl}/issues"`);
+    expect(footer).toContain('data-umami-event="feedback-click"');
+    expect(footer).toContain(">Feedback</a>");
+  });
+
   it("renders reference commands, layout, and configured GitHub doc links", () => {
     const html = readPage("reference.html");
     for (const text of [
