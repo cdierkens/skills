@@ -41,19 +41,19 @@ describe("buildWorkflowStrip", () => {
         "Blocked or low confidence at any stage: escalate to the human",
       );
       expect(svg).toContain(
-        "@keyframes ws-pop-0{0%{opacity:0;transform:scale(.9)}5.7778%,93.3333%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}",
+        "@keyframes ws-pop-0{0%{opacity:0;transform:scale(.9)}5.9322%,93.6441%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}",
       );
       expect(svg).toContain(
-        "@keyframes ws-pop-1540{0%,34.2222%{opacity:0;transform:scale(.9)}40%,93.3333%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}",
+        "@keyframes ws-pop-1680{0%,35.5932%{opacity:0;transform:scale(.9)}41.5254%,93.6441%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}",
       );
       expect(svg).toContain(
-        "@keyframes ws-draw-1620{0%,36%{stroke-dashoffset:1}42.6667%,93.3333%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}",
+        "@keyframes ws-draw-1780{0%,37.7119%{stroke-dashoffset:1}44.7034%,93.6441%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}",
       );
       expect(svg).toContain(
-        ".ws-pop-0{animation-name:ws-pop-0;animation-duration:4500ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both;transform-box:fill-box;transform-origin:center}",
+        ".ws-pop-0{animation-name:ws-pop-0;animation-duration:4720ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both;transform-box:fill-box;transform-origin:center}",
       );
       expect(svg).toContain(
-        ".ws-draw-220{animation-name:ws-draw-220;animation-duration:4500ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both}",
+        ".ws-draw-240{animation-name:ws-draw-240;animation-duration:4720ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both}",
       );
       const styleStart = svg.lastIndexOf("<style>");
       const before = svg.slice(0, styleStart);
@@ -82,7 +82,7 @@ describe("buildWorkflowStrip", () => {
       expect(close).toBeGreaterThan(open);
       const inside = style.slice(open, close + 1);
       expect(inside).toContain("@keyframes ws-pop-0{");
-      expect(inside).toContain(".ws-fade-1900{");
+      expect(inside).toContain(".ws-fade-2090{");
       const after = style.slice(close + 1);
       expect(after).not.toMatch(/@keyframes/i);
       expect(after).not.toMatch(/animation/i);

@@ -16,7 +16,7 @@ export const WORKFLOW_STAGES = [
   "Follow-up",
 ] as const;
 
-const CYCLE_MS = 4500;
+const CYCLE_MS = 4720;
 const FADE_OUT_MS = 300;
 const HOLD_END = ((CYCLE_MS - FADE_OUT_MS) / CYCLE_MS) * 100;
 const FONT_STACK = "&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, serif";
@@ -27,15 +27,15 @@ const PILL_STEP = 121;
 const FIRST_X = 23.5;
 
 const TIMING = {
-  arrowMs: 200,
-  labelDelayMs: 1800,
-  labelMs: 260,
-  loopDelayMs: 1620,
-  loopMs: 300,
-  noteDelayMs: 1900,
-  noteMs: 300,
-  popMs: 260,
-  staggerMs: 220,
+  arrowMs: 220,
+  labelDelayMs: 1980,
+  labelMs: 280,
+  loopDelayMs: 1780,
+  loopMs: 330,
+  noteDelayMs: 2090,
+  noteMs: 330,
+  popMs: 280,
+  staggerMs: 240,
 } as const;
 
 type EffectName = "draw" | "fade" | "pop";

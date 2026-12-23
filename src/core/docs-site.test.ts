@@ -575,7 +575,7 @@ describe("docs site", () => {
     expect(svg).toContain('width="1000"');
     expect(svg).toContain('height="168"');
     expect(svg).toContain('viewBox="0 0 1000 168"');
-    expect(svg).toContain("animation-duration:4500ms");
+    expect(svg).toContain("animation-duration:4720ms");
     expect(svg).toContain("animation-iteration-count:infinite");
     expect(svg).not.toContain("<script");
     expect(svg).not.toContain("<marker");
@@ -623,7 +623,7 @@ describe("docs site", () => {
     expect(close).toBeGreaterThan(open);
     const inside = style.slice(open, close + 1);
     expect(inside).toContain("@keyframes ws-pop-0{");
-    expect(inside).toContain(".ws-fade-1900{");
+    expect(inside).toContain(".ws-fade-2090{");
     const after = style.slice(close + 1);
     expect(after).not.toMatch(/@keyframes/i);
     expect(after).not.toMatch(/animation/i);
