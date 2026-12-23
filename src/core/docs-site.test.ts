@@ -665,7 +665,7 @@ describe("docs site", () => {
     );
     const narrow = block("@media (max-width: 30rem) {");
     expect(narrow).toContain("margin-inline: -1rem;");
-    expect(narrow).toContain("padding: 0.5rem;");
+    expect(narrow).toMatch(/\.lifecycle-diagram img \{\n    padding: 0\.5rem;/);
     expect(css).toContain(".diagram-grid .lifecycle-diagram {\n  margin-block: 0;\n}");
     expect(css).not.toMatch(/\.diagram-grid \.lifecycle-diagram \{\n  margin: 0;/);
     const svg = readFileSync(
