@@ -46,6 +46,7 @@ const pages = [
   { file: "workflow.html", path: "/workflow", title: "Workflow and gates" },
   { file: "reference.html", path: "/reference", title: "Reference" },
   { file: "faq.html", path: "/faq", title: "FAQ and troubleshooting" },
+  { file: "privacy.html", path: "/privacy", title: "Privacy notice" },
 ] as const;
 
 const navPaths = pages.map((page) => page.path);
@@ -109,7 +110,7 @@ function targetRowFor(html: string, target: string): string {
 }
 
 describe("docs site", () => {
-  it.effect("builds all six prerendered pages with shared navigation and canonical metadata", () =>
+  it.effect("builds all seven prerendered pages with shared navigation and canonical metadata", () =>
     Effect.gen(function* () {
       for (const page of pages) {
         const html = readPage(page.file);
@@ -144,6 +145,19 @@ describe("docs site", () => {
       expect(existsSync(join(siteDist, "favicon.svg"))).toBe(true);
     }),
   );
+
+  it("renders the footer privacy link and the privacy notice", () => {
+    const home = readPage("index.html");
+    expect(home).toContain('href="/privacy"');
+    expect(home).toContain(">Privacy</a>");
+    expect(home).not.toContain("feedback.dierkens.dev");
+
+    const privacy = readPage("privacy.html");
+    expect(privacy).toContain("Privacy notice");
+    expect(privacy).toContain("Effective December 22, 2026");
+    expect(privacy).toContain("Umami does not set cookies");
+    expect(privacy).toContain("cjdierkens@gmail.com");
+  });
 
   it("centralizes canonical URL, root base path, and GitHub links in one config", () => {
     const config = readFileSync(join(root, "site", "src", "config.ts"), "utf8");
@@ -673,6 +687,17 @@ describe("docs site", () => {
       expect(html).not.toContain("sdlc-workflow");
       expect(html).not.toContain("ticket-lifecycle");
     }
+  });
+
+  it("renders the feedback link in the site footer", () => {
+    const html = readPage("index.html");
+    const footerStart = html.indexOf('<p class="footer-links">');
+    expect(footerStart).toBeGreaterThan(-1);
+    const footerEnd = html.indexOf("</p>", footerStart);
+    const footer = html.slice(footerStart, footerEnd);
+    expect(footer).toContain(`href="${repositoryUrl}/issues"`);
+    expect(footer).toContain('data-umami-event="feedback-click"');
+    expect(footer).toContain(">Feedback</a>");
   });
 
   it("renders reference commands, layout, and configured GitHub doc links", () => {
