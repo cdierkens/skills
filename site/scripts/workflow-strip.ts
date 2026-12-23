@@ -26,19 +26,28 @@ const PILL_TOP = 24;
 const PILL_STEP = 121;
 const FIRST_X = 23.5;
 
-const effectDurations = {
-  draw: 200,
-  fade: 260,
-  pop: 260,
+const TIMING = {
+  arrowMs: 200,
+  labelDelayMs: 1800,
+  labelMs: 260,
+  loopDelayMs: 1620,
+  loopMs: 300,
+  noteDelayMs: 1900,
+  noteMs: 300,
+  popMs: 260,
+  staggerMs: 220,
 } as const;
 
-type EffectName = keyof typeof effectDurations;
+type EffectName = "draw" | "fade" | "pop";
 
 interface Motion {
   readonly delay: number;
   readonly duration: number;
   readonly effect: EffectName;
 }
+
+const className = (motion: Motion): string =>
+  `ws-${motion.effect}-${motion.delay}`;
 
 const formatNumber = (value: number): string =>
   String(Number(value.toFixed(4)));
@@ -62,18 +71,40 @@ export function buildWorkflowStrip(
 
 function buildSvg(stages: readonly string[]): string {
   const motions = new Map<string, Motion>();
-  const addMotion = (motion: Motion): void => {
-    motions.set(`${motion.effect}-${motion.delay}`, motion);
+  const register = (motion: Motion): string => {
+    const name = className(motion);
+    motions.set(name, motion);
+    return name;
   };
-  for (let index = 0; index < stages.length; index += 1) {
-    addMotion({ delay: index * 220, duration: 260, effect: "pop" });
-  }
-  for (let index = 0; index < stages.length - 1; index += 1) {
-    addMotion({ delay: (index + 1) * 220, duration: effectDurations.draw, effect: "draw" });
-  }
-  addMotion({ delay: 1620, duration: 300, effect: "draw" });
-  addMotion({ delay: 1800, duration: effectDurations.fade, effect: "fade" });
-  addMotion({ delay: 1900, duration: 300, effect: "fade" });
+  const stageClasses = stages.map((_, index) =>
+    register({
+      delay: index * TIMING.staggerMs,
+      duration: TIMING.popMs,
+      effect: "pop",
+    }),
+  );
+  const arrowClasses = stages.slice(0, -1).map((_, index) =>
+    register({
+      delay: (index + 1) * TIMING.staggerMs,
+      duration: TIMING.arrowMs,
+      effect: "draw",
+    }),
+  );
+  const loopClass = register({
+    delay: TIMING.loopDelayMs,
+    duration: TIMING.loopMs,
+    effect: "draw",
+  });
+  const labelClass = register({
+    delay: TIMING.labelDelayMs,
+    duration: TIMING.labelMs,
+    effect: "fade",
+  });
+  const noteClass = register({
+    delay: TIMING.noteDelayMs,
+    duration: TIMING.noteMs,
+    effect: "fade",
+  });
 
   const parts: string[] = [];
   parts.push(
@@ -82,18 +113,16 @@ function buildSvg(stages: readonly string[]): string {
     '<desc id="workflow-strip-desc">Eight stages from Discover to Follow-up with a review revision loop capped at 3 rounds and escalation to the human when blocked or low confidence.</desc>',
   );
   for (const [index, label] of stages.entries()) {
-    parts.push(pill(index, label));
+    parts.push(pill(index, label, stageClasses[index] ?? ""));
   }
-  for (let index = 0; index < stages.length - 1; index += 1) {
-    parts.push(straightArrow(index));
+  for (const [index, arrowClass] of arrowClasses.entries()) {
+    parts.push(straightArrow(index, arrowClass));
   }
   parts.push(
-    '<path class="ws-draw-1620" d="M560.5 64V80Q560.5 86 554.5 86H445.5Q439.5 86 439.5 80V70" pathLength="1" fill="none" stroke="#5b625d" stroke-width="1.5" stroke-dasharray="1" stroke-dashoffset="0"/>',
-    '<path class="ws-draw-1620" d="M435.5 75L439.5 70L443.5 75" pathLength="1" fill="none" stroke="#5b625d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="0"/>',
-    `<text class="ws-fade-1800" x="500" y="106" text-anchor="middle" font-size="13" font-family="${FONT_STACK}" fill="#5b625d">revise, max 3</text>`,
-    '<g class="ws-fade-1900"><rect x="23.5" y="122" width="953" height="32" rx="16" fill="#ffffff" stroke="#5b625d" stroke-dasharray="4 4"/><text x="500" y="143" text-anchor="middle" font-size="13.5" font-family="' +
-      FONT_STACK +
-      '" fill="#1f2421">Blocked or low confidence at any stage: escalate to the human</text></g>',
+    `<path class="${loopClass}" d="M560.5 64V80Q560.5 86 554.5 86H445.5Q439.5 86 439.5 80V70" pathLength="1" fill="none" stroke="#5b625d" stroke-width="1.5" stroke-dasharray="1" stroke-dashoffset="0"/>`,
+    `<path class="${loopClass}" d="M435.5 75L439.5 70L443.5 75" pathLength="1" fill="none" stroke="#5b625d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="0"/>`,
+    `<text class="${labelClass}" x="500" y="106" text-anchor="middle" font-size="13" font-family="${FONT_STACK}" fill="#5b625d">revise, max 3</text>`,
+    `<g class="${noteClass}"><rect x="23.5" y="122" width="953" height="32" rx="16" fill="#ffffff" stroke="#5b625d" stroke-dasharray="4 4"/><text x="500" y="143" text-anchor="middle" font-size="13.5" font-family="${FONT_STACK}" fill="#1f2421">Blocked or low confidence at any stage: escalate to the human</text></g>`,
   );
   const css = [...motions.values()]
     .map((motion) => `${keyframeCss(motion)}${ruleCss(motion)}`)
@@ -106,7 +135,7 @@ function buildSvg(stages: readonly string[]): string {
 }
 
 function keyframeCss(motion: Motion): string {
-  const name = `ws-${motion.effect}-${motion.delay}`;
+  const name = className(motion);
   const off = startStop(motion);
   const on = revealStop(motion);
   if (motion.effect === "pop") {
@@ -118,10 +147,10 @@ function keyframeCss(motion: Motion): string {
   return `@keyframes ${name}{${off}{opacity:0}${on}{opacity:1}100%{opacity:0}}`;
 }
 
-function pill(index: number, label: string): string {
+function pill(index: number, label: string, pillClass: string): string {
   const x = FIRST_X + index * PILL_STEP;
   const cx = x + PILL_WIDTH / 2;
-  return `<g class="ws-pop-${index * 220}"><rect x="${formatNumber(x)}" y="${PILL_TOP}" width="${PILL_WIDTH}" height="${PILL_HEIGHT}" rx="10" fill="#edf3ea" stroke="#1f5c45" stroke-width="1.5"/><text x="${formatNumber(cx)}" y="49" text-anchor="middle" font-size="15" font-family="${FONT_STACK}" fill="#1f2421">${index + 1} ${escapeXml(label)}</text></g>`;
+  return `<g class="${pillClass}"><rect x="${formatNumber(x)}" y="${PILL_TOP}" width="${PILL_WIDTH}" height="${PILL_HEIGHT}" rx="10" fill="#edf3ea" stroke="#1f5c45" stroke-width="1.5"/><text x="${formatNumber(cx)}" y="49" text-anchor="middle" font-size="15" font-family="${FONT_STACK}" fill="#1f2421">${index + 1} ${escapeXml(label)}</text></g>`;
 }
 
 function revealStop(motion: Motion): string {
@@ -130,7 +159,7 @@ function revealStop(motion: Motion): string {
 }
 
 function ruleCss(motion: Motion): string {
-  const name = `ws-${motion.effect}-${motion.delay}`;
+  const name = className(motion);
   const origin =
     motion.effect === "pop" ? ";transform-box:fill-box;transform-origin:center" : "";
   return `.${name}{animation-name:${name};animation-duration:${CYCLE_MS}ms;animation-delay:0s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both${origin}}`;
@@ -141,13 +170,12 @@ function startStop(motion: Motion): string {
   return start > 0 ? `0%,${formatPercent(start)}%` : "0%";
 }
 
-function straightArrow(index: number): string {
+function straightArrow(index: number, arrowClass: string): string {
   const x = FIRST_X + index * PILL_STEP;
   const x1 = x + PILL_WIDTH + 2;
   const x2 = x + PILL_STEP - 2;
-  const delay = (index + 1) * 220;
   const headStart = formatNumber(x2 - 5);
-  const common = `class="ws-draw-${delay}" pathLength="1" fill="none" stroke="#5b625d" stroke-width="1.5" stroke-dasharray="1" stroke-dashoffset="0"`;
+  const common = `class="${arrowClass}" pathLength="1" fill="none" stroke="#5b625d" stroke-width="1.5" stroke-dasharray="1" stroke-dashoffset="0"`;
   return `<path ${common} d="M${formatNumber(x1)} 44H${formatNumber(x2)}"/><path ${common} d="M${headStart} 40L${formatNumber(x2)} 44L${headStart} 48" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 

@@ -478,9 +478,10 @@ describe("docs site", () => {
   it("renders the SDLC FAQ answer without a diagram", () => {
     const html = readPage("faq.html");
     const section = sectionFor(html, "How does a ticket move through the SDLC?");
-    expect(section).not.toContain("lifecycle-diagram");
-    expect(section).not.toContain("workflow-strip");
-    expect(section).not.toContain("ticket-lifecycle.svg");
+    expect(html).not.toContain("lifecycle-diagram");
+    expect(html).not.toContain("workflow-strip");
+    expect(html).not.toContain("ticket-lifecycle.svg");
+    expect(html).not.toContain("<figure");
     expect(section).toContain("Tickets move from discover or a direct ticket");
     expect(section).toContain("Backlog tickets have no stage label until planning.");
     expect(section).toContain("Direct tickets skip discovery.");
@@ -597,8 +598,9 @@ describe("docs site", () => {
     );
     const styleStart = svg.lastIndexOf("<style>");
     const before = svg.slice(0, styleStart);
-    expect(before).not.toContain("@keyframes");
-    expect(before).not.toContain("animation-");
+    expect(before).not.toMatch(/@keyframes/i);
+    expect(before).not.toMatch(/animation/i);
+    expect(before).not.toMatch(/style=/i);
     const style = svg.slice(styleStart);
     expect(
       style.startsWith(
@@ -622,7 +624,19 @@ describe("docs site", () => {
     const inside = style.slice(open, close + 1);
     expect(inside).toContain("@keyframes ws-pop-0{");
     expect(inside).toContain(".ws-fade-1900{");
-    expect(style.slice(close)).not.toContain("@keyframes");
+    const after = style.slice(close + 1);
+    expect(after).not.toMatch(/@keyframes/i);
+    expect(after).not.toMatch(/animation/i);
+    expect(after).not.toMatch(/\.ws-[a-z]+-\d+\s*\{/i);
+    const count = (text: string, pattern: RegExp): number =>
+      [...text.matchAll(pattern)].length;
+    expect(count(style, /@keyframes\s/gi)).toBe(count(inside, /@keyframes\s/gi));
+    expect(count(style, /animation(?:-name)?\s*:/gi)).toBe(
+      count(inside, /animation(?:-name)?\s*:/gi),
+    );
+    expect(count(style, /\.ws-[a-z]+-\d+\s*\{/gi)).toBe(
+      count(inside, /\.ws-[a-z]+-\d+\s*\{/gi),
+    );
   });
 
   it("lays out and hides the workflow strip", () => {

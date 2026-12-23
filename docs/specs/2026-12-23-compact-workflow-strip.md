@@ -1,6 +1,6 @@
 ---
 title: Compact workflow strip code spec
-status: active
+status: superseded
 date: 2026-12-23
 Supersedes: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md
 ---

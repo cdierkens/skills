@@ -57,8 +57,9 @@ describe("buildWorkflowStrip", () => {
       );
       const styleStart = svg.lastIndexOf("<style>");
       const before = svg.slice(0, styleStart);
-      expect(before).not.toContain("@keyframes");
-      expect(before).not.toContain("animation-");
+      expect(before).not.toMatch(/@keyframes/i);
+      expect(before).not.toMatch(/animation/i);
+      expect(before).not.toMatch(/style=/i);
       const style = svg.slice(styleStart);
       expect(
         style.startsWith(
@@ -82,7 +83,44 @@ describe("buildWorkflowStrip", () => {
       const inside = style.slice(open, close + 1);
       expect(inside).toContain("@keyframes ws-pop-0{");
       expect(inside).toContain(".ws-fade-1900{");
-      expect(style.slice(close)).not.toContain("@keyframes");
+      const after = style.slice(close + 1);
+      expect(after).not.toMatch(/@keyframes/i);
+      expect(after).not.toMatch(/animation/i);
+      expect(after).not.toMatch(/\.ws-[a-z]+-\d+\s*\{/i);
+      const count = (text: string, pattern: RegExp): number =>
+        [...text.matchAll(pattern)].length;
+      expect(count(style, /@keyframes\s/gi)).toBe(
+        count(inside, /@keyframes\s/gi),
+      );
+      expect(count(style, /animation(?:-name)?\s*:/gi)).toBe(
+        count(inside, /animation(?:-name)?\s*:/gi),
+      );
+      expect(count(style, /\.ws-[a-z]+-\d+\s*\{/gi)).toBe(
+        count(inside, /\.ws-[a-z]+-\d+\s*\{/gi),
+      );
+      const bodyClasses = [
+        ...new Set(
+          [...before.matchAll(/class="(ws-[a-z]+-\d+)"/g)].map(
+            (match) => match[1] ?? "",
+          ),
+        ),
+      ].sort();
+      const ruleClasses = [
+        ...new Set(
+          [...inside.matchAll(/\.(ws-[a-z]+-\d+)\s*\{/gi)].map(
+            (match) => match[1] ?? "",
+          ),
+        ),
+      ].sort();
+      const keyframeNames = [
+        ...new Set(
+          [...inside.matchAll(/@keyframes\s+(ws-[a-z]+-\d+)\s*\{/gi)].map(
+            (match) => match[1] ?? "",
+          ),
+        ),
+      ].sort();
+      expect(ruleClasses).toEqual(bodyClasses);
+      expect(keyframeNames).toEqual(bodyClasses);
     }),
   );
 

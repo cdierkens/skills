@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-23-compact-workflow-strip-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The review-fix spec traces all three accepted findings in docs/reports/review-change-ticket-51-compact-strip-round-1.report.json to the approved active plan docs/plans/2026-12-23-compact-workflow-strip.md and original spec docs/specs/2026-12-23-compact-workflow-strip.md: F1 tightens both existing style-block checks at src/core/workflow-strip.test.ts:58-85 and src/core/docs-site.test.ts:598-625; F2 moves the three FAQ absence assertions at src/core/docs-site.test.ts:478-491 from section to html; F3 replaces effectDurations and scattered delay literals at site/scripts/workflow-strip.ts:29-33, 65-76, 91-96, 124, 148-151 with one TIMING table and role schedule. The plan's behavior stays intact: no generated SVG byte, page, or CSS change, and rejected findings AM-2, AM-3, and TESTS-3 stay out of scope. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is made in the spec. Every timing value in the proposed TIMING table is a mechanical copy of current used literals in site/scripts/workflow-strip.ts: stagger 220 (lines 69, 72, 148), pop 260 (69), arrow draw 200 (72 via effectDurations.draw), loop 1620/300 (74), label 1800/260 (75 via effectDurations.fade), note 1900/300 (76). The role schedule preserves the current 18 unique effect-delay motions and first-appearance order (8 pop, 7 straight draw, loop draw, label fade, note fade), matching the committed workflow-strip.svg keyframe/rule order. The stop point routing any SVG byte change or schedule alteration back to planning keeps behavior decisions out of the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited repo touchpoints exist and match at 17930e5: site/scripts/workflow-strip.ts has effectDurations at lines 29-33 with unused pop duration, addMotion calls at 65-76, hardcoded class literals with delays at 91-96, 124, 148-151, and keyframe/rule generation at 98-100 and 108-137; src/core/workflow-strip.test.ts style check spans lines 58-85; src/core/docs-site.test.ts style check spans lines 598-625 and FAQ test lines 478-491; no other callers or generated files need updates because output stays byte-identical. The schedule role list in the spec produces the 18 committed motion names in order: ws-pop-0 through ws-pop-1540, ws-draw-220 through ws-draw-1620, ws-fade-1800, ws-fade-1900."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Data and interface shapes are pinned: buildWorkflowStrip(stages) signature and WorkflowStripError are unchanged, site/public/diagrams/workflow-strip.svg must remain byte-identical, and className(motion) returns ws-${effect}-${delay}. The proposed TIMING values and role schedule reproduce every current duration, delay, class name, keyframe name, and rule in the committed 12,829-byte asset. The exact TypeScript shape of the schedule entries is left to a mechanical type declaration, and byte-identical output plus the docs:diagram status check pin any ordering choice."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1 and F2. Much of the test contract is exact and passes on the committed asset: the proposed post-block and whole-style count checks reject the named probe .ws-draw-1620{animation-name:nope;animation-duration:1ms} after the media block; whole-style and inside-media counts are both 18 for @keyframes and animation-name; the body has 18 unique ws- classes matching 18 rule selectors and 18 matching keyframe names; the FAQ section already has no diagram, so moving the assertions to html is consistent with site/src/pages/faq.ts and current site source. However the containment checks still miss CSS animation shorthand, and test case 3 overstates what the FAQ absence assertions catch. Details are in findings F1 and F2."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "All commands are repo commands: pnpm docs:diagram exists at package.json:21, pnpm check at :30 includes docs:build and check:generated for site/public/diagrams, and vitest is installed with src/**/*.test.ts included. The expected outcomes match the review-fix contract: output-preserving refactor leaves git status --porcelain -- site/public/diagrams empty; focused suites and pnpm check must stay green. This check was read-only and did not run the commands because docs:diagram writes the tracked SVG."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No current-state docs, migrations, or generated updates are needed: README.md, docs/SDLC.md, and site sources describe the same workflow strip, and no generated SVG byte changes. Rollback is a commit revert, with a clear stop point if bytes or schedule change. The original active spec docs/specs/2026-12-23-compact-workflow-strip.md remains unmodified and is named by Supersedes; its status metadata transition to superseded belongs to write-spec after the revision passes, consistent with prior review-fix revisions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to accepted findings F1-F3: two test-file hardening blocks, one page-wide FAQ assertion move, and one output-preserving refactor of site/scripts/workflow-strip.ts. Rejected findings AM-2, AM-3, and TESTS-3 stay out. No new page, CSS, SVG output, dependency, script, or behavior is added. Findings F1 and F2 below are internal defects in the proposed test assertions, not scope creep."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is honest. No unresolved product, scope, or behavior question requires write-plan; F1 and F2 are mechanical test-assertion corrections inside the review-fix spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, date: 2026-12-23, and Supersedes: docs/specs/2026-12-23-compact-workflow-strip.md, which is currently active. This is the first challenge round for this artifact key (no existing challenge-artifact-spec-2026-12-23-compact-workflow-strip-review-1 reports), so round 1 is correct. git status shows only the untracked review-fix spec and round 1 review report; no dated record body was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-23-compact-workflow-strip-review-1.md lines 47-50 (style-block assertions) and line 61 (test case 1). Trigger: place a CSS rule using the animation shorthand after the reduced-motion media block, for example .ws-draw-1620{animation:ws-draw-1620 1ms} appended before </style>, then run the proposed checks. Consequence: the post-block check only scans for the literal animation-, whole-style counts only count animation-name: and @keyframes, and neither count changes for a shorthand rule, so the mutated asset passes the new containment tests and test case 1's claim 'Containment cannot be evaded' is false; a shorthand rule outside the media block would animate under prefers-reduced-motion, contradicting plan line 30 and original spec item 16. Fix direction: broaden the post-block check to reject any animation declaration or rule selector outside the media block (for example test style.slice(close + 1) against /animation\\s*:|animation-/ or assert no .ws- rule selectors after close), and assert whole-style versus inside-media counts of rule selectors such as /\\.ws-[a-z]+-\\d+\\{/g in addition to the existing @keyframes and animation-name counts; add the shorthand mutation to test case 1."
+      ,
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip-review-1.md:47-50,61; node probe at 17930e5 with the proposed checks applied to the committed site/public/diagrams/workflow-strip.svg: original ok true, animation-name probe ok false, shorthand probe .ws-draw-1620{animation:ws-draw-1620 1ms} ok true; docs/plans/2026-12-23-compact-workflow-strip.md:30 (reduced-motion static finish); docs/specs/2026-12-23-compact-workflow-strip.md:69,192 (all keyframes and rules inside the media block).",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip-review-1.md:47-50,61"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-23-compact-workflow-strip-review-1.md line 63 (test case 3) with touchpoint line 52. Trigger: implement the touchpoint by moving only the three absence assertions to html, then add a figure with another class or asset anywhere in faq.html, for example <figure class=\"other\"><img src=\"/other.svg\"></figure>. Consequence: test case 3 claims 'Adding a figure or retired class anywhere in faq.html fails', but the moved assertions only match lifecycle-diagram, workflow-strip, and ticket-lifecycle.svg, and the existing page guard only matches sdlc-workflow and ticket-lifecycle, so an unrelated figure or retired class such as diagram-grid passes; the stated FAQ prose-only guarantee is not tested. Fix direction: either reword test case 3 to 'Adding workflow-strip, lifecycle-diagram, or ticket-lifecycle references anywhere in faq.html fails', or if FAQ must contain no figure at all per plan line 19, add a page-wide expect(html).not.toContain(\"<figure\") assertion matching the Home test at src/core/docs-site.test.ts:214."
+      ,
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip-review-1.md:52,63; src/core/docs-site.test.ts:478-491 (current section-scoped assertions only check lifecycle-diagram, workflow-strip, ticket-lifecycle.svg), :656-662 (page guard checks only sdlc-workflow and ticket-lifecycle); docs/plans/2026-12-23-compact-workflow-strip.md:19,96 (FAQ returns to prose only); site/src/pages/faq.ts currently has no figure.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip-review-1.md:52,63"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 compact strip plan is approved and active, and the review report routed accepted findings F1-F3 to a review-fix spec.",
+      "impact": "medium",
+      "validation": "Confirm the plan and spec gate records on ticket #51 when the revised spec is approved."
+    },
+    {
+      "text": "The schedule map preserves the spec's listed role insertion order (stage-0 through stage-7, arrow-0 through arrow-6, loop, label, note), which matches the committed keyframe/rule order and byte-identical output expectation.",
+      "impact": "medium",
+      "validation": "Run pnpm docs:diagram and confirm git status --porcelain -- site/public/diagrams is empty after implementation."
+    },
+    {
+      "text": "This fresh check was read-only and wrote only this report; pnpm docs:diagram, focused vitest, and pnpm check were not executed because docs:diagram rewrites the tracked SVG.",
+      "impact": "medium",
+      "validation": "Run the listed verification commands after the spec fixes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified in fresh context on 2026-12-23 in /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/ticket-49-verify on feat/51-lifecycle-diagrams at 17930e5 plus the untracked review-fix spec and review report: the review-fix spec, original compact strip spec, approved plan, review report F1-F3, ticket #51 via gh (OPEN, idea and stage:spec), AGENTS.md, docs/SDLC.md, ADR 0019 and 0020, write-spec skill, prior review-fix specs and challenge reports, site/scripts/workflow-strip.ts, src/core/workflow-strip.test.ts, src/core/docs-site.test.ts, site/src/pages/faq.ts, site/src/styles.css, site/scripts/render-diagrams.ts, workflow-strip.svg, and package.json. Recomputed timing values and 18-motion order, checked whole-style and inside-media counts on the committed asset (18/18 @keyframes and animation-name, 18 unique classes equal 18 rule selectors with 18 keyframes), and probed both named and shorthand outside-media mutations. Found one medium test-evasion gap (F1) and one low overstated FAQ test case (F2). Could not run pnpm docs:diagram, vitest, or pnpm check because the check is read-only and docs:diagram writes the tracked SVG. Risks open: shorthand animation rule can still evade containment checks; test case 3 overstates FAQ figure absence; verification commands unrun; schedule role ordering relies on listed insertion order plus byte-identity check. Missing audits: none named by the spec checklist. What would raise confidence: fix F1 to reject animation shorthand and count rule selectors outside the media block, fix F2 wording or add the FAQ figure absence check, then run pnpm docs:diagram, focused vitest, pnpm check, and the mutation probes.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 83,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}
