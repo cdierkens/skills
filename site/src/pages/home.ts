@@ -69,7 +69,6 @@ export function HomePage<M>(h: Html.H<M>) {
         "Work moves from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Tickets are the unit of work, status, and gate record. Plan and spec are approved separately; release requires explicit approval; low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
       ),
       h.div.class("diagram-grid").children(
-        LifecycleFigure(h),
         h.div(
           h.p(
             "Planning uses design-tree grilling rounds with recommended answers and writes glossary terms and qualifying ADRs during the session. Specs are mechanical code-change plans, and implementation writes failing tests from the spec first.",
@@ -80,6 +79,7 @@ export function HomePage<M>(h: Html.H<M>) {
               .children("Read the full workflow and gate summary"),
           ),
         ),
+        LifecycleFigure(h),
       ),
     ),
   );

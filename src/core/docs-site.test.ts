@@ -658,7 +658,7 @@ describe("docs site", () => {
       return "";
     };
     expect(block(".diagram-grid {")).toContain(
-      "grid-template-columns: 438px minmax(0, 1fr);",
+      "grid-template-columns: minmax(0, 1fr) 438px;",
     );
     expect(css).toMatch(
       /@media \(max-width: 68rem\) \{\n  \.diagram-grid \{\n    grid-template-columns: minmax\(0, 1fr\);/,

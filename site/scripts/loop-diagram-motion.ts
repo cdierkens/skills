@@ -7,6 +7,7 @@ export class LoopMotionError extends Schema.TaggedError<LoopMotionError>()(
 
 export const LOOP_PAUSE_MS = 2000;
 export const LOOP_FADE_OUT_MS = 200;
+export const LOOP_SLOWDOWN = 1.5;
 
 export const effectDurations = {
   draw: 320,
@@ -70,7 +71,8 @@ export function withLoopingMotion(
       if (frames instanceof LoopMotionError) return Effect.fail(frames);
       keyframes[effect] = frames;
     }
-    const maxDelay = Math.max(...slots.map((slot) => slot.delayMs));
+    const scaledDelay = (delayMs: number) => delayMs * LOOP_SLOWDOWN;
+    const maxDelay = Math.max(...slots.map((slot) => scaledDelay(slot.delayMs)));
     const cycle = maxDelay + effectDurations.draw + LOOP_PAUSE_MS;
     const holdEnd = 100 - (LOOP_FADE_OUT_MS / cycle) * 100;
     const unique = new Map<string, Slot>();
@@ -80,9 +82,10 @@ export function withLoopingMotion(
     const keyframeCss: string[] = [];
     const ruleCss: string[] = [];
     for (const [key, slot] of unique) {
-      const start = (slot.delayMs / cycle) * 100;
+      const start = (scaledDelay(slot.delayMs) / cycle) * 100;
       const revealEnd =
-        ((slot.delayMs + effectDurations[slot.effect]) / cycle) * 100;
+        ((scaledDelay(slot.delayMs) + effectDurations[slot.effect]) / cycle) *
+        100;
       const startStop = start > 0 ? `0%,${formatPercent(start)}%` : "0%";
       const { from, to } = keyframes[slot.effect];
       keyframeCss.push(

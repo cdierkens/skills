@@ -61,7 +61,6 @@ export function WorkflowPage<M>(h: Html.H<M>) {
       "Delivery is a chain of stages that moves one ticket from discovery to production follow-up. Adversarial checks run in fresh context, confidence gates automatic progression, and human stops sit at judgment and authority points.",
     ),
     h.section.class("diagram-grid").children(
-      LifecycleFigure(h),
       h.div(
         h.h2("Stages"),
         h.div.class("table-wrap").children(
@@ -80,6 +79,7 @@ export function WorkflowPage<M>(h: Html.H<M>) {
           ),
         ),
       ),
+      LifecycleFigure(h),
     ),
     h.section.children(
       h.h2("How work moves"),

@@ -98,18 +98,18 @@ describe("withLoopingMotion", () => {
       expect(looped).toContain('data-mm-loop="pop-140"');
       expect(looped).toContain('data-mm-loop="rise-210"');
       expect(looped).toContain(
-        "mm-loop-draw-0{0%{stroke-dashoffset:1}12.6482%,92.0949%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}",
+        "mm-loop-draw-0{0%{stroke-dashoffset:1}12.1442%,92.4099%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}",
       );
       expect(looped).toContain(
-        "mm-loop-marker-70{0%,2.7668%{opacity:0}9.8814%,92.0949%{opacity:1}100%{opacity:0}}",
+        "mm-loop-marker-70{0%,3.9848%{opacity:0}10.8159%,92.4099%{opacity:1}100%{opacity:0}}",
       );
       expect(looped).toContain(
-        "mm-loop-pop-140{0%,5.5336%{opacity:0;transform:scale(.88)}15.8103%,92.0949%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.88)}}",
+        "mm-loop-pop-140{0%,7.9696%{opacity:0;transform:scale(.88)}17.8368%,92.4099%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.88)}}",
       );
       expect(looped).toContain(
-        "mm-loop-rise-210{0%,8.3004%{opacity:0;transform:translateY(-4px)}16.996%,92.0949%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-4px)}}",
+        "mm-loop-rise-210{0%,11.9545%{opacity:0;transform:translateY(-4px)}20.3036%,92.4099%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-4px)}}",
       );
-      expect(looped).toContain("animation-duration:2530ms !important");
+      expect(looped).toContain("animation-duration:2635ms !important");
       expect(looped).toContain("animation-delay:0s !important");
       expect(looped).toContain("animation-iteration-count:infinite !important");
       const appended = looped.slice(looped.lastIndexOf("<style>"));

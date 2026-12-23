@@ -210,7 +210,7 @@ li {
   align-items: start;
   display: grid;
   gap: 2rem;
-  grid-template-columns: 438px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 438px;
   margin-top: 2rem;
 }
 
