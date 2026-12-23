@@ -50,6 +50,13 @@ const failureCases = [
     svg: wrap(node("fade")),
   },
   {
+    message: "group node0: unsupported node effect missing",
+    name: "fails on a node without an effect attribute",
+    svg: wrap(
+      `<g data-mm="node" data-id="node0" style="--mm-delay:140ms"><g class="mm-body"/></g>`,
+    ),
+  },
+  {
     message: "group message0: unsupported data-mm message",
     name: "fails on an unknown data-mm group",
     svg: wrap('<g data-mm="message" data-id="message0"></g>'),
@@ -119,6 +126,16 @@ describe("withLoopingMotion", () => {
       for (const match of appended.matchAll(/@keyframes (mm-loop-[^{]+)\{/g)) {
         expect(appended).toContain(`animation-name:${match[1]} `);
       }
+      const ruleNames = [
+        ...appended.matchAll(
+          /\[data-mm-loop="[^"]+"\]\{animation-name:(mm-loop-[^ ]+)/g,
+        ),
+      ].map((match) => match[1]);
+      const keyframeNames = [
+        ...appended.matchAll(/@keyframes (mm-loop-[^{]+)\{/g),
+      ].map((match) => match[1]);
+      expect(ruleNames.length).toBe(4);
+      expect(keyframeNames.length).toBe(4);
     }),
   );
 

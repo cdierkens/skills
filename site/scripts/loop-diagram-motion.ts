@@ -158,10 +158,10 @@ function collectSlots(svg: string): LoopMotionError | readonly Slot[] {
     }
 
     if (kind === "node") {
-      const effect = /data-mm-effect="([^"]*)"/.exec(tag)?.[1] ?? "pop";
+      const effect = /data-mm-effect="([^"]*)"/.exec(tag)?.[1];
       if (effect !== "pop") {
         return new LoopMotionError({
-          message: `group ${id}: unsupported node effect ${effect}`,
+          message: `group ${id}: unsupported node effect ${effect ?? "missing"}`,
         });
       }
       const delayMs = readDelay(tag, "--mm-delay");

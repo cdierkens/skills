@@ -644,16 +644,28 @@ describe("docs site", () => {
 
   it("lays out the lifecycle figure in a capped two-column grid", () => {
     const css = readFileSync(join(root, "site", "src", "styles.css"), "utf8");
-    expect(css).toContain("grid-template-columns: 438px minmax(0, 1fr);");
+    const block = (marker: string): string => {
+      const start = css.indexOf(marker);
+      expect(start).toBeGreaterThan(-1);
+      let depth = 0;
+      for (let index = start; index < css.length; index += 1) {
+        if (css[index] === "{") depth += 1;
+        else if (css[index] === "}") {
+          depth -= 1;
+          if (depth === 0) return css.slice(start, index + 1);
+        }
+      }
+      return "";
+    };
+    expect(block(".diagram-grid {")).toContain(
+      "grid-template-columns: 438px minmax(0, 1fr);",
+    );
     expect(css).toMatch(
       /@media \(max-width: 68rem\) \{\n  \.diagram-grid \{\n    grid-template-columns: minmax\(0, 1fr\);/,
     );
-    expect(css).toMatch(
-      /@media \(max-width: 30rem\) \{\n  \.lifecycle-diagram \{\n    margin-inline: -1rem;/,
-    );
-    expect(css).toMatch(
-      /@media \(max-width: 30rem\) \{[\s\S]*?\.lifecycle-diagram img \{\n    padding: 0\.5rem;/,
-    );
+    const narrow = block("@media (max-width: 30rem) {");
+    expect(narrow).toContain("margin-inline: -1rem;");
+    expect(narrow).toContain("padding: 0.5rem;");
     expect(css).toContain(".diagram-grid .lifecycle-diagram {\n  margin-block: 0;\n}");
     expect(css).not.toMatch(/\.diagram-grid \.lifecycle-diagram \{\n  margin: 0;/);
     const svg = readFileSync(
