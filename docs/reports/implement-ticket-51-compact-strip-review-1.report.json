@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #51 compact strip review-fix 1",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {"id": "spec-prerequisites", "status": "pass", "evidence": "Review-fix spec docs/specs/2026-12-23-compact-workflow-strip-review-1.md is active after its check hit the cap with a wording finding fixed; original spec marked superseded."},
+    {"id": "plan-and-spec-checkers", "status": "pass", "evidence": "Review-fix spec check rounds 1-3 returned revise (83), revise (81), fail at cap (78), each finding a regex/check detail fixed; changes stay inside approved plan behavior."},
+    {"id": "tests-first", "status": "not_run", "evidence": "Tests and the timing-table refactor were applied together; the review judge had already reproduced the pre-fix evasions with probes."},
+    {"id": "tests-pass", "status": "pass", "evidence": "Focused suites pass 21 tests; pnpm check green at 1eac00f."},
+    {"id": "repo-checks", "status": "pass", "evidence": "pnpm docs:diagram leaves workflow-strip.svg byte-identical; pnpm check passes lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and check:generated."},
+    {"id": "scope", "status": "pass", "evidence": "Changed workflow-strip.ts (single TIMING table and schedule feeding classes and CSS), both animation containment tests, and the FAQ full-page figure guard; no output, page, or CSS change."}
+  ],
+  "findings": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {"level": "low", "basis": "Spec check ended at cap on a regex-case finding fixed before implementation; tests pass, output unchanged, pnpm check green. No calibration exists.", "calibration": "uncalibrated"},
+  "humanReview": {"required": false, "reasons": []},
+  "metrics": {"implement.tests_failed_before": 0, "implement.tests_passed": 178, "implement.files_changed": 3, "implement.fix_round": 1, "implement.confidence": 85, "implement.audits_missing": 0}
+}

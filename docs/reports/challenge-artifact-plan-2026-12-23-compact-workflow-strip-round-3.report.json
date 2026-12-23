@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-23-compact-workflow-strip.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #51 is OPEN with labels idea and stage:plan. The revised plan keeps the ticket's three problems (one-shot reveal, three lifecycle treatments, wasted layout) and adopts the 2026-12-23 value audit's option 2: one compact strip on Workflow above the Stages table, Home and FAQ reverted, tall state diagram and Mermaid dependency retired. Done criteria match the audit and recorded human decisions. The ticket still links the prior active plan; the plan now records supersession at frontmatter line 5 and line 16, resolving round 2 F3."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach (hand-built generated 1000x168 SVG, one looping reveal, one escalation note, hide below 62rem, retire Mermaid) is clear and alternatives are recorded. Geometry is grounded in styles.css:126-131 (.content max-width 72rem border-box, padding clamp(1rem, 4vw, 3rem)) and the existing 34px card chrome: inner widths 1056px at 1280px, 942px at 1024px, 912.6px at 992px, and 707px at 768px, with a 1034px border-box cap yielding 1000px SVG at 1280px and 13.6px/13.2px labels at 1024px/992px. The residual boundary-sentence and stop-point inconsistencies are recorded as F1 under plan-evidence and plan-risk; the chosen approach and tradeoffs remain grounded."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve at 004e149: styles.css:126-131 and 183-235, site/scripts/render-diagrams.ts, loop-diagram-motion.ts, pages home/workflow/faq, docs-site.test.ts retired-name guards at 520, 561-565, 679-683, README.md:124,148, package.json:47, pnpm-workspace.yaml:7, workflow.ts stages, and git diff 4cd6a5b..004e149 containing only the value audit. Round 2 width corrections are present (line 70: 1056, 942, 912.6, 707). F1 remains: line 32 says labels would fall under 13px just below 62rem, but at 991px the inner width is 911.7px, figure box 911.7px, SVG content 877.7px, scale 0.878, and 15px labels render at about 13.16px; the 13px floor is not crossed until about 978px below 979px viewport (about 61.2rem). Line 15's '13.2px or better down to 62rem' also conflicts with the stated 13px minimum because 992px computes to about 13.18px. Mermaid measurements in lines 37 and 76 remain an unverified assumption."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-5 are attributed to the human on 2026-12-23 (option 2, hand-built SVG, looping reveal, one escalation note, strip above Stages with grid removed). Decisions 6-10 are agent choices with reasons: workflow-strip naming avoids the retired sdlc-workflow/workflow-diagram guards; decision 7 now records the 62rem hide, 1034px figure-box cap, and 13px minimum; decision 8 removes the dependency; decision 9 uses numbered short labels tied to table rows; decision 10 records exact alt and caption strings. No decision contradicts ADR 0019, ADR 0020, or docs/SDLC.md stage order, 3-round cap, or escalation rule. Supersession of the prior plan is recorded in frontmatter and line 16."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Human choices are recorded for scope, approach, animation, escalation note, and placement. Routine choices (naming, breakpoint, dependency removal, labels, copy) are attributed to the agent with reasons. Open questions are empty. Assumption: the 2026-12-23 human decisions actually occurred; ticket #51 has no comment record of them and still points at the prior plan until approval."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Covered: reduced-motion static finished strip; looping reveal with exact timings (220ms stagger, 260ms pop, last pill finishes 1800ms, loop starts 1620ms over 300ms, label 1800ms over 260ms, note 1900ms over 300ms, reveal completes 2200ms, 2000ms hold, 300ms fade, 4500ms cycle, infinite, delay 0s); narrow-width hide below 62rem; removal path; missing or malformed stage list fails through the Effect error channel with WorkflowStripError (no throw) and the script surfaces a typed non-zero exit. Round 2 F2 is resolved by line 85's exported WorkflowStripError and Effect.Effect<string, WorkflowStripError>, line 86's no-throw failure path, and line 87's seven-stage failure test."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices in valid order with observable value, scope, behavior and failure paths, acceptance criteria, verification, rollback or stop, and dependencies: Slice 1 builds and tests the strip on Workflow; Slice 2 removes the tall asset, shared figure helper, post-processor, Home/FAQ figures, and restores Home's pre/code stage line; Slice 3 removes @dierkens.dev/mermaid-motion from package.json, lockfile, and pnpm-workspace.yaml and updates README. Slice 2 acceptance is narrowed to site sources and assets while README waits for Slice 3. The stale stop-line wording in Slice 1 is recorded as F1 under plan-risk rather than a slice-order or value defect."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Commands pnpm docs:diagram, focused vitest, pnpm check, pnpm install --frozen-lockfile, and git grep are real. Slice 1 acceptance now asserts viewBox 0 0 1000 168, eight numbered labels, revise, max 3, escalation note, title/desc with aria references, no script, 4500ms duration, infinite iteration, reduced-motion media placement, exact Workflow alt and caption above Stages, CSS 1034px cap, below-62rem hide, and a seven-stage WorkflowStripError test. Browser verification covers 1280px at 100%, 1024px at about 13.6px, the 992px boundary shown, 991px hidden, two reveal/hold captures, reduced motion, and 390px layout. Round 2 F1/F2 verification gaps are addressed; F1's stale stop wording belongs to the stop point under plan-risk."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks cover font metrics, hand-authored loop CSS and reduced motion, hidden-figure layout gap, lockfile/workspace removal, and concurrent branch work, and each slice has rollback or stop. F1 remains in Slice 1's stop point at line 91: 'stop if labels wrap or clip at 100% on 1280px or if the 896px breakpoint still shows clipped text.' The plan hides the strip below 62rem (992px), so at 896px the figure is hidden and the stop condition cannot fire; it was left from the earlier 56rem draft and never updated to the 62rem/992px boundary."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "README.md:124,148, package.json, lockfile, and pnpm-workspace.yaml:7 are covered by Slice 3; docs/agents/release.md wording is left general as already authored; prior plan status change to superseded and ticket pointer update after approval are recorded in lines 5 and 16. No GLOSSARY or ADR is required. Assumption: the prior active spec docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md remains active until write-spec handles its supersession under the new plan; this is owned by the spec stage per docs/SDLC.md:164,168."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "The plan is untracked at docs/plans/2026-12-23-compact-workflow-strip.md with title, status: draft, date: 2026-12-23, and Supersedes pointing at docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md, correct before approval. No earlier dated record was rewritten; the prior plan remains active until approval. Round 1 and round 2 reports exist for this artifact key as partial/revise, so this writes round 3 only and does not overwrite earlier rounds."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: plan lines 15, 32, 91. Trigger: implement Slice 1, apply its rollback/stop rule, and verify the 13px readability floor at the 62rem boundary. Consequence: line 91's stop point still names an 896px breakpoint left from the earlier 56rem draft, but the plan hides the figure below 62rem (992px), so at 896px the figure is hidden and the stop condition cannot fire; separately line 32 says labels fall under 13px just below 62rem when 991px renders about 13.16px labels and the 13px floor is not crossed until about 979px viewport (about 61.2rem), while line 15's '13.2px or better down to 62rem' conflicts slightly with the 13px minimum because 992px computes to about 13.18px. Fix direction: replace 896px in Slice 1's stop point with the 62rem/992px boundary, state the actual 13px crossing near 979px or describe 62rem as a conservative floor, and use one consistent rounded label value plus the 13px minimum in the model and done criteria.",
+      "evidence": "docs/plans/2026-12-23-compact-workflow-strip.md:15,28,32,91; site/src/styles.css:126-131 (.content max-width 72rem border-box, padding clamp(1rem, 4vw, 3rem)); card chrome 32px padding plus 2px border from styles.css:188-198 and plan line 28. Computed: at 991px, padding 2*4vw=79.28px, inner width 911.72px, figure box 911.72px, SVG content 877.72px, scale 0.87772, labels 13.17px; at 992px labels 13.18px; the 13px floor crosses at about 979px viewport (61.2rem).",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:15,32,91"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human decisions dated 2026-12-23 (option 2 of the value audit, hand-built SVG, looping reveal, one escalation note, placement above Stages) were actually made by the human; ticket #51 has no comment record of them and still links the prior plan until approval.",
+      "impact": "medium",
+      "validation": "Confirm decisions 1-5 at plan approval and record them on the ticket together with the new plan approval and stage record."
+    },
+    {
+      "text": "The Mermaid measurements in plan lines 37 and 76 (1322x47 compact, 1416-1484 with loop, 1493-1543x109 pooled) were not re-run in this check; the installed @dierkens.dev/mermaid-motion 0.1.0 package is present.",
+      "impact": "low",
+      "validation": "Re-run the flowchart LR probe if these measurements remain in the final plan, or keep them as recorded historical measurements."
+    },
+    {
+      "text": "Baseline tests were not re-run in this round; git diff 4cd6a5b..004e149 contains only docs/discoveries/2026-12-23-lifecycle-diagram-value-audit.md, and the ticket records pnpm check green with 22 files and 185 tests at the validated code state.",
+      "impact": "low",
+      "validation": "Run pnpm check on the implementation branch before merge."
+    },
+    {
+      "text": "CSS animation inside an SVG loaded via img and the hand-authored 4500ms keyframes, hold, fade, reduced-motion state, and 62rem boundary have not been browser-tested because the strip is not implemented; the existing ticket-lifecycle.svg uses the same img delivery and passes prior Chrome captures.",
+      "impact": "medium",
+      "validation": "Browser QA in Chrome, Safari, and Firefox during verify-change, including 1280px, 1024px, 992px shown, 991px hidden, 390px, and reduced motion."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md remains active under the prior plan until the new plan's write-spec stage supersedes it; the plan names only the prior plan status change because the plan stage owns plan records, not spec records.",
+      "impact": "low",
+      "validation": "At write-spec, record Supersedes on the replacement spec and set the prior active spec status to superseded only after the replacement passes, per docs/SDLC.md:164,168."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified in fresh context on 2026-12-23 against branch feat/51-lifecycle-diagrams at 004e149 with the untracked revised plan: full plan, value audit, round 1 and round 2 reports, ticket #51 via gh, AGENTS.md, docs/SDLC.md, docs/PLAN.md, ADR 0019 and 0020, prior active plan 2026-12-22 and its active review-1 spec, site pages, styles.css, docs-site.test.ts, render-diagrams.ts, loop-diagram-motion.ts, lifecycle-figure.ts, README.md, package.json, pnpm-workspace.yaml, eslint.config.js, and pnpm-lock.yaml. Round 2 findings are resolved in substance: F1 content-box math, 62rem breakpoint, 1034px cap, and 1024/768 widths are fixed, with only a low-severity leftover stop-line and boundary wording error; F2 now defines WorkflowStripError, Effect.Effect<string, WorkflowStripError>, a no-throw failure path, and a failure test; F3 records the prior plan in frontmatter and line 16 with superseded status and ticket pointer updates. Could not verify this round: full pnpm check or tests (code state matches the ticket's 22 files/185 tests record), the Mermaid measurement probes, the 2026-12-23 human decisions beyond the plan and audit, browser rendering of the unbuilt strip, and the future write-spec supersession of the prior active spec. Missing audits: none required for the plan checklist. Risks: residual F1 stop-point/boundary wording inconsistency, unproven browser animation and reduced-motion behavior, unverified Mermaid measurements, and the active prior spec transition pending at spec stage. What would raise confidence: fixing F1 and recording browser measurements at 1280, 1024, 992, 991, and 390 with reduced motion and reveal/hold frames.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "third consecutive revise round with a low-severity finding remaining in the stop point and breakpoint rationale"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 84,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 2
+  }
+}

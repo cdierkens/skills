@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "F1. The revision traces review findings F1-F10 to the approved plan's loop, layout, test, and release-contract scope, but its styles.css touchpoint (review-1 spec lines 36-38) adds `.diagram-grid .lifecycle-diagram { margin: 0; }` while keeping the 30rem `.lifecycle-diagram { margin-inline: -1rem; }` rule unchanged. At 390px the grid figure then stays 358px wide (390 minus 2x16px content padding from `.content`), the image content is 340px (358 minus 16px padding minus 2px border at 0.5rem), and the 404px SVG renders at 84.2%, not the plan's ~92% (390 - 16 - 2 = 372; 372/404 = 92.1%, plan decision 13 at line 56 and slice acceptance at line 89). The merged `margin: 2rem 0 0` also drops the FAQ figure's existing 2rem bottom margin (styles.css:183-190)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every change translates a review finding mechanically: strict group/child/effect/label checks (F2, F3), exact captions and figure counts (F6), body-only bidirectional slot equality (F5), layout contract (F4), retired-asset page guard (F7), error-path and rule-to-keyframe tests (F8, F9), margin merge (F10), and release rollback wording (F1). No product, scope, or behavior decision is made in place of write-plan; the plan already fixes the loop phase model, the three-page figure, the 438px/68rem layout, the 30rem scale, and asset retirement."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files and references resolve at 3e34bde: site/scripts/loop-diagram-motion.ts exists with the described group scan, class check, and unique-slot emission; site/src/styles.css has the two `.lifecycle-diagram` blocks and the 30rem rules; docs/agents/release.md:15 has the quoted rollback clause; src/core/docs-site.test.ts has the home caption at 216, FAQ figure at 481-507, Workflow figure at 511-517, workflow asset at 559-563, and slot loop at 628-635; src/core/loop-diagram-motion.test.ts exists; site/src/lifecycle-figure.ts exports lifecycleCaption; site/public/diagrams/ticket-lifecycle.svg is 404x840 with 29 data-mm groups, all carrying data-id, 17 edge groups with exactly one mm-draw and one marker mm-marker, 11 node groups with one mm-body and data-mm-effect=pop, and one label group with no animated children. The CSS margin consequence is F1."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The function signature stays `withLoopingMotion(svg: string): Effect.Effect<string, LoopMotionError>` with the existing `message` field; the new failure messages are pinned for unsupported data-mm, wrong child count, unsupported node effect, and unmapped label class, and group identity is defined as data-id with a `group <index>` fallback. The guard passes on the pinned asset (all 29 groups verified), so no generated SVG bytes or page markup change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F2, F3, F4. Strong: the eight failure cases cover the F2/F8 paths, exact captions, body-only bidirectional slot equality, layout assertions, page guard, and rule-to-keyframe linkage. Problems: the existing happy fixture's node group has no data-mm-effect, so it fails the new pop requirement before any assertion (loop-diagram-motion.test.ts:18); 'plus equal counts' is ambiguous and raw counts contradict the asset (46 body attributes vs 30 unique rules); test case 5 names sdc-workflow while the guard checks sdlc-workflow, and test case 1's pre-fix success list omits the node-effect case."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "The commands are real repo commands and outcomes are concrete: `pnpm vitest run src/core/loop-diagram-motion.test.ts src/core/docs-site.test.ts`, `pnpm docs:diagram` plus `git status --porcelain -- site/public/diagrams`, and `pnpm check`. I ran both focused files at 3e34bde: 1 loop test and 15 docs-site tests pass. The new tests do not exist yet, and no rendered 390px check is specified, which F1 records. `pnpm check` was not run because docs:build writes the tracked SVG."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The revision updates docs/agents/release.md:15's rollback readback to change-relative wording, matching review F1 and the plan's general-wording decision; no generated SVG changes are expected because the guard is output-preserving on the pinned asset; rollback is a commit revert. README and the other current-state docs were already updated in slice 2 and need no further change."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "All work maps to accepted review findings F1-F7 and advisories F8-F10 (loop guard, group names, layout test, slot equality, captions, page guard, error tests, rule-keyframe link, CSS margins, release wording), staying within plan decisions 10-13 and slices 1-2. No new page, diagram, dependency, or behavior is added. The one plan-consequence regression is F1."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is defensible: F1-F4 are mechanical spec defects (cascade, fixture, assertion wording, prose), not unresolved product, scope, or behavior questions that need write-plan. The plan already settles the 390px target, so the fix is to make the spec match it."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title/status draft/date 2026-12-22 are valid for an unapproved review-fix revision; Supersedes points at the active original spec; git status at 3e34bde shows the original spec unmodified and only the review-1 spec plus reports untracked; no dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: review-1 spec lines 36-38 (styles.css touchpoint) and line 48 (layout test). Trigger: implement the margin merge and the `.diagram-grid .lifecycle-diagram { margin: 0; }` reset exactly as written, then render Home or Workflow at 390px. Consequence: the two-class reset outranks the one-class 30rem `.lifecycle-diagram { margin-inline: -1rem; }`, so the grid figure stays 358px wide and the 404px SVG renders at 84.2% (340/404) instead of the plan's ~92% (372/404); the layout test still passes because it only checks that the rule text exists. The merge to `margin: 2rem 0 0` also removes the FAQ figure's existing 2rem bottom margin. Fix direction: reset only block margins in the grid (`.diagram-grid .lifecycle-diagram { margin-block: 0; }`) or re-scope the 30rem full-bleed to the grid, preserve the FAQ bottom margin, and assert the effective 30rem behavior or add a rendered 390px check.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:36-38,48; site/src/styles.css:183-190,221-235; docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:56,89; site/src/styles.css:126-131 (.content padding); site/public/diagrams/ticket-lifecycle.svg root width 404. Arithmetic: 390 - 32 = 358; 358 - 16 - 2 = 340; 340/404 = 84.2%; 390 - 16 - 2 = 372; 372/404 = 92.1%.",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:36-38,48"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: review-1 spec line 30 (node effects) and line 53 (loop test cases). Trigger: add the required `data-mm-effect` check and run the existing happy-path test. Consequence: the current fixture's node group has no `data-mm-effect`, so the guard rejects it as non-pop and the existing test fails; the spec never says to update the fixture, and the derived failure fixtures inherit the same problem. Fix direction: add `data-mm-effect=\"pop\"` to the fixture node group (and any derived fixture that should reach later checks).",
+      "evidence": "src/core/loop-diagram-motion.test.ts:18 (`<g data-mm=\"node\" style=\"--mm-delay:140ms\"><g class=\"mm-body\"/></g>`); docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:30,53; site/public/diagrams/ticket-lifecycle.svg node groups all carry data-mm-effect=\"pop\".",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:30,53"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: review-1 spec line 47 (slot equality). Trigger: implement the 'plus equal counts' clause as raw counts. Consequence: the committed SVG has 46 body `data-mm-loop` attributes but only 30 unique rule selectors because the post-processor dedupes by effect-delay (14 keys repeat, for example draw-1587 and marker-1608 twice), so a raw count assertion fails on the pinned asset; only unique-count equality holds, and set equality in both directions already catches deletions and orphan rules. Fix direction: compare sorted unique sets in both directions and, if a count check is kept, compare unique counts (or drop the count clause).",
+      "evidence": "site/public/diagrams/ticket-lifecycle.svg: 46 data-mm-loop attributes before the last style, 30 unique values; appended style has 30 rule selectors; site/scripts/loop-diagram-motion.ts:76-79,82-94 dedupes by `${effect}-${delayMs}`; docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:47.",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:47"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: review-1 spec lines 64 and 68 (test cases 1 and 5). Trigger: check the prose against the specified guard. Consequence: test case 5 says re-adding `sdc-workflow` fails, but the guard checks the substring `sdlc-workflow`, so that spelling passes; test case 1 lists three pre-fix successes but the node-effect fixture also succeeded before the fix because the old code never read `data-mm-effect`. Fix direction: name `sdlc-workflow` in test case 5 and include the node-effect case in the pre-fix success list.",
+      "evidence": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:49,53,64,68; site/scripts/loop-diagram-motion.ts:148-166 (old node branch ignores data-mm-effect).",
+      "location": "docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:64,68"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The committed ticket-lifecycle.svg is the pinned @dierkens.dev/mermaid-motion 0.1.0 output. The structural probe confirms it, but it was not re-rendered.",
+      "impact": "medium",
+      "validation": "Re-run `pnpm docs:diagram` in a clean worktree after any dependency change."
+    },
+    {
+      "text": "The CSS cascade follows standard specificity: `.diagram-grid .lifecycle-diagram` (0,2,0) beats the 30rem `.lifecycle-diagram` (0,1,0). No browser was run.",
+      "impact": "medium",
+      "validation": "Render Home and Workflow at 390px in Chrome during implementation."
+    },
+    {
+      "text": "The plan is human-approved: its frontmatter is active and ticket #51 records the 2026-12-22 approval.",
+      "impact": "medium",
+      "validation": "Confirm the approval record on the ticket at the gate."
+    },
+    {
+      "text": "The accepted review findings stay within approved plan behavior, as the ticket and SDLC routing state, so no new human approval is required.",
+      "impact": "low",
+      "validation": "Escalate if a fix changes behavior or scope."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-22 in the isolated worktree at 3e34bde: the review-1 spec, original spec, approved plan, review report, plan and spec challenge reports, ticket #51, AGENTS.md, docs/SDLC.md, ADR 0019/0020, styles.css, lifecycle-figure.ts, loop-diagram-motion.ts and its test, docs-site.test.ts, release.md, and the committed ticket-lifecycle.svg. Probes: 29 data-mm groups all with data-id; 17 edge groups with one mm-draw and one marker; 11 node groups with one mm-body and data-mm-effect=pop; one label group with no animated children; 46 body data-mm-loop attributes against 30 unique rules; root width 404. Ran the two focused suites green (1 loop test, 15 docs-site tests). Computed the 390px widths and CSS specificity analytically. Not run: the proposed new tests (they do not exist yet), browser rendering at 390px, and `pnpm check` (docs:build writes the tracked SVG). Risks: the 30rem layout regression, test-spec ambiguity and the fixture gap, and unverified browser rendering. Missing audits: none named by the spec checklist. What would raise confidence: fixing F1-F4, a green focused suite with the new tests, a 390px render, and a full `pnpm check` in a clean worktree.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "low confidence (68, below 80)",
+      "medium-severity findings remain (F1-F3)",
+      "browser-rendered 390px layout not verified"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 68,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Plan problem, intended outcome, done criteria, scope, and non-goals cover ticket #51: scroll-driven replay instead of a one-shot load, one lifecycle figure on Home, Workflow, and FAQ, a capped figure beside prose or the gate table, and retirement of the workflow flowchart. The ticket's accessible-naming and reduced-motion constraints stay in scope, and the ticket's FAQ copy consistency note is carried into F3 below. No dropped or broadened outcome found. Ticket #51 is OPEN with stage:plan and no blocked label."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach uses the existing build-time <img> pipeline and the package's native scroll mode: a probe against installed @dierkens.dev/mermaid-motion 0.1.0 confirms mode \"scroll\" emits data-mm-mode=\"scroll\", animation-timeline: view(), and animation-range: entry 0% entry 100% (whitespace normalized), keeps no client JavaScript, keeps the timed rules outside the @supports block for no-view() browsers, and wraps motion in @media (prefers-reduced-motion: no-preference) so reduce shows the finished diagram. Package README lines 110-121 document the same behavior. Vertical orientation, a capped figure, two columns, and retiring the flowchart are argued with tradeoffs, and seven rejected alternatives are recorded. Caveat: the sizing measurements behind the orientation and cap choice come from a different Mermaid config (F1 under plan-evidence)."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "F1 and F4. Most cited repo facts resolve: render-diagrams.ts:124 is mode \"load\" and writes both SVGs; home.ts:72 holds the stage line; workflow.ts:62-67 embeds the flowchart and :71 repeats the lifecycle text; styles.css:183-213 and :128 match; docs-site.test.ts:478-486, :505, :550, and :563-574 match; release.md:15 names both assets; package.json:21-22 and :29 match. But plan line 70's measurements do not resolve to the shipped diagram: the committed asset and docs-site.test.ts:577-578 are 404x840, and fresh probes with the exact state source and mermaidConfig reproduce 404x840 vertical, 1729x215 horizontal, 303x689 with one escalation edge, and 182x673 with no Blocked node, while the plan's 451x957, 1849x270, and 169x872 reproduce only when mermaidConfig is omitted. Plan line 65 cites faq.ts:64-73 for a figure at 66-74, line 67 names docs-site.test.js instead of docs-site.test.ts, and line 68 says README.md:124,148 name both assets though only :148 does. The baseline claim of 21 test files and 172 tests was not reproduced: the isolated worktree's node_modules lacks vitest and @effect/vitest, and the main checkout is at a different commit."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "F3. Decisions 1-4 are attributed to the human and 5-8 to the agent, with reasons, and no recorded decision contradicts docs/SDLC.md, ADR 0019, or ADR 0020. But decision 5 (with plan lines 24 and 80) says the shared helper carries one alt text and one caption without recording either string. That hides a user-visible copy choice inside a routine decision: the FAQ currently has exact alt and caption text asserted at docs-site.test.ts:480-485, the ticket requires FAQ copy changes to stay consistent with docs/SDLC.md, and Home and Workflow have no existing copy to reuse."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and hard-to-reverse choices are recorded as human decisions: scroll-driven reveal, one lifecycle diagram on all three pages, keep all escalation edges with a capped two-column layout after measurement, and retire the workflow flowchart and its asset. Routine choices (shared helper, Home replacement, <img> delivery, tests) are recorded as agent decisions. Open questions are empty. Assumption: ticket #51 has no comments or planning transcript (gh issue view 51 --comments returned nothing), so the plan's 2026-12-22 record is the available evidence of human acceptance."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F5. The plan covers the main animation states: scroll-driven reveal, replay on scroll back, reduced motion finished, no-view() timed fallback, one figure per page, and mobile stacking, with stop paths for a hidden diagram and an overflowing layout. It does not specify stacking order or per-page column contents, and the 60rem breakpoint is not supported by the real widths: at a 60rem viewport the content is about 883px, so a 451px first track (or the real 404px figure) plus a gap leaves roughly 400-430px for the gate table, below its 32rem (512px) min-width at styles.css:304-309. The stated risk says the diagram could be squeezed, but the diagram is capped; the table and prose are what squeeze. QA widths (1280px and mobile) skip that range."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical slices with observable value: Slice 1 delivers the scroll-driven shared figure on Home, Workflow, and FAQ plus layout CSS; Slice 2 retires the flowchart source, asset, tests, README, and release-contract wording. Each has scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependency, and rollback or stop. Ordering is valid (Slice 2 depends on Slice 1). Caveat: Slice 1's scope omits the docs-site test updates its own changes require (F2 under plan-verification)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "F2. Both slices list real commands (pnpm docs:diagram, pnpm vitest run src/core/docs-site.test.ts, pnpm check, git grep sdlc-workflow) plus browser and layout QA. But Slice 1 switches the shared render call to scroll and replaces Home's stage line while its scope lists no test updates. Existing assertions will fail: docs-site.test.ts:211 asserts the Home stage line, :478 asserts figure class faq-diagram, :480-485 assert the FAQ alt and caption, and :554 and :576 assert data-mm-mode=\"load\" on both assets. Running the slice's own vitest command fails until those are updated. Slice 2 does name dropping the workflow image and asset tests."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover the central unknowns: scroll mode is browser-dependent with a stop and escalate path, the fixed view range may reveal too fast or slow, two-column squeeze with a mobile guard, release-contract wording, and SVG determinism on Linux CI. Each slice has a rollback. Remaining gap: the layout risk's breakpoint and QA widths are addressed in F5 rather than fully covered here."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slice 2 updates the current-state references: README.md:148 names both assets and docs/agents/release.md:15 checks both diagram assets, plus README.md:124's plural wording. No GLOSSARY.md exists and no new domain terms or ADR are needed; ADR 0019 and 0020 already cover the lifecycle and stage labels. AGENTS.md:40, docs/PLAN.md:181, site/src/pages/reference.ts:22, and effect-preflight:69 describe diagram freshness generically and stay true with one asset. Historical discoveries, plans, specs, and reports are dated records and are not current-state docs."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md is a new untracked plan in the worktree with frontmatter title, status: draft, and date: 2026-12-22, correct before approval. No earlier dated record was rewritten. The only worktree change is the untracked plan, and this challenge wrote only its report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: plan lines 27, 35, 37, 70, and 80. Trigger: re-measure the diagram with the exact Mermaid source and mermaidConfig from site/scripts/render-diagrams.ts. Consequence: the plan's 451x957 vertical, 1849x270 horizontal, and 169x872 no-node numbers reproduce only with mermaidConfig omitted; the shipped config renders 404x840 vertical and 1729x215 horizontal, so the evidence behind decision 3, the 451px grid track, and the \"at most 451px\" acceptance criterion is wrong, and the claimed escalation cost of width but not height is really 404 versus 182 wide and 840 versus 673 tall. Fix direction: re-measure every variant with the repo config, update the numbers and the layout track, and re-check with the human whether any tradeoff changed.",
+      "evidence": "Plan line 70; site/scripts/render-diagrams.ts:82-92; site/public/diagrams/ticket-lifecycle.svg viewBox 0 0 404 840; src/core/docs-site.test.ts:577-578; fresh renderMermaidMotion probes on 2026-12-22: repo config 404x840, 1729x215 (direction LR), 303x689 (one escalation edge), 182x673 (no Blocked node); no mermaidConfig 451x957, 1849x270, 169x872.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:27,35,37,70,80"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan lines 78-81 (Slice 1 scope and verification). Trigger: implement Slice 1 as written and run its own pnpm vitest run src/core/docs-site.test.ts. Consequence: existing assertions break because the shared render switches both SVGs to scroll mode and the Home and FAQ markup changes: docs-site.test.ts:211 (Home stage line), :478 (FAQ figure class), :480-485 (FAQ alt and caption), and :554/:576 (data-mm-mode load on both assets). The slice is not independently verifiable until these are updated, and the plan's test inventory does not name them. Fix direction: add the exact docs-site.test.ts updates to Slice 1 scope, assert data-mm-mode=\"scroll\" for the lifecycle asset, and keep Slice 2's workflow test removal separate.",
+      "evidence": "Plan lines 78-81; src/core/docs-site.test.ts:211,478,480-485,554,576-578; plan line 67 lists only FAQ 478-486, workflow 505, workflow asset 550, and ticket asset 563-574.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:78-81"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: plan lines 24, 47, and 80. Trigger: write the shared lifecycle helper and its tests. Consequence: the plan says one alt text and one caption but never records them, so the spec must invent user-visible copy. The FAQ's current exact copy is asserted at docs-site.test.ts:480-485, the ticket asks that FAQ copy changes stay consistent with docs/SDLC.md, and Home and Workflow have no copy to reuse. Fix direction: record the exact alt and caption strings in the plan (reuse or revise the FAQ copy), assert them on all three pages, and check them against docs/SDLC.md.",
+      "evidence": "Plan lines 24, 47, 80; site/src/pages/faq.ts:68,72; src/core/docs-site.test.ts:480-485; ticket #51 body: any change to the FAQ figure copy should stay consistent with docs/SDLC.md.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:24,47,80"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: plan lines 65, 67, and 68. Trigger: follow each citation. Consequence: faq.ts:64-73 points at the paragraph before the figure (the figure is 66-74), src/core/docs-site.test.js does not exist (the file is docs-site.test.ts), and README.md:124 does not name both assets (only :148 does). A reader or spec author can chase the wrong file or line. Fix direction: correct the path and ranges and say which README line names which asset.",
+      "evidence": "site/src/pages/faq.ts:66-74; src/core/docs-site.test.ts exists and src/core/docs-site.test.js does not; README.md:124 says generated SDLC diagrams while :148 names both SVGs.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:65,67,68"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: plan lines 27, 79, and 101. Trigger: test the two-column layout at the 60rem breakpoint and stack it on mobile. Consequence: at a 60rem viewport the content is about 883px, so a 451px first track (or the real 404px figure) plus a gap leaves about 400-430px for the gate table, below its 32rem min-width (styles.css:304-309); the table scrolls inside its column while the plan's risk text blames the diagram. The plan also does not say whether the figure or the prose comes first when stacked, so an 840px figure can precede the prose on mobile, and the 1280px/mobile QA pair skips the squeezed range. Fix direction: derive the breakpoint from the real widths (roughly 68rem) or accept table scroll explicitly, QA at about 1024px, and specify stacking order and column contents per page.",
+      "evidence": "site/src/styles.css:126-131 (72rem content, clamp padding), :300-309 (table-wrap overflow, table min-width 32rem); plan lines 27,79,101; real ticket-lifecycle width 404px.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:27,79,101"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Scroll mode's view() timeline tracks the outer page scroll inside an <img>-embedded SVG as the plan claims from a local Chrome capture; this challenge could not reproduce or falsify that claim.",
+      "impact": "high",
+      "validation": "Record the headless Chrome command and captures, then run browser QA in Chrome, Safari, and Firefox during verify-change before relying on the reveal."
+    },
+    {
+      "text": "The human decisions dated 2026-12-22 in the plan were actually made by the human; ticket #51 has no comments or planning transcript (gh issue view 51 --comments returned nothing).",
+      "impact": "medium",
+      "validation": "Confirm decisions 1-4 at plan approval and keep the gate record on the ticket."
+    },
+    {
+      "text": "The baseline claim of a green pnpm check at 92ed646 with 21 test files and 172 tests is treated as unverified rather than true; the isolated worktree's node_modules lacks vitest and @effect/vitest.",
+      "impact": "low",
+      "validation": "Run pnpm check on the exact branch head before implementation or in CI."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-22 against branch feat/51-lifecycle-diagrams at 92ed646: the plan, ticket #51 via gh (no comments), docs/SDLC.md, ADR 0019 and 0020, AGENTS.md, docs/PLAN.md, site/scripts/render-diagrams.ts, site/src/pages/home.ts, workflow.ts, faq.ts, site/src/styles.css, src/core/docs-site.test.ts, README.md, docs/agents/release.md, package.json, the committed SVG assets, and the installed @dierkens.dev/mermaid-motion 0.1.0 README and runtime. Ran fresh in-memory render probes for the exact state source and config and for no-config variants, which confirmed the F1 measurement mismatch. Could not verify: scroll mode's view() timeline following the outer page scroll inside <img>, the plan's headless Chrome captures, or the baseline test count, because the worktree node_modules is incomplete and the main checkout is at a different commit. pnpm check was not run because it rewrites tracked SVG and generated outputs during the challenge. Missing audits: none required for the plan checklist. Residual risks: the browser premise for scroll mode in <img>, layout readability at mid widths, and Linux determinism of the generated SVG. Correcting the measurements, naming the test updates and shared copy, and recording a reproducible browser capture would raise confidence. No documented calibration exists for this skill version, model, and harness, so calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 80,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 4
+  }
+}

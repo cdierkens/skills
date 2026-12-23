@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #51 is OPEN with the idea and stage:plan labels and no comments. The plan's problem, intended outcome, scope, non-goals, and done criteria cover the ticket's three problems (scroll-driven replay, one lifecycle treatment on Home, Workflow, and FAQ, and a capped figure beside prose or the gate table with the workflow flowchart retired), and they keep the #49 accessible-naming and reduced-motion constraints. The shared alt and caption at plan line 24 are the current FAQ copy, which the ticket asks to keep consistent with docs/SDLC.md. No dropped or broadened outcome found. Whether the approach can deliver the replay is F1 under plan-approach, and the remaining Workflow text line is F5."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "F1. The approach (plan lines 26, 33, 49, 59) is scroll mode inside an <img>, and it rests on the claim at line 33 that the view timeline was verified in Chrome inside <img> to progress with the outer page scroll. A headless Chrome 159 probe contradicts that: the same view() animation tracks page scroll when inline but stays at its end state inside <img>, because the image document has its own non-scrolling viewport. The mermaid-motion scroll SVG renders pixel-identical content for the same image region at three outer scroll positions. The chosen approach does not deliver the ticket's core replay behavior, and the inline SVG alternative rejected at line 59 is the one that works."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "F4, with F1's contradicted Chrome claim. Most citations resolve: render-diagrams.ts:124 is mode \"load\" and writes both SVGs; home.ts:72 is the stage line; workflow.ts:62-67 is the flowchart and :71 repeats the lifecycle text; faq.ts:66-74 is the figure; styles.css:128 is the 72rem content width, :183-213 the diagram and caption styles, :307 the 32rem table minimum; docs-site.test.ts:211, :478-485, :505, :550, and :563-576 match; README.md:124 says generated SDLC diagrams and :148 names both assets; docs/agents/release.md:15 names both diagram assets; package.json:21-22 wires docs:diagram and docs:build and :29 has check:generated. The measurements reproduce with the repo source and config (404x840 load and scroll, 1729x215 left-to-right, 182x673 none, 298x689 with a Review, Validate, or Release escalation edge). But line 60 says height is unchanged when trimming escalation edges while lines 37 and 70 record 840 versus 689 versus 673 (F4), and line 70's Chrome scroll capture is contradicted by the probe (F1). The baseline 172-test claim could not be reproduced."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-4 are attributed to the human and 5-8 to the agent, each with a reason. Round 1's F3 is resolved: the exact alt and caption are recorded at line 24 and in the Slice 1 acceptance criteria, they are the existing FAQ copy, and they match docs/SDLC.md stage labels, escalation, and the 3-round cap. No recorded decision contradicts docs/SDLC.md, ADR 0019, or ADR 0020. Caveat: decisions 1 (scroll-driven) and 7 (<img> delivery) cannot both hold per F1, so the approach needs a human revisit, not a silent agent fix."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and hard-to-reverse choices are recorded as human decisions (scroll-driven reveal, one lifecycle figure on all three pages, keep all escalation edges with a capped two-column layout, retire the flowchart and its asset). Routine choices (shared helper, Home replacement, <img> delivery, tests) are recorded as agent decisions. Open questions are empty. Assumption: ticket #51 has no comments or planning transcript, so the plan's 2026-12-22 record is the only evidence of human acceptance. F1 will require a new human choice among delivery options."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F3, F5, and F6. The plan covers the main animation states (scroll reveal, replay, reduced motion finished, no-view() timed fallback, one figure per page, mobile stacking) and now states the 68rem breakpoint, figure-first stacking, and 1024px QA. It still does not reconcile the 404px track with the 1rem padding and 1px border on the image (F3), does not say whether workflow.ts:71's lifecycle text stays (F5), and does not say what goes in each column per page or why FAQ should stack the figure before its intro (F6)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical slices with observable value: Slice 1 delivers the scroll-driven shared figure on Home, Workflow, and FAQ plus layout CSS; Slice 2 retires the flowchart source, asset, tests, README, and release-contract wording. Each has scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependency, and rollback or stop. Ordering is valid (Slice 2 depends on Slice 1). Caveat: Slice 1's mode switch leaves the workflow asset test failing (F2 under plan-verification)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "F2 and F7. Both slices list real commands (pnpm docs:diagram, pnpm vitest run src/core/docs-site.test.ts, pnpm check, git grep sdlc-workflow) plus browser and layout QA at 1280px, 1024px, and 390px. But Slice 1 switches the shared render call to scroll mode while docs-site.test.ts:554 still asserts data-mm-mode=\"load\" on sdlc-workflow.svg, which stays generated until Slice 2; the plan names only the ticket asset mode at :576 (F2). Slice 2's git grep, limited to historical reports and plans, still matches dated records under docs/discoveries and docs/specs (F7)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "F1. Risks and stop points cover browser dependence, the fixed view range, two-column squeeze, release-contract wording, and Linux SVG determinism, and every slice has a rollback. But the central risk is understated: it says scroll mode was verified in Chrome and only asks to stop if Safari or Firefox hides the diagram. The probe shows Chrome itself does not track page scroll inside <img>, so the stop condition does not cover the actual failure, and the Linux determinism risk has no stop or contingency. The 68rem table-min guarantee also depends on an unspecified gap (F3)."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slice 2 updates the current-state references: README.md:124 and :148 and docs/agents/release.md:15. No GLOSSARY.md exists and no new domain term or ADR is needed; ADR 0019 and 0020 already cover the lifecycle and stage labels. AGENTS.md:40, docs/PLAN.md:181, site/src/pages/reference.ts:22, and effect-preflight:69 describe diagram freshness generically and stay true with one asset. Historical discoveries, plans, specs, and reports are dated records, not current-state docs."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md is a new untracked plan in the worktree with frontmatter title, status: draft, and date: 2026-12-22, correct before approval. No earlier dated record was rewritten. The worktree changes are the untracked plan and the untracked round 1 report, and this challenge wrote only its round 2 report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: plan lines 26, 33, 49, 59, 70, 79, and 99. Trigger: load the scroll-mode SVG through <img> and compare the rendered diagram at different outer page scroll positions. Consequence: the view() timeline resolves against the SVG document's own non-scrolling viewport, so the reveal neither follows the reader's scroll nor replays; the ticket's core problem stays unsolved, and the plan's claim that Chrome inside <img> progresses with the outer page scroll is false. Fix direction: stop and take the delivery choice back to the human with the probe result: inline SVG (scroll works, but #49 excluded inline SVG), client-side replay (drops no-JS), a looped timed animation (repeats but is not scroll-driven), or accept one-shot. Then update decisions 1 and 7, the rejected inline alternative, behavior and failure paths, slices, and risks.",
+      "evidence": "Headless Chrome 159.0.8154.113 on macOS driven over CDP: a probe SVG using animation-timeline: view() and animation-range: entry 0% entry 100% renders rgb(0,128,0) at both outer scroll 0 and 800 inside <img>, while the same SVG inline renders rgb(128,64,0) at scroll 0 and rgb(0,128,0) at 800 (the control shows the timeline works in this environment). The mermaid-motion scroll-mode SVG is pixel-identical for the same image region at outer scroll 0, 150, and 300 (crop md5 878af4d4b46e4e7cfc4cf0dc26a98653). The package README documents view() for scroll mode but does not promise it inside <img>.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:26,33,49,59,70,79,99"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan line 78 and acceptance line 80. Trigger: switch the shared render call at render-diagrams.ts:121-125 to scroll mode and run the slice's own pnpm vitest run src/core/docs-site.test.ts. Consequence: docs-site.test.ts:554 asserts data-mm-mode=\"load\" on sdlc-workflow.svg, which is still generated until Slice 2, so Slice 1 is red; the plan names only the ticket asset mode at :576. Fix direction: pass scroll mode only to the lifecycle diagram (per-diagram mode) so the workflow asset is untouched until Slice 2, or name :554 and the workflow asset behavior in Slice 1's test updates.",
+      "evidence": "src/core/docs-site.test.ts:549-558 (data-mm-mode load at 554); site/scripts/render-diagrams.ts:121-125 (one shared render call with mode); plan line 78 lists home 211, FAQ 476-489, workflow image 505, and ticket asset mode 576.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:78"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: plan lines 27, 80, and 101. Trigger: keep the existing diagram image card (1rem padding, 1px border, box-sizing:border-box, max-width:100%) inside a 404px grid track. Consequence: the image border box is capped at 404px, so the 404px-wide SVG content renders at 370px (about 91.6%), contradicting the done criterion that labels stay readable at natural size. At 68rem the second column with a 2rem gap is about 531px, only about 19px above the 32rem table minimum, so the breakpoint guarantee also depends on an unspecified gap. Fix direction: move the padding and border to a wrapper or widen the track to about 438px, record the gap, derive the breakpoint from track plus gap plus 32rem, and assert the SVG content width rather than only the figure width.",
+      "evidence": "site/src/styles.css:193-204 (1px border, box-sizing border-box at 198, max-width 100% at 201, padding 1rem at 202), :128-129 (72rem content, clamp padding), :307 (32rem table minimum); plan lines 27, 80, 101.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:27,80,101"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: plan line 60. Trigger: read the rejected trim alternative against lines 37 and 70. Consequence: the plan says trimming escalation edges leaves height unchanged, but the recorded measurements are 840 tall with all edges, 689 with one, and 673 with none, so the stated reason for rejecting the trim is wrong. Fix direction: correct the sentence (for example, trimming saves roughly 20% width and height but loses the any-stage-blocks accuracy) and keep the accuracy reason.",
+      "evidence": "Plan lines 37 and 70: 404x840 full, 298x689 with one escalation edge, 182x673 none. Fresh probes reproduced 404x840, 298x689 (Review, Validate, or Release edge), 303x689 (Plan edge), and 182x673.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:60"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: plan lines 25, 65, and 78. Trigger: implement Slice 1 as written. Consequence: workflow.ts:71 keeps the lifecycle text while the page gains the lifecycle figure, so Workflow still shows the lifecycle two ways, the duplication the ticket called out; the plan names the line only in repo facts. Fix direction: record whether line 71 is removed or kept, and if kept, say why it is not a duplicate treatment.",
+      "evidence": "site/src/pages/workflow.ts:68-72; plan line 65 mentions line 71; plan lines 25 and 78 mention only the flowchart replacement.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:25,65,78"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: plan lines 27 and 79. Trigger: split each section into two columns and stack below 68rem. Consequence: the plan says prose or table but not which elements go in the second column per page (FAQ has an intro, the figure, and a success check; Home has four paragraphs), and figure-first stacking reverses FAQ's current intro-before-figure order. The spec would have to invent it. Fix direction: state per page what goes in each column and the stacking order with a reason.",
+      "evidence": "site/src/pages/faq.ts:61-77; site/src/pages/home.ts:65-83; plan lines 27, 79.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:27,79"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: plan line 92. Trigger: run git grep sdlc-workflow limited to historical reports and plans after Slice 2. Consequence: dated records under docs/discoveries and docs/specs still match, so the command looks like it fails the slice's acceptance, which is limited to current-state sources and docs. Fix direction: exclude every dated record (docs/reports, docs/plans, docs/specs, docs/discoveries) or grep only current-state paths (site/, src/, README.md, docs/agents/).",
+      "evidence": "docs/discoveries/2026-12-21-mermaid-motion-usage.md:24-25 and docs/specs/2026-12-21-ticket-lifecycle-diagram.md contain sdlc-workflow references; plan line 92.",
+      "location": "docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:92"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human decisions dated 2026-12-22 in the plan were actually made by the human; ticket #51 has no comments and the plan is the only record.",
+      "impact": "medium",
+      "validation": "Confirm decisions 1-4 at plan approval and keep the gate record on the ticket."
+    },
+    {
+      "text": "The baseline claim of a green pnpm check at 92ed646 with 21 test files and 172 tests is unverified: 21 test files is confirmed, but the worktree's vitest binary target is missing so the suite could not run.",
+      "impact": "low",
+      "validation": "Run pnpm check after a clean install or rely on CI."
+    },
+    {
+      "text": "The one-escalation-edge size is edge-dependent: 298x689 reproduces for Review, Validate, or Release, 303x689 for Plan, and 199x712 for Follow-up.",
+      "impact": "low",
+      "validation": "Name the kept edge when the number is cited as evidence."
+    },
+    {
+      "text": "Scroll mode's inability to track page scroll inside <img> was probed in headless Chrome 159 on macOS; the inline control behaved correctly, but Safari and Firefox were not tested.",
+      "impact": "high",
+      "validation": "If any <img> delivery is retained, test it in Chrome, Safari, and Firefox during verify-change."
+    }
+  ],
+  "openQuestions": [
+    "Now that scroll mode inside <img> does not track page scroll, should delivery change to inline SVG, client-side replay, a looped timed animation, or stay one-shot?",
+    "Does the Workflow lifecycle text line at workflow.ts:71 stay or go?",
+    "What goes in each column per page, and should the FAQ intro stay before the figure when stacked?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-22 against branch feat/51-lifecycle-diagrams at 92ed646: the plan, ticket #51 via gh, docs/SDLC.md, ADR 0019 and 0020, AGENTS.md, docs/PLAN.md, the cited site pages, styles, tests, README, release contract, package.json, committed SVGs, and installed @dierkens.dev/mermaid-motion 0.1.0. Reproduced every cited diagram measurement. Ran a CDP probe in headless Chrome 159 showing view() tracks page scroll inline but not inside <img>, contradicting plan line 70. Risks: browser support for whatever delivery replaces <img>, Linux determinism of the generated SVG, and the unverified baseline test count. Missing audits: none required for the plan checklist. What would raise confidence: a corrected approach with a working replay mechanism, the layout width math, and the remaining test updates.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding",
+      "low confidence",
+      "approach requires a human decision"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 40,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 5
+  }
+}

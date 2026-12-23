@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #51 compact strip",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-23-compact-workflow-strip.md and spec docs/specs/2026-12-23-compact-workflow-strip.md are active after human approvals on 2026-12-23; the prior plan and review-1 spec are superseded. Ticket #51 was at stage:implement."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan check ended fail at cap (84) and spec check ended fail at cap (76), each with a final wording/scope finding fixed; the human approved both plans and specs."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added src/core/workflow-strip.test.ts and rewrote the docs-site diagram, layout, and page tests before implementation. Focused run failed 7 docs-site tests and failed to load the missing workflow-strip module."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementation, pnpm vitest run src/core/workflow-strip.test.ts src/core/docs-site.test.ts passed 21 tests; pnpm test passed 22 files and 178 tests plus the ESLint rule test."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm check exited 0 at 70f88f5 after lint fixes and dependency removal: lint, typecheck, site typecheck, docs:build, 22 files / 178 tests, build, validate (15 skills, 0 drafts, 4 deprecated), catalog check, check:generated. pnpm install updated the lockfile removing @dierkens.dev/mermaid-motion."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed exactly the spec touchpoints: new workflow-strip generator and render script rewrite; deleted loop-diagram-motion, lifecycle-figure, ticket-lifecycle.svg, and its test; Home and FAQ reverted to prose; Workflow shows the strip above the Stages table; CSS swapped to .workflow-strip; README, package.json, lockfile, and pnpm-workspace.yaml updated. Browser QA at 1280/1024/992/991/390 measured 1034/942/913 box widths, hidden at 991 and 390, no overflow; Home and FAQ have zero figures; force-reduced-motion render shows the finished static strip."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The CDP emulated reduced-motion capture after reload appeared mid-animation, while the --force-prefers-reduced-motion render showed the complete static strip; the latter matches the CSS media query structure.",
+      "impact": "low",
+      "validation": "QA in verify-change with a fresh browser profile and reduced-motion emulation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Tests failed before and pass after; pnpm check is green; browser measurements match the plan math and the reduced-motion force flag renders static. Residual risks: Safari and Firefox unverified, Linux SVG determinism, and the CDP reduced-motion cache quirk. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 8,
+    "implement.tests_passed": 178,
+    "implement.files_changed": 17,
+    "implement.fix_round": 0,
+    "implement.confidence": 88,
+    "implement.audits_missing": 0
+  }
+}

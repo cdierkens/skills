@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-23-compact-workflow-strip.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised spec traces all three slices of the approved active plan docs/plans/2026-12-23-compact-workflow-strip.md: new site/scripts/workflow-strip.ts with WorkflowStripError and buildWorkflowStrip (plan:85), render-diagrams rewrite to write only workflow-strip.svg, Workflow figure with exact plan line 29 alt/caption between lede and Stages with grid removed (plan:31,85,88), CSS cap 1034px border-box and hide below 62rem (plan:28,32,53,85), deletes of ticket-lifecycle.svg, loop-diagram-motion.ts, lifecycle-figure.ts, loop-diagram-motion.test.ts, Home pre/code restore and FAQ figure removal (plan:96), README:124,148, package.json:47, pnpm-workspace.yaml:7 and lockfile updates (plan:107). Round 1 deviations are fixed: coordinates remain within the 1000x168 canvas; the 62rem hide is now exclusive via @media (width < 62rem), matching plan:88 at 992 visible and 991 hidden; the prior active review-1 spec is named in Supersedes and routed to status superseded after approval. The plan's 'Arrows draw with their targets' behavior (plan:30) is carried in the timing model but not in the arrowhead rendering mechanism; that execution defect is recorded under spec-shapes and spec-tests rather than a dropped scope item."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and copy decisions stay within plan decisions 1-10 (plan:47-56): one strip on Workflow only, hand-built generated SVG, looping reveal, one escalation note, full-width placement above Stages, workflow-strip naming, 62rem hide, Mermaid removal, numbered short labels, and exact alt/caption. Exact error messages, SVG ids, palette reuse, coordinates, and CSS values are mechanical translation choices. The arrowhead visibility defect in F1 can be fixed inside the plan's stated animation behavior without a new product decision or routing to write-plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited repo touchpoints verified at 004e149 on feat/51-lifecycle-diagrams: site/scripts/render-diagrams.ts:1-127 contains every symbol named for removal (renderMermaidMotion, ticketLifecycleSource, themeVariables, diagrams, withIntrinsicSize, DiagramRenderError, withLoopingMotion) and keeps Effect.runPromiseExit/Cause.pretty exit handling at 119-127 (Schema at line 3 becomes an unused import to prune with DiagramRenderError, a lint-visible mechanical cleanup); site/src/lifecycle-figure.ts:1-17 is the only LifecycleFigure helper; site/src/pages/workflow.ts:4,57-83 matches the grid and LifecycleFigure removal and adds the figure after the lede; site/src/pages/home.ts:6,71-84 grid block is replaced by the exact original pre/code stage line from 3e34bde^ (verified), then the two existing paragraphs; site/src/pages/faq.ts:5,67 matches; site/src/styles.css:183-235 is exactly the lifecycle-diagram/diagram-grid/68rem/30rem blocks to replace; src/core/docs-site.test.ts:16,207-238,483-565,567-577,645-683 matches the tests to update and lifecycleCaption import at line 16; README.md:124 and :148 contain the exact phrases to change; package.json:47 and pnpm-workspace.yaml:7 contain the dependency/exclude entries; site/tsconfig.json:17 includes scripts and vitest.config.ts:6 includes src/**/*.test.ts. Deleting loop-diagram-motion.ts, lifecycle-figure.ts, ticket-lifecycle.svg, and src/core/loop-diagram-motion.test.ts leaves no other current-state references (git grep)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "F1. The error and function shapes, SVG ids, exact attributes, palette, CSS selectors, and all timing/keyframe percentages are internally consistent (verified: 260/4500*100=5.7778, 1540/4500*100=34.2222, 1800/4500*100=40, 1620/4500*100=36, 1920/4500*100=42.6667, 4200/4500*100=93.3333; item 13 templates reproduce all three item 14 strings). However the arrow shapes in items 5, 7, and 8 use SVG marker-end=\"url(#workflow-strip-arrow)\" while item 13's draw keyframes animate only stroke-dashoffset. SVG markers are painted at path vertices independently of stroke dashing/dashoffset, so every straight arrowhead and the loop arrowhead in the shared marker remain visible at t=0, before their paths draw and throughout the 300ms exit, contradicting plan line 30 'Arrows draw with their targets' and 'The loop arrow starts at 1620ms over 300ms'. The spec pins no marker visibility animation or separate arrowhead shapes and no test covers this."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1, F3, and F4. The listed unit, docs-site, asset, layout, and retired-guard assertions are exact and consistent with items 4-15: the three exact keyframes at line 167 match the item 13 canonical format and computed percentages; the two exact rules at line 168 match item 15; failure cases line 170 specify WORKFLOW_STAGES.slice(0, 7) and the eight-element fixture with blank second entry for exact messages; Home/FAQ/Workflow/asset/layout assertions match repo markup and CSS. Remaining gaps: no test detects the visible-before-draw arrowheads from F1; no test asserts that a non-empty padded stage renders trimmed as item 1 requires (F3); line 169's 'no ws- animation text appears outside it' is ambiguous against the required ws- class attributes on elements outside the style block (F4)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "F2. The listed commands are valid repo scripts (package.json:21,22,30 and vitest config): pnpm install --frozen-lockfile, pnpm docs:diagram with git status --porcelain -- site/public/diagrams, pnpm vitest run src/core/workflow-strip.test.ts src/core/docs-site.test.ts, pnpm check, and headless Chrome QA. Layout and label math verified against styles.css:126-131 and CSS card chrome 34px: 1280 gives figure 1034/svg 1000/15.00px; 1024 gives 942.08/908.08/13.62px; 992 gives 912.64/878.64/13.18px and is visible under width < 62rem; 991 gives 13.17px and is hidden; 390 is hidden. However plan Slice 2 verification line 99 requires git grep for retired names in site/ and src/, and Slice 3 verification line 110 requires git grep mermaid-motion and git grep ticket-lifecycle; the spec's verification list omits those plan commands, and no listed test greps README, lockfile, workspace, or source docs for stale dependency/asset names."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated updates are complete: README.md:124 'generated SDLC lifecycle diagram' to 'generated SDLC workflow strip'; README.md:148 first sentence to name site/public/diagrams/workflow-strip.svg without Mermaid while keeping the rest; package.json:47 removal, pnpm-lock.yaml update via pnpm install, pnpm-workspace.yaml:7 removal; generated site/public/diagrams/workflow-strip.svg and deleted ticket-lifecycle.svg; docs/agents/release.md wording is already general and needs no change; docs/SDLC.md, docs/PLAN.md, and AGENTS.md contain no stale asset/dependency references (git grep). Rollback and stop points are present at lines 213-215."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is the approved three plan slices only: new site/scripts/workflow-strip.ts and src/core/workflow-strip.test.ts, render-diagrams rewrite, Workflow figure and section simplification, Home stage line restore, FAQ figure removal, CSS replacement at styles.css:183-235 with .workflow-strip rules and 62rem hide, deletion of the four retired files, docs-site test updates, @dierkens.dev/mermaid-motion removal from package.json/pnpm-lock.yaml/pnpm-workspace.yaml, and README lines 124,148. Trimming/empty-label validation and exact error messages are within plan Slice 1's bad-stage-list failure scope; no extra page, client JavaScript, inline SVG, SDLC rule, or release command is added."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is appropriate. No unresolved product, scope, or behavior decision requires write-plan; F1 is a concrete rendering-mechanism fix inside the plan's existing 'Arrows draw with their targets' behavior, and F2-F4 are mechanical verification/test contract fixes. The plan's behavior is reflected in the spec: one looping strip on Workflow, hidden below 62rem, static under reduced motion, 3-round loop and escalation copy, and no figure on Home or FAQ."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "New dated spec frontmatter is valid as draft (title, status: draft, date: 2026-12-23) and records Supersedes: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md, the currently active prior spec (line 3 status active). Source line 14 and Docs and generated updates line 211 require only its frontmatter status metadata to change to superseded after this spec passes and is approved, leaving the dated body unchanged; the original 2026-12-22 spec is already superseded. No dated record body is rewritten by the spec."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: spec items 5, 7, 8, 10, and 13 (lines 55, 57-58, 60, 63-67) and tests lines 167-168. Trigger: render workflow-strip.svg with the pinned marker-end paths and animation rules and capture the reveal at t=0 or before each arrow's draw delay. Consequence: SVG markers are painted at path endpoints independently of stroke-dasharray/stroke-dashoffset, so all seven straight arrowheads and the loop arrowhead show from t=0 and never hide during the delay, stagger, or 300ms exit, while the lines and pills are hidden; this contradicts plan line 30 'Arrows draw with their targets' and 'The loop arrow starts at 1620ms over 300ms', and the listed tests still pass. Fix direction: avoid a shared static marker-end for animated paths, for example emit each arrowhead as a separate filled triangle path with a ws-fade-<delay> class timed to its line's completion (or pin marker opacity/visibility keyframes that hide each arrowhead until its draw starts and hide it on exit), then update items 5, 7, 8, 13-15, the exact strings in tests, and add an assertion or QA step that no arrowhead is directly painted before its arrow reveals.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:55 (marker def), :57-58 (marker-end on arrows and loop), :63-67 (draw keyframes animate only stroke-dashoffset), :167-168 (tests assert attributes/keyframes only); docs/plans/2026-12-23-compact-workflow-strip.md:30 (arrows draw with targets; loop arrow starts at 1620ms over 300ms); SVG marker semantics: markers are painted at path vertices regardless of stroke dashing/dashoffset.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:55,57-58,60,63-67,167-168"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: spec Verification commands lines 199-205. Trigger: verify the Slice 2/3 removal with the listed commands only. Consequence: the plan's explicit git grep checks for retired names in site/ and src/ (plan line 99) and for mermaid-motion and ticket-lifecycle across current-state sources, config, and docs (plan line 110) are not run; the listed docs-site guards only inspect built pages/CSS, so a stale README, lockfile comment, workspace entry, or source/doc reference could pass the spec verification. Fix direction: add the plan grep commands with expected empty output for current-state files (excluding dated historical records), for example git grep for mermaid-motion/ticket-lifecycle and for lifecycle-diagram, diagram-grid, sdlc-workflow, loop-diagram-motion, and lifecycle-figure under site/ and src/.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:199-205; docs/plans/2026-12-23-compact-workflow-strip.md:99,110; README.md:124,148 and pnpm-workspace.yaml:7 are current-state files named in the spec; package.json:21,22,30 and vitest.config.ts:6 show listed commands do not run git grep.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:199-205"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: spec item 1 line 51 and unit test line 170. Trigger: implement trimming and render labels while running only the listed failure cases. Consequence: the spec requires rendering trimmed stage values, but the tests only pass the clean WORKFLOW_STAGES constants and a blank stage for the error; an implementation that validates trimmed values but renders the raw strings passes all listed tests despite violating the stated output contract. Fix direction: add a unit assertion that passes a non-empty padded stage in an eight-element array (for example [...WORKFLOW_STAGES.slice(0, 1), \"  Plan  \", ...WORKFLOW_STAGES.slice(2)]) and asserts the label is >2 Plan< and not >2   Plan  <.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:49-51 (trim and render trimmed values), :167 (clean constants only), :170 (failure fixtures only); src/core/loop-diagram-motion.test.ts fixture style shows no trim rendering fixture exists elsewhere.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:51,170"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: spec test line 169. Trigger: implement the style-placement assertion literally from 'no ws- animation text appears outside it'. Consequence: the SVG body before the final style block legitimately contains class=\"ws-pop-<delay>\", class=\"ws-draw-<delay>\", and class=\"ws-fade-<delay>\" attributes, so a literal no-ws- substring check fails, while an implementer who drops the check can miss keyframes or rules emitted outside the style; the test contract is ambiguous enough to cause rework. Fix direction: state the exact negative pattern for the body outside the final style: no @keyframes, no animation-name:, animation-duration:, animation-delay:, animation-iteration-count:, animation-timing-function:, or animation-fill-mode: declarations, while allowing the ws- class attributes on elements.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:56-59 (ws- classes required on elements), :68 (rules and keyframes inside style), :169 ('no ws- animation text appears outside it').",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:169"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 human approval of the compact workflow strip plan and decisions 1-10 are taken from the plan frontmatter/body and ticket #51 body; the ticket body has no separate comment transcript.",
+      "impact": "medium",
+      "validation": "Confirm at the spec gate and record the spec approval on ticket #51 per docs/SDLC.md:166-167."
+    },
+    {
+      "text": "This fresh check was read-only and wrote only this report, so pnpm install, pnpm check, vitest, pnpm docs:diagram, and browser QA were not run. The marker visibility conclusion is from SVG marker painting semantics against the pinned spec markup, not a rendered capture.",
+      "impact": "medium",
+      "validation": "After the spec fixes, run the listed commands and capture the reveal at t=0/early, mid-reveal, hold, and reduced-motion states to confirm arrowheads are absent before their draw."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md remains status: active until this spec passes and is approved, when only its status metadata changes to superseded.",
+      "impact": "medium",
+      "validation": "Verify the metadata transition after spec approval and before handoff to implement-ticket."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-23 in the isolated worktree at /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/ticket-49-verify on branch feat/51-lifecycle-diagrams at 004e149 with the untracked spec docs/specs/2026-12-23-compact-workflow-strip.md: full revised spec, approved active plan, round 1 spec report, ticket #51 via gh (OPEN, labels idea and stage:spec), AGENTS.md, docs/SDLC.md, ADR 0019/0020 context, prior active review-1 spec and already-superseded original spec, site/scripts/render-diagrams.ts, site/scripts/loop-diagram-motion.ts and its test, site/src/lifecycle-figure.ts, workflow.ts, home.ts, faq.ts, site/src/styles.css, src/core/docs-site.test.ts, README.md, package.json, pnpm-workspace.yaml, tsconfigs, vitest.config.ts, and vite.config.ts. Confirmed round 1 findings F1-F5 resolved in the revised text: keyframe templates and exact strings agree; 62rem boundary uses exclusive width < 62rem; Supersedes and status transition recorded; SVG/CSS attributes and selectors pinned; index base, fixture, and trimmed output stated. Recomputed all keyframe percentages and layout math with Node. Could not run pnpm check, vitest, docs:diagram, or browser QA because the check is read-only and the strip is not implemented; the marker visibility behavior was not rendered in a browser. Risks open: F1 arrowhead visibility during reveal/exit, F2 missing plan grep verification, F3 missing trim-render test, F4 ambiguous style-block negative assertion. Missing audits: none named by the spec checklist. What would raise confidence: apply F1-F4, add the arrowhead/trim tests and grep commands, then run pnpm install --frozen-lockfile, pnpm docs:diagram, vitest, pnpm check, and the headless Chrome captures including an early-frame reveal check.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves the planned arrow-draw reveal unsupported because shared SVG marker-end arrowheads stay painted before and after the draw",
+      "low findings F2-F4 leave missing plan grep verification, a missing trim-output test, and an ambiguous style-placement assertion",
+      "confidence 78 is below the default threshold of 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

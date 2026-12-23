@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-23-compact-workflow-strip.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised spec traces all three slices of the approved active plan docs/plans/2026-12-23-compact-workflow-strip.md: new site/scripts/workflow-strip.ts with WorkflowStripError and buildWorkflowStrip (plan:85), render-diagrams rewrite writing only workflow-strip.svg with buildWorkflowStrip(WORKFLOW_STAGES) (plan:85), Workflow figure with exact plan:29 alt and caption between lede and Stages with grid removed (plan:31,85,88), .workflow-strip CSS capped at 1034px border-box and hidden via exclusive @media (width < 62rem) (plan:28,32,53,85), deletes of ticket-lifecycle.svg, loop-diagram-motion.ts, lifecycle-figure.ts, loop-diagram-motion.test.ts (plan:96), Home pre/code stage line and FAQ figure removal (plan:96), README:124,148, package.json:47, pnpm-workspace.yaml:7 and lockfile updates (plan:107). Round 1 deviations remain fixed: coordinates fit 1000x168, the 62rem hide matches the 992px visible and 991px hidden QA, and Supersedes plus the prior spec status transition are recorded. Round 2 findings F1 (marker arrowheads), F3 (padded-stage test), and F4 (style-block assertion) are resolved; F2's new grep command is flawed and is recorded under spec-verification."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and copy decisions stay within plan decisions 1-10 (plan:47-56): one strip on Workflow only, hand-built generated SVG, looping reveal, one escalation note, full-width placement above Stages, workflow-strip naming, 62rem hide with 1034px cap, Mermaid removal, numbered short labels, and the exact alt and caption. Exact error messages, SVG ids, palette reuse, coordinates, chevron arrowheads, palette colors, and CSS values are mechanical translation choices. Replacing marker-end arrowheads with stroked chevron paths implements the plan's existing 'Arrows draw with their targets' behavior (plan:30) without a new product decision. No gap needs routing to write-plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited repo touchpoints verified at 004e149 on feat/51-lifecycle-diagrams: site/scripts/render-diagrams.ts:1-127 contains every symbol named for removal (renderMermaidMotion, ticketLifecycleSource, themeVariables, diagrams, withIntrinsicSize, DiagramRenderError, withLoopingMotion) and keeps Effect.runPromiseExit/Cause.pretty exit handling at 119-127 (Schema at line 3 becomes an unused import to prune with DiagramRenderError, a lint-visible mechanical cleanup); site/src/lifecycle-figure.ts:1-17 is the only LifecycleFigure helper; site/src/pages/workflow.ts:4,57-83 matches the grid and LifecycleFigure removal and adds the figure after the lede before the Stages section; site/src/pages/home.ts:6,71-84 grid block is replaced by the exact original pre/code stage line from 3e34bde^ (verified), then the two existing paragraphs; site/src/pages/faq.ts:5,67 matches; site/src/styles.css:183-235 is exactly the lifecycle-diagram/diagram-grid/438px/68rem/30rem blocks to replace (no other occurrences of 438px, 68rem, or 30rem in styles.css; line 368 is 40rem); src/core/docs-site.test.ts:16,207-238,483-565,567-577,645-683 matches the tests to update and lifecycleCaption import at line 16; README.md:124 and :148 contain the exact phrases to change; package.json:47 and pnpm-workspace.yaml:7 contain the dependency/exclude entries; site/tsconfig.json includes scripts and vitest.config.ts includes src/**/*.test.ts. Deleting loop-diagram-motion.ts, lifecycle-figure.ts, ticket-lifecycle.svg, and src/core/loop-diagram-motion.test.ts leaves no other current-state references (git grep)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round 2 F1 is resolved: item 5 removes SVG markers because markers paint at vertices regardless of dashoffset, and items 7-8 emit each arrowhead as a stroked chevron path with the same ws-draw-<delay> class, pathLength 1, dasharray 1, and dashoffset 0 as its arrow, so it is hidden by the draw keyframe until its delay and animates with its arrow; item 10 keeps base attributes on the elements for static reduced-motion rendering. Geometry, palette, font escaping, and timing are internally consistent: pill x = 23.5 + i*121 leaves symmetric 23.5px margins (last pill right edge 976.5); Review center x = 507.5 + 53 = 560.5 and Implement center x = 386.5 + 53 = 439.5 match the loop path and chevron; straight arrow x1 = x_i + 108, x2 = x_{i+1} - 2 fits the 15px gap; note rect 23.5 to 976.5 matches the canvas margins; computed percentages 220/4500*100=4.8889, 260/4500*100=5.7778, 1540/4500*100=34.2222, 1800/4500*100=40, 1620/4500*100=36, 1920/4500*100=42.6667, 4200/4500*100=93.3333; item 13 templates reproduce all three item 14 exact strings, and item 15 rules match the exact test rules at line 169. Error shape matches the repo tagged-error pattern. CSS math verified against styles.css:126-131 with 16px root and 34px card chrome: 1280 gives 1056 inner, 1034 figure box, 1000 SVG, 15.00px; 1024 gives 942.08 inner, 908.08 SVG, 13.62px; 992 gives 912.64 inner, 878.64 SVG, 13.18px; 991 and 390 are hidden by width < 62rem."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round 2 F3 and F4 are resolved: line 168 adds the padded-stage fixture buildWorkflowStrip([\"Discover\", \"  Plan  \", ...]) asserting >2 Plan< and no double-space Plan; line 170 replaces the ambiguous ws- wording with a brace-matched check that all keyframes and animation rules sit inside the final style media block and the SVG body before it has no @keyframes and no animation- declaration, which is compatible with the required ws- class attributes. Line 167 asserts no <marker, no marker-end, and no <script, so marker-painted arrowheads cannot pass; line 171 pins exact failure messages via Effect.flip for seven stages and a blank second stage; line 169 pins exact keyframe and rule strings consistent with items 13-15; lines 175-180 specify Home, FAQ, Workflow, asset, layout, and retired-guard assertions matching repo markup and CSS; line 181 removes lifecycleCaption. The updated guard tests themselves are coherent; their conflict is with the grep verification command, recorded under spec-verification."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "F1. Commands are valid repo scripts (package.json:21,22,30; vitest config): pnpm install --frozen-lockfile, pnpm docs:diagram with git status --porcelain -- site/public/diagrams, focused vitest, pnpm check, and headless Chrome QA. QA layout math verified: 1280 -> 1000px strip and 15px labels; 1024 -> 13.62px; 992 -> 13.18px visible under width < 62rem; 991 and 390 hidden. However line 206 requires git grep -nE \"mermaid-motion|ticket-lifecycle|lifecycle-diagram|diagram-grid\" -- site src package.json pnpm-lock.yaml pnpm-workspace.yaml README.md to return no matches, while the required tests in src/core/docs-site.test.ts at lines 175-180 must contain the literals lifecycle-diagram, diagram-grid, and ticket-lifecycle in negative assertions and asset/existsSync checks, following the existing literal guard style at src/core/docs-site.test.ts:569,660,669,672,681. After a correct implementation the grep still matches src/core/docs-site.test.ts, contradicting the stated expected empty output. The grep also omits the retired names loop-diagram-motion and lifecycle-figure named by the plan's slice 2 removal (plan:96,99)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated updates are complete: README.md:124 'generated SDLC lifecycle diagram' to 'generated SDLC workflow strip'; README.md:148 first sentence to name site/public/diagrams/workflow-strip.svg without Mermaid while keeping the rest; package.json:47 removal, pnpm-lock.yaml update via pnpm install, pnpm-workspace.yaml:7 removal; generated site/public/diagrams/workflow-strip.svg and deleted ticket-lifecycle.svg; docs/agents/release.md wording is already general and needs no change; docs/SDLC.md, docs/PLAN.md, and AGENTS.md contain no stale asset/dependency references (git grep). Rollback and stop points are present at lines 215-217."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is the approved three plan slices only: new site/scripts/workflow-strip.ts and src/core/workflow-strip.test.ts, render-diagrams rewrite, Workflow figure and section simplification, Home stage line restore, FAQ figure removal, CSS replacement at styles.css:183-235 with .workflow-strip rules and 62rem hide, deletion of the four retired files, docs-site test updates, @dierkens.dev/mermaid-motion removal from package.json/pnpm-lock.yaml/pnpm-workspace.yaml, and README lines 124,148. Trimming/empty-label validation, exact error messages, and chevron arrowheads stay within plain slice 1 behavior; no extra page, client JavaScript, inline SVG, SDLC rule, or release command is added."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is appropriate. No unresolved product, scope, or behavior decision requires write-plan. The remaining finding F1 is a mechanical verification-command expected-output contradiction that can be fixed inside the spec without a new decision."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "New dated spec frontmatter is valid as draft (title, status: draft, date: 2026-12-23) and records Supersedes: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md, the currently active prior spec (line 3 status active). Source line 14 and Docs and generated updates line 213 require only its frontmatter status metadata to change to superseded after this spec passes and is approved, leaving the dated body unchanged; the original 2026-12-22 spec is already superseded. No dated record body is rewritten by the spec."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: spec Verification commands line 206 and asset/guard test requirements lines 175-180. Trigger: implement the spec's tests in src/core/docs-site.test.ts and run the listed grep verification command. Consequence: the grep searches src/ for ticket-lifecycle, lifecycle-diagram, and diagram-grid and expects no matches, but the required Home, FAQ, asset, and layout tests in src/core/docs-site.test.ts must contain those exact literals in negative assertions and existsSync checks, following the existing literal guard style, so the command will always return matches after a correct implementation; the implementer must either weaken required guards, game the grep with split strings, or record a failed verification. The command also omits the retired names loop-diagram-motion and lifecycle-figure from the plan's slice 2 removals. Fix direction: replace line 206 with grep commands whose expected output matches the test contract, for example run the grep on product paths and configs (site, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, README.md) and run a second grep over src that excludes src/core/docs-site.test.ts (for example git grep ... -- src ':!src/core/docs-site.test.ts'), then state that the only matches allowed are the deliberate guard literals in src/core/docs-site.test.ts; include loop-diagram-motion, lifecycle-figure, and sdlc-workflow in the retired-name patterns so the check covers every slice 2 and slice 3 removal.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:175-180 (Home test forbids lifecycle-diagram; FAQ test forbids lifecycle-diagram and ticket-lifecycle.svg; asset test checks diagrams/ticket-lifecycle.svg absence; layout test forbids .lifecycle-diagram and .diagram-grid; retired guard forbids sdlc-workflow and ticket-lifecycle), :206 (git grep over site src package.json pnpm-lock.yaml pnpm-workspace.yaml README.md returns no matches); docs/plans/2026-12-23-compact-workflow-strip.md:96,99,110; src/core/docs-site.test.ts:569,660,669,672,681 (existing guards use literal retired names in src tests); git grep at 004e149 shows the pattern matches these literal strings today.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:175-180,206"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 human approval of the compact workflow strip plan and decisions 1-10 are taken from the plan frontmatter/body and ticket #51 body; the ticket body has no separate comment transcript.",
+      "impact": "medium",
+      "validation": "Confirm at the spec gate and record the spec approval on ticket #51 per docs/SDLC.md."
+    },
+    {
+      "text": "This fresh check was read-only and wrote only this report, so pnpm install, pnpm docs:diagram, vitest, pnpm check, and browser QA were not run. Findings are static against the spec, plan, ticket, and repo at 004e149 plus recomputed timing and layout math.",
+      "impact": "medium",
+      "validation": "After the spec fix, run the listed commands and the headless Chrome captures at 1280, 1024, 992, 991, and 390px, including a reveal/hold capture and a reduced-motion capture."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md remains status: active until this spec passes and is approved, when only its status metadata changes to superseded.",
+      "impact": "medium",
+      "validation": "Verify the metadata transition after spec approval and before handoff to implement-ticket."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-23 in the isolated worktree at /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/ticket-49-verify on branch feat/51-lifecycle-diagrams at 004e149 with the untracked spec docs/specs/2026-12-23-compact-workflow-strip.md: full revised spec, approved active plan, round 1 and round 2 spec reports, ticket #51 via gh (OPEN, labels idea and stage:spec), AGENTS.md, docs/SDLC.md, ADR 0019 and 0020, prior active review-1 spec and already-superseded original spec and plan, site/scripts/render-diagrams.ts, site/src/lifecycle-figure.ts, site/src/pages/workflow.ts, home.ts, faq.ts, home.ts at 3e34bde^, site/src/styles.css, src/core/docs-site.test.ts, README.md, package.json, pnpm-workspace.yaml, tsconfigs, and vitest config. Confirmed round 2 findings F1 (stroked chevron arrowheads replace markers), F3 (padded-stage test), and F4 (style-block assertion) are resolved. Recomputed all keyframe percentages and layout math. Found one remaining medium contradiction: the new verification grep over src/ expects no matches but the required negative-assertion tests in src/core/docs-site.test.ts must contain ticket-lifecycle, lifecycle-diagram, and diagram-grid literals, and the grep omits loop-diagram-motion and lifecycle-figure. Could not run pnpm check, vitest, docs:diagram, or browser QA because the check is read-only and the strip is not implemented. Risks open: F1 verification command cannot pass as written. Missing audits: none named by the spec checklist. What would raise confidence: fix F1 to use product-path and test-excluding grep commands with expected output that permits the guard literals, then run pnpm install --frozen-lockfile, pnpm docs:diagram, vitest, pnpm check, the corrected grep commands, and the headless Chrome captures.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: third consecutive revise (round 1 partial, round 2 partial, round 3 partial-equivalent finding remains)",
+      "medium finding F1: the verification grep over src/ cannot return no matches after implementing the spec-mandated negative-assertion tests in src/core/docs-site.test.ts",
+      "confidence 76 is below the default threshold of 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}
