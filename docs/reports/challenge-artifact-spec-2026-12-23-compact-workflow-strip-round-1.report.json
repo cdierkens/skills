@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-23-compact-workflow-strip.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Traces the approved active plan docs/plans/2026-12-23-compact-workflow-strip.md: Slice 1 new site/scripts/workflow-strip.ts and render-diagrams rewrite, Workflow figure between lede and Stages with full-width table and no grid, .workflow-strip CSS with 1034px border-box cap and hide below 62rem, docs-site tests; Slice 2 deletes ticket-lifecycle.svg, loop-diagram-motion.ts, lifecycle-figure.ts, loop-diagram-motion.test.ts, restores Home pre/code stage line, removes FAQ figure and lifecycle-diagram/diagram-grid CSS; Slice 3 removes @dierkens.dev/mermaid-motion from package.json, lockfile, and pnpm-workspace.yaml and updates README.md:124,148. The spec's exact coordinates (first x 23.5, loop 64-86, label y 106, note 122-154) refine the plan's sketch values (x=20, loop 86-100, label 112, note 126-158) within the same 1000x168 canvas without changing a decision or acceptance criterion; no required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and copy choices follow the plan's recorded human decisions 1-5 and agent decisions 6-10: one strip on Workflow only, hand-built generated SVG, looping reveal, one escalation note, placement above Stages with grid removed, workflow-strip naming that avoids sdlc-workflow guards, 62rem hide with 1034px cap, dependency removal, numbered short labels, and exact alt/caption. The 4500ms cycle, 220ms stagger, 260/200/300ms durations, 2000ms hold, and copy all appear in plan lines 26-35 and 47-56. Exact error messages, SVG coordinates, palette reuse, and CSS values are mechanical translation choices; the unresolved emission ambiguities are recorded as F1, F4, and F5 rather than a new product decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve at 004e149 on feat/51-lifecycle-diagrams: site/scripts/render-diagrams.ts:1-127, site/scripts/loop-diagram-motion.ts:1-299, site/src/lifecycle-figure.ts:1-17, site/src/pages/workflow.ts:4,63-83,94, site/src/pages/home.ts:6,71-84, site/src/pages/faq.ts:5,67, site/src/styles.css:183-235 exactly the rules named for replacement, src/core/docs-site.test.ts:16,207-238,483-508,510-565,567-577,645-683, site/src/styles.css:126-131 content box math, README.md:124,148, package.json:21-22,29-30,47, pnpm-workspace.yaml:4-7, pnpm-lock.yaml:30,267,2358. site/tsconfig.json:17 includes scripts, root tsconfig follows imported site/scripts from src tests, and vitest.config.ts:6 includes src/**/*.test.ts. The prior active spec's missing supersession is recorded under spec-status (F3)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "F1 and F4. The error and function shapes match the repo pattern (WorkflowStripError extends Schema.TaggedError with message, buildWorkflowStrip returns Effect.Effect<string, WorkflowStripError> as in loop-diagram-motion.ts:3-6,46-50), the root/title/desc/marker/loop/note strings are concrete, and the timing percentages check out: 260/4500*100=5.7778, 1540/4500*100=34.2222, 1800/4500*100=40, 1620/4500*100=36, 1920/4500*100=42.6667, 4200/4500*100=93.3333. However item 13's keyframe templates contradict the exact test strings (F1), and the shapes of pill rects, pill text, arrows, loop path styling, CSS selectors, and the base stroke-dasharray/dashoffset style are not pinned (F4)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1, F2, F4, and F5. The spec provides unit, docs-site, layout, asset, and retired-guard coverage, including failure cases through Effect.flip and brace-matched style checks, and the numeric values in the exact keyframe assertions are arithmetically correct. But the three exact keyframe strings at line 167 are mutually inconsistent with each other and with the item 13 emitter (F1), the layout test pins @media (max-width: 62rem) while verification expects 992px visible and 991px hidden (F2), no test asserts the missing SVG styling/base-style attributes (F4), and the blank-label index base and fixture are not defined (F5)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "F2. Commands come from the repo: pnpm install --frozen-lockfile (plan Slice 3), pnpm docs:diagram and pnpm vitest run ... from package.json:21,24,47 and vitest config, pnpm check from package.json:30, and git status --porcelain -- site/public/diagrams covers the generated assets. Expected outcomes for docs:diagram, tests, pnpm check, 1280px 1000px/15px labels, 1024px about 13.6px, 390px hidden, timed captures, reduced motion, and Home/FAQ no figure match the math. The 992/991 QA expectation contradicts the spec's own @media (max-width: 62rem) rule because 62rem equals 992px and max-width is inclusive (F2); at 992px the computed label size is 15*878.64/1000 = 13.18px and at 991px 13.17px."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated updates are covered: README.md:124 and :148 exact replacements, package.json:47 dependency removal, pnpm-lock.yaml update via pnpm install, pnpm-workspace.yaml:7 removal, generated site/public/diagrams/workflow-strip.svg, deleted site/public/diagrams/ticket-lifecycle.svg, and rollback/stop points. docs/agents/release.md already uses general 'diagram assets the ticket changes' wording (line 15) and needs no change; docs/PLAN.md and AGENTS.md carry no stale asset names; no GLOSSARY term or ADR is required. The dated prior spec status transition is handled under spec-status (F3)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is the three plan slices only: new site/scripts/workflow-strip.ts and src/core/workflow-strip.test.ts, render-diagrams rewrite, Workflow figure and section simplification, Home stage line restore, FAQ figure removal, CSS replacement at styles.css:183-235 plus .workflow-strip rules, deletion of the four retired files, docs-site test updates, dependency/workspace/lockfile removal, and README updates. No extra page, client JavaScript, inline SVG, docs/SDLC.md rule change, or release-contract command change is introduced."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None is appropriate. No missing product, scope, or behavior decision needs write-plan; F1, F2, F4, and F5 are mechanical emission and verification contradictions with concrete fixes, and F3 is a dated-record status update owned by write-spec. The plan's addressed behavior (one strip on Workflow, hidden narrow, static under reduce, 3-round loop and escalation copy) is fully reflected in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "fail",
+      "evidence": "F3. The new spec frontmatter (title, status: draft, date: 2026-12-23) is valid before approval and it is a new untracked file; no dated record body was rewritten. But docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:1-5 is still status: active under the now-superseded 2026-12-22 plan, and the new spec has no Supersedes field or status-transition note for it. The round 3 plan report explicitly assigns recording Supersedes on the replacement spec and setting the prior active spec to superseded after the replacement passes to write-spec (docs/SDLC.md:164,168). Without it two active specs describe conflicting work for ticket #51."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: spec item 13 lines 61-66 and test assertion line 167. Trigger: implement the keyframe emitter from the item 13 templates and run the exact unit assertions for ws-pop-0, ws-pop-1540, and ws-draw-1620. Consequence: the item 13 template emits separate repeated stop blocks (0%{...}34.2222%{...}40%{...}93.3333%{...}), which matches the ws-pop-0 expected string but not the ws-pop-1540 or ws-draw-1620 strings, which use combined selectors (0%,34.2222%{...}40%,93.3333%{...}); the three expected strings are also inconsistent with each other because ws-pop-0 splits its 5.7778% end stop from the 93.3333% hold-end stop while the other two combine end with hold-end, so no single emitter rule can pass all three exact assertions. Fix direction: choose one canonical emission format, for example the existing loop-diagram-motion.ts prefix/combine form (0% or 0%,<start>% on the from block and <end>%,93.3333% always combined on the to block), update item 13 templates to match, and change the ws-pop-0 expected string to 0%{opacity:0;transform:scale(.9)}5.7778%,93.3333%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}; alternatively keep separate stop blocks and rewrite the ws-pop-1540 and ws-draw-1620 assertions. Keep the verified numbers 5.7778, 34.2222, 40, 36, 42.6667, and 93.3333.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:60-67 (templates and formatPercent/toFixed(4)), :167 (three exact strings); site/scripts/loop-diagram-motion.ts:89-93 (existing combined-selector emitter); computed with Node: 1540/4500*100=34.2222, 1800/4500*100=40, 1620/4500*100=36, 1920/4500*100=42.6667, 4200/4500*100=93.3333, 260/4500*100=5.7778.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:60-67,167"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: spec styles.css block lines 144-148, layout test line 177, and verification line 204. Trigger: implement the CSS and run the 992px/991px headless Chrome QA step. Consequence: @media (max-width: 62rem) is inclusive at 992px (62rem = 992px at a 16px root), so .workflow-strip { display: none; } hides the strip at exactly 992px, contradicting the verification claim that at 992 the strip is visible and readable and at 991 it is hidden, and contradicting the approved plan's Slice 1 verification at plan line 88; the planned layout test at line 177 pins the same inclusive 62rem media block, so the test cements the contradiction. Fix direction: pick one boundary consistently. To make 992px visible and 991px hidden, use @media (width < 62rem) or @media (max-width: 61.9375rem) (or 61.99rem), update the layout test selector and the 'below 62rem' wording, and keep the 992px label math at about 13.18px. If the inclusive hide is intended instead, change the QA expectation to 993 visible and 992 hidden and align the plan-facing wording.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:144-148,177,204; docs/plans/2026-12-23-compact-workflow-strip.md:28,32,88; site/src/styles.css:126-131 (max-width 72rem border-box, padding clamp(1rem, 4vw, 3rem)); card chrome 2*1rem padding + 2*1px border from spec lines 123-133; computed at 992px: padding 2*4vw=79.36px, inner 912.64px, figure box min(912.64,1034)=912.64px, SVG content 878.64px, scale 0.87864, 15px*0.87864=13.18px.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:144-148,177,204"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: spec frontmatter lines 1-5, Source lines 11-13, and Docs and generated updates lines 206-209. Trigger: approve this spec and proceed to implementation. Consequence: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:1-5 remains status: active under the superseded 2026-12-22 plan, and the new spec has no Supersedes field or instruction to set the prior spec status to superseded after this spec passes, leaving two active specs that prescribe conflicting changes for ticket #51. The round 3 plan challenge report explicitly routed recording Supersedes on the replacement spec and changing the prior active spec's status after the replacement passes to write-spec, citing docs/SDLC.md:164,168. Fix direction: add Supersedes: docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md to frontmatter, list the prior spec under Source and Docs and generated updates with the instruction to change only its status metadata to superseded after this spec passes, and leave the prior spec body unchanged.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:1-5,11-13,206-209; docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md:1-5 (status active, Supersedes prior spec); docs/plans/2026-12-23-compact-workflow-strip.md:5,16; docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md frontmatter now status: superseded; docs/reports/challenge-artifact-plan-2026-12-23-compact-workflow-strip-round-3.report.json:96-98; docs/SDLC.md:164,168; git status shows the prior spec unchanged.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:1-5,11-13,206-209"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: spec SVG items 2-11 lines 50-59 and tests lines 166-168. Trigger: emit the pill, text, arrow, loop-path, and base-style markup from the geometry, palette, and style items, then run the listed tests. Consequence: the spec omits or leaves ambiguous exact attributes and placement that control rendering: pill rect corner radius and stroke-width (rx is never given although item 8 gives rx 16 for the note and the shapes are called pills), pill text fill/font-family/text-anchor attributes (palette and 'centered' imply but do not state them), arrow and loop path d form, fill='none', stroke, and stroke-width (palette names a line color but no item assigns it), CSS rule selectors for ws-draw and ws-fade, and whether the item 11 base 'stroke-dasharray:1;stroke-dashoffset:0' is emitted as path attributes, inline style, or a separate pre-animation style rule. The listed tests assert labels, ids, keyframes, and media placement but none of these attributes, so an implementation can pass tests while rendering square or unstyled pills, black or unstroked paths, or a pre-style block that conflicts with the 'all keyframes and rules lie inside the final style block' assertion. Fix direction: pin the exact markup and CSS attributes (rx or explicitly square, stroke-width, fill='none' and stroke/stroke-width on paths and loop, text-anchor/fill/font-family on text, selector strings for each class family, and base dasharray/dashoffset location) and add unit assertions for them.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:50-59,61-67,166-168; existing marker/path style reference in site/public/diagrams/ticket-lifecycle.svg uses stroke=var(--_trc) stroke-width=var(--_sw) with line color #5b625d from site/scripts/render-diagrams.ts:42-55.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:50-59,166-168"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: spec item 1 line 49, unit failure test line 169, and Data and interface shapes line 183. Trigger: write the blank-label failure test and the validation branch. Consequence: the error message contract says stage <index> is empty without stating whether index is 0-based or 1-based, and the test expectation 'a blank label gives stage 2 is empty' does not name the fixture position that is blank; item 1 also checks trimmed stage strings while item 4 does not say whether label output uses the raw or trimmed stage string. An implementer and test can disagree on the index base or label text without any code difference in intent. Fix direction: state that index is 0-based, give the exact eight-element fixture with its blank position, state that trimmed stage strings are used for validation and label output (or preserve the original string), and assert the full WorkflowStripError _tag and message.",
+      "evidence": "docs/specs/2026-12-23-compact-workflow-strip.md:49,52,169,183.",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md:49,52,169,183"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 human approval of the compact workflow strip plan and decisions 1-10 are taken from the plan frontmatter/body and the ticket #51 body; ticket #51 has no comment transcript recording the conversation.",
+      "impact": "medium",
+      "validation": "Confirm at the spec gate and record the spec approval on ticket #51 per docs/SDLC.md:166-167."
+    },
+    {
+      "text": "This fresh check was read-only and wrote only this report, so pnpm check, vitest, pnpm docs:diagram, and browser QA were not run; all findings are static against the spec and repo at 004e149 plus computed timing and layout math.",
+      "impact": "medium",
+      "validation": "After the spec fixes, run pnpm install --frozen-lockfile, pnpm docs:diagram, pnpm vitest run src/core/workflow-strip.test.ts src/core/docs-site.test.ts, pnpm check, and the headless Chrome QA."
+    },
+    {
+      "text": "Browser rendering of the not-yet-built hand-authored SVG strip inside an img, including CSS keyframes, reduced-motion static rendering, Iowan/Palatino text metrics at 900-1000px, and the 992px/991px boundary, has not been observed.",
+      "impact": "medium",
+      "validation": "Browser QA captures at 1280px, 1024px, 992px, 991px, 390px, two reveal/hold times, and reduced motion during verify-change."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-22-improve-sdlc-lifecycle-diagrams-review-1.md remains active pending the write-spec supersession fix in F3.",
+      "impact": "medium",
+      "validation": "Apply F3 before spec approval and verify the prior spec status flips to superseded only after this spec passes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-23 in the isolated worktree at /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/ticket-49-verify on branch feat/51-lifecycle-diagrams at 004e149 with the untracked spec docs/specs/2026-12-23-compact-workflow-strip.md: full spec, approved active plan, plan challenge round 3 report, value audit, ticket #51 via gh (OPEN, labels idea and stage:spec), AGENTS.md, docs/SDLC.md, docs/PLAN.md, ADR 0019 and 0020, prior active spec and superseded prior plan, site/scripts/render-diagrams.ts, site/scripts/loop-diagram-motion.ts, site/src/lifecycle-figure.ts, site/src/pages/workflow.ts, home.ts, faq.ts, site/src/styles.css, src/core/docs-site.test.ts, src/core/loop-diagram-motion.test.ts, README.md, package.json, pnpm-workspace.yaml, pnpm-lock.yaml references, tsconfigs, eslint config, and vitest config. Recomputed every keyframe percentage with Node and the 1280/1024/992 layout math from styles.css:126-131 and the 34px card chrome. Could not run vitest, pnpm check, pnpm docs:diagram, or browser QA because the check is read-only and the strip is not implemented; those remain risks, not missing checklist audits. Risks open: the keyframe emitter contradiction blocks the exact tests (F1), the inclusive 62rem hide contradicts the 992/991 QA expectation (F2), the prior active spec supersession is unrecorded (F3), and the SVG styling/base-style and validation index details are under-specified (F4, F5). Missing audits: none named by the spec checklist. What would raise confidence: apply F1-F5, confirm one canonical keyframe format and one breakpoint boundary, record Supersedes on this spec, plug the SVG attribute gaps, then run pnpm check and browser QA.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding F1 makes the exact keyframe tests mutually inconsistent",
+      "medium findings F2, F3, and F4 leave breakpoint, supersession, and SVG styling contradictions",
+      "confidence 72 is below the default threshold of 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 72,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 4
+  }
+}

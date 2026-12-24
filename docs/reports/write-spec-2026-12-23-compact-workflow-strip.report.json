@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/specs/2026-12-23-compact-workflow-strip.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-23-compact-workflow-strip.md is active after human approval on 2026-12-23 and supersedes docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md (status superseded). The plan check hit its cap (84) with a wording fix after the round; the human approved."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge rounds 1-3 returned revise (62), revise (74), fail at cap (84); a wording-only finding was fixed and the human approved the plan."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified styles.css content width and padding math, the current lifecycle helper and pages, render-diagrams.ts Mermaid pipeline, package.json and pnpm-workspace.yaml pins, README lines, and docs-site test guards against retired names."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec pins the new workflow-strip module with WorkflowStripError, exact geometry, palette, attributes, keyframe format and percentages, render script rewrite, deletions, Workflow/Home/FAQ edits, CSS block, dependency removal, README edits, and exact test files and assertions."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Eight test cases with exact strings: strip structure and chevrons, exact keyframes and rules inside the reduced-motion block, Effect-channel validation, Workflow placement, Home and FAQ regressions, layout CSS with width < 62rem, generated and retired assets, and no Mermaid dependency."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Frozen install, docs:diagram clean status, focused vitest, pnpm check, scoped git grep excluding deliberate test guards, and headless Chrome QA at 1280, 1024, 992, 991, and 390 with timed and reduced-motion captures."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec translates the approved plan; where detail was open it records mechanical choices (exact coordinates, palette, attribute shapes, chevrons instead of markers, exact copy) consistent with the plan."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "medium",
+      "summary": "Spec challenge ended fail at the 3-round cap: revise (72), revise (78), fail (76) with a grep-scope finding fixed after the round. Human approval is required to proceed.",
+      "evidence": "docs/reports/challenge-artifact-spec-2026-12-23-compact-workflow-strip-round-1..3.report.json",
+      "location": "docs/specs/2026-12-23-compact-workflow-strip.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 13px minimum rendered label size is met at the 62rem boundary (about 13.18px) with the 1034px figure box cap.",
+      "impact": "low",
+      "validation": "Browser measurement at 992px and 991px in validation."
+    }
+  ],
+  "openQuestions": [
+    "Spec approval for implement-ticket."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "The spec check never passed within its 3-round cap; the last failure was a verification-command scope detail now fixed. The human approved the plan at its cap. The strip is not built or visually verified yet. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval",
+      "Cap escalation after third spec check round"
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 8,
+    "spec.touchpoints": 9,
+    "spec.confidence": 76,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

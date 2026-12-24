@@ -121,7 +121,7 @@ OpenCode model-invoked skill discovery and the `limited-comments` trigger were s
 - `src/core/`: discovery, validation, install targets, tracker adapter, contracts, guardrails, stats helpers, and catalog generation
 - `src/skill-scripts/`: TypeScript sources for skill scripts, bundled to `skills/.../scripts/*.mjs`
 - `evals/<id>/`: eval scenarios and experiment records
-- `site/`: Effect UI docs source, generated catalog data, generated SDLC diagrams, and Vite static build output
+- `site/`: Effect UI docs source, generated catalog data, the generated SDLC workflow strip, and Vite static build output
 - `docs/`: plan, SDLC map, risks, measurement and eval protocols, ADRs
 
 ## Commands
@@ -145,7 +145,7 @@ pnpm build
 pnpm check
 ```
 
-`pnpm docs:diagram` regenerates the animated diagrams at `site/public/diagrams/sdlc-workflow.svg` and `site/public/diagrams/ticket-lifecycle.svg` with `@dierkens.dev/mermaid-motion`; `pnpm docs:build` runs it before the Vite build. `pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle and diagram freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, or after adding or removing deprecated skills, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
+`pnpm docs:diagram` regenerates the animated workflow strip at `site/public/diagrams/workflow-strip.svg`; `pnpm docs:build` runs it before the Vite build. `pnpm check` runs lint, typecheck, site typecheck, docs build, tests, build, validate, catalog freshness, and generated-bundle and diagram freshness. Run `pnpm dev catalog --write` after changing shipped skills or their frontmatter, or after adding or removing deprecated skills, and run `pnpm dev catalog --check` to verify README and site catalog data without writing. See [skills/engineering/effect-preflight/SKILL.md](skills/engineering/effect-preflight/SKILL.md) for the mandatory Effect rules.
 
 ## Documentation map
 

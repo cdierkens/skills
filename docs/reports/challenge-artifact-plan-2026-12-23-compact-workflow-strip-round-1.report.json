@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "docs/plans/2026-12-23-compact-workflow-strip.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #51 is OPEN with labels idea and stage:plan. The plan answers the ticket's repeat, one-treatment, and layout problems through the 2026-12-23 value audit (option 2) and the recorded human decisions: one compact strip on Workflow only, Home and FAQ revert, tall diagram and Mermaid retired. The ticket's older stage record still describes the prior active plan's three-page outcome, but the plan has documented human decisions to supersede it."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "The approach (hand-built generated SVG, one looping reveal, one escalation note, hide narrow, retire Mermaid) is clear and has rejected alternatives. F1 contradicts its main readability grounding: a 1120px strip cannot render at 100% on a 1280px screen because site/src/styles.css:126-131 caps content at 72rem including 3rem padding each side (1056px inner), and at the 60rem show threshold the text scales below the 12-13px Mermaid size the plan rejects."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve: 404x840 asset (docs-site.test.ts:583-584), .diagram-grid and .lifecycle-diagram rules (styles.css:183-235), render-diagrams.ts and loop-diagram-motion.ts, README.md:124,148, package.json:21-22,29, workflow.ts:6-55 stages. Fresh vitest run passed 22 files / 185 tests. F1: the 1280px/100% claim contradicts styles.css:126-131,188-198. F2: repo facts line 66 omits docs-site.test.ts:520,561-565,679-683, whose retirement guards collide with the chosen sdlc-workflow.svg name and workflow-diagram class. The Mermaid measurements (1322x47, 1416-1484, 1493-1543x109) were not re-run and remain unverified."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-5 are attributed to the human and decisions 6-9 to the agent with reasons. No decision contradicts ADR 0019 or ADR 0020, docs/SDLC.md stage order, the 3-round cap, escalation rule, or the no-auto-close rule. Decision 6 (asset name/id) creates a test collision recorded under F2, which is a slice/evidence defect rather than an unrecorded or contradictory decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Human choices recorded for the one-strip scope, hand-built SVG, looping reveal with hold and pause, one escalation note, and full-width placement above the table. Narrow-screen hiding, numbering, asset name, and dependency removal are recorded as agent choices with reasons. Open questions are empty. Assumption: the 2026-12-23 decisions were actually made by the human; ticket #51 has no comment record of them."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Covered: reduced-motion static finished state, looping reveal, narrow-screen hide, removal path, and missing-stage test. F5 leaves the animation behavior under-specified: 220ms stagger, 260ms pop, and 200ms fade-out are named but no hold or pause duration, total cycle, or shared restart/keframe model is recorded, even though the human earlier called the loop a little fast and the current loop constants use a 2000ms pause and 5125ms cycle. F1 also makes the narrow-screen readability behavior inconsistent with the rejected Mermaid alternative."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Slices are vertical and ordered sensibly, but F2 breaks Slice 1: adding workflow-diagram class and sdlc-workflow.svg fails existing guards at docs-site.test.ts:520,561-565,679-683, which Slice 1 does not name. F3 breaks Slice 2 acceptance ('no current-state file references ticket-lifecycle.svg') because README.md:148 still references it until Slice 3, while Slice 2 says no docs updates yet. F4 breaks Slice 3 scope/acceptance: pnpm-workspace.yaml:7 still pins @dierkens.dev/mermaid-motion@0.1.0."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Commands pnpm docs:diagram, focused vitest, pnpm check, pnpm install --frozen-lockfile, and git grep are real. F2 fails Slice 1 focused docs-site tests unless the legacy assertions are updated in that slice. F3 fails Slice 2 git grep against README.md:148. F4 fails Slice 3 git grep mermaid-motion against pnpm-workspace.yaml:7. F5: two-time Chrome captures can show repetition but cannot prove the hold duration, cycle length, or reduced-motion static equivalence; F1: layout measurements at 1280 and 390 skip the 60rem-to-1280 range where labels shrink below the rejected Mermaid size."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks cover font metrics, hand-authored loop CSS, hidden-figure layout, lockfile removal, and concurrent branch work, and each slice has rollback or stop. F1 understates risk with a stop point that requires 100% rendering at 1280px, which styles.css makes impossible at 1120px intrinsic width, and does not QA the 60rem boundary where labels fall below the rejected 12-13px Mermaid scale. F5 omits pacing risk after the prior 'a little fast' feedback."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "README.md:124,148 and generic AGENTS, docs/PLAN.md, and release-contract wording are handled, and no GLOSSARY or ADR is required. F4 omits pnpm-workspace.yaml:7 from Slice 3 removal even though acceptance says no current-state source or doc mentions @dierkens.dev/mermaid-motion and verification runs git grep mermaid-motion. F3 assigns README update to Slice 3 while Slice 2 acceptance requires no current-state reference to ticket-lifecycle.svg."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "The new file docs/plans/2026-12-23-compact-workflow-strip.md is untracked with frontmatter title, status: draft, and date: 2026-12-23, correct before approval. The prior active plan docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md was not rewritten. No earlier round report for this artifact key exists; this writes round 1 only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: plan lines 14, 27-28, 33, 39, 49, 78, 82 and 108. Trigger: build the 1120px strip and check it at 1280px and at the 60rem visibility threshold. Consequence: site/src/styles.css:126-131 caps .content at 72rem including 3rem padding each side, so at 1280px the content box is 1056px, not 1120px. The strip would render at about 91-94% (1022-1056px depending on card padding/border), so 15-16px text renders about 13.7-15.1px, not at 100% as line 33 claims. At the 60rem threshold (960px viewport, about 883px inner content, about 849px inside card chrome), the strip scales to about 76-79%, giving about 11.4-12.6px text, smaller than the 12-13px Mermaid horizontal labels the plan rejects as unreadable. The stop point 'stop if the strip labels do not read at 100% on 1280px' can never be satisfied at intrinsic width 1120px. Fix direction: compute from the real content box (1056px at 1280px content area, 1022px inside current card padding/border), set the strip viewBox width at or below that target or reduce card chrome, derive the hide breakpoint from a stated minimum rendered text scale (for example around 68-72rem), update the readability claims and stop point, and QA at 1280px, the breakpoint boundary, and 390px.",
+      "evidence": "site/src/styles.css:126-131 (max-width 72rem, padding clamp(1rem, 4vw, 3rem), border-box), :188-198 (1rem padding, 1px border, max-width 100%, width auto); plan lines 14, 27-28, 33, 39, 49, 78, 82, 108.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:14,27-28,33,39,49,78,82,108"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan lines 18, 48, 66, 76, 78, 87, 89. Trigger: implement Slice 1 with new asset site/public/diagrams/sdlc-workflow.svg and figure class workflow-diagram, then run docs-site tests. Consequence: existing guards assert no page contains 'workflow-diagram' (docs-site.test.ts:520), no 'sdlc-workflow.svg' is shipped (561-565), and no page contains 'sdlc-workflow' (679-683). All three fail in Slice 1, but Slice 1 scope and repo facts do not name them, so the targeted tests and later pnpm check will fail until someone finds them. Fix direction: either choose fresh names (for example lifecycle-strip.svg and a distinct figure class) or explicitly record in repo facts and Slice 1 scope that docs-site.test.ts:520,561-565,679-683 must be removed or rewritten for the new asset and class, with updated acceptance assertions.",
+      "evidence": "src/core/docs-site.test.ts:520 (not.toContain workflow-diagram), :561-565 (no longer ships retired sdlc-workflow.svg), :679-683 (no page contains sdlc-workflow); plan lines 48, 66, 76, 78, 87, 89.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:48,66,76,78,87,89"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: plan lines 87-91, 98-102. Trigger: verify Slice 2 acceptance ('no current-state file references ticket-lifecycle.svg, .diagram-grid, or .lifecycle-diagram') with its git grep verification. Consequence: README.md:148 still names site/public/diagrams/ticket-lifecycle.svg and @dierkens.dev/mermaid-motion until Slice 3 updates README, while Slice 2 says 'Docs updates: none yet'. Slice 2 cannot satisfy its own acceptance or verification before its dependency chain reaches Slice 3. Fix direction: move the README update into Slice 2 or narrow Slice 2 acceptance and git grep to site sources and assets, and make Slice 3 or a final docs step own the cross-repo retired-name acceptance after README is updated.",
+      "evidence": "README.md:148; plan lines 87-91 (Slice 2 scope, acceptance, verification, Docs updates none yet) and 98-102 (Slice 3 README update); src/core/docs-site.test.ts:679-683.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:87-91,98-102"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: plan lines 18, 29, 98-102. Trigger: follow Slice 3 removal instructions and acceptance/verification. Consequence: pnpm-workspace.yaml:7 lists '@dierkens.dev/mermaid-motion@0.1.0' under minimumReleaseAgeExclude. Slice 3 removes the package only from package.json and the lockfile, so the workspace config still mentions it and git grep mermaid-motion matches a current-state file, contradicting the acceptance wording and leaving stale config. Fix direction: add pnpm-workspace.yaml to Slice 3 scope and docs/config updates, remove the mermaid-motion entry, and include it in the frozen-install and grep verification.",
+      "evidence": "pnpm-workspace.yaml:7; package.json:47; pnpm-lock.yaml importers line 30 and package entries; plan lines 18, 29, 98-102.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:18,29,98-102"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: plan lines 26, 35, 45, 78, 79. Trigger: implement and verify the looping reveal. Consequence: the plan names a 220ms stagger, 260ms pop, 200ms fade-out, 'holds', and repeats, but records no hold or pause duration, total cycle length, or restart/keyframe model. The human previously said the loop felt a little fast, and the current implementation uses LOOP_PAUSE_MS 2000, LOOP_FADE_OUT_MS 200, LOOP_SLOWDOWN 1.5, and a 5125ms real cycle. Acceptance only asserts infinite iteration and reduced-motion media placement, and two-time captures cannot prove the hold or cycle timing, so the hand-authored loop can regress pacing or overlap restarts without a failing test. Fix direction: record the cycle and pause (reuse the scaled prior timing or state new numbers), define the shared-cycle keyframes and restart semantics, assert duration, infinite iteration, media-query placement, and keyframe structure in tests, and capture mid-reveal, hold, and reduced-motion frames.",
+      "evidence": "site/scripts/loop-diagram-motion.ts:8-10 (LOOP_PAUSE_MS 2000, LOOP_FADE_OUT_MS 200, LOOP_SLOWDOWN 1.5); ticket #51 validation follow-up (slowed to 5125ms after 'a little fast' feedback); plan lines 26, 35, 45, 78, 79.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:26,35,45,78,79"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: plan lines 25, 78. Trigger: write the new figure alt text and figcaption and update the Workflow page test. Consequence: the plan records only semantic content (name the eight stages, 3-round loop, escalation; figcaption repeats loop cap and escalation), not exact user-visible strings, and Slice 1 acceptance does not require tests for the page alt or figcaption. Existing workflow assertions at docs-site.test.ts:515-518 check exact alt and caption copy, so the spec must invent user-visible copy and could drift from docs/SDLC.md wording. Fix direction: record the exact alt and figcaption strings consistent with docs/SDLC.md, and assert them on the Workflow page in Slice 1 tests.",
+      "evidence": "src/core/docs-site.test.ts:515-518 (exact workflow alt and lifecycleCaption assertion); docs/SDLC.md:10-19,24 (eight stages, escalation, 3-round cap); plan lines 25, 78.",
+      "location": "docs/plans/2026-12-23-compact-workflow-strip.md:25,78"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human decisions dated 2026-12-23 (option 2, hand-built SVG, looping reveal, one escalation note, placement above the table) were actually made by the human; ticket #51 contains no comment record of them.",
+      "impact": "medium",
+      "validation": "Confirm decisions 1-5 at plan approval and record them on the ticket."
+    },
+    {
+      "text": "The Mermaid measurements in plan line 67 (1322x47, 1416-1484, 1493-1543x109) were not re-run in this check; the installed @dierkens.dev/mermaid-motion 0.1.0 package is present.",
+      "impact": "low",
+      "validation": "Re-run the flowchart LR probe if the measurement remains in the plan, or keep it as recorded measurement evidence."
+    },
+    {
+      "text": "Baseline tests passed locally at 004e149 with 22 files / 185 tests; full pnpm check was not run during this read-only challenge, relying on the ticket record for green pnpm check at 4cd6a5b.",
+      "impact": "low",
+      "validation": "Run pnpm check on the implementation branch before merge."
+    },
+    {
+      "text": "CSS animation inside an SVG loaded via img continues to work in target browsers because the current looped SVG uses the same delivery; the new hand-authored keyframes and reduced-motion behavior are unproven.",
+      "impact": "medium",
+      "validation": "Browser QA in Chrome, Safari, and Firefox during verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-23 against branch feat/51-lifecycle-diagrams at 004e149: the full plan, value audit, prior active plan, ticket #51, AGENTS.md, docs/SDLC.md, docs/PLAN.md, ADR 0019 and 0020, cited site pages, styles, tests, README, release contract, package.json, pnpm-workspace.yaml, and generated SVG metadata. Ran pnpm vitest run: 22 files / 185 tests passed. Confirmed styles.css content width (72rem border-box with clamp padding), existing retired workflow-asset/class test guards, README and pnpm-workspace mermaid references, and the recovered pre-#51 Home pre/code stage line. Could not verify: full pnpm check in this worktree; the plan's Mermaid measurement probes; the 2026-12-23 human decisions beyond the plan and audit; and browser rendering of the not-yet-built strip. Risks: geometry and breakpoint readability, retired-name test collision, slice 2 README ordering, pnpm-workspace mermaid entry, and unspecified loop timing. Missing audits: none required for the plan checklist. What would raise confidence: correcting F1-F6, running pnpm check and browser measurements at 1280px, 60rem, and 390px, and recording exact cycle timing and copy.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "low confidence",
+      "plan needs revision before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 62,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 11,
+    "challenge.checks_failed": 8
+  }
+}

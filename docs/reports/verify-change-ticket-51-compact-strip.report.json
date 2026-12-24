@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #51 compact strip",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated commit 1eac00f on feat/51-lifecycle-diagrams in the isolated worktree after review-fix 1; round 1 re-check passed at 93."
+    },
+    {
+      "id": "command-pnpm-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0 at 1eac00f: lint, typecheck, site typecheck, docs:build, 22 test files and 178 tests, build, validate (15 skills, 0 drafts, 4 deprecated), catalog check, check:generated."
+    },
+    {
+      "id": "command-docs-diagram",
+      "status": "pass",
+      "evidence": "pnpm docs:diagram exited 0; workflow-strip.svg byte-identical (empty git status under site/public/diagrams)."
+    },
+    {
+      "id": "command-focused-vitest",
+      "status": "pass",
+      "evidence": "pnpm vitest run src/core/workflow-strip.test.ts src/core/docs-site.test.ts passed 21 tests."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Workflow page shows one compact 1000x168 strip with eight numbered pills, review loop, escalation note, exact alt and caption, above the Stages table; Home and FAQ have zero figures."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Browser captures at 17930e5 (byte-identical output at 1eac00f) show sequential reveal then full strip; force-reduced-motion shows finished static strip."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Measured layout: 1034px figure box (1000px SVG at 100%) at 1280; 942px box at 1024 (90.8% scale, 13.6px labels); 913px box at 992 (87.9%, 13.18px); hidden at 991 and 390; no horizontal overflow."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Home restored its text stage line; FAQ is prose only; tall ticket-lifecycle.svg, lifecycle helper, grid CSS, loop post-processor, and @dierkens.dev/mermaid-motion are removed; scoped git grep clean."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "Diagram rules match docs/SDLC.md: stage order, review loop capped at 3 rounds, escalation to the human."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Human reviewed the workflow strip on 2026-12-23 and said it looks great; asked for a slight slowdown and to ship. Loop slowed from 4500ms to 4720ms (stagger 240ms, pop 280ms, arrows 220ms, loop at 1780ms, label 1980ms, note 2090ms). Focused tests and pnpm check pass at the tuned commit."
+    }
+  ],
+  "findings": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Automated checks, browser measurements, and human Manual QA passed; the timing tweak is covered by pinned keyframe tests and pnpm check. Safari and Firefox remain unverified. No documented calibration exists.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 4,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 93,
+    "verify.audits_missing": 0
+  }
+}

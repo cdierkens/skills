@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "feat/51-lifecycle-diagrams compact strip",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {"id": "head-match", "status": "pass", "evidence": "Reviewed commit 17930e5 on feat/51-lifecycle-diagrams, diff 4cd6a5b..17930e5."},
+    {"id": "clean-tree", "status": "pass", "evidence": "Clean working tree."},
+    {"id": "checker-reports", "status": "pass", "evidence": "Plan and spec checks ended at their caps with fixes; both plans and specs were human-approved."},
+    {"id": "lenses-run", "status": "pass", "evidence": "Four default lenses ran in fresh context."},
+    {"id": "behavior-plan-conformance", "status": "fail", "evidence": "B1: FAQ absence checks scoped to the SDLC section, not the full page."},
+    {"id": "architecture-maintainability", "status": "fail", "evidence": "AM-1 duplicated motion schedule and unused duration accepted as F3; AM-2 stage list and AM-3 derived CSS rejected by judge."},
+    {"id": "tests-edge-cases", "status": "fail", "evidence": "TESTS-1 media-block test evadable accepted as F1; TESTS-2 duplicate of B1; TESTS-3 geometry coverage rejected."},
+    {"id": "security-data-safety", "status": "pass", "evidence": "No findings: escaping, CSS injection, SVG safety, removed dependency all clean."},
+    {"id": "judge", "status": "pass", "evidence": "Judge accepted F1 (medium test-only), F2 (low test-only), F3 (low code) as fix; rejected AM-2, AM-3, TESTS-3 as spec-mandated or preferences. Verdict revise at confidence 88; no human review."}
+  ],
+  "findings": [
+    {"id": "F1", "severity": "medium", "summary": "Animation containment tests can be evaded by moving a rule outside the reduced-motion media block; assert post-block text and whole-style counts in both tests.", "evidence": "Probe appending .ws-draw-1620 rule after the block passed.", "location": "src/core/workflow-strip.test.ts:58-85; src/core/docs-site.test.ts:598-625"},
+    {"id": "F2", "severity": "low", "summary": "FAQ absence assertions apply only to the SDLC section; run them on the full faq.html.", "evidence": "spec line 176 requires page-wide absence.", "location": "src/core/docs-site.test.ts:478-490"},
+    {"id": "F3", "severity": "low", "summary": "Motion schedule is encoded twice and a duration is unused; derive classes and keyframes from one timing table and schedule, and test class/rule equality.", "evidence": "workflow-strip.ts lines 29-33, 69-76, 91-94, 124, 148.", "location": "site/scripts/workflow-strip.ts"}
+  ],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {"level": "low", "basis": "All lenses ran; judge adjudicated with probes and focused tests. Residual risks: Safari/Firefox unverified, full check at 17930e5 not rerun by judge. No calibration for this skill, model, harness.", "calibration": "uncalibrated"},
+  "humanReview": {"required": false, "reasons": []},
+  "metrics": {"review.round": 1, "review.lenses": 4, "review.findings_reported": 7, "review.findings_merged": 1, "review.findings_accepted": 3, "review.findings_rejected": 3, "review.confidence": 88, "review.audits_missing": 0, "review.escalations": 0}
+}

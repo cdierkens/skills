@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:c2220916a5c0dd5344155074469a947e2846243a",
+  "subject": "ticket #51",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated full 40-character commit 4c9f926 on branch feat/51-lifecycle-diagrams in the isolated worktree; the reviewed code is 3e34bde plus the review-fix commits 74eba4f and 7670bf6 and a test-only 4c9f926."
+    },
+    {
+      "id": "command-pnpm-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0 at 4c9f926: lint, typecheck, site typecheck, docs:build, 22 test files and 184 tests, ESLint rule test, build, validate (15 skills, 0 drafts, 4 deprecated), catalog check, and check:generated over skills drafts site/public/diagrams."
+    },
+    {
+      "id": "command-docs-diagram",
+      "status": "pass",
+      "evidence": "pnpm docs:diagram exited 0 and git status --porcelain -- site/public/diagrams stayed empty; the single lifecycle SVG is byte-identical to its committed form."
+    },
+    {
+      "id": "command-focused-vitest",
+      "status": "pass",
+      "evidence": "pnpm vitest run src/core/loop-diagram-motion.test.ts src/core/docs-site.test.ts passed 28 tests."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "One shared figure renders on Home, Workflow, and FAQ with the exact alt and caption, and a readable compact state diagram at natural size."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "The reveal loops: headless Chrome captures show a partial state early, an end-of-cycle frame at 8.3s (second cycle), and the complete diagram under reduced motion (pixel-identical to the fully revealed state). Cycle is 4190ms with a 2000ms pause and 200ms fade-out."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Layout measured over CDP: Home at 1280 is two columns 438px + 586px; at 1024 and 390 it is one column; no horizontal overflow at any width. FAQ at 390 gives a 390px figure box (full-bleed) whose 404px SVG renders at 372/404 = 92.1%, matching the plan; at 1024 it is 100%."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Diagram rules match docs/SDLC.md: eight stages with stage labels (line 167), escalation to the human, fix-and-check cap 3 (line 105), and follow-up closure."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "The workflow flowchart and sdlc-workflow.svg are retired with no current-state references outside tests; README and the release contract describe the single lifecycle asset."
+    },
+    {
+      "id": "manual-qa",
+      "status": "not_run",
+      "evidence": "Browser evidence is recorded in the ticket: loop captures, reduced motion, three-width layout measurements, readable labels, exact alt and caption, and SDLC rule accuracy. Human confirmation of the Manual QA checklist is still required before these items count as passed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The mobile figure scale is measured on the SVG content box: a 390px figure with 0.5rem padding and a 1px border gives 372px for the 404px SVG.",
+      "impact": "low",
+      "validation": "CDP reports the img box at 390px and no overflow; the arithmetic gives 92.1%."
+    }
+  ],
+  "openQuestions": [
+    "Human confirmation of the two ticket Manual QA checklist items."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Automated validation passed at 4c9f926 with no missing audits, and browser measurements cover loop, reduced motion, and three widths. Safari and Firefox are unverified, the 24h style human QA confirmation is pending, and Linux SVG determinism is unexercised. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Ticket Manual QA checklist confirmation"
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 4,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 88,
+    "verify.audits_missing": 0
+  }
+}
