@@ -75,10 +75,10 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("Link and check"),
       h.pre(
-        h.code("pnpm dev link\npnpm dev link --check\npnpm dev validate"),
+        h.code("pnpm dev link\npnpm dev link --check\npnpm dev worktree --check\npnpm dev validate"),
       ),
       h.p(
-        "pnpm dev link creates one symlink per shipped skill ID in the default targets. pnpm dev link --check is a local-only read-only diagnostic and is not run by pnpm check or CI.",
+        "pnpm dev link creates one symlink per shipped skill ID in the default targets. pnpm dev link --check is a local-only read-only diagnostic and is not run by pnpm check or CI. pnpm dev worktree --check is a local-only read-only worktree audit. It checks the main checkout branch and dirt, the .worktrees/ root or a literal Worktree root: <relative-path> override in AGENTS.md, linked worktrees, exact docs/reports/*.report.json report artifacts, and global shipped-skill links pointing into worktrees. Clean, dirty, locked, and merged worktree states and exact untracked report artifacts are informational and exit 0; off-default branch, tracked or unrelated dirt, invalid or unignored root, nonstandard, missing, or unreadable worktrees, unreadable link targets or skills, and links into worktrees fail and exit 1. Read errors and usage errors go to stderr. It accepts --target <name> and is not run by pnpm check or CI.",
       ),
     ),
     h.section.children(

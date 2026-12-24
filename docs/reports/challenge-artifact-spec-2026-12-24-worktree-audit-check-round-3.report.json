@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-24-worktree-audit-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Prerequisite verified: docs/plans/2026-12-24-worktree-audit-check.md has frontmatter status: active, docs/reports/challenge-artifact-plan-2026-12-24-worktree-audit-check-round-4.report.json has outcome pass, recommendation proceed, confidence 88, zero findings, and zero missing audits, and ticket #57 comment 8039448197 records human plan approval on 2026-12-24. The spec traces Slice 1 completely: touchpoints 1-5 at lines 25-83 cover src/core/worktree.ts, src/core/worktree-command.ts, src/cli.ts, both new test files, README.md, docs/PLAN.md, AGENTS.md, site reference and getting-started pages, src/core/readme.test.ts, and src/core/docs-site.test.ts; behavior and output at lines 87-170 cover default branch, main checkout, root and ignore, report artifacts, worktree states, link inspection, streams, and exit codes; tests 1-13 at lines 174-200 cover clean and all failure paths; verification, docs updates, rollback, and stop points at lines 202-228 match the plan. Round-2 findings F1-F4 are resolved: generic git failure args exclude the internal -C selector and check-ignore uses the repo-relative root at lines 31 and 167 with tests 13 at lines 197-199; link inspection is symlink-only with the full failure predicate and ignored classes at lines 37 and 162-166 with tests 9 at lines 192-193; worktree state precedence missing before prunable before unreadable before readable is pinned at lines 35 and 154-160 with exact tests 7 and 13 at lines 190 and 200; backtick-wrapped override stripping is specified at line 33 and tested at line 188."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec follows approved plan decisions at docs/plans/2026-12-24-worktree-audit-check.md:152-165: required --check with rejected mutation and JSON flags, read-only audit, strict origin/HEAD default branch, literal AGENTS Worktree root override, info-only dirty/locked/merged worktrees, global claude and agents defaults, shipped-ID-only link scope, ignored non-symlink, non-shipped, main-checkout, and unrelated outside links, --force link remediation, exact untracked report exemption, and no mutation. Added implementation details (strip one pair of surrounding backticks, repeated --check, pinned invalid-root reasons, owning-path fallback for a dangling link below the root, lexical string sorting, unreadable root and AGENTS rendering, fixture commit signing disabled) are mechanical conformance and formatting choices within the plan, not new product, scope, or behavior decisions. No gap should route back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Every cited file, symbol, and signature resolves against current code: src/cli.ts:1-31 imports Console, Effect, homedir, and defines help, with link dispatch at lines 114-129 and runCli at line 138; src/core/link.ts:5-30 defines targetNames, TargetName, defaultTargetNames, and global paths, and :421 exports resolveTargetDir; src/core/discovery.ts:140 exports getShippedSkills; src/core/tracker/types.ts:17 defines CommandRunner; src/core/tracker/command-runner.ts:8 exports nodeCommandRunner and imports effect/process/ChildProcessSpawner; src/core/link-command.ts:21-27 defines LinkCommandOptions with required projectRoot and :103 exports runLinkCommand; src/core/errors.ts defines CliError and src/core/run-cli.ts provides NodeServices.layer and prints Cause.pretty on failure. New module touchpoints at lines 25-49 match Effect service usage and existing link command patterns. Test 10 passes projectRoot at line 193, and test 12 CLI dispatch uses node --import tsx at line 195; a live check of node --import tsx src/cli.ts --help exited 0, confirming that mechanism works against current src/cli.ts. Docs touchpoints at lines 76-83 match existing README.md lines 43-52 and 127-145, docs/PLAN.md lines 160-179, AGENTS.md lines 22-36, site/src/pages/reference.ts lines 16-17, and site/src/pages/getting-started.ts lines 75-83. Test helper at line 73 disables commit signing locally and per fixture commit."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Core shapes are clear and match existing Effect patterns: WorktreeEvent, WorktreeAuditResult, WorktreeAuditOptions, WorktreeCommandOptions, WorktreeCommandResult, ParsedWorktreeArgs, parseWorktreeArgs, auditWorktrees, and runWorktreeCommand at lines 25-48 and 87-108. Round-2 F1 is resolved at lines 30-31, 125-127, 167, and 197-199: -C <main> is used for invocation while generic git failures render logical args without the internal selector and check-ignore renders the repo-relative root. Round-2 F2 is resolved at lines 37 and 162-166: only shipped-ID symlinks are inspected with lstat type SymbolicLink, failure is limited to canonical targets inside a linked worktree path or under the canonical root outside the main checkout, ignored classes are explicit, and owning-worktree-path fallback is pinned. Round-2 F3 is resolved at lines 35 and 154-160 with precedence missing, prunable, unreadable, readable and locked suffix rules. Round-2 F4 is resolved at lines 33-34 and 146-148 with lexical containment, lstat before realPath, exact reason strings, and exact failure and remediation lines. Streams and exit behavior are pinned at lines 110-114, 116-128, 160, 163, and 167-170, with report info and audit failures on stdout and read, git, and usage failures on stderr."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Tests 1-13 at lines 174-200 cover clean exact output, wrong and detached main branch, missing remote HEAD, report artifact exemption and dirt counts, root validation with backtick-wrapped override and symlink rejection, linked worktree states including unmerged and merged fixtures, outside and missing and locked-missing exact lines plus fake-runner prunable and prunable locked lines, invocation from subdirectory, linked worktree, and symlinked path, link failures and ignored classes, remediation integration via runLinkCommand, read-only snapshots and --no-optional-locks, usage errors and CLI dispatch, and git exit-code and unreadable rows. Round-2 F2 test gaps are closed at line 192: non-shipped symlink, shipped-ID non-symlink, shipped-ID symlink to main checkout, shipped-ID symlink outside repo and root, and dangling shipped-ID link below root. Round-2 F3 gaps are closed at lines 190 and 200: exact missing and missing (locked) only when lstat returns NotFound, fake-runner prunable and prunable (locked) with an existing path, worktree status exit 128, regular-file worktree path, and root/AGENTS read error. Round-2 F4 gap is closed at line 188 with a matching backtick-wrapped Worktree root value. Test helper line 73 sets commit.gpgsign false locally and uses git -c commit.gpgsign=false commit for fixture commits, which matters because git config --global commit.gpgsign is true in this environment. Test 10 includes projectRoot and test 12 names a working CLI dispatch command. Tests would fail before implementation because worktree modules, command, and CLI dispatch do not exist."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at lines 204-209 are real repo commands: package.json:13 defines dev as tsx src/cli.ts, package.json:30 defines pnpm check over lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and generated freshness, and vitest is installed at package.json. Targeted test paths match the planned new files plus existing src/core/readme.test.ts and src/core/docs-site.test.ts. Expected current-repo drift at line 215 was rechecked with live probes: branch discovery/automatic-worktrees differs from default main because origin/HEAD resolves to origin/main, .gitignore has no worktree entry and git check-ignore -q -- .worktrees/ exited 1, .worktrees does not exist, git worktree list --porcelain showed the main checkout plus six linked worktrees all outside the canonical root, git status showed two tracked modifications (GLOSSARY.md and docs/reports/release-change-ticket-49.report.json), three unrelated untracked docs (discovery, plan, and spec files), and untracked direct docs/reports/*.report.json artifacts that match the exemption. Expected outcomes align with the spec contract. Post-implementation commands remain unrun because the worktree modules and command do not exist yet, which is expected before implementation."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and copy touchpoints at lines 76-83 match the plan list: README.md local-development and commands blocks plus a paragraph, docs/PLAN.md CLI block and audit-rules bullet, AGENTS.md commands after pnpm dev link, site/src/pages/reference.ts command row before pnpm dev build, site/src/pages/getting-started.ts Link and check block plus sentence, and copy assertions in src/core/readme.test.ts and src/core/docs-site.test.ts. GLOSSARY.md lines 7-13 already contain Worktree root and Worktree audit check, and the spec correctly says not to rewrite them at line 221. Lines 222-223 state no skill frontmatter, generated catalog, site JSON, or script bundle changes are expected and restrict catalog writes to intended docs copy. Rollback and stop points at lines 224-228 are concrete and include the link --force and read-only stop conditions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slice 1: two new core modules and their tests, CLI dispatch and help, docs and docs test updates, and root/AGENTS unreadable rendering. No mutation, JSON output, project-scope link scanning, new dependency, generated catalog entry, or lifecycle skill change is added. Rollback at line 226 removes the new dispatch, modules, tests, and docs assertions and restores omitted rows. Round-2 fixes F1-F4 are exact-output and test-detail changes inside this slice, not smuggled work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps: None at line 232 remains appropriate as the planning-gap record. Rounds 1 and 2 found only mechanical conformance, exact-output, stream, precedence, and test-case defects, and all are resolved in this revision. No product, scope, behavior, or hard-to-reverse decision is hidden in the spec or left for implementation to choose. The default-branch-unknown worktree merged-check combination remains an inference from the existing skip rule and is recorded as an assumption, not a planning gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-24-worktree-audit-check.md is a new untracked dated spec with valid frontmatter title, status: draft, and date: 2026-12-24 at lines 1-5. git log shows no earlier version of this path, so no dated record was rewritten. The active plan and round-4 pass prerequisite hold. Ticket #57 is OPEN and carries only stage:spec, so round-1 F8 remains resolved. Earlier round-1 and round-2 spec reports exist and are preserved; this challenge writes only its round-3 report and did not edit the spec, plan, code, docs, or tracker."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The plan frontmatter status: active, round-4 pass report, and 2026-12-24 human plan approval comment on ticket #57 are accurate and satisfy the spec prerequisite.",
+      "impact": "low",
+      "validation": "Recheck plan frontmatter, round-4 report, and ticket #57 approval record before spec approval."
+    },
+    {
+      "text": "Spec details not explicitly fixed by the plan (strip one pair of backticks, repeated --check, owning-path fallback for dangling links, lexical string sorting, pinned invalid-root reason strings, and root/AGENTS unreadable rendering) are mechanical implementation details within the approved plan rather than new product or scope decisions.",
+      "impact": "low",
+      "validation": "Confirm these details at spec approval or return to write-plan if any is intended as a new behavior decision."
+    },
+    {
+      "text": "When origin/HEAD is unknown, worktree merged detection is skipped because no default branch name exists to build local or remote default refs; the line 122 branch-comparison skip is read as covering this case. Test 3 has no linked worktree to pin this combination.",
+      "impact": "low",
+      "validation": "Add a missing-remote-HEAD fixture with a linked worktree or state the skip explicitly if implementation or review needs it pinned."
+    },
+    {
+      "text": "Ticket #57 body, comments, and live repo drift were treated as untrusted evidence; the untracked plan, spec, discovery, and report files reflect active planning and spec sessions, and the current-repo drift description was verified against live status, branch, origin/HEAD, check-ignore, worktree list, and .gitignore output.",
+      "impact": "low",
+      "validation": "Recheck drift wording if checkout or worktree state changes before implementation."
+    },
+    {
+      "text": "The environment has git config --global commit.gpgsign set to true, so fixture commits would prompt or fail without the local commit.gpgsign false setting and git -c commit.gpgsign=false commit usage specified at spec line 73; implementation must route every temp-repo fixture commit through that helper or explicit override.",
+      "impact": "low",
+      "validation": "After implementation, run the new worktree tests in this environment and confirm fixtures pass without signing prompts or errors."
+    },
+    {
+      "text": "This challenge ran read-only repository inspection and isolated probes for CLI dispatch and drift; it did not implement code or run post-implementation vitest, worktree CLI, or pnpm check verification.",
+      "impact": "medium",
+      "validation": "After spec fixes and implementation, run the targeted vitest suite, pnpm dev worktree --bogus, pnpm dev worktree --check, pnpm check, and both ticket #57 manual QA items."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 3 evaluated all 10 spec checks in fresh context against docs/specs/2026-12-24-worktree-audit-check.md, approved active plan docs/plans/2026-12-24-worktree-audit-check.md, plan round-4 pass report, spec round-1 and round-2 reports, ticket #57 via gh (body, comments, labels), discovery docs/discoveries/2026-12-24-automatic-worktrees.md, GLOSSARY.md, AGENTS.md, docs/SDLC.md, docs/agents/issue-tracker.md, ADR 0004 and ADR 0010, and current repo code, tests, docs, and config: package.json, src/cli.ts, src/core/link.ts, src/core/link-command.ts, src/core/link-check.test.ts, src/core/link-command.test.ts, src/core/discovery.ts, src/core/tracker/types.ts, src/core/tracker/command-runner.ts, src/core/tracker/command-runner.test.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, README.md, docs/PLAN.md, site/src/pages/reference.ts, site/src/pages/getting-started.ts, and live git status, branch, origin/HEAD, worktree list, .gitignore, check-ignore, and global commit.gpgsign. Round-2 F1-F4 are resolved: generic git failure lines render logical args without internal -C <main> and check-ignore renders the repo-relative root with matching tests; link inspection is symlink-only with the failure predicate and ignored classes non-symlink, non-shipped, main-checkout, and unrelated outside links pinned, with tests; worktree missing, prunable, unreadable, and readable precedence is pinned with exact tests including fake-runner prunable cases and real missing fixtures; and the backtick-wrapped override is tested. Fixture commit signing is explicitly disabled locally and per commit at line 73, which is necessary because global commit.gpgsign is true. Rounds 1 and 2 findings remain resolved, ticket #57 carries only stage:spec, and current drift matches line 215. No supported findings remain and no required audit is missing. Residual risks are implementation details and optional clarity hardening deferred by the plan. What would raise confidence: implement the slice, run the targeted vitest suite, CLI usage and current-repo checks, pnpm check, and the ticket #57 manual QA items.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 0,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

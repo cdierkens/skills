@@ -310,6 +310,7 @@ describe("docs site", () => {
       "pnpm install",
       "pnpm dev link",
       "pnpm dev link --check",
+      "pnpm dev worktree --check",
       "pnpm dev validate",
       "npx skills add cdierkens/skills",
       "npx skills add -g cdierkens/skills",
@@ -368,6 +369,13 @@ describe("docs site", () => {
       "Success check",
       "Default targets: claude and agents.",
       "Optional targets: opencode, copilot, cursor, gemini, and codex-legacy.",
+      ".worktrees/",
+      "Worktree root: &lt;relative-path&gt;",
+      "read-only worktree audit",
+      "informational and exit 0",
+      "fail and exit 1",
+      "usage errors go to stderr",
+      "global shipped-skill links",
     ]) {
       expect(html).toContain(text);
     }
@@ -720,6 +728,8 @@ describe("docs site", () => {
       "pnpm dev catalog --check",
       "pnpm dev link",
       "pnpm dev link --check",
+      "pnpm dev worktree --check [--target &lt;name&gt;]...",
+      "Read-only audit of main checkout branch and dirt, worktree root, linked worktrees, report artifacts, and global skill links pointing into worktrees.",
       "pnpm docs:dev",
       "pnpm docs:build",
       "npx skills add cdierkens/skills",

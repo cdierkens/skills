@@ -46,10 +46,11 @@ cd skills
 pnpm install
 pnpm dev link
 pnpm dev link --check
+pnpm dev worktree --check
 pnpm dev validate
 ```
 
-`pnpm dev link` creates one symlink per shipped skill ID in the default `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`) targets. `pnpm dev link --check` is a local-only read-only diagnostic and is not run by `pnpm check` or CI. Run `pnpm dev validate` to validate skill files, frontmatter, links, eval scenarios, and script mappings.
+`pnpm dev link` creates one symlink per shipped skill ID in the default `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`) targets. `pnpm dev link --check` is a local-only read-only diagnostic and is not run by `pnpm check` or CI. `pnpm dev worktree --check` is a local-only read-only worktree audit of the main checkout branch and dirt, the `.worktrees/` root or a literal `Worktree root: <relative-path>` override in `AGENTS.md`, linked worktrees, exact `docs/reports/*.report.json` report artifacts, and global shipped-skill links pointing into worktrees. Clean, dirty, locked, and merged worktree state and exact untracked report artifacts are informational and exit 0; off-default main checkout branch, tracked or unrelated dirt, invalid or unignored root, nonstandard, missing, or unreadable worktrees, unreadable link targets or shipped skills, and links into worktrees fail and exit 1. Read errors and usage errors go to stderr. It accepts `--target <name>` and is not run by `pnpm check` or CI. Run `pnpm dev validate` to validate skill files, frontmatter, links, eval scenarios, and script mappings.
 
 ## Skills
 
@@ -134,6 +135,7 @@ pnpm dev catalog --write
 pnpm dev catalog --check
 pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]
 pnpm dev link --check
+pnpm dev worktree --check [--target <name>]...
 pnpm docs:diagram
 pnpm docs:dev
 pnpm docs:build
@@ -160,7 +162,7 @@ pnpm check
 
 ## Docs site and deployment
 
-The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). The docs site lives in `site/` and uses Effect UI with Vite static prerender. Run `pnpm docs:dev` for local preview and `pnpm docs:build` to write static HTML for all six pages into `site/dist`; neither command needs a backend or Cloudflare credentials. `pnpm run typecheck:site` typechecks the site TypeScript, Vite config, and root Alchemy stack.
+The canonical public docs URL is [https://skills.dierkens.dev](https://skills.dierkens.dev). The docs site lives in `site/` and uses Effect UI with Vite static prerender. Run `pnpm docs:dev` for local preview and `pnpm docs:build` to write static HTML for all seven pages into `site/dist`; neither command needs a backend or Cloudflare credentials. `pnpm run typecheck:site` typechecks the site TypeScript, Vite config, and root Alchemy stack.
 
 Canonical URL, root base path `/`, and the GitHub repository URL used for internal doc links live in `site/src/config.ts`. Changing the canonical URL later means editing that config and the README URL. Catalog regeneration writes both the README block above from shipped skills and `site/src/generated/skills.json` with shipped entries plus `deprecatedCount` from shared discovery, and the site Skills page reads that generated data.
 

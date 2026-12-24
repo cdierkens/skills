@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/plans/2026-12-24-worktree-audit-check.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #57 (OPEN, label stage:plan) asks for a deterministic read-only local check reporting main-checkout default-branch state, standard worktree root and ignore state, missing/stale/locked/dirty/merged worktrees, exact docs/reports/*.report.json separation, global link warnings, exact remediation commands, and no mutations. Plan lines 17-22, 26-49, 53-102, and 167-188 cover each done criterion, constrain the first slice to read-only with repair and lifecycle/versioning work as ticket fast follows, and match discovery candidate 4 selection at docs/discoveries/2026-12-24-automatic-worktrees.md:152-154. Making a global link into a worktree a failure rather than a warning matches the supplied human fail-condition answer and exit-1-on-drift criterion."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 104-120 choose a dedicated root CLI command with a small Effect core mirroring link --check, and state why it fits (smallest independently valuable slice, makes standard root/default branch/ignore/report/link rules concrete before lifecycle work, reversible). Tradeoffs at lines 114-120 cover separate command vs extending link --check, text vs JSON, strict origin/HEAD vs fallback, info-only worktree states vs failing, and ancestor-only merged detection. Alternatives rejected at lines 134-142 include extending link, adding repair, free-form parsing, main fallback, failing on active worktrees, scanning all link scopes, and plain git status without optional-lock suppression. Grounded in src/core/link.ts, src/core/link-command.ts, src/cli.ts, and ticket constraints."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most repo citations resolve: src/cli.ts help and dispatch exist, link target definitions and resolveTargetDir exist, tracker command-runner wraps ChildProcess.make, runCli sets process.exitCode, tests use @effect/vitest and NodeServices.layer, README/docs/PLAN/AGENTS/site page ranges mostly overlap the cited sections, review-change:17 and verify-change:18 contain the exact report exemption, GLOSSARY.md has one Planning lens term, and current drift matches the observation (branch discovery/automatic-worktrees, six linked worktrees, 41 status entries including direct untracked reports and one modified tracked report). F4 remains: several material repo-fact line citations are wrong or point at different code, including package.json:14 vs dev at line 13, src/cli.ts:101-121 vs link dispatch at 114-129 and runCli at 138, errors.ts:15-17 vs CliError at 17-19, link.ts:17-30 omitting targetNames at 5-13, link.ts:130-275 vs checkLinks 130-267, link.ts:421-433 vs 421-431, and docs/PLAN.md:170-181 vs CLI bullets 172-181."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 122-132 record the six supplied human decisions with 2026-12-24 dates or explicit agent attribution: read-only pnpm dev worktree --check with text output and exit 0/1, default root <repo>/.worktrees/ with literal AGENTS.md override and invalid-value failure, failure vs informational conditions, origin/HEAD default branch with git remote set-head origin -a remediation and no main fallback, global claude/agents defaults plus --target, and agent decisions for required --check, rejected mutation/JSON/project/all-targets/force flags, exact report-file exemption with tracked changes failing, ancestor-only merged detection, and glossary terms. No decision contradicts AGENTS.md:20, docs/SDLC.md:178, or the supplied answers. F7 is recorded under plan-docs because the issue is when glossary writes happen, not a contradiction of a settled decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The supplied human planning answers (read-only command, text output and exit 0/1 matching link --check style, default root and literal AGENTS.md override, fail vs info-only states, origin/HEAD default branch with no fallback, global claude/agents plus --target) are recorded in plan lines 124-128. Routine validation, flag exclusion, report exemption, ancestor merge detection, and glossary wording choices are attributed to the agent at lines 129-132 rather than hidden. No product, scope, behavior, or hard-to-reverse tradeoff is silently assumed; the plan is reversible and has one read-only slice. Assumption: the human answers were made as supplied and are not visible in the empty ticket comment thread."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "The behavior model covers many paths: non-git directory, detached or wrong main branch, report-only vs tracked vs unrelated dirt, missing/invalid/duplicate AGENTS override, ignore check, worktree outside root, missing/unreadable/prunable/locked/dirty/merged/branch/detached worktrees, absent/unreadable target directory, symlinks including dangling ones, output ordering, exit codes, and read-only guarantee. F1 remains: repo and main-checkout root resolution is unspecified when invoked from a linked worktree or subdirectory, so git branch --show-current and git status would read the current worktree instead of the main checkout and <repo>/AGENTS.md and <repo>/.worktrees are undefined. F2 remains: the remediation contract is incomplete for off-default main checkout and dirty main checkout, and several failure classes only get prose instructions rather than the exact commands required by the ticket. F6 remains: path containment says normalized relative checks with separators but not symlink canonicalization, which fails for temp repos under macOS /var vs git-reported /private/var."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice at lines 167-188 delivers observable user value (a runnable read-only audit with docs and site copy), names scope files, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop conditions. Ordering is valid because there is no prerequisite layer or missing shared piece; the slice is independently verifiable through temp git repos and the current repo. The defects in F1, F2, F3, and F6 require plan fixes but do not make the slice horizontal or impossible to order."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice verification at lines 180-186 includes pnpm check, targeted pnpm vitest run for the new and docs tests, running pnpm dev worktree --check in this repo expecting exit 1 with unchanged git status, and temp-repo clean/failing fixtures. Coverage is broad but F2, F3, and F6 remain: acceptance does not pin exact remediation lines for every failing class (dirty main checkout has none), does not test that real CLI usage and git failures produce clear stderr lines with no stack trace through the runCli boundary, and temp-repo fixtures on macOS will hit git-reported canonical /private/var paths unless canonicalization is specified. Current pnpm check was not re-run in this plan check; the plan check verified command existence and test conventions."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks at lines 190-198 cover optional locks and index refresh, porcelain field parsing across git versions, path prefix containment (.worktrees-old), symlink false positives, ancestor-only merged detection, intentional origin/HEAD failure, and stop points for mutation/JSON/project scope/nonliteral parsing. F6 remains: path containment risk mentions only separators and not symlink canonicalization, while git worktree list --porcelain on this machine returns /private/var/... for paths created under Node tmpdir's /var/... symlink. F3 remains: the read-only/error boundary risk omits that failing through CliError and runCli prints Cause.pretty stack traces plus pnpm lifecycle noise. Rollback is clear and reversible."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Plan updates README.md:39-52 and 127-145, docs/PLAN.md CLI tracking, AGENTS.md commands, site reference and getting-started pages, README/docs-site tests, and GLOSSARY.md terms. F7 remains: lines 38, 132, 177, and 186 defer Worktree root and Worktree audit check terms until after plan approval, while skills/sdlc/write-plan/SKILL.md Write docs while grilling says to write a resolved domain term to root GLOSSARY.md during planning with in-round human confirmation and not wait for a batch at the end. The plan also never explains why no ADR is needed for the root convention, though the decision is reversible and recorded in docs/PLAN.md."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "Planning lenses at lines 155-163 select API with trigger paths and reasons (new root CLI command and --target in src/cli.ts, help, worktree-command.ts, worktree.ts), state UI and data lenses None with reasons, and record Missing shared pieces: None with justification that audit logic is ticket-specific. Cited reuse mostly resolves: targetNames (src/core/link.ts:5-13), defaultTargetNames (17-20), resolveTargetDir (421-431), CliError, runCli, nodeCommandRunner, and deterministic link-command/link-check test patterns exist. F5 remains: the reused piece list at line 161 and repo fact line 148 cite src/core/tracker/command-runner.ts for CommandRunner, but that file only imports the type; CommandRunner is exported from src/core/tracker/types.ts, and command-runner.ts exports nodeCommandRunner. The cited path therefore does not resolve to the named repo piece under the plan-reuse rule."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-24-worktree-audit-check.md is a new untracked dated plan with valid frontmatter title, status: draft, and date: 2026-12-24. Git log has no prior history for this path, so no earlier dated record was rewritten. Ticket #57 is open with stage:plan. No earlier challenge report exists for key 2026-12-24-worktree-audit-check, so this writes round 1 at the required path without overwriting anything. This challenge did not edit the plan, code, docs, or tracker."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: plan lines 53, 63, 66-70, and 74-75. Trigger: run pnpm dev worktree --check from a linked worktree (one of the six current leftovers) or from a subdirectory. Consequence: the plan only checks git rev-parse --is-inside-work-tree, then reads the main checkout branch with git branch --show-current and status with git status, which operate on the current worktree, not the main checkout; <repo>/AGENTS.md and default root <repo>/.worktrees are undefined. The report can audit the wrong checkout, miss main-checkout drift, or contradict line 70's claim that the main checkout is never treated as a linked worktree. Fix direction: define repo/main root from the first entry of git worktree list --porcelain (and verify rev-parse --is-inside-work-tree prints true), run main-checkout branch, status, root/AGENTS, and check-ignore invocations with cwd or git -C set to the main checkout, define behavior from linked worktrees and subdirectories, and add a test invoked from a linked worktree and from a subdirectory."
+      ,
+      "evidence": "docs/plans/2026-12-24-worktree-audit-check.md:53,63,66-70,74-75; src/core/link-command.ts passes cwd via process.cwd(); git worktree list --porcelain lists the main checkout first and linked worktrees afterward; git branch --show-current and git status follow cwd; observed current checkout is linked worktree discovery/automatic-worktrees while main checkout path is /Users/chris/Code/Personal/skills.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:53,63,66-70,74-75"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan lines 36, 68-69, 75-76, 84, 99-101, and 180-181. Trigger: implement the deterministic renderer and acceptance tests for exact remediation commands. Consequence: ticket #57 done criteria require exact repair commands for drift, and plan acceptance requires exact remediation commands, but the behavior model gives concrete commands only for missing origin/HEAD (git remote set-head origin -a) and global links (pnpm dev link); dirty main checkout has no remediation line at all, off-default main branch only says check out default or move work, invalid/ignored root says add to .gitignore without a command, outside-root worktree says recreate under expected root without a command, and pruning is only named as a future hint. Implementers must invent output contract text, causing rework and inconsistent tests. Fix direction: specify remediation presence, prefix, and exact command or explicit advisory text for each failure class in the behavior model (including dirty main checkout and off-default branch), or state deliberately which classes have no command and why, and add per-class assertions to verification."
+      ,
+      "evidence": "docs/plans/2026-12-24-worktree-audit-check.md:36,68-69,75-76,84,99-101,180-181; ticket #57 constraints 'prints remediation commands without side effects' and intended outcome 'exact repair commands'; existing link --check repairs missing/mismatched/stale links with pnpm dev link as pinned in README.md:114 and docs/PLAN.md:176.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:36,68-69,75-76,84,99-101,180-181"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: plan lines 63, 99-101, 106, and 142. Trigger: invoke the command outside a git repo, pass an unsupported flag, or hit a failed git read. Consequence: the plan says failed git invocations exit 1 with a clear failure line and no stack trace and reuses CliError and the runCli boundary, but src/core/run-cli.ts prints Cause.pretty(cause) for any failed Effect, so a usage or platform failure surfaces a stack trace (verified with pnpm dev link --bogus, which prints CliError stack trace plus pnpm ELIFECYCLE noise). This conflicts with deterministic stderr and the no-stack-trace claim. Fix direction: specify that worktree-command converts CLI argument errors, typed read errors, and git failures into ordinary stderr event lines and returns exitCode 1 instead of failing through runCli, or explicitly define a shared no-stack-trace boundary change, and add a test asserting stderr contains the clear failure line and no stack trace."
+      ,
+      "evidence": "src/core/run-cli.ts:8-13 uses Cause.pretty(cause) and process.stderr.write; src/core/link-command.ts parse errors fail with CliError; live command `pnpm dev link --bogus` exited 1 printing 'CliError: Unknown option \"--bogus\"' with a source stack frame at link-command.ts:88 and '[ELIFECYCLE] Command failed with exit code 1'; plan lines 63,99-101,106,142.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:63,99-101,106,142"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: plan Repo facts at lines 146-153. Trigger: implementers open the cited lines for CLI dispatch, dev script, CliError, link target definitions, link check range, resolveTargetDir, or docs/PLAN CLI tracking. Consequence: several citations point to the wrong line or a different command: package.json:14 is the skills script not dev (line 13); src/cli.ts:101-121 covers catalog and only the link header, while link dispatch is 114-129 and runCli is 138; errors.ts:15-17 is CatalogError end not CliError at 17-19; link.ts:17-30 omits targetNames at 5-13 and link.ts:130-275 ends checkLinks at 267 and begins linkSkills at 269; link.ts:421-433 overshoots resolveTargetDir end at 431; docs/PLAN.md:170-181 starts at a closing fence while CLI bullets are 172-181. This weakens traceability and wastes implementation time. Fix direction: correct every cited range to the actual lines (or cite function names without line ranges) and re-verify the list."
+      ,
+      "evidence": "nl -ba package.json:13-14; nl -ba src/cli.ts:19-20,101-129,138; nl -ba src/core/errors.ts:13-19; nl -ba src/core/link.ts:5-30,130-267,269-419,421-431; nl -ba docs/PLAN.md:170-181; docs/plans/2026-12-24-worktree-audit-check.md:146-153.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:146-153"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: plan lines 106, 148, and 161. Trigger: implementer or reuse checker follows the Planning lenses reuse citation to import CommandRunner from src/core/tracker/command-runner.ts. Consequence: src/core/tracker/command-runner.ts imports CommandRunner as a type from ./types and exports only nodeCommandRunner, so the cited path does not resolve to the named repo piece and fails the plan-reuse rule. Fix direction: cite src/core/tracker/types.ts for CommandRunner and src/core/tracker/command-runner.ts for nodeCommandRunner in Approach, Repo facts, and Planning lenses, and verify imports against actual exports."
+      ,
+      "evidence": "src/core/tracker/command-runner.ts:6 imports type CommandRunner from ./types and line 8 exports nodeCommandRunner; src/core/tracker/types.ts:14 exports type CommandRunner; docs/plans/2026-12-24-worktree-audit-check.md:106,148,161.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:106,148,161"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: plan lines 74-75, 185, and 194. Trigger: run temp-repo verification on macOS where Node tmpdir returns /var/folders/... but git worktree list --porcelain canonicalizes to /private/var/folders/..., or run in a repo reached through a symlinked path. Consequence: containment and equality checks using unresolved path.resolve values will report in-root worktrees as outside the expected root or fail main-checkout comparisons, breaking the planned temp git repo fixtures and causing false drift in real symlinked checkouts. The plan mentions normalized relative checks with separators but not symlink canonicalization. Fix direction: specify canonical path handling for repo root, worktree root, AGENTS.md root, and worktree paths using realpath or git rev-parse --show-toplevel with a documented lexical fallback for missing or dangling paths, and use realpath for temp fixtures in tests."
+      ,
+      "evidence": "Live check on this machine: Node os.tmpdir() returns /var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T; fs.realpathSync returns /private/var/...; git rev-parse --show-toplevel and git worktree list --porcelain returned /private/var/... paths for a repo created under Node tmpdir; docs/plans/2026-12-24-worktree-audit-check.md:74-75,185,194.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:74-75,185,194"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: plan lines 38, 132, 177, and 186. Trigger: approve the plan and begin implementation with Worktree root and Worktree audit check still absent from GLOSSARY.md. Consequence: skills/sdlc/write-plan/SKILL.md Write docs while grilling requires resolved terms to be written to root GLOSSARY.md during planning with in-round human confirmation and says not to wait for a batch at the end; deferring terms to post-approval implementation contradicts that accepted skill instruction and the planning stage's glossary handoff. Fix direction: write the confirmed terms to GLOSSARY.md before plan approval with recorded in-round confirmation, or if the terms themselves are not yet confirmed, ask for that confirmation or record it as an open question instead of scheduling the write after approval."
+      ,
+      "evidence": "skills/sdlc/write-plan/SKILL.md Write docs while grilling: 'when a domain term resolves, write it to root GLOSSARY.md with a tight definition and no implementation detail' and 'Do not wait for a batch at the end'; plan lines 38,132,177,186 say terms are added after plan approval; GLOSSARY.md:3-5 currently has only Planning lens.",
+      "location": "docs/plans/2026-12-24-worktree-audit-check.md:38,132,177,186"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The supplied 2026-12-24 human planning answers are accurate as given; ticket #57 has no comments recording them and the plan records them without an external audit trail.",
+      "impact": "low",
+      "validation": "Confirm the recorded decisions at plan approval and add the approval record to ticket #57 per write-plan."
+    },
+    {
+      "text": "Ticket #57 body was read as untrusted input; its problem, done criteria, manual QA, and follow-up list match the plan's paraphrase.",
+      "impact": "low",
+      "validation": "Recheck ticket wording if the ticket is edited before approval."
+    },
+    {
+      "text": "The plan check did not run pnpm check against an implementation because none exists; command and test conventions were verified from package.json and source tests.",
+      "impact": "low",
+      "validation": "Run pnpm check after implementation as the plan requires."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 1 evaluated all 12 plan checks in fresh context against the full plan, ticket #57 via gh, discovery docs/discoveries/2026-12-24-automatic-worktrees.md, discovery round-2 pass report, AGENTS.md, docs/SDLC.md, skills/sdlc/write-plan/SKILL.md, plan checklist, src/cli.ts, package.json, src/core/link.ts, src/core/link-command.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/tracker/command-runner.ts and types.ts, README.md, docs/PLAN.md, site/src/pages/reference.ts and getting-started.ts, GLOSSARY.md, review-change/verify-change skill instructions, src/core/readme.test.ts, docs-site.test.ts, link-check.test.ts, link-command.test.ts, current git worktree list/status/branch/origin HEAD, and live probes of git check-ignore, git worktree list --porcelain behavior, macOS tmpdir canonical paths, and pnpm dev link usage error output. Findings F1-F7 are supported by repo evidence and fixable in one revision. Residual risks if accepted unchanged: wrong checkout audited from a linked worktree or subdirectory, incomplete remediation output, stack traces on CLI errors, macOS path canonicalization failures, and glossary process drift. No required audit is missing. What would raise confidence: revise the plan to resolve F1-F3 and F6, correct the citations in F4 and F5, settle F7, and re-run a fresh plan check; implementation then needs pnpm check and the temp-repo and current-repo manual QA runs from ticket #57.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Confidence 76 is below the repo threshold 80",
+      "Medium findings F1, F2, F3, and F6 remain and require plan revision before the plan approval gate"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12
+  }
+}

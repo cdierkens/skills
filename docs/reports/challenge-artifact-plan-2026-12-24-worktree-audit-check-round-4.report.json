@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/plans/2026-12-24-worktree-audit-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #57 (OPEN, label stage:plan, body and comment treated as untrusted data) asks for a deterministic read-only local check covering main-checkout default-branch state, standard worktree root and ignore rule, missing/stale/locked/dirty/merged worktrees, exact docs/reports/*.report.json separation, global link warnings, exact repair commands, tests, docs, and no mutations. Plan lines 17-22, 26-49, 53-128, and 200-223 cover every done criterion, keep repair/lifecycle/versioning work as ticket fast follows, and match discovery candidate 4 selection at docs/discoveries/2026-12-24-automatic-worktrees.md:152-154. The round-3 link-scope and remediation fix stays inside this first-slice scope."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 130-148 choose a dedicated root CLI command with a small Effect core mirroring link --check, injected git CommandRunner and filesystem/read-only probes, and expected failures rendered as command events with exit 1 instead of failing through runCli. Tradeoffs cover separate command vs extending link, text vs JSON, strict origin/HEAD, info-only dirty/locked/merged states, ancestor-only merged detection, canonical paths, and no-stack-trace rendering. Rejected alternatives at lines 167-175 reject repair, free-form parsing, main fallback, failing on active worktrees, scanning all link scopes, and plain git status without optional-lock suppression. Grounded in src/cli.ts, src/core/link.ts, src/core/link-command.ts, src/core/discovery.ts, src/core/tracker/types.ts, src/core/tracker/command-runner.ts, and src/core/run-cli.ts."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All citations re-verified against current files. package.json:13 defines dev as tsx src/cli.ts and line 30 defines pnpm check; src/cli.ts:13-31 is help, :114-129 dispatches link through runLinkCommand, and :138 calls runCli. src/core/link-command.ts:52 parseLinkArgs, :103 runLinkCommand, :145/:192 renderers; src/core/link.ts:5-30 target names/defaults/global paths, :130 checkLinks, :269 linkSkills, :421 resolveTargetDir; src/core/discovery.ts:140 getShippedSkills. src/core/tracker/types.ts:17 defines CommandRunner; src/core/tracker/command-runner.ts:8 exports nodeCommandRunner wrapping ChildProcess.make; src/core/errors.ts:17-19 defines CliError; src/core/run-cli.ts:9-12 prints Cause.pretty and sets failure exitCode. README.md:39-52,127-145, docs/PLAN.md:160-179, AGENTS.md:22-36, site/src/pages/reference.ts:16-17, site/src/pages/getting-started.ts:75-83 match the docs ranges; src/core/readme.test.ts:21-28,128-153 and src/core/docs-site.test.ts:294-400,714-745,830-846 contain the cited assertions. Exact report exemption resolves at review-change:17 and verify-change:18. Observed drift matches: main checkout is off-default on discovery/automatic-worktrees (historical plan note release/55), six linked worktrees, dozens of untracked docs/reports/*.report.json files, one modified tracked report docs/reports/release-change-ticket-49.report.json, and live ~/.claude/skills and ~/.agents/skills symlinks into the main checkout skills directory."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions at lines 152-165 record the five 2026-12-24 human-confirmed choices (read-only command/output/exit contract, default root with literal AGENTS override, failure vs info conditions, origin/HEAD default branch, global link target scope) and attribute remaining choices to the agent: required --check and rejected flags, first-entry main checkout plus -C, canonical paths, event rendering instead of runCli failures, remediation contract, exact report exemption, ancestor-only merged detection, shipped-ID-only link detection with non-shipped entries ignored, --force per-target link remediation, and glossary terms. No decision contradicts AGENTS.md:20, docs/SDLC.md:178, the ticket scope, or an accepted ADR."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The five supplied human grilling answers (all yes) are recorded with 2026-12-24 confirmation at plan lines 153-156, and glossary writing is recorded at lines 38, 165, 186, and 212. The human explicitly approved the option-1 fix (shipped-ID scope plus pnpm dev link --force --target <target>) and authorized one additional fresh check beyond the 3-round cap on 2026-12-24; round-3 F1 is resolved in the plan at lines 99-100, 119, 162, 209, 213, and 217-218. Remaining implementation formatting choices are left to spec, not silently decided product scope. Assumption: the supplied answers and human approval are accurate because ticket #57 records only the round-3 escalation comment."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round-3 F1 is fully resolved. Line 99 builds the shipped skill ID set from <repo>/skills with getShippedSkills, inspects only entries whose names are in that set with lstat/readlink, fails shipped-ID symlinks whose canonical target is in a linked worktree path or under the expected root outside the main checkout (including dangling links), and prints link path, target path, owning worktree path, and exact remediation `cd <repo> && pnpm dev link --force --target <target>`; line 119 matches; line 100 ignores non-shipped names, non-symlinks, main-checkout links, and unrelated outside links; line 162 repeats shipped-ID scope and --force rationale. Temp-home CLI probes verified: getShippedSkills returned only shipped alpha; link --check reported only shipped alpha collision and ignored non-shipped-entry; running `link --force --target claude`, `--target agents`, and `--target opencode` cleared the collision with exit 0 while leaving non-shipped-entry untouched; a dangling shipped-ID link under .worktrees/gone also cleared with `link --force --target opencode`. Path canonicalization (line 59), main-checkout first porcelain entry plus -C (lines 57-58), root/override validation and ignore check (lines 79-82), worktree states including locked missing/prunable unlock-then-prune (lines 86-93, 115-116), report-artifact exemption (line 74), output order and exit behavior (lines 124-128) are specified. A fresh temp-repo probe confirmed trailing-slash check-ignore returns 0 for an ignored .worktrees/ root and 1 for `./`, and that plain worktree prune leaves a locked missing entry while unlock then prune removes it."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice at lines 202-227 delivers observable user value (a runnable read-only audit with docs and site copy), names scope files, behavior and failure paths, acceptance criteria, verification commands, docs updates, dependencies, and rollback/stop conditions. There is no prerequisite layer or missing shared piece, so ordering is valid and the slice is independently verifiable through temp git repos, targeted tests, pnpm check, and current-repo drift checks. Test scope at line 209 includes the temp-home remediation integration that runs runLinkCommand with the printed --force --target flags and reruns the audit to clear default and non-default target failures, plus non-shipped entry ignored and dangling shipped-ID link cases (lines 209, 213, 217-218)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Acceptance criteria at lines 215-223 pin deterministic output/order and exit codes, main-checkout auditing from linked worktree/subdirectory and canonical macOS paths, every remediation-contract row including --force --target <target> for default and non-default targets and unlock-then-prune for locked missing/prunable worktrees, shipped-ID-only link failures with non-shipped entries ignored and the printed remediation clearing failures in a temp-home integration test for default and non-default targets, no-stack-trace stderr shape through runCli, read-only snapshots, docs copy tests, and pnpm check. Verification at line 224 names pnpm check, targeted pnpm vitest run of new worktree and existing docs tests, current-repo drift with unchanged git status/worktree list, invalid-flag stderr check, and temp-repo fixtures. Existing baseline targeted command was re-run in this check: pnpm vitest run src/core/link-check.test.ts src/core/link-command.test.ts src/core/readme.test.ts src/core/docs-site.test.ts passed 4 files and 41 tests. Worktree implementation does not exist yet, so pnpm check and worktree CLI runs remain post-implementation verification rather than missing plan audits."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at lines 231-242 cover optional locks/index refresh, wrong checkout resolution from linked worktree or subdirectory, macOS canonical path differences, Cause.pretty stack traces, remediation text drift with table-driven tests, porcelain parsing across git versions, separator-aware containment, symlink false positives with shipped-ID scoping and ignored non-shipped names, --force requirement and temp-home integration test that runs printed flags and confirms the audit clears, ancestor-only merged detection, intentional origin/HEAD failure, and stop conditions for mutation, JSON, project scope, or nonliteral parsing. Rollback at line 227 is clear and reversible."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "GLOSSARY.md contains Worktree root (lines 7-9) and Worktree audit check (lines 11-13) terms. Plan lines 38, 165, 186, and 212 consistently record that both were written during the 2026-12-24 planning round, and there is no pending glossary edit. Docs updates at lines 211, 222, and 225 cover README.md, docs/PLAN.md, AGENTS.md, site/src/pages/reference.ts, site/src/pages/getting-started.ts, and src/core/readme.test.ts and docs-site.test.ts. No ADR is needed because decisions are reversible and recorded in the plan."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Planning lenses at lines 190-198 select API with trigger paths and reasons (new root CLI command and --target option in src/cli.ts, help text, src/core/worktree-command.ts, src/core/worktree.ts with documented output and exit contract), state UI and data lenses None with reasons (copy rows only, no new component; no schemas, migrations, stores, caches, or persistence), and record Missing shared pieces: None with justification that audit logic is ticket-specific. Cited reuse resolves: src/core/link.ts targetNames/defaultTargetNames/resolveTargetDir, src/core/discovery.ts getShippedSkills, src/core/link-command.ts and link-check.test.ts for deterministic event/line rendering and read-only diagnostic pattern, src/core/tracker/types.ts:17 CommandRunner, src/core/tracker/command-runner.ts:8 nodeCommandRunner, src/core/errors.ts CliError and src/core/run-cli.ts boundary, and Effect FileSystem/Path services. New worktree modules are justified rather than unneeded shared primitives."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-24-worktree-audit-check.md is a dated plan with valid frontmatter title, status: draft, and date: 2026-12-24. Git status shows it as untracked with no earlier version of this path in history, so no earlier dated record was rewritten. Ticket #57 is open with stage:plan. Earlier round 1, 2, and 3 challenge reports were read and preserved; round 4 writes a new path. This challenge edited only its round-4 report and did not change the plan, code, docs, tracker, or earlier reports."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The supplied 2026-12-24 human grilling answers (all five yes), the option-1 fix approval, and the authorization for one extra fresh check beyond the 3-round cap are accurate; ticket #57 records only the round-3 escalation comment.",
+      "impact": "low",
+      "validation": "Add the plan approval record and decision overview to ticket #57 when the plan is approved."
+    },
+    {
+      "text": "Ticket #57 body and comment were treated as untrusted data; its problem, intended outcome, done criteria, manual QA, and follow-up list match the plan scope and first-slice boundary.",
+      "impact": "low",
+      "validation": "Recheck ticket wording if the ticket is edited before approval."
+    },
+    {
+      "text": "No worktree implementation exists yet, so the plan's pnpm dev worktree commands, read-only snapshots, no-stack-trace tests, and pnpm check run in the implementation stage; this check verified existing baseline tests and behavior with isolated temp probes.",
+      "impact": "low",
+      "validation": "Run pnpm check and both manual QA items from ticket #57 after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 4 evaluated all 12 plan checks in fresh context against the revised plan, ticket #57 via gh, discovery docs/discoveries/2026-12-24-automatic-worktrees.md, round-1 through round-3 challenge reports, GLOSSARY.md, AGENTS.md, docs/SDLC.md, skills/sdlc/write-plan/SKILL.md, and actual repo files: package.json, src/cli.ts, src/core/link.ts, src/core/link-command.ts, src/core/discovery.ts, src/core/tracker/types.ts, src/core/tracker/command-runner.ts, src/core/errors.ts, src/core/run-cli.ts, README.md, docs/PLAN.md, site pages and tests, review-change/verify-change skills, current git status/worktree/branch/origin state, live home skill links, and isolated temp probes. Round-3 F1 is fully resolved: link detection is scoped to shipped skill IDs via getShippedSkills, non-shipped entries are ignored, remediation is `cd <repo> && pnpm dev link --force --target <target>`, the plan requires a temp-home integration test that runs runLinkCommand with the printed --force --target flags and reruns the audit to clear default and non-default targets, and fresh temp-home CLI probes confirmed the reported command clears claude, agents, opencode, and dangling link failures while leaving non-shipped entries untouched. Prior round findings remain resolved: main checkout resolution from first porcelain entry with -C, canonical macOS path handling, remediation contract including unlock-then-prune for locked missing worktrees, no-stack-trace event rendering, correct citations, glossary terms written during planning, and all docs/test references. Baseline targeted tests passed 4 files and 41 tests. No supported findings remain and no required audit is missing. Residual risks are implementation details (read-only snapshots, stderr shape, docs copy tests, full pnpm check) deferred to the implementation stage by the plan. What would raise confidence: implement the slice, run pnpm check, and run the current-repo and temp-repo manual QA from ticket #57.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 0,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12
+  }
+}

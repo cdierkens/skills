@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/discoveries/2026-12-24-automatic-worktrees.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "All four candidates still advance the stated goal in artifact lines 9-20 and 55-112: candidate 1 covers automatic worktree creation for mutating stages, keeping the main checkout on the default branch, a standard repo root, location-correct ignore handling, report preservation, link integrity, and cleanup after merge and follow-up; candidate 2 covers install, codegen, ignored local files, baseline checks, link policy, and report output; candidate 3 covers skill and report version visibility; candidate 4 covers a read-only audit and repair check for worktree drift. Constraints match AGENTS.md:20, docs/SDLC.md:178, implement-ticket:12-24, release-change:57-67, production-follow-up:20-27, setup-repo:12-111, ADR 0008, docs/PLAN.md:97,247,331, and TODO.md:156. No unrelated cleanup is bundled."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Round 1 findings F3 and F4 are resolved. Verified current citations: setup-repo SKILL.md has 111 lines and cited range :12-111 and :16-111 resolve; push ownership is attributed to implement-ticket:23 while release-change:57-67 covers merge, deploy or publish, and flags; all three implement-ticket fixtures match at declared-worktree-preference.md:5,6, default-branch-auto-branch.md:6, and simple-bugfix.md:7; the Codex alias URL is gone and only the 200 primary URL is cited; docs/PLAN.md:247 and TODO.md:156 are cited in the constraint, candidate 3, ranking, duplicates, and open questions. Other material claims resolve: implement-ticket:14, AGENTS.md:20, docs/SDLC.md:178, .gitignore:1-9, report.ts:54, README.md:29-33,52,100,114, link.ts:22-30,140-141,279-280, review-change:17, verify-change:18, package.json check:generated, src/ grep for skillVersion, gh open issues #55/#51/#49/#38, open PR #2, closed searches, seven earlier discoveries, and the observed worktree list and dirty status. All four cited comparable URLs returned HTTP 200 on 2026-12-24 and matched the recorded behaviors. The dated drift observation still reflects a main checkout off main with untracked reports and one modified tracked report; HEAD moved from release/55 to discovery/automatic-worktrees at the same commit after the observation."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Open issues #55, #51, #49, and #38, open PR #2, closed issue and PR searches for worktree, version, bump, and cleanup, and all seven earlier discoveries do not cover worktree lifecycle, cleanup, ignore handling, or skill versioning. Existing plans and specs do not solve these candidates. Candidate 3 now names the deferred version-bump and release/tag notes at docs/PLAN.md:247,331, TODO.md:156, and ADR 0008, so F4 is resolved and the reopen-or-narrow decision is explicit. git log and untracked status show no earlier automatic-worktrees discovery or report."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Four comparables are named with URLs, access date 2026-12-24, selection reasons, observed behavior, and non-examples at artifact lines 36-53. Fetched on 2026-12-24: code.claude.com/docs/en/worktrees confirms .claude/worktrees/<name>, worktree-<name>, ignore advice, default-branch base and worktree.baseRef, .worktreeinclude, cleanup prompts, locks, isolation, cleanupPeriodDays sweep, and -p cleanup behavior; learn.chatgpt.com/docs/environments/git-worktrees confirms $CODEX_HOME/worktrees, detached HEAD, .worktreeinclude, Handoff, branch checkout uniqueness, archive, retention of 15 worktrees, and snapshot before deletion; worktrunk.dev/remove/ v0.85.1 confirms the six safe-delete checks including patch-id squash recognition, --force backup to refs/wt-backup/<branch>, --reap, hooks, JSON outcomes, background default, and TOML config; the Superpowers raw skill confirms GIT_DIR/GIT_COMMON detection, submodule guard, native tool preference, .worktrees/ fallback, git check-ignore and .gitignore edit, setup and baseline verification, consent, announcement, and sandbox fallback. Table stakes, gaps, differentiation, and unaudited pages are recorded at lines 47-53; the prior untracked primary Codex URL remains 200 and the removed alias remains 404 as expected."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Candidates record impact, confidence marked uncalibrated with basis, effort, risk, reversibility, unknowns, and ranking-change evidence at artifact lines 57-112. The ranking at lines 105-112 orders candidate 1 first for direct goal fit, candidate 2 as its environment slice, candidate 4 as the smaller validation step, and candidate 3 last as a separate outcome reopening deferred version decisions, and states what would reorder them. Candidate 3 remains explicitly available in parallel if version visibility is urgent."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Round 1 findings F1 and F2 are resolved. Reports: artifact line 28 now distinguishes exact docs/reports/*.report.json stage output from the modified tracked report, cites review-change:17 and verify-change:18, and candidates 1 and 2 at lines 59, 71, 135 plus open question 143 define separating and preserving or relocating reports before cleanup. Links: artifact line 32 records that pnpm dev link creates global ~/.claude/skills and ~/.agents/skills symlinks into the checkout that ran it with cited link.ts and README evidence and observed live targets; candidate 1 line 59 adds relink or project-scoped handling, risk line 64, candidate 2 line 71, alternative line 124, assumption 136, and open question 145 cover the policy. Other hidden costs remain recorded: native harness roots, default-branch detection, cleanup safety, branch checkout conflicts, nested or legacy ignores, secrets in ignored files, install/codegen cost, report locations, and version bump churn."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals at artifact lines 118-126 cover native harness tools only, mandatory Worktrunk dependency, global out-of-repo root, force removal or always deleting branches, running pnpm dev link from a worktree, adding a version frontmatter field, and automatic worktrees for read-only, non-git, or every shell case, each with a reason. Candidate 4 is an explicit smaller read-only pilot, candidate 2 is separable, and candidate 1 is planned as vertical slices with stop points before destructive cleanup."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unverified constraints and decisions are recorded per candidate and in assumptions and open questions at artifact lines 66, 78, 90, 102, 130-150: which stages use worktrees, report handling and post-merge report location, link policy, cleanup triggers and safety, native harness roots, default-branch detection, ignored-file and secret handling, submodules and non-git repos, and version granularity. Pattern matching discloses docs-only harness review, unexercised Worktrunk merge checks, unaudited Superpowers finish and cleanup skills, OpenCode-only discovery smoke at docs/RISKS.md R16, and the limited absence claim at line 53. Prior Rise behavior is labeled user context at line 29, not repo evidence. Selection remains pending at lines 152-154."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-24-automatic-worktrees.md is a new dated artifact with valid frontmatter title, status: draft, and date: 2026-12-24 under docs/SDLC.md:165 and the discover skill's draft-before-selection rule. It remains untracked with no prior history, no dated discovery record was rewritten, and the prior round-1 report was preserved while this round-2 report is a new path. This challenge did not edit the discovery, code, docs, or tracker."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The user goal paraphrase in artifact line 11 is accepted as accurate because the spawning context supplies the same goal and no separate goal file exists.",
+      "impact": "low",
+      "validation": "Confirm the allowed exceptions to 'almost all cases' at H1 selection."
+    },
+    {
+      "text": "Prior Rise workflow details are accepted as labeled user context at artifact line 29 and are not independently verifiable in this repo.",
+      "impact": "low",
+      "validation": "User can confirm Rise behavior if candidate 2 or 3 ranking depends on it."
+    },
+    {
+      "text": "External harness and tool docs are mutable and were checked from the web on 2026-12-24; live harness behavior was not exercised.",
+      "impact": "medium",
+      "validation": "Run a live Claude Code or Codex worktree smoke test before relying on native harness cleanup details."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All nine discovery checks were evaluated in fresh context on 2026-12-24 against the full revised discovery, round-1 report, AGENTS.md, docs/SDLC.md, docs/PLAN.md, TODO.md, ADRs 0008/0018/0019, docs/RISKS.md R10/R16, README.md, skills for implement-ticket, release-change, production-follow-up, setup-repo, review-change, and verify-change, src/core/link.ts, src/core/contracts/report.ts, package.json, .gitignore, the three worktree fixtures, git worktree list and status, gh open and all-state issue and PR queries, and all four cited comparable URLs. F1-F4 are fully resolved and no supported finding remains. No required audit is missing. Residual risks: live harness behavior was not exercised, prior Rise details remain unverifiable user context, and the artifact intentionally leaves policy choices such as stage scope, report location, link policy, and version granularity for H1 selection. What would raise confidence further: a live harness worktree smoke test and user confirmation of the H1 policy choices."
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 9
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/discoveries/2026-12-24-automatic-worktrees.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "All four candidates map to the stated goal: automatic worktrees, main checkout on the default branch, standard location, location-correct ignore handling, cleanup, missed-gap discovery, and version visibility. Candidate 1 covers creation, main-checkout guard, ignore bootstrap, and cleanup (artifact lines 56-66); candidate 2 covers worktree setup and ignored local files (lines 68-78); candidate 3 covers skill and report version visibility (lines 80-90); candidate 4 covers a read-only worktree audit (lines 92-102). The artifact keeps cleanup inside existing SDLC stage boundaries rather than inventing a fourth merge flow, cites the AGENTS.md work mechanics and docs/SDLC.md:178, and respects the deferred versioning decision in ADR 0008 and docs/PLAN.md:97,331. No candidate drifts into unrelated cleanup."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Most material claims resolve: skills/sdlc/implement-ticket/SKILL.md:14 makes worktrees optional; AGENTS.md:20 and docs/SDLC.md:178 use the same declared-preference wording; .gitignore:1-9 has the listed entries and no worktree entry; src/core/contracts/report.ts:54 requires skillVersion; docs/PLAN.md:97,331 and ADR 0008 defer versioning; README.md:29-33 and 52 match the cited lockfile and link-check statements; package.json check:generated covers skills, drafts, and site/public/diagrams; gh issue list --state open returned #55, #51, #49, #38 and gh pr list --state open returned PR #2; git worktree list matched the described leftover sibling and temp worktrees; docs/discoveries has seven earlier files. All four external URLs returned HTTP 200 and matched the described behavior: Claude Code --worktree at .claude/worktrees/<name> on worktree-<name>, worktree.baseRef, .worktreeinclude, cleanup prompts, locks, isolation blocks, cleanupPeriodDays; Codex $CODEX_HOME/worktrees, detached HEAD, .worktreeinclude, archive and 15-worktree retention with snapshots, handoff; Worktrunk v0.85.1 with six merge checks, --force backup to refs/wt-backup/<branch>, --reap, JSON outcomes, background default; Superpowers with GIT_DIR/GIT_COMMON detection, submodule guard, native tool preference, .worktrees/ fallback, git check-ignore, setup and baseline, consent and sandbox fallback. Citation defects remain: setup-repo SKILL.md has 111 lines but artifact cites :12-122, :16-122, and :16-122; release-change owns merge and deploy but its lines 57-67 do not mention push, while push ownership is stated at skills/sdlc/implement-ticket/SKILL.md:23; the worktree grep claim says one fixture but rg also matches evals/implement-ticket/fixtures/default-branch-auto-branch.md:6 and evals/implement-ticket/fixtures/simple-bugfix.md:7 (plus TODO.md:60 and docs/adr/0018:8,17); the Codex alternate URL learn.chatgpt.com/docs/codex/environments/git-worktrees returned 404 while the cited primary URL returned 200. See F3."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "fail",
+      "evidence": "Open issues #55, #51, #49, #38, open PR #2, and closed issues #14-#37 do not cover worktrees, cleanup, or skill versioning. The seven earlier discoveries cover other topics and none mentions worktrees or version visibility; docs/plans and docs/specs do not cover worktrees beyond one manual-check line mentioning a temporary worktree in docs/specs/2026-12-21-ticket-lifecycle-diagram-review-1.md:56; no branch other than the discovery branch covers worktrees. However, deferred version-bump work is already recorded beyond the cited ADR 0008 and docs/PLAN.md:331: docs/PLAN.md:247 explicitly rejects an OpenCode HTTP catalog for now and says it 'Needs a version bump rule for every changed skill. Defer until there is a hosting reason', and TODO.md:156 has an open backlog item 'Add release and tag workflow if distribution needs versions'. Candidate 3's bump rule overlaps these deferred notes and should name them. See F4."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Four comparables are named with URLs, access date 2026-12-24, selection reasons, observed behavior, and non-examples (artifact lines 37-52). Fetched on 2026-12-24: code.claude.com/docs/en/worktrees confirms the listed root, branch naming, ignore advice, default-branch base and worktree.baseRef, .worktreeinclude, exit cleanup behavior for clean unnamed versus dirty or named worktrees, locks, main-checkout isolation and git redirect blocking, cleanupPeriodDays sweep, and -p runs skipping exit cleanup. learn.chatgpt.com/docs/environments/git-worktrees confirms $CODEX_HOME/worktrees, detached HEAD, .worktreeinclude, Handoff, branch checkout uniqueness, archive deletion, retention of 15 worktrees, and snapshot before deletion. worktrunk.dev/remove/ confirms v0.85.1, six safe-delete conditions including squash-merge handling, --force backup to refs/wt-backup/<branch>, --reap sparing interactive processes, hooks, JSON outcomes, background default, and TOML config flags. raw.githubusercontent.com/obra/superpowers/main/skills/using-git-worktrees/SKILL.md confirms isolation detection, submodule guard, native tool preference, .worktrees/ fallback, git check-ignore and .gitignore edit, setup and baseline verification, consent prompt, announcement, and sandbox fallback. Table stakes, gaps, differentiation, and unaudited pages are recorded (lines 46-52)."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Each candidate records impact, confidence marked uncalibrated with basis, effort, risk, reversibility, unknowns, and what would change its ranking (lines 56-66, 68-78, 80-90, 92-102). The cross-candidate ranking at lines 104-111 orders candidate 1 first for direct goal fit, candidate 2 as a necessary setup slice, candidate 4 as the smaller validation step, and candidate 3 last because it is a separate outcome requiring a versioning decision, and states what would reorder them. Confidence labels are tied to observed repo gaps and external patterns rather than presented as measured."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "fail",
+      "evidence": "Some hidden costs are covered: native harness roots, post-merge report location, default-branch detection, cleanup safety, branch checkout conflicts, nested ignore paths, store/link of ignored secrets, install/codegen cost, and version bump churn. Two concrete repo interactions are missing. First, review-change and verify-change explicitly ignore exact docs/reports/*.report.json paths when checking a clean tree (skills/sdlc/review-change/SKILL.md:17, skills/sdlc/verify-change/SKILL.md:18), while implement-ticket stops on unrelated changes (skills/sdlc/implement-ticket/SKILL.md:14). The artifact cites dozens of untracked report files as main-checkout dirt (line 28) and candidate 1 checks untracked files before cleanup (line 58), but does not say how reports written inside a worktree are preserved or exempted; cleanup would either flag every report-bearing worktree or delete the report record. Second, pnpm dev link creates global symlinks under ~/.claude/skills and ~/.agents/skills pointing into the checkout that ran it (src/core/link.ts:22-30, 140-141, 279-280; README.md:52,100,114), and both observed targets currently point at /Users/chris/Code/Personal/skills. Running link from a worktree rewrites those live harness links to the worktree, so later removing the worktree leaves dangling or stale skill links and changes made only in the worktree are invisible unless relinked. Neither candidate 1's cleanup path nor candidate 2's setup mentions this. See F1 and F2."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals at lines 117-124 cover native harness tools only, a mandatory Worktrunk dependency, a global out-of-repo root, force removal or branch deletion, a version frontmatter field, and automatic worktrees for read-only or non-git work, each with a reason. Candidate 4 is an explicit smaller read-only pilot and candidate 2 is a separable setup slice; candidate 1 is split into vertical slices with stop points before destructive cleanup. Candidate 1's dry-run wording overlaps candidate 4, but the ranking explains candidate 4 can be the first slice, so selection remains workable."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unverified constraints are recorded per candidate and in assumptions and open questions (lines 65, 78, 89, 101, 126-140): which stages need worktrees, report locations, cleanup triggers and safety, harness-created worktree roots, default-branch detection, ignored-file and secret handling, and version granularity. Pattern matching discloses that harnesses were read from docs only, Worktrunk merge checks were not run, Superpowers finish and cleanup skills were not audited, OpenCode smoke covers discovery only (R16), and the absence claim is limited to listed sources (line 52). The prior Rise behavior is labeled as user context rather than repo evidence (line 29). Selection is explicitly pending (lines 142-144)."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-24-automatic-worktrees.md is a new dated artifact with valid frontmatter title, status: draft, and date: 2026-12-24 under the docs/SDLC.md frontmatter contract and the discover skill's draft-before-selection rule. No earlier automatic-worktrees discovery exists, git shows the file untracked with no prior history, and no dated discovery record was rewritten. This challenge did not edit the discovery or any tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Candidate 1's cleanup safety checks untracked files and the artifact cites untracked docs/reports/*.report.json files as main-checkout dirt, but existing review-change and verify-change stages deliberately ignore exact report files when checking a clean tree. Trigger: a worktree-based stage writes its report under docs/reports/ in the worktree; cleanup sees an untracked file while the repo convention treats report files as expected output. Consequence: cleanup either blocks every worktree that produced a report or deletes the report record, and the post-merge report-location open question understates an existing convention and a cleanup hazard. Fix direction: cite the existing ignore-only-report-paths convention, distinguish report artifacts from unrelated untracked files in the drift evidence, and specify in candidates 1 and 2 whether reports stay untracked, move out of the worktree, or are exempted from cleanup checks.",
+      "evidence": "Artifact line 28 counts dozens of untracked docs/reports/*.report.json files as evidence the main checkout is not clean; line 58 requires cleanup checks for untracked files; line 65 asks where release and follow-up reports live. skills/sdlc/review-change/SKILL.md:17 and skills/sdlc/verify-change/SKILL.md:18 both run git status --porcelain --untracked-files=all 'ignoring only exact docs/reports/*.report.json paths'; skills/sdlc/implement-ticket/SKILL.md:14 only says stop if unrelated changes are present. Current git status shows many untracked report files plus one modified report.",
+      "location": "docs/discoveries/2026-12-24-automatic-worktrees.md:28,58,65"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Candidates 1 and 2 hide the cost of this repo's global harness symlinks across worktrees. Trigger: a developer works in .worktrees/<branch> and runs pnpm dev link to test edited skills in a harness, which repoints ~/.claude/skills and ~/.agents/skills symlinks at the worktree; after candidate 1 removes the worktree, the harness links dangle or go stale, and while the worktree exists the main-checkout symlinks no longer expose the worktree changes. Consequence: cleanup can break installed skill discovery and stress a link policy that candidate 2 does not mention, changing effort and cleanup risk. Fix direction: add this interaction to candidate 1 risk/cleanup checks and candidate 2 setup, and state whether worktree work uses project links, copied installs, or a relink-from-main step after cleanup, tied to pnpm dev link --check.",
+      "evidence": "src/core/link.ts:22-30 defines the global targets including ~/.claude/skills and ~/.agents/skills; lines 140-141 and 279-280 resolve links against repoRoot/skills so a link check from the main checkout does not treat a path under .worktrees/<branch>/skills as current; README.md:52,100,114 documents link and --check; observed ls -l ~/.claude/skills and ~/.agents/skills shows every shipped-skill symlink points at /Users/chris/Code/Personal/skills/skills/..., the main checkout. Artifact lines 31 and 62-63 cite the read-only check pattern and cleanup risks but not link targets; lines 70-78 omit link setup or restore.",
+      "location": "docs/discoveries/2026-12-24-automatic-worktrees.md:31,58,62-63,70-78"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Several citations are inaccurate or out of range. Trigger: a reader checks the cited lines or URL. Consequence: traceability suffers and stage ownership or comparable provenance is misstated, though the overall argument holds. Specifics: setup-repo SKILL.md cites :12-122 and :16-122 but the file has 111 lines; release-change is said to own push at release-change:57-67, but that section covers merge, deploy or publish, and flags without push (push ownership is stated at implement-ticket:23); the worktree grep says only one fixture matches, but two other eval fixtures mention worktree; the Codex alternate URL learn.chatgpt.com/docs/codex/environments/git-worktrees returns 404 while the primary /docs/environments/git-worktrees returns 200. Fix direction: correct the line ranges to within the files, attribute push ownership to implement-ticket:23 or add the release-contract push context, state all matching fixtures or scope the grep claim, and drop the nonexistent Codex alias or label the primary URL only.",
+      "evidence": "wc -l skills/bootstrap/setup-repo/SKILL.md is 111; skills/sdlc/release-change/SKILL.md:57-67 has no 'push' while skills/sdlc/implement-ticket/SKILL.md:23 says push belongs to release-change; rg for worktree matched evals/implement-ticket/fixtures/declared-worktree-preference.md:5, evals/implement-ticket/fixtures/default-branch-auto-branch.md:6, evals/implement-ticket/fixtures/simple-bugfix.md:7, TODO.md:60, docs/adr/0018-right-sized-routes-and-operational-authority.md:8,17; curl status for https://learn.chatgpt.com/docs/environments/git-worktrees was 200 and for https://learn.chatgpt.com/docs/codex/environments/git-worktrees was 404 on 2026-12-24. See artifact lines 16,17,25,26,42,59,115.",
+      "location": "docs/discoveries/2026-12-24-automatic-worktrees.md:16-17,25-26,42,59"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Candidate 3's version bump check is treated as only superseding ADR 0008 and docs/PLAN.md:331, missing two existing deferred notes that already describe version bump work. Trigger: planning candidate 3 or scanning duplicates. Consequence: the decision record is incomplete and planning may rediscover a settled deferral condition. Specifics: docs/PLAN.md:247 says an OpenCode HTTP catalog later needs 'a version bump rule for every changed skill. Defer until there is a hosting reason'; TODO.md:156 keeps 'Add release and tag workflow if distribution needs versions' open. Fix direction: cite TODO.md:156 and docs/PLAN.md:247 in the constraint, candidate 3 evidence/effort, and duplicates section, and state whether candidate 3 reopens or narrows those deferred items.",
+      "evidence": "docs/PLAN.md:247: 'OpenCode HTTP catalog | Generate index.json with per-skill versions and file lists later. Needs a version bump rule for every changed skill. Defer until there is a hosting reason.' TODO.md:156: '- [ ] Add release and tag workflow if distribution needs versions'. Artifact lines 19,83,86,115 cite only ADR 0008, docs/PLAN.md:97,331, and open issues/PRs.",
+      "location": "docs/discoveries/2026-12-24-automatic-worktrees.md:19,83,86,115"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The user goal wording in the artifact is accepted as accurate because the spawning context supplies the same goal and no separate goal file exists in the repo.",
+      "impact": "low",
+      "validation": "Confirm exact exceptions for 'almost all cases' at human selection."
+    },
+    {
+      "text": "The prior Rise workflow details are accepted as labeled user context (artifact line 29), not independently verifiable repo evidence.",
+      "impact": "low",
+      "validation": "User can confirm Rise behavior if candidate 2 or 3 ranking depends on it."
+    },
+    {
+      "text": "External harness docs are mutable and were checked on 2026-12-24; behavior in a live harness was not exercised.",
+      "impact": "medium",
+      "validation": "Run a live Claude Code or Codex worktree smoke test before relying on native harness cleanup details."
+    }
+  ],
+  "openQuestions": [
+    "How should report files written inside a worktree be preserved or exempted from cleanup checks?",
+    "Should worktree work use project-scoped links, copy installs, or a relink-from-main step so global harness symlinks never point at removable worktrees?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine discovery checks were evaluated against the artifact, repo files and commands on 2026-12-24 (AGENTS.md, docs/SDLC.md, docs/PLAN.md, TODO.md, skills, src/core/link.ts, src/core/contracts/report.ts, package.json, .gitignore, README.md, git worktree list and status, gh issue and PR queries), and all four cited comparable URLs. No required audit is missing. Residual risks: live harness behavior was not exercised, prior Rise details are unverifiable user context, and the two medium hidden-cost findings need new decisions about report handling and symlink policy rather than only wording edits. Fixing F1-F4 and re-checking the revised discovery would raise confidence that the ranking and framing are clean for H1 selection.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 80,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 9
+  }
+}

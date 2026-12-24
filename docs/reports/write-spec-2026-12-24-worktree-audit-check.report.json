@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:bd69ae30bde511d3c0c2724b73ceadaa472abfe9",
+  "subject": "docs/specs/2026-12-24-worktree-audit-check.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-24-worktree-audit-check.md is status active after human approval on 2026-12-24. Ticket #57 records plan approval and only stage:spec. Plan challenge round 4 passed with recommendation proceed, confidence 88, no findings, and no missing audits."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan checker report docs/reports/challenge-artifact-plan-2026-12-24-worktree-audit-check-round-4.report.json has outcome pass, recommendation proceed, confidence 88, all 12 plan checks pass, no findings, and no missing audits above the default threshold of 80."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec cites current repo touchpoints: package.json:13 dev script, src/cli.ts:13-31 help and :114-129 link dispatch, src/core/link-command.ts parse/render functions, src/core/link.ts target names and resolveTargetDir, src/core/tracker/types.ts CommandRunner and command-runner.ts nodeCommandRunner, src/core/errors.ts CliError, src/core/run-cli.ts, src/core/discovery.ts getShippedSkills, and existing tests and docs pages. Current drift facts match live git worktree list, status, origin/HEAD, and missing .gitignore worktree entry."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec defines new src/core/worktree.ts and src/core/worktree-command.ts APIs, src/cli.ts dispatch and help, new tests for both modules, and docs/copy updates in README.md, docs/PLAN.md, AGENTS.md, site reference/getting-started pages, readme.test.ts, and docs-site.test.ts. It pins interfaces, path canonicalization, root override parsing, link scoping, read-only rules, and output streams."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "13 numbered test cases cover clean exact output, wrong/detached branch, missing remote HEAD, report artifact exemption and dirt counts, root rules including symlinked root and backtick override, linked worktree states, missing/prunable/locked rows, invocation from subdirectory/linked worktree/symlinked path, link scoping and streams, remediation integration for default and non-default targets, non-git/read-only snapshots, usage errors plus CLI dispatch no-stack trace, and git exit-code/unreadable rows. Fixture commits disable local commit signing."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists targeted vitest command for worktree, command, readme, and docs-site tests; pnpm dev worktree --bogus; pnpm dev worktree --check; and pnpm check, with expected outcomes including no stack trace, current repo drift, unchanged git status/worktree list, and full check green."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translates approved plan decisions without adding behavior or scope: read-only command, fixed root/override rules, fail/info policy, origin/HEAD default branch, global link scope, exact remediation table, stream split, git exit-code precedence, and fast-follow exclusions. Round-1 and round-2 findings were mechanical fixes; round-3 fresh spec check passed all 10 checks at confidence 88 with no findings and no missing audits."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation will execute temp-repo and temp-home tests without network access, with local git commit signing disabled in fixtures.",
+      "impact": "low",
+      "validation": "Implementation runs the targeted vitest suite and pnpm check."
+    },
+    {
+      "text": "Post-implementation behavior such as read-only snapshots, stderr shape, docs copy tests, and full pnpm check remains unverified until code exists.",
+      "impact": "medium",
+      "validation": "Implement-ticket runs the spec verification commands and ticket Manual QA."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Approved active plan, plan check pass round 4 at confidence 88, repo code/tests/docs, and ticket record were read on 2026-12-24. Spec check round 3 passed all 10 spec checks at confidence 88 with no findings and no missing audits. Residual risk is implementation not yet written or verified. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is pending before implementation."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 13,
+    "spec.touchpoints": 12,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

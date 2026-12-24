@@ -8,7 +8,9 @@ import { defaultTargetNames, targetNames } from "./core/link";
 import { runLinkCommand } from "./core/link-command";
 import { listSkills, renderListJson, renderListMarkdown } from "./core/list";
 import { runCli } from "./core/run-cli";
+import { nodeCommandRunner } from "./core/tracker/command-runner";
 import { validateRepo } from "./core/validate";
+import { runWorktreeCommand } from "./core/worktree-command";
 
 const help = `Usage: skills <command> [options]
 
@@ -18,6 +20,8 @@ Commands:
   list [--json|--markdown] List shipped skills
   catalog --write|--check    Update or check generated README and docs catalog data
   link [--check] [options]   Symlink shipped skills or check installed links
+  worktree --check [--target <name>]...
+                             Read-only audit of checkout branch, worktree root, and links
 
 Link options:
   --check                  Report installed link freshness without changing anything (local only)
@@ -117,6 +121,23 @@ const program = Effect.gen(function* () {
       homeDir: homedir(),
       projectRoot: process.cwd(),
       repoRoot: process.cwd(),
+    });
+    for (const event of result.events) {
+      if (event.stream === "stdout") {
+        yield* Console.log(event.line);
+      } else {
+        yield* Console.error(event.line);
+      }
+    }
+    return result.exitCode;
+  }
+
+  if (command === "worktree") {
+    const result = yield* runWorktreeCommand({
+      args,
+      cwd: process.cwd(),
+      homeDir: homedir(),
+      run: nodeCommandRunner,
     });
     for (const event of result.events) {
       if (event.stream === "stdout") {
