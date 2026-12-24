@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "docs/plans/2026-12-23-planning-lenses.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #55 with problem, intended outcome, evidence, constraints, done criteria, discovery links, Manual QA, and Follow-up. Discovery challenge round 2 passed with recommendation proceed, confidence 86, and no missing audits. No prior plan exists for ticket #55. Set ticket #55 label to stage:plan with no prior stage label."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, ADR 0019, GLOSSARY.md, skills/sdlc/write-plan/SKILL.md, skills/sdlc/challenge-artifact references, skills/sdlc/review-change/SKILL.md, evals for write-plan and challenge-artifact, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/docs-site.test.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts, README.md, site/src/pages/workflow.ts, site/src/pages/home.ts, and site/src/generated/skills.json. Baseline pnpm dev validate reported 15 skills, 0 drafts, 4 deprecated; pnpm test passed 21 files and 174 tests plus the ESLint rule test."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Planning round 1 asked six decisions: cover UI, API, and data; place lenses under write-plan references; keep review-change unchanged; auto-select lenses with recorded triggers and ask only when ambiguous; add the Planning lenses plan section and plan-reuse checker check; record the Planning lens glossary term. The human answered agreed to all on 2026-12-23. No frontier questions remain. The plan is draft and awaiting explicit human plan approval."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "The plan contains frontmatter status draft, Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, two vertical slices with value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop, Risks and stop points, and Open questions set to None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Chosen approach keeps UI, API, and data lenses as one-level reference files inside write-plan, adds selection and a Planning lenses section to the plan template, adds plan-reuse to the plan checker with citation resolution and justification rules, updates docs and skills.dierkens.dev source plus generated catalog when descriptions change, and leaves review-change unchanged. Tradeoffs and rejected alternatives (UI-only pilot, separate skills, shared review names, always-detailed tables, heading-only checker) are recorded."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "Human confirmed the Planning lens term in round 1 on 2026-12-23; GLOSSARY.md was created with the behaviorally worded term. No ADR was written because the decisions are reversible, contained to planning guidance and one checker rule, and do not change the lifecycle contract or package boundaries."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "API and data lens evidence comes from adjacent impact and migration planning comparables, not direct conditional lens systems.",
+      "impact": "medium",
+      "validation": "Watch planning dry runs and eval results for API and data lens quality after implementation."
+    },
+    {
+      "text": "Lens activation has no measured outcome data yet; recorded triggers and human escalation for ambiguous surfaces are the first feedback loop.",
+      "impact": "low",
+      "validation": "Review planning outcomes and activation cases in ticket #55 follow-up and future eval calibration."
+    },
+    {
+      "text": "The glossary term confirmation is recorded in the ticket and plan rather than an external audit trail.",
+      "impact": "low",
+      "validation": "The human approval of the plan covers the recorded term and plan decisions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified ticket #55, discovery reports, repo skills, tests, evals, docs, site source, and generated catalog on 2026-12-23. Fresh plan challenge round 2 passed all eleven checks with confidence 87, no findings, and no missing audits after five round-1 findings were fixed. Residual risks are adjacent API/data evidence, unmeasured lens activation outcomes, and the glossary confirmation being recorded only in the planning record. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is pending the human decision."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 2,
+    "plan.questions": 6,
+    "plan.rounds": 1,
+    "plan.confidence": 87,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 1,
+    "plan.adrs_written": 0
+  }
+}
