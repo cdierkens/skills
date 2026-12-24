@@ -202,4 +202,10 @@ describe("README", () => {
       expect(readme).toContain(text);
     }
   });
+
+  it("documents the runnable worktree audit command in docs/PLAN.md", () => {
+    const plan = readFileSync(join(process.cwd(), "docs/PLAN.md"), "utf8");
+    expect(plan).toContain("pnpm dev worktree --check [--target <name>]...");
+    expect(plan).not.toContain("pnpm worktree --check");
+  });
 });

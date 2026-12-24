@@ -1,6 +1,6 @@
 ---
 title: Worktree audit check review fixes
-status: active
+status: superseded
 date: 2026-12-24
 Supersedes: docs/specs/2026-12-24-worktree-audit-check.md
 ---

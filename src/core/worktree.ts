@@ -8,6 +8,7 @@ import { resolveTargetDir, type TargetName } from "./link";
 export interface WorktreeAuditOptions<R = never> {
   cwd: string;
   homeDir: string;
+  onCanonicalize?: (targetPath: string) => void;
   run: CommandRunner<R>;
   targets: readonly TargetName[];
 }
@@ -105,6 +106,28 @@ const fail = (
     emit(state, `remediation: ${remediation}`, stream);
   }
 };
+
+const failUnreadable = (
+  state: AuditState,
+  line: string,
+  targetPath: string,
+): void => {
+  fail(
+    state,
+    line,
+    `check permissions on ${shellQuote(targetPath)}`,
+    "stderr",
+  );
+};
+
+const pruneRemediation = (
+  main: string,
+  worktreePath: string,
+  locked: boolean,
+): string =>
+  locked
+    ? `git -C ${shellQuote(main)} worktree unlock ${shellQuote(worktreePath)} && git -C ${shellQuote(main)} worktree prune`
+    : `git -C ${shellQuote(main)} worktree prune`;
 
 const errorMessage = (error: PlatformError.PlatformError): string =>
   error.message;
@@ -214,7 +237,7 @@ const parsePorcelain = (stdout: string): WorktreePorcelainEntry[] => {
     current = null;
   };
   for (const rawLine of stdout.split(/\r?\n/)) {
-    const line = rawLine.trimEnd();
+    const line = rawLine;
     if (line.length === 0) {
       flush();
       continue;
@@ -259,30 +282,92 @@ const parsePorcelain = (stdout: string): WorktreePorcelainEntry[] => {
   return entries;
 };
 
+const resolvePathWithSymlinks = (
+  base: string,
+  target: string,
+  followFinalSymlink: boolean,
+): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    let root: string;
+    let pending: string[];
+    let resolved: string[];
+    if (path.isAbsolute(target)) {
+      root = path.parse(target).root;
+      pending = target
+        .slice(root.length)
+        .split(path.sep)
+        .filter((segment) => segment.length > 0);
+      resolved = [];
+    } else {
+      const baseAbsolute = path.isAbsolute(base) ? base : path.resolve(base);
+      root = path.parse(baseAbsolute).root;
+      resolved = baseAbsolute
+        .slice(root.length)
+        .split(path.sep)
+        .filter((segment) => segment.length > 0);
+      pending = target.split(path.sep).filter((segment) => segment.length > 0);
+    }
+    let expansions = 0;
+    while (pending.length > 0) {
+      const segment = pending.shift();
+      if (segment === undefined) break;
+      if (segment === ".") continue;
+      if (segment === "..") {
+        resolved.pop();
+        continue;
+      }
+      const candidate = path.join(root, ...resolved, segment);
+      const isFinal = pending.length === 0;
+      if (!isFinal || followFinalSymlink) {
+        const stat = yield* attempt(fs.lstat(candidate));
+        if (
+          stat.ok &&
+          stat.value.type === "SymbolicLink" &&
+          expansions < 40
+        ) {
+          const link = yield* attempt(fs.readLink(candidate));
+          if (link.ok) {
+            expansions += 1;
+            if (path.isAbsolute(link.value)) {
+              root = path.parse(link.value).root;
+              resolved = [];
+              const rest = link.value
+                .slice(root.length)
+                .split(path.sep)
+                .filter((part) => part.length > 0);
+              pending = [...rest, ...pending];
+            } else {
+              const rest = link.value
+                .split(path.sep)
+                .filter((part) => part.length > 0);
+              pending = [...rest, ...pending];
+            }
+            continue;
+          }
+        }
+      }
+      resolved.push(segment);
+    }
+    return path.join(root, ...resolved) || root;
+  });
+
 const canonicalizePath = (
   targetPath: string,
+  followFinalSymlink = true,
 ): Effect.Effect<
   string,
   never,
   FileSystem.FileSystem | Path.Path
 > =>
   Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const resolved = path.resolve(targetPath);
-    const direct = yield* attempt(fs.realPath(resolved));
-    if (direct.ok) return direct.value;
-
-    let current = resolved;
-    const tail: string[] = [];
-    for (;;) {
-      const parent = path.dirname(current);
-      if (parent === current) return resolved;
-      tail.unshift(path.basename(current));
-      current = parent;
-      const ancestor = yield* attempt(fs.realPath(current));
-      if (ancestor.ok) return path.join(ancestor.value, ...tail);
-    }
+    const absolute = path.isAbsolute(targetPath)
+      ? targetPath
+      : path.resolve(targetPath);
+    const root = path.parse(absolute).root;
+    return yield* resolvePathWithSymlinks(root, absolute, followFinalSymlink);
   });
 
 const readAgentsOverride = (
@@ -337,11 +422,10 @@ const resolveRoot = <R>(
           "worktree-root: Worktree root escapes repository",
           invalidRemediation,
         );
-        const held = canonicalPath;
         return {
-          canonicalPath: held,
+          canonicalPath,
           ignoreCheckEnabled: false,
-          relativePath: normalizeRelative(path.relative(main, held), path),
+          relativePath: normalizeRelative(path.relative(main, canonicalPath), path),
         };
       });
     const agents = yield* attempt(fs.readFileString(agentsPath));
@@ -383,9 +467,13 @@ const resolveRoot = <R>(
           relativePath: ".worktrees",
         };
       }
-      const candidate = path.resolve(main, override.value);
+      const candidate = yield* resolvePathWithSymlinks(
+        main,
+        override.value,
+        false,
+      );
       if (!isInside(candidate, main, path)) {
-        return yield* escapedRoot(yield* canonicalizePath(candidate));
+        return yield* escapedRoot(candidate);
       }
       lexicalRoot = candidate;
     }
@@ -403,11 +491,10 @@ const resolveRoot = <R>(
         );
         return { canonicalPath, ignoreCheckEnabled: true, relativePath };
       }
-      fail(
+      failUnreadable(
         state,
         `worktree-root: ${lexicalRoot} unreadable`,
-        `check permissions on ${shellQuote(lexicalRoot)}`,
-        "stderr",
+        lexicalRoot,
       );
       return {
         canonicalPath: lexicalRoot,
@@ -472,33 +559,33 @@ const inspectWorktrees = <R>(
       if (!stat.ok) {
         if (stat.error.reason._tag === "NotFound") {
           const suffix = entry.locked ? " (locked)" : "";
-          const remediation = entry.locked
-            ? `git -C ${shellQuote(main)} worktree unlock ${shellQuote(canonicalPath)} && git -C ${shellQuote(main)} worktree prune`
-            : `git -C ${shellQuote(main)} worktree prune`;
-          fail(state, `worktree ${canonicalPath}: missing${suffix}`, remediation);
+          fail(
+            state,
+            `worktree ${canonicalPath}: missing${suffix}`,
+            pruneRemediation(main, canonicalPath, entry.locked),
+          );
           continue;
         }
-        fail(
+        failUnreadable(
           state,
           `worktree ${canonicalPath}: unreadable`,
-          `check permissions on ${shellQuote(canonicalPath)}`,
-          "stderr",
+          canonicalPath,
         );
         continue;
       }
       if (entry.prunable) {
-        const remediation = entry.locked
-          ? `git -C ${shellQuote(main)} worktree unlock ${shellQuote(canonicalPath)} && git -C ${shellQuote(main)} worktree prune`
-          : `git -C ${shellQuote(main)} worktree prune`;
-        fail(state, `worktree ${canonicalPath}: prunable${lockedSuffix}`, remediation);
+        fail(
+          state,
+          `worktree ${canonicalPath}: prunable${lockedSuffix}`,
+          pruneRemediation(main, canonicalPath, entry.locked),
+        );
         continue;
       }
       if (stat.value.type !== "Directory") {
-        fail(
+        failUnreadable(
           state,
           `worktree ${canonicalPath}: unreadable`,
-          `check permissions on ${shellQuote(canonicalPath)}`,
-          "stderr",
+          canonicalPath,
         );
         continue;
       }
@@ -510,11 +597,10 @@ const inspectWorktrees = <R>(
         "--untracked-files=all",
       ]);
       if (!statusResult.ok || statusResult.exitCode !== 0) {
-        fail(
+        failUnreadable(
           state,
           `worktree ${canonicalPath}: unreadable`,
-          `check permissions on ${shellQuote(canonicalPath)}`,
-          "stderr",
+          canonicalPath,
         );
         continue;
       }
@@ -579,11 +665,10 @@ const inspectLinks = <R>(
     const skillsPath = path.join(main, "skills");
     const shippedResult = yield* attempt(getShippedSkills(main));
     if (!shippedResult.ok) {
-      fail(
+      failUnreadable(
         state,
         `link-target shipped-skills ${skillsPath}: unreadable`,
-        `check permissions on ${shellQuote(skillsPath)}`,
-        "stderr",
+        skillsPath,
       );
       return;
     }
@@ -599,30 +684,28 @@ const inspectLinks = <R>(
       });
       const targetStat = yield* attempt(fs.lstat(targetDir));
       if (!targetStat.ok) {
-        const canonicalDir = yield* canonicalizePath(targetDir);
+        const canonicalDir = yield* canonicalizePath(targetDir, false);
         if (targetStat.error.reason._tag === "NotFound") {
           info(state, `link-target ${target} ${canonicalDir} absent`);
         } else {
-          fail(
+          failUnreadable(
             state,
             `link-target ${target} ${canonicalDir}: unreadable`,
-            `check permissions on ${shellQuote(canonicalDir)}`,
-            "stderr",
+            canonicalDir,
           );
         }
         continue;
       }
       const realDir = yield* attempt(fs.realPath(targetDir));
       if (!realDir.ok) {
-        const canonicalDir = yield* canonicalizePath(targetDir);
+        const canonicalDir = yield* canonicalizePath(targetDir, false);
         if (realDir.error.reason._tag === "NotFound") {
           info(state, `link-target ${target} ${canonicalDir} absent`);
         } else {
-          fail(
+          failUnreadable(
             state,
             `link-target ${target} ${canonicalDir}: unreadable`,
-            `check permissions on ${shellQuote(canonicalDir)}`,
-            "stderr",
+            canonicalDir,
           );
         }
         continue;
@@ -630,21 +713,19 @@ const inspectLinks = <R>(
       const canonicalDir = realDir.value;
       const dirInfo = yield* attempt(fs.stat(canonicalDir));
       if (!dirInfo.ok || dirInfo.value.type !== "Directory") {
-        fail(
+        failUnreadable(
           state,
           `link-target ${target} ${canonicalDir}: unreadable`,
-          `check permissions on ${shellQuote(canonicalDir)}`,
-          "stderr",
+          canonicalDir,
         );
         continue;
       }
       const directory = yield* attempt(fs.readDirectoryEntries(canonicalDir));
       if (!directory.ok) {
-        fail(
+        failUnreadable(
           state,
           `link-target ${target} ${canonicalDir}: unreadable`,
-          `check permissions on ${shellQuote(canonicalDir)}`,
-          "stderr",
+          canonicalDir,
         );
         continue;
       }
@@ -674,8 +755,11 @@ const inspectLinks = <R>(
           targetUnreadable = true;
           break;
         }
-        const rawTarget = path.resolve(canonicalDir, linkValue.value);
-        const targetPath = yield* canonicalizePath(rawTarget);
+        const targetPath = yield* resolvePathWithSymlinks(
+          canonicalDir,
+          linkValue.value,
+          true,
+        );
         const owningWorktree = linkedWorktreePaths.find((worktreePath) =>
           containsOrEqual(targetPath, worktreePath, path),
         );
@@ -704,11 +788,10 @@ const inspectLinks = <R>(
         }
       }
       if (targetUnreadable) {
-        fail(
+        failUnreadable(
           state,
           `link-target ${target} ${canonicalDir}: unreadable`,
-          `check permissions on ${shellQuote(canonicalDir)}`,
-          "stderr",
+          canonicalDir,
         );
         continue;
       }
@@ -819,13 +902,13 @@ export const auditWorktrees = <R = never>(
         fail(
           state,
           "main-checkout: detached",
-          `git -C ${shellQuote(main)} switch ${shellQuote(defaultBranch)}`,
+          `git -C ${shellQuote(main)} switch -- ${shellQuote(defaultBranch)}`,
         );
       } else if (currentBranch !== defaultBranch) {
         fail(
           state,
           `main-checkout: branch ${currentBranch}, expected ${defaultBranch}`,
-          `git -C ${shellQuote(main)} switch ${shellQuote(defaultBranch)}`,
+          `git -C ${shellQuote(main)} switch -- ${shellQuote(defaultBranch)}`,
         );
       } else {
         info(state, `main-checkout branch ${currentBranch}`);
@@ -890,6 +973,7 @@ export const auditWorktrees = <R = never>(
       entry: WorktreePorcelainEntry;
     }[] = [];
     for (const entry of entries.slice(1)) {
+      options.onCanonicalize?.(entry.path);
       resolvedLinked.push({
         canonicalPath: yield* canonicalizePath(entry.path),
         entry,
