@@ -3,8 +3,8 @@
   "skill": "discover",
   "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
   "subject": "docs/discoveries/2026-12-23-planning-lenses.md",
-  "outcome": "blocked",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "repo-context",
@@ -34,7 +34,7 @@
     {
       "id": "artifact",
       "status": "pass",
-      "evidence": "Wrote `docs/discoveries/2026-12-23-planning-lenses.md` with status draft and all required sections. Fresh challenge round 2 returned pass/proceed with confidence 86, no findings, and no missing audits. Candidate selection and ticket creation are pending the human decision, so no tickets were created and no stage labels changed. No code, skills, plans, specs, or unrelated docs changed."
+      "evidence": "Wrote `docs/discoveries/2026-12-23-planning-lenses.md` with all required sections. Fresh challenge round 2 returned pass/proceed with confidence 86, no findings, and no missing audits. After the human selected candidate 1, the discovery was set to active with the selection recorded and backlog ticket https://github.com/cdierkens/skills/issues/55 was created with the ticket contract and no stage label. No code, skills, plans, specs, or unrelated docs changed."
     }
   ],
   "findings": [],
@@ -67,15 +67,13 @@
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Candidate selection and ticket creation are pending the human decision."
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "discovery.candidates": 3,
     "discovery.comparables": 6,
-    "discovery.tickets_created": 0,
+    "discovery.tickets_created": 1,
     "discovery.confidence": 86,
     "discovery.audits_missing": 0
   }

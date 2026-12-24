@@ -1,6 +1,6 @@
 ---
 title: Task-surface planning lenses with primitive-first reuse
-status: draft
+status: active
 date: 2026-12-23
 ---
 
@@ -112,4 +112,4 @@ No open issue, PR, discovery, ADR, or shipped skill covers task-surface planning
 
 ## Selection
 
-Pending human selection.
+On 2026-12-23 the human selected candidate 1, conditional task-surface planning lenses, and the backlog ticket https://github.com/cdierkens/skills/issues/55 was created. The ticket has no stage label; planning starts only when a human pulls it into planning.
