@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "ticket #55",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-23-planning-lenses.md is active after human approval on 2026-12-23; spec docs/specs/2026-12-23-planning-lenses.md is active after human approval on 2026-12-24. Ticket #55 is open on branch discovery/planning-lenses with stage:implement. Pre-existing unrelated reports in the working tree were left untouched."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 passed with recommendation proceed, confidence 87, findings_total 0, audits_missing 0. Spec challenge round 4 passed with recommendation proceed, confidence 87, findings_total 0, audits_missing 0 after human resolution of the round-3 cap finding."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote the spec tests first in src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, and src/core/sdlc-traceability.test.ts, then ran pnpm exec vitest run on those four files. Result before implementation: 7 failed and 54 passed. Failures were expected: missing skills/sdlc/write-plan/references/lens-ui.md, lens-api.md, and lens-data.md caused read failures; plan skill, docs/SDLC, README, site copy, env scenarios, and traceability assertions failed on missing new content and ids."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementation, the four focused test files passed 61 tests. pnpm test passed 21 files and 177 tests plus the ESLint rule test. pnpm dev validate reported 15 skills, 0 drafts, 4 deprecated; pnpm dev catalog --check reported catalog up to date with 15 skills."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "First pnpm check stopped at ESLint import order in src/core/right-size.test.ts; fixed the import order, committed the implementation, and reran pnpm check. Final pnpm check exited 0: eslint, tsc, site typecheck, docs:build, 21 test files and 177 tests, ESLint rule test, build with 6 skill script bundles, validate (15 skills, 0 drafts, 4 deprecated), catalog check, and generated freshness all passed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Local commit fa4af1a changed 16 files matching the spec: three new write-plan lens references; write-plan SKILL.md; challenge-artifact plan checklist; docs/SDLC.md; README.md and generated catalog block; site pages workflow.ts and home.ts; generated site/src/generated/skills.json; write-plan and challenge-artifact eval scenarios; and docs-site, readme, right-size, and sdlc-traceability tests. No new skills, scripts, runtime code, review-change edits, push, PR, close, or unrelated tracker changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The live skills.dierkens.dev deployment remains deferred to release-change after review, validation, and explicit release approval.",
+      "impact": "medium",
+      "validation": "Run review-change and verify-change, then release-change with explicit release approval."
+    },
+    {
+      "text": "Ticket Manual QA dry runs for UI, API/data, and small-ticket lens behavior remain pending verify-change.",
+      "impact": "medium",
+      "validation": "Confirm the ticket Manual QA checklist during verify-change before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan and spec challenges passed with confidence 87 and no missing audits. Seven spec-driven tests failed before implementation for expected missing content reasons and passed afterward. Focused tests passed 61 tests, full tests passed 21 files and 177 tests plus the ESLint rule test, and pnpm check passed after one local implementation commit. Residual risks are unrun manual planning dry runs and the deferred live site deploy. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 7,
+    "implement.tests_passed": 177,
+    "implement.files_changed": 16,
+    "implement.fix_round": 0,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}
