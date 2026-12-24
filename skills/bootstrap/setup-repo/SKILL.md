@@ -53,7 +53,17 @@ node scripts/init-agents.mjs --root <repo-root>
 
 This creates `AGENTS.md` when it is missing, or preserves existing content and adds an `## Agent skills` section linking `docs/agents/issue-tracker.md`. If `AGENTS.md` already references `docs/agents/issue-tracker.md`, the script leaves it unchanged. Read the JSON result: `ok`, `action`, `path`, and `pointer`.
 
-## 5. Write the repo release contract
+## Ensure worktree ignore
+
+After the AGENTS.md pointer exists, run from this skill's directory:
+
+```bash
+node scripts/ensure-gitignore.mjs --root <repo-root>
+```
+
+Read the JSON result fields `ok/action/path/entry/root/remediation`. The script appends the root-only gitignore entry for the worktree root (default `/.worktrees/`, or the `Worktree root:` override in `AGENTS.md`) when it is not already ignored and reports `action` as `appended`, `unchanged`, or `error`. If `ok` is false, stop with the JSON `remediation` and do not claim setup is ready. Include the action in the final report.
+
+## 6. Write the repo release contract
 
 Release behavior depends on the repo. Inspect its deploy and publish configuration, docs, scripts, workflows, environments, feature flags, and observability before writing anything. When the release path is clear, create or update `docs/agents/release.md` with:
 
@@ -72,7 +82,7 @@ Release behavior depends on the repo. Inspect its deploy and publish configurati
 
 If the repo has no release path yet or a required detail is unknown, leave a clearly marked `Unknown` and tell the user what is missing. Do not invent deploy commands or credentials.
 
-## 6. Verify required tracker labels
+## 7. Verify required tracker labels
 
 Downstream SDLC stages use configured labels including `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, and `blocked`. Create or change labels only after telling the user and getting approval. Preview which configured labels are missing and which required config keys are absent from the tracker config:
 
@@ -88,13 +98,14 @@ node scripts/ensure-labels.mjs --root <repo-root> --apply
 
 Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions. If `missingConfigKeys` is non-empty, the config is incomplete and setup is not ready: report the exact missing config keys and missing labels as blocking remediation. Even with an old config, the script treats required labels as desired state. If any required stage or `blocked` label remains missing, setup is not ready: report the exact missing labels as blocking remediation.
 
-## 7. Report
+## 8. Report
 
 Summarize:
 
 - Whether `gh` is installed, meets the minimum version, and is authenticated.
 - Whether the tracker config was created, left alone, or replaced.
 - Whether the `AGENTS.md` pointer was created, updated, or left unchanged.
+- The worktree ignore action (`appended`, `unchanged`, or blocking `error` with remediation).
 - Whether `docs/agents/release.md` was created, updated, or needs details from the user.
 - Which required tracker labels exist, were created with approval, or are still missing and blocking work.
 - Any remediation steps still needed from the user.
@@ -106,6 +117,7 @@ Do not commit, push, or create issues unless the user asks.
 - `gh` check result is `ok: true`.
 - `docs/agents/issue-tracker.md` exists and parses as tracker config with every required label key including `blocked` and all seven stage keys, or missing keys are reported as blocking remediation.
 - `AGENTS.md` exists and references `docs/agents/issue-tracker.md`.
+- The worktree root ignore entry exists or `ensure-gitignore.mjs` reports a blocking remediation.
 - `docs/agents/release.md` exists with the repo release path and follow-up window, or clearly marked unknowns are reported.
 - All configured stage labels and `blocked` exist, or missing labels are reported as blocking remediation requiring approval to create.
 - The user has the check result and any remediation still needed.
