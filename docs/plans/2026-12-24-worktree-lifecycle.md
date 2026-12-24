@@ -1,6 +1,6 @@
 ---
 title: Automatic ticket worktrees and cleanup
-status: draft
+status: active
 date: 2026-12-24
 ---
 
