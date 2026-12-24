@@ -309,6 +309,22 @@ describe("createWorktree", () => {
     }),
   );
 
+  it.effect("creates a tracking local default branch when missing after fetch", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      git(repo, ["switch", "-qc", "feature/work"]);
+      git(repo, ["branch", "-D", "main"]);
+      const result = yield* runCreate(repo, homeDir, "feat/demo");
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain("action switch-main main");
+      expect(git(repo, ["branch", "--show-current"]).trim()).toBe("main");
+      expect(git(repo, ["config", "--get", "branch.main.remote"]).trim()).toBe(
+        "origin",
+      );
+    }),
+  );
+
   it.effect("stops on fetch failure and dirty main with no creation", () =>
     Effect.gen(function* () {
       const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));

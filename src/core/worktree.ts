@@ -1175,21 +1175,53 @@ const switchMainToDefault = <R>(
       `refs/remotes/origin/${defaultBranch}`,
     );
     let args: string[];
+    let setTracking = false;
     if (localExists) {
       args = ["switch", "--", defaultBranch];
     } else if (remoteExists) {
-      args = [
-        "switch",
-        "-c",
-        defaultBranch,
-        "--track",
-        `origin/${defaultBranch}`,
-      ];
+      const remoteUrl = yield* runGit(options, main, [
+        "config",
+        "--get",
+        "remote.origin.url",
+      ]);
+      const hasRemote =
+        remoteUrl.ok &&
+        remoteUrl.exitCode === 0 &&
+        remoteUrl.stdout.trim().length > 0;
+      if (hasRemote) {
+        args = [
+          "switch",
+          "-c",
+          defaultBranch,
+          "--track",
+          `origin/${defaultBranch}`,
+        ];
+      } else {
+        args = [
+          "switch",
+          "-c",
+          defaultBranch,
+          `refs/remotes/origin/${defaultBranch}`,
+        ];
+        setTracking = true;
+      }
     } else {
       args = ["switch", "--", defaultBranch];
     }
     action(state, `switch-main ${defaultBranch}`);
     const result = yield* runGit(options, main, args);
+    if (result.ok && result.exitCode === 0 && setTracking) {
+      yield* runGit(options, main, [
+        "config",
+        `branch.${defaultBranch}.remote`,
+        "origin",
+      ]);
+      yield* runGit(options, main, [
+        "config",
+        `branch.${defaultBranch}.merge`,
+        `refs/heads/${defaultBranch}`,
+      ]);
+    }
     if (!result.ok || result.exitCode !== 0) {
       reportGitFailure(state, args, result);
       if (currentBranch.length === 0) {
@@ -1378,7 +1410,7 @@ const validateBranchSyntax = <R>(
     const targetPath = path.join(root.canonicalPath, branch);
     const resolved = yield* canonicalizePath(
       targetPath,
-      false,
+      true,
       options.onCanonicalize,
     );
     if (!isInside(resolved.path, root.canonicalPath, path)) {
