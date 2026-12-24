@@ -39,6 +39,11 @@ type GitAttempt =
   | { exitCode: number; ok: true; stderr: string; stdout: string }
   | { message: string; ok: false };
 
+interface ResolvedPath {
+  issue: "loop" | "unreadable" | null;
+  path: string;
+}
+
 interface ResolvedRoot {
   canonicalPath: string;
   ignoreCheckEnabled: boolean;
@@ -286,7 +291,7 @@ const resolvePathWithSymlinks = (
   base: string,
   target: string,
   followFinalSymlink: boolean,
-): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<ResolvedPath, never, FileSystem.FileSystem | Path.Path> =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -322,47 +327,56 @@ const resolvePathWithSymlinks = (
       const isFinal = pending.length === 0;
       if (!isFinal || followFinalSymlink) {
         const stat = yield* attempt(fs.lstat(candidate));
-        if (
-          stat.ok &&
-          stat.value.type === "SymbolicLink" &&
-          expansions < 40
-        ) {
-          const link = yield* attempt(fs.readLink(candidate));
-          if (link.ok) {
-            expansions += 1;
-            if (path.isAbsolute(link.value)) {
-              root = path.parse(link.value).root;
-              resolved = [];
-              const rest = link.value
-                .slice(root.length)
-                .split(path.sep)
-                .filter((part) => part.length > 0);
-              pending = [...rest, ...pending];
-            } else {
-              const rest = link.value
-                .split(path.sep)
-                .filter((part) => part.length > 0);
-              pending = [...rest, ...pending];
-            }
+        if (!stat.ok) {
+          if (stat.error.reason._tag === "NotFound") {
+            resolved.push(segment);
             continue;
           }
+          return { issue: "unreadable", path: candidate };
+        }
+        if (stat.value.type === "SymbolicLink") {
+          if (expansions >= 40) {
+            return { issue: "loop", path: candidate };
+          }
+          const link = yield* attempt(fs.readLink(candidate));
+          if (!link.ok) {
+            return { issue: "unreadable", path: candidate };
+          }
+          expansions += 1;
+          if (path.isAbsolute(link.value)) {
+            root = path.parse(link.value).root;
+            resolved = [];
+            const rest = link.value
+              .slice(root.length)
+              .split(path.sep)
+              .filter((part) => part.length > 0);
+            pending = [...rest, ...pending];
+          } else {
+            const rest = link.value
+              .split(path.sep)
+              .filter((part) => part.length > 0);
+            pending = [...rest, ...pending];
+          }
+          continue;
         }
       }
       resolved.push(segment);
     }
-    return path.join(root, ...resolved) || root;
+    return { issue: null, path: path.join(root, ...resolved) || root };
   });
 
 const canonicalizePath = (
   targetPath: string,
   followFinalSymlink = true,
+  onCanonicalize?: (targetPath: string) => void,
 ): Effect.Effect<
-  string,
+  ResolvedPath,
   never,
   FileSystem.FileSystem | Path.Path
 > =>
   Effect.gen(function* () {
     const path = yield* Path.Path;
+    onCanonicalize?.(targetPath);
     const absolute = path.isAbsolute(targetPath)
       ? targetPath
       : path.resolve(targetPath);
@@ -428,30 +442,56 @@ const resolveRoot = <R>(
           relativePath: normalizeRelative(path.relative(main, canonicalPath), path),
         };
       });
+    const issueRoot = (resolved: ResolvedPath): ResolvedRoot => {
+      if (resolved.issue === "loop") {
+        fail(
+          state,
+          `worktree-root: ${resolved.path} symlink loop`,
+          "replace the symlink loop with a real directory path",
+          "stderr",
+        );
+      } else {
+        failUnreadable(
+          state,
+          `worktree-root: ${resolved.path} unreadable`,
+          resolved.path,
+        );
+      }
+      return {
+        canonicalPath: resolved.path,
+        ignoreCheckEnabled: false,
+        relativePath: normalizeRelative(path.relative(main, resolved.path), path),
+      };
+    };
+    const defaultFallback = (): Effect.Effect<
+      ResolvedRoot,
+      never,
+      FileSystem.FileSystem | Path.Path
+    > =>
+      Effect.gen(function* () {
+        const resolved = yield* canonicalizePath(
+          defaultRoot,
+          true,
+          options.onCanonicalize,
+        );
+        if (resolved.issue !== null) return issueRoot(resolved);
+        return {
+          canonicalPath: resolved.path,
+          ignoreCheckEnabled: false,
+          relativePath: ".worktrees",
+        };
+      });
     const agents = yield* attempt(fs.readFileString(agentsPath));
     if (!agents.ok && agents.error.reason._tag !== "NotFound") {
-      fail(
-        state,
-        `worktree-root: ${agentsPath} unreadable`,
-        `check permissions on ${shellQuote(agentsPath)}`,
-        "stderr",
-      );
-      return {
-        canonicalPath: yield* canonicalizePath(defaultRoot),
-        ignoreCheckEnabled: false,
-        relativePath: ".worktrees",
-      };
+      failUnreadable(state, `worktree-root: ${agentsPath} unreadable`, agentsPath);
+      return yield* defaultFallback();
     }
     const override = agents.ok
       ? readAgentsOverride(agents.value)
       : { failure: null, value: null };
     if (override.failure !== null) {
       fail(state, `worktree-root: ${override.failure}`, invalidRemediation);
-      return {
-        canonicalPath: yield* canonicalizePath(defaultRoot),
-        ignoreCheckEnabled: false,
-        relativePath: ".worktrees",
-      };
+      return yield* defaultFallback();
     }
     let lexicalRoot = defaultRoot;
     if (override.value !== null) {
@@ -461,17 +501,17 @@ const resolveRoot = <R>(
           "worktree-root: absolute Worktree root path",
           invalidRemediation,
         );
-        return {
-          canonicalPath: yield* canonicalizePath(defaultRoot),
-          ignoreCheckEnabled: false,
-          relativePath: ".worktrees",
-        };
+        return yield* defaultFallback();
       }
-      const candidate = yield* resolvePathWithSymlinks(
+      const resolvedCandidate = yield* resolvePathWithSymlinks(
         main,
         override.value,
         false,
       );
+      if (resolvedCandidate.issue !== null) {
+        return issueRoot(resolvedCandidate);
+      }
+      const candidate = resolvedCandidate.path;
       if (!isInside(candidate, main, path)) {
         return yield* escapedRoot(candidate);
       }
@@ -481,7 +521,13 @@ const resolveRoot = <R>(
     const rootStat = yield* attempt(fs.lstat(lexicalRoot));
     if (!rootStat.ok) {
       if (rootStat.error.reason._tag === "NotFound") {
-        const canonicalPath = yield* canonicalizePath(lexicalRoot);
+        const resolved = yield* canonicalizePath(
+          lexicalRoot,
+          true,
+          options.onCanonicalize,
+        );
+        if (resolved.issue !== null) return issueRoot(resolved);
+        const canonicalPath = resolved.path;
         if (!isInside(canonicalPath, main, path)) {
           return yield* escapedRoot(canonicalPath);
         }
@@ -535,6 +581,7 @@ const inspectWorktrees = <R>(
   resolved: readonly {
     canonicalPath: string;
     entry: WorktreePorcelainEntry;
+    resolutionIssue: "loop" | "unreadable" | null;
   }[],
 ): Effect.Effect<
   void,
@@ -545,8 +592,16 @@ const inspectWorktrees = <R>(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
 
-    for (const { canonicalPath, entry } of resolved) {
+    for (const { canonicalPath, entry, resolutionIssue } of resolved) {
       const lockedSuffix = entry.locked ? " (locked)" : "";
+      if (resolutionIssue !== null) {
+        failUnreadable(
+          state,
+          `worktree ${canonicalPath}: unreadable`,
+          canonicalPath,
+        );
+        continue;
+      }
       if (!isInside(canonicalPath, root.canonicalPath, path)) {
         fail(
           state,
@@ -684,8 +739,19 @@ const inspectLinks = <R>(
       });
       const targetStat = yield* attempt(fs.lstat(targetDir));
       if (!targetStat.ok) {
-        const canonicalDir = yield* canonicalizePath(targetDir, false);
-        if (targetStat.error.reason._tag === "NotFound") {
+        const resolvedDir = yield* canonicalizePath(
+          targetDir,
+          false,
+          options.onCanonicalize,
+        );
+        const canonicalDir = resolvedDir.path;
+        if (resolvedDir.issue !== null) {
+          failUnreadable(
+            state,
+            `link-target ${target} ${canonicalDir}: unreadable`,
+            canonicalDir,
+          );
+        } else if (targetStat.error.reason._tag === "NotFound") {
           info(state, `link-target ${target} ${canonicalDir} absent`);
         } else {
           failUnreadable(
@@ -698,8 +764,19 @@ const inspectLinks = <R>(
       }
       const realDir = yield* attempt(fs.realPath(targetDir));
       if (!realDir.ok) {
-        const canonicalDir = yield* canonicalizePath(targetDir, false);
-        if (realDir.error.reason._tag === "NotFound") {
+        const resolvedDir = yield* canonicalizePath(
+          targetDir,
+          false,
+          options.onCanonicalize,
+        );
+        const canonicalDir = resolvedDir.path;
+        if (resolvedDir.issue !== null) {
+          failUnreadable(
+            state,
+            `link-target ${target} ${canonicalDir}: unreadable`,
+            canonicalDir,
+          );
+        } else if (realDir.error.reason._tag === "NotFound") {
           info(state, `link-target ${target} ${canonicalDir} absent`);
         } else {
           failUnreadable(
@@ -755,11 +832,16 @@ const inspectLinks = <R>(
           targetUnreadable = true;
           break;
         }
-        const targetPath = yield* resolvePathWithSymlinks(
+        const resolvedTarget = yield* resolvePathWithSymlinks(
           canonicalDir,
           linkValue.value,
           true,
         );
+        if (resolvedTarget.issue !== null) {
+          targetUnreadable = true;
+          break;
+        }
+        const targetPath = resolvedTarget.path;
         const owningWorktree = linkedWorktreePaths.find((worktreePath) =>
           containsOrEqual(targetPath, worktreePath, path),
         );
@@ -971,12 +1053,18 @@ export const auditWorktrees = <R = never>(
     const resolvedLinked: {
       canonicalPath: string;
       entry: WorktreePorcelainEntry;
+      resolutionIssue: "loop" | "unreadable" | null;
     }[] = [];
     for (const entry of entries.slice(1)) {
-      options.onCanonicalize?.(entry.path);
+      const resolved = yield* canonicalizePath(
+        entry.path,
+        true,
+        options.onCanonicalize,
+      );
       resolvedLinked.push({
-        canonicalPath: yield* canonicalizePath(entry.path),
+        canonicalPath: resolved.path,
         entry,
+        resolutionIssue: resolved.issue,
       });
     }
     resolvedLinked.sort((left, right) =>

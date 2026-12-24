@@ -1328,12 +1328,139 @@ describe("worktree audit review fixes", () => {
       });
       expect(result.exitCode).toBe(1);
       expect(counts.size).toBeGreaterThanOrEqual(2);
+      expect(counts.get(one)).toBe(1);
+      expect(counts.get(two)).toBe(1);
       expect([...counts.values()].every((count) => count === 1)).toBe(true);
       expect(result.stdout).toContain(`info worktree ${one} branch feat/one clean merged`);
       expect(result.stdout).toContain(`info worktree ${two} branch feat/two clean merged`);
       expect(result.stdout).toContain(
         `fail link claude ${join(claudeDir, "alpha")}: points into worktree ${two} (target ${join(two, "skills/meta/alpha")})`,
       );
+    }),
+  );
+
+  it.effect("surfaces unreadable and looping path resolutions without swallowing errors", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-worktree-home-"));
+
+      const unreadableRepo = realpathSync(initRepo());
+      commitFile(unreadableRepo, "AGENTS.md", "Worktree root: locked/inner/wts\n");
+      const lockedDir = join(unreadableRepo, "locked");
+      mkdirSync(join(lockedDir, "inner"), { recursive: true });
+      chmodSync(lockedDir, 0o000);
+      const unreadable = yield* runAudit(unreadableRepo, homeDir);
+      chmodSync(lockedDir, 0o755);
+      expect(unreadable.exitCode).toBe(1);
+      expect(unreadable.stderr).toContain(
+        `fail worktree-root: ${lockedDir}/inner unreadable`,
+      );
+      expect(unreadable.stderr).toContain(
+        `remediation: check permissions on ${lockedDir}/inner`,
+      );
+
+      const loopRepo = realpathSync(initRepo());
+      symlinkSync("loop", join(loopRepo, "loop"), "dir");
+      commitFile(loopRepo, ".gitignore", "/.worktrees/\nloop\n");
+      commitFile(loopRepo, "AGENTS.md", "Worktree root: loop/wts\n");
+      const loop = yield* runAudit(loopRepo, homeDir);
+      expect(loop.exitCode).toBe(1);
+      expect(loop.stderr).toContain(
+        `fail worktree-root: ${loopRepo}/loop symlink loop`,
+      );
+      expect(loop.stderr).toContain(
+        "remediation: replace the symlink loop with a real directory path",
+      );
+
+      const linkRepo = realpathSync(initRepo());
+      addSkill(linkRepo, "alpha");
+      const linkHome = realpathSync(tempDir("chris-skills-worktree-home-"));
+      const claudeDir = join(linkHome, ".claude/skills");
+      mkdirSync(claudeDir, { recursive: true });
+      symlinkSync("evil", join(claudeDir, "evil"), "dir");
+      symlinkSync("evil/file", join(claudeDir, "alpha"), "dir");
+      const linkLoop = yield* runAudit(linkRepo, linkHome, {
+        targets: ["claude"],
+      });
+      expect(linkLoop.exitCode).toBe(1);
+      expect(linkLoop.stderr).toContain(
+        `fail link-target claude ${claudeDir}: unreadable`,
+      );
+      expect(linkLoop.stderr).toContain(
+        `remediation: check permissions on ${claudeDir}`,
+      );
+      expect(
+        linkLoop.stdout.some((line) => line.includes("link-target claude") && line.endsWith("ok")),
+      ).toBe(false);
+    }),
+  );
+
+  it.effect("reports linked worktree path resolution issues and continues later sections", () =>
+    Effect.gen(function* () {
+      const repo = realpathSync(initRepo());
+      const homeDir = realpathSync(tempDir("chris-skills-worktree-home-"));
+      const loopPath = join(repo, ".worktrees/loop");
+      mkdirSync(join(repo, ".worktrees"), { recursive: true });
+      symlinkSync("loop", loopPath, "dir");
+      const sha = git(repo, ["rev-parse", "HEAD"]).trim();
+      const runner = makeRunner((args) => {
+        if (args.includes("worktree") && args.includes("list")) {
+          return {
+            exitCode: 0,
+            stderr: "",
+            stdout: [
+              `worktree ${repo}`,
+              `HEAD ${sha}`,
+              "branch refs/heads/main",
+              "",
+              `worktree ${loopPath}`,
+              `HEAD ${sha}`,
+              "branch refs/heads/feat/loop",
+              "",
+            ].join("\n"),
+          };
+        }
+        return undefined;
+      });
+      const result = yield* runAudit(repo, homeDir, { run: runner });
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain(`fail worktree ${loopPath}: unreadable`);
+      expect(result.stderr).toContain(
+        `remediation: check permissions on ${loopPath}`,
+      );
+      expect(
+        result.stdout.some((line) =>
+          line.startsWith(`info worktree ${loopPath} branch`),
+        ),
+      ).toBe(false);
+      expect(result.stdout).toContain(
+        `info link-target agents ${homeDir}/.agents/skills absent`,
+      );
+      expect(result.stdout).toContain(
+        `info link-target claude ${homeDir}/.claude/skills absent`,
+      );
+    }),
+  );
+
+  it.effect("reports target directory canonicalization issues", () =>
+    Effect.gen(function* () {
+      const repo = realpathSync(initRepo());
+      const homeDir = realpathSync(tempDir("chris-skills-worktree-home-"));
+      mkdirSync(join(homeDir, ".claude/skills"), { recursive: true });
+      chmodSync(homeDir, 0o000);
+      const result = yield* runAudit(repo, homeDir, {
+        targets: ["claude"],
+      });
+      chmodSync(homeDir, 0o755);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain(
+        `fail link-target claude ${homeDir}/.claude: unreadable`,
+      );
+      expect(result.stderr).toContain(
+        `remediation: check permissions on ${homeDir}/.claude`,
+      );
+      expect(
+        result.stdout.some((line) => line.includes("link-target claude")),
+      ).toBe(false);
     }),
   );
 });
