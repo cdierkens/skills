@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/discoveries/2026-12-23-planning-lenses.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "All three candidates advance the stated goal: planning adapts to the eight-stage SDLC lifecycle in docs/SDLC.md:8-24 and docs/adr/0019:10-21 by running surface lenses and turning missing primitives, contracts, schemas, or stores into plan slices before implementation. The artifact keeps planning as grilling with human approval (docs/SDLC.md:51-62, skills/sdlc/write-plan/SKILL.md:24-156, docs/adr/0019:13-16), rejects auto-implementation (lines 98-102), and excludes hard Figma, Storybook, or component-library dependencies. No candidate drifts into unrelated cleanup or violates AGENTS.md rules."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Repo citations resolve: skills/sdlc/write-plan/SKILL.md:24-112 has no surface adaptation or reuse inventory and line 78-108 template lacks reuse fields; skills/sdlc/challenge-artifact/references/plan.md has 11 checks with no reuse check; skills/sdlc/review-change/SKILL.md:22-33 defines four default lenses plus a risk-specific lens; docs/SDLC.md:84-95 repeats the lens model. Pokedojo citations at commit 1c48346a74fa49b1981e91890912321810e2f050 with access date 2026-12-23 match exact lines: AGENTS.md:193-218, ui-engineering/SKILL.md:6-33 (test and Storybook story), feat-capture-overlay.md:4768-4770 (Tasks 27 and 28), feat-tracker-sync-receive.md:3741 (CopyButton failedLabel), card-search-v2-ui.md:15-22 (five primitives then docs). gh issue list --state open returns #51, #49, #38 and gh pr list --state open returns #2 Renovate. docs/discoveries has five earlier files. Grep for lens|lenses matches the listed skill, doc, ADR, discovery, spec, and manual-validation report files plus generated scripts and other report JSONs; none defines planning-side lenses. All six external comparables resolve and match the described content: dotnet/skills plan-ui-change at pinned commit (deska.dev mirror not separately checked), NeverSight my-web-plan, Tessl tessleng/ui plan-components 0.5.3, EveryInc compound-engineering plan-review personas at pinned commit, ECC change-impact on main branch, and pm-claude-skills database-migration-plan at pinned commit. Review lens effectiveness is explicitly described as unmeasured (line 52) and limitations are disclosed (line 47)."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Open issues #51 (SDLC lifecycle diagrams), #49 (FAQ lifecycle diagram), and #38 (skills CLI installation) and open PR #2 (Renovate) do not cover planning lenses or plan-level reuse checks. The five earlier discoveries in docs/discoveries cover other topics and none mentions planning lenses. docs/plans, docs/specs, docs/adr, skills/, and evals/ contain no planning-lens or plan-checker reuse check; ADR 0019 covers multi-lens review only. No shipped code or tracker item duplicates the candidates."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Six comparables are named with URLs, access date 2026-12-23, selection reasons, observed behavior, and non-examples. Verified against sources: dotnet/skills plan-ui-change has Step 4 reuse checks, bottom-up order, and immediate implementation; NeverSight my-web-plan has Explore context gathering, Reused/New Components tables, one-question-at-a-time questionnaire, screenshot verification, and tests embedded in the plan; Tessl plan-components 0.5.3 orders Inventory Existing Components before design breakdown, classifies reuse/modify/new tiers, and has the 80 percent extend rule plus Figma Desktop MCP and Chakra dependency; EveryInc plan-review personas has two always-on and four conditional personas, content-based activation, parallel dispatch, dedup and synthesis, design-lens states/accessibility/AI slop checks, feasibility existing-code check, auto-fix behavior, and is document review rather than plan writing; ECC change-impact is read-only impact analysis covering callers, schemas, interfaces, tests, docs, and rollback using real imports/routes/schemas rather than directory names, with anti-patterns for guessed call relationships and drifting architecture docs; pm-claude-skills database-migration-plan requires current/target schema, volume, deployment constraints, rollback window, backward compatibility, expand/contract, SQL, validation queries, per-phase rollback, and runbook, with the listed anti-patterns. Table stakes, gaps, differentiation, and non-examples are recorded (lines 43-45). The artifact now discloses that API and data evidence is adjacent impact and migration planning rather than direct surface-selected lens evidence, so candidate 1's API/data extension is an inference (lines 45, 47), and records unaudited pages and non-exhaustive source coverage."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Each candidate records impact, confidence marked uncalibrated with a concrete basis, effort, risk, reversibility, unknowns, and evidence that would change its ranking (lines 55-60, 66-71, 77-82). Cross-candidate ordering at lines 86-90 ranks candidate 1 first for goal fit and covering both planning guidance and checker gap, candidate 2 as the smaller validation step, and candidate 3 as smallest enforcement without adaptive guidance, and states what evidence would reorder them (line 90). Costs that could flip the order, including cross-skill coupling and docs/catalog updates, are listed (lines 57-58)."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate 1 effort now includes shared-vocabulary costs when included: editing skills/sdlc/review-change/SKILL.md, its report wording or evals, docs/SDLC.md, ADR 0019 or a superseding decision record, site workflow docs, and regenerating skill catalog and bundles (line 57). Risk names false/missed activation, ceremony on small tickets, cross-skill coupling and lens drift, docs and catalog drift, and a checker that becomes a formality (line 58). Candidate 2 effort covers one lens reference, template addition, plan-checker check, docs, and eval updates (line 68). Candidate 3 effort covers template, checklist reference, docs, and tests (line 79). These match repo obligations in AGENTS.md, ADR 0019:22, and site/src/pages/workflow.ts."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals at lines 98-102 consider a surface-specific plan skill per surface, folding review lenses into planning, agent-invented design systems, auto-implementing during planning, and hard Figma/Storybook/component-library requirements, each with a reason. Smaller and safer alternatives are explicit candidates: candidate 2 is a single UI lens pilot and candidate 3 is a reuse check without lens files. Candidate 2 now requires the target repo's own test and docs expectations for missing primitives (line 64), which is consistent with the non-goal rejecting Storybook as a hard dependency (line 102). Candidate 1 keeps shared vocabulary optional ('can share' at line 53; conditional effort at line 57) and records the coupling question in assumptions and open questions (lines 107, 109), so it no longer bundles a required cross-skill outcome."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unverified constraints and questions are recorded per candidate and in the assumptions and open questions section: lens file layout, activation signal, UI-only versus multi-surface first release, checker handling of no shared primitives, API/data reuse value (lines 60, 71, 82), surface set, shared lens wording, cited-evidence checker wording, activation confirmation method, primitive slice grouping, and small-ticket ceremony (lines 106-111). The pattern section names unaudited pages and behaviors and limits absence claims to the listed sources (line 47). Selection is explicitly pending human selection (line 115)."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-23-planning-lenses.md is a new dated artifact with valid frontmatter title, status: draft, and date: 2026-12-23 matching the discovery convention. No earlier planning-lenses discovery or draft exists in docs/discoveries, git shows the file untracked with no history, and no dated record was rewritten. Round-1 findings were addressed in the current artifact and the discovery itself was not edited by this check."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The discovery's open questions at lines 109-111 are design decisions deferred to human candidate selection and planning, not missing discovery inputs.",
+      "impact": "low",
+      "validation": "Artifact lines 106-111 label them as assumptions and open questions for planning resolution; line 115 records selection as pending human selection."
+    },
+    {
+      "text": "External comparable citations may use a mutable default branch when an explicit URL and access date are recorded, as with ECC change-impact on main, provided the observed claims match on the access date.",
+      "impact": "low",
+      "validation": "Artifact lines 34-41 provide URLs and access date 2026-12-23; the fetched ECC change-impact file on 2026-12-23 matched the claims in line 40."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All nine discovery checks were evaluated against the artifact, repo files at docs/SDLC.md, docs/adr/0019, skills/sdlc/write-plan, skills/sdlc/review-change, skills/sdlc/challenge-artifact/references/plan.md, skills/sdlc/verify-change, site/src/pages/workflow.ts, evals/, gh issue and PR queries run on 2026-12-23, pokedojo files read at commit 1c48346a74fa49b1981e91890912321810e2f050, and all six external comparable URLs. No supported finding remains. Residual risks: API and data comparables are adjacent impact and migration planning rather than direct surface-lens evidence, as the artifact discloses; review lens effectiveness has no measured data; the ECC citation tracks main rather than a pinned commit. No required audit is missing; optional audits that would raise confidence further are a direct API/schema planning-lens comparable, outcome data for review or planning lenses, and a pinned ECC commit.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}

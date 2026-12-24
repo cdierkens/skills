@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/discoveries/2026-12-23-planning-lenses.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "All three candidates target the stated goal: planning adapts to change surface and reuses existing primitives/contracts/stores. Constraints in docs/SDLC.md:8-24, docs/SDLC.md:51-62, docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md:10-21, skills/sdlc/write-plan/SKILL.md:24-156, and AGENTS.md are respected: planning stays grilling plus human approval and no candidate writes code or specs. Non-goals exclude auto-implementation and hard Figma/Storybook dependencies."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Most repo citations resolve: skills/sdlc/write-plan/SKILL.md:24-112 has no reuse inventory; skills/sdlc/review-change/SKILL.md:22-33 defines default plus risk-specific lenses; skills/sdlc/challenge-artifact/references/plan.md:5-17 has no reuse check; pokedojo AGENTS.md:193-218, ui-engineering/SKILL.md:6-33, feat-capture-overlay.md:4769-4770, feat-tracker-sync-receive.md:3739-3742, and card-search-v2-ui.md:15-22 match; gh issue list and gh pr list on 2026-12-23 match the listed issues and PR; docs/discoveries has five earlier discoveries; all four external URLs resolve and match the described content. Failures: the grep claim at line 28 ('finds only review-change and ADR 0019') is false because docs/SDLC.md, skills/sdlc/verify-change/SKILL.md, docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md, and docs/specs/2026-12-21-skills-website-match.md also match lens/lenses; line 52 says the review lens pattern 'already works' without citing effectiveness evidence; pokedojo evidence cites local absolute paths outside the repo with no commit SHA or date."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "gh issue list --state open on 2026-12-23 returned #51, #49, #38; gh pr list --state open returned #2; docs/discoveries/ contains five earlier discoveries and none covers planning lenses; docs/plans, docs/specs, docs/adr, and skills/ contain no planning-lens or plan-level reuse-check work. Grep for primitive/reuse inventory in skills and docs found nothing. ADR 0019 covers review lenses only. No duplicate was missed."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "fail",
+      "evidence": "Four comparables were audited with URLs and access date 2026-12-23, and each resolves and matches the claims: dotnet/skills plan-ui-change (Step 4 reuse, bottom-up order, immediate implementation), NeverSight my-web-plan (Explore context, New/Reused tables, reuse before creating), Tessl tessleng/ui plan-components 0.5.3 (Inventory Existing Components, reuse/modify/new, tiers, 80% extend rule), and EveryInc compound-engineering plan-review personas (2 always-on plus 4 conditional personas, design-lens and feasibility checks, auto-fix). Table stakes, non-examples, gaps, differentiation, and an unaudited list are recorded. Gap: the audited planning comparables are all UI/design-specific and the fourth is a plan-review document, yet candidate 1 (ranked first) also proposes API and data lenses. No comparable evidence covers API, schema, contract, or store reuse planning, so the gap claim about contracts and data pieces rests only on the two repo citations."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Each candidate records impact, confidence (marked uncalibrated), effort, risk, reversibility, unknowns, and what would change the ranking (lines 51-80). Ranking section (82-88) orders 1, 2, 3 with impact and goal-fit rationale, and names evidence that would reorder candidates. Confidence bases are concrete (observed repo gaps, four comparables, pokedojo plans)."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "fail",
+      "evidence": "Candidate 1 includes shared lens names with review-change (line 51) and an extended lens model in ADR 0019 (line 92), but its Effort (line 55) lists only lens references beside write-plan, activation guidance, plan template, plan-checker check, 'shared vocabulary decision', docs/tests for catalog and traceability, and eval scenarios. It omits the cost of editing skills/sdlc/review-change/SKILL.md, review-change eval scenarios, docs/SDLC.md:84-95, docs/adr/0019 (which records the review-lens model), and site/src/pages/workflow.ts plus generated catalog, which the repo requires to stay consistent per AGENTS.md. Candidate 3 similarly omits that changing the challenge-artifact plan checklist touches challenge-artifact eval scenarios and site workflow docs."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "fail",
+      "evidence": "Alternatives and non-goals are present (lines 94-100), including a smaller candidate 3 and rejected approaches. Contradiction: candidate 2 (line 62) requires missing or extended primitives as first slices 'with test and story expectations', while the non-goals (line 100) say 'Require Figma, Storybook, or a specific component library. Out of scope as hard dependencies'. Also candidate 1 bundles three separable outcomes (conditional lens selection, reuse-inventory enforcement, and shared cross-skill lens vocabulary) in one candidate even though its own Unknowns question the coupling."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Each candidate lists unknowns and what would change the ranking (lines 58, 69, 80). Assumptions and open questions section (102-109) covers the surface set, cross-skill lens naming, checker wording, activation signal, primitive slice grouping, and small-ticket ceremony. Selection is explicitly 'Pending human selection' (line 113). Pattern section discloses unaudited pages and non-exhaustive absence claims (line 45)."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-23-planning-lenses.md is a new dated file with valid frontmatter (title, status: draft, date: 2026-12-23) matching the artifact convention. No earlier copy or draft exists in docs/discoveries, git shows the file untracked with no prior commit, and no earlier dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "The duplicate-scan evidence misstates grep results. Trigger: the claim 'Grep for lens|lenses in skills/ and docs/ finds only review-change and ADR 0019' is contradicted by matching files. Consequence if accepted: a reader trusts a false account of lens usage in the repo and may miss other lens-related context. Fix direction: replace the claim with the actual matches (docs/SDLC.md, skills/sdlc/verify-change/SKILL.md, the earlier discovery, the spec, and reports) and state why none is a planning-lens duplicate.",
+      "evidence": "Artifact line 28 and line 92. rg -l -i 'lens|lenses' skills docs returns docs/SDLC.md (lines 16, 24, 84-106, 189), skills/sdlc/verify-change/SKILL.md (lines 3, 66), docs/discoveries/2026-12-19-next-unit-after-idea-inbox.md (line 11), docs/specs/2026-12-21-skills-website-match.md (line 25), and several reports.",
+      "location": "docs/discoveries/2026-12-23-planning-lenses.md:28,92 (Signals observed; Duplicates and already-solved work)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Candidate 2 contradicts the discovery's own non-goals on Storybook. Trigger: candidate 2 mandates 'test and story expectations' for missing or extended primitives while the non-goals reject requiring Storybook as a hard dependency. Consequence if accepted: planning could adopt a pokedojo-specific Storybook requirement that fails in repos without Storybook, causing rework. Fix direction: reword candidate 2 to require the repo's actual test and documentation expectations for primitives, with story coverage only where the repo already has it.",
+      "evidence": "Artifact line 62: 'missing or extended primitives as first plan slices with test and story expectations'. Artifact line 100: 'Require Figma, Storybook, or a specific component library. Out of scope as hard dependencies; lenses should read whatever inventory the repo actually has.'",
+      "location": "docs/discoveries/2026-12-23-planning-lenses.md:62,100 (Candidates 2 and Alternatives and non-goals)"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Candidate 1 understates the cross-skill and docs cost of shared lens vocabulary. Trigger: its outcome and duplicate analysis include sharing lens names with review-change and extending ADR 0019, but its effort lists only a 'shared vocabulary decision' and write-plan-side work. Consequence if accepted: planning accepts a costlier cross-skill change than estimated, touching review-change, its evals, SDLC docs, ADR 0019, and site workflow pages required to stay consistent by AGENTS.md. Fix direction: either drop shared vocabulary from candidate 1's core outcome or add the named review-change, docs, site, catalog, and eval updates to its effort and risk.",
+      "evidence": "Artifact lines 51, 55, 92. skills/sdlc/review-change/SKILL.md:22-33 defines the lens list; docs/SDLC.md:84-95 repeats it; docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md:17 and :22 record review lenses and require updating site workflow pages, tests, stage skills, and evals; site/src/pages/workflow.ts references write-plan; AGENTS.md requires generated bundles and docs to stay consistent.",
+      "location": "docs/discoveries/2026-12-23-planning-lenses.md:51,55,92 (Candidate 1; Duplicates and already-solved work)"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Pattern matching does not cover API or data planning comparables although the top candidate proposes UI, API, and data lenses. Trigger: all audited planning skills are UI/design-specific (three comparables) and the fourth is a plan-review persona document. Consequence if accepted: candidate 1's API and data lens scope and its gap claims about contracts, schemas, and stores rest only on repo citations and UI-derived patterns. Fix direction: add at least one API/schema/migration planning comparable or narrow candidate 1's claimed evidence and state that API and data lenses remain an unvalidated extension of the UI pattern.",
+      "evidence": "Artifact lines 34-43 and 51. Comparables dotnet/skills plan-ui-change, NeverSight my-web-plan, and Tessl plan-components cover UI component planning; EveryInc compound-engineering plan-review personas cover plan/document review with design-lens and feasibility checks. No comparable covers API, data, schema, or store reuse planning. Line 45 discloses non-exhaustive source coverage but does not name this surface gap.",
+      "location": "docs/discoveries/2026-12-23-planning-lenses.md:34-45,51 (Pattern matching; Candidate 1)"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Pokedojo evidence is cited from mutable local paths outside this repo with no commit SHA or access date. Trigger: lines 26-27 and 52 cite /Users/chris/Code/Personal/pokemon/pokedojo.pro files without a pinned revision. Consequence if accepted: another checker or human cannot reproduce the cited lines after the working tree changes, and the evidence has no stable reference. Fix direction: record the pokedojo commit SHA and access date with the path.",
+      "evidence": "Artifact lines 26, 27, 52 cite /Users/chris/Code/Personal/pokemon/pokedojo.pro/AGENTS.md:193-218, .agents/skills/ui-engineering/SKILL.md:6-33, .agents/plans/feat-capture-overlay.md:4768-4770, .agents/plans/feat-tracker-sync-receive.md:3741, and .agents/plans/card-search-v2-ui.md:15-22 with no git revision. The path currently resolves on this machine.",
+      "location": "docs/discoveries/2026-12-23-planning-lenses.md:26-27,52 (Signals observed; Candidate 1 evidence)"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Candidate 1 evidence overstates review lens effectiveness. Trigger: line 52 says review-change lines 22-33 'proves the lens pattern already works on the review side', while the artifact itself lists adoption and quality metrics as unaudited. Consequence if accepted: existing review lenses are treated as proven effective rather than merely present, inflating confidence in the analogy. Fix direction: change 'proves ... works' to 'shows the lens pattern is already defined' and keep effectiveness as unverified.",
+      "evidence": "Artifact line 52 and line 45 ('adoption or quality metrics' not audited). skills/sdlc/review-change/SKILL.md:22-33 defines lenses but contains no outcome or effectiveness data; docs/SDLC.md:160 says confidence is uncalibrated until outcome data exists.",
+      "location": "docs/discoveries/2026-12-23-planning-lenses.md:52 (Candidate 1 evidence)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The discovery is a draft for human candidate selection, so its open questions are decisions deferred to planning rather than missing inputs.",
+      "impact": "low",
+      "validation": "Artifact line 113 says selection is pending human selection; open questions at lines 107-109 are marked for planning resolution."
+    },
+    {
+      "text": "The artifact's claim that it changes only the discovery artifact and its report is a constraint on the producer's run, not a claim about the repository working tree.",
+      "impact": "low",
+      "validation": "git status shows unrelated untracked reports and one modified report already present in the workspace; the discovery file itself is untracked and unmodified by this check."
+    }
+  ],
+  "openQuestions": [
+    "Should lens selection be inferred from repo paths and ticket text, confirmed with the human in a grilling round, or both?",
+    "Should missing primitives be one slice per primitive or grouped by primitive layer?",
+    "How should small tickets avoid lens ceremony while still checking reuse?",
+    "Does candidate 1 keep shared lens vocabulary with review-change, or move it to a later candidate or open decision?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine discovery checks were evaluated from the artifact, the cited repo files, gh queries run on 2026-12-23, and all four external URLs. The ranking and duplicate claims hold. Residual risks: API and data planning comparables were not surveyed beyond the cited sources; no effectiveness or adoption data exists for review-change lenses; pokedojo evidence is not pinned to a commit. The missing confidence-raising audits are a broader comparable survey covering API/data/schema planning skills, review-change outcome data, and a pokedojo commit SHA. Re-checking the revised artifact against those sources would raise confidence above the default 80 threshold.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium findings require producer revision before candidate selection.",
+      "Artifact open questions on activation signal, primitive slice grouping, and small-ticket ceremony remain unresolved."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
