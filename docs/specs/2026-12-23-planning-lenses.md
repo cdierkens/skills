@@ -1,6 +1,6 @@
 ---
 title: Task-surface planning lenses with primitive-first reuse
-status: active
+status: superseded
 date: 2026-12-23
 ---
 

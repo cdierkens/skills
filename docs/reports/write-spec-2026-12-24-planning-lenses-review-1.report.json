@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "docs/specs/2026-12-24-planning-lenses-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #55, approved active plan docs/plans/2026-12-23-planning-lenses.md, original active spec docs/specs/2026-12-23-planning-lenses.md, review round-1 report, GLOSSARY.md, ADR 0019, and plan/spec checker reports. Both accepted review findings S1 and T2 stay within approved plan behavior and scope; no new human approval required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 passed at confidence 87 with no missing audits. Original spec passed challenge round 4 at confidence 87 with no missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read lens-data.md, home.ts, right-size.test.ts, docs-site.test.ts, sdlc-traceability.test.ts, evals/write-plan/scenarios.json, validate.ts, and report contract. Revision cites current paths and exact strings; round-2 challenge verified cited files and ran validate and catalog check."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision lists concrete touchpoints: lens-data rule sentence, home paragraph sentence placement, new eval scenario with exact fields, right-size exact assertions for all three data-lens sentences, traceability phrases and rubric pairs, and docs-site full paragraph and ending assertions."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Revision has 4 exact test cases covering data-lens immutability wording, applied migration eval scenario and shape, full exact home paragraph ending, and unchanged existing contracts. Round-1 findings F1 and F2 on assertion coverage and test-case reference were fixed before round-2 pass."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Lists pnpm dev validate, pnpm dev catalog --write/--check, pnpm test, pnpm run typecheck:site, pnpm docs:build, and pnpm check with expected outcomes from repo scripts."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Revision mechanically implements review findings S1 and T2. Challenge checks spec-design-decisions, spec-scope, and spec-gaps passed; no product, scope, or behavior decisions added beyond applying approved immutability clarification and copy placement fix."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-fix revision requires no new human approval because S1 and T2 remain within approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "Fresh review round 2 after implementation confirms fixes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review round-1 report identified accepted S1 and T2; revision spec round 1 returned revise on two wording/reference issues fixed in round 2 pass at confidence 88 with no missing audits. Implementation and full verification remain to run. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 6,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
