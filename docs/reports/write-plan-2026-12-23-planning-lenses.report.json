@@ -19,7 +19,7 @@
     {
       "id": "frontier-resolved",
       "status": "pass",
-      "evidence": "Planning round 1 asked six decisions: cover UI, API, and data; place lenses under write-plan references; keep review-change unchanged; auto-select lenses with recorded triggers and ask only when ambiguous; add the Planning lenses plan section and plan-reuse checker check; record the Planning lens glossary term. The human answered agreed to all on 2026-12-23. No frontier questions remain. The plan is draft and awaiting explicit human plan approval."
+      "evidence": "Planning round 1 asked six decisions: cover UI, API, and data; place lenses under write-plan references; keep review-change unchanged; auto-select lenses with recorded triggers and ask only when ambiguous; add the Planning lenses plan section and plan-reuse checker check; record the Planning lens glossary term. The human answered agreed to all on 2026-12-23. No frontier questions remain. The human explicitly approved the plan on 2026-12-23; plan status was set to active and handoff to write-spec was recorded on ticket #55."
     },
     {
       "id": "plan-structure",
@@ -58,14 +58,12 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "Verified ticket #55, discovery reports, repo skills, tests, evals, docs, site source, and generated catalog on 2026-12-23. Fresh plan challenge round 2 passed all eleven checks with confidence 87, no findings, and no missing audits after five round-1 findings were fixed. Residual risks are adjacent API/data evidence, unmeasured lens activation outcomes, and the glossary confirmation being recorded only in the planning record. No documented calibration exists for this skill version, model, and harness.",
+    "basis": "Verified ticket #55, discovery reports, repo skills, tests, evals, docs, site source, and generated catalog on 2026-12-23. Fresh plan challenge round 2 passed all eleven checks with confidence 87, no findings, and no missing audits after five round-1 findings were fixed. The human explicitly approved the plan on 2026-12-23 and the plan was set active. Residual risks are adjacent API/data evidence, unmeasured lens activation outcomes, and the glossary confirmation being recorded only in the planning record. No documented calibration exists for this skill version, model, and harness.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Plan approval is pending the human decision."
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "plan.slices": 2,
