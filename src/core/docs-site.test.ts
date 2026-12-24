@@ -371,8 +371,11 @@ describe("docs site", () => {
       "Optional targets: opencode, copilot, cursor, gemini, and codex-legacy.",
       ".worktrees/",
       "Worktree root: &lt;relative-path&gt;",
-      "read-only audit of the main checkout branch and dirt",
-      "global skill links",
+      "read-only worktree audit",
+      "informational and exit 0",
+      "fail and exit 1",
+      "usage errors go to stderr",
+      "global shipped-skill links",
     ]) {
       expect(html).toContain(text);
     }

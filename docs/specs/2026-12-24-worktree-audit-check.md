@@ -1,6 +1,6 @@
 ---
 title: Read-only worktree audit check
-status: active
+status: superseded
 date: 2026-12-24
 ---
 

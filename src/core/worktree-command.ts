@@ -1,4 +1,4 @@
-import { Effect, type FileSystem, type Path, type PlatformError } from "effect";
+import { Effect, type FileSystem, type Path } from "effect";
 
 import type { CommandRunner } from "./tracker/types";
 
@@ -125,7 +125,7 @@ export function runWorktreeCommand<R = never>(
   options: WorktreeCommandOptions<R>,
 ): Effect.Effect<
   WorktreeCommandResult,
-  PlatformError.PlatformError,
+  never,
   FileSystem.FileSystem | Path.Path | R
 > {
   return Effect.gen(function* () {

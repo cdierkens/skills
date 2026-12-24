@@ -157,6 +157,9 @@ describe("README", () => {
       ".worktrees/",
       "Worktree root: <relative-path>",
       "read-only worktree audit",
+      "informational and exit 0",
+      "fail and exit 1",
+      "usage errors go to stderr",
     ]) {
       expect(readme).toContain(text);
     }
