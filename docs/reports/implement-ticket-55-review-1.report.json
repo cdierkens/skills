@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "ticket #55 review-fix round 1",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix spec docs/specs/2026-12-24-planning-lenses-review-1.md is active; original spec docs/specs/2026-12-23-planning-lenses.md is superseded; plan docs/plans/2026-12-23-planning-lenses.md is active. Ticket #55 is open on branch discovery/planning-lenses with stage:implement. Pre-existing unrelated reports untouched."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 passed at confidence 87 with no missing audits. Original spec round 4 passed at confidence 87. Review-fix spec challenge round 2 passed at confidence 88 with no findings and no missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated src/core/right-size.test.ts, src/core/docs-site.test.ts, and src/core/sdlc-traceability.test.ts for review findings S1 and T2 before implementation. Ran pnpm exec vitest run on those files: 4 failed and 47 passed. Failures were expected missing applied-migration guidance, old data-lens sentence assertion, old home paragraph placement, and missing applied-migrations-are-immutable eval scenario."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementation, the three focused test files passed 51 tests. pnpm test passed 21 files and 177 tests plus ESLint rule test. pnpm dev validate reported 15 skills, 0 drafts, 4 deprecated; pnpm dev catalog --check reported up to date."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm check exited 0 after committing: eslint, tsc, site typecheck, docs:build, 21 test files and 177 tests, ESLint rule test, build, validate, catalog check, and generated freshness all passed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review-fix commits 6ec77c7 and 9a12aa2 address only S1 and T2 within approved plan behavior and scope: lens-data applied-migration immutability wording, home paragraph sentence placement, new applied-migrations-are-immutable eval scenario, and exact right-size/docs-site/traceability tests. No runtime code, new skills, review-change edits, push, PR, or unrelated tracker changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Applied-migration immutability wording is clarified in the data lens and covered by exact tests and one eval scenario; a full planning dry run remains optional manual QA for verify-change.",
+      "impact": "low",
+      "validation": "Run optional planning dry run during verify-change if desired."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-fix spec challenge round 2 passed at confidence 88 with no findings and no missing audits. Four spec-driven tests failed before implementation for expected reasons and passed after; focused suite passed 51 tests; full suite passed 21 files and 177 tests; pnpm check passed. Residual risk is only the optional applied-migration planning dry run. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 4,
+    "implement.tests_passed": 177,
+    "implement.files_changed": 6,
+    "implement.fix_round": 1,
+    "implement.confidence": 93,
+    "implement.audits_missing": 0
+  }
+}
