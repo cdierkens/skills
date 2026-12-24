@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
+import { canonicalizePath, resolvePathWithSymlinks } from "./canonical-path";
 import { getShippedSkills } from "./discovery";
 
 export const targetNames = [
@@ -91,6 +92,69 @@ export interface LinkReport {
   targets: TargetLinkReport[];
 }
 
+export interface RelinkWorktreeAbsent {
+  dir: string;
+  target: TargetName;
+}
+
+export interface RelinkWorktreeAction {
+  entry: string;
+  linkPath: string;
+  sourcePath: string;
+  target: TargetName;
+  targetPath: string;
+  worktreePath: string;
+}
+
+export interface RelinkWorktreeApplyResult {
+  message?: string;
+  ok: boolean;
+}
+
+export type RelinkWorktreeError =
+  | {
+      entry: null;
+      kind: "shipped-skills";
+      linkPath: null;
+      message: "unreadable";
+      skillsPath: string;
+      target: null;
+      targetDir: null;
+      worktreePath: null;
+    }
+  | {
+      entry: null;
+      kind: "target";
+      linkPath: null;
+      message: "unreadable";
+      target: TargetName;
+      targetDir: string;
+      worktreePath: null;
+    }
+  | {
+      entry: string;
+      kind: "entry";
+      linkPath: null | string;
+      message: string;
+      target: TargetName;
+      targetDir: string;
+      worktreePath: null | string;
+    };
+
+export interface RelinkWorktreeLinksOptions {
+  homeDir: string;
+  mainCheckout: string;
+  onCanonicalize?: (targetPath: string) => void;
+  worktreePaths: readonly string[];
+  worktreeRoot: string;
+}
+
+export interface RelinkWorktreeLinksPlan {
+  absentTargets: RelinkWorktreeAbsent[];
+  actions: RelinkWorktreeAction[];
+  errors: RelinkWorktreeError[];
+}
+
 export interface TargetLinkCheckReport {
   collisions: LinkCheckCollision[];
   current: string[];
@@ -111,6 +175,309 @@ export interface TargetLinkReport {
   target: TargetName;
   unchanged: string[];
   updated: string[];
+}
+
+const isRelinkInside = (
+  child: string,
+  parent: string,
+  path: Path.Path,
+): boolean => {
+  const relative = path.relative(parent, child);
+  return (
+    relative.length > 0 &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
+};
+
+const isRelinkContained = (
+  child: string,
+  parent: string,
+  path: Path.Path,
+): boolean => child === parent || isRelinkInside(child, parent, path);
+
+const compareRelinkKeys = (
+  left: { entry: null | string; linkPath: null | string; target: null | string },
+  right: { entry: null | string; linkPath: null | string; target: null | string },
+): number => {
+  const leftKey = `${left.target ?? ""}\u0000${left.entry ?? ""}\u0000${left.linkPath ?? ""}`;
+  const rightKey = `${right.target ?? ""}\u0000${right.entry ?? ""}\u0000${right.linkPath ?? ""}`;
+  return leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
+};
+
+export function applyRelinkAction(
+  action: RelinkWorktreeAction,
+): Effect.Effect<
+  RelinkWorktreeApplyResult,
+  never,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const attempt = <A>(
+      effect: Effect.Effect<A, PlatformError.PlatformError>,
+    ): Effect.Effect<
+      { error: PlatformError.PlatformError; ok: false } | { ok: true; value: A }
+    > =>
+      effect.pipe(
+        Effect.map((value) => ({ ok: true as const, value })),
+        Effect.catch((error) => Effect.succeed({ error, ok: false as const })),
+      );
+    const removed = yield* attempt(fs.remove(action.linkPath));
+    if (!removed.ok) {
+      return { message: removed.error.message, ok: false };
+    }
+    const linked = yield* attempt(fs.symlink(action.sourcePath, action.linkPath));
+    if (!linked.ok) {
+      return { message: linked.error.message, ok: false };
+    }
+    return { ok: true };
+  });
+}
+
+export function inspectWorktreeLinks(
+  options: RelinkWorktreeLinksOptions,
+): Effect.Effect<
+  RelinkWorktreeLinksPlan,
+  never,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const absentTargets: RelinkWorktreeAbsent[] = [];
+    const actions: RelinkWorktreeAction[] = [];
+    const errors: RelinkWorktreeError[] = [];
+    const attempt = <A, R = never>(
+      effect: Effect.Effect<A, PlatformError.PlatformError, R>,
+    ): Effect.Effect<
+      | { error: PlatformError.PlatformError; ok: false }
+      | { ok: true; value: A },
+      never,
+      R
+    > =>
+      effect.pipe(
+        Effect.map((value) => ({ ok: true as const, value })),
+        Effect.catch((error) => Effect.succeed({ error, ok: false as const })),
+      );
+
+    const mainResolved = yield* canonicalizePath(
+      options.mainCheckout,
+      true,
+      options.onCanonicalize,
+    );
+    const mainCheckout = mainResolved.path;
+    const rootResolved = yield* canonicalizePath(
+      options.worktreeRoot,
+      true,
+      options.onCanonicalize,
+    );
+    const worktreeRoot = rootResolved.path;
+    const worktreePaths: string[] = [];
+    for (const worktreePath of options.worktreePaths) {
+      const resolved = yield* canonicalizePath(
+        worktreePath,
+        true,
+        options.onCanonicalize,
+      );
+      worktreePaths.push(resolved.path);
+    }
+    const skillsPath = path.join(mainCheckout, "skills");
+    const shipped = yield* attempt(getShippedSkills(mainCheckout));
+    if (!shipped.ok) {
+      return {
+        absentTargets: [],
+        actions: [],
+        errors: [
+          {
+            entry: null,
+            kind: "shipped-skills",
+            linkPath: null,
+            message: "unreadable",
+            skillsPath,
+            target: null,
+            targetDir: null,
+            worktreePath: null,
+          },
+        ],
+      };
+    }
+
+    for (const target of targetNames) {
+      const resolvedTargetDir = yield* resolveTargetDir(target, {
+        homeDir: options.homeDir,
+        project: false,
+        projectRoot: mainCheckout,
+      });
+      const targetStat = yield* attempt(fs.lstat(resolvedTargetDir));
+      if (!targetStat.ok) {
+        const resolvedDir = yield* canonicalizePath(
+          resolvedTargetDir,
+          false,
+          options.onCanonicalize,
+        );
+        if (resolvedDir.issue !== null) {
+          errors.push({
+            entry: null,
+            kind: "target",
+            linkPath: null,
+            message: "unreadable",
+            target,
+            targetDir: resolvedDir.path,
+            worktreePath: null,
+          });
+          continue;
+        }
+        if (targetStat.error.reason._tag === "NotFound") {
+          absentTargets.push({ dir: resolvedDir.path, target });
+          continue;
+        }
+        errors.push({
+          entry: null,
+          kind: "target",
+          linkPath: null,
+          message: "unreadable",
+          target,
+          targetDir: resolvedDir.path,
+          worktreePath: null,
+        });
+        continue;
+      }
+      const realDir = yield* attempt(fs.realPath(resolvedTargetDir));
+      if (!realDir.ok) {
+        const resolvedDir = yield* canonicalizePath(
+          resolvedTargetDir,
+          false,
+          options.onCanonicalize,
+        );
+        if (resolvedDir.issue !== null) {
+          errors.push({
+            entry: null,
+            kind: "target",
+            linkPath: null,
+            message: "unreadable",
+            target,
+            targetDir: resolvedDir.path,
+            worktreePath: null,
+          });
+          continue;
+        }
+        if (realDir.error.reason._tag === "NotFound") {
+          absentTargets.push({ dir: resolvedDir.path, target });
+          continue;
+        }
+        errors.push({
+          entry: null,
+          kind: "target",
+          linkPath: null,
+          message: "unreadable",
+          target,
+          targetDir: resolvedDir.path,
+          worktreePath: null,
+        });
+        continue;
+      }
+      const canonicalDir = realDir.value;
+      const dirInfo = yield* attempt(fs.stat(canonicalDir));
+      const directory = dirInfo.ok
+        ? yield* attempt(fs.readDirectoryEntries(canonicalDir))
+        : null;
+      if (
+        !dirInfo.ok ||
+        dirInfo.value.type !== "Directory" ||
+        !directory?.ok
+      ) {
+        errors.push({
+          entry: null,
+          kind: "target",
+          linkPath: null,
+          message: "unreadable",
+          target,
+          targetDir: canonicalDir,
+          worktreePath: null,
+        });
+        continue;
+      }
+
+      for (const record of shipped.value) {
+        const linkPath = path.join(canonicalDir, record.id);
+        const stat = yield* attempt(fs.lstat(linkPath));
+        if (!stat.ok) {
+          if (stat.error.reason._tag === "NotFound") continue;
+          errors.push({
+            entry: record.id,
+            kind: "entry",
+            linkPath,
+            message: stat.error.message,
+            target,
+            targetDir: canonicalDir,
+            worktreePath: null,
+          });
+          continue;
+        }
+        if (stat.value.type !== "SymbolicLink") continue;
+        const linkValue = yield* attempt(fs.readLink(linkPath));
+        if (!linkValue.ok) {
+          errors.push({
+            entry: record.id,
+            kind: "entry",
+            linkPath,
+            message: linkValue.error.message,
+            target,
+            targetDir: canonicalDir,
+            worktreePath: null,
+          });
+          continue;
+        }
+        const resolvedTarget = yield* resolvePathWithSymlinks(
+          canonicalDir,
+          linkValue.value,
+          true,
+        );
+        if (resolvedTarget.issue !== null) {
+          errors.push({
+            entry: record.id,
+            kind: "entry",
+            linkPath,
+            message: "unreadable",
+            target,
+            targetDir: canonicalDir,
+            worktreePath: null,
+          });
+          continue;
+        }
+        const targetPath = resolvedTarget.path;
+        const sourcePath = path.resolve(record.dir);
+        if (targetPath === sourcePath) continue;
+        const owningWorktree = worktreePaths.find((worktreePath) =>
+          isRelinkContained(targetPath, worktreePath, path),
+        );
+        let worktreePath: null | string = null;
+        if (owningWorktree !== undefined) {
+          worktreePath = owningWorktree;
+        } else if (isRelinkContained(targetPath, worktreeRoot, path)) {
+          worktreePath = worktreeRoot;
+        }
+        if (worktreePath === null) continue;
+        actions.push({
+          entry: record.id,
+          linkPath,
+          sourcePath,
+          target,
+          targetPath,
+          worktreePath,
+        });
+      }
+    }
+
+    absentTargets.sort((left, right) =>
+      left.target < right.target ? -1 : left.target > right.target ? 1 : 0,
+    );
+    actions.sort(compareRelinkKeys);
+    errors.sort(compareRelinkKeys);
+    return { absentTargets, actions, errors };
+  });
 }
 
 const isRepoOwnedPath = (
