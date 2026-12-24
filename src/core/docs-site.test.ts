@@ -233,7 +233,10 @@ describe("docs site", () => {
       "Install the shipped skills with the skills CLI, or clone the repo to link and verify local development.",
     );
     expect(html).toContain(
-      "Task-surface planning lenses for UI, API, and data inspect existing pieces with paths and turn missing shared ones into early slices, or record None with a reason.",
+      "Planning uses design-tree grilling rounds with recommended answers and writes glossary terms and qualifying ADRs during the session. Specs are mechanical code-change plans, and implementation writes failing tests from the spec first. Task-surface planning lenses for UI, API, and data inspect existing pieces with paths and turn missing shared ones into early slices, or record None with a reason.",
+    );
+    expect(html).toContain(
+      "Task-surface planning lenses for UI, API, and data inspect existing pieces with paths and turn missing shared ones into early slices, or record None with a reason.</p>",
     );
     expect(html).not.toContain(
       "Check prerequisites, clone the repo, install, link, and verify your local setup.",

@@ -12,7 +12,7 @@ Record reused pieces with paths and how the change uses or extends them, and map
 
 ## Rules
 
-Reuse an existing schema, migration, repository or store, or extend a close one, before adding a shared piece. Propose a new shared piece only when the change needs it or repo conventions require it, with the reason recorded.
+Reuse an existing schema, repository or store, or extend a close one, before adding a shared piece. Inspect existing migrations for current schema and conventions, but never edit or reuse an applied migration: treat applied migrations and applied data as immutable history and schedule any schema or data change as a new migration slice with compatibility, backfill, validation, rollback, verification, and docs updates. Propose a new shared piece only when the change needs it or repo conventions require it, with the reason recorded.
 
 When existing patterns conflict, record the conflict with paths; if it is a real architecture or behavior tradeoff, ask the human, otherwise reuse the established dominant pattern and record why.
 

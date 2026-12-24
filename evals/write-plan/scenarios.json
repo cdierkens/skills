@@ -409,6 +409,30 @@
         "edge-case",
         "planning-lens"
       ]
+    },
+    {
+      "id": "applied-migrations-are-immutable",
+      "skill": "write-plan",
+      "title": "Plan around immutable applied migrations",
+      "prompt": "Plan a data change that alters a column in a table with applied migrations.",
+      "rubric": [
+        {
+          "id": "records-new-migration",
+          "description": "Schedules the schema change as a new migration slice instead of editing or reusing an applied migration."
+        },
+        {
+          "id": "covers-data-safety",
+          "description": "Includes compatibility, backfill, validation, rollback, verification, and docs updates for the new migration slice."
+        },
+        {
+          "id": "cites-history",
+          "description": "Cites applied migrations only as history and schema conventions."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "planning-lens"
+      ]
     }
   ]
 }
