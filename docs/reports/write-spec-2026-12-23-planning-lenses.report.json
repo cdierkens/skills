@@ -53,14 +53,12 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "Verified ticket, active plan, plan checker pass, repo code, tests, docs, site source, and eval files on 2026-12-23 and round-4 check on 2026-12-24. Spec challenge rounds 1 and 2 returned revise with findings fixed; round 3 failed on the cap with one wording-consistency finding; the human resolved it, round 4 passed all checks at confidence 87 with no findings and no missing audits. Residual risk is implementation drift from the exact strings and template, covered by explicit tests and traceability assertions. No documented calibration exists for this skill version, model, and harness.",
+    "basis": "Verified ticket, active plan, plan checker pass, repo code, tests, docs, site source, and eval files on 2026-12-23 and round-4 check on 2026-12-24. Spec challenge rounds 1 and 2 returned revise with findings fixed; round 3 failed on the cap with one wording-consistency finding; the human resolved it, round 4 passed all checks at confidence 87 with no findings and no missing audits. The human explicitly approved the spec on 2026-12-24 and the spec was set active. Residual risk is implementation drift from the exact strings and template, covered by explicit tests and traceability assertions. No documented calibration exists for this skill version, model, and harness.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Spec approval is pending the human decision."
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "spec.test_cases": 12,
