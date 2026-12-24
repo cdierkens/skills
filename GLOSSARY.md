@@ -11,3 +11,11 @@ The directory that holds ticket worktrees for a repository. It defaults to `.wor
 ## Worktree audit check
 
 A read-only diagnostic that reports whether the main checkout, registered worktrees, worktree ignore rule, exact report artifacts, and global skill links match the repository's worktree policy. It reports remediation commands but never creates, removes, edits, or unlocks anything.
+
+## Ticket worktree
+
+The isolated git worktree for one ticket, created at plan start under the worktree root and removed after release cleanup.
+
+## Worktree include
+
+A gitignored repo-relative path declared by one literal `Worktree include: <relative-path>` line in `AGENTS.md` and copied into a new ticket worktree.
