@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-23-planning-lenses.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The spec traces the approved plan scope and addresses prior round-1 findings F1-F5 in substance: conflicting-existing-pattern wording is in all three lens references, write-plan guidance, eval scenario 6, and traceability; the plan-reuse row, closing sentence, Test case 5, and pass scenario include the None, Reused: none, Missing: none, and no-style/no-specific-table-format rules; all nine new eval scenarios specify ids, titles, prompts, tags, and rubric descriptions; exact sentence, template, and traceability assertions are supplied; and docs/SDLC.md Last updated changes to 2026-12-23. Plan status is active and plan round 2 passed at confidence 87 with no missing audits. Two approved requirements remain incomplete: F2 leaves the existing compact-clear-ticket eval rubric at the old section list without Planning lenses, and F5 places lens selection after grilling rounds in docs/SDLC.md despite the plan selecting lenses during repo research and asking in the first grilling round when the surface is ambiguous."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision. Lens trigger lists at lines 22, 30, and 38 match plan lines 57-59; no-dependency statements at lines 28, 36, and 44 translate the plan non-goal and ticket constraint; conflict handling at lines 27, 35, 43, and 65 matches plan line 74; no-shared-inventory and reuse-first rules at lines 26, 34, 42, 58-60, and 65 translate plan line 67; checker fail and pass rules at lines 67-68 translate plan line 75; and site, README, and SDLC copy at lines 70-77 translate plan slice 1 scope. No runtime code, skill scripts, new skill IDs, review-change changes, ADRs, or report schema changes are introduced, matching plan non-goals lines 39-46 and 106-112."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited existing paths and line references resolve on 2026-12-23: skills/sdlc/write-plan/SKILL.md lines 3, 14, 24-30, and 55-108; skills/sdlc/challenge-artifact/references/plan.md lines 5-19; docs/SDLC.md lines 55-62 and line 4; README.md line 86 and catalog line 74; site/src/pages/workflow.ts lines 12-17 and 98; site/src/pages/home.ts line 76; site/src/generated/skills.json lines 97-100; eval files with 10 write-plan and 7 challenge scenarios; and all named test files and test names. Prior F1 is covered in the three new lens touchpoints and write-plan guidance, and prior F5 date update is present. However F1 below leaves the exact Reused: none and Missing: none recording instruction outside the write-plan touchpoints, and F2 below leaves the existing compact-plan eval rubric in evals/write-plan/scenarios.json:206-224 out of the touchpoints and test cases."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "The plan artifact shape, three one-level reference files, generated catalog policy, and eval scenario shape at lines 84-134 are mostly concrete. Line 89 matches ScenarioFileSchema fields and validate.ts unique-id, skill-match, title, prompt, and rubric-item constraints, and every new scenario has unique id, matching skill, non-empty title and prompt, unique rubric ids with descriptions, and tags. Finding F1 remains: line 86 requires a lens with nothing reused or missing to record exact Reused: none and Missing: none, and the checker row and challenge pass scenario enforce those forms, while the write-plan template labels at lines 58-60 are Reused pieces and Missing shared pieces and the guidance at line 65 says only Record None for a list with nothing reused or missing. The artifact shape and planner instructions do not align on the exact representation."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-10 and 12 name exact files, test names, sentences, template block, and traceability entries, and the new-file and new-copy assertions fail before implementation. Prior F3 eval-content gaps and F4 exact-assertion gaps are mostly fixed. Remaining defects: F1 has no write-plan eval or assertion covering the selected-lens nothing-reused/nothing-missing recording form; F2 has no test or touchpoint updating the existing compact-clear-ticket rubric; F3 leaves Test cases 8 and 9 weaker than the required copy; and F4 misstates what validation enforces and when validation fails before appending scenarios."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "The verification commands at lines 174-181 exist in package.json scripts (dev validate, catalog --write/--check, test, typecheck:site, docs:build, and check), and pnpm dev validate was rerun on 2026-12-23 returning Validated 15 skill(s), 0 draft(s), 4 deprecated. The expected validate outcome and catalog behavior match the repo. Finding F4 remains: Test case 11 at line 170 claims pnpm dev validate must pass non-empty unique rubric ids and non-empty tags and fails before appending scenarios, but validate.ts:263-318 does not enforce non-empty rubric ids, rubric descriptions, or tags, and validation already passes before the new scenarios exist."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs, generated files, tests, and rollback are all covered: docs/SDLC.md Plan steps and Last updated date at lines 70-72 and 135, README.md Plan bullet and generated catalog block at line 73, site workflow.ts and home.ts copy at lines 74-77, site/src/generated/skills.json at lines 73 and 80, test files at lines 79 and 138-172, and rollback and stop points at lines 190-195. GLOSSARY.md line 3-5 already has the confirmed Planning lens term, no ADR is required, and the release deploy is correctly deferred to release-change. The SDLC step-ordering defect is tracked as F5 under spec-plan-fit."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The touchpoints at lines 21-80 stay within plan slice 1 and slice 2: three references under write-plan, write-plan selection and template guidance, the plan-reuse checker row and closing sentence, SDLC, README, site, generated catalog JSON, two eval files, and five named test files. No runtime code, skill scripts, new skill IDs, review-change edits, report schema changes, deploy actions, or unrelated cleanup are specified. Findings F1-F5 are mechanical completeness and consistency defects, not smuggled work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at lines 197-199 is None. Findings F1-F5 are mechanical translation defects against the approved plan and current repository, not missing product, scope, or behavior decisions that need routing back to write-plan. The approved plan already defines the lens selection timing, compact-plan section list, checker pass wording, and docs/eval contracts that the spec must carry through."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-23-planning-lenses.md is a new untracked dated spec with title, status: draft, and date: 2026-12-23 at lines 1-5, correct before spec approval. The plan docs/plans/2026-12-23-planning-lenses.md has status: active, ticket #55 carries stage:spec, and the prior spec report is docs/reports/challenge-artifact-spec-2026-12-23-planning-lenses-round-1.report.json only. This fresh check writes round 2 and does not overwrite round 1 or edit the spec, plan, docs, code, or tracker."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-23-planning-lenses.md:58-60,65,67,86,130-131,144",
+      "summary": "The plan shape and checker require exact Reused: none and Missing: none wording that the write-plan touchpoints never teach. Location: template lines 58-60, write-plan guidance line 65, checker row line 67, data shape line 86, challenge pass rubric lines 129-131, and Test case 4 line 144. Trigger: line 86 says a lens with nothing reused or missing records `Reused: none` and `Missing: none`, and the checker row and challenge pass scenario require a lens plan with those exact forms, but write-plan guidance says only `Record None for a list with nothing reused or missing` and the template labels are `Reused pieces` and `Missing shared pieces`, with no write-plan eval or assertion for a selected lens with nothing reused or missing. Consequence: a planner following the updated skill naturally writes `Reused pieces: None` and `Missing shared pieces: None`, which can fail the checker pass condition, and no test catches the mismatch. Fix direction: add exact `Reused: none` and `Missing: none` wording to the write-plan template or guidance and cover it with a write-plan eval rubric or test, or explicitly state in the checker and data shape that the template `None` forms are equivalent, keeping plan.md, write-plan, and tests aligned."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-23-planning-lenses.md:47,78-79,144,170-172; evals/write-plan/scenarios.json:206-224",
+      "summary": "The spec leaves the existing compact-plan eval scenario stale and contradicting the new compact-plan contract. Location: write-plan touchpoint lines 47 and 78-79, Test case 4 line 144, Test case 12 lines 170-172, and evals/write-plan/scenarios.json:206-224. Trigger: the existing `compact-clear-ticket` scenario rubric `compact-plan` enumerates compact plan sections exactly as the old SKILL.md:14 list, without `Planning lenses`; the spec updates the Depth check sentence to require `Planning lenses` and appends six new scenarios, but no touchpoint, test, or docs update tells implementation to revise the existing rubric, and Test case 12 only says existing tests keep passing. Consequence: the eval suite keeps an outdated rubric that contradicts the updated skill, can steer or score a planner against the old section list, and passes repository checks anyway. Fix direction: add a touchpoint and assertion to update the existing `compact-clear-ticket` rubric description to include `Planning lenses` between Repo facts and Slices, and record that eval edit in Docs and generated updates and Test cases."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-23-planning-lenses.md:155-157; README.md:74,86; docs/SDLC.md:61-62; src/core/readme.test.ts:115-123",
+      "summary": "Two current-state docs assertions are too weak to pin the required exact edits. Location: Test cases 8 and 9 at spec lines 155-157. Trigger: Test case 8 asserts README contains `task-surface planning lenses for UI, API, and data`, but after catalog regeneration the generated write-plan row at README.md:74 already contains that phrase, so the assertion can pass while the Plan bullet at README.md:86 omits it; Test case 9 asserts only `plan-reuse` in the docs/SDLC.md plan-check step, not the exact required sentence from spec line 72. Consequence: the current-state README Plan bullet or SDLC plan-check sentence can drift from the specified copy without failing tests. Fix direction: scope the README assertion to the Plan bullet or assert the exact updated bullet text, and assert the exact new SDLC plan-check sentence in src/core/right-size.test.ts."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/specs/2026-12-23-planning-lenses.md:170; src/core/validate.ts:263-318; src/core/contracts/evals.ts:3-23",
+      "summary": "Test case 11 overstates what `pnpm dev validate` enforces and when it fails before appending scenarios. Location: Test case 11 at line 170, validate.ts:263-318, and evals.ts:3-23. Trigger: line 170 says validation must pass non-empty unique rubric ids and non-empty tags and that the case fails before appending scenarios, but validate.ts and ScenarioSchema enforce only JSON shape, file and scenario skill match, unique scenario ids, non-empty title and prompt, at least one rubric item, and unique rubric ids; they do not reject empty rubric ids, empty descriptions, or empty tags, and validation already passes before the new scenarios exist. Consequence: implementers and reviewers may trust validation for constraints it does not check and misread the fail-before evidence. Fix direction: describe non-empty rubric id and description and non-empty tags as authored data constraints checked by traceability or test assertions, state that the pre-implementation failure comes from missing scenario ids and traceability clauses, and keep validation expectations limited to what validate.ts actually checks."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/specs/2026-12-23-planning-lenses.md:71; docs/SDLC.md:55-62; docs/plans/2026-12-23-planning-lenses.md:56-60,74",
+      "summary": "The docs/SDLC.md Plan-step insertion places lens selection after grilling rounds and human decisions instead of during repo research. Location: spec line 71, docs/SDLC.md:55-62, and plan lines 56-60 and 74. Trigger: spec line 71 inserts the lens-selection step after Plan step 4, which follows the decision tree, grilling rounds, and human-decisions steps in docs/SDLC.md:55-60; the approved plan says write-plan selects lenses during repo research and asks the human in the first grilling round when the surface is ambiguous, and the write-plan step at spec line 48 sits after repo research and before baseline testing. Consequence: the current-state SDLC steps tell planners to choose lenses after the first grilling round, contradicting the skill and approved timing. Fix direction: insert lens selection after Plan step 1 repo research or before grilling rounds, renumber later Plan steps, and assert the exact inserted sentence and its placement in Test case 9."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved plan docs/plans/2026-12-23-planning-lenses.md and plan challenge round-2 report define the approved behavior and scope for this spec, and ticket #55 is at stage:spec.",
+      "impact": "low",
+      "validation": "Plan frontmatter has status: active, ticket #55 returned label stage:spec via gh, plan round-2 report is pass/proceed at confidence 87 with zero missing audits, and plan approval record is present."
+    },
+    {
+      "text": "GLOSSARY.md already contains the human-confirmed Planning lens term from planning and needs no spec change.",
+      "impact": "low",
+      "validation": "GLOSSARY.md lines 3-5 define Planning lens behaviorally, plan line 105 records the human confirmation, and write-plan report records the glossary write; GLOSSARY.md is untracked so external conversation audit is unavailable."
+    },
+    {
+      "text": "The generated catalog update will deterministically rewrite the README catalog row with the new write-plan description while the Plan bullet at README.md:86 remains a manual edit.",
+      "impact": "low",
+      "validation": "README.md:56 and 148 state pnpm dev catalog --write regenerates the block and site JSON; catalog --check is enforced by pnpm check; this interaction is why F3's README phrase assertion is weak."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Verified on 2026-12-23 in a fresh context against the full draft spec docs/specs/2026-12-23-planning-lenses.md, approved plan docs/plans/2026-12-23-planning-lenses.md, ticket #55 via gh, plan challenge round-2 report, prior spec round-1 report, GLOSSARY.md, docs/adr/0019, docs/SDLC.md, README.md, site/src/pages/workflow.ts, site/src/pages/home.ts, site/src/generated/skills.json, skills/sdlc/write-plan/SKILL.md, skills/sdlc/challenge-artifact/references/plan.md, evals/write-plan/scenarios.json, evals/challenge-artifact/scenarios.json, src/core/contracts/evals.ts, src/core/validate.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, package.json, and audit-skills.ts. Ran pnpm dev validate and observed Validated 15 skill(s), 0 draft(s), 4 deprecated. All ten spec checks were evaluated. Prior round-1 findings F1-F5 are resolved in substance. New findings F1 and F2 are medium consistency and stale-eval defects; F3-F5 are low assertion, validation-claim, and ordering defects. Residual risk: planner/checker wording mismatch for Reused: none and Missing: none, stale compact-plan eval rubric, weak docs-copy assertions, overstated validation claims, and SDLC step ordering can cause rework or inconsistent guidance after implementation. No required audit is missing; optional audits that would raise confidence are a direct dry run of a lens-none plan and compact plan through the revised skill and checker after implementation. Confidence would rise by fixing F1-F5 with exact aligned wording, updating the existing eval rubric, strengthening assertions, correcting the validation description, and correcting SDLC step placement, then rechecking in a fresh context. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "confidence is below the repo threshold of 80",
+      "two medium findings leave the plan recording shape and existing compact-plan eval contract inconsistent",
+      "three low findings leave docs-copy assertions, validation claims, and SDLC step ordering imperfect"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 79,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5
+  }
+}

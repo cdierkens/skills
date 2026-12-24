@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/plans/2026-12-23-planning-lenses.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #55 asks for task-surface planning lenses for UI, API, and data; inventory reuse with paths; early vertical slices for missing shared pieces; a plan checker that rejects unsupported new shared pieces and verifies cited reuse evidence; a recorded decision on review-change sharing lens names; and updated skill source, references, docs, tests, and eval scenarios. Plan lines 17-25 and 29-46 cover every done criterion, line 25 cites the passed discovery round-2 report (pass, proceed, confidence 86, missing audits 0), lines 56-77 define selection, recording, missing-piece slices, failure paths, and checker behavior, lines 84, 92, 102, and 111 record leaving review-change unchanged, and lines 46, 103-104, and 111 keep the planning gate, spec boundary, and report schema unchanged. The ticket constraints on primitive-first evidence (line 15, 65, 75, 143-144), inferred API/data extension (scope lines 31-37), and no hard Figma, Storybook, or component-library dependency (lines 43, 132, 156) are all carried into the plan."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Lines 79-94 give the chosen approach: keep lens guidance as reference files inside write-plan, load only selected lenses, keep review-change independent, and add one evidence-based plan-reuse checker rule. The tradeoff of different planning and review lens vocabularies is stated with why it is intentional, and five rejected alternatives are recorded at lines 87-93. Grounding matches the repo: skills/sdlc/write-plan/SKILL.md:55-108 has one template and no references directory, skills/sdlc/challenge-artifact/references/plan.md holds the 11 named checks with no reuse check, skills/sdlc/review-change/SKILL.md:22-33 defines the diff-boundary lens model, skills/meta/write-skill/SKILL.md:43 requires references to be linked one level deep from SKILL.md, and src/skill-scripts/meta/audit-skills/audit-skills.ts:527-546 enforces one-level references layout."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Repo facts at plan lines 115-125 resolve on 2026-12-23. skills/sdlc/write-plan/SKILL.md:24-112 has research, grilling, and the template with no lens or reuse section; skills/sdlc/challenge-artifact/references/plan.md lists all 11 named checks; skills/sdlc/review-change/SKILL.md:22-33 has four default lenses plus a risk-specific lens; audit-skills.ts:541 has the one-level references message; docs/SDLC.md:52-62 holds the Plan steps; README.md:86 holds the Plan bullet; site/src/pages/workflow.ts:12-17 holds the Plan row and line 98 summarizes planning; site/src/pages/home.ts:76 summarizes planning; site/src/generated/skills.json:97-100 holds the write-plan entry; src/core/right-size.test.ts:73-95 and src/core/sdlc-traceability.test.ts:55-83 assert plan wording such as design tree, frontier, default 80, and plan approval; evals/write-plan/scenarios.json has the 10 listed scenarios and evals/challenge-artifact/scenarios.json has 7. Live runs on 2026-12-23: pnpm dev validate returned Validated 15 skill(s), 0 draft(s), 4 deprecated; pnpm test passed 21 test files and 174 tests plus the eslint rule test; the discovery round-2 report has outcome pass, recommendation proceed, confidence 86, missing audits 0. GLOSSARY.md exists at line 5. The discovery and ticket line citations match their full contents."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 98-105 record six human decisions from planning round 1: cover UI, API, and data; place lenses as reference files under write-plan; keep review-change unchanged; let write-plan select lenses from ticket and expected paths and ask only when ambiguous; add the Planning lenses template section and plan-reuse checker check; and confirm the Planning lens glossary term. Lines 106-112 record four agent decisions for visibility: file names, None and empty-inventory recording, evidence-based format-agnostic checker behavior, and no ADR. These agree with ticket #55, the discovery selection of candidate 1, GLOSSARY.md:3-5, and accepted ADR 0019:10-22. ADR 0019 defines diff-boundary review lenses; the plan extends planning guidance without changing stage gates, approval order, or the report contract."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The human-owned product, scope, and behavior choices are recorded as human decisions at lines 98-105, including the first-surface scope, the placement of lens guidance, keeping review-change unchanged, lens selection and ambiguity behavior, the template section and checker rule, and the glossary term. Lines 60 and 71-74 route genuinely ambiguous surfaces and conflicting existing patterns back to the human. Routine reversible choices such as file names, None wording, checker evidence basis, and skipping an ADR are recorded at lines 106-112 instead of hidden. No product, scope, behavior, or hard-to-reverse tradeoff is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Prior findings F1 and F2 are resolved. Lines 63-64 now state one rule: every plan carries a ## Planning lenses section that either names selected lenses with triggers and reuse/missing findings or records None with a one-line reason. Line 75 makes plan-reuse fail any plan missing that section, any plan with selected lenses missing triggers or missing-piece slice mapping, any uncited reuse claim, any cited path or described behavior that does not resolve to or match the repo piece, and any proposed new shared primitive, component, schema, contract, handler, or store without inventory citation or recorded justification. Lines 143-144 repeat the same fail and pass conditions, including pass shapes for None with a reason, a lens plan with Reused: none and Missing: none, cited reuse, and justified new pieces. Lines 54-77 cover single-surface, multi-surface, no-lens, ambiguous-surface, missing-inventory, conflicting-pattern, and small-ticket behavior, and lines 69-76 state failure and edge paths without forcing ceremony."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two slices at lines 126-148 deliver vertical outcomes. Slice 1 delivers planner-visible lens selection, reference guidance, template recording, glossary, docs, site copy, and eval and test coverage; Slice 2 adds independent checker enforcement and scenarios after the section and lens contract exists. Each slice has value, scope, behavior and failure paths, acceptance criteria, verification commands, docs updates, depends-on, and rollback or stop conditions. Ordering is valid because checker enforcement depends on the lens names and Planning lenses section contract. No horizontal layer, unobservable value, or impossible dependency is present."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Prior finding F3 is resolved. Slice 1 verification at line 134 lists pnpm dev validate, pnpm dev catalog --check, pnpm test, pnpm run typecheck:site, pnpm docs:build, and pnpm check. Lines 131 and 133 add an explicit docs-site assertion for planning lens and reuse copy in src/core/docs-site.test.ts, update traceability and right-size tests, and require write-plan eval scenarios for UI reuse, API and data selection, no-lens small ticket, and ambiguous surface. Slice 2 lines 142-145 require challenge-artifact eval scenarios and rubrics covering every failing and passing branch: unsupported new abstraction, missing Planning lenses section, missing lens trigger or slice mapping, unresolved or misdescribed reuse citation, and uncited reuse on the fail side; None with a reason, Reused: none and Missing: none, cited reuse, and justified new shared piece on the pass side. Verification commands pnpm test, pnpm dev validate, and pnpm check are appropriate."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Lines 150-157 name concrete risks and stop points for lens ceremony on small tickets, false lens selection, checker overreach, traceability and catalog drift, repo-specific leakage, and unexpected new skill IDs or scripts, each with a response or stop condition. Per-slice rollback exists at lines 137 and 148. Line 111 records reversibility and why no ADR is needed. These risks match repo constraints in AGENTS.md, skills/meta/write-skill/SKILL.md:43, and ADR 0019, and the repo-agnostic lens requirement fits the non-goal excluding Figma, Storybook, or a specific library dependency."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Prior findings F4 and F5 are resolved. GLOSSARY.md:3-5 now defines Planning lens behaviorally as a task-surface planning view used when a change touches UI, API, or data, without naming reference files or load mechanics, satisfying the tight-definition rule at skills/sdlc/write-plan/SKILL.md:46. Slice 1 scope and docs updates at lines 131 and 135 now include the write-plan compact-plan section list, the README Plan summary, docs/SDLC.md Plan section, site workflow.ts Plan output and planning summary, home.ts planning summary, GLOSSARY.md, generated site/src/generated/skills.json, and docs-site and catalog test expectations. pnpm dev catalog --write writes both site/src/generated/skills.json and the README catalog block, so the README file is already in scope and pnpm dev catalog --check covers drift. Lines 106-112 record why no ADR is needed, which is consistent with ADR 0019 and the reversible scope."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-23-planning-lenses.md has frontmatter title, status: draft, and date: 2026-12-23, matching the dated plan convention. The plan file is new and untracked in git history, so no earlier dated record was rewritten. Ticket #55 is open with stage:plan. The only prior plan challenge report for this artifact key is round 1, so this report is round 2 and does not overwrite round 1. This check did not edit the plan or any artifact source."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The round-1 human confirmation of the Planning lens glossary term recorded in the plan at line 105 and in GLOSSARY.md cannot be independently verified from repository history because GLOSSARY.md is untracked and no conversation log is in the repo.",
+      "impact": "low",
+      "validation": "The plan records the confirmation as a human decision at line 105 and write-plan requires in-round confirmation; confirm the record if an external audit trail is required."
+    },
+    {
+      "text": "The external comparables summarized in the discovery were not re-fetched for this plan check because the plan's facts and constraints cite repository files, ticket #55, and the discovery round-2 pass report.",
+      "impact": "low",
+      "validation": "Discovery round-2 report docs/reports/challenge-artifact-discovery-2026-12-23-planning-lenses-round-2.report.json records a pass at confidence 86 with all six comparables resolved on 2026-12-23 and no missing audits."
+    },
+    {
+      "text": "The plan deliberately keeps planning lens names local to write-plan, and the recorded tradeoff makes that reversible without a lifecycle ADR.",
+      "impact": "low",
+      "validation": "Plan lines 83-84, 91-92, 101-102, and 111 record the tradeoff, rejected alternative, human decision, and no-ADR reasoning; ADR 0019 is not contradicted."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All 11 plan checks were evaluated against the full plan, ticket #55, discovery docs/discoveries/2026-12-23-planning-lenses.md, the discovery round-2 report, GLOSSARY.md, docs/SDLC.md, docs/adr/0019, skills/sdlc/write-plan/SKILL.md, skills/sdlc/challenge-artifact/references/plan.md, skills/sdlc/review-change/SKILL.md, skills/meta/write-skill/SKILL.md, audit-skills.ts layout rules, validate.ts, catalog.ts, site and test files cited by the plan, eval scenario counts, and live pnpm dev validate and pnpm test runs on 2026-12-23. All five round-1 findings are addressed in the revised plan. No supported finding remains. Residual risks: API and data planning evidence is inferred from adjacent impact and migration planning comparables; planning-lens activation may miss or over-trigger in real use and has no measured outcome data; the human glossary confirmation record has no repository audit trail. No required audit is missing. Optional audits that would raise confidence are direct API/schema planning-lens comparables, a few measured planning dry runs, and an external audit trail for the human glossary confirmation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 87,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}

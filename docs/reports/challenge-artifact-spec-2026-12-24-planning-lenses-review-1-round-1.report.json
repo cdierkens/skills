@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-24-planning-lenses-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The review-fix revision traces approved plan docs/plans/2026-12-23-planning-lenses.md (status: active, plan round-2 report pass/proceed at confidence 87 with zero missing audits) and addresses accepted findings S1 and T2 from docs/reports/review-change-planning-lenses-round-1.report.json. S1 updates lens-data.md rule wording at spec lines 26-29 to state that applied migrations and applied data are immutable history, never to edit or reuse an applied migration, and to schedule schema or data changes as a new migration slice with compatibility, backfill, validation, rollback, verification, and docs updates. That matches the review finding S1 fix direction and plan lines 66-67 without changing plan scope. T2 moves the planning-lenses sentence to the end of the home paragraph at spec lines 30-31, matching original spec line 83 and the review T2 fix direction. The revision updates lens-data.md, home.ts, evals/write-plan/scenarios.json, right-size.test.ts, docs-site.test.ts, and sdlc-traceability.test.ts, which cover the accepted findings without dropping required plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revision makes no new product, scope, or behavior decision. S1's immutable applied-migration rule comes directly from accepted review finding S1 fix direction and clarifies plan line 66's migration slice safety requirements rather than changing them. T2 restores the exact home paragraph ordering already required by original spec line 83. The added applied-migrations-are-immutable eval scenario and traceability entries translate the same S1 rule into existing plan and original spec eval and test patterns. write-spec SKILL.md:81-85 allows a review-fix revision with status active after passing the spec challenge without new human approval when accepted findings stay within approved plan behavior and scope; spec line 19 matches that path, and status remains draft pending this check."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited existing paths and line references resolve on 2026-12-24: skills/sdlc/write-plan/references/lens-data.md:15 contains the old rule block quoted at spec line 27; site/src/pages/home.ts:76 contains the current paragraph with the lens sentence before the Specs sentence; evals/write-plan/scenarios.json has 17 scenarios and no applied-migrations-are-immutable id; src/core/right-size.test.ts:227 has the old data-lens assertion and line 252 has the validates new planning lens eval scenarios test; src/core/docs-site.test.ts:235-237 has the home-page toContain assertion; src/core/sdlc-traceability.test.ts:70-108 has the plan-lenses-reuse-and-checker clause with the lens-data.md phrase list; src/core/contracts/evals.ts:3-23 and src/core/validate.ts:246-318 enforce scenario shape and id constraints. However Code touchpoints line 33 directs updating the docs-site assertion per Test case 4, which is not the docs-site test case; the home copy test case is Test case 3 at line 54 while Test case 4 at line 56 is Existing exact contracts unchanged. The correct docs-site instruction also appears at line 35 and Test case 3, but the stale cross-reference is tracked as F2."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No runtime types, schemas, CLI interfaces, report schema fields, or storage shapes change. The new write-plan scenario at spec lines 41-46 matches ScenarioSchema fields at src/core/contracts/evals.ts:9-17: id applied-migrations-are-immutable, skill write-plan, title, prompt, tags array, and rubric items with ids records-new-migration, covers-data-safety, and cites-history and descriptions. The id and rubric ids are unique against current evals/write-plan/scenarios.json, and non-empty authored constraints are covered by the validate.ts scenario checks and the right-size test loop required in Test case 2. The home paragraph string at spec line 31 requires only plain text and no HTML escaping, and the exact ending substring with </p> matches how Effect UI renders a paragraph in index.html."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-4 name the right files and generally concrete assertions: Test case 1 requires new lens-data immutability wording and traceability phrase never edit or reuse an applied migration; Test case 2 requires the exact applied-migrations-are-immutable scenario fields and rubric ids plus inclusion in validates new planning lens eval scenarios; Test case 3 requires the full exact home paragraph and the ending substring before </p>; Test case 4 preserves other existing assertions. Each test would fail before the revision because the old lens-data rule lacks the new guidance, the new scenario id is absent, and the current home paragraph neither matches the full paragraph nor ends with the lens sentence. However Test case 1 and Code touchpoints line 33 say to replace the old data-lens reuse sentence assertion with the new exact full sentence and to add the apply-migration sentence, without stating what happens to the unchanged third sentence Propose a new shared piece only when the change needs it or repo conventions require it, with the reason recorded. See F1."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Every verification command exists in package.json scripts: pnpm dev validate, pnpm dev catalog --write and --check, pnpm test (vitest run and test:rules), pnpm run typecheck:site, pnpm docs:build, and pnpm check. Ran pnpm dev validate on 2026-12-24 and observed Validated 15 skill(s), 0 draft(s), 4 deprecated., matching spec line 60. Ran pnpm dev catalog --check and observed Catalog is up to date (15 skill(s)). No frontmatter description changes are proposed, so catalog --write is expected to produce no drift, and pnpm check includes the full lint, typecheck, docs build, test, validate, catalog freshness, and generated freshness gates."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The revision correctly lists only the files needing updates at spec lines 69-71: lens-data.md, home.ts, evals/write-plan/scenarios.json, right-size.test.ts, docs-site.test.ts, and sdlc-traceability.test.ts. Repository search shows the old migration reuse wording appears only in lens-data.md, right-size.test.ts, the superseded original spec and plan, so GLOSSARY.md, docs/SDLC.md, README.md, workflow.ts, other lens references, challenge-artifact plan checklist, review-change, and generated site/src/generated/skills.json need no change. Rollback and stop points at spec lines 75-77 cover reverting revision files, restoring old copy only if review changes are abandoned, routing back if S1 needs behavior or scope beyond immutable migrations and new slices, and stopping before implementation if the challenge finds a gap. Live deploy remains deferred to release-change."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The revision stays inside approved plan behavior and scope and original spec touchpoints. It changes one lens reference rule, one site source paragraph, one appended write-plan eval scenario, and three existing test files, plus the new revision spec itself. No runtime code, skill scripts, skill IDs, frontmatter descriptions, catalog entries, report schema fields, review-change behavior, GLOSSARY.md edits, ADR changes, deploy actions, or unrelated cleanup are introduced. Adding the applied-migrations-are-immutable eval scenario is within the original plan Slice 1 write-plan eval coverage and directly tests the S1 clarification."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at spec lines 79-81 is None. Findings F1 and F2 are mechanical exactness and traceability defects inside the review-fix spec, not hidden product, scope, or behavior questions that must route back to write-plan. S1 was accepted with a concrete fix direction and T2 had a concrete placement fix; both are translated into the revision without unresolved design decisions. Stop points still route back to write-plan if the applied-migration wording requires behavior or scope beyond the accepted clarification or if home copy placement conflicts with other site copy."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-24-planning-lenses-review-1.md is a new dated review-fix revision with frontmatter title, status: draft, date: 2026-12-24, and Supersedes: docs/specs/2026-12-23-planning-lenses.md at lines 1-6, matching write-spec SKILL.md:27 and 84 before this check passes. The original active spec docs/specs/2026-12-23-planning-lenses.md remains unchanged at status: active, which matches write-spec SKILL.md:85 until the revision passes its spec check. Ticket #55 is OPEN with label stage:spec. No prior challenge report exists for artifact key 2026-12-24-planning-lenses-review-1, so this fresh check writes round 1 and did not edit the spec, plan, code, docs, or tracker."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-24-planning-lenses-review-1.md lines 29, 33, 50",
+      "summary": "Location: docs/specs/2026-12-24-planning-lenses-review-1.md line 29 (Code touchpoints replacement rule), line 33 (right-size touchpoint), and line 50 (Test case 1). Trigger: the replacement lens-data.md rule at line 29 has three sentences, and the old claimed assertion at src/core/right-size.test.ts:227 asserts the old first and second sentences together. The spec says to replace the old data-lens reuse sentence assertion with the new exact full sentence from Code touchpoints and add an exact assertion for the new apply-migration sentence, but it does not name the exact assertion strings or say that the unchanged third sentence Propose a new shared piece only when the change needs it or repo conventions require it, with the reason recorded. remains asserted. Consequence: an implementer can replace line 227 with only the new first-sentence and apply-migration assertions, dropping exact coverage of the unchanged proposal-justification sentence while still satisfying the spec text, which contradicts original spec Test case 3's requirement to assert every exact lens-data sentence and Test case 4's claim that only the two named updated assertions change. Fix direction: name the exact assertion strings in the right-size touchpoint and Test case 1, for example require the full three-sentence rule block or separate exact assertions for all three sentences including the unchanged Propose a new shared piece sentence, and keep the traceability phrase as an additional mapping.",
+      "evidence": "docs/specs/2026-12-24-planning-lenses-review-1.md lines 29, 33, 50, 56; src/core/right-size.test.ts:220-232 with the old exact assertion at line 227; docs/specs/2026-12-23-planning-lenses.md:42 and Test case 3 at line 151; skills/sdlc/write-plan/references/lens-data.md:15.",
+      "location": "docs/specs/2026-12-24-planning-lenses-review-1.md lines 29, 33, 50"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-24-planning-lenses-review-1.md line 33",
+      "summary": "Location: docs/specs/2026-12-24-planning-lenses-review-1.md line 33. Trigger: the right-size touchpoint bullet says Update the docs-site assertion per Test case 4 in src/core/docs-site.test.ts, but Test case 4 at line 56 is Existing exact contracts unchanged, while the docs-site home paragraph update is Test case 3 at line 54. Consequence: a reader following the cross-reference lands on the wrong test case even though the correct instruction is also present at line 35 and Test case 3, creating traceability confusion and possible rework during implementation or review. Fix direction: change the line 33 reference to Test case 3 or remove the duplicate docs-site sentence from the right-size bullet and keep the docs-site instruction at line 35 and Test case 3.",
+      "evidence": "docs/specs/2026-12-24-planning-lenses-review-1.md lines 33, 35, 54, 56; src/core/docs-site.test.ts:220-247 with the home paragraph test at line 220 and containment assertion at lines 235-237.",
+      "location": "docs/specs/2026-12-24-planning-lenses-review-1.md line 33"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Accepted findings S1 and T2 in docs/reports/review-change-planning-lenses-round-1.report.json define the review-fix scope, and S1's human escalation is resolved by routing it to this review-fix spec within approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "The review report fix direction for S1 matches the spec replacement wording, plan lines 66-67 already require migration slice safety and compatibility, T2 matches original spec line 83, and write-spec review-fix mode allows this revision without new human approval when findings stay in approved plan scope."
+    },
+    {
+      "text": "Implementation will run the cited tests and full repository gate after applying the revision; this check only verified baseline validate and catalog commands because the revision is not implemented yet.",
+      "impact": "low",
+      "validation": "Run pnpm dev validate, pnpm dev catalog --check, pnpm test, pnpm run typecheck:site, pnpm docs:build, and pnpm check after implementation, plus optionally a planning dry run against a repo with applied migrations as suggested in review finding S1."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified on 2026-12-24 in a fresh context against the full revision docs/specs/2026-12-24-planning-lenses-review-1.md, original spec docs/specs/2026-12-23-planning-lenses.md, approved plan docs/plans/2026-12-23-planning-lenses.md, ticket #55 via gh including comments and labels, review report docs/reports/review-change-planning-lenses-round-1.report.json, plan challenge round-2 report, prior spec round-4 report, GLOSSARY.md, ADR 0019, skills/sdlc/write-spec/SKILL.md, skills/sdlc/write-plan/references/lens-data.md, site/src/pages/home.ts, evals/write-plan/scenarios.json, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/validate.ts, src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts, src/core/docs-site.test.ts, and package.json. Ran pnpm dev validate and observed Validated 15 skill(s), 0 draft(s), 4 deprecated.; ran pnpm dev catalog --check and observed Catalog is up to date (15 skill(s)). Both accepted findings are addressed in substance and the home paragraph exact copy and new eval scenario fields are correct. Findings F1 and F2 are mechanical assertion-scope ambiguity and a wrong test-case cross-reference, not behavior or scope gaps. No required audit is missing. Residual risks: the right-size test can lose exact coverage of the unchanged proposal-justification lens-data sentence, and the stale Test case 4 cross-reference can misdirect implementation or review. Optional audits that would raise confidence are fixing F1 and F2 and running a fresh spec challenge, then implementing the revision and running pnpm test, pnpm docs:build, and pnpm check, plus a planning dry run on a repo with applied migrations. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 83,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

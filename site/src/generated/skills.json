@@ -94,7 +94,7 @@
     },
     {
       "bucket": "sdlc",
-      "description": "Plan behavior and systems for one ticket through design-tree grilling rounds, capture settled terms and ADRs, run an adversarial confidence check, and stop for plan approval before spec. Use after a ticket is pulled into planning. Not for writing code, specs, or implementation.",
+      "description": "Plan behavior and systems for one ticket through design-tree grilling rounds, select task-surface planning lenses for UI, API, and data to inventory existing pieces and turn missing shared ones into early slices, capture settled terms and ADRs, run an adversarial confidence check, and stop for plan approval before spec. Use after a ticket is pulled into planning. Not for writing code, specs, or implementation.",
       "id": "write-plan",
       "invocation": "model-invoked",
       "path": "skills/sdlc/write-plan/SKILL.md"

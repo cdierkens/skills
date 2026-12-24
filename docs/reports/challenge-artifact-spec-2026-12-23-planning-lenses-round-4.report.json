@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-23-planning-lenses.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised spec traces the approved plan and closes round-3 finding F1. The no-lens form is now one line everywhere: template lines 64-68 give only the Lenses bullet for no lens, guidance line 71 says `When no lens applies, record only the Lenses bullet as `None` with a one-line reason and no Reused pieces or Missing shared pieces bullets.`, data shape line 92 says one-line `Lenses: None` with a reason and no other bullets, eval scenario 3 lines 110-112 expects None with a one-line reason and no ceremony, and Test case 4 line 153 pins those exact guidance and template strings. The selected-lens form at lines 58-62 uses the three bullets with inline `Reused: none` and `Missing: none`, matching guidance line 71, data shape line 92, checker row line 73, closing sentence line 74, and eval scenario 7 lines 122-124. Prior findings remain fixed: conflicting-pattern wording at lines 27, 35, 43, 65, and 119-121; compact-clear-ticket rubric edit line 84 and Test case 4; exact README bullet and SDLC assertions in Test cases 8-9 lines 164-166; validation scope at lines 95 and 209; SDLC insertion after step 1 line 77. Plan docs/plans/2026-12-23-planning-lenses.md has status: active, plan round-2 report is pass/proceed at confidence 87 with zero missing audits, and ticket #55 is open with stage:spec."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision. Exact lens trigger sentences at lines 22, 30, and 38 match plan lines 57-59; no-dependency sentences at lines 28, 36, and 44 translate plan line 43 and ticket #55 constraints; reuse-first, no-shared-inventory, and conflict rules at lines 26-27, 34-35, 42-43, and 71 match plan lines 67 and 74; checker fail and pass wording at lines 73-74 translates plan line 75; eval scenarios at lines 99-143 translate plan lines 132-133 and 142-144. GLOSSARY.md stays unchanged, review-change stays unchanged, and no new runtime code, skill scripts, skill IDs, ADRs, report schema fields, or deploy action are introduced, matching plan non-goals lines 39-46 and 106-112."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited existing paths and line references resolve on 2026-12-23: skills/sdlc/write-plan/SKILL.md frontmatter description line 3, Depth check line 14, Before planning lines 24-30, and template lines 55-108; skills/sdlc/challenge-artifact/references/plan.md checks lines 5-19; docs/SDLC.md lines 4 and 51-62; README.md Plan bullet line 86 and write-plan catalog row line 74; site/src/pages/workflow.ts lines 12-17 and 98; site/src/pages/home.ts line 76; site/src/generated/skills.json write-plan entry lines 98-101 with deprecatedCount 4; evals/write-plan/scenarios.json with 10 scenarios and compact-clear-ticket rubric compact-plan at lines 206-224; evals/challenge-artifact/scenarios.json with 7 scenarios; and the named test files and test names in src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts, src/core/docs-site.test.ts, and src/core/readme.test.ts. src/core/validate.ts lines 220-320 check markdown links and eval scenario constraints, and audit-skills.ts line 541 enforces one-level references layout. The three new lens reference paths do not exist yet as expected for create touchpoints, and the relative references/lens-*.md links resolve once created."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The plan section shape is internally consistent after the human-selected fix: template lines 56-68 uses a When lenses apply branch with the Lenses, Reused pieces, and Missing shared pieces bullets and a When no lens applies branch with only the Lenses bullet; guidance line 71, data shape line 92, eval scenarios lines 101-124, and Test case 4 line 153 all state the same selected-lens and one-line None forms. Generated catalog policy at lines 79, 86, and 94 matches catalog.ts and README.md:56, 148. Eval shape at lines 95 and 130-143 accurately describes ScenarioFileSchema fields and validate.ts constraints; every new scenario has unique id, matching skill, non-empty title and prompt, tags, and unique rubric ids with descriptions. Checker pass wording at lines 73-74 and 138-143 preserves Reused: none, Missing: none, None with a reason, and the no-style/no-table-format rule."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-12 at lines 145-211 name exact files, existing test names (docs-site.test.ts lines 220, 393, and 517; readme.test.ts line 115), exact lens sentences, exact SKILL.md description, depth-check sentence, selection step, guidance sentences, and template block, exact plan.md row and closing sentence, exact site and README copy, exact SDLC date and steps, and exact traceability entries. The 28 evalRubrics pairs at lines 178-205 match all 17 write-plan rubric ids at lines 101-124 and all 11 challenge-artifact rubric ids at lines 130-143, and hasRubric at sdlc-traceability.test.ts:12-21 can locate the appended JSON objects. Test case 11 line 209 correctly separates ScenarioFileSchema and validate.ts enforcement from authored constraints and places pre-implementation failure in Test cases 4 and 10. Test case 12 preserves existing contracts and the 15-skill/4-deprecated counts, and the compact-clear-ticket rubric edit at line 84 is pinned in Test case 4."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Every verification command exists in package.json: pnpm dev validate, pnpm dev catalog --write and --check, pnpm test (vitest run and test:rules), pnpm run typecheck:site, pnpm docs:build, and pnpm check. Ran pnpm dev validate on 2026-12-23 and observed `Validated 15 skill(s), 0 draft(s), 4 deprecated.`, matching the expected outcome at line 215, and ran pnpm dev catalog --check, which returned `Catalog is up to date (15 skill(s)).` Catalog --write updates both the README catalog block and site/src/generated/skills.json as README.md:56 and 148 and catalog.ts state, and pnpm check includes catalog freshness and generated freshness as documented."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated updates are covered at lines 75-86 and 222-227: docs/SDLC.md Last updated: 2026-12-23 and Plan steps 2 and 8, README.md Plan bullet line 86 and generated catalog block, site/src/pages/workflow.ts Plan output and planning paragraph, site/src/pages/home.ts planning paragraph, site/src/generated/skills.json through pnpm dev catalog --write, the named test files, and rollback and stop points at lines 229-234. GLOSSARY.md has the confirmed Planning lens term at lines 3-5 and correctly stays unchanged, with no new ADR, manual validation report, deploy configuration, release contract, skill script, or package file changes. Live deployment remains in release-change."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Touchpoints at lines 21-86 and Test cases at lines 145-211 stay inside approved plan slice 1 and slice 2: three references under write-plan, write-plan selection step, template, guidance, and description, the plan-reuse checker row and closing sentence, SDLC, README, and site copy, generated catalog JSON, two eval files, and five named test files. No runtime code, skill scripts, new skill IDs, review-change edits, report schema changes, deploy actions, manual validation reports, or unrelated cleanup appear. All specified copy and eval content translate the approved plan behavior branches rather than adding scope beyond it."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at lines 236-238 is None. Round-3 finding F1 was resolved by the human choosing the selected-lens form plus one-line None no-lens form, and the spec now states that choice consistently in template lines 56-68, guidance line 71, data shape line 92, eval scenarios lines 104-124, and Test case 4 line 153. All prior findings remain resolved, and no hidden product, scope, or behavior question needs routing back to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-23-planning-lenses.md has dated frontmatter with title, status: draft, and date: 2026-12-23 at lines 1-5, correct before spec approval. The plan docs/plans/2026-12-23-planning-lenses.md has status: active at line 3, plan challenge round-2 report is pass/proceed at confidence 87, and ticket #55 is open with label stage:spec. Prior spec reports rounds 1-3 exist, with rounds 1-2 partial and round 3 fail/escalate; this fresh check writes round 4 and does not overwrite any earlier round or edit the spec, plan, docs, code, or tracker."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The approved plan docs/plans/2026-12-23-planning-lenses.md and plan challenge round-2 report define the approved behavior and scope for this spec.",
+      "impact": "low",
+      "validation": "Plan frontmatter has status: active, plan round-2 report is pass/proceed at confidence 87 with zero missing audits, and ticket #55 carries stage:spec."
+    },
+    {
+      "text": "The human resolved the round-3 escalation by choosing the selected-lens three-bullet form plus the one-line None no-lens form, and the revised spec reflects that decision.",
+      "impact": "low",
+      "validation": "Spec lines 56-68, 71, 92, 104-124, and 153 all state the same two forms; round-3 report records the escalation and the uncommitted spec diff shows the targeted revision."
+    },
+    {
+      "text": "GLOSSARY.md already contains the human-confirmed Planning lens term from planning and needs no spec change.",
+      "impact": "low",
+      "validation": "GLOSSARY.md lines 3-5 define Planning lens behaviorally, the file is committed in f895bfa, and plan lines 104 and 124 record the round-1 human confirmation and write."
+    },
+    {
+      "text": "Generated catalog and docs-site output will match the described commands when implementation runs pnpm dev catalog --write and pnpm docs:build; those write commands were not run because no implementation exists yet.",
+      "impact": "low",
+      "validation": "Run pnpm dev catalog --write, pnpm dev catalog --check, pnpm test, pnpm run typecheck:site, pnpm docs:build, and pnpm check during implementation and validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified on 2026-12-23 in a fresh context against the full revised spec docs/specs/2026-12-23-planning-lenses.md, approved plan docs/plans/2026-12-23-planning-lenses.md, ticket #55 via gh, plan challenge round-2 report, prior spec round-1, round-2, and round-3 reports, GLOSSARY.md, docs/adr/0019, docs/SDLC.md, README.md, site/src/pages/workflow.ts, site/src/pages/home.ts, site/src/generated/skills.json, skills/sdlc/write-plan/SKILL.md, skills/sdlc/challenge-artifact/SKILL.md, skills/sdlc/challenge-artifact/references/plan.md, both eval scenario files, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/validate.ts, src/core/catalog.ts, audit-skills.ts layout rules, and the cited test files. Ran pnpm dev validate and observed Validated 15 skill(s), 0 draft(s), 4 deprecated.; ran pnpm dev catalog --check and observed Catalog is up to date (15 skill(s)). All ten spec checks were evaluated and no supported finding remains. Round-3 finding F1 is verified fixed across template, guidance, data shape, eval scenario, and test. No required audit is missing. Residual risks: implementation has not built the change yet, so the spec's exact strings and generated outputs are verified against current source and command definitions rather than a built diff; optional audits that would raise confidence are implementing the approved slices and running pnpm test, pnpm run typecheck:site, pnpm docs:build, and pnpm check, plus dry runs of a selected-lens plan, a no-lens plan, and the checker fail and pass paths. Confidence would rise with those live results. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 87,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

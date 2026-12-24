@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "discovery/planning-lenses planning-lenses",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch discovery/planning-lenses at full commit b70d71e6bee36928098dc3073ead9413fd100977 from base 93989634d32801c3a4bb40a0a9566613106747b2; HEAD matched during review."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all at reviewed HEAD listed only modified docs/reports/release-change-ticket-49.report.json and untracked docs/reports/*.report.json files; ignoring exact docs/reports/*.report.json paths left a clean tree."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Ran four fresh-context review lenses: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. No risk-specific lens was required because the change adds skill guidance, docs, catalog data, evals, and tests without payments, auth, public API implementation, or cross-repo runtime contracts."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "A separate judge read the diff, ticket #55, plan, spec, AGENTS.md, plan round-2 and spec round-4 challenge reports, skills, evals, tests, and site files. It merged 0 duplicates, accepted 2 findings (S1 medium escalate, T2 low fix), rejected 3 findings, and returned verdict revise with overall confidence 84."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected A1 at skills/sdlc/write-plan/SKILL.md:30 as design preference because the approved spec requires the exact step and trigger sentences live in each linked lens reference, with no demonstrated miss. Rejected A2 at skills/sdlc/write-plan/references/lens-ui.md:15-17 as intentional duplication required by approved spec exact sentences with no current drift. Rejected T1 at src/core/right-size.test.ts:274,291 as hypothetical test-hardening because the spec requires non-empty tags array, schema and length assertions enforce it, and all appended scenarios use real tags."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens found no supported defect after checking the full diff, ticket #55, active plan and spec, exact pinned strings, seven write-plan and three challenge-artifact scenarios, traceability assertions, and unchanged review-change boundary."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens raised A1 and A2; both were rejected by the judge as design preference or intentional approved duplication rather than supported defects."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted T2: site/src/pages/home.ts:76 places the planning-lenses sentence before the Specs sentence, while the approved spec says the planning paragraph ends with it; src/core/docs-site.test.ts:235-237 only asserts containment. Accepted T1 was rejected; S1 accepted under security."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "fail",
+      "evidence": "Accepted S1: skills/sdlc/write-plan/references/lens-data.md:15 says to reuse or extend a migration before adding a shared piece, which can be read as editing an applied migration; low confidence (60) and high impact led the judge to escalate for more audit and human review."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "medium",
+      "summary": "Disposition escalate, confidence 60, impact high. Location skills/sdlc/write-plan/references/lens-data.md:15 (pinned by docs/specs/2026-12-23-planning-lenses.md:42 and src/core/right-size.test.ts:227). The sentence says reuse an existing schema, migration, repository or store, or extend a close one, before adding a shared piece. Applied migrations are immutable history in common migration tools; a planner could treat extending an existing migration as valid reuse and plan edits to applied migrations, risking checksum or ordering failures, schema drift across environments, deploy failure, or data loss. Fix direction: clarify in the data lens and spec that applied migrations and applied data are immutable history, inspect existing migrations for schema and conventions, never edit or reuse an applied migration, and schedule any schema or data change as a new migration slice with compatibility, backfill, validation, rollback, verification, and docs updates; update exact-string assertions in right-size, sdlc-traceability, and spec plus consider a planning dry run against a repo with applied migrations.",
+      "evidence": "skills/sdlc/write-plan/references/lens-data.md:15; docs/specs/2026-12-23-planning-lenses.md:42; src/core/right-size.test.ts:227; lens does not distinguish applied from pending migrations and plan-reuse can accept extending an existing migration as reuse.",
+      "location": "skills/sdlc/write-plan/references/lens-data.md:15"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "summary": "Disposition fix, confidence 80, impact low. Location site/src/pages/home.ts:76, src/core/docs-site.test.ts:235-237, docs/specs/2026-12-23-planning-lenses.md:83. The spec says the home page planning paragraph ends with the exact task-surface planning lenses sentence, but implementation places that sentence before the Specs sentence, so the paragraph ends with Specs; the docs-site test only uses toContain. Fix direction: either move the sentence to the end of the paragraph as the spec says or amend the spec touchpoint to say the paragraph includes the sentence before the Specs sentence; if placement matters, strengthen the docs-site assertion to check the paragraph ending rather than whole-page containment.",
+      "evidence": "site/src/pages/home.ts:76 places the new sentence before 'Specs are mechanical code-change plans, and implementation writes failing tests from the spec first.'; docs/specs/2026-12-23-planning-lenses.md:83 requires paragraph end; src/core/docs-site.test.ts:235-237 asserts only containment.",
+      "location": "site/src/pages/home.ts:76, src/core/docs-site.test.ts:235-237"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge rejected A1, A2, and T1 as not present defects: selection triggers remain in linked lens references per approved spec, shared policy duplication is intentional approved wording with no drift, and eval tag arrays are non-empty per schema and current data.",
+      "impact": "low",
+      "validation": "No action unless later evidence shows a concrete miss or drift; revisit only through planning/spec if the policy changes."
+    },
+    {
+      "text": "The S1 migration wording concern has low confidence (60) but high potential impact, so it is escalated for human review and a possible planning dry run rather than silently fixed in review.",
+      "impact": "high",
+      "validation": "Human decides whether to amend the spec/data-lens wording and run a fresh review, or audit further first."
+    }
+  ],
+  "openQuestions": [
+    "Should the data lens and spec wording for applied migrations be amended, then rechecked in a fresh review round?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context review tested full diff 93989634..b70d71e6, ticket #55, active plan and spec, checker reports, skills, evals, tests, and site files. Four lenses ran; judge accepted 2 of 5 findings and rejected 3. Overall judge confidence 84 meets threshold, but accepted S1 carries low confidence (60) and high impact with escalate disposition, and T2 requires a low-severity copy placement fix. No missing audits. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Accepted finding S1 has escalate disposition for low-confidence high-impact applied-migration wording.",
+      "Accepted finding T2 requires a spec revision and fix before review can pass."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 5,
+    "review.findings_accepted": 2,
+    "review.findings_rejected": 3,
+    "review.confidence": 84,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

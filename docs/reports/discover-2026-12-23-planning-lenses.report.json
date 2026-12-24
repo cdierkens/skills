@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "docs/discoveries/2026-12-23-planning-lenses.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md, skills/sdlc/write-plan/SKILL.md, skills/sdlc/review-change/SKILL.md, skills/sdlc/challenge-artifact/SKILL.md and references/plan.md, skills/sdlc/challenge-artifact/references/discovery.md, docs/discoveries/, and pokedojo.pro at commit 1c48346a74fa49b1981e91890912321810e2f050 (AGENTS.md, .agents/skills/ui-engineering/SKILL.md, and the cited plan files). Confirmed write-plan has no surface-specific lenses or reuse inventory, the plan checklist has no reuse check, and review-change already defines default plus risk-specific lenses."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "On 2026-12-23 `gh issue list --state open` returned issues #51 (SDLC lifecycle diagrams), #49 (FAQ lifecycle diagram), and #38 (skills CLI installation); `gh pr list --state open` returned PR #2 (Renovate). None covers planning lenses or primitive reuse. `docs/discoveries/` contains five earlier discoveries and none covers planning lenses. Grep for lens|lenses in skills/ and docs/ found only review-stage lens definitions, review validation, an earlier discovery mention, a site spec mention, reports, and this discovery."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Framed task-surface planning skills and audited six comparables accessed 2026-12-23 with URLs, commit or version where available, observed behavior, table stakes, gaps, non-examples, and differentiation: dotnet/skills plan-ui-change at 8d670fa, NeverSight my-web-plan, Tessl tessleng/ui plan-components 0.5.3, EveryInc compound-engineering plan review personas at 8532760, ECC change-impact, and pm-claude-skills database-migration-plan at c7ccf0b. Recorded that UI planning evidence is direct while API and data evidence is adjacent impact and migration planning, so those lenses remain an inferred extension."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Cites repo paths and line ranges, exact issue and PR numbers, pokedojo paths at commit 1c48346a74fa49b1981e91890912321810e2f050, and external URLs with access dates. Round 2 challenge passed all nine discovery checks with confidence 86 and no findings after round 1 directed fixes to grep evidence, Storybook contradiction, cross-skill cost, API/data comparables, pokedojo pinning, and review-lens effectiveness wording."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Ranked three distinct candidates with outcome, evidence, impact, uncalibrated confidence, effort, risk, reversibility, unknowns, and ranking-change evidence: conditional task-surface planning lenses, a UI-only lens pilot, and a reuse check without lens files. Candidate 1 ranks first for goal fit and impact while disclosing its cross-skill cost and adjacent API/data evidence; candidate 2 offers a smaller validation path; candidate 3 is the smallest enforcement-only option."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Wrote `docs/discoveries/2026-12-23-planning-lenses.md` with all required sections. Fresh challenge round 2 returned pass/proceed with confidence 86, no findings, and no missing audits. After the human selected candidate 1, the discovery was set to active with the selection recorded and backlog ticket https://github.com/cdierkens/skills/issues/55 was created with the ticket contract and no stage label. No code, skills, plans, specs, or unrelated docs changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "UI is the surface with the strongest observed evidence; API and data lenses are a reasonable extension of the same reuse-first idea but are supported by adjacent impact and migration planning comparables rather than direct conditional planning-lens examples.",
+      "impact": "medium",
+      "validation": "Confirm desired first surface in the selection decision or during planning."
+    },
+    {
+      "text": "The shared lens vocabulary with review-change is useful but optional; including it adds edits to review-change, docs/SDLC.md, ADR 0019, site docs, and generated catalog artifacts.",
+      "impact": "medium",
+      "validation": "Resolve whether to include shared vocabulary during planning or drop it to keep the change contained."
+    },
+    {
+      "text": "Review lenses have no measured effectiveness data in this repo, so their existence shows the pattern is defined rather than proven.",
+      "impact": "low",
+      "validation": "Measure plan and review outcomes after the change ships if calibration matters."
+    }
+  ],
+  "openQuestions": [
+    "Which candidate should become a backlog ticket: conditional planning lenses, the UI-only lens pilot, or the reuse check only?",
+    "If candidate 1 is selected, should shared lens names with review-change be included in the first ticket or left out to keep scope contained?",
+    "Should lens selection be inferred from repo paths and ticket text, confirmed with the human in a grilling round, or both?",
+    "Should missing primitives be one slice per primitive or grouped by primitive layer?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Repo state, issue and PR state, grep matches, pokedojo files at a pinned commit, and six external comparables were checked; fresh challenge round 2 passed all nine checklist checks at confidence 86 with no required audits missing. Residual risks are indirect API/data comparable evidence, unmeasured review-lens effectiveness, and the ECC citation tracking main rather than a pinned commit. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "discovery.candidates": 3,
+    "discovery.comparables": 6,
+    "discovery.tickets_created": 1,
+    "discovery.confidence": 86,
+    "discovery.audits_missing": 0
+  }
+}

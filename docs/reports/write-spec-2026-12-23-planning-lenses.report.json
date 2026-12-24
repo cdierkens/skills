@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:93989634d32801c3a4bb40a0a9566613106747b2",
+  "subject": "docs/specs/2026-12-23-planning-lenses.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #55, approved plan docs/plans/2026-12-23-planning-lenses.md with status active, GLOSSARY.md Planning lens term, ADR 0019, and prior plan challenge round 2 pass/proceed at confidence 87 with no missing audits. No prior spec exists for this plan or ticket before this draft. Set ticket #55 label to stage:spec."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge report docs/reports/challenge-artifact-plan-2026-12-23-planning-lenses-round-2.report.json returned outcome pass, recommendation proceed, confidence 87, no findings, and no missing audits. Plan was approved by the human on 2026-12-23."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read current skills/sdlc/write-plan/SKILL.md, challenge-artifact references/plan.md, GLOSSARY.md, docs/SDLC.md, README.md, site pages workflow.ts and home.ts, generated skills.json, evals for write-plan and challenge-artifact, validate.ts, sdlc-traceability.test.ts, right-size.test.ts, docs-site.test.ts, and readme.test.ts. Baseline pnpm dev validate reported 15 skills, 0 drafts, 4 deprecated; pnpm test passed 21 files and 174 tests plus the ESLint rule test. Round-4 challenge re-ran validate and catalog check and confirmed cited files and test baseline."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists concrete touchpoints for the three lens references, write-plan SKILL.md, challenge-artifact plan.md, docs/SDLC.md, README.md, site workflow.ts and home.ts, generated site/src/generated/skills.json, evals, and four test files. Round-4 challenge confirmed all touchpoints resolve and prior touchpoint findings are resolved."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec has 12 concrete test cases with exact strings, template anchors, eval scenario fields, and traceability entries. Round-3 finding F1 on no-lens template consistency was fixed by using the selected-lens three-bullet form plus one-line Lenses: None no-lens form across template, guidance, data shape, eval scenarios, and test cases. Round-4 challenge passed the spec checklist with no findings."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec names pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm test, pnpm run typecheck:site, pnpm docs:build, and pnpm check with expected outcomes from package scripts and AGENTS.md."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec translates approved plan decisions into mechanical touchpoints, exact strings, scenario content, and tests with no product, scope, or behavior decisions added. Challenge checks spec-design-decisions, spec-scope, and spec-gaps passed. The human resolved the round-3 wording escalation by choosing the selected-lens form plus one-line None form."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The human approved the plan and resolved the spec round-3 cap question by selecting the selected-lens form plus one-line None no-lens form.",
+      "impact": "low",
+      "validation": "Spec approval confirms the final code-change plan before implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified ticket, active plan, plan checker pass, repo code, tests, docs, site source, and eval files on 2026-12-23 and round-4 check on 2026-12-24. Spec challenge rounds 1 and 2 returned revise with findings fixed; round 3 failed on the cap with one wording-consistency finding; the human resolved it, round 4 passed all checks at confidence 87 with no findings and no missing audits. The human explicitly approved the spec on 2026-12-24 and the spec was set active. Residual risk is implementation drift from the exact strings and template, covered by explicit tests and traceability assertions. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 12,
+    "spec.touchpoints": 15,
+    "spec.confidence": 87,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
