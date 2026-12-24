@@ -28,6 +28,7 @@ pnpm dev list
 pnpm dev catalog --write
 pnpm dev catalog --check
 pnpm dev link
+pnpm dev worktree --check
 pnpm docs:dev
 pnpm docs:build
 pnpm run typecheck:site

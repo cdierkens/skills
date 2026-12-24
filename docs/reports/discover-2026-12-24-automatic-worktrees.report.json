@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "git:bd69ae30bde511d3c0c2724b73ceadaa472abfe9",
+  "subject": "docs/discoveries/2026-12-24-automatic-worktrees.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, docs/PLAN.md, TODO.md, docs/adr/0008 and 0018, skills/sdlc/implement-ticket, release-change, production-follow-up, review-change, verify-change, challenge-artifact, discover, skills/bootstrap/setup-repo, src/core/link.ts, src/core/contracts/report.ts, README.md, .gitignore, package.json, evals, existing discoveries, git worktree list, and git status on 2026-12-24 at bd69ae3. Confirmed worktrees are optional, no stage owns cleanup, setup-repo has no ignore/worktree step, .gitignore has no worktree entry, observed main checkout is on release/55 with leftover worktrees and untracked report files, global link targets point into the main checkout, and skillVersion is required but not stamped by tooling."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "gh issue list --state open returned #55, #51, #49, and #38; gh pr list --state open returned PR #2 (Renovate). None covers worktrees, cleanup, ignore handling, or skill versioning. The seven earlier discoveries cover planning-lenses, lifecycle diagrams, Mermaid motion, skill installation, docs site, idea inbox, and the next skills slice; none covers worktrees or version visibility. docs/plans and docs/specs contain no worktree plan or spec."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Framed agent worktree workflows and audited four public comparables accessed 2026-12-24 with URLs and observed behavior: Claude Code worktrees (default .claude/worktrees root, .gitignore advice, default-branch base, .worktreeinclude, cleanup prompts, locks, isolation, cleanupPeriodDays sweep), OpenAI Codex worktrees ($CODEX_HOME/worktrees, detached HEAD, .worktreeinclude, archive and 15-worktree retention with snapshot), Worktrunk wt remove v0.85.1 (safe merged checks including squash merges, dirty-tree backup, reaping, JSON outcomes), and Superpowers using-git-worktrees (isolation detection, submodule guard, native tool preference, .worktrees fallback, git check-ignore before creation, setup and baseline). Table stakes, gaps, differentiation, non-goals, and unaudited harness behavior are recorded."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "The discovery cites repo paths and line ranges, exact issue and PR references, command observations from 2026-12-24, and four external URLs with access dates. Round 1 findings F1-F4 were fixed: report-file exemption and preservation, global harness symlink targets, citation ranges and push ownership, all three worktree fixture matches, the primary Codex URL, and deferred version notes in docs/PLAN.md:247 and TODO.md:156. Round-2 fresh challenge passed all nine discovery checks at confidence 88 with no findings and no missing audits."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Four candidates each record outcome, evidence, impact, uncalibrated confidence, effort, risk, reversibility, unknowns, and what would change the ranking: 1 strict standard ignored worktree lifecycle with cleanup, 2 worktree environment setup and ignored file handling, 3 skill version stamping and bump check, and 4 read-only audit/repair pilot. Candidate 1 ranks first for direct goal fit, candidate 2 as a necessary setup companion, candidate 4 as the smaller validation step, and candidate 3 last as a separate deferred versioning decision."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "docs/discoveries/2026-12-24-automatic-worktrees.md exists with frontmatter title, status: active, date: 2026-12-24, and every required discovery section. The Selection section records the human selection of the smallest slice first on 2026-12-24: candidate 4, a read-only worktree audit check, with repair actions and candidates 1, 2, and 3 as fast follows. Backlog ticket https://github.com/cdierkens/skills/issues/57 was created with the ticket contract, discovery links, manual QA, follow-up, and no stage label. No code, plans, specs, or unrelated tracker state changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The prior Rise worktree and versioning workflow is user-provided context from 2026-12-24 and is not independently verified in this repo or public sources.",
+      "impact": "low",
+      "validation": "Confirm details during selection or planning if candidate 1, 2, or 3 depends on them."
+    },
+    {
+      "text": "Live Claude Code and Codex worktree behavior was read from public documentation only, not exercised in a live harness on this machine.",
+      "impact": "medium",
+      "validation": "Run a live harness smoke test before relying on native worktree paths or cleanup behavior."
+    },
+    {
+      "text": "Exact stage exceptions, report placement, link policy, cleanup safety rules, and version granularity are product decisions left to planning and the fast-follow candidates.",
+      "impact": "medium",
+      "validation": "Resolve in planning or when the fast-follow tickets are pulled in."
+    }
+  ],
+  "openQuestions": [
+    "Which stages must run in a worktree, and what are the allowed exceptions to almost all cases?",
+    "How should exact docs/reports/*.report.json files be handled during cleanup, and where should post-merge release and follow-up reports live?",
+    "Should worktree work use project-scoped skill links or copied installs, or relink global links from the main checkout after cleanup?",
+    "For versioning, is a library release version, per-skill content hash, or both wanted, and should that reopen docs/PLAN.md:247 and TODO.md:156?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Repo files, commands, issue/PR searches, three implement-ticket fixtures, global link targets, and four public comparable sources were checked on 2026-12-24. Fresh challenge round 2 passed all nine discovery checks at confidence 88 with no findings and no missing audits. The human selected the smallest slice first on 2026-12-24 and backlog ticket #57 was created. Residual risks are unexercised live harness behavior, unverified Rise workflow context, and scope decisions left for planning. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "discovery.candidates": 4,
+    "discovery.comparables": 4,
+    "discovery.tickets_created": 1,
+    "discovery.confidence": 88,
+    "discovery.audits_missing": 0
+  }
+}

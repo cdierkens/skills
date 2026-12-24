@@ -46,10 +46,11 @@ cd skills
 pnpm install
 pnpm dev link
 pnpm dev link --check
+pnpm dev worktree --check
 pnpm dev validate
 ```
 
-`pnpm dev link` creates one symlink per shipped skill ID in the default `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`) targets. `pnpm dev link --check` is a local-only read-only diagnostic and is not run by `pnpm check` or CI. Run `pnpm dev validate` to validate skill files, frontmatter, links, eval scenarios, and script mappings.
+`pnpm dev link` creates one symlink per shipped skill ID in the default `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`) targets. `pnpm dev link --check` is a local-only read-only diagnostic and is not run by `pnpm check` or CI. `pnpm dev worktree --check` is a local-only read-only worktree audit of the main checkout branch and dirt, the `.worktrees/` root or a literal `Worktree root: <relative-path>` override in `AGENTS.md`, linked worktrees, exact `docs/reports/*.report.json` report artifacts, and global shipped-skill links pointing into worktrees; it accepts `--target <name>` and is not run by `pnpm check` or CI. Run `pnpm dev validate` to validate skill files, frontmatter, links, eval scenarios, and script mappings.
 
 ## Skills
 
@@ -134,6 +135,7 @@ pnpm dev catalog --write
 pnpm dev catalog --check
 pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]
 pnpm dev link --check
+pnpm dev worktree --check [--target <name>]...
 pnpm docs:diagram
 pnpm docs:dev
 pnpm docs:build

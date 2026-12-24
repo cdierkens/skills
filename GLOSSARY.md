@@ -3,3 +3,11 @@
 ## Planning lens
 
 A task-surface planning view used when a change touches UI, API, or data, so the plan inventories existing pieces and turns missing shared ones into early slices.
+
+## Worktree root
+
+The directory that holds ticket worktrees for a repository. It defaults to `.worktrees/` at the main checkout root and may be overridden by one literal `Worktree root: <relative-path>` line in `AGENTS.md`.
+
+## Worktree audit check
+
+A read-only diagnostic that reports whether the main checkout, registered worktrees, worktree ignore rule, exact report artifacts, and global skill links match the repository's worktree policy. It reports remediation commands but never creates, removes, edits, or unlocks anything.

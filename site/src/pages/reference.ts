@@ -15,6 +15,7 @@ const commands = [
   { command: "pnpm dev catalog --check", meaning: "Fail on catalog drift or invalid README markers without writing." },
   { command: "pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]", meaning: "Symlink shipped skills into global or project target directories." },
   { command: "pnpm dev link --check", meaning: "Read-only installed link freshness diagnostic; exits 0 only when every selected target is clean." },
+  { command: "pnpm dev worktree --check [--target <name>]...", meaning: "Read-only audit of main checkout branch and dirt, worktree root, linked worktrees, report artifacts, and global skill links pointing into worktrees." },
   { command: "pnpm dev build", meaning: "Bundle skill script sources into committed .mjs bundles." },
   { command: "pnpm docs:dev", meaning: "Run the local Effect UI docs dev server." },
   { command: "pnpm docs:build", meaning: "Build the static Effect UI docs site into site/dist." },

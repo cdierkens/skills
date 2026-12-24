@@ -24,6 +24,7 @@ describe("README", () => {
     expect(readme).toContain("pnpm install");
     expect(readme).toContain("pnpm dev link");
     expect(readme).toContain("pnpm dev link --check");
+    expect(readme).toContain("pnpm dev worktree --check");
     expect(readme).toContain("pnpm dev validate");
   });
 
@@ -146,10 +147,18 @@ describe("README", () => {
       "pnpm typecheck",
       "pnpm test",
       "pnpm check",
+      "pnpm dev worktree --check",
       "pnpm dev catalog --write",
       "pnpm dev catalog --check",
     ]) {
       expect(readme).toContain(command);
+    }
+    for (const text of [
+      ".worktrees/",
+      "Worktree root: <relative-path>",
+      "read-only worktree audit",
+    ]) {
+      expect(readme).toContain(text);
     }
   });
 
