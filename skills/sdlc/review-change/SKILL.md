@@ -13,6 +13,8 @@ When tracker config provides stage labels, set the ticket stage label to `stage:
 
 ## Resolve the change
 
+Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Verify the current checkout matches the ticket `## Worktree` record before review. On a missing, malformed, stale, or wrong checkout, stops blocked with remediation to enter the recorded worktree or fix the ticket record.
+
 - A pull request: read metadata, diff, linked issues, and checks through `docs/agents/issue-tracker.md`. If tracker config is missing, stop and point to `setup-repo`.
 - A branch or commit: require a clean working tree using `git status --porcelain --untracked-files=all`, ignoring only exact `docs/reports/*.report.json` paths. Record the reviewed full 40-character commit SHA. Block on dirty tree or HEAD mismatch.
 - Supplied files or diff text: review exactly that artifact and record the commit as unavailable.

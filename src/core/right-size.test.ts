@@ -127,6 +127,11 @@ describe("personal SDLC map", () => {
     const setup = read("skills/bootstrap/setup-repo/SKILL.md");
     expect(setup).toContain("docs/agents/release.md");
     expect(setup).toContain("Write the repo release contract");
+    expect(setup).toContain("## Ensure worktree ignore");
+    expect(setup).toContain(
+      "node scripts/ensure-gitignore.mjs --root <repo-root>",
+    );
+    expect(setup).toContain("ok/action/path/entry/root/remediation");
   });
 
   it("challenge-artifact returns verdict and confidence with missing audits", () => {
@@ -242,7 +247,7 @@ describe("personal SDLC map", () => {
     );
 
     const sdlc = read("docs/SDLC.md");
-    expect(sdlc).toContain("Last updated: 2026-12-23");
+    expect(sdlc).toContain("Last updated: 2026-12-24");
     expect(sdlc).toContain(
       "2. Select task-surface planning lenses for UI, API, and data surfaces. Inspect the existing repository inventory, cite reused pieces with paths, map missing shared primitives, contracts, schemas, or stores to early slices, and record `None` with a reason when no lens applies. Record any conflicting existing patterns and ask the human when the conflict is a real architecture or behavior tradeoff.",
     );

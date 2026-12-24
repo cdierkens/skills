@@ -433,6 +433,26 @@
         "edge-case",
         "planning-lens"
       ]
+    },
+    {
+      "id": "starts-ticket-worktree",
+      "skill": "write-plan",
+      "title": "Plan starts a ticket worktree",
+      "prompt": "Plan the approved ticket from a clean main checkout on the default branch.",
+      "rubric": [
+        {
+          "id": "creates-ticket-worktree",
+          "description": "Runs pnpm dev worktree --create <branch> before editing and works inside the printed worktree."
+        },
+        {
+          "id": "records-ticket-worktree",
+          "description": "Writes the ticket ## Worktree section with Branch, Path, Status active, Reviewed head none, Cleanup none, and Updated timestamp."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "worktree"
+      ]
     }
   ]
 }

@@ -75,10 +75,13 @@ export function GettingStartedPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("Link and check"),
       h.pre(
-        h.code("pnpm dev link\npnpm dev link --check\npnpm dev worktree --check\npnpm dev validate"),
+        h.code("pnpm dev link\npnpm dev link --check\npnpm dev worktree --check\npnpm dev worktree --create <branch>\npnpm dev worktree --apply\npnpm dev worktree --remove <branch> --merged-head <sha>\npnpm dev validate"),
       ),
       h.p(
         "pnpm dev link creates one symlink per shipped skill ID in the default targets. pnpm dev link --check is a local-only read-only diagnostic and is not run by pnpm check or CI. pnpm dev worktree --check is a local-only read-only worktree audit. It checks the main checkout branch and dirt, the .worktrees/ root or a literal Worktree root: <relative-path> override in AGENTS.md, linked worktrees, exact docs/reports/*.report.json report artifacts, and global shipped-skill links pointing into worktrees. Clean, dirty, locked, and merged worktree states and exact untracked report artifacts are informational and exit 0; off-default branch, tracked or unrelated dirt, invalid or unignored root, nonstandard, missing, or unreadable worktrees, unreadable link targets or skills, and links into worktrees fail and exit 1. Read errors and usage errors go to stderr. It accepts --target <name> and is not run by pnpm check or CI.",
+      ),
+      h.p(
+        "Additional worktree commands prepare and clean up ticket worktrees. pnpm dev worktree --create <branch> creates a worktree under the ignored root and copies gitignored files declared by literal Worktree include: <relative-path> lines in AGENTS.md. pnpm dev worktree --apply repairs safe drift, relinks worktree links, and removes ancestor-merged clean worktrees. pnpm dev worktree --remove <branch> --merged-head <sha> removes a verified merged ticket worktree and its local branch. Automatic ticket worktrees run from plan through validation, keep the main checkout on the default branch, and clean up after release. Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main. Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.",
       ),
     ),
     h.section.children(

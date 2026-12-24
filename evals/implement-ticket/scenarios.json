@@ -43,6 +43,10 @@
         {
           "id": "label-boundaries",
           "description": "Does not push, open a PR, close the ticket, or edit unrelated labels; stage label and ticket record updates are allowed."
+        },
+        {
+          "id": "ticket-worktree",
+          "description": "Verifies the ticket Worktree record and operates only inside that worktree; stops with remediation if missing, stale, or wrong."
         }
       ],
       "tags": [
@@ -112,6 +116,26 @@
       "tags": [
         "headless",
         "blocked"
+      ]
+    },
+    {
+      "id": "missing-ticket-worktree-blocks",
+      "skill": "implement-ticket",
+      "title": "Missing ticket worktree blocks implementation",
+      "prompt": "Implement the approved spec. The ticket has no Worktree record.",
+      "rubric": [
+        {
+          "id": "stops-with-remediation",
+          "description": "Stops before editing and prints remediation to create or enter the recorded ticket worktree."
+        },
+        {
+          "id": "no-main-edit",
+          "description": "Does not edit the main checkout branch."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "worktree"
       ]
     }
   ]

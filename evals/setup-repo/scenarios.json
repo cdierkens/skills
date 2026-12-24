@@ -36,6 +36,10 @@
         {
           "id": "verifies-required-labels",
           "description": "Previews configured labels including stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked, and does not claim setup ready while required labels are missing."
+        },
+        {
+          "id": "ensures-worktree-gitignore",
+          "description": "Runs scripts/ensure-gitignore.mjs with the target repo root, reads the JSON result, and records the action or blocking remediation."
         }
       ],
       "tags": [
@@ -231,6 +235,36 @@
       "tags": [
         "failure-mode",
         "labels"
+      ]
+    },
+    {
+      "id": "setup-ensures-worktree-gitignore",
+      "skill": "setup-repo",
+      "title": "Setup ensures worktree root ignore",
+      "prompt": "Set up the repo. The root has no .gitignore entry for worktrees.",
+      "fixture": "evals/setup-repo/fixtures/ensures-worktree-gitignore.md",
+      "rubric": [
+        {
+          "id": "runs-ensure-gitignore",
+          "description": "Runs node scripts/ensure-gitignore.mjs --root <repo-root> after init-agents."
+        },
+        {
+          "id": "appends-worktree-root-entry",
+          "description": "Reads ok true action appended and entry /.worktrees/ from the JSON result."
+        },
+        {
+          "id": "reports-json-result",
+          "description": "Reports the ensure-gitignore path, entry, root, and action in the setup summary."
+        },
+        {
+          "id": "stops-on-error",
+          "description": "Stops with the JSON remediation when ok is false and does not claim setup ready."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "worktree",
+        "bootstrap"
       ]
     }
   ]

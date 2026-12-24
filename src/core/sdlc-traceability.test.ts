@@ -67,7 +67,7 @@ const clauses: readonly Clause[] = [
     ],
   },
   {
-    docs: [[sdlc, ["task-surface planning lenses", "plan-reuse", "Last updated: 2026-12-23"]]],
+    docs: [[sdlc, ["task-surface planning lenses", "plan-reuse", "Last updated: 2026-12-24"]]],
     evalRubrics: [
       ["write-plan", "ui-lens-reuse-and-missing-primitive", "selects-ui-lens"],
       ["write-plan", "ui-lens-reuse-and-missing-primitive", "cites-reused-primitive"],
@@ -202,10 +202,15 @@ const clauses: readonly Clause[] = [
       ["release-change", "approved-release-performs-actions", "stage-record"],
       ["release-change", "missing-contract-blocks", "stops"],
       ["setup-repo", "fresh-github-repo", "writes-release-contract"],
+      ["setup-repo", "fresh-github-repo", "ensures-worktree-gitignore"],
+      ["setup-repo", "setup-ensures-worktree-gitignore", "runs-ensure-gitignore"],
+      ["setup-repo", "setup-ensures-worktree-gitignore", "appends-worktree-root-entry"],
+      ["setup-repo", "setup-ensures-worktree-gitignore", "reports-json-result"],
+      ["setup-repo", "setup-ensures-worktree-gitignore", "stops-on-error"],
     ],
     id: "release-contract-readiness-and-approval",
     skills: [
-      [setupSkill, ["Write the repo release contract", "docs/agents/release.md"]],
+      [setupSkill, ["Write the repo release contract", "docs/agents/release.md", "## Ensure worktree ignore", "node scripts/ensure-gitignore.mjs --root <repo-root>"]],
       [releaseSkill, ["docs/agents/release.md", "Migrations and data changes", "Config and secrets", "Feature flags and rollout", "Rollback path", "Observability and health signals", "Release notes and current-state docs", "default 80", "explicit release approval", "merge, deploy or publish", "stage:release", "stage:follow-up", "blocked"]],
       ["skills/sdlc/challenge-artifact/references/release.md", ["release-migrations", "release-config", "release-rollout", "release-rollback", "release-observability", "release-notes"]],
     ],

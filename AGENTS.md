@@ -17,7 +17,11 @@ GitHub Issues are the backlog. Labels include `bug`, `idea`, `skill`, the `stage
 
 Use `docs/SDLC.md` for the current eight-stage lifecycle: discover or direct ticket, plan with grill-with-docs, spec, implement, multi-lens review, other validation, release, and production follow-up. Tickets are the unit of work, status, and gate record. Plan and spec are approved separately; release requires explicit human approval; low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.
 
-A work request that owns file updates authorizes creating or switching to a short-lived branch when on the default branch, using an existing or declared-preference isolated worktree, and making local commits through planning docs, implementation, and review fixes without asking. Never edit the default branch directly. Do not ask the user to approve branch, worktree, or local commit mechanics.
+A work request that owns file updates authorizes creating or switching to a short-lived branch when on the default branch, making local commits through planning docs, implementation, and review fixes without asking, and using the automatic ticket worktree from plan through validation. Create one ticket worktree at plan start with pnpm dev worktree --create <branch>, keep the main checkout on the default branch, run plan through validation in the worktree, and remove it with pnpm dev worktree --remove after verified release; production follow-up uses pnpm dev worktree --apply for leftover cleanup. Never edit the default branch directly. Do not ask the user to approve branch, worktree, or local commit mechanics.
+
+Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main.
+
+Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.
 
 ## Commands
 
@@ -29,6 +33,9 @@ pnpm dev catalog --write
 pnpm dev catalog --check
 pnpm dev link
 pnpm dev worktree --check
+pnpm dev worktree --create <branch>
+pnpm dev worktree --apply
+pnpm dev worktree --remove <branch> --merged-head <sha>
 pnpm docs:dev
 pnpm docs:build
 pnpm run typecheck:site

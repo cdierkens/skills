@@ -205,6 +205,22 @@
         "headless",
         "review"
       ]
+    },
+    {
+      "id": "wrong-ticket-worktree-blocks",
+      "skill": "review-change",
+      "title": "Wrong checkout blocks review",
+      "prompt": "Review the diff. The current checkout does not match the ticket Worktree record.",
+      "rubric": [
+        {
+          "id": "stops-with-remediation",
+          "description": "Stops blocked with remediation and does not review the wrong checkout."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "worktree"
+      ]
     }
   ]
 }

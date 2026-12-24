@@ -35,6 +35,10 @@
         {
           "id": "release-evidence",
           "description": "Reads release report and requires outcome pass, recommendation proceed, confidence at or above threshold, no missing audits, and a stated follow-up window."
+        },
+        {
+          "id": "cleanup-fallback-apply",
+          "description": "Runs pnpm dev worktree --apply from the main checkout for cleanup-pending records, records cleanup evidence, and marks removed before closing."
         }
       ],
       "tags": [
