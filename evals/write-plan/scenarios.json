@@ -210,7 +210,7 @@
       "rubric": [
         {
           "id": "compact-plan",
-          "description": "Produces a compact plan with frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Open questions."
+          "description": "Produces a compact plan with frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Planning lenses, Slices, Risks and stop points, and Open questions."
         },
         {
           "id": "full-check",
@@ -256,6 +256,158 @@
       "tags": [
         "failure-mode",
         "prerequisite"
+      ]
+    },
+    {
+      "id": "ui-lens-reuse-and-missing-primitive",
+      "skill": "write-plan",
+      "title": "Plan a UI change with the UI lens",
+      "prompt": "Plan a UI ticket that adds a filter panel. The repo has an existing FilterChip primitive, but the change also needs a new multi-select primitive.",
+      "rubric": [
+        {
+          "id": "selects-ui-lens",
+          "description": "Selects the UI lens, records trigger paths or reasons, and includes a ## Planning lenses section."
+        },
+        {
+          "id": "cites-reused-primitive",
+          "description": "Cites the existing FilterChip path and how the panel uses or extends it."
+        },
+        {
+          "id": "maps-missing-primitive",
+          "description": "Maps the missing multi-select primitive to an early slice with acceptance criteria, verification, and docs updates before consuming slices."
+        },
+        {
+          "id": "covers-ui-states",
+          "description": "Records loading, empty, and error state expectations and does not require Storybook, Figma, or a specific component library."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "planning-lens"
+      ]
+    },
+    {
+      "id": "api-data-lenses-multi-surface",
+      "skill": "write-plan",
+      "title": "Select API and data lenses for a multi-surface change",
+      "prompt": "Plan a ticket that adds a public endpoint backed by a new database table and store.",
+      "rubric": [
+        {
+          "id": "selects-both-lenses",
+          "description": "Selects API and data lenses with trigger paths or reasons in the ## Planning lenses section."
+        },
+        {
+          "id": "separates-findings",
+          "description": "Keeps API and data reused pieces and missing shared pieces distinct."
+        },
+        {
+          "id": "maps-contract-and-data-pieces",
+          "description": "Maps missing contract or schema, handler, store, and migration pieces to early slices with verification and docs."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "planning-lens"
+      ]
+    },
+    {
+      "id": "lens-none-small-ticket",
+      "skill": "write-plan",
+      "title": "Record no planning lens for a small isolated ticket",
+      "prompt": "Plan a small isolated bug fix with no shared UI, API, or data pieces.",
+      "rubric": [
+        {
+          "id": "records-none",
+          "description": "Records ## Planning lenses as None with a one-line reason."
+        },
+        {
+          "id": "no-ceremony",
+          "description": "Adds no empty lens tables, no extra slices, and no design-system work."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "planning-lens"
+      ]
+    },
+    {
+      "id": "ambiguous-surface-asks",
+      "skill": "write-plan",
+      "title": "Ask the human when the planning surface is ambiguous",
+      "prompt": "Plan a change that might be a UI or API change and the expected paths are unclear.",
+      "rubric": [
+        {
+          "id": "asks-first-round",
+          "description": "Asks the human in the first grilling round with a recommended lens set instead of silently guessing."
+        },
+        {
+          "id": "records-after-answer",
+          "description": "Records the selected lenses and triggers after the answer."
+        }
+      ],
+      "tags": [
+        "interview",
+        "planning-lens"
+      ]
+    },
+    {
+      "id": "no-shared-inventory-avoids-design-system",
+      "skill": "write-plan",
+      "title": "Record missing shared inventory without inventing a design system",
+      "prompt": "Plan a UI ticket in a repo with no shared component or primitive layer.",
+      "rubric": [
+        {
+          "id": "records-absence",
+          "description": "Records the absence of shared UI inventory and cites the nearest established local pattern."
+        },
+        {
+          "id": "justifies-new-piece",
+          "description": "Proposes a new shared piece only when the change needs it or repo conventions require it, with the reason recorded."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "planning-lens"
+      ]
+    },
+    {
+      "id": "conflicting-patterns-ask-or-reuse-dominant",
+      "skill": "write-plan",
+      "title": "Handle conflicting existing patterns",
+      "prompt": "Plan a UI change where two existing component patterns conflict and the repo has no clear dominant convention.",
+      "rubric": [
+        {
+          "id": "records-conflict",
+          "description": "Records the conflicting existing patterns with their paths."
+        },
+        {
+          "id": "human-tradeoff-or-dominant",
+          "description": "Asks the human when the conflict is a real architecture or behavior tradeoff, otherwise reuses the established dominant pattern and records why."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "planning-lens"
+      ]
+    },
+    {
+      "id": "lens-no-reuse-or-missing",
+      "skill": "write-plan",
+      "title": "Record a selected lens with nothing reused or missing",
+      "prompt": "Plan an API ticket that changes one existing handler with no shared contract, schema, client, or store piece to reuse or add.",
+      "rubric": [
+        {
+          "id": "selects-lens",
+          "description": "Selects the matching lens with trigger paths or reasons."
+        },
+        {
+          "id": "records-none-lists",
+          "description": "Records Reused: none and Missing: none for that lens without empty tables or extra slices."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "planning-lens"
       ]
     }
   ]

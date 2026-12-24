@@ -120,6 +120,9 @@ describe("README", () => {
     expect(readme).toContain("docs/agents/release.md");
     expect(readme).toContain("Multi-lens review");
     expect(readme).toContain("Decision overviews");
+    expect(readme).toContain(
+      "- **Plan** is a behavior and systems thinking session: design-tree grilling rounds with recommended answers, task-surface planning lenses for UI, API, and data that inventory existing pieces and map missing shared ones to early slices, glossary terms in `GLOSSARY.md` and qualifying ADRs written during the session, and a human plan approval after a fresh confidence check.",
+    );
   });
 
   it("includes target flags, development commands, and catalog regeneration", () => {

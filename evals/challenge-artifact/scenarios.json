@@ -149,6 +149,86 @@
         "failure-mode",
         "blocked"
       ]
+    },
+    {
+      "id": "plan-reuse-fails-unsupported-or-unverified",
+      "skill": "challenge-artifact",
+      "title": "Fail unsupported or unverified plan reuse",
+      "prompt": "Challenge a plan that proposes a new shared dialog primitive, has a ## Planning lenses UI entry without triggers, cites an old component path that does not exist, claims reuse without saying how, and leaves a missing shared piece out of its early slices.",
+      "rubric": [
+        {
+          "id": "unsupported-new-piece",
+          "description": "Fails plan-reuse for a new shared primitive without inventory citation or recorded justification."
+        },
+        {
+          "id": "missing-triggers",
+          "description": "Fails when a selected lens lacks trigger paths or reasons."
+        },
+        {
+          "id": "missing-slice",
+          "description": "Fails when a missing shared piece is not mapped to an early slice."
+        },
+        {
+          "id": "unresolved-citation",
+          "description": "Fails when a cited reuse path does not resolve or does not match the described repo behavior."
+        },
+        {
+          "id": "uncited-reuse",
+          "description": "Fails when reuse is claimed without a path citation."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "checker"
+      ]
+    },
+    {
+      "id": "plan-reuse-missing-section",
+      "skill": "challenge-artifact",
+      "title": "Fail any plan missing the Planning lenses section",
+      "prompt": "Challenge a plan with no ## Planning lenses section.",
+      "rubric": [
+        {
+          "id": "missing-section",
+          "description": "Fails plan-reuse because every plan includes ## Planning lenses."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "checker"
+      ]
+    },
+    {
+      "id": "plan-reuse-passes",
+      "skill": "challenge-artifact",
+      "title": "Pass cited, justified, none, and format-agnostic plans",
+      "prompt": "Challenge one plan with ## Planning lenses None and a reason, one lens plan with Reused: none and Missing: none, and one plan with a resolved reused path and a justified new shared piece in prose rather than a table.",
+      "rubric": [
+        {
+          "id": "none-with-reason",
+          "description": "Passes when ## Planning lenses is None with a reason."
+        },
+        {
+          "id": "lens-none-lists",
+          "description": "Passes when a selected lens records Reused: none and Missing: none."
+        },
+        {
+          "id": "cited-reuse",
+          "description": "Passes when reused paths resolve and match the repo piece."
+        },
+        {
+          "id": "justified-new-piece",
+          "description": "Passes when a new shared piece is justified and mapped to an early slice."
+        },
+        {
+          "id": "format-agnostic",
+          "description": "Does not require a specific table format or judge style."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "checker"
+      ]
     }
   ]
 }

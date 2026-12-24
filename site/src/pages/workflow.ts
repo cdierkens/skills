@@ -11,7 +11,7 @@ const stages = [
   },
   {
     name: "2. Plan",
-    output: "Behavior and systems plan from design-tree grilling rounds, with GLOSSARY.md terms and qualifying ADRs written during the session.",
+    output: "Behavior and systems plan from design-tree grilling rounds, with task-surface planning lenses for UI, API, and data, GLOSSARY.md terms, and qualifying ADRs written during the session.",
     owner: "write-plan",
     stop: "You approve the plan after a fresh confidence check.",
   },
@@ -95,7 +95,7 @@ export function WorkflowPage<M>(h: Html.H<M>) {
         "Stage labels are stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked when escalated. Backlog tickets carry no stage label until pulled into planning; each owning stage replaces the stage label.",
       ),
       h.p(
-        "Planning is a behavior and systems thinking session. The agent maps decisions as a design tree, asks the frontier in numbered rounds with recommended answers, looks up facts itself, and waits between rounds. Settled glossary terms and qualifying ADRs are written during the session with in-round human confirmation. Product, scope, behavior, and hard-to-reverse tradeoffs go to you; routine reversible choices are recorded in the plan.",
+        "Planning is a behavior and systems thinking session. The agent maps decisions as a design tree, asks the frontier in numbered rounds with recommended answers, looks up facts itself, and waits between rounds. Settled glossary terms and qualifying ADRs are written during the session with in-round human confirmation. Product, scope, behavior, and hard-to-reverse tradeoffs go to you; routine reversible choices are recorded in the plan. Planning lenses for UI, API, and data inspect existing primitives, contracts, and schemas with paths and turn missing shared pieces into early slices; None with a reason records that no lens applies.",
       ),
       h.p(
         "The spec is mechanical. It stops and sends behavior or scope gaps back to planning instead of deciding them. Implementation writes failing tests from the spec first, then minimum code to pass them.",

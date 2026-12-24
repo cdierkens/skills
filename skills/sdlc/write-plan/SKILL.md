@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Plan behavior and systems for one ticket through design-tree grilling rounds, capture settled terms and ADRs, run an adversarial confidence check, and stop for plan approval before spec. Use after a ticket is pulled into planning. Not for writing code, specs, or implementation.
+description: Plan behavior and systems for one ticket through design-tree grilling rounds, select task-surface planning lenses for UI, API, and data to inventory existing pieces and turn missing shared ones into early slices, capture settled terms and ADRs, run an adversarial confidence check, and stop for plan approval before spec. Use after a ticket is pulled into planning. Not for writing code, specs, or implementation.
 ---
 
 # Plan the work
@@ -11,7 +11,7 @@ At every human stop, including missing or unreadable ticket input, declined huma
 
 ## Depth check
 
-Keep the flow the same but scale depth. On a small clear ticket with settled behavior, keep the plan compact with settled facts, approach, decisions, and one or few slices. On unclear scope or behavior, use the full grilling rounds and decision tree. Never skip the check or plan approval. A compact plan still includes frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Slices, Risks and stop points, and Open questions, and still runs the full `plan` checklist.
+Keep the flow the same but scale depth. On a small clear ticket with settled behavior, keep the plan compact with settled facts, approach, decisions, and one or few slices. On unclear scope or behavior, use the full grilling rounds and decision tree. Never skip the check or plan approval. A compact plan still includes frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Planning lenses, Slices, Risks and stop points, and Open questions, and still runs the full `plan` checklist.
 
 ## Direct tickets
 
@@ -27,7 +27,8 @@ When tracker config provides stage labels, set the ticket stage label to `stage:
 2. If the ticket is missing, has no clear problem or intended outcome, or is too vague to plan, stop with a blocked result naming the missing input. On a direct request without a tracker config, accept pasted ticket content.
 3. Check for an existing plan on this ticket. Update a `draft` plan only with consent. Never rewrite an active, shipped, superseded, or abandoned dated record.
 4. Research the actual files, callers, tests, data, patterns, and constraints the work touches. Look facts up yourself; never ask the human for anything the repo or tools can answer. Record repo facts with citations.
-5. Check the current test baseline when relevant and record it so later stages can separate new failures from existing ones.
+5. Select every matching planning lens from [UI lens](references/lens-ui.md), [API lens](references/lens-api.md), and [data lens](references/lens-data.md) based on the surfaces the ticket is likely to touch, record the selected names with trigger paths or reasons, ask the human in the first grilling round only when the surface is genuinely ambiguous, and update the selected lenses if grilling changes the expected surfaces.
+6. Check the current test baseline when relevant and record it so later stages can separate new failures from existing ones.
 
 ## Grill the decision tree
 
@@ -87,6 +88,18 @@ Approaches considered and why they were rejected.
 
 Cited paths, callers, tests, data, and constraints.
 
+## Planning lenses
+
+When lenses apply:
+
+- **Lenses:** <UI, API, or data with triggers>
+- **Reused pieces:** <path and how used or extended, or `Reused: none`>
+- **Missing shared pieces:** <piece and early slice, or `Missing: none`>
+
+When no lens applies:
+
+- **Lenses:** `None` with a one-line reason
+
 ## Slices
 
 ### Slice 1: <Outcome-oriented title>
@@ -106,6 +119,8 @@ Cited paths, callers, tests, data, and constraints.
 
 `None` or questions that need a human.
 ```
+
+Every plan includes `## Planning lenses`. When one or more lenses apply, use the three bullets: Lenses with triggers, Reused pieces with paths or `Reused: none`, and Missing shared pieces with slice mappings or `Missing: none`. When no lens applies, record only the Lenses bullet as `None` with a one-line reason and no Reused pieces or Missing shared pieces bullets. For each selected lens, list triggers, reused pieces with paths and how they are used or extended, and missing shared pieces mapped to early slices with acceptance criteria, verification, and docs updates. For a selected lens with nothing reused or missing, record `Reused: none` and `Missing: none` for that lens and add no empty tables. For no lens, keep the section to one line and add no empty tables. When a repository has no shared inventory, record the absence, cite the nearest established local pattern, and propose a new shared piece only when the change needs it or repo conventions require it, with the reason recorded. When existing patterns conflict, record the conflict with paths; if it is a real architecture or behavior tradeoff, ask the human, otherwise reuse the established dominant pattern and record why.
 
 Keep slices vertical and independently verifiable, usually 1 to 8. Set `status: draft`.
 

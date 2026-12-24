@@ -232,6 +232,9 @@ describe("docs site", () => {
     expect(html).toContain(
       "Install the shipped skills with the skills CLI, or clone the repo to link and verify local development.",
     );
+    expect(html).toContain(
+      "Task-surface planning lenses for UI, API, and data inspect existing pieces with paths and turn missing shared ones into early slices, or record None with a reason.",
+    );
     expect(html).not.toContain(
       "Check prerequisites, clone the repo, install, link, and verify your local setup.",
     );
@@ -402,6 +405,9 @@ describe("docs site", () => {
       expect(catalog.skills.length).toBeGreaterThan(0);
       const count = catalog.skills.length;
       const html = readPage("skills.html");
+      expect(html).toContain(
+        "select task-surface planning lenses for UI, API, and data",
+      );
       const buckets = [...new Set(catalog.skills.map((skill) => skill.bucket))];
       expect(buckets).toEqual(["bootstrap", "engineering", "meta", "sdlc"]);
       for (const bucket of buckets) {
@@ -547,6 +553,8 @@ describe("docs site", () => {
       "stage:follow-up",
       "Stage labels are stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked when escalated.",
       "Backlog tickets carry no stage label until pulled into planning",
+      "Behavior and systems plan from design-tree grilling rounds, with task-surface planning lenses for UI, API, and data, GLOSSARY.md terms, and qualifying ADRs written during the session.",
+      "Planning lenses for UI, API, and data inspect existing primitives, contracts, and schemas with paths and turn missing shared pieces into early slices; None with a reason records that no lens applies.",
       "new dated revision",
       "active spec body stays immutable",
       "Supersedes",

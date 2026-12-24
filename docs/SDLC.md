@@ -1,7 +1,7 @@
 # Personal SDLC
 
 Status: accepted
-Last updated: 2026-12-20
+Last updated: 2026-12-23
 
 This is the map for Chris's software development lifecycle. It moves one ticket from discovery to production follow-up through small stages. Each stage owns one artifact or state change, adversarial checks sit at the plan, spec, diff, and release boundaries, and human stops sit only where product judgment, authority, manual QA, or risk acceptance is required.
 
@@ -53,13 +53,14 @@ Plan and spec live in repo docs. Structured reports live under `docs/reports/`. 
 Planning is a behavior and systems thinking session. It resolves the work with the human before any code shape is decided.
 
 1. Read the ticket, `AGENTS.md`, repo docs, relevant code, glossary, and ADRs. Look up facts yourself; never ask the human for anything the repo or tools can answer.
-2. Map open decisions as a design tree where each decision branches into decisions that depend on it. Cover both design decision branches and behavior and failure paths.
-3. Work in grilling rounds. The frontier is every decision whose prerequisites are settled. Ask the whole frontier as one round of numbered questions, each with a recommended answer, worded so "yes" accepts the recommendation. Wait for answers before the next round, then recompute the frontier. The interview ends when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
-4. Human decisions are product, scope, behavior, and hard-to-reverse tradeoffs. Routine reversible choices are made by the agent and recorded in the plan for visibility. If the human declines to answer a human-owned question, stop blocked and escalate; never convert it into an accepted decision.
-5. Follow Matt's grill-with-docs paper trail. Write resolved glossary terms to root `GLOSSARY.md` as they settle and qualifying decisions to `docs/adr/NNNN-<slug>.md` when they are hard to reverse, surprising without context, and a real tradeoff. The human's explicit in-round confirmation is the approval. Leave every other settled decision in the plan.
-6. Write the plan with the problem, scope, chosen approach, settled decisions and reasons, rejected alternatives, repo facts, behavior and failure paths, vertical slices, verification commands, docs updates, rollback or stop points, and out of scope.
-7. Run a fresh-context `challenge-artifact` check with the `plan` checklist. The checker returns a verdict and confidence. Low confidence or missing audits escalate to the human to plan how to improve confidence through audits, pattern matching, or more evidence.
-8. Stop for plan approval. The human sees a decision overview and approves, revises, or rejects. Only an approved plan becomes `status: active` and hands off to `write-spec`.
+2. Select task-surface planning lenses for UI, API, and data surfaces. Inspect the existing repository inventory, cite reused pieces with paths, map missing shared primitives, contracts, schemas, or stores to early slices, and record `None` with a reason when no lens applies. Record any conflicting existing patterns and ask the human when the conflict is a real architecture or behavior tradeoff.
+3. Map open decisions as a design tree where each decision branches into decisions that depend on it. Cover both design decision branches and behavior and failure paths.
+4. Work in grilling rounds. The frontier is every decision whose prerequisites are settled. Ask the whole frontier as one round of numbered questions, each with a recommended answer, worded so "yes" accepts the recommendation. Wait for answers before the next round, then recompute the frontier. The interview ends when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
+5. Human decisions are product, scope, behavior, and hard-to-reverse tradeoffs. Routine reversible choices are made by the agent and recorded in the plan for visibility. If the human declines to answer a human-owned question, stop blocked and escalate; never convert it into an accepted decision.
+6. Follow Matt's grill-with-docs paper trail. Write resolved glossary terms to root `GLOSSARY.md` as they settle and qualifying decisions to `docs/adr/NNNN-<slug>.md` when they are hard to reverse, surprising without context, and a real tradeoff. The human's explicit in-round confirmation is the approval. Leave every other settled decision in the plan.
+7. Write the plan with the problem, scope, chosen approach, settled decisions and reasons, rejected alternatives, repo facts, behavior and failure paths, vertical slices, verification commands, docs updates, rollback or stop points, and out of scope.
+8. Run a fresh-context `challenge-artifact` check with the `plan` checklist. The checker returns a verdict and confidence. The `plan` checklist includes `plan-reuse` for reuse evidence and justified shared pieces. Low confidence or missing audits escalate to the human to plan how to improve confidence through audits, pattern matching, or more evidence.
+9. Stop for plan approval. The human sees a decision overview and approves, revises, or rejects. Only an approved plan becomes `status: active` and hands off to `write-spec`.
 
 ### 3. Spec
 
