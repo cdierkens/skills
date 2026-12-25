@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:dc0f7dd6f8d6ab4cb55d61a7dcb917a6ce9e65c2",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #63 with the Worktree record branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews matching the current checkout. Plan docs/plans/2026-12-25-substantive-decision-overviews.md is status active and was approved by the human on 2026-12-25. GLOSSARY.md has the Decision overview term and ADR 0021 is recorded. Set ticket #63 label to stage:spec."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json returned outcome pass, recommendation proceed, confidence 88, no findings, and no missing audits. Plan has no blocking open questions."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read docs/SDLC.md, ADRs 0019 and 0021, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills, all nine gate scenario files and the other eval scenario files, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, and package.json. Baseline at spec start on 2026-12-25: pnpm dev validate reported Validated 15 skill(s), 0 draft(s), 4 deprecated; pnpm test passed 24 test files and 216 tests plus the eslint rule test."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "fail",
+      "evidence": "Spec lists concrete file paths and replacement strings, but round 3 found missing touchpoint details: the write-plan replacement removes the only 'nothing else changes until you answer' phrase still asserted at src/core/right-size.test.ts:81 (F1); the right-size assertion list omits the read-depth phrases test case 1 claims (F2); and the spec lacks an assertion for ADR 0019's supersession status line required by plan Slice 1 acceptance (F3)."
+    },
+    {
+      "id": "test-cases",
+      "status": "fail",
+      "evidence": "The spec has 9 test cases with exact assertions, but round 3 found contradictions: right-size.test.ts:81 would fail under the literal write-plan replacement (F1), test case 1 claims read-depth assertions in right-size.test.ts that its touchpoint omits (F2), and test case 7 omits the ADR 0019 status-line assertion (F3). Round 1 and round 2 findings F1-F5 and F1-F3 were resolved before round 3."
+    },
+    {
+      "id": "verification-commands",
+      "status": "fail",
+      "evidence": "Spec names pnpm test, pnpm dev validate, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check with expected outcomes, and carries the Slice 4 manual verification procedure. The claim that pnpm test and pnpm check pass cannot hold under literal implementation while src/core/right-size.test.ts:81 remains unaddressed (F1)."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translates the approved plan into exact docs text, shared skill block, skill cues, test changes, eval rubric changes, and manual verification steps with no new product, scope, or behavior decisions. All three remaining findings are mechanical test-assertion and touchpoint omissions inside the approved plan."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:126 and :155",
+      "summary": "The write-plan replacement removes the only 'nothing else changes until you answer' phrase from the write-plan skill while src/core/right-size.test.ts:81 still asserts it, so literal implementation leaves pnpm test and pnpm check failing. Fix direction: preserve the phrase in the new write-plan approval bullet while pointing to the Human decision overview section, or specify the exact right-size assertion update.",
+      "evidence": "Current skills/sdlc/write-plan/SKILL.md:137 is the only occurrence of 'nothing else changes until you answer' in write-plan; src/core/right-size.test.ts:75-82 asserts the plan skill contains it at line 81."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:155 and :167",
+      "summary": "Test case 1 says both sdlc-traceability.test.ts and right-size.test.ts assert the read-depth phrases in docs/SDLC.md, but the right-size touchpoint omits 'At a glance is enough' and 'Open before deciding:'. Fix direction: add both phrases to the right-size assertion list or narrow test case 1.",
+      "evidence": "Spec line 155 right-size list includes only **Read depth:** and omits both read-depth phrases named in test case 1 at line 167."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:155 and :173",
+      "summary": "The spec asserts ADR 0021 Status accepted and Supersedes in part pointing at 0019, but never asserts that ADR 0019's status line points at 0021 as required by plan Slice 1 acceptance. Fix direction: add an exact assertion for 'Status: accepted; decision-overview portion superseded by [0021](0021-substantive-decision-overviews.md)' to the right-size contract test and name it in test case 7.",
+      "evidence": "Plan line 178 requires ADR 0019's status line to point at 0021; current docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md:3 has that status line; src/core/right-size.test.ts:49-51 asserts only 'Status: accepted'."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The three remaining findings are mechanical fixes within the approved plan and require no return to planning.",
+      "impact": "low",
+      "validation": "A fresh spec challenge checks the revised spec after human approval to continue past the round cap."
+    },
+    {
+      "text": "The challenge round cap requires human review before any further spec fix-and-check round.",
+      "impact": "medium",
+      "validation": "The human decides whether to fix F1-F3 and continue with a fresh round 4, narrow the scope, or stop."
+    }
+  ],
+  "openQuestions": [
+    "Whether to continue past the spec challenge round cap by fixing F1 through F3 and running a fresh round 4."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec prerequisite, plan checker, repo grounding, and no-design-decision checks passed. Round 3 returned revise at confidence 76 with three mechanical findings F1-F3 and mapped to outcome fail and recommendation escalate because rounds 1, 2, and 3 were consecutive revise rounds hitting the challenge round cap. No missing audits. The spec was not activated and no implementation occurred. Residual risks are manual behavioral proof until an LLM eval runner exists, fixed labels being filled mechanically, one-screen pressure with eight parts, and the ADR 0021 number collision with the unmerged feat/60-worktree-lifecycle branch. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap"
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 26,
+    "spec.confidence": 76,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
