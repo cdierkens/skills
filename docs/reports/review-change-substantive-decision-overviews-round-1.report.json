@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:d01e97eaa9b3e903d1de249752a3e8d388e2b210",
+  "subject": "feat/63-substantive-decision-overviews",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit d01e97eaa9b3e903d1de249752a3e8d388e2b210 on branch feat/63-substantive-decision-overviews. `git diff --stat origin/main...HEAD` spans 41 files, 2105 insertions, 158 deletions. Commit d01e97e adds only docs/reports/implement-ticket-63.report.json; implementation commit 669054b changed the 26 files named by the spec."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. No code, docs, skills, tests, or ticket state were edited. Only the rejected-finding note and this review report were written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json is pass/proceed at confidence 88 with no findings and no missing audits. Spec challenge round 4 at docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-round-4.report.json is pass/proceed at confidence 88 with no findings and no missing audits. Ticket #63 records human approval on 2026-12-25 to continue past the 3-round spec cap before round 4. Both exceed the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. No risk-specific lens was added because the diff changes markdown contracts, site copy, eval JSON, and static assertions only, with no runtime code, scripts, package, catalog, deploy, auth, payment, migration, or data-store surface."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Lens reported B1 and B2, both accepted. B1: origin/main advanced to 8abad09 and added docs/adr/0021-automatic-ticket-worktrees.md, so this branch collides on ADR 0021 and merge-tree reports conflicts in docs/SDLC.md, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts, plus main's new date assertion Last updated: 2026-12-24 conflicts with this branch's 2026-12-25. B2: non-primary escalation rubrics in the nine eval scenario files still allow a metadata-only overview, and two say only decision overview. Otherwise the nine skills carry the shared block and matching cues, docs/SDLC.md carries the eight parts, examples, and stop test, README and workflow copy link ADR 0021, TODO row 23 exists, and ReportSchema version 1 is unchanged."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Lens reported A1, accepted. The nine skills currently carry byte-identical shared blocks after their distinct cues (sed 14-36 hashed identically across all nine) and the cues match spec lines 113-121, but src/core/sdlc-traceability.test.ts pins only scattered labels and two stop-test phrases. It does not compare the nine blocks, does not assert stop-test items 1 through 4 or 6, and does not assert any skill cue, so those nine standalone copies can drift silently while tests stay green. Plan risk line 221 explicitly requires pinning shared required parts and stop-test phrases against cross-skill drift."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Lens reported T1 and T2, accepted as T1 and merged T2 into A1. T1: src/core/sdlc-traceability.test.ts:594-599 checks only the bold strings **The choice:**, **Recommendation:**, and **Options:** in skills, while the old inline sentence removed from write-plan, write-spec, and release-change used no such bold labels and says five-part decision overview with the choice, recommendation, options, consequences including what stays unchanged with no answer, and links. The old-phrase loop at lines 605-619 runs on evals scenario files only, so re-adding that inline line to those three skills leaves tests green. The judge ran `pnpm exec vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/readme.test.ts` at HEAD and all 3 files and 50 tests passed, confirming the gaps are in missing assertions rather than current failures."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security and data safety lens reported no findings. The diff adds no input handling, permissions, secrets, migrations, network calls, or runtime side effects; it changes contract text, eval rubric strings, and static test assertions. ReportSchema version 1 in src/core/contracts/report.ts is untouched."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read the review-change skill, AGENTS.md, ticket #63 read-only via gh, active plan, active spec, plan challenge round 3, spec challenge round 4, implementation report, full diff, all nine gate skills, nine eval scenario files, docs/SDLC.md, README.md, site/src/pages/workflow.ts, TODO.md, ADRs 0019 and 0021, GLOSSARY.md, the four test files, and current origin/main 8abad09. Adjudicated 6 reported findings: merged T2 into A1, accepted A1, T1, B1, and B2, rejected B3, with no critical finding and no missing review audit. Re-ran `git merge-tree --write-tree origin/main HEAD` to confirm the three content conflicts, `git show origin/main:docs/adr/0021-automatic-ticket-worktrees.md` and `git show origin/main:src/core/right-size.test.ts` to confirm the ADR collision and stale date assertion, and focused Vitest at HEAD to confirm current tests pass despite the coverage gaps. Returned outcome fail, recommendation revise, confidence 88, humanReview false; B1 is disposition block so the review cannot pass, and B1 is mechanical renumbering and conflict resolution inside approved plan lines 222 and spec stop point 203, so it routes to write-spec with the finding ids rather than to write-plan."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected B3 (location: ticket #63 Manual QA checkboxes; docs/reports/implement-ticket-63.report.json:42-46; docs/plans/2026-12-25-substantive-decision-overviews.md:206-215). Reason: the unrun Slice 4 manual dry runs are validation-stage work owned by verify-change, not a defect in the reviewed commit at the review boundary. Evidence: docs/SDLC.md:109-113 defines stage 6 verify-change as running the plan's verification commands and any required manual QA, ticket #63 is at stage:review with both Manual QA boxes unchecked and no comments, and the implementation report assumption defers the dry runs to validation and ticket #63 Manual QA. The dry runs and metadata-only failure check remain mandatory before release and are recorded as residual risk and routing, not accepted as a review finding. T2 was merged into A1 rather than rejected because both describe the same missing traceability assertions."
+    },
+    {
+      "id": "suite-recheck",
+      "status": "pass",
+      "evidence": "At reviewed HEAD d01e97e, the judge ran `pnpm exec vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/readme.test.ts`: 3 files, 50 tests passed. The implementation report records full `pnpm check` green at commit 669054b (24 test files, 221 tests, eslint rule test, validate 15 skills, catalog current, generated freshness). Commit d01e97e changes only the implementation report, so no product code changed after that check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "summary": "Disposition: block (confidence high, impact high). ADR 0021 collides with origin/main: main at 8abad09 added docs/adr/0021-automatic-ticket-worktrees.md, and merging this branch produces conflicts in docs/SDLC.md, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts plus a failing date assertion. Rebase onto origin/main, renumber this ADR to 0022 across filename, title, ADR 0019 status link, README link, workflow page copy and link label, TODO row and See ADR 0022, right-size and docs-site and readme test references, and other live links; resolve the SDLC and test conflicts keeping both main's worktree contract and this branch's decision-overview contract; update main's new Last updated: 2026-12-24 assertion to 2026-12-25; rerun pnpm check.",
+      "evidence": "origin/main is 8abad09 and `git merge-base HEAD origin/main` is 08c1d75, so the branch is behind main by one commit. `git ls-tree origin/main docs/adr/` and `git show origin/main:docs/adr/0021-automatic-ticket-worktrees.md` show main already claims 0021 for Automatic ticket worktrees and cleanup, while this branch adds docs/adr/0021-substantive-decision-overviews.md. `git merge-tree --write-tree origin/main HEAD` reports content conflicts in docs/SDLC.md, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts. `git show origin/main:src/core/right-size.test.ts` lines 250 and 350 assert Last updated: 2026-12-24 while this branch sets docs/SDLC.md:4 to 2026-12-25 at src/core/right-size.test.ts:306. ADR 0021 references needing renumbering appear at docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md:3, README.md:97, TODO.md:64, site/src/pages/workflow.ts:148-149, src/core/docs-site.test.ts:562,581, src/core/readme.test.ts:127, and src/core/right-size.test.ts:78,86,98. Plan risk line 222 and spec stop point line 203 anticipate this collision and require renumbering with updated links.",
+      "location": "docs/adr/0021-substantive-decision-overviews.md:1; docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md:3; README.md:97; TODO.md:64; site/src/pages/workflow.ts:148-149; src/core/docs-site.test.ts:562,581; src/core/readme.test.ts:127; src/core/right-size.test.ts:78,306 (and origin/main line 350 after merge); src/core/sdlc-traceability.test.ts"
+    },
+    {
+      "id": "B2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Non-primary gate escalation rubrics still pass metadata-only overviews. write-spec spec-gap-routes-back blocked-record says only decision overview, release-change failed-action-stops stops says only decision overview, and many other escalation rubrics say substantive decision overview without the eight parts, named causes, or the stop test. Update every remaining gate escalation rubric to require the substantive eight-part overview and stop test, or add the full substantive-overview rubric to those scenarios, through a spec revision.",
+      "evidence": "evals/write-spec/scenarios.json:57 says records the plan gap and decision overview on the ticket before stopping; evals/release-change/scenarios.json:169 says presents a decision overview for retry, rollback, or stop; weaker noun-only descriptions also appear at evals/write-plan/scenarios.json:129,133; evals/discover/scenarios.json:145; evals/write-spec/scenarios.json:125; evals/review-change/scenarios.json:189; evals/verify-change/scenarios.json:113; evals/release-change/scenarios.json:97,133,153,193; evals/production-follow-up/scenarios.json:165,185; and evals/challenge-artifact/scenarios.json:45. Only the nine primary gate scenarios carry the full substantive-overview rubric, for example evals/write-plan/scenarios.json:108-109 and evals/release-change/scenarios.json:40-41. Plan line 41 requires updating gate overview rubrics to require a substantive brief with named causes, tradeoffs, risks, check coverage, and a read-depth line; spec lines 141-150 only applied substring replacements and added the primary rubric, leaving the escalation wording generic.",
+      "location": "evals/write-spec/scenarios.json:57; evals/release-change/scenarios.json:169,97,133,153,193; evals/write-plan/scenarios.json:129,133; evals/discover/scenarios.json:145; evals/write-spec/scenarios.json:125; evals/review-change/scenarios.json:189; evals/verify-change/scenarios.json:113; evals/production-follow-up/scenarios.json:165,185; evals/challenge-artifact/scenarios.json:45"
+    },
+    {
+      "id": "A1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Traceability tests pin only label anchors and two stop-test phrases, leaving the shared contract body, stop-test items 1 through 4 and 6, and the nine skill-specific gate cues free to drift. Extract the section body after each cue and assert the shared block is identical across all nine skills or equal to one canonical constant, assert every stop-test item, and assert each gate cue line or stable identifying phrase.",
+      "evidence": "src/core/sdlc-traceability.test.ts:51-68 defines decisionOverviewParts with part labels, At a glance is enough, Open before deciding:, Keep it to one screen, pasted artifact bodies, End with the exact question and reply choices, The stop test before sending:, only stop-test item 5, and Planning round questions stay compact. Lines 276-284 and 468-476 assert those same anchors per skill. No test reads the nine skills' cue lines at line 12 or compares the shared block at lines 14-36. The judge hashed lines 14-36 across all nine skills and all nine currently match, and the nine cues at line 12 match spec lines 113-121, so the defect is future drift coverage rather than current divergence. Deleting a cue, deleting stop-test items 1 through 4 or 6, or weakening a part definition while keeping its label would leave the suite green. Plan risk line 221 names cross-skill drift and requires pinning shared required parts and stop-test phrases.",
+      "location": "src/core/sdlc-traceability.test.ts:51-68,276-284,468-477,631-646; skills/sdlc/*/SKILL.md:10-36"
+    },
+    {
+      "id": "T1",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). Negative assertions miss the old inline overview wording in write-plan, write-spec, and release-change. Add absence assertions for five-part decision overview and the choice, recommendation, options, consequences including what stays unchanged with no answer, and links across all nine gate skills, or assert five-part is absent from gate skills while keeping the docs bad-example exception.",
+      "evidence": "The old wording removed from origin/main was At every human stop ... use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links at origin/main skills/sdlc/write-plan/SKILL.md:157, write-spec/SKILL.md:104, and release-change/SKILL.md:75. It contains none of **The choice:**, **Recommendation:**, or **Options:**, which are the only per-skill string checks at src/core/sdlc-traceability.test.ts:594-599. The loop checking five-part decision overview and related old phrases at lines 605-619 runs only on evals scenario files. Re-adding the old inline line to those three skills would therefore leave all assertions green while the old contract coexists with the new section.",
+      "location": "src/core/sdlc-traceability.test.ts:594-599; skills/sdlc/write-plan/SKILL.md; skills/sdlc/write-spec/SKILL.md; skills/sdlc/release-change/SKILL.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #63's recorded human approval on 2026-12-25 to continue past the 3-round spec challenge cap is accepted as resolution, and spec challenge round 4 passes the review prerequisite.",
+      "impact": "low",
+      "validation": "Ticket #63 Spec gate section records the approval and round 4 report is pass/proceed at confidence 88 with no missing audits."
+    },
+    {
+      "text": "Current origin/main at 8abad09 is the merge target for this branch, so the ADR 0021 collision and three merge conflicts are real integration blockers even though they do not appear inside the branch diff alone.",
+      "impact": "high",
+      "validation": "`git merge-base HEAD origin/main` is 08c1d75, `git merge-tree --write-tree origin/main HEAD` reports the three conflicts, and origin/main holds docs/adr/0021-automatic-ticket-worktrees.md."
+    },
+    {
+      "text": "The Slice 4 manual behavioral dry runs remain required before release under verify-change, and their absence at the review boundary is not a defect of the reviewed commit.",
+      "impact": "medium",
+      "validation": "Record the two fresh-session dry runs, the metadata-only failure check, and verdicts in ticket #63 Manual QA during verify-change without checking the human-confirmation boxes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.88,
+    "basis": "Basis: fresh-context review of ticket #63 read-only via gh, AGENTS.md, approved plan docs/plans/2026-12-25-substantive-decision-overviews.md, active spec docs/specs/2026-12-25-substantive-decision-overviews.md, plan challenge round 3 and spec challenge round 4 reports, implementation report docs/reports/implement-ticket-63.report.json, full diff origin/main...HEAD, current origin/main 8abad09 including docs/adr/0021-automatic-ticket-worktrees.md, git merge-tree conflict probe, all nine gate skills, all nine eval scenario files, docs/SDLC.md, README.md, site/src/pages/workflow.ts, TODO.md, ADRs 0019 and 0021, GLOSSARY.md, the four changed test files, and live targeted Vitest at HEAD (3 files, 50 tests passed). Verified findings: merge conflicts in three files and duplicate ADR 0021 with a stale date assertion (B1), generic escalation rubric wording (B2), anchor-only traceability pinning (A1), and incomplete old-wording absence assertions (T1). Residual risks: Slice 4 manual behavioral dry runs are unexecuted until verify-change; eval rubrics are static text with no automated LLM runner; the branch remains behind origin/main until rebased; and fixed eight-part labels can still be filled mechanically if the stop test is skipped. Missing audits: none for the review boundary; plan and spec checkers passed at confidence 88 with no missing audits. What would raise confidence: rebase and renumber ADR 0022 with pnpm check green, strengthened traceability tests and escalation rubrics passing a fresh review, and Slice 4 dry-run evidence recorded in ticket #63 Manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 6,
+    "review.findings_merged": 1,
+    "review.findings_accepted": 4,
+    "review.findings_rejected": 1,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
