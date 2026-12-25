@@ -10,18 +10,40 @@ interface Clause {
 }
 
 function hasRubric(skill: string, scenarioId: string, rubricId: string): boolean {
-  const text = read(`evals/${skill}/scenarios.json`);
-  const startMarker = `"id": "${scenarioId}"`;
-  const start = text.indexOf(startMarker);
-  if (start < 0) return false;
-  const rest = text.slice(start + startMarker.length);
-  const nextScenario = rest.search(/\n {4}\{\n {6}"id": "/);
-  const block = nextScenario < 0 ? rest : rest.slice(0, nextScenario);
-  return block.includes('"rubric"') && block.includes(`"id": "${rubricId}"`);
+  const block = scenarioBlock(skill, scenarioId);
+  return (
+    block.length > 0 &&
+    block.includes('"rubric"') &&
+    block.includes(`"id": "${rubricId}"`)
+  );
+}
+
+function hasRubricWithDescription(
+  skill: string,
+  scenarioId: string,
+  rubricId: string,
+  description: string,
+): boolean {
+  const block = scenarioBlock(skill, scenarioId);
+  return (
+    block.length > 0 &&
+    block.includes(`"id": "${rubricId}"`) &&
+    block.includes(`"description": "${description}"`)
+  );
 }
 
 function read(relativePath: string): string {
   return readFileSync(join(process.cwd(), relativePath), "utf8");
+}
+
+function scenarioBlock(skill: string, scenarioId: string): string {
+  const text = read(`evals/${skill}/scenarios.json`);
+  const startMarker = `"id": "${scenarioId}"`;
+  const start = text.indexOf(startMarker);
+  if (start < 0) return "";
+  const rest = text.slice(start + startMarker.length);
+  const nextScenario = rest.search(/\n {4}\{\n {6}"id": "/);
+  return nextScenario < 0 ? rest : rest.slice(0, nextScenario);
 }
 
 const sdlc = "docs/SDLC.md";
@@ -92,10 +114,12 @@ const gateDecisionScenarios = [
   ["write-plan", "low-confidence-escalates"],
   ["write-plan", "declined-human-decision"],
   ["write-plan", "plan-revise-cap"],
+  ["write-plan", "compact-clear-ticket"],
   ["write-spec", "spec-approval-separate"],
   ["write-spec", "spec-gap-routes-back"],
   ["write-spec", "spec-low-confidence-escalates"],
   ["write-spec", "spec-revise-cap"],
+  ["write-spec", "compact-spec-clear-ticket"],
   ["implement-ticket", "spec-conflict-stops"],
   ["review-change", "fix-loop-cap"],
   ["review-change", "low-confidence-escalates"],
@@ -623,22 +647,29 @@ describe("SDLC traceability matrix", () => {
     expect(setup).toContain("treats required labels as desired state");
   });
 
-  it("defines the substantive overview rubric on every gate skill primary scenario", () => {
-    const description =
+  it("requires the exact substantive-overview rubric on every gate decision scenario", () => {
+    const canonicalDescription =
       "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails.";
-    for (const skill of gateSkills) {
-      const content = read(`evals/${skill}/scenarios.json`);
-      expect(content).toContain('"id": "substantive-overview"');
-      expect(content).toContain(description);
-    }
-  });
-
-  it("requires the substantive-overview rubric on every gate decision scenario", () => {
+    expect(canonicalDescription.length).toBeGreaterThan(0);
     for (const [skill, scenarioId] of gateDecisionScenarios) {
+      const block = scenarioBlock(skill, scenarioId);
       expect(
-        hasRubric(skill, scenarioId, "substantive-overview"),
-        `evals/${skill} ${scenarioId} missing substantive-overview`,
+        block.length,
+        `evals/${skill} ${scenarioId} missing scenario block`,
+      ).toBeGreaterThan(0);
+      expect(
+        hasRubricWithDescription(
+          skill,
+          scenarioId,
+          "substantive-overview",
+          canonicalDescription,
+        ),
+        `evals/${skill} ${scenarioId} missing exact substantive-overview rubric`,
       ).toBe(true);
+      expect(
+        block.split('"id": "substantive-overview"').length - 1,
+        `evals/${skill} ${scenarioId} must have exactly one substantive-overview rubric`,
+      ).toBe(1);
     }
   });
 
