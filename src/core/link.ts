@@ -1,6 +1,10 @@
 import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
-import { canonicalizePath, resolvePathWithSymlinks } from "./canonical-path";
+import {
+  canonicalizePath,
+  containsOrEqual,
+  resolvePathWithSymlinks,
+} from "./canonical-path";
 import { getShippedSkills } from "./discovery";
 
 export const targetNames = [
@@ -176,26 +180,6 @@ export interface TargetLinkReport {
   unchanged: string[];
   updated: string[];
 }
-
-const isRelinkInside = (
-  child: string,
-  parent: string,
-  path: Path.Path,
-): boolean => {
-  const relative = path.relative(parent, child);
-  return (
-    relative.length > 0 &&
-    relative !== ".." &&
-    !relative.startsWith(`..${path.sep}`) &&
-    !path.isAbsolute(relative)
-  );
-};
-
-const isRelinkContained = (
-  child: string,
-  parent: string,
-  path: Path.Path,
-): boolean => child === parent || isRelinkInside(child, parent, path);
 
 const compareRelinkKeys = (
   left: { entry: null | string; linkPath: null | string; target: null | string },
@@ -451,12 +435,12 @@ export function inspectWorktreeLinks(
         const sourcePath = path.resolve(record.dir);
         if (targetPath === sourcePath) continue;
         const owningWorktree = worktreePaths.find((worktreePath) =>
-          isRelinkContained(targetPath, worktreePath, path),
+          containsOrEqual(targetPath, worktreePath, path),
         );
         let worktreePath: null | string = null;
         if (owningWorktree !== undefined) {
           worktreePath = owningWorktree;
-        } else if (isRelinkContained(targetPath, worktreeRoot, path)) {
+        } else if (containsOrEqual(targetPath, worktreeRoot, path)) {
           worktreePath = worktreeRoot;
         }
         if (worktreePath === null) continue;

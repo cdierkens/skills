@@ -20,6 +20,11 @@ import { join } from "node:path";
 import type { CommandRunner } from "../../../core/tracker/types";
 
 import { nodeCommandRunner } from "../../../core/tracker";
+import {
+  appendGitignoreEntry,
+  parseWorktreeRootConfig,
+  worktreeRootEntry,
+} from "../../../core/worktree-config";
 import { ensureGitignore } from "./ensure-gitignore";
 
 const tempRoots: string[] = [];
@@ -242,17 +247,99 @@ describe("ensureGitignore", () => {
       );
 
       const unwritable = initGitRepo();
-      writeFileSync(join(unwritable, ".gitignore"), "keep/\n", "utf8");
-      chmodSync(join(unwritable, ".gitignore"), 0o444);
+      const unwritablePath = join(unwritable, ".gitignore");
+      writeFileSync(unwritablePath, "keep/\n", "utf8");
+      chmodSync(unwritable, 0o555);
       const unwritableResult = yield* run(unwritable);
-      chmodSync(join(unwritable, ".gitignore"), 0o644);
+      chmodSync(unwritable, 0o755);
       expect(unwritableResult.action).toBe("error");
       expect(unwritableResult.remediation).toBe(
-        `fix permissions on ${join(unwritable, ".gitignore")}`,
+        `fix permissions on ${unwritablePath}`,
       );
-      expect(readFileSync(join(unwritable, ".gitignore"), "utf8")).toBe(
-        "keep/\n",
-      );
+      expect(readFileSync(unwritablePath, "utf8")).toBe("keep/\n");
+      expect(existsSync(`${unwritablePath}.tmp`)).toBe(false);
+    }),
+  );
+
+  it.effect("has parity with shared root config and append helpers", () =>
+    Effect.gen(function* () {
+      const cases: readonly {
+        agents: null | string;
+        expectedEntry: string;
+        expectedOk: boolean;
+        expectedReason?: string;
+        rootDir?: string;
+      }[] = [
+        {
+          agents: null,
+          expectedEntry: "/.worktrees/",
+          expectedOk: true,
+        },
+        {
+          agents: "Worktree root: `custom/wts`\n",
+          expectedEntry: "/custom/wts/",
+          expectedOk: true,
+          rootDir: "custom/wts",
+        },
+        {
+          agents: "Worktree root: custom/wts",
+          expectedEntry: "/custom/wts/",
+          expectedOk: true,
+          rootDir: "custom/wts",
+        },
+        {
+          agents: "Worktree root: one\nWorktree root: two\n",
+          expectedEntry: "",
+          expectedOk: false,
+          expectedReason: "duplicate Worktree root line",
+        },
+        {
+          agents: "Worktree root:\n",
+          expectedEntry: "",
+          expectedOk: false,
+          expectedReason: "empty Worktree root value",
+        },
+      ];
+      for (const item of cases) {
+        const root = initGitRepo();
+        if (item.agents !== null) {
+          writeFileSync(join(root, "AGENTS.md"), item.agents, "utf8");
+        }
+        if (item.rootDir !== undefined) {
+          mkdirSync(join(root, item.rootDir), { recursive: true });
+        }
+        const result = yield* run(root);
+        const parsed = parseWorktreeRootConfig(item.agents ?? "");
+        if (!item.expectedOk) {
+          expect(parsed).toEqual({
+            ok: false,
+            reason: item.expectedReason,
+          });
+          expect(result.ok).toBe(false);
+          expect(result.action).toBe("error");
+          expect(result.entry).toBe("");
+          expect(result.remediation).toBe(
+            `fix Worktree root line in ${join(root, "AGENTS.md")}`,
+          );
+          continue;
+        }
+        expect(parsed.ok).toBe(true);
+        const relativeRoot =
+          parsed.ok && parsed.value !== null
+            ? parsed.value
+            : ".worktrees";
+        expect(worktreeRootEntry(relativeRoot)).toBe(item.expectedEntry);
+        expect(result).toEqual({
+          action: "appended",
+          entry: item.expectedEntry,
+          ok: true,
+          path: join(root, ".gitignore"),
+          root,
+        });
+        expect(readFileSync(join(root, ".gitignore"), "utf8")).toBe(
+          appendGitignoreEntry("", item.expectedEntry),
+        );
+      }
     }),
   );
 

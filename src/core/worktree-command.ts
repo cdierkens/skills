@@ -17,9 +17,9 @@ import {
 
 export type ParsedWorktreeArgs =
   | { apply: true }
-  | { branch: string; mergedHead: string; remove: true; }
   | { check: true; targets: TargetName[] }
-  | { create: string };
+  | { create: string }
+  | { remove: { branch: string; mergedHead: string } };
 
 export type ParseWorktreeArgsResult =
   | { message: string; ok: false; remediation?: string }
@@ -251,7 +251,7 @@ const parseRemoveArgs = (
   }
   return {
     ok: true,
-    value: { branch, mergedHead, remove: true },
+    value: { remove: { branch, mergedHead } },
   };
 };
 
@@ -373,10 +373,10 @@ export function runWorktreeCommand<R = never>(
     }
     if ("remove" in value) {
       const result = yield* removeWorktree({
-        branch: value.branch,
+        branch: value.remove.branch,
         cwd: options.cwd,
         homeDir: options.homeDir,
-        mergedHead: value.mergedHead,
+        mergedHead: value.remove.mergedHead,
         run: options.run,
       });
       return toCommandResult(result.events, result.exitCode);

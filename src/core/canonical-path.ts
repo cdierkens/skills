@@ -98,6 +98,26 @@ export const resolvePathWithSymlinks = (
     return { issue: null, path: path.join(root, ...resolved) || root };
   });
 
+export const isInside = (
+  child: string,
+  parent: string,
+  path: Path.Path,
+): boolean => {
+  const relative = path.relative(parent, child);
+  return (
+    relative.length > 0 &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
+};
+
+export const containsOrEqual = (
+  child: string,
+  parent: string,
+  path: Path.Path,
+): boolean => child === parent || isInside(child, parent, path);
+
 export const canonicalizePath = (
   targetPath: string,
   followFinalSymlink = true,

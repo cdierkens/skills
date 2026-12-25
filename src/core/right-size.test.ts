@@ -315,4 +315,151 @@ describe("personal SDLC map", () => {
       );
     }),
   );
+
+  it("asserts exact worktree lifecycle copy, policy sentences, and stage skill contracts", () => {
+    const sentenceA =
+      "Create one ticket worktree at plan start with pnpm dev worktree --create <branch>, keep the main checkout on the default branch, run plan through validation in the worktree, and remove it with pnpm dev worktree --remove after verified release; production follow-up uses pnpm dev worktree --apply for leftover cleanup.";
+    const sentenceB =
+      "Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main.";
+    const sentenceC =
+      "Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.";
+    const sentenceD =
+      "Automatic ticket worktrees run from plan through validation, keep the main checkout on the default branch, and clean up after release.";
+
+    const agents = read("AGENTS.md");
+    for (const text of [
+      sentenceA,
+      sentenceB,
+      sentenceC,
+      "A work request that owns file updates authorizes creating or switching to a short-lived branch when on the default branch",
+      "making local commits through planning docs, implementation, and review fixes without asking",
+      "Never edit the default branch directly.",
+      "Do not ask the user to approve branch, worktree, or local commit mechanics.",
+      "pnpm dev worktree --create <branch>",
+      "pnpm dev worktree --apply",
+      "pnpm dev worktree --remove <branch> --merged-head <sha>",
+    ]) {
+      expect(agents).toContain(text);
+    }
+
+    const sdlc = read("docs/SDLC.md");
+    for (const text of [
+      sentenceA,
+      sentenceB,
+      sentenceC,
+      "Last updated: 2026-12-24",
+      "An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch",
+      "making local commits at coherent checkpoints through plan, spec, implementation, and review fixes",
+      "Never edit the default branch directly.",
+      "Do not ask the user to approve branch, worktree, or local commit mechanics.",
+      "Push, PR creation, merge, deploy, publish, destructive actions, public tracker changes, and release actions remain explicit or gated.",
+    ]) {
+      expect(sdlc).toContain(text);
+    }
+
+    for (const file of ["README.md", "docs/PLAN.md"]) {
+      const content = read(file);
+      for (const text of [
+        sentenceB,
+        sentenceC,
+        sentenceD,
+        "pnpm dev worktree --create <branch>",
+        "pnpm dev worktree --apply",
+        "pnpm dev worktree --remove <branch> --merged-head <sha>",
+        "Worktree include: <relative-path>",
+        "pnpm dev worktree --check",
+      ]) {
+        expect(content, `${file} missing ${text}`).toContain(text);
+      }
+    }
+
+    const reference = read("site/src/pages/reference.ts");
+    for (const text of [
+      "Create and prepare a ticket worktree under the ignored root.",
+      "Repair safe worktree drift, relink worktree links, and remove ancestor-merged clean worktrees.",
+      "Remove a verified merged ticket worktree and its local branch.",
+    ]) {
+      expect(reference).toContain(text);
+    }
+    const gettingStarted = read("site/src/pages/getting-started.ts");
+    for (const text of [
+      sentenceB,
+      sentenceC,
+      sentenceD,
+      "pnpm dev worktree --create <branch>",
+      "pnpm dev worktree --apply",
+      "pnpm dev worktree --remove <branch> --merged-head <sha>",
+      "Worktree include: <relative-path>",
+      "Worktree root: <relative-path>",
+      "read-only worktree audit",
+    ]) {
+      expect(gettingStarted).toContain(text);
+    }
+
+    const trackerPhrase =
+      "Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section.";
+    const plan = read("skills/sdlc/write-plan/SKILL.md");
+    for (const text of [
+      "## Start the ticket worktree",
+      "pnpm dev worktree --create <branch>",
+      "- Branch: `<branch>`",
+      "- Path: `<repo-relative-path>`",
+      "- Status: `active`",
+      "- Reviewed head: `none`",
+      "- Cleanup: `none`",
+      "- Updated: `<ISO-8601 UTC timestamp>`",
+    ]) {
+      expect(plan).toContain(text);
+    }
+    const implement = read("skills/sdlc/implement-ticket/SKILL.md");
+    expect(implement).toContain(trackerPhrase);
+    expect(implement).toContain("## Worktree");
+    expect(implement).toContain("never edit the main checkout branch");
+    expect(implement).toContain("stops with remediation");
+    expect(implement).not.toContain(
+      "Only when the ticket record is missing its worktree",
+    );
+
+    for (const file of [
+      "skills/sdlc/write-spec/SKILL.md",
+      "skills/sdlc/review-change/SKILL.md",
+      "skills/sdlc/verify-change/SKILL.md",
+    ]) {
+      const content = read(file);
+      expect(content, `${file} missing tracker phrase`).toContain(trackerPhrase);
+      expect(content, `${file} missing ## Worktree`).toContain("## Worktree");
+      expect(content, `${file} missing stops blocked`).toContain("stops blocked");
+    }
+
+    const release = read("skills/sdlc/release-change/SKILL.md");
+    for (const text of [
+      trackerPhrase,
+      "## Worktree",
+      "runs from the main checkout",
+      "Reviewed head",
+      "cleanup-pending",
+      "pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha>",
+    ]) {
+      expect(release).toContain(text);
+    }
+    const followUp = read("skills/sdlc/production-follow-up/SKILL.md");
+    for (const text of [
+      trackerPhrase,
+      "## Worktree",
+      "runs from the main checkout",
+      "cleanup-pending",
+      "pnpm dev worktree --apply",
+      "Reviewed head",
+    ]) {
+      expect(followUp).toContain(text);
+    }
+    const setup = read("skills/bootstrap/setup-repo/SKILL.md");
+    for (const text of [
+      "## Ensure worktree ignore",
+      "node scripts/ensure-gitignore.mjs --root <repo-root>",
+      "ok/action/path/entry/root/remediation",
+    ]) {
+      expect(setup).toContain(text);
+    }
+  });
 });

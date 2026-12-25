@@ -3,10 +3,15 @@ import { fileURLToPath } from "node:url";
 
 import type { CommandRunner } from "../../../core/tracker/types";
 
-import { resolvePathWithSymlinks } from "../../../core/canonical-path";
+import { isInside, resolvePathWithSymlinks } from "../../../core/canonical-path";
 import { CliError } from "../../../core/errors";
 import { runCli } from "../../../core/run-cli";
 import { nodeCommandRunner } from "../../../core/tracker";
+import {
+  parseWorktreeRootConfig,
+  worktreeRootEntry,
+  writeGitignoreEntry,
+} from "../../../core/worktree-config";
 
 export interface EnsureGitignoreOptions<R = never> {
   root: string;
@@ -26,48 +31,6 @@ interface ParsedArgs {
   help: boolean;
   root: string | undefined;
 }
-
-const isInside = (
-  child: string,
-  parent: string,
-  path: Path.Path,
-): boolean => {
-  const relative = path.relative(parent, child);
-  return (
-    relative.length > 0 &&
-    relative !== ".." &&
-    !relative.startsWith(`..${path.sep}`) &&
-    !path.isAbsolute(relative)
-  );
-};
-
-const parseRootLines = (
-  raw: string,
-): { failure: null | string; value: null | string } => {
-  const values: string[] = [];
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line.startsWith("Worktree root:")) continue;
-    let value = line.slice("Worktree root:".length).trim();
-    if (
-      value.length >= 2 &&
-      value.startsWith("`") &&
-      value.endsWith("`")
-    ) {
-      value = value.slice(1, -1).trim();
-    }
-    values.push(value);
-  }
-  if (values.length === 0) return { failure: null, value: null };
-  if (values.length > 1) {
-    return { failure: "duplicate Worktree root line", value: null };
-  }
-  const value = values[0] ?? "";
-  if (value.length === 0) {
-    return { failure: "empty Worktree root value", value: null };
-  }
-  return { failure: null, value };
-};
 
 export const ensureGitignore = <R = never>(
   options: EnsureGitignoreOptions<R>,
@@ -127,9 +90,9 @@ export const ensureGitignore = <R = never>(
     } else if (agentsStat.error.reason._tag !== "NotFound") {
       return errorResult("", `check permissions on ${agentsPath}`);
     }
-    const parsedRoot = parseRootLines(agentsRaw);
+    const parsedRoot = parseWorktreeRootConfig(agentsRaw);
     let relativeRoot = ".worktrees";
-    if (parsedRoot.failure !== null) {
+    if (!parsedRoot.ok) {
       return errorResult(
         "",
         `fix Worktree root line in ${agentsPath}`,
@@ -154,7 +117,7 @@ export const ensureGitignore = <R = never>(
         .replace(/^\/+/, "")
         .replace(/\/+$/, "");
     }
-    const entry = `/${relativeRoot}/`;
+    const entry = worktreeRootEntry(relativeRoot);
     const rootPath = path.join(root, relativeRoot);
     const rootStat = yield* attempt(fs.lstat(rootPath));
     if (!rootStat.ok) {
@@ -200,13 +163,11 @@ export const ensureGitignore = <R = never>(
     } else if (existingRead.error.reason._tag !== "NotFound") {
       return errorResult(entry, `check permissions on ${gitignorePath}`);
     }
-    const content =
-      existing === ""
-        ? `${entry}\n`
-        : existing.endsWith("\n")
-          ? `${existing}${entry}\n`
-          : `${existing}\n${entry}\n`;
-    const written = yield* attempt(fs.writeFileString(gitignorePath, content));
+    const written = yield* writeGitignoreEntry({
+      entry,
+      existing,
+      gitignorePath,
+    });
     if (!written.ok) {
       return errorResult(entry, `fix permissions on ${gitignorePath}`);
     }

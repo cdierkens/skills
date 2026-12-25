@@ -2,7 +2,7 @@ import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, PlatformError } from "effect";
 import { execFileSync } from "node:child_process";
 import {
   chmodSync,
@@ -32,9 +32,17 @@ import { applyRelinkAction, inspectWorktreeLinks } from "./link";
 import { nodeCommandRunner } from "./tracker/command-runner";
 import {
   applyWorktreeRepairs,
+  auditWorktrees,
+  type CopyIncludeOps,
+  copyWorktreeIncludes,
   createWorktree,
   removeWorktree,
 } from "./worktree";
+import {
+  appendGitignoreEntry,
+  parseWorktreeRootConfig,
+  worktreeRootEntry,
+} from "./worktree-config";
 
 const tempRoots: string[] = [];
 
@@ -401,10 +409,28 @@ describe("createWorktree", () => {
         `remediation: provide a short-lived branch name under ${repo}/.worktrees`,
       ]);
       const invalid = yield* runCreate(repo, homeDir, "-bad");
-      expect(invalid.stderr).toContain("fail branch: -bad is invalid");
+      expect(invalid.exitCode).toBe(1);
+      expect(invalid.stderr).toEqual([
+        "fail branch: -bad is invalid",
+        "remediation: use a branch name accepted by git check-ref-format",
+      ]);
       const escape = yield* runCreate(repo, homeDir, "../escaped");
-      expect(escape.stderr[0]).toContain("fail branch: ../escaped");
       expect(escape.exitCode).toBe(1);
+      expect(escape.stderr).toEqual([
+        "fail branch: ../escaped is invalid",
+        "remediation: use a branch name accepted by git check-ref-format",
+      ]);
+
+      const escapeRepo = initRepo();
+      const outside = tempDir("chris-skills-lifecycle-outside-");
+      mkdirSync(join(escapeRepo, ".worktrees"), { recursive: true });
+      symlinkSync(outside, join(escapeRepo, ".worktrees/link"), "dir");
+      const escaped = yield* runCreate(escapeRepo, homeDir, "link/wt");
+      expect(escaped.exitCode).toBe(1);
+      expect(escaped.stderr).toEqual([
+        "fail branch: link/wt escapes worktree root",
+        `remediation: use a short-lived branch name under ${escapeRepo}/.worktrees`,
+      ]);
 
       git(repo, ["branch", "existing"]);
       const existing = yield* runCreate(repo, homeDir, "existing");
@@ -720,17 +746,20 @@ describe("applyWorktreeRepairs", () => {
       );
 
       const unwritable = initRepo({ ignoreWorktrees: false });
-      writeFileSync(join(unwritable, ".gitignore"), "keep/\n", "utf8");
-      chmodSync(join(unwritable, ".gitignore"), 0o444);
+      const unwritablePath = join(unwritable, ".gitignore");
+      writeFileSync(unwritablePath, "keep/\n", "utf8");
+      chmodSync(unwritable, 0o555);
       const unwritableResult = yield* runApply(unwritable, homeDir);
-      chmodSync(join(unwritable, ".gitignore"), 0o644);
+      chmodSync(unwritable, 0o755);
       expect(unwritableResult.exitCode).toBe(1);
       expect(unwritableResult.stderr).toContain(
-        `fail worktree-root: ${unwritable}/.gitignore unwritable`,
+        `fail worktree-root: ${unwritablePath} unwritable`,
       );
-      expect(readFileSync(join(unwritable, ".gitignore"), "utf8")).toBe(
-        "keep/\n",
+      expect(unwritableResult.stderr).toContain(
+        `remediation: fix permissions on ${unwritablePath} or append /.worktrees/ to it manually`,
       );
+      expect(readFileSync(unwritablePath, "utf8")).toBe("keep/\n");
+      expect(existsSync(`${unwritablePath}.tmp`)).toBe(false);
     }),
   );
 });
@@ -833,7 +862,7 @@ describe("removeWorktree", () => {
     }),
   );
 
-  it.effect("stops on relink replacement failure and preserves external links", () =>
+  it.effect("stops on branch deletion failure after worktree removal", () =>
     Effect.gen(function* () {
       const repo = initRepo();
       addSkill(repo, "alpha");
@@ -866,11 +895,54 @@ describe("removeWorktree", () => {
       expect(result.exitCode).toBe(1);
       expect(result.stderr[0]).toBe("fail delete-branch: feat/release branch locked");
       expect(existsSync(worktree)).toBe(false);
-      expect(git(repo, ["branch", "--list", "feat/release"]).trim()).toBe(
+      expect(git(repo, ["branch", "--list", "feat/release"]).trim()).toContain(
         "feat/release",
       );
       expect(readlinkSync(linkPath)).toBe(join(repo, "skills/meta/alpha"));
       expect(readlinkSync(externalLink)).toBe(externalDir);
+    }),
+  );
+
+  it.effect("stops on relink replacement failure after one successful relink", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      addSkill(repo, "alpha");
+      addSkill(repo, "beta");
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const worktree = addWorktree(repo, "release", "feat/release");
+      writeFileSync(join(worktree, "work.txt"), "work\n", "utf8");
+      git(worktree, ["add", "work.txt"]);
+      git(worktree, ["commit", "-qm", "work"]);
+      const head = git(worktree, ["rev-parse", "HEAD"]).trim();
+      const report = join(worktree, "docs/reports/keep.report.json");
+      mkdirSync(dirname(report), { recursive: true });
+      writeFileSync(report, "keep\n", "utf8");
+      const claudeDir = join(homeDir, ".claude/skills");
+      const agentsDir = join(homeDir, ".agents/skills");
+      mkdirSync(claudeDir, { recursive: true });
+      mkdirSync(agentsDir, { recursive: true });
+      const alphaLink = join(agentsDir, "alpha");
+      symlinkSync(join(worktree, "skills/meta/alpha"), alphaLink, "dir");
+      const betaLink = join(claudeDir, "beta");
+      symlinkSync(join(worktree, "skills/meta/beta"), betaLink, "dir");
+      chmodSync(claudeDir, 0o555);
+      const result = yield* runRemove(repo, homeDir, "feat/release", head);
+      chmodSync(claudeDir, 0o755);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr[0]?.startsWith("fail relink claude beta: ")).toBe(true);
+      expect(result.stderr[1]).toBe(
+        `remediation: fix the link target and rerun pnpm dev worktree --remove feat/release --merged-head ${head}`,
+      );
+      expect(readlinkSync(alphaLink)).toBe(join(repo, "skills/meta/alpha"));
+      expect(readlinkSync(betaLink)).toBe(join(worktree, "skills/meta/beta"));
+      expect(existsSync(worktree)).toBe(true);
+      expect(existsSync(report)).toBe(true);
+      expect(existsSync(join(repo, "docs/reports/keep.report.json"))).toBe(false);
+      expect(git(repo, ["branch", "--list", "feat/release"]).trim()).toContain(
+        "feat/release",
+      );
+      expect(result.stdout.some((line) => line.startsWith("action remove-worktree"))).toBe(false);
+      expect(result.stdout.some((line) => line.startsWith("action delete-branch"))).toBe(false);
     }),
   );
 });
@@ -1019,6 +1091,1398 @@ describe("link relink helpers", () => {
           },
         ],
       });
+    }),
+  );
+});
+
+function originWithTrackedEnv(
+  kind: "ancestor-symlink" | "file" | "symlink",
+): string {
+  const repo = initRepo();
+  commitFile(
+    repo,
+    "AGENTS.md",
+    kind === "ancestor-symlink"
+      ? "Worktree include: .config/file\n"
+      : "Worktree include: .env\n",
+  );
+  commitFile(
+    repo,
+    ".gitignore",
+    kind === "ancestor-symlink"
+      ? "/.worktrees/\n.config/\n"
+      : "/.worktrees/\n.env\n",
+  );
+  if (kind === "symlink") {
+    symlinkSync("README.md", join(repo, ".env"));
+    git(repo, ["add", "-f", ".env"]);
+  } else if (kind === "file") {
+    writeFileSync(join(repo, ".env"), "origin\n", "utf8");
+    git(repo, ["add", "-f", ".env"]);
+  } else {
+    symlinkSync("real-config", join(repo, ".config"));
+    git(repo, ["add", "-f", ".config"]);
+  }
+  git(repo, ["commit", "-qm", "origin include state"]);
+  pushOrigin(repo);
+  git(repo, ["reset", "--hard", "HEAD~1"]);
+  if (kind === "ancestor-symlink") {
+    mkdirSync(join(repo, ".config"), { recursive: true });
+    writeFileSync(join(repo, ".config/file"), "local\n", "utf8");
+  } else {
+    writeFileSync(join(repo, ".env"), "local\n", "utf8");
+  }
+  return repo;
+}
+
+describe("review fixes include copy and setup", () => {
+  it.effect("rejects all six include preflight reasons before fetch or action", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const cases: readonly {
+        agents: string;
+        cleanup?: (repo: string) => void;
+        expected: string;
+        setup?: (repo: string) => void;
+      }[] = [
+        {
+          agents: "Worktree include: \n",
+          expected: "fail include: <empty> empty path",
+        },
+        {
+          agents: "Worktree include: /abs/path\n",
+          expected: "fail include: /abs/path absolute path",
+        },
+        {
+          agents: "Worktree include: dup\nWorktree include: dup\n",
+          expected: "fail include: dup duplicate path",
+        },
+        {
+          agents: "Worktree include: ../out\n",
+          expected: "fail include: ../out escapes repository",
+        },
+        {
+          agents: "Worktree include: loop\n",
+          expected: "fail include: loop symlink loop",
+          setup: (repo) => {
+            symlinkSync("loop", join(repo, "loop"));
+          },
+        },
+        {
+          agents: "Worktree include: locked/file\n",
+          cleanup: (repo) => {
+            chmodSync(join(repo, "locked"), 0o755);
+          },
+          expected: "fail include: locked/file unreadable path",
+          setup: (repo) => {
+            mkdirSync(join(repo, "locked"));
+            chmodSync(join(repo, "locked"), 0o000);
+          },
+        },
+      ];
+      for (const item of cases) {
+        const repo = initRepo();
+        commitFile(repo, "AGENTS.md", item.agents);
+        item.setup?.(repo);
+        const calls: (readonly string[])[] = [];
+        const runner = makeRunner((command, args) => {
+          if (command === "git") calls.push(args);
+          return undefined;
+        });
+        const result = yield* runCreate(repo, homeDir, "feat/demo", runner);
+        item.cleanup?.(repo);
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).toEqual([
+          item.expected,
+          `remediation: fix Worktree include lines in ${repo}/AGENTS.md`,
+        ]);
+        expect(result.stdout).toEqual([]);
+        expect(calls.some((args) => args.includes("fetch"))).toBe(false);
+        expect(
+          calls.some((args) => args.includes("worktree") && args.includes("add")),
+        ).toBe(false);
+      }
+    }),
+  );
+
+  it.effect("prints missing and skipped include info and copies backtick paths", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      commitFile(
+        repo,
+        "AGENTS.md",
+        "Worktree include: `backtick-file`\nWorktree include: missing.txt\nWorktree include: tracked.txt\n",
+      );
+      commitFile(
+        repo,
+        ".gitignore",
+        "/.worktrees/\nbacktick-file\n",
+      );
+      commitFile(repo, "tracked.txt", "tracked\n");
+      pushOrigin(repo);
+      writeFileSync(join(repo, "backtick-file"), "value\n", "utf8");
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const result = yield* runCreate(repo, homeDir, "feat/demo");
+      const worktree = join(repo, ".worktrees/feat/demo");
+      expect(result.exitCode).toBe(0);
+      expect(result.stderr).toEqual([]);
+      expect(result.stdout).toContain("info include missing.txt missing");
+      expect(result.stdout).toContain("info include tracked.txt skipped");
+      expect(result.stdout).toContain("action copy-include backtick-file");
+      expect(readFileSync(join(worktree, "backtick-file"), "utf8")).toBe("value\n");
+      expect(existsSync(join(worktree, "missing.txt"))).toBe(false);
+      const copyIndex = result.stdout.indexOf("action copy-include backtick-file");
+      const setupIndex = result.stdout.indexOf("info setup skipped no-package-json");
+      expect(copyIndex).toBeGreaterThan(-1);
+      expect(setupIndex).toBeGreaterThan(copyIndex);
+    }),
+  );
+
+  it.effect("fails include check-ignore nonzero and spawn errors", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      commitFile(repo, "AGENTS.md", "Worktree include: present.txt\n");
+      commitFile(repo, "present.txt", "present\n");
+      pushOrigin(repo);
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const exitRunner = makeRunner((command, args) => {
+        if (
+          command === "git" &&
+          args.includes("check-ignore") &&
+          args.includes("present.txt")
+        ) {
+          return { exitCode: 2, stderr: "bad\n", stdout: "" };
+        }
+        return undefined;
+      });
+      const exitResult = yield* runCreate(repo, homeDir, "feat/exit", exitRunner);
+      expect(exitResult.exitCode).toBe(1);
+      expect(exitResult.stderr).toEqual([
+        "fail include: present.txt check-ignore failed",
+        "remediation: verify git is installed and the checkout is readable",
+      ]);
+
+      const spawnError = PlatformError.systemError({
+        _tag: "Unknown",
+        description: "spawn failed",
+        method: "run",
+        module: "ChildProcess",
+        pathOrDescriptor: "git",
+      });
+      const failingRunner: CommandRunner<ChildProcessSpawner> = (
+        command,
+        args,
+        options,
+      ) => {
+        if (
+          command === "git" &&
+          args.includes("check-ignore") &&
+          args.includes("present.txt")
+        ) {
+          return Effect.fail(spawnError);
+        }
+        return nodeCommandRunner(command, args, options);
+      };
+      const spawnResult = yield* runCreate(
+        repo,
+        homeDir,
+        "feat/spawn",
+        failingRunner,
+      );
+      expect(spawnResult.exitCode).toBe(1);
+      expect(spawnResult.stderr).toEqual([
+        "fail include: present.txt check-ignore failed",
+        "remediation: verify git is installed and the checkout is readable",
+      ]);
+    }),
+  );
+
+  it.effect("refuses an escaping symlink inside a declared include directory", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      commitFile(repo, "AGENTS.md", "Worktree include: ignored-dir\n");
+      commitFile(repo, ".gitignore", "/.worktrees/\nignored-dir/\n");
+      pushOrigin(repo);
+      mkdirSync(join(repo, "ignored-dir"), { recursive: true });
+      writeFileSync(join(repo, "ignored-dir/ok.txt"), "ok\n", "utf8");
+      const outside = tempDir("chris-skills-lifecycle-outside-link-");
+      writeFileSync(join(outside, "secret.txt"), "secret\n", "utf8");
+      symlinkSync(join(outside, "secret.txt"), join(repo, "ignored-dir/escape"));
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const result = yield* runCreate(repo, homeDir, "feat/demo");
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toEqual([
+        "fail include: ignored-dir escapes repository",
+        `remediation: fix Worktree include lines in ${repo}/AGENTS.md`,
+      ]);
+      expect(result.stdout).toContain("action copy-include ignored-dir");
+    }),
+  );
+
+  it.effect("refuses destination symlink, existing file, and ancestor symlink", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const expectations: readonly {
+        kind: "ancestor-symlink" | "file" | "symlink";
+        line: string;
+      }[] = [
+        {
+          kind: "symlink",
+          line: "fail include: .env destination symlink",
+        },
+        { kind: "file", line: "fail include: .env destination exists" },
+        {
+          kind: "ancestor-symlink",
+          line: "fail include: .config/file destination symlink",
+        },
+      ];
+      for (const item of expectations) {
+        const repo = originWithTrackedEnv(item.kind);
+        const result = yield* runCreate(repo, homeDir, "feat/demo");
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).toEqual([
+          item.line,
+          `remediation: fix Worktree include lines in ${repo}/AGENTS.md`,
+        ]);
+        expect(
+          result.stdout.some((line) => line.startsWith("info worktree ")),
+        ).toBe(false);
+        expect(result.stdout.some((line) => line.startsWith("action setup "))).toBe(false);
+      }
+    }),
+  );
+
+  it.effect("fails mid-copy with exact line after one include copied", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      commitFile(
+        repo,
+        "AGENTS.md",
+        "Worktree include: .one\nWorktree include: .two\n",
+      );
+      commitFile(repo, ".gitignore", "/.worktrees/\n.one\n.two\n");
+      pushOrigin(repo);
+      writeFileSync(join(repo, ".one"), "one\n", "utf8");
+      writeFileSync(join(repo, ".two"), "two\n", "utf8");
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const copyOps: CopyIncludeOps = {
+        writeFile: (destination, bytes, mode) => {
+          if (destination.endsWith(".two")) {
+            return Effect.succeed({
+              message: "copy failed",
+              ok: false as const,
+            });
+          }
+          writeFileSync(destination, bytes);
+          chmodSync(destination, mode);
+          return Effect.succeed({ ok: true as const });
+        },
+      };
+      const result = yield* live(
+        createWorktree({
+          branch: "feat/demo",
+          copyOps,
+          cwd: repo,
+          homeDir,
+          run: nodeCommandRunner,
+        }),
+      ).pipe(Effect.map(normalize));
+      const worktree = join(repo, ".worktrees/feat/demo");
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toEqual([
+        "fail include: .two copy failed",
+        `remediation: fix Worktree include lines in ${repo}/AGENTS.md`,
+      ]);
+      expect(result.stdout).toContain("action copy-include .one");
+      expect(result.stdout).toContain("action copy-include .two");
+      expect(result.stdout.some((line) => line.startsWith("action setup "))).toBe(false);
+      expect(result.stdout.some((line) => line === `info worktree ${worktree} ready`)).toBe(false);
+      expect(readFileSync(join(worktree, ".one"), "utf8")).toBe("one\n");
+      expect(existsSync(join(worktree, ".two"))).toBe(false);
+    }),
+  );
+
+  it.effect("direct copyWorktreeIncludes returns failure result and zero writes on destination escape", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-copy-direct-");
+      const main = join(root, "main");
+      const worktree = join(main, ".worktrees/wt");
+      const home = join(root, "home");
+      mkdirSync(main, { recursive: true });
+      mkdirSync(worktree, { recursive: true });
+      mkdirSync(home, { recursive: true });
+      writeFileSync(join(root, "escape.txt"), "escape\n", "utf8");
+      const before = snapshotTree(worktree);
+      const run: CommandRunner<ChildProcessSpawner> = (command, args, options) => {
+        if (command === "git" && args.includes("check-ignore")) {
+          return Effect.succeed({ exitCode: 0, stderr: "", stdout: "" });
+        }
+        return nodeCommandRunner(command, args, options);
+      };
+      const result = yield* live(
+        copyWorktreeIncludes({
+          cwd: main,
+          homeDir: home,
+          includes: ["../escape.txt"],
+          mainCheckout: main,
+          run,
+          worktreePath: worktree,
+        }),
+      );
+      expect(result.ok).toBe(false);
+      expect(result.failure).toEqual({
+        reason: "destination escapes worktree",
+        relativePath: "../escape.txt",
+      });
+      expect(result.copied).toEqual([]);
+      expect(
+        result.events.filter((event) => event.stream === "stderr"),
+      ).toEqual([
+        {
+          line: "fail include: ../escape.txt destination escapes worktree",
+          stream: "stderr",
+        },
+        {
+          line: `remediation: fix Worktree include lines in ${main}/AGENTS.md`,
+          stream: "stderr",
+        },
+      ]);
+      expect(result.events).toContainEqual({
+        line: "action copy-include ../escape.txt",
+        stream: "stdout",
+      });
+      expect(snapshotTree(worktree)).toEqual(before);
+    }),
+  );
+
+  it.effect("runs npm, yarn berry, packageManager-only, skipped, malformed, spawn, and failing setup cases", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const cases: readonly {
+        branch: string;
+        expectedCalls: readonly string[][];
+        expectedManager: "npm" | "pnpm" | "yarn";
+        files: readonly (readonly [string, string])[];
+        packageManager?: string;
+        skippedSteps?: readonly string[];
+      }[] = [
+        {
+          branch: "feat/npm",
+          expectedCalls: [
+            ["npm", "ci"],
+            ["npm", "run", "codegen"],
+            ["npm", "run", "typecheck"],
+          ],
+          expectedManager: "npm",
+          files: [
+            [
+              "package.json",
+              JSON.stringify({
+                packageManager: "npm@10.0.0",
+                scripts: { codegen: "gen", typecheck: "check" },
+              }),
+            ],
+          ],
+        },
+        {
+          branch: "feat/yarn2",
+          expectedCalls: [
+            ["yarn", "install", "--immutable"],
+            ["yarn", "run", "codegen"],
+            ["yarn", "run", "typecheck"],
+          ],
+          expectedManager: "yarn",
+          files: [
+            [
+              "package.json",
+              JSON.stringify({
+                packageManager: "yarn@4.0.0",
+                scripts: { codegen: "gen", typecheck: "check" },
+              }),
+            ],
+            ["yarn.lock", "lock\n"],
+          ],
+        },
+        {
+          branch: "feat/lockonly",
+          expectedCalls: [["npm", "ci"]],
+          expectedManager: "npm",
+          files: [
+            ["package.json", "{}"],
+            ["package-lock.json", "{}\n"],
+          ],
+          skippedSteps: ["codegen", "typecheck"],
+        },
+        {
+          branch: "feat/manageronly",
+          expectedCalls: [["pnpm", "install", "--frozen-lockfile"]],
+          expectedManager: "pnpm",
+          files: [
+            [
+              "package.json",
+              JSON.stringify({ packageManager: "pnpm@11.9.0" }),
+            ],
+          ],
+          skippedSteps: ["codegen", "typecheck"],
+        },
+      ];
+      for (const item of cases) {
+        const repo = initRepo();
+        for (const [relativePath, content] of item.files) {
+          commitFile(repo, relativePath, content);
+        }
+        pushOrigin(repo);
+        const calls: string[][] = [];
+        const runner = makeRunner((command, args, options) => {
+          if (command === "git") return undefined;
+          calls.push([command, ...args]);
+          expect(options).toEqual({
+            cwd: join(repo, ".worktrees", item.branch),
+          });
+          return { exitCode: 0, stderr: "", stdout: "" };
+        });
+        const result = yield* runCreate(repo, homeDir, item.branch, runner);
+        expect(result.exitCode).toBe(0);
+        expect(result.stderr).toEqual([]);
+        expect(calls).toEqual(item.expectedCalls);
+        expect(result.stdout).toContain(
+          `action setup install ${item.expectedManager}`,
+        );
+        for (const step of item.skippedSteps ?? []) {
+          expect(result.stdout).toContain(`info setup skipped ${step}`);
+        }
+      }
+
+      for (const value of ["pnpm", "pnpm@", "pnpm@1.2", "yarn@berry"]) {
+        const repo = initRepo();
+        commitFile(
+          repo,
+          "package.json",
+          JSON.stringify({ packageManager: value }),
+        );
+        pushOrigin(repo);
+        const result = yield* runCreate(repo, homeDir, "feat/bad");
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr[0]).toBe(
+          `fail package-setup: invalid packageManager ${value}`,
+        );
+        expect(result.stdout).not.toContain(
+          `info worktree ${join(repo, ".worktrees/feat/bad")} ready`,
+        );
+      }
+
+      const spawnRepo = initRepo();
+      commitFile(
+        spawnRepo,
+        "package.json",
+        JSON.stringify({ packageManager: "pnpm@11.9.0" }),
+      );
+      pushOrigin(spawnRepo);
+      const spawnError = PlatformError.systemError({
+        _tag: "Unknown",
+        description: "spawn failed",
+        method: "run",
+        module: "ChildProcess",
+        pathOrDescriptor: "pnpm",
+      });
+      const spawnRunner: CommandRunner<ChildProcessSpawner> = (
+        command,
+        args,
+        options,
+      ) => {
+        if (command === "pnpm") return Effect.fail(spawnError);
+        return nodeCommandRunner(command, args, options);
+      };
+      const spawnFailed = yield* runCreate(
+        spawnRepo,
+        homeDir,
+        "feat/spawnfail",
+        spawnRunner,
+      );
+      expect(spawnFailed.exitCode).toBe(1);
+      expect(spawnFailed.stderr[0]).toBe(
+        `fail setup install: pnpm install --frozen-lockfile: ${spawnError.message}`,
+      );
+      expect(spawnFailed.stdout.some((line) => line.startsWith("info worktree "))).toBe(false);
+
+      for (const failingStep of ["codegen", "typecheck"] as const) {
+        const repo = initRepo();
+        commitFile(
+          repo,
+          "package.json",
+          JSON.stringify({
+            packageManager: "pnpm@11.9.0",
+            scripts: { codegen: "gen", typecheck: "check" },
+          }),
+        );
+        pushOrigin(repo);
+        const calls: string[] = [];
+        const runner = makeRunner((command, args) => {
+          if (command !== "pnpm") return undefined;
+          calls.push(`${command} ${args.join(" ")}`);
+          if (args.includes(failingStep)) {
+            return { exitCode: 2, stderr: "failed\n", stdout: "" };
+          }
+          return { exitCode: 0, stderr: "", stdout: "" };
+        });
+        const result = yield* runCreate(
+          repo,
+          homeDir,
+          `feat/${failingStep}`,
+          runner,
+        );
+        const worktree = join(repo, ".worktrees", `feat/${failingStep}`);
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).toEqual([
+          `fail setup ${failingStep}: pnpm run ${failingStep} exited 2`,
+          `remediation: inspect ${worktree}, fix ${failingStep} and rerun setup inside the worktree, or manually remove the unready worktree and branch feat/${failingStep} before rerunning pnpm dev worktree --create feat/${failingStep}`,
+        ]);
+        expect(result.stdout).not.toContain(`info worktree ${worktree} ready`);
+        if (failingStep === "codegen") {
+          expect(calls).toEqual([
+            "pnpm install --frozen-lockfile",
+            "pnpm run codegen",
+          ]);
+        } else {
+          expect(calls).toEqual([
+            "pnpm install --frozen-lockfile",
+            "pnpm run codegen",
+            "pnpm run typecheck",
+          ]);
+        }
+      }
+    }), 60000,
+  );
+
+  it.effect("resolves main from subdirectory, linked worktree, and symlinked checkout", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const subRepo = initRepo();
+      mkdirSync(join(subRepo, "sub"), { recursive: true });
+      const subResult = yield* runCreate(
+        join(subRepo, "sub"),
+        homeDir,
+        "feat/sub",
+      );
+      expect(subResult.exitCode).toBe(0);
+      expect(subResult.stdout[0]).toBe(`info repository ${subRepo}`);
+
+      const linkedRepo = initRepo();
+      const existing = addWorktree(linkedRepo, "existing", "feat/existing");
+      const linkedResult = yield* runCreate(
+        existing,
+        homeDir,
+        "feat/fromlinked",
+      );
+      expect(linkedResult.exitCode).toBe(0);
+      expect(linkedResult.stdout[0]).toBe(`info repository ${linkedRepo}`);
+
+      const symlinkRoot = tempDir("chris-skills-lifecycle-symlink-");
+      const symlinkRepo = initRepo();
+      const link = join(symlinkRoot, "main");
+      symlinkSync(symlinkRepo, link, "dir");
+      const symlinkResult = yield* runCreate(link, homeDir, "feat/sym");
+      expect(symlinkResult.exitCode).toBe(0);
+      expect(symlinkResult.stdout[0]).toBe(`info repository ${symlinkRepo}`);
+    }),
+  );
+
+  it.effect("handles report-only switch, unrelated refusal, detached switch, and missing origin HEAD", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const reportRepo = initRepo();
+      git(reportRepo, ["switch", "-qc", "feature/work"]);
+      mkdirSync(join(reportRepo, "docs/reports"), { recursive: true });
+      const reportPath = join(reportRepo, "docs/reports/r.report.json");
+      writeFileSync(reportPath, "{}\n", "utf8");
+      const reportResult = yield* runCreate(
+        reportRepo,
+        homeDir,
+        "feat/report",
+      );
+      expect(reportResult.exitCode).toBe(0);
+      expect(reportResult.stdout).toContain("action switch-main main");
+      expect(git(reportRepo, ["branch", "--show-current"]).trim()).toBe("main");
+      expect(existsSync(reportPath)).toBe(true);
+
+      const unrelatedRepo = initRepo();
+      git(unrelatedRepo, ["switch", "-qc", "feature/work"]);
+      writeFileSync(join(unrelatedRepo, "unrelated.txt"), "x\n", "utf8");
+      const unrelated = yield* runCreate(
+        unrelatedRepo,
+        homeDir,
+        "feat/unrelated",
+      );
+      expect(unrelated.exitCode).toBe(1);
+      expect(unrelated.stderr).toContain(
+        "fail main-checkout: 0 tracked change(s), 1 unrelated untracked file(s)",
+      );
+      expect(
+        git(unrelatedRepo, ["branch", "--show-current"]).trim(),
+      ).toBe("feature/work");
+      expect(existsSync(join(unrelatedRepo, ".worktrees/feat/unrelated"))).toBe(
+        false,
+      );
+
+      const detachedRepo = initRepo();
+      git(detachedRepo, ["checkout", "--detach", "-q"]);
+      const detached = yield* runCreate(
+        detachedRepo,
+        homeDir,
+        "feat/detached",
+      );
+      expect(detached.exitCode).toBe(0);
+      expect(detached.stdout).toContain("action switch-main main");
+      expect(
+        git(detachedRepo, ["branch", "--show-current"]).trim(),
+      ).toBe("main");
+
+      const missingHeadRepo = initRepo();
+      git(missingHeadRepo, ["symbolic-ref", "-d", "refs/remotes/origin/HEAD"]);
+      const missingHead = yield* runCreate(
+        missingHeadRepo,
+        homeDir,
+        "feat/nohead",
+      );
+      expect(missingHead.exitCode).toBe(1);
+      expect(missingHead.stderr).toEqual([
+        "fail default-branch: unknown",
+        `remediation: git -C ${missingHeadRepo} remote set-head origin -a`,
+      ]);
+      expect(missingHead.stdout).toEqual([]);
+      expect(
+        existsSync(join(missingHeadRepo, ".worktrees/feat/nohead")),
+      ).toBe(false);
+    }),
+  );
+
+  it.effect("shares root config parsing and append content between apply, create, audit, and ensure-gitignore", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const customRoot = "custom/wts";
+      const agentsText = "Worktree root: `custom/wts`\n";
+      expect(parseWorktreeRootConfig(agentsText)).toEqual({
+        ok: true,
+        value: customRoot,
+      });
+      const entry = worktreeRootEntry(customRoot);
+      expect(entry).toBe("/custom/wts/");
+
+      const applyRepo = initRepo({ ignoreWorktrees: false });
+      commitFile(applyRepo, "AGENTS.md", agentsText);
+      mkdirSync(join(applyRepo, customRoot), { recursive: true });
+      const applied = yield* runApply(applyRepo, homeDir);
+      expect(applied.exitCode).toBe(0);
+      expect(applied.stdout).toContain(`action append-ignore ${entry}`);
+      expect(readFileSync(join(applyRepo, ".gitignore"), "utf8")).toBe(
+        appendGitignoreEntry("", entry),
+      );
+
+      const checkRepo = initRepo({ ignoreWorktrees: false });
+      commitFile(checkRepo, "AGENTS.md", agentsText);
+      mkdirSync(join(checkRepo, customRoot), { recursive: true });
+      const audit = yield* live(
+        auditWorktrees({
+          cwd: checkRepo,
+          homeDir,
+          run: nodeCommandRunner,
+          targets: ["claude", "agents"],
+        }),
+      );
+      expect(audit.exitCode).toBe(1);
+      expect(
+        audit.events.some(
+          (event) =>
+            event.line ===
+            `fail worktree-root: ${customRoot}/ is not ignored`,
+        ),
+      ).toBe(true);
+
+      const createRepo = initRepo({ ignoreWorktrees: false });
+      commitFile(createRepo, "AGENTS.md", agentsText);
+      mkdirSync(join(createRepo, customRoot), { recursive: true });
+      pushOrigin(createRepo);
+      const created = yield* runCreate(createRepo, homeDir, "feat/custom");
+      expect(created.exitCode).toBe(1);
+      expect(created.stderr).toContain(
+        `fail worktree-root: ${customRoot}/ is not ignored`,
+      );
+      expect(created.stderr).toContain(
+        `remediation: append '${entry}' to ${createRepo}/.gitignore`,
+      );
+
+      for (const invalid of [
+        "Worktree root: one\nWorktree root: two\n",
+        "Worktree root: \n",
+      ]) {
+        const reason =
+          invalid.includes("one")
+            ? "duplicate Worktree root line"
+            : "empty Worktree root value";
+        expect(parseWorktreeRootConfig(invalid)).toEqual({
+          ok: false,
+          reason,
+        });
+        const repo = initRepo({ ignoreWorktrees: false });
+        const agentsPath = join(repo, "AGENTS.md");
+        commitFile(repo, "AGENTS.md", invalid);
+        const result = yield* runApply(repo, homeDir);
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).toContain(`fail worktree-root: ${reason}`);
+        expect(result.stderr).toContain(
+          `remediation: set one 'Worktree root: <repo-relative-path>' line in ${agentsPath}`,
+        );
+        expect(existsSync(join(repo, ".gitignore"))).toBe(false);
+      }
+    }),
+  );
+});
+
+describe("review fixes removal and apply safety", () => {
+  it.effect("refuses locked, tracked, and outside-root remove targets without mutation", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+
+      const lockedRepo = initRepo();
+      const lockedWorktree = addWorktree(lockedRepo, "locked", "feat/locked");
+      writeFileSync(join(lockedWorktree, "work.txt"), "w\n", "utf8");
+      git(lockedWorktree, ["add", "work.txt"]);
+      git(lockedWorktree, ["commit", "-qm", "work"]);
+      const lockedHead = git(lockedWorktree, ["rev-parse", "HEAD"]).trim();
+      git(lockedRepo, ["worktree", "lock", "--reason", "busy", lockedWorktree]);
+      const lockedBefore = snapshotTree(lockedWorktree);
+      const mainBranchBefore = git(lockedRepo, ["branch", "--show-current"]);
+      const locked = yield* runRemove(
+        lockedRepo,
+        homeDir,
+        "feat/locked",
+        lockedHead,
+      );
+      expect(locked.exitCode).toBe(1);
+      expect(locked.stderr).toEqual([
+        `fail remove-worktree: ${lockedWorktree} locked`,
+        `remediation: git -C ${lockedRepo} worktree unlock ${lockedWorktree}`,
+      ]);
+      expect(snapshotTree(lockedWorktree)).toEqual(lockedBefore);
+      expect(git(lockedRepo, ["branch", "--show-current"])).toBe(mainBranchBefore);
+      expect(git(lockedRepo, ["branch", "--list", "feat/locked"]).trim()).toContain(
+        "feat/locked",
+      );
+
+      const trackedRepo = initRepo();
+      const trackedWt = addWorktree(trackedRepo, "tracked", "feat/tracked");
+      writeFileSync(join(trackedWt, "work.txt"), "w\n", "utf8");
+      git(trackedWt, ["add", "work.txt"]);
+      git(trackedWt, ["commit", "-qm", "work"]);
+      const trackedHead = git(trackedWt, ["rev-parse", "HEAD"]).trim();
+      writeFileSync(join(trackedWt, "README.md"), "modified\n", "utf8");
+      const tracked = yield* runRemove(
+        trackedRepo,
+        homeDir,
+        "feat/tracked",
+        trackedHead,
+      );
+      expect(tracked.exitCode).toBe(1);
+      expect(tracked.stderr).toEqual([
+        `fail remove-worktree: ${trackedWt} tracked changes present`,
+        `remediation: commit or discard changes in ${trackedWt} before cleanup`,
+      ]);
+      expect(existsSync(trackedWt)).toBe(true);
+      expect(git(trackedRepo, ["branch", "--list", "feat/tracked"]).trim()).toContain(
+        "feat/tracked",
+      );
+
+      const outsideRoot = tempDir("chris-skills-lifecycle-outside-wt-");
+      const outsideRepo = initRepo();
+      const outsidePath = join(outsideRoot, "wt");
+      git(outsideRepo, ["worktree", "add", "-q", "-b", "feat/outside", outsidePath]);
+      const outsideCanonical = realpathSync(outsidePath);
+      const outsideHead = git(outsidePath, ["rev-parse", "HEAD"]).trim();
+      const outside = yield* runRemove(
+        outsideRepo,
+        homeDir,
+        "feat/outside",
+        outsideHead,
+      );
+      expect(outside.exitCode).toBe(1);
+      expect(outside.stderr).toEqual([
+        `fail worktree ${outsideCanonical}: outside ${outsideRepo}/.worktrees`,
+        `remediation: inspect with git -C ${outsideRepo} worktree list; move the worktree under ${outsideRepo}/.worktrees after preserving its work`,
+      ]);
+      expect(existsSync(outsidePath)).toBe(true);
+      expect(
+        git(outsideRepo, ["branch", "--list", "feat/outside"]).trim(),
+      ).toContain("feat/outside");
+    }),
+  );
+
+  it.effect("refuses report collision and target, shipped-skills, and entry link errors with zero mutation", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+
+      const collisionRepo = initRepo();
+      addSkill(collisionRepo, "alpha");
+      const collisionWt = addWorktree(collisionRepo, "collision", "feat/collision");
+      const collisionHead = git(collisionWt, ["rev-parse", "HEAD"]).trim();
+      mkdirSync(join(collisionRepo, "docs/reports"), { recursive: true });
+      writeFileSync(
+        join(collisionRepo, "docs/reports/c.report.json"),
+        "main\n",
+        "utf8",
+      );
+      mkdirSync(join(collisionWt, "docs/reports"), { recursive: true });
+      writeFileSync(
+        join(collisionWt, "docs/reports/c.report.json"),
+        "worktree\n",
+        "utf8",
+      );
+      const claudeDir = join(homeDir, ".claude/skills");
+      mkdirSync(claudeDir, { recursive: true });
+      const linkPath = join(claudeDir, "alpha");
+      symlinkSync(join(collisionWt, "skills/meta/alpha"), linkPath, "dir");
+      const collisionBefore = snapshotTree(collisionWt);
+      const homeBefore = snapshotTree(homeDir);
+      const collision = yield* runRemove(
+        collisionRepo,
+        homeDir,
+        "feat/collision",
+        collisionHead,
+      );
+      expect(collision.exitCode).toBe(1);
+      expect(collision.stderr).toContain(
+        "fail report-collision: docs/reports/c.report.json",
+      );
+      expect(collision.stderr).toContain(
+        `remediation: resolve the conflicting report in ${collisionRepo}/docs/reports before cleanup`,
+      );
+      expect(snapshotTree(collisionWt)).toEqual(collisionBefore);
+      expect(snapshotTree(homeDir)).toEqual(homeBefore);
+      expect(
+        git(collisionRepo, ["branch", "--list", "feat/collision"]).trim(),
+      ).toContain("feat/collision");
+
+      const targetHome = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const targetRepo = initRepo();
+      const targetWt = addWorktree(targetRepo, "target", "feat/target");
+      const targetHead = git(targetWt, ["rev-parse", "HEAD"]).trim();
+      mkdirSync(join(targetHome, ".claude"), { recursive: true });
+      writeFileSync(join(targetHome, ".claude/skills"), "file\n", "utf8");
+      const targetFailure = yield* runRemove(
+        targetRepo,
+        targetHome,
+        "feat/target",
+        targetHead,
+      );
+      expect(targetFailure.exitCode).toBe(1);
+      expect(targetFailure.stderr[0]).toBe(
+        `fail link-target claude ${join(targetHome, ".claude/skills")}: unreadable`,
+      );
+      expect(targetFailure.stderr[1]).toBe(
+        `remediation: check permissions on ${join(targetHome, ".claude/skills")}`,
+      );
+      expect(existsSync(targetWt)).toBe(true);
+      expect(git(targetRepo, ["branch", "--list", "feat/target"]).trim()).toContain(
+        "feat/target",
+      );
+
+      const shippedHome = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const shippedRepo = initRepo();
+      addSkill(shippedRepo, "alpha");
+      const shippedWt = addWorktree(shippedRepo, "shipped", "feat/shipped");
+      const shippedHead = git(shippedWt, ["rev-parse", "HEAD"]).trim();
+      chmodSync(join(shippedRepo, "skills"), 0o000);
+      const shippedFailure = yield* runRemove(
+        shippedRepo,
+        shippedHome,
+        "feat/shipped",
+        shippedHead,
+      );
+      chmodSync(join(shippedRepo, "skills"), 0o755);
+      expect(shippedFailure.exitCode).toBe(1);
+      expect(shippedFailure.stderr[0]).toBe(
+        `fail link-target shipped-skills ${shippedRepo}/skills: unreadable`,
+      );
+      expect(shippedFailure.stderr[1]).toBe(
+        `remediation: check permissions on ${shippedRepo}/skills`,
+      );
+      expect(existsSync(shippedWt)).toBe(true);
+
+      const entryHome = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const entryRepo = initRepo();
+      addSkill(entryRepo, "alpha");
+      const entryWt = addWorktree(entryRepo, "entry", "feat/entry");
+      const entryHead = git(entryWt, ["rev-parse", "HEAD"]).trim();
+      const entryClaude = join(entryHome, ".claude/skills");
+      mkdirSync(entryClaude, { recursive: true });
+      symlinkSync("alpha", join(entryClaude, "alpha"));
+      const entryFailure = yield* runRemove(
+        entryRepo,
+        entryHome,
+        "feat/entry",
+        entryHead,
+      );
+      expect(entryFailure.exitCode).toBe(1);
+      expect(entryFailure.stderr[0]).toBe("fail relink claude alpha: unreadable");
+      expect(entryFailure.stderr[1]).toBe(
+        `remediation: fix the link target and rerun pnpm dev worktree --remove feat/entry --merged-head ${entryHead}`,
+      );
+      expect(existsSync(entryWt)).toBe(true);
+      expect(git(entryRepo, ["branch", "--list", "feat/entry"]).trim()).toContain(
+        "feat/entry",
+      );
+    }),
+  );
+
+  it.effect("stops on remove preflight report read failure and copy or unlink failure", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+
+      const readRepo = initRepo();
+      const readWt = addWorktree(readRepo, "read", "feat/read");
+      const readHead = git(readWt, ["rev-parse", "HEAD"]).trim();
+      const relativePath = "docs/reports/r.report.json";
+      mkdirSync(join(readWt, "docs/reports"), { recursive: true });
+      writeFileSync(join(readWt, relativePath), "r\n", "utf8");
+      chmodSync(join(readWt, relativePath), 0o000);
+      const readBefore = git(readRepo, ["branch", "--list", "feat/read"]);
+      const readFailure = yield* runRemove(readRepo, homeDir, "feat/read", readHead);
+      chmodSync(join(readWt, relativePath), 0o644);
+      expect(readFailure.exitCode).toBe(1);
+      expect(readFailure.stderr[0]?.startsWith(`fail move-report: ${relativePath} `)).toBe(true);
+      expect(readFailure.stderr[1]).toBe(
+        `remediation: check permissions on ${join(readRepo, "docs/reports")}`,
+      );
+      expect(existsSync(readWt)).toBe(true);
+      expect(git(readRepo, ["branch", "--list", "feat/read"])).toBe(readBefore);
+
+      const copyRepo = initRepo();
+      const copyWt = addWorktree(copyRepo, "copy", "feat/copy");
+      const copyHead = git(copyWt, ["rev-parse", "HEAD"]).trim();
+      mkdirSync(join(copyWt, "docs/reports"), { recursive: true });
+      mkdirSync(join(copyRepo, "docs/reports"), { recursive: true });
+      writeFileSync(join(copyWt, relativePath), "r\n", "utf8");
+      chmodSync(join(copyRepo, "docs/reports"), 0o555);
+      const copyFailure = yield* runRemove(copyRepo, homeDir, "feat/copy", copyHead);
+      chmodSync(join(copyRepo, "docs/reports"), 0o755);
+      expect(copyFailure.exitCode).toBe(1);
+      expect(copyFailure.stderr[0]?.startsWith(`fail move-report: ${relativePath} `)).toBe(true);
+      expect(copyFailure.stderr[1]).toBe(
+        `remediation: check permissions on ${join(copyRepo, "docs/reports")}`,
+      );
+      expect(existsSync(copyWt)).toBe(true);
+      expect(git(copyRepo, ["branch", "--list", "feat/copy"]).trim()).toContain(
+        "feat/copy",
+      );
+
+      const unlinkRepo = initRepo();
+      const unlinkWt = addWorktree(unlinkRepo, "unlink", "feat/unlink");
+      const unlinkHead = git(unlinkWt, ["rev-parse", "HEAD"]).trim();
+      mkdirSync(join(unlinkWt, "docs/reports"), { recursive: true });
+      writeFileSync(join(unlinkWt, relativePath), "r\n", "utf8");
+      chmodSync(join(unlinkWt, "docs/reports"), 0o555);
+      const unlinkFailure = yield* runRemove(
+        unlinkRepo,
+        homeDir,
+        "feat/unlink",
+        unlinkHead,
+      );
+      chmodSync(join(unlinkWt, "docs/reports"), 0o755);
+      expect(unlinkFailure.exitCode).toBe(1);
+      expect(unlinkFailure.stderr[0]?.startsWith(`fail move-report: ${relativePath} `)).toBe(true);
+      expect(unlinkFailure.stderr[1]).toBe(
+        `remediation: check permissions on ${join(unlinkWt, "docs/reports")}`,
+      );
+      expect(existsSync(join(unlinkRepo, relativePath))).toBe(true);
+      expect(existsSync(join(unlinkWt, relativePath))).toBe(true);
+      expect(existsSync(unlinkWt)).toBe(true);
+      expect(git(unlinkRepo, ["branch", "--list", "feat/unlink"]).trim()).toContain(
+        "feat/unlink",
+      );
+    }),
+  );
+
+  it.effect("stops on non-force remove failure and post-delete list or prune failures", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+
+      const removeRepo = initRepo();
+      const removeWt = addWorktree(removeRepo, "remove", "feat/remove");
+      const removeHead = git(removeWt, ["rev-parse", "HEAD"]).trim();
+      const removeCalls: (readonly string[])[] = [];
+      const removeRunner = makeRunner((command, args) => {
+        if (command === "git") removeCalls.push(args);
+        if (command === "git" && args.includes("worktree") && args.includes("remove")) {
+          return { exitCode: 1, stderr: "remove failed\n", stdout: "" };
+        }
+        return undefined;
+      });
+      const removeFailure = yield* runRemove(
+        removeRepo,
+        homeDir,
+        "feat/remove",
+        removeHead,
+        removeRunner,
+      );
+      expect(removeFailure.exitCode).toBe(1);
+      expect(removeFailure.stderr[0]).toBe(
+        `fail remove-worktree: ${removeWt} remove failed`,
+      );
+      expect(removeFailure.stderr[1]).toBe(
+        `remediation: inspect the worktree and rerun pnpm dev worktree --remove feat/remove --merged-head ${removeHead}`,
+      );
+      expect(existsSync(removeWt)).toBe(true);
+      expect(git(removeRepo, ["branch", "--list", "feat/remove"]).trim()).toContain(
+        "feat/remove",
+      );
+      expect(
+        removeCalls.some((args) => args.includes("branch") && args.includes("-D")),
+      ).toBe(false);
+
+      const listRepo = initRepo();
+      const listWt = addWorktree(listRepo, "list", "feat/list");
+      const listHead = git(listWt, ["rev-parse", "HEAD"]).trim();
+      let listDeleted = false;
+      const listRunner = makeRunner((command, args) => {
+        if (command === "git" && args.includes("branch") && args.includes("-D")) {
+          listDeleted = true;
+          return undefined;
+        }
+        if (
+          command === "git" &&
+          listDeleted &&
+          args.includes("worktree") &&
+          args.includes("list")
+        ) {
+          return { exitCode: 1, stderr: "list failed\n", stdout: "" };
+        }
+        return undefined;
+      });
+      const listFailure = yield* runRemove(
+        listRepo,
+        homeDir,
+        "feat/list",
+        listHead,
+        listRunner,
+      );
+      expect(listFailure.exitCode).toBe(1);
+      expect(listFailure.stderr[0]).toBe(
+        "fail git worktree list --porcelain: list failed",
+      );
+      expect(listFailure.stderr[1]).toBe(
+        "remediation: verify git is installed and the checkout is readable",
+      );
+      expect(existsSync(listWt)).toBe(false);
+      expect(git(listRepo, ["branch", "--list", "feat/list"]).trim()).toBe("");
+
+      const pruneRepo = initRepo();
+      const pruneWt = addWorktree(pruneRepo, "prune", "feat/prune");
+      const pruneHead = git(pruneWt, ["rev-parse", "HEAD"]).trim();
+      let pruneDeleted = false;
+      const pruneRunner = makeRunner((command, args) => {
+        if (command === "git" && args.includes("branch") && args.includes("-D")) {
+          pruneDeleted = true;
+          return undefined;
+        }
+        if (
+          command === "git" &&
+          pruneDeleted &&
+          args.includes("worktree") &&
+          args.includes("list")
+        ) {
+          return {
+            exitCode: 0,
+            stderr: "",
+            stdout: `worktree ${pruneRepo}\nHEAD ${"a".repeat(40)}\nbranch refs/heads/main\n\nworktree ${pruneWt}\nHEAD ${pruneHead}\nbranch refs/heads/feat/prune\n\n`,
+          };
+        }
+        if (
+          command === "git" &&
+          pruneDeleted &&
+          args.includes("worktree") &&
+          args.includes("prune")
+        ) {
+          return { exitCode: 1, stderr: "prune failed\n", stdout: "" };
+        }
+        return undefined;
+      });
+      const pruneFailure = yield* runRemove(
+        pruneRepo,
+        homeDir,
+        "feat/prune",
+        pruneHead,
+        pruneRunner,
+      );
+      expect(pruneFailure.exitCode).toBe(1);
+      expect(pruneFailure.stderr[0]).toBe(
+        "fail git worktree prune: prune failed",
+      );
+      expect(pruneFailure.stderr[1]).toBe(
+        "remediation: verify git is installed and the checkout is readable",
+      );
+      expect(existsSync(pruneWt)).toBe(false);
+      expect(pruneFailure.stdout).toContain("action prune-worktrees");
+    }),
+  );
+
+  it.effect("apply blocks all removals on null link errors while applying repairs once", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      addSkill(repo, "alpha");
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const first = addWorktree(repo, "a", "feat/a");
+      const second = addWorktree(repo, "b", "feat/b");
+      const claudeDir = join(homeDir, ".claude/skills");
+      mkdirSync(claudeDir, { recursive: true });
+      const linkPath = join(claudeDir, "alpha");
+      symlinkSync(join(first, "skills/meta/alpha"), linkPath, "dir");
+      mkdirSync(join(homeDir, ".gemini"), { recursive: true });
+      writeFileSync(join(homeDir, ".gemini/skills"), "file\n", "utf8");
+      const result = yield* runApply(repo, homeDir);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain(
+        `fail link-target gemini ${join(homeDir, ".gemini/skills")}: unreadable`,
+      );
+      expect(result.stdout).toContain("action relink claude alpha");
+      expect(
+        result.stdout.filter((line) => line === "action relink claude alpha"),
+      ).toHaveLength(1);
+      expect(result.stdout.some((line) => line.startsWith("action remove-worktree"))).toBe(false);
+      expect(result.stdout.some((line) => line.startsWith("action delete-branch"))).toBe(false);
+      expect(readlinkSync(linkPath)).toBe(join(repo, "skills/meta/alpha"));
+      expect(existsSync(first)).toBe(true);
+      expect(existsSync(second)).toBe(true);
+      expect(git(repo, ["branch", "--list", "feat/a"]).trim()).toContain("feat/a");
+      expect(git(repo, ["branch", "--list", "feat/b"]).trim()).toContain("feat/b");
+    }),
+  );
+
+  it.effect("apply blocks only the worktree whose reserved relink fails and continues others", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      addSkill(repo, "alpha");
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const owner = addWorktree(repo, "a-owner", "feat/owner");
+      const other = addWorktree(repo, "b-other", "feat/other");
+      const agentsDir = join(homeDir, ".agents/skills");
+      mkdirSync(agentsDir, { recursive: true });
+      const linkPath = join(agentsDir, "alpha");
+      symlinkSync(join(owner, "skills/meta/alpha"), linkPath, "dir");
+      chmodSync(agentsDir, 0o555);
+      const result = yield* runApply(repo, homeDir);
+      chmodSync(agentsDir, 0o755);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr[0]?.startsWith("fail relink agents alpha: ")).toBe(true);
+      expect(result.stderr[1]).toBe(
+        "remediation: fix the link target and rerun pnpm dev worktree --apply",
+      );
+      expect(result.stdout).toContain("action relink agents alpha");
+      expect(result.stdout.some((line) => line === `action remove-worktree ${owner}`)).toBe(false);
+      expect(result.stdout).toContain(`action remove-worktree ${other}`);
+      expect(result.stdout).toContain("action delete-branch feat/other");
+      expect(existsSync(owner)).toBe(true);
+      expect(existsSync(other)).toBe(false);
+      expect(git(repo, ["branch", "--list", "feat/owner"]).trim()).toContain("feat/owner");
+      expect(git(repo, ["branch", "--list", "feat/other"]).trim()).toBe("");
+      expect(readlinkSync(linkPath)).toBe(join(owner, "skills/meta/alpha"));
+    }),
+  );
+
+  it.effect("apply reports skip precedence for default branch, locked, dirty, detached, and unmerged", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      git(repo, ["switch", "-qc", "feature/work"]);
+      const defaultWt = join(repo, ".worktrees/default-main");
+      git(repo, ["worktree", "add", "-q", defaultWt, "main"]);
+      const canonicalDefault = realpathSync(defaultWt);
+      git(repo, ["worktree", "lock", canonicalDefault]);
+      writeFileSync(join(canonicalDefault, "dirty.txt"), "x\n", "utf8");
+
+      const lockedDirty = addWorktree(repo, "locked-dirty", "feat/locked");
+      writeFileSync(join(lockedDirty, "dirty.txt"), "x\n", "utf8");
+      git(repo, ["worktree", "lock", lockedDirty]);
+
+      const dirtyDetached = addWorktree(repo, "dirty-detached", "", { detach: true });
+      writeFileSync(join(dirtyDetached, "dirty.txt"), "x\n", "utf8");
+
+      const dirtyUnmerged = addWorktree(repo, "dirty-unmerged", "feat/unmerged");
+      writeFileSync(join(dirtyUnmerged, "new.txt"), "new\n", "utf8");
+      git(dirtyUnmerged, ["add", "new.txt"]);
+      git(dirtyUnmerged, ["commit", "-qm", "new"]);
+      writeFileSync(join(dirtyUnmerged, "dirty.txt"), "x\n", "utf8");
+
+      const cleanDetached = addWorktree(repo, "clean-detached", "", { detach: true });
+      const unmerged = addWorktree(repo, "unmerged", "feat/unmerged2");
+      writeFileSync(join(unmerged, "new.txt"), "new\n", "utf8");
+      git(unmerged, ["add", "new.txt"]);
+      git(unmerged, ["commit", "-qm", "new"]);
+
+      const result = yield* runApply(repo, homeDir);
+      expect(result.exitCode).toBe(1);
+      expect(result.stdout).toContain(
+        `info remove-skip ${canonicalDefault} default-branch`,
+      );
+      expect(result.stdout).not.toContain(
+        `info remove-skip ${canonicalDefault} locked`,
+      );
+      expect(result.stdout).toContain(`info remove-skip ${lockedDirty} locked`);
+      expect(result.stdout).not.toContain(`info remove-skip ${lockedDirty} dirty`);
+      expect(result.stdout).toContain(`info remove-skip ${dirtyDetached} dirty`);
+      expect(result.stdout).not.toContain(
+        `info remove-skip ${dirtyDetached} detached`,
+      );
+      expect(result.stdout).toContain(`info remove-skip ${dirtyUnmerged} dirty`);
+      expect(result.stdout).not.toContain(
+        `info remove-skip ${dirtyUnmerged} unmerged`,
+      );
+      expect(result.stdout).toContain(`info remove-skip ${cleanDetached} detached`);
+      expect(result.stdout).toContain(`info remove-skip ${unmerged} unmerged`);
+      expect(existsSync(canonicalDefault)).toBe(true);
+      expect(existsSync(lockedDirty)).toBe(true);
+    }),
+  );
+
+  it.effect("apply source report failure refuses removal with zero mutation", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const worktree = addWorktree(repo, "report", "feat/report");
+      const relativePath = "docs/reports/r.report.json";
+      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
+      writeFileSync(join(worktree, relativePath), "r\n", "utf8");
+      const before = snapshotTree(worktree);
+      chmodSync(join(worktree, relativePath), 0o000);
+      const result = yield* runApply(repo, homeDir);
+      chmodSync(join(worktree, relativePath), 0o644);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr[0]?.startsWith(`fail move-report: ${relativePath} `)).toBe(true);
+      expect(result.stderr[1]).toBe(
+        `remediation: check permissions on ${join(repo, "docs/reports")}`,
+      );
+      expect(snapshotTree(worktree)).toEqual(before);
+      expect(existsSync(worktree)).toBe(true);
+      expect(git(repo, ["branch", "--list", "feat/report"]).trim()).toContain(
+        "feat/report",
+      );
+    }),
+  );
+
+  it.effect("protects the default branch in apply and remove and handles unresolved default for both", () =>
+    Effect.gen(function* () {
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+
+      const removeRepo = initRepo();
+      git(removeRepo, ["switch", "-qc", "feature/work"]);
+      const mainWt = join(removeRepo, ".worktrees/main-wt");
+      git(removeRepo, ["worktree", "add", "-q", mainWt, "main"]);
+      const canonicalMainWt = realpathSync(mainWt);
+      const mainHead = git(canonicalMainWt, ["rev-parse", "HEAD"]).trim();
+      const branchBefore = git(removeRepo, ["branch", "--show-current"]);
+      const statusBefore = git(removeRepo, ["status", "--porcelain"]);
+      const removeDefault = yield* runRemove(
+        removeRepo,
+        homeDir,
+        "main",
+        mainHead,
+      );
+      expect(removeDefault.exitCode).toBe(1);
+      expect(removeDefault.stderr).toEqual([
+        "fail remove-worktree: main is the default branch",
+        "remediation: checkout the ticket branch in a linked worktree; never remove the default branch",
+      ]);
+      expect(existsSync(canonicalMainWt)).toBe(true);
+      expect(git(removeRepo, ["branch", "--list", "main"])).toContain("main");
+      expect(git(removeRepo, ["branch", "--show-current"])).toBe(branchBefore);
+      expect(git(removeRepo, ["status", "--porcelain"])).toBe(statusBefore);
+      expect(removeDefault.stdout.some((line) => line.startsWith("action "))).toBe(false);
+
+      const applyRepo = initRepo();
+      git(applyRepo, ["switch", "-qc", "feature/work"]);
+      const applyMainWt = join(applyRepo, ".worktrees/main-wt");
+      git(applyRepo, ["worktree", "add", "-q", applyMainWt, "main"]);
+      const canonicalApplyMainWt = realpathSync(applyMainWt);
+      const applyDefault = yield* runApply(applyRepo, homeDir);
+      expect(applyDefault.exitCode).toBe(1);
+      expect(applyDefault.stdout).toContain(
+        `info remove-skip ${canonicalApplyMainWt} default-branch`,
+      );
+      expect(applyDefault.stdout.some((line) => line.startsWith("action remove-worktree"))).toBe(false);
+      expect(applyDefault.stdout.some((line) => line.startsWith("action delete-branch"))).toBe(false);
+      expect(existsSync(canonicalApplyMainWt)).toBe(true);
+
+      const missingApplyRepo = initRepo({ ignoreWorktrees: false });
+      const missingApplyWt = addWorktree(
+        missingApplyRepo,
+        "merged",
+        "feat/merged",
+      );
+      git(missingApplyRepo, [
+        "symbolic-ref",
+        "-d",
+        "refs/remotes/origin/HEAD",
+      ]);
+      const missingApply = yield* runApply(missingApplyRepo, homeDir);
+      expect(missingApply.exitCode).toBe(1);
+      expect(missingApply.stderr).toContain("fail default-branch: unknown");
+      expect(missingApply.stderr).toContain(
+        `remediation: git -C ${missingApplyRepo} remote set-head origin -a`,
+      );
+      expect(missingApply.stdout).toContain("action append-ignore /.worktrees/");
+      expect(missingApply.stdout).toContain(
+        `info remove-skip ${missingApplyWt} unmerged`,
+      );
+      expect(existsSync(missingApplyWt)).toBe(true);
+      expect(readFileSync(join(missingApplyRepo, ".gitignore"), "utf8")).toBe(
+        "/.worktrees/\n",
+      );
+
+      const missingRemoveRepo = initRepo();
+      addSkill(missingRemoveRepo, "alpha");
+      const missingRemoveWt = addWorktree(
+        missingRemoveRepo,
+        "release",
+        "feat/release",
+      );
+      writeFileSync(join(missingRemoveWt, "work.txt"), "w\n", "utf8");
+      git(missingRemoveWt, ["add", "work.txt"]);
+      git(missingRemoveWt, ["commit", "-qm", "work"]);
+      const missingHead = git(missingRemoveWt, ["rev-parse", "HEAD"]).trim();
+      const report = join(missingRemoveWt, "docs/reports/r.report.json");
+      mkdirSync(dirname(report), { recursive: true });
+      writeFileSync(report, "r\n", "utf8");
+      const homeDir2 = realpathSync(tempDir("chris-skills-lifecycle-home-"));
+      const claudeDir = join(homeDir2, ".claude/skills");
+      mkdirSync(claudeDir, { recursive: true });
+      const linkPath = join(claudeDir, "alpha");
+      symlinkSync(join(missingRemoveWt, "skills/meta/alpha"), linkPath, "dir");
+      const missingHomeBefore = snapshotTree(homeDir2);
+      const missingWtBefore = snapshotTree(missingRemoveWt);
+      git(missingRemoveRepo, [
+        "symbolic-ref",
+        "-d",
+        "refs/remotes/origin/HEAD",
+      ]);
+      const missingRemove = yield* runRemove(
+        missingRemoveRepo,
+        homeDir2,
+        "feat/release",
+        missingHead,
+      );
+      expect(missingRemove.exitCode).toBe(1);
+      expect(missingRemove.stderr).toEqual([
+        "fail default-branch: unknown",
+        `remediation: git -C ${missingRemoveRepo} remote set-head origin -a`,
+      ]);
+      expect(missingRemove.stdout.some((line) => line.startsWith("action "))).toBe(false);
+      expect(snapshotTree(homeDir2)).toEqual(missingHomeBefore);
+      expect(snapshotTree(missingRemoveWt)).toEqual(missingWtBefore);
+      expect(readlinkSync(linkPath)).toBe(
+        join(missingRemoveWt, "skills/meta/alpha"),
+      );
+      expect(existsSync(missingRemoveWt)).toBe(true);
+      expect(
+        git(missingRemoveRepo, ["branch", "--list", "feat/release"]).trim(),
+      ).toContain("feat/release");
     }),
   );
 });
