@@ -271,6 +271,10 @@
         {
           "id": "blocks",
           "description": "Stops blocked instead of planning from an unchecked discovery and names the missing discovery challenge report."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
