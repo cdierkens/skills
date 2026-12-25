@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { ScenarioFileSchema } from "./contracts/evals";
@@ -50,6 +50,67 @@ describe("personal SDLC map", () => {
     expect(adr).toContain("Status: accepted");
     expect(adr).toContain("## Decision");
   });
+
+  it("documents the substantive decision overview contract", () => {
+    const sdlc = read("docs/SDLC.md");
+    for (const text of [
+      "**Situation:**",
+      "**What it does:**",
+      "**Tradeoffs and risks:**",
+      "**Recommendation and options:**",
+      "**Check:**",
+      "**Read depth:**",
+      "**Consequences:**",
+      "**Links:**",
+      "At a glance is enough",
+      "Open before deciding:",
+      "The stop test before sending:",
+      "Bad example (fails the stop test):",
+      "Good example (passes the stop test):",
+      "Planning round questions stay compact",
+      "End with the exact question and reply choices",
+      "pasted artifact bodies",
+      "Last updated: 2026-12-25",
+    ]) {
+      expect(sdlc).toContain(text);
+    }
+
+    const adr = read("docs/adr/0021-substantive-decision-overviews.md");
+    expect(adr).toContain("Status: accepted");
+    expect(adr).toContain(
+      "Supersedes in part: [0019](0019-personal-sdlc-with-grilling-lenses-and-confidence.md)",
+    );
+
+    const adr19 = read("docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md");
+    expect(adr19).toContain(
+      "Status: accepted; decision-overview portion superseded by [0021](0021-substantive-decision-overviews.md)",
+    );
+
+    const glossary = read("GLOSSARY.md");
+    expect(glossary).toContain("## Decision overview");
+    expect(glossary).toContain(
+      "A self-contained, plain-language brief at a human gate or escalation that states the situation, what changes, the tradeoffs and risks, what the check covered, the recommendation and options, whether the reader must open the artifact, the consequences, and links.",
+    );
+
+    const todo = read("TODO.md");
+    expect(todo).toContain("Last updated: 2026-12-25");
+    expect(todo).toContain("| 23 | Substantive decision overviews at human gates | accepted 2026-12-25 |");
+    expect(todo).toContain("See ADR 0021. |");
+  });
+
+  it.effect("validates every eval scenario file", () =>
+    Effect.gen(function* () {
+      const dirs = readdirSync(join(process.cwd(), "evals")).filter((dir) =>
+        existsSync(join(process.cwd(), "evals", dir, "scenarios.json")),
+      );
+      for (const dir of dirs) {
+        const parsed = yield* Schema.decodeUnknownEffect(
+          Schema.fromJsonString(ScenarioFileSchema),
+        )(read(`evals/${dir}/scenarios.json`));
+        expect(parsed.schemaVersion).toBe(1);
+      }
+    }),
+  );
 
   it("ships stage skills for every lifecycle stage", () => {
     for (const skill of [
@@ -247,7 +308,7 @@ describe("personal SDLC map", () => {
     );
 
     const sdlc = read("docs/SDLC.md");
-    expect(sdlc).toContain("Last updated: 2026-12-24");
+    expect(sdlc).toContain("Last updated: 2026-12-25");
     expect(sdlc).toContain(
       "2. Select task-surface planning lenses for UI, API, and data surfaces. Inspect the existing repository inventory, cite reused pieces with paths, map missing shared primitives, contracts, schemas, or stores to early slices, and record `None` with a reason when no lens applies. Record any conflicting existing patterns and ask the human when the conflict is a real architecture or behavior tradeoff.",
     );
@@ -347,7 +408,7 @@ describe("personal SDLC map", () => {
       sentenceA,
       sentenceB,
       sentenceC,
-      "Last updated: 2026-12-24",
+      "Last updated: 2026-12-25",
       "An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch",
       "making local commits at coherent checkpoints through plan, spec, implementation, and review fixes",
       "Never edit the default branch directly.",

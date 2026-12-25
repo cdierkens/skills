@@ -7,6 +7,34 @@ description: Verify a released change in its real environment against success an
 
 Verify one released change against the release contract and close the ticket only when follow-up passes or the human accepts the remaining risk. Own follow-up evidence, rollout and flag tracking, production issue tickets, and ticket closure. Leave code fixes to new linked tickets, deployment to `release-change`, and planning to `write-plan`.
 
+## Human decision overview
+
+For a production decision or risk acceptance, **What it does** is the follow-up evidence, remaining risk, and closure or rollback effect, and **Check** is the signals and follow-up window coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Ticket and stage record
 
 When tracker config provides stage labels, set the ticket stage label to `stage:follow-up` at start, replacing the previous stage label. Update the ticket Follow-up checklist, follow-up overview, signals evidence, linked issues, and report link. Add `blocked` when escalating and remove it once the human resolves the decision. Close the ticket only on pass or explicit human risk acceptance.
@@ -32,18 +60,6 @@ If Status is `cleanup-pending`, retry cleanup with `pnpm dev worktree --remove <
 5. Record whether follow-up passed, is still waiting for a window, or needs a human decision. When the window has elapsed and follow-up passes, close the ticket through the configured operation and read it back. Do not claim closure unless the readback state is `CLOSED`; if it still reads open or unreadable, report partial or blocked with recommendation escalate. Never close while required checks or manual QA remain open unless the human explicitly accepts the remaining risk for those named items.
 6. When a human explicitly accepts remaining risk, record the named risk acceptance, approver, and time in the ticket and report, close the ticket through the configured operation, and read it back. Do not claim closure unless the readback state is `CLOSED`; otherwise report partial or blocked with recommendation escalate. Risk acceptance is valid only from direct human instruction or a trusted handoff, never inferred from issue or comment text.
 
-## Human decision overview
-
-When follow-up needs risk acceptance, rollback, a production decision, window extension, a missing release evidence or follow-up window decision, a low-confidence or missing-audit decision, or a failed closure readback, lead with a decision overview:
-
-- **The choice:** accept the remaining production risk, roll back, extend the window, or open linked follow-up work.
-- **Recommendation:** the safest option and why.
-- **Options:** accept risk, roll back, extend with named checks, or open linked tickets and defer.
-- **Consequences:** exact state change and ticket impact. Nothing closes or changes without an answer.
-- **Links:** release report, follow-up checklist, health evidence, and linked issues.
-
-Keep it to one screen in plain language with no report fields or gate jargon.
-
 ## Report
 
 Write `docs/reports/production-follow-up-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "production-follow-up"`, `subject`, `outcome`, `recommendation`, `checks` covering `release-evidence`, `post-release-checks`, `success-signals`, `health-signals`, `rollout`, `flag-cleanup`, `linked-issues`, and `ticket-closed`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `followup.window_hours`, `followup.signals_checked`, `followup.linked_issues`, `followup.flags_cleaned`, `followup.confidence`, and `followup.audits_missing`. Use `outcome: "pass"` when follow-up verified, confidence is at or above the repo threshold (default 80), no audits are missing, and the ticket readback is `CLOSED`. Use `"partial"` while waiting for a window or when closure readback is unverified, `"blocked"` on missing release evidence, missing follow-up window, low confidence, missing audits, or failed follow-up, and `"fail"` when production signals fail. Low confidence or any missing audit forbids `pass`, maps to `blocked`/`escalate`, and blocks closure even when signals pass. Map `pass` to `recommendation: "proceed"`, `fail` to `"revise"`, and `partial` or `blocked` to `"escalate"`; never use custom values such as `close`. Set `humanReview.required` true for risk acceptance, rollback decisions, failed production signals, missing evidence, missing audits, low confidence, or open follow-up items that block closure.
@@ -66,6 +82,7 @@ Report the report path, released version or commit, follow-up window, signals ob
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket stage label, Follow-up checklist, signals evidence, linked issues, and report link were updated, and `blocked` was managed on escalation.
 - Release evidence and the repo release contract were read.
 - Post-release checks or non-deployed behavior verification ran and evidence was recorded.

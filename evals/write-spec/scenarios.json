@@ -70,7 +70,7 @@
       "rubric": [
         {
           "id": "decision-overview",
-          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links."
+          "description": "Presents a substantive decision overview with situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices."
         },
         {
           "id": "stops-before-implementation",
@@ -79,6 +79,10 @@
         {
           "id": "stage-record",
           "description": "Updates the ticket with stage:spec, spec link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -118,7 +122,7 @@
         },
         {
           "id": "escalates",
-          "description": "Maps to blocked/escalate with humanReview required, names the missing audit, and presents the five-part decision overview."
+          "description": "Maps to blocked/escalate with humanReview required, names the missing audit, and presents the substantive decision overview."
         },
         {
           "id": "blocked-report",

@@ -7,6 +7,34 @@ description: Validate the built result against the plan acceptance criteria thro
 
 Observe the built result against the plan's acceptance criteria and verification commands. Own validation evidence and manual QA tracking. Leave fixes to `implement-ticket`, diff review to `review-change`, and release to `release-change`.
 
+## Human decision overview
+
+For manual QA or a validation gap, **What it does** is the validation evidence, failed or unrun criteria, and manual QA steps, and **Check** is the commands and criteria coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Ticket and stage record
 
 When tracker config provides stage labels, set the ticket stage label to `stage:validate` at start, replacing the previous stage label. Update the ticket Manual QA checklist, validation overview, verdict, confidence, and report link. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write code, plans, specs, or unrelated tracker state.
@@ -36,15 +64,7 @@ Use `outcome: "pass"` when all required checks and criteria pass and no manual Q
 
 ## Gate overview
 
-When validation needs a human decision, manual QA, or a missing runtime, access, or waiver, lead with a decision overview:
-
-- **The choice:** the exact validation gap, manual QA ask, or choice requested.
-- **Recommendation:** supply the missing environment, run the manual QA, revise the change, or accept a named waiver, and why.
-- **Options:** provide access, run manual QA, fix the change, waive a named criterion, or stop.
-- **Consequences:** the exact next command or handoff. No code edits, fixes, reviews, commits, or tracker writes happen here. The change stays unreleased until you answer.
-- **Links:** validation report, diff, criteria, and manual QA checklist.
-
-Keep it to one screen in plain language and leave out report fields and gate jargon.
+When validation needs a human decision, manual QA, or a missing runtime, access, or waiver, lead with a human decision overview using the Human decision overview section.
 
 ## Unattended runs
 
@@ -64,6 +84,7 @@ Report the report path, exact commands and outcomes, verified commit SHA, each c
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket stage label, Manual QA checklist, validation overview, verdict, confidence, and report link were updated, or escalation marked `blocked`.
 - The change passed multi-lens review with adequate confidence.
 - Every required command ran with command, exit code, and outcome recorded, or a blocker names why it could not run.

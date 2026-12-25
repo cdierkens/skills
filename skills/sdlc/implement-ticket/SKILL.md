@@ -7,6 +7,34 @@ description: Implement an approved spec mechanically with TDD. Write failing tes
 
 Apply one approved code-change spec in the current repository with as little thinking as possible. Own code, tests, and local commits. If the spec is missing a decision or conflicts with code, stop and route it back instead of designing in implementation.
 
+## Human decision overview
+
+For a spec conflict or missing product decision, **What it does** is what implementation was about to change and the blocked slice, and **Check** is the conflicting spec and code evidence.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Read before editing
 
 1. Read the ticket, `AGENTS.md`, the approved plan, and the approved spec. Read the latest plan and spec challenge reports and require each to be `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits; stop blocked if either is missing, failing, low confidence, or missing audits. Require the plan and spec to be `status: active`. If either is missing or not active, stop and name the missing approval.
@@ -29,15 +57,7 @@ Write `docs/reports/implement-ticket-<ticket-slug>.report.json` as a `ReportSche
 
 ## Escalations
 
-When a missing product decision, access, baseline failure, or spec conflict stops work, lead with a decision overview:
-
-- **The choice:** what stopped implementation and the decision or access needed.
-- **Recommendation:** the conservative next step and why.
-- **Options:** provide the missing detail, route back to plan or spec, revise scope, or stop.
-- **Consequences:** the accepted action and exact next step. No fixes or pushes happen here; only allowed stage label, blocker, and report record updates occur. The working tree stays unchanged until you answer.
-- **Links:** the ticket, plan, spec, failing test or missing decision, and report.
-
-Keep it to one screen in plain language and leave out report fields and gate jargon. Never ask only "approve?".
+When a missing product decision, access, baseline failure, or spec conflict stops work, lead with a human decision overview using the Human decision overview section.
 
 ## Unattended runs
 
@@ -57,6 +77,7 @@ Report files changed, the report path, exact commands and outcomes, failing test
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket stage label, report link, and blocker record were updated or the run stopped blocked.
 
 - The approved plan and spec were present and active.

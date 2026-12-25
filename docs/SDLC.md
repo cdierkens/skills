@@ -1,7 +1,7 @@
 # Personal SDLC
 
 Status: accepted
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 This is the map for Chris's software development lifecycle. It moves one ticket from discovery to production follow-up through small stages. Each stage owns one artifact or state change, adversarial checks sit at the plan, spec, diff, and release boundaries, and human stops sit only where product judgment, authority, manual QA, or risk acceptance is required.
 
@@ -139,15 +139,54 @@ Release covers the outward-facing action the repo requires: merge, deploy or pub
 
 ### Decision overviews
 
-A gate, escalation, or planning tradeoff is a decision for a person, not a status report. Before asking, lead with a short overview in plain language:
+A gate or escalation is a decision for a person, not a status report. Before asking, lead with a self-contained decision overview that a reader who has not opened the artifact can act on. Planning round questions stay compact: each question carries its context, the recommendation with its reason, and the tradeoff inline.
 
-- **The choice:** what is being decided and why it is here now.
-- **Recommendation:** what you recommend and the main reason.
-- **Options:** the realistic alternatives and their main tradeoffs, including revise or stop when they apply.
-- **Consequences:** what happens next if accepted, and what stays unchanged if there is no answer.
-- **Links:** where to read the full artifact, diff, or evidence.
+Use these parts, in this order:
 
-Keep it to one screen. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
+Bad example (fails the stop test):
+
+> **The choice:** approve `docs/plans/example.md` for the spec stage.
+> **Recommendation:** approve. The plan covers the two root causes and the decisions you already made.
+> **Options:** approve, revise named parts, reject, or return to grilling.
+> **Consequences:** approving marks the plan active and starts the spec stage.
+> **Links:** plan, check.
+>
+> Confidence 89, no findings.
+
+It fails because it never names the causes or decisions, gives options without tradeoffs, treats the score as the only evidence, and does not say whether to open the plan.
+
+Good example (passes the stop test):
+
+> **Situation:** Signup accepts unlimited password attempts, so one account can be guessed at without a visible limit. There is no abuse signal today, and a limit without a clear error would block legitimate retries.
+> **What it does:** Add a per-account limit of 5 failed attempts in 15 minutes, a clear retry message, and an audit log entry. Successful logins stay unchanged; IP limits and account lockouts stay out of scope. The audit table adds a migration, the one hard-to-reverse part.
+> **Tradeoffs and risks:** Per-account limits miss distributed guessing across many accounts; IP limits were rejected because shared office networks would collide. The main risk is blocking a user who forgot a password after 5 tries, bounded by the 15-minute window and a reset path. Production audit retention is unverified.
+> **Recommendation and options:** Add the per-account limit first (small, reversible, covers the common case). Add IP limits later (more coverage, more false positives). Defer the audit migration if retention is a blocker (keeps the limit, loses visibility).
+> **Check:** A fresh check verified the auth schema, error contract, and retry flow; it did not check production traffic patterns or the audit retention job. No plan-gate gaps remain; confirming retention would raise confidence.
+> **Read depth:** At a glance is enough if you agree with per-account over IP limits and accept the audit migration. Open "Approach and tradeoffs" and "Slices" before approving to check the migration and rollback details.
+> **Consequences:** Approval starts the spec; code, migration, and deploy stay behind later gates. With no answer the plan stays draft.
+> **Links:** Plan `docs/plans/example.md`; check report; ticket.
+>
+> Do you approve this plan for the spec stage? Reply approve, revise named parts, reject, or return to grilling.
 
 ### Adversarial checks and confidence
 

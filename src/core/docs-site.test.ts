@@ -562,10 +562,11 @@ describe("docs site", () => {
       "confidence",
       "default 80",
       "3-round cap",
-      "the choice, recommendation, options, consequences, and links",
+      "Every human gate and escalation leads with a self-contained, one-screen decision overview: the situation, what the artifact does with named causes and decisions, the tradeoffs and risks, the recommendation and options with their costs, what the check covered, an explicit read-depth line saying whether at-a-glance is enough or which sections to open, the consequences, and artifact-first links, ending with the exact question and reply choices.",
       "report",
       "uncalibrated",
       "ADR 0019",
+      "ADR 0021: Substantive decision overviews at human gates",
       "stage:plan",
       "stage:spec",
       "stage:implement",
@@ -584,6 +585,7 @@ describe("docs site", () => {
       "CLOSED",
       "follow-up window",
       `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md"`,
+      `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/docs/adr/0021-substantive-decision-overviews.md"`,
     ]) {
       expect(html).toContain(text);
     }

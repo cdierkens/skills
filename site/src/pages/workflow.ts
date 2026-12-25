@@ -131,7 +131,7 @@ export function WorkflowPage<M>(h: Html.H<M>) {
         "Adversarial checks run at plan, spec, review/diff, and release readiness. Each returns pass, revise, or blocked plus confidence with tested evidence, risks, missing audits, and what would raise confidence. Pass with confidence at or above threshold (default 80) allows automatic progression. Revise loops automatically up to 3 fix-and-check rounds. Blocked checks, low confidence, missing audits, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
       ),
       h.p(
-        "Every human decision leads with a plain-language overview: the choice, recommendation, options, consequences, and links. Keep it to one screen without report fields or gate jargon.",
+        "Every human gate and escalation leads with a self-contained, one-screen decision overview: the situation, what the artifact does with named causes and decisions, the tradeoffs and risks, the recommendation and options with their costs, what the check covered, an explicit read-depth line saying whether at-a-glance is enough or which sections to open, the consequences, and artifact-first links, ending with the exact question and reply choices.",
       ),
       h.p(
         "Every stage emits a structured report with outcome, checks, findings, severity, confidence, missing audits, and human review triggers. Confidence is uncalibrated until outcome data exists.",
@@ -143,6 +143,10 @@ export function WorkflowPage<M>(h: Html.H<M>) {
         h.a
           .attr("href", githubDocUrl("docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md"))
           .children("ADR 0019: Personal SDLC with grilling, lenses, and confidence"),
+        ", ",
+        h.a
+          .attr("href", githubDocUrl("docs/adr/0021-substantive-decision-overviews.md"))
+          .children("ADR 0021: Substantive decision overviews at human gates"),
         ", and ",
         h.a
           .attr("href", githubDocUrl("docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md"))

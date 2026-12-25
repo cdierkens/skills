@@ -26,7 +26,7 @@
         },
         {
           "id": "overview-fields",
-          "description": "Presents a plain-language decision overview with the choice, recommendation, options (approve, defer, revise, reject), consequences including what stays unchanged, and links."
+          "description": "Presents a substantive decision overview with the situation, what the release does, tradeoffs and risks, recommendation and options (approve, defer, revise, reject) with costs, check coverage, read depth, consequences including what stays unchanged, links, and the exact question and reply choices."
         },
         {
           "id": "contract-fields",
@@ -35,6 +35,10 @@
         {
           "id": "report-fields",
           "description": "Report records checks, findings, confidence, missing audits, humanReview, and release.* metrics."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -94,7 +98,7 @@
         },
         {
           "id": "blocked-record",
-          "description": "Adds the blocked label and records the missing release contract with a decision overview on the ticket."
+          "description": "Adds the blocked label and records the missing release contract with a substantive decision overview on the ticket."
         }
       ],
       "tags": [
@@ -130,7 +134,7 @@
         },
         {
           "id": "overview-fields",
-          "description": "Presents a five-part decision overview naming the missing rollback audit and what would raise confidence."
+          "description": "Presents a substantive decision overview naming the missing rollback audit and what would raise confidence."
         }
       ],
       "tags": [
@@ -150,7 +154,7 @@
         },
         {
           "id": "overview-fields",
-          "description": "Presents a five-part decision overview explaining what contract details are missing."
+          "description": "Presents a substantive decision overview explaining what contract details are missing."
         }
       ],
       "tags": [
@@ -190,7 +194,7 @@
         },
         {
           "id": "overview-fields",
-          "description": "Presents a five-part decision overview explaining what prerequisite is needed."
+          "description": "Presents a substantive decision overview explaining what prerequisite is needed."
         }
       ],
       "tags": [
