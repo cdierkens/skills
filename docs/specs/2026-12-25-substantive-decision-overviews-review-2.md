@@ -1,6 +1,6 @@
 ---
 title: Substantive decision overviews review 2 fixes
-status: active
+status: superseded
 date: 2026-12-25
 Supersedes: docs/specs/2026-12-25-substantive-decision-overviews-review-1.md
 ---
