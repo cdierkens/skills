@@ -1,6 +1,6 @@
 ---
 title: Automatic ticket worktrees and cleanup review 2 fixes
-status: active
+status: superseded by [review 3](2026-12-25-worktree-lifecycle-review-3.md)
 date: 2026-12-25
 Supersedes: docs/specs/2026-12-24-worktree-lifecycle-review-1.md
 ---
