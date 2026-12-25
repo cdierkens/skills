@@ -120,6 +120,7 @@ const gateDecisionScenarios = [
   ["write-spec", "spec-low-confidence-escalates"],
   ["write-spec", "spec-revise-cap"],
   ["write-spec", "compact-spec-clear-ticket"],
+  ["write-spec", "plan-code-contradiction"],
   ["implement-ticket", "spec-conflict-stops"],
   ["review-change", "fix-loop-cap"],
   ["review-change", "low-confidence-escalates"],
