@@ -13,6 +13,8 @@ When tracker config provides stage labels, set the ticket stage label to `stage:
 
 ## Before running
 
+Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Verify the current checkout matches the ticket `## Worktree` record before validation. On a missing, malformed, stale, or wrong checkout, stops blocked with remediation to enter the recorded worktree or fix the ticket record.
+
 1. Read `AGENTS.md`, package scripts, repo verification docs, the ticket, the approved plan, the approved spec, and review reports. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch it through configured operations; missing config stops and points to `setup-repo`.
 2. Require the latest review report to be `outcome: "pass"` with `recommendation: "proceed"`, confidence at or above the repo threshold (default 80), and no missing audits. If not, stop and name the review gap.
 3. Resolve the change: PR reference, local branch, or supplied files. For a branch or PR, require a clean checkout using `git status --porcelain --untracked-files=all`, ignoring only exact `docs/reports/*.report.json` paths, and verify the full 40-character reviewed commit SHA in `head-match`. Stop blocked on dirty tree or HEAD mismatch.

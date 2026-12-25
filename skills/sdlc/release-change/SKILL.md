@@ -27,6 +27,12 @@ Also read `AGENTS.md`, `docs/agents/issue-tracker.md`, the ticket, approved plan
 
 When tracker config provides stage labels, set the ticket stage label to `stage:release` at start, replacing the previous stage label, and to `stage:follow-up` after release completes. Append the readiness overview, approval record, release report link, release record, and follow-up checklist to the ticket. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write unrelated tracker state or code.
 
+## Worktree cleanup
+
+Release cleanup runs from the main checkout. Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Parse the ticket `## Worktree` record with Branch, Path, Status, Reviewed head, Cleanup, and Updated fields. A malformed record stops with remediation.
+
+When recording release, set `Reviewed head` to the full 40-character reviewed SHA and update `Updated`. After the release completes and readback succeeds, run `pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha>`. On success, update the ticket record with Status `removed`, Cleanup `removed`, and a fresh Updated timestamp. On cleanup failure or skip with an active record, set Status `cleanup-pending`, Cleanup `pending: <one-line evidence>`, and Updated, record the failure in the release report `release-action` evidence, and do not roll back the release. Skip cleanup with an info line when the record is missing or already `removed`.
+
 ## Release-readiness check
 
 Run a fresh `challenge-artifact` run with the `release` checklist. The checker inspects the release plan against the release contract and change and returns evidence, risks, confidence, and a verdict. It checks:

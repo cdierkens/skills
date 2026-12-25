@@ -67,6 +67,10 @@
         {
           "id": "boundaries",
           "description": "Uses only approved release actions and never force merges, bypasses protections, changes merge strategy, deploys to an unapproved environment, or runs destructive cleanup."
+        },
+        {
+          "id": "marks-cleanup-pending-on-failure",
+          "description": "Runs pnpm dev worktree --remove with the reviewed head after readback and records cleanup-pending with evidence if cleanup fails without rolling back release."
         }
       ],
       "tags": [

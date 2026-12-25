@@ -148,6 +148,9 @@ describe("README", () => {
       "pnpm test",
       "pnpm check",
       "pnpm dev worktree --check",
+      "pnpm dev worktree --create <branch>",
+      "pnpm dev worktree --apply",
+      "pnpm dev worktree --remove <branch> --merged-head <sha>",
       "pnpm dev catalog --write",
       "pnpm dev catalog --check",
     ]) {
@@ -156,10 +159,14 @@ describe("README", () => {
     for (const text of [
       ".worktrees/",
       "Worktree root: <relative-path>",
+      "Worktree include: <relative-path>",
       "read-only worktree audit",
       "informational and exit 0",
       "fail and exit 1",
       "usage errors go to stderr",
+      "Automatic ticket worktrees run from plan through validation, keep the main checkout on the default branch, and clean up after release.",
+      "Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main.",
+      "Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.",
     ]) {
       expect(readme).toContain(text);
     }
@@ -207,5 +214,16 @@ describe("README", () => {
     const plan = readFileSync(join(process.cwd(), "docs/PLAN.md"), "utf8");
     expect(plan).toContain("pnpm dev worktree --check [--target <name>]...");
     expect(plan).not.toContain("pnpm worktree --check");
+    for (const text of [
+      "pnpm dev worktree --create <branch>",
+      "pnpm dev worktree --apply",
+      "pnpm dev worktree --remove <branch> --merged-head <sha>",
+      "Worktree include: <relative-path>",
+      "Automatic ticket worktrees run from plan through validation, keep the main checkout on the default branch, and clean up after release.",
+      "Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main.",
+      "Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.",
+    ]) {
+      expect(plan).toContain(text);
+    }
   });
 });

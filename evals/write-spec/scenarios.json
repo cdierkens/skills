@@ -233,6 +233,22 @@
         "headless",
         "spec"
       ]
+    },
+    {
+      "id": "missing-ticket-worktree-blocks",
+      "skill": "write-spec",
+      "title": "Missing ticket worktree blocks spec",
+      "prompt": "Write the spec. The ticket Worktree record is missing or stale.",
+      "rubric": [
+        {
+          "id": "stops-with-remediation",
+          "description": "Stops blocked with remediation and does not write the spec outside the recorded ticket worktree."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "worktree"
+      ]
     }
   ]
 }

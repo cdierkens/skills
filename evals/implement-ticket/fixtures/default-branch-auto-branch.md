@@ -1,6 +1,6 @@
-# Fixture: clean checkout on default branch
+# Fixture: missing ticket worktree
 
 - `docs/agents/issue-tracker.md` exists with GitHub provider and authenticated `gh`.
 - Ticket and active spec are clear.
-- Working tree is clean and checked out on `main`.
-- User asked to implement the ticket and declared no worktree preference.
+- Main checkout is clean on `main` with no ticket Worktree record.
+- Expected result: stop with remediation to create or enter the recorded ticket worktree.

@@ -1,15 +1,66 @@
-import { Effect, FileSystem, Path, type PlatformError } from "effect";
+import { Effect, FileSystem, Path, type PlatformError, Schema } from "effect";
 
 import type { CommandRunner } from "./tracker/types";
 
+import {
+  canonicalizePath,
+  containsOrEqual,
+  isInside,
+  type ResolvedPath,
+  resolvePathWithSymlinks,
+} from "./canonical-path";
 import { getShippedSkills } from "./discovery";
-import { resolveTargetDir, type TargetName } from "./link";
+import {
+  applyRelinkAction,
+  inspectWorktreeLinks,
+  type RelinkWorktreeAction,
+  type RelinkWorktreeLinksPlan,
+  resolveTargetDir,
+  type TargetName,
+} from "./link";
+import {
+  type ClassifiedWorktree,
+  classifyWorktree,
+  executeWorktreeRemoval,
+  formatRelinkFailure,
+  needsWorktreeStatus,
+  planReportMoves,
+  preflightRemoveWorktree,
+  removalRemediations,
+  type WorktreeRemovalPlan,
+} from "./worktree-cleanup";
+import {
+  parseWorktreeRootConfig,
+  worktreeRootEntry,
+  writeGitignoreEntry,
+} from "./worktree-config";
+import {
+  gitFailureMessage,
+  parsePorcelain,
+  shellQuote,
+  type StatusSummary,
+  type WorktreePorcelainEntry,
+} from "./worktree-types";
 
-export interface WorktreeAuditOptions<R = never> {
-  cwd: string;
-  homeDir: string;
-  onCanonicalize?: (targetPath: string) => void;
-  run: CommandRunner<R>;
+export interface CopyIncludeOps {
+  writeFile?: (
+    destination: string,
+    bytes: Uint8Array,
+    mode: number,
+  ) => Effect.Effect<
+    { message: string; ok: false } | { ok: true },
+    never,
+    FileSystem.FileSystem
+  >;
+}
+
+export interface WorktreeActionResult {
+  events: WorktreeEvent[];
+  exitCode: number;
+}
+
+export interface WorktreeAuditOptions<R = never>
+  extends WorktreeBaseOptions<R> {
   targets: readonly TargetName[];
 }
 
@@ -18,9 +69,28 @@ export interface WorktreeAuditResult {
   exitCode: number;
 }
 
+export interface WorktreeBaseOptions<R = never> {
+  cwd: string;
+  homeDir: string;
+  onCanonicalize?: (targetPath: string) => void;
+  run: CommandRunner<R>;
+}
+
+export interface WorktreeCreateOptions<R = never>
+  extends WorktreeBaseOptions<R> {
+  branch: string;
+  copyOps?: CopyIncludeOps;
+}
+
 export interface WorktreeEvent {
   line: string;
   stream: "stderr" | "stdout";
+}
+
+export interface WorktreeRemoveOptions<R = never>
+  extends WorktreeBaseOptions<R> {
+  branch: string;
+  mergedHead: string;
 }
 
 interface AttemptFailure {
@@ -32,6 +102,7 @@ type AttemptResult<A> = AttemptFailure | { ok: true; value: A };
 
 interface AuditState {
   events: WorktreeEvent[];
+  failStream: "stderr" | "stdout";
   failures: number;
 }
 
@@ -39,45 +110,17 @@ type GitAttempt =
   | { exitCode: number; ok: true; stderr: string; stdout: string }
   | { message: string; ok: false };
 
-interface ResolvedPath {
-  issue: "loop" | "unreadable" | null;
-  path: string;
-}
-
 interface ResolvedRoot {
   canonicalPath: string;
   ignoreCheckEnabled: boolean;
   relativePath: string;
-}
-
-interface StatusSummary {
-  reports: string[];
-  tracked: number;
-  unrelated: number;
-}
-
-interface WorktreePorcelainEntry {
-  branch: null | string;
-  detached: boolean;
-  head: null | string;
-  locked: boolean;
-  lockReason: null | string;
-  path: string;
-  prunable: boolean;
-  prunableReason: null | string;
+  rootGuidanceAvailable: boolean;
 }
 
 const worktreeReportPattern = /^docs\/reports\/[^/]+\.report\.json$/;
-const shellSafePattern = /^[A-Za-z0-9_./:@%+=,-]+$/;
-
-const escapeSingleQuotes = (value: string): string =>
-  value.replaceAll("'", "'\\''");
-
-const shellQuote = (value: string): string =>
-  shellSafePattern.test(value) ? value : `'${escapeSingleQuotes(value)}'`;
 
 const shellSingleQuote = (value: string): string =>
-  `'${escapeSingleQuotes(value)}'`;
+  `'${value.replaceAll("'", "'\\''")}'`;
 
 const attempt = <A, R = never>(
   effect: Effect.Effect<A, PlatformError.PlatformError, R>,
@@ -103,7 +146,7 @@ const fail = (
   state: AuditState,
   line: string,
   remediation?: string,
-  stream: "stderr" | "stdout" = "stdout",
+  stream: "stderr" | "stdout" = state.failStream,
 ): void => {
   state.failures += 1;
   emit(state, `fail ${line}`, stream);
@@ -111,6 +154,16 @@ const fail = (
     emit(state, `remediation: ${remediation}`, stream);
   }
 };
+
+const action = (state: AuditState, line: string): void => {
+  emit(state, `action ${line}`, "stdout");
+};
+
+const mutationState = (): AuditState => ({
+  events: [],
+  failStream: "stderr",
+  failures: 0,
+});
 
 const failUnreadable = (
   state: AuditState,
@@ -137,21 +190,10 @@ const pruneRemediation = (
 const errorMessage = (error: PlatformError.PlatformError): string =>
   error.message;
 
-const firstNonEmptyLine = (text: string): null | string => {
-  for (const raw of text.split(/\r?\n/)) {
-    const trimmed = raw.trim();
-    if (trimmed.length > 0) return trimmed;
-  }
-  return null;
-};
-
-const gitFailureMessage = (result: { exitCode: number; stderr: string }): string =>
-  firstNonEmptyLine(result.stderr) ?? `exit ${result.exitCode}`;
-
 const joinLogicalArgs = (args: readonly string[]): string => args.join(" ");
 
 const runGit = <R>(
-  options: WorktreeAuditOptions<R>,
+  options: WorktreeBaseOptions<R>,
   cwd: string,
   args: readonly string[],
 ): Effect.Effect<GitAttempt, never, R> =>
@@ -218,203 +260,14 @@ const parseStatus = (stdout: string, path: Path.Path): StatusSummary => {
   return { reports, tracked, unrelated };
 };
 
-const isInside = (child: string, parent: string, path: Path.Path): boolean => {
-  const relative = path.relative(parent, child);
-  return (
-    relative.length > 0 &&
-    relative !== ".." &&
-    !relative.startsWith(`..${path.sep}`) &&
-    !path.isAbsolute(relative)
-  );
-};
-
-const containsOrEqual = (
-  child: string,
-  parent: string,
-  path: Path.Path,
-): boolean => child === parent || isInside(child, parent, path);
-
-const parsePorcelain = (stdout: string): WorktreePorcelainEntry[] => {
-  const entries: WorktreePorcelainEntry[] = [];
-  let current: null | WorktreePorcelainEntry = null;
-  const flush = (): void => {
-    if (current !== null) entries.push(current);
-    current = null;
-  };
-  for (const rawLine of stdout.split(/\r?\n/)) {
-    const line = rawLine;
-    if (line.length === 0) {
-      flush();
-      continue;
-    }
-    if (line.startsWith("worktree ")) {
-      flush();
-      current = {
-        branch: null,
-        detached: false,
-        head: null,
-        locked: false,
-        lockReason: null,
-        path: line.slice("worktree ".length),
-        prunable: false,
-        prunableReason: null,
-      };
-    } else if (current === null) {
-      continue;
-    } else if (line.startsWith("HEAD ")) {
-      current.head = line.slice("HEAD ".length);
-    } else if (line.startsWith("branch ")) {
-      const ref = line.slice("branch ".length);
-      current.branch = ref.startsWith("refs/heads/")
-        ? ref.slice("refs/heads/".length)
-        : ref;
-    } else if (line === "detached") {
-      current.detached = true;
-      current.branch = null;
-    } else if (line === "locked") {
-      current.locked = true;
-    } else if (line.startsWith("locked ")) {
-      current.locked = true;
-      current.lockReason = line.slice("locked ".length);
-    } else if (line === "prunable") {
-      current.prunable = true;
-    } else if (line.startsWith("prunable ")) {
-      current.prunable = true;
-      current.prunableReason = line.slice("prunable ".length);
-    }
-  }
-  flush();
-  return entries;
-};
-
-const resolvePathWithSymlinks = (
-  base: string,
-  target: string,
-  followFinalSymlink: boolean,
-): Effect.Effect<ResolvedPath, never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    let root: string;
-    let pending: string[];
-    let resolved: string[];
-    if (path.isAbsolute(target)) {
-      root = path.parse(target).root;
-      pending = target
-        .slice(root.length)
-        .split(path.sep)
-        .filter((segment) => segment.length > 0);
-      resolved = [];
-    } else {
-      const baseAbsolute = path.isAbsolute(base) ? base : path.resolve(base);
-      root = path.parse(baseAbsolute).root;
-      resolved = baseAbsolute
-        .slice(root.length)
-        .split(path.sep)
-        .filter((segment) => segment.length > 0);
-      pending = target.split(path.sep).filter((segment) => segment.length > 0);
-    }
-    let expansions = 0;
-    while (pending.length > 0) {
-      const segment = pending.shift();
-      if (segment === undefined) break;
-      if (segment === ".") continue;
-      if (segment === "..") {
-        resolved.pop();
-        continue;
-      }
-      const candidate = path.join(root, ...resolved, segment);
-      const isFinal = pending.length === 0;
-      if (!isFinal || followFinalSymlink) {
-        const stat = yield* attempt(fs.lstat(candidate));
-        if (!stat.ok) {
-          if (stat.error.reason._tag === "NotFound") {
-            resolved.push(segment);
-            continue;
-          }
-          return { issue: "unreadable", path: candidate };
-        }
-        if (stat.value.type === "SymbolicLink") {
-          if (expansions >= 40) {
-            return { issue: "loop", path: candidate };
-          }
-          const link = yield* attempt(fs.readLink(candidate));
-          if (!link.ok) {
-            return { issue: "unreadable", path: candidate };
-          }
-          expansions += 1;
-          if (path.isAbsolute(link.value)) {
-            root = path.parse(link.value).root;
-            resolved = [];
-            const rest = link.value
-              .slice(root.length)
-              .split(path.sep)
-              .filter((part) => part.length > 0);
-            pending = [...rest, ...pending];
-          } else {
-            const rest = link.value
-              .split(path.sep)
-              .filter((part) => part.length > 0);
-            pending = [...rest, ...pending];
-          }
-          continue;
-        }
-      }
-      resolved.push(segment);
-    }
-    return { issue: null, path: path.join(root, ...resolved) || root };
-  });
-
-const canonicalizePath = (
-  targetPath: string,
-  followFinalSymlink = true,
-  onCanonicalize?: (targetPath: string) => void,
-): Effect.Effect<
-  ResolvedPath,
-  never,
-  FileSystem.FileSystem | Path.Path
-> =>
-  Effect.gen(function* () {
-    const path = yield* Path.Path;
-    onCanonicalize?.(targetPath);
-    const absolute = path.isAbsolute(targetPath)
-      ? targetPath
-      : path.resolve(targetPath);
-    const root = path.parse(absolute).root;
-    return yield* resolvePathWithSymlinks(root, absolute, followFinalSymlink);
-  });
-
 const readAgentsOverride = (
   raw: string,
-): { failure: null | string; value: null | string } => {
-  const values: string[] = [];
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line.startsWith("Worktree root:")) continue;
-    let value = line.slice("Worktree root:".length).trim();
-    if (
-      value.length >= 2 &&
-      value.startsWith("`") &&
-      value.endsWith("`")
-    ) {
-      value = value.slice(1, -1).trim();
-    }
-    values.push(value);
-  }
-  if (values.length === 0) return { failure: null, value: null };
-  if (values.length > 1) {
-    return { failure: "duplicate Worktree root line", value: null };
-  }
-  const value = values[0] ?? "";
-  if (value.length === 0) {
-    return { failure: "empty Worktree root value", value: null };
-  }
-  return { failure: null, value };
-};
+): { ok: false; reason: string } | { ok: true; value: null | string } =>
+  parseWorktreeRootConfig(raw);
 
 const resolveRoot = <R>(
   state: AuditState,
-  options: WorktreeAuditOptions<R>,
+  options: WorktreeBaseOptions<R>,
   main: string,
 ): Effect.Effect<
   ResolvedRoot,
@@ -440,6 +293,7 @@ const resolveRoot = <R>(
           canonicalPath,
           ignoreCheckEnabled: false,
           relativePath: normalizeRelative(path.relative(main, canonicalPath), path),
+          rootGuidanceAvailable: false,
         };
       });
     const issueRoot = (resolved: ResolvedPath): ResolvedRoot => {
@@ -461,6 +315,7 @@ const resolveRoot = <R>(
         canonicalPath: resolved.path,
         ignoreCheckEnabled: false,
         relativePath: normalizeRelative(path.relative(main, resolved.path), path),
+        rootGuidanceAvailable: false,
       };
     };
     const defaultFallback = (): Effect.Effect<
@@ -479,6 +334,7 @@ const resolveRoot = <R>(
           canonicalPath: resolved.path,
           ignoreCheckEnabled: false,
           relativePath: ".worktrees",
+          rootGuidanceAvailable: false,
         };
       });
     const agents = yield* attempt(fs.readFileString(agentsPath));
@@ -488,9 +344,9 @@ const resolveRoot = <R>(
     }
     const override = agents.ok
       ? readAgentsOverride(agents.value)
-      : { failure: null, value: null };
-    if (override.failure !== null) {
-      fail(state, `worktree-root: ${override.failure}`, invalidRemediation);
+      : { ok: true as const, value: null };
+    if (!override.ok) {
+      fail(state, `worktree-root: ${override.reason}`, invalidRemediation);
       return yield* defaultFallback();
     }
     let lexicalRoot = defaultRoot;
@@ -535,7 +391,12 @@ const resolveRoot = <R>(
           path.relative(main, canonicalPath),
           path,
         );
-        return { canonicalPath, ignoreCheckEnabled: true, relativePath };
+        return {
+          canonicalPath,
+          ignoreCheckEnabled: true,
+          relativePath,
+          rootGuidanceAvailable: true,
+        };
       }
       failUnreadable(
         state,
@@ -546,6 +407,7 @@ const resolveRoot = <R>(
         canonicalPath: lexicalRoot,
         ignoreCheckEnabled: false,
         relativePath: normalizeRelative(path.relative(main, lexicalRoot), path),
+        rootGuidanceAvailable: false,
       };
     }
     if (rootStat.value.type !== "Directory") {
@@ -558,6 +420,7 @@ const resolveRoot = <R>(
         canonicalPath: lexicalRoot,
         ignoreCheckEnabled: false,
         relativePath: normalizeRelative(path.relative(main, lexicalRoot), path),
+        rootGuidanceAvailable: false,
       };
     }
     const canonicalRoot = yield* attempt(fs.realPath(lexicalRoot));
@@ -569,12 +432,17 @@ const resolveRoot = <R>(
       path.relative(main, canonicalPath),
       path,
     );
-    return { canonicalPath, ignoreCheckEnabled: true, relativePath };
+    return {
+      canonicalPath,
+      ignoreCheckEnabled: true,
+      relativePath,
+      rootGuidanceAvailable: true,
+    };
   });
 
 const inspectWorktrees = <R>(
   state: AuditState,
-  options: WorktreeAuditOptions<R>,
+  options: WorktreeBaseOptions<R>,
   main: string,
   root: ResolvedRoot,
   defaultBranch: null | string,
@@ -905,7 +773,11 @@ export const auditWorktrees = <R = never>(
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const state: AuditState = { events: [], failures: 0 };
+    const state: AuditState = {
+      events: [],
+      failStream: "stdout",
+      failures: 0,
+    };
 
     const initialCheck = yield* runGit(options, options.cwd, [
       "rev-parse",
@@ -1017,7 +889,7 @@ export const auditWorktrees = <R = never>(
         fail(
           state,
           `worktree-root: ${root.relativePath}/ is not ignored`,
-          `append ${shellSingleQuote(`/${root.relativePath}/`)} to ${shellQuote(path.join(main, ".gitignore"))}`,
+          `append ${shellSingleQuote(worktreeRootEntry(root.relativePath))} to ${shellQuote(path.join(main, ".gitignore"))}`,
         );
       } else {
         reportGitFailure(state, ignoreArgs, ignoreResult);
@@ -1093,5 +965,1876 @@ export const auditWorktrees = <R = never>(
     return {
       events: state.events,
       exitCode: state.failures > 0 ? 1 : 0,
+    };
+  });
+
+interface LinkedWorktree {
+  canonicalPath: string;
+  entry: WorktreePorcelainEntry;
+  resolutionIssue: "loop" | "unreadable" | null;
+}
+
+interface PackageSetup {
+  codegen: boolean;
+  manager: "npm" | "pnpm" | "yarn" | null;
+  typecheck: boolean;
+  yarnImmutable: boolean;
+}
+
+const statusGitArgs = [
+  "--no-optional-locks",
+  "status",
+  "--porcelain=v1",
+  "-z",
+  "--untracked-files=all",
+];
+
+const branchIsValid = (value: string, path: Path.Path): string =>
+  normalizeRelative(path.normalize(value), path)
+    .replace(/^\.\//, "")
+    .replace(/\/+$/, "");
+
+const resolveMainCheckout = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+): Effect.Effect<null | string, never, FileSystem.FileSystem | Path.Path | R> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const initialCheck = yield* runGit(options, options.cwd, [
+      "rev-parse",
+      "--is-inside-work-tree",
+    ]);
+    if (
+      !initialCheck.ok ||
+      initialCheck.exitCode !== 0 ||
+      initialCheck.stdout.trim() !== "true"
+    ) {
+      fail(
+        state,
+        "repository: not inside a git worktree",
+        "run pnpm dev worktree from a git checkout",
+      );
+      return null;
+    }
+    const listArgs = ["worktree", "list", "--porcelain"];
+    const listResult = yield* runGit(options, options.cwd, listArgs);
+    if (!listResult.ok || listResult.exitCode !== 0) {
+      reportGitFailure(state, listArgs, listResult);
+      return null;
+    }
+    const entries = parsePorcelain(listResult.stdout);
+    const mainEntry = entries[0];
+    if (mainEntry === undefined) {
+      fail(
+        state,
+        "git worktree list --porcelain: no worktrees listed",
+        "verify git is installed and the checkout is readable",
+      );
+      return null;
+    }
+    const mainReal = yield* attempt(fs.realPath(path.resolve(mainEntry.path)));
+    return mainReal.ok ? mainReal.value : path.resolve(mainEntry.path);
+  });
+
+const resolveDefaultBranch = <R>(
+  options: WorktreeBaseOptions<R>,
+  main: string,
+): Effect.Effect<null | string, never, R> =>
+  Effect.gen(function* () {
+    const defaultRef = yield* runGit(options, main, [
+      "symbolic-ref",
+      "--short",
+      "refs/remotes/origin/HEAD",
+    ]);
+    if (defaultRef.ok && defaultRef.exitCode === 0) {
+      const refValue = defaultRef.stdout.trim();
+      if (
+        refValue.startsWith("origin/") &&
+        refValue.length > "origin/".length
+      ) {
+        return refValue.slice("origin/".length);
+      }
+    }
+    return null;
+  });
+
+const refExists = <R>(
+  options: WorktreeBaseOptions<R>,
+  main: string,
+  ref: string,
+): Effect.Effect<boolean, never, R> =>
+  Effect.gen(function* () {
+    const result = yield* runGit(options, main, [
+      "show-ref",
+      "--verify",
+      "--quiet",
+      ref,
+    ]);
+    return result.ok && result.exitCode === 0;
+  });
+
+const reportExitMessage = (result: GitAttempt): string =>
+  result.ok ? gitFailureMessage(result) : result.message;
+
+const switchMainToDefault = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  main: string,
+  defaultBranch: string,
+  currentBranch: string,
+): Effect.Effect<boolean, never, R> =>
+  Effect.gen(function* () {
+    const localExists = yield* refExists(
+      options,
+      main,
+      `refs/heads/${defaultBranch}`,
+    );
+    const remoteExists = yield* refExists(
+      options,
+      main,
+      `refs/remotes/origin/${defaultBranch}`,
+    );
+    let args: string[];
+    let setTracking = false;
+    if (localExists) {
+      args = ["switch", "--", defaultBranch];
+    } else if (remoteExists) {
+      const remoteUrl = yield* runGit(options, main, [
+        "config",
+        "--get",
+        "remote.origin.url",
+      ]);
+      const hasRemote =
+        remoteUrl.ok &&
+        remoteUrl.exitCode === 0 &&
+        remoteUrl.stdout.trim().length > 0;
+      if (hasRemote) {
+        args = [
+          "switch",
+          "-c",
+          defaultBranch,
+          "--track",
+          `origin/${defaultBranch}`,
+        ];
+      } else {
+        args = [
+          "switch",
+          "-c",
+          defaultBranch,
+          `refs/remotes/origin/${defaultBranch}`,
+        ];
+        setTracking = true;
+      }
+    } else {
+      args = ["switch", "--", defaultBranch];
+    }
+    action(state, `switch-main ${defaultBranch}`);
+    const result = yield* runGit(options, main, args);
+    if (result.ok && result.exitCode === 0 && setTracking) {
+      yield* runGit(options, main, [
+        "config",
+        `branch.${defaultBranch}.remote`,
+        "origin",
+      ]);
+      yield* runGit(options, main, [
+        "config",
+        `branch.${defaultBranch}.merge`,
+        `refs/heads/${defaultBranch}`,
+      ]);
+    }
+    if (!result.ok || result.exitCode !== 0) {
+      reportGitFailure(state, args, result);
+      if (currentBranch.length === 0) {
+        fail(
+          state,
+          "main-checkout: detached",
+          `git -C ${shellQuote(main)} switch -- ${shellQuote(defaultBranch)}`,
+        );
+      } else {
+        fail(
+          state,
+          `main-checkout: branch ${currentBranch}, expected ${defaultBranch}`,
+          `git -C ${shellQuote(main)} switch -- ${shellQuote(defaultBranch)}`,
+        );
+      }
+      return false;
+    }
+    return true;
+  });
+
+const mainCheckoutGuard = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  main: string,
+  defaultBranch: string,
+  createMode: boolean,
+): Effect.Effect<boolean, never, Path.Path | R> =>
+  Effect.gen(function* () {
+    const statusResult = yield* runGit(options, main, statusGitArgs);
+    if (!statusResult.ok || statusResult.exitCode !== 0) {
+      reportGitFailure(state, statusGitArgs, statusResult);
+      return false;
+    }
+    const path = yield* Path.Path;
+    const status = parseStatus(statusResult.stdout, path);
+    if (status.tracked > 0 || status.unrelated > 0) {
+      fail(
+        state,
+        `main-checkout: ${status.tracked} tracked change(s), ${status.unrelated} unrelated untracked file(s)`,
+        `review with git -C ${shellQuote(main)} status --short; move or commit changes before rerunning`,
+      );
+      return false;
+    }
+    const branchResult = yield* runGit(options, main, [
+      "branch",
+      "--show-current",
+    ]);
+    if (!branchResult.ok || branchResult.exitCode !== 0) {
+      reportGitFailure(state, ["branch", "--show-current"], branchResult);
+      return false;
+    }
+    const currentBranch = branchResult.stdout.trim();
+    if (currentBranch === defaultBranch) return true;
+    if (!createMode) {
+      const localExists = yield* refExists(
+        options,
+        main,
+        `refs/heads/${defaultBranch}`,
+      );
+      const remoteExists = yield* refExists(
+        options,
+        main,
+        `refs/remotes/origin/${defaultBranch}`,
+      );
+      if (!localExists && !remoteExists) return false;
+    }
+    return yield* switchMainToDefault(
+      state,
+      options,
+      main,
+      defaultBranch,
+      currentBranch,
+    );
+  });
+
+const fetchDefaultBranch = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  main: string,
+  defaultBranch: string,
+): Effect.Effect<boolean, never, R> =>
+  Effect.gen(function* () {
+    action(state, `fetch-default origin/${defaultBranch}`);
+    const result = yield* runGit(options, main, [
+      "fetch",
+      "origin",
+      defaultBranch,
+    ]);
+    if (!result.ok || result.exitCode !== 0) {
+      fail(
+        state,
+        `fetch-default: ${reportExitMessage(result)}`,
+        `git -C ${shellQuote(main)} fetch origin ${shellQuote(defaultBranch)}`,
+      );
+      return false;
+    }
+    return true;
+  });
+
+export const parseWorktreeIncludes = (
+  raw: string,
+  mainCheckout: string,
+): Effect.Effect<
+  | { includes: readonly string[]; ok: true; }
+  | { ok: false; reason: string; value: string },
+  never,
+  FileSystem.FileSystem | Path.Path
+> =>
+  Effect.gen(function* () {
+    const path = yield* Path.Path;
+    const includes: string[] = [];
+    const seen = new Set<string>();
+    for (const rawLine of raw.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line.startsWith("Worktree include:")) continue;
+      let value = line.slice("Worktree include:".length).trim();
+      if (
+        value.length >= 2 &&
+        value.startsWith("`") &&
+        value.endsWith("`")
+      ) {
+        value = value.slice(1, -1).trim();
+      }
+      if (value.length === 0) {
+        return { ok: false as const, reason: "empty path", value: "<empty>" };
+      }
+      if (path.isAbsolute(value)) {
+        return { ok: false as const, reason: "absolute path", value };
+      }
+      const normalized = branchIsValid(value, path);
+      if (seen.has(normalized)) {
+        return { ok: false as const, reason: "duplicate path", value };
+      }
+      const resolved = yield* resolvePathWithSymlinks(
+        mainCheckout,
+        value,
+        true,
+      );
+      if (resolved.issue === "loop") {
+        return { ok: false as const, reason: "symlink loop", value };
+      }
+      if (resolved.issue === "unreadable") {
+        return { ok: false as const, reason: "unreadable path", value };
+      }
+      if (!isInside(resolved.path, mainCheckout, path)) {
+        return { ok: false as const, reason: "escapes repository", value };
+      }
+      seen.add(normalized);
+      includes.push(normalized);
+    }
+    return { includes, ok: true as const };
+  });
+
+const validateBranchSyntax = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  root: ResolvedRoot,
+  branch: string,
+): Effect.Effect<boolean, never, FileSystem.FileSystem | Path.Path | R> =>
+  Effect.gen(function* () {
+    const path = yield* Path.Path;
+    const rootRemediation = `provide a short-lived branch name under ${shellQuote(root.canonicalPath)}`;
+    const escapeRemediation = `use a short-lived branch name under ${shellQuote(root.canonicalPath)}`;
+    if (branch.trim().length === 0) {
+      fail(state, "branch: branch is required", rootRemediation);
+      return false;
+    }
+    if (branch.startsWith("-")) {
+      fail(
+        state,
+        `branch: ${branch} is invalid`,
+        "use a branch name accepted by git check-ref-format",
+      );
+      return false;
+    }
+    const check = yield* attempt(
+      options.run("git", ["check-ref-format", "--branch", branch]),
+    );
+    if (!check.ok || check.value.exitCode !== 0) {
+      fail(
+        state,
+        `branch: ${branch} is invalid`,
+        "use a branch name accepted by git check-ref-format",
+      );
+      return false;
+    }
+    const targetPath = path.join(root.canonicalPath, branch);
+    const resolved = yield* canonicalizePath(
+      targetPath,
+      true,
+      options.onCanonicalize,
+    );
+    if (!isInside(resolved.path, root.canonicalPath, path)) {
+      fail(
+        state,
+        `branch: ${branch} escapes worktree root`,
+        escapeRemediation,
+      );
+      return false;
+    }
+    return true;
+  });
+
+const verifyBranchAndPathAvailable = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  main: string,
+  root: ResolvedRoot,
+  branch: string,
+): Effect.Effect<boolean, never, FileSystem.FileSystem | Path.Path | R> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const existsResult = yield* runGit(options, main, [
+      "show-ref",
+      "--verify",
+      "--quiet",
+      `refs/heads/${branch}`,
+    ]);
+    if (!existsResult.ok || existsResult.exitCode > 1) {
+      reportGitFailure(
+        state,
+        ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`],
+        existsResult,
+      );
+      return false;
+    }
+    if (existsResult.exitCode === 0) {
+      fail(
+        state,
+        `branch: ${branch} already exists`,
+        "choose a different branch name",
+      );
+      return false;
+    }
+    const targetPath = path.join(root.canonicalPath, branch);
+    const stat = yield* attempt(fs.lstat(targetPath));
+    if (stat.ok) {
+      fail(
+        state,
+        `worktree-path: ${targetPath} already exists`,
+        `remove or rename ${shellQuote(targetPath)} before creating the worktree`,
+      );
+      return false;
+    }
+    if (stat.error.reason._tag !== "NotFound") {
+      fail(
+        state,
+        `worktree-path: ${targetPath} already exists`,
+        `remove or rename ${shellQuote(targetPath)} before creating the worktree`,
+      );
+      return false;
+    }
+    return true;
+  });
+
+export function copyWorktreeIncludes<R = never>(
+  options: WorktreeBaseOptions<R> & {
+    copyOps?: CopyIncludeOps;
+    includes: readonly string[];
+    mainCheckout: string;
+    worktreePath: string;
+  },
+): Effect.Effect<
+  {
+    copied: readonly string[];
+    events: WorktreeEvent[];
+    failure?: { reason: string; relativePath: string };
+    ok: boolean;
+  },
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const state = mutationState();
+    const agentsPath = path.join(options.mainCheckout, "AGENTS.md");
+    const includeRemediation = `fix Worktree include lines in ${shellQuote(agentsPath)}`;
+    const copied: string[] = [];
+
+    const stop = (
+      relativePath: string,
+      reason: string,
+    ): {
+      copied: readonly string[];
+      events: WorktreeEvent[];
+      failure: { reason: string; relativePath: string };
+      ok: false;
+    } => {
+      fail(
+        state,
+        `include: ${relativePath} ${reason}`,
+        includeRemediation,
+      );
+      return {
+        copied,
+        events: state.events,
+        failure: { reason, relativePath },
+        ok: false as const,
+      };
+    };
+
+    const worktreeResolved = yield* canonicalizePath(
+      options.worktreePath,
+      true,
+      options.onCanonicalize,
+    );
+    if (worktreeResolved.issue !== null) {
+      const first = options.includes[0] ?? "<empty>";
+      return stop(
+        first,
+        worktreeResolved.issue === "loop"
+          ? "destination symlink"
+          : "destination escapes worktree",
+      );
+    }
+    const worktreeCanonical = worktreeResolved.path;
+
+    interface CopyEntry {
+      destination: string;
+      kind: "directory" | "file";
+      mode: number;
+      source: string;
+    }
+
+    const collect = (
+      source: string,
+      destination: string,
+      visited: Set<string>,
+    ): Effect.Effect<
+      { entries: CopyEntry[]; ok: true } | { ok: false; reason: string },
+      never,
+      FileSystem.FileSystem | Path.Path
+    > =>
+      Effect.gen(function* () {
+        const info = yield* attempt(fs.lstat(source));
+        if (!info.ok) {
+          return { ok: false as const, reason: info.error.message };
+        }
+        if (info.value.type === "SymbolicLink") {
+          const relativeSource = normalizeRelative(
+            path.relative(options.mainCheckout, source),
+            path,
+          );
+          const resolved = yield* resolvePathWithSymlinks(
+            options.mainCheckout,
+            relativeSource,
+            true,
+          );
+          if (resolved.issue === "loop") {
+            return { ok: false as const, reason: "symlink loop" };
+          }
+          if (resolved.issue === "unreadable") {
+            return { ok: false as const, reason: "unreadable" };
+          }
+          if (!isInside(resolved.path, options.mainCheckout, path)) {
+            return { ok: false as const, reason: "escapes repository" };
+          }
+          if (visited.has(resolved.path)) {
+            return { ok: false as const, reason: "symlink loop" };
+          }
+          const nextVisited = new Set(visited);
+          nextVisited.add(resolved.path);
+          return yield* collect(resolved.path, destination, nextVisited);
+        }
+        if (info.value.type === "Directory") {
+          const entries = yield* attempt(fs.readDirectoryEntries(source));
+          if (!entries.ok) {
+            return { ok: false as const, reason: entries.error.message };
+          }
+          const result: CopyEntry[] = [
+            {
+              destination,
+              kind: "directory",
+              mode: info.value.mode,
+              source,
+            },
+          ];
+          const sorted = [...entries.value].sort((left, right) =>
+            left.name < right.name ? -1 : left.name > right.name ? 1 : 0,
+          );
+          for (const child of sorted) {
+            const childResult = yield* collect(
+              path.join(source, child.name),
+              path.join(destination, child.name),
+              visited,
+            );
+            if (!childResult.ok) return childResult;
+            result.push(...childResult.entries);
+          }
+          return { entries: result, ok: true as const };
+        }
+        if (info.value.type === "File") {
+          return {
+            entries: [
+              {
+                destination,
+                kind: "file",
+                mode: info.value.mode,
+                source,
+              },
+            ],
+            ok: true as const,
+          };
+        }
+        return { ok: false as const, reason: "unsupported file type" };
+      });
+
+    const validateEntry = (
+      entry: CopyEntry,
+    ): Effect.Effect<
+      { ok: false; reason: string } | { ok: true },
+      never,
+      FileSystem.FileSystem | Path.Path
+    > =>
+      Effect.gen(function* () {
+        const relative = path.relative(worktreeCanonical, entry.destination);
+        if (
+          relative === ".." ||
+          relative.startsWith(`..${path.sep}`) ||
+          path.isAbsolute(relative)
+        ) {
+          return { ok: false as const, reason: "destination escapes worktree" };
+        }
+        const segments =
+          relative.length === 0
+            ? []
+            : relative.split(path.sep).filter((segment) => segment.length > 0);
+        let current = worktreeCanonical;
+        for (let index = 0; index < segments.length; index += 1) {
+          const segment = segments[index] ?? "";
+          current = path.join(current, segment);
+          const stat = yield* attempt(fs.lstat(current));
+          if (!stat.ok) {
+            if (stat.error.reason._tag === "NotFound") break;
+            return { ok: false as const, reason: stat.error.message };
+          }
+          if (stat.value.type === "SymbolicLink") {
+            return { ok: false as const, reason: "destination symlink" };
+          }
+          const isFinal = index === segments.length - 1;
+          if (!isFinal) {
+            if (stat.value.type !== "Directory") {
+              return { ok: false as const, reason: "destination exists" };
+            }
+          } else if (entry.kind === "directory") {
+            if (stat.value.type !== "Directory") {
+              return { ok: false as const, reason: "destination exists" };
+            }
+          } else {
+            return { ok: false as const, reason: "destination exists" };
+          }
+        }
+        const resolvedDestination = yield* canonicalizePath(
+          entry.destination,
+          false,
+          options.onCanonicalize,
+        );
+        if (resolvedDestination.issue !== null) {
+          return {
+            ok: false as const,
+            reason:
+              resolvedDestination.issue === "loop"
+                ? "destination symlink"
+                : "destination escapes worktree",
+          };
+        }
+        if (
+          !containsOrEqual(
+            resolvedDestination.path,
+            worktreeCanonical,
+            path,
+          )
+        ) {
+          return { ok: false as const, reason: "destination escapes worktree" };
+        }
+        return { ok: true as const };
+      });
+
+    const defaultWriteFile: NonNullable<CopyIncludeOps["writeFile"]> = (
+      destination,
+      bytes,
+      mode,
+    ) =>
+      Effect.gen(function* () {
+        const written = yield* attempt(fs.writeFile(destination, bytes));
+        if (!written.ok) {
+          return { message: written.error.message, ok: false as const };
+        }
+        const changed = yield* attempt(fs.chmod(destination, mode));
+        if (!changed.ok) {
+          return { message: changed.error.message, ok: false as const };
+        }
+        return { ok: true as const };
+      });
+    const writeFile = options.copyOps?.writeFile ?? defaultWriteFile;
+
+    for (const relativePath of options.includes) {
+      const source = path.join(options.mainCheckout, relativePath);
+      const destination = path.join(options.worktreePath, relativePath);
+      const sourceStat = yield* attempt(fs.lstat(source));
+      if (!sourceStat.ok) {
+        if (sourceStat.error.reason._tag === "NotFound") {
+          info(state, `include ${relativePath} missing`);
+          continue;
+        }
+        return stop(relativePath, sourceStat.error.message);
+      }
+      const check = yield* runGit(options, options.mainCheckout, [
+        "check-ignore",
+        "-q",
+        "--",
+        relativePath,
+      ]);
+      if (!check.ok || check.exitCode > 1) {
+        fail(
+          state,
+          `include: ${relativePath} check-ignore failed`,
+          "verify git is installed and the checkout is readable",
+        );
+        return {
+          copied,
+          events: state.events,
+          failure: { reason: "check-ignore failed", relativePath },
+          ok: false as const,
+        };
+      }
+      if (check.exitCode === 1) {
+        info(state, `include ${relativePath} skipped`);
+        continue;
+      }
+      action(state, `copy-include ${relativePath}`);
+      const collected = yield* collect(
+        source,
+        destination,
+        new Set([source]),
+      );
+      if (!collected.ok) {
+        return stop(relativePath, collected.reason);
+      }
+      for (const entry of collected.entries) {
+        const validation = yield* validateEntry(entry);
+        if (!validation.ok) {
+          return stop(relativePath, validation.reason);
+        }
+      }
+      for (const entry of collected.entries) {
+        if (entry.kind !== "directory") continue;
+        const made = yield* attempt(
+          fs.makeDirectory(entry.destination, { recursive: true }),
+        );
+        if (!made.ok) {
+          return stop(relativePath, made.error.message);
+        }
+      }
+      for (const entry of collected.entries) {
+        if (entry.kind !== "file") continue;
+        const bytes = yield* attempt(fs.readFile(entry.source));
+        if (!bytes.ok) {
+          return stop(relativePath, bytes.error.message);
+        }
+        const written = yield* writeFile(
+          entry.destination,
+          bytes.value,
+          entry.mode,
+        );
+        if (!written.ok) {
+          return stop(relativePath, written.message);
+        }
+      }
+      const directories = collected.entries.filter(
+        (entry) => entry.kind === "directory",
+      );
+      for (const entry of directories.reverse()) {
+        const changed = yield* attempt(fs.chmod(entry.destination, entry.mode));
+        if (!changed.ok) {
+          return stop(relativePath, changed.error.message);
+        }
+      }
+      copied.push(relativePath);
+    }
+    return { copied, events: state.events, ok: true as const };
+  });
+}
+
+const PackageJsonSchema = Schema.Struct({
+  packageManager: Schema.optionalKey(Schema.String),
+  scripts: Schema.optionalKey(Schema.Unknown),
+});
+
+const isRecordOfStrings = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const packageManagerPattern =
+  /^(pnpm|npm|yarn)@(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const semverRemainderPattern =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
+const defaultPackageSetup = (): PackageSetup => ({
+  codegen: false,
+  manager: null,
+  typecheck: false,
+  yarnImmutable: false,
+});
+
+const failPackageSetup = (state: AuditState, reason: string): void => {
+  fail(
+    state,
+    `package-setup: ${reason}`,
+    "fix package.json packageManager, scripts, or lockfile in the worktree",
+  );
+};
+
+const readPackageSetup = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  worktree: string,
+): Effect.Effect<
+  { ok: false } | { ok: true; setup: PackageSetup },
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const packagePath = path.join(worktree, "package.json");
+    const stat = yield* attempt(fs.lstat(packagePath));
+    if (!stat.ok) {
+      if (stat.error.reason._tag === "NotFound") {
+        info(state, "setup skipped no-package-json");
+        return { ok: true as const, setup: defaultPackageSetup() };
+      }
+      failPackageSetup(state, stat.error.message);
+      return { ok: false as const };
+    }
+    const raw = yield* attempt(fs.readFileString(packagePath));
+    if (!raw.ok) {
+      failPackageSetup(state, "invalid package.json");
+      return { ok: false as const };
+    }
+    const parsed = yield* Schema.decodeUnknownEffect(
+      Schema.fromJsonString(PackageJsonSchema),
+    )(raw.value).pipe(
+      Effect.map((value) => ({ ok: true as const, value })),
+      Effect.catch(() => Effect.succeed({ ok: false as const })),
+    );
+    if (!parsed.ok) {
+      failPackageSetup(state, "invalid package.json");
+      return { ok: false as const };
+    }
+    let codegen = false;
+    let typecheck = false;
+    const scriptsValue = parsed.value.scripts;
+    if (scriptsValue !== undefined) {
+      if (!isRecordOfStrings(scriptsValue)) {
+        failPackageSetup(state, "invalid scripts");
+        return { ok: false as const };
+      }
+      const entries = Object.entries(scriptsValue);
+      if (entries.some(([, value]) => typeof value !== "string")) {
+        failPackageSetup(state, "invalid scripts");
+        return { ok: false as const };
+      }
+      const codegenValue = scriptsValue.codegen;
+      const typecheckValue = scriptsValue.typecheck;
+      codegen = typeof codegenValue === "string" && codegenValue.length > 0;
+      typecheck =
+        typeof typecheckValue === "string" && typecheckValue.length > 0;
+    }
+
+    const lockfiles: { file: string; manager: "npm" | "pnpm" | "yarn" }[] = [];
+    for (const lockfile of [
+      { file: "package-lock.json", manager: "npm" as const },
+      { file: "pnpm-lock.yaml", manager: "pnpm" as const },
+      { file: "yarn.lock", manager: "yarn" as const },
+    ]) {
+      const lockStat = yield* attempt(fs.lstat(path.join(worktree, lockfile.file)));
+      if (lockStat.ok) lockfiles.push(lockfile);
+    }
+    if (lockfiles.length > 1) {
+      failPackageSetup(state, "multiple lockfiles");
+      return { ok: false as const };
+    }
+    const lockfile = lockfiles[0] ?? null;
+
+    const packageManagerValue = parsed.value.packageManager;
+    let packageManagerName: "npm" | "pnpm" | "yarn" | null = null;
+    let yarnImmutable = false;
+    if (packageManagerValue !== undefined) {
+      const match = /^(pnpm|npm|yarn)@/.exec(packageManagerValue);
+      if (!packageManagerPattern.test(packageManagerValue)) {
+        const at = packageManagerValue.indexOf("@");
+        if (at > 0) {
+          const name = packageManagerValue.slice(0, at);
+          const remainder = packageManagerValue.slice(at + 1);
+          if (
+            !["npm", "pnpm", "yarn"].includes(name) &&
+            semverRemainderPattern.test(remainder)
+          ) {
+            failPackageSetup(
+              state,
+              `unsupported packageManager ${packageManagerValue}`,
+            );
+            return { ok: false as const };
+          }
+        }
+        failPackageSetup(
+          state,
+          `invalid packageManager ${packageManagerValue}`,
+        );
+        return { ok: false as const };
+      }
+      const name = match?.[1];
+      if (name !== "pnpm" && name !== "npm" && name !== "yarn") {
+        failPackageSetup(
+          state,
+          `invalid packageManager ${packageManagerValue}`,
+        );
+        return { ok: false as const };
+      }
+      packageManagerName = name;
+      if (name === "yarn") {
+        const majorMatch = /^yarn@(\d+)\./.exec(packageManagerValue);
+        const major = majorMatch?.[1];
+        yarnImmutable = major !== undefined && Number(major) >= 2;
+      }
+    }
+
+    if (lockfile !== null && packageManagerName !== null) {
+      if (lockfile.manager !== packageManagerName) {
+        failPackageSetup(
+          state,
+          `packageManager ${packageManagerName} conflicts with lockfile ${lockfile.file}`,
+        );
+        return { ok: false as const };
+      }
+    }
+    const manager = lockfile?.manager ?? packageManagerName;
+    if (manager === null) {
+      failPackageSetup(state, "no packageManager or lockfile");
+      return { ok: false as const };
+    }
+    return {
+      ok: true as const,
+      setup: { codegen, manager, typecheck, yarnImmutable },
+    };
+  });
+
+const runWorktreeSetup = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  worktree: string,
+  branch: string,
+  setup: PackageSetup,
+): Effect.Effect<boolean, never, R> =>
+  Effect.gen(function* () {
+    if (setup.manager === null) return true;
+    const manager = setup.manager;
+    const remediation = `inspect ${shellQuote(worktree)}, fix `;
+    const failureRemediation = (step: string): string =>
+      `${remediation}${step} and rerun setup inside the worktree, or manually remove the unready worktree and branch ${shellQuote(branch)} before rerunning pnpm dev worktree --create ${shellQuote(branch)}`;
+    const steps: { argv: string[]; enabled: boolean; step: string }[] = [
+      {
+        argv:
+          manager === "pnpm"
+            ? ["install", "--frozen-lockfile"]
+            : manager === "npm"
+              ? ["ci"]
+              : [
+                  "install",
+                  setup.yarnImmutable ? "--immutable" : "--frozen-lockfile",
+                ],
+        enabled: true,
+        step: "install",
+      },
+      { argv: ["run", "codegen"], enabled: setup.codegen, step: "codegen" },
+      {
+        argv: ["run", "typecheck"],
+        enabled: setup.typecheck,
+        step: "typecheck",
+      },
+    ];
+    for (const item of steps) {
+      if (!item.enabled) {
+        info(state, `setup skipped ${item.step}`);
+        continue;
+      }
+      action(state, `setup ${item.step} ${manager}`);
+      const command = [manager, ...item.argv].join(" ");
+      const result = yield* attempt(
+        options.run(manager, item.argv, { cwd: worktree }),
+      );
+      if (!result.ok) {
+        fail(
+          state,
+          `setup ${item.step}: ${command}: ${result.error.message}`,
+          failureRemediation(item.step),
+        );
+        return false;
+      }
+      if (result.value.exitCode !== 0) {
+        fail(
+          state,
+          `setup ${item.step}: ${command} exited ${result.value.exitCode}`,
+          failureRemediation(item.step),
+        );
+        return false;
+      }
+    }
+    return true;
+  });
+
+const readLinkedWorktrees = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  main: string,
+): Effect.Effect<LinkedWorktree[] | null, never, FileSystem.FileSystem | Path.Path | R> =>
+  Effect.gen(function* () {
+    const listArgs = ["worktree", "list", "--porcelain"];
+    const listResult = yield* runGit(options, main, listArgs);
+    if (!listResult.ok || listResult.exitCode !== 0) {
+      reportGitFailure(state, listArgs, listResult);
+      return null;
+    }
+    const entries = parsePorcelain(listResult.stdout);
+    const linked: LinkedWorktree[] = [];
+    for (const entry of entries.slice(1)) {
+      const resolved = yield* canonicalizePath(
+        entry.path,
+        true,
+        options.onCanonicalize,
+      );
+      linked.push({
+        canonicalPath: resolved.path,
+        entry,
+        resolutionIssue: resolved.issue,
+      });
+    }
+    linked.sort((left, right) =>
+      left.canonicalPath < right.canonicalPath
+        ? -1
+        : left.canonicalPath > right.canonicalPath
+          ? 1
+          : 0,
+    );
+    return linked;
+  });
+
+const emitRelinkPlan = (
+  state: AuditState,
+  plan: RelinkWorktreeLinksPlan,
+  entryRemediation: string,
+): void => {
+  for (const absent of plan.absentTargets) {
+    info(state, `link-target ${absent.target} ${absent.dir} absent`);
+  }
+  for (const error of plan.errors) {
+    const failure = formatRelinkFailure(error, entryRemediation);
+    fail(state, failure.line, failure.remediation);
+  }
+};
+
+export const createWorktree = <R = never>(
+  options: WorktreeCreateOptions<R>,
+): Effect.Effect<
+  WorktreeActionResult,
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const state = mutationState();
+    const branch = options.branch;
+
+    const main = yield* resolveMainCheckout(state, options);
+    if (main === null) {
+      return { events: state.events, exitCode: 1 };
+    }
+    const root = yield* resolveRoot(state, options, main);
+    if (state.failures > 0) {
+      return { events: state.events, exitCode: 1 };
+    }
+    if (!(yield* validateBranchSyntax(state, options, root, branch))) {
+      return { events: state.events, exitCode: 1 };
+    }
+    const defaultBranch = yield* resolveDefaultBranch(options, main);
+    if (defaultBranch === null) {
+      fail(
+        state,
+        "default-branch: unknown",
+        `git -C ${shellQuote(main)} remote set-head origin -a`,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+
+    const agentsPath = path.join(main, "AGENTS.md");
+    const agentsRead = yield* attempt(fs.readFileString(agentsPath));
+    let agentsRaw = "";
+    if (agentsRead.ok) {
+      agentsRaw = agentsRead.value;
+    } else if (agentsRead.error.reason._tag !== "NotFound") {
+      failUnreadable(state, `worktree-root: ${agentsPath} unreadable`, agentsPath);
+      return { events: state.events, exitCode: 1 };
+    }
+    const includeResult = yield* parseWorktreeIncludes(agentsRaw, main);
+    if (!includeResult.ok) {
+      fail(
+        state,
+        `include: ${includeResult.value} ${includeResult.reason}`,
+        `fix Worktree include lines in ${shellQuote(agentsPath)}`,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const includes = includeResult.includes;
+
+    info(state, `repository ${main}`);
+    info(state, `default-branch ${defaultBranch}`);
+
+    if (!(yield* fetchDefaultBranch(state, options, main, defaultBranch))) {
+      return { events: state.events, exitCode: 1 };
+    }
+    if (
+      !(yield* mainCheckoutGuard(state, options, main, defaultBranch, true))
+    ) {
+      return { events: state.events, exitCode: 1 };
+    }
+    if (root.ignoreCheckEnabled) {
+      const ignoreArgs = [
+        "check-ignore",
+        "-q",
+        "--",
+        `${root.relativePath}/`,
+      ];
+      const ignoreResult = yield* runGit(options, main, ignoreArgs);
+      if (!ignoreResult.ok || ignoreResult.exitCode > 1) {
+        reportGitFailure(state, ignoreArgs, ignoreResult);
+        return { events: state.events, exitCode: 1 };
+      }
+      if (ignoreResult.exitCode === 1) {
+        fail(
+          state,
+          `worktree-root: ${root.relativePath}/ is not ignored`,
+          `append ${shellSingleQuote(worktreeRootEntry(root.relativePath))} to ${shellQuote(path.join(main, ".gitignore"))}`,
+        );
+        return { events: state.events, exitCode: 1 };
+      }
+    }
+    if (
+      !(yield* verifyBranchAndPathAvailable(
+        state,
+        options,
+        main,
+        root,
+        branch,
+      ))
+    ) {
+      return { events: state.events, exitCode: 1 };
+    }
+
+    const targetPath = path.join(root.canonicalPath, branch);
+    const parents = yield* attempt(
+      fs.makeDirectory(path.dirname(targetPath), { recursive: true }),
+    );
+    if (!parents.ok) {
+      fail(
+        state,
+        `worktree-path: ${targetPath} ${parents.error.message}`,
+        `remove or rename ${shellQuote(targetPath)} before creating the worktree`,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const addArgs = [
+      "worktree",
+      "add",
+      "-b",
+      branch,
+      targetPath,
+      `refs/remotes/origin/${defaultBranch}`,
+    ];
+    action(state, `create-worktree ${targetPath}`);
+    const addResult = yield* runGit(options, main, addArgs);
+    if (!addResult.ok || addResult.exitCode !== 0) {
+      reportGitFailure(state, addArgs, addResult);
+      return { events: state.events, exitCode: 1 };
+    }
+    const copyResult = yield* copyWorktreeIncludes({
+      ...(options.copyOps === undefined ? {} : { copyOps: options.copyOps }),
+      ...(options.onCanonicalize === undefined
+        ? {}
+        : { onCanonicalize: options.onCanonicalize }),
+      cwd: options.cwd,
+      homeDir: options.homeDir,
+      includes,
+      mainCheckout: main,
+      run: options.run,
+      worktreePath: targetPath,
+    });
+    state.events.push(...copyResult.events);
+    if (!copyResult.ok) {
+      state.failures += 1;
+      return { events: state.events, exitCode: 1 };
+    }
+    const setupResult = yield* readPackageSetup(state, options, targetPath);
+    if (!setupResult.ok) {
+      return { events: state.events, exitCode: 1 };
+    }
+    if (
+      !(yield* runWorktreeSetup(
+        state,
+        options,
+        targetPath,
+        branch,
+        setupResult.setup,
+      ))
+    ) {
+      return { events: state.events, exitCode: 1 };
+    }
+    info(state, `worktree ${targetPath} ready`);
+    return { events: state.events, exitCode: state.failures > 0 ? 1 : 0 };
+  });
+
+const emitClassifiedFailure = (
+  state: AuditState,
+  main: string,
+  rootCanonicalPath: string,
+  classification: ClassifiedWorktree,
+  mergedHead?: string,
+): void => {
+  const canonicalPath = classification.canonicalPath;
+  switch (classification.failureReason) {
+    case "head-mismatch": {
+      const actualHead = classification.entry.head ?? "";
+      fail(
+        state,
+        `remove-worktree: head ${actualHead} does not match merged-head ${mergedHead ?? ""}`,
+        "verify the reviewed merge head and rerun with the full merged SHA",
+      );
+      break;
+    }
+    case "missing":
+      fail(
+        state,
+        `worktree ${canonicalPath}: missing`,
+        pruneRemediation(main, canonicalPath, false),
+      );
+      break;
+    case "missing-locked":
+      fail(
+        state,
+        `worktree ${canonicalPath}: missing (locked)`,
+        pruneRemediation(main, canonicalPath, true),
+      );
+      break;
+    case "outside-root":
+      fail(
+        state,
+        `worktree ${canonicalPath}: outside ${rootCanonicalPath}`,
+        `inspect with git -C ${shellQuote(main)} worktree list; move the worktree under ${shellQuote(rootCanonicalPath)} after preserving its work`,
+      );
+      break;
+    case "prunable":
+      fail(
+        state,
+        `worktree ${canonicalPath}: prunable`,
+        pruneRemediation(main, canonicalPath, false),
+      );
+      break;
+    case "prunable-locked":
+      fail(
+        state,
+        `worktree ${canonicalPath}: prunable (locked)`,
+        pruneRemediation(main, canonicalPath, true),
+      );
+      break;
+    case "unreadable":
+      failUnreadable(
+        state,
+        `worktree ${canonicalPath}: unreadable`,
+        canonicalPath,
+      );
+      break;
+    default:
+      break;
+  }
+};
+
+const classifyLinkedWorktree = <R>(
+  state: AuditState,
+  options: WorktreeBaseOptions<R>,
+  main: string,
+  root: ResolvedRoot,
+  item: LinkedWorktree,
+  mode: "apply" | "remove",
+  defaultBranch: null | string,
+  headVerified: boolean,
+): Effect.Effect<
+  ClassifiedWorktree,
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const canonicalPath = item.canonicalPath;
+    const entry = item.entry;
+    const resolutionUnreadable = item.resolutionIssue !== null;
+    const outsideRoot =
+      !resolutionUnreadable &&
+      !isInside(canonicalPath, root.canonicalPath, path);
+    let missing = false;
+    let statUnreadable = false;
+    let nonDirectory = false;
+    if (!resolutionUnreadable && !outsideRoot) {
+      const stat = yield* attempt(fs.lstat(canonicalPath));
+      if (!stat.ok) {
+        if (stat.error.reason._tag === "NotFound") {
+          missing = true;
+        } else {
+          statUnreadable = true;
+        }
+      } else if (stat.value.type !== "Directory") {
+        nonDirectory = true;
+      }
+    }
+    const prunable =
+      !resolutionUnreadable &&
+      !outsideRoot &&
+      !missing &&
+      !statUnreadable &&
+      entry.prunable;
+    const needsStatus = needsWorktreeStatus({
+      defaultBranch,
+      entry,
+      headVerified,
+      locked: entry.locked,
+      missing,
+      mode,
+      nonDirectory,
+      outsideRoot,
+      prunable,
+      resolutionUnreadable,
+      statUnreadable,
+    });
+    let status: null | StatusSummary = null;
+    let statusUnreadable = false;
+    if (needsStatus) {
+      const statusResult = yield* runGit(options, canonicalPath, statusGitArgs);
+      if (!statusResult.ok || statusResult.exitCode !== 0) {
+        statusUnreadable = true;
+      } else {
+        status = parseStatus(statusResult.stdout, path);
+      }
+    }
+    let merged = false;
+    if (mode === "remove") {
+      merged = true;
+    } else if (
+      defaultBranch !== null &&
+      entry.head !== null &&
+      needsStatus &&
+      !statusUnreadable &&
+      status?.tracked === 0 &&
+      status.unrelated === 0 &&
+      !(
+        entry.detached ||
+        (entry.branch ?? "").length === 0
+      )
+    ) {
+      const refs = [
+        `refs/heads/${defaultBranch}`,
+        `refs/remotes/origin/${defaultBranch}`,
+      ];
+      for (const ref of refs) {
+        if (!(yield* refExists(options, main, ref))) continue;
+        const ancestorArgs = [
+          "merge-base",
+          "--is-ancestor",
+          entry.head,
+          ref,
+        ];
+        const ancestor = yield* runGit(options, main, ancestorArgs);
+        if (!ancestor.ok || ancestor.exitCode > 1) {
+          reportGitFailure(state, ancestorArgs, ancestor);
+          break;
+        }
+        if (ancestor.exitCode === 0) {
+          merged = true;
+          break;
+        }
+      }
+    }
+    return classifyWorktree({
+      canonicalPath,
+      defaultBranch,
+      entry,
+      headVerified,
+      locked: entry.locked,
+      merged,
+      missing,
+      mode,
+      nonDirectory,
+      outsideRoot,
+      prunable,
+      resolutionUnreadable,
+      statUnreadable,
+      status,
+      statusUnreadable,
+    });
+  });
+
+export const applyWorktreeRepairs = <R = never>(
+  options: WorktreeBaseOptions<R>,
+): Effect.Effect<
+  WorktreeActionResult,
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const state = mutationState();
+
+    const main = yield* resolveMainCheckout(state, options);
+    if (main === null) {
+      return { events: state.events, exitCode: 1 };
+    }
+    info(state, `repository ${main}`);
+    const defaultBranch = yield* resolveDefaultBranch(options, main);
+    let refsUnavailable = false;
+    let localDefaultExists = false;
+    let remoteDefaultExists = false;
+    if (defaultBranch === null) {
+      fail(
+        state,
+        "default-branch: unknown",
+        `git -C ${shellQuote(main)} remote set-head origin -a`,
+      );
+    } else {
+      info(state, `default-branch ${defaultBranch}`);
+      localDefaultExists = yield* refExists(
+        options,
+        main,
+        `refs/heads/${defaultBranch}`,
+      );
+      remoteDefaultExists = yield* refExists(
+        options,
+        main,
+        `refs/remotes/origin/${defaultBranch}`,
+      );
+      if (!localDefaultExists && !remoteDefaultExists) {
+        refsUnavailable = true;
+        fail(
+          state,
+          `default-branch: ${defaultBranch} refs unavailable`,
+          `git -C ${shellQuote(main)} fetch origin ${shellQuote(defaultBranch)}`,
+        );
+      }
+    }
+    const root = yield* resolveRoot(state, options, main);
+    const rootGuidanceAvailable = root.rootGuidanceAvailable;
+    const rootFailed = !rootGuidanceAvailable;
+
+    const statusResult = yield* runGit(options, main, statusGitArgs);
+    if (!statusResult.ok || statusResult.exitCode !== 0) {
+      reportGitFailure(state, statusGitArgs, statusResult);
+    } else {
+      const status = parseStatus(statusResult.stdout, path);
+      if (status.tracked > 0 || status.unrelated > 0) {
+        fail(
+          state,
+          `main-checkout: ${status.tracked} tracked change(s), ${status.unrelated} unrelated untracked file(s)`,
+          `review with git -C ${shellQuote(main)} status --short; move or commit changes before rerunning`,
+        );
+      } else if (defaultBranch !== null && !refsUnavailable) {
+        const branchResult = yield* runGit(options, main, [
+          "branch",
+          "--show-current",
+        ]);
+        if (!branchResult.ok || branchResult.exitCode !== 0) {
+          reportGitFailure(state, ["branch", "--show-current"], branchResult);
+        } else {
+          const currentBranch = branchResult.stdout.trim();
+          if (currentBranch !== defaultBranch) {
+            yield* switchMainToDefault(
+              state,
+              options,
+              main,
+              defaultBranch,
+              currentBranch,
+            );
+          }
+        }
+      }
+    }
+
+    if (rootGuidanceAvailable && root.ignoreCheckEnabled) {
+      const ignoreArgs = [
+        "check-ignore",
+        "-q",
+        "--",
+        `${root.relativePath}/`,
+      ];
+      const ignoreResult = yield* runGit(options, main, ignoreArgs);
+      if (!ignoreResult.ok || ignoreResult.exitCode > 1) {
+        reportGitFailure(state, ignoreArgs, ignoreResult);
+      } else if (ignoreResult.exitCode === 1) {
+        const gitignorePath = path.join(main, ".gitignore");
+        const entry = worktreeRootEntry(root.relativePath);
+        const read = yield* attempt(fs.readFileString(gitignorePath));
+        let readable = true;
+        let existing = "";
+        if (read.ok) {
+          existing = read.value;
+        } else if (read.error.reason._tag === "NotFound") {
+          existing = "";
+        } else {
+          readable = false;
+          fail(
+            state,
+            `worktree-root: ${gitignorePath} unreadable`,
+            `check permissions on ${shellQuote(gitignorePath)}`,
+          );
+        }
+        if (readable) {
+          action(state, `append-ignore ${entry}`);
+          const written = yield* writeGitignoreEntry({
+            entry,
+            existing,
+            gitignorePath,
+          });
+          if (!written.ok) {
+            fail(
+              state,
+              `worktree-root: ${gitignorePath} unwritable`,
+              `fix permissions on ${shellQuote(gitignorePath)} or append ${entry} to it manually`,
+            );
+          } else {
+            info(state, "tracked-change .gitignore");
+          }
+        }
+      }
+    }
+
+    let linked = yield* readLinkedWorktrees(state, options, main);
+    if (linked === null) {
+      return { events: state.events, exitCode: 1 };
+    }
+    let needsPrune = false;
+    for (const item of linked) {
+      if (item.entry.locked || item.resolutionIssue !== null) continue;
+      const stat = yield* attempt(fs.lstat(item.canonicalPath));
+      if (
+        item.entry.prunable ||
+        (!stat.ok && stat.error.reason._tag === "NotFound")
+      ) {
+        needsPrune = true;
+      }
+    }
+    if (needsPrune) {
+      action(state, "prune-worktrees");
+      const pruneArgs = ["worktree", "prune"];
+      const pruneResult = yield* runGit(options, main, pruneArgs);
+      if (!pruneResult.ok || pruneResult.exitCode !== 0) {
+        reportGitFailure(state, pruneArgs, pruneResult);
+      } else {
+        linked = yield* readLinkedWorktrees(state, options, main);
+        if (linked === null) {
+          return { events: state.events, exitCode: 1 };
+        }
+      }
+    }
+
+    const linkPlan = yield* inspectWorktreeLinks({
+      homeDir: options.homeDir,
+      mainCheckout: main,
+      ...(options.onCanonicalize === undefined
+        ? {}
+        : { onCanonicalize: options.onCanonicalize }),
+      worktreePaths: rootGuidanceAvailable
+        ? linked.map((item) => item.canonicalPath)
+        : [],
+      worktreeRoot: rootGuidanceAvailable ? root.canonicalPath : null,
+    });
+    emitRelinkPlan(
+      state,
+      linkPlan,
+      removalRemediations({
+        branch: "",
+        mainCheckout: main,
+        mode: "apply",
+        path,
+        worktreePath: root.canonicalPath,
+      }).relink,
+    );
+    const blockAll = rootFailed || linkPlan.errors.length > 0;
+
+    const candidates: {
+      classification: ClassifiedWorktree;
+    }[] = [];
+    for (const item of linked) {
+      const classification = yield* classifyLinkedWorktree(
+        state,
+        options,
+        main,
+        root,
+        item,
+        "apply",
+        defaultBranch,
+        true,
+      );
+      if (classification.failureReason !== null) {
+        emitClassifiedFailure(
+          state,
+          main,
+          root.canonicalPath,
+          classification,
+        );
+        continue;
+      }
+      if (classification.skipReason !== null) {
+        info(
+          state,
+          `remove-skip ${classification.canonicalPath} ${classification.skipReason}`,
+        );
+        continue;
+      }
+      candidates.push({ classification });
+    }
+    candidates.sort((left, right) => {
+      const leftPath = left.classification.canonicalPath;
+      const rightPath = right.classification.canonicalPath;
+      return leftPath < rightPath ? -1 : leftPath > rightPath ? 1 : 0;
+    });
+    const reportPlan = yield* planReportMoves({
+      candidates: candidates.map((candidate) => ({
+        canonicalPath: candidate.classification.canonicalPath,
+        reports: candidate.classification.reports,
+      })),
+      mainCheckout: main,
+    });
+    if (!reportPlan.ok) {
+      fail(
+        state,
+        reportPlan.reportsDirectoryFailure.line,
+        reportPlan.reportsDirectoryFailure.remediation,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const reportByCandidate = new Map(
+      reportPlan.byCandidate.map((result) => [result.canonicalPath, result]),
+    );
+    const eligible: { classification: ClassifiedWorktree }[] = [];
+    for (const candidate of candidates) {
+      const result = reportByCandidate.get(candidate.classification.canonicalPath);
+      const failures = result?.failures ?? [];
+      if (failures.length > 0) {
+        for (const failure of failures) {
+          fail(state, failure.line, failure.remediation);
+        }
+        continue;
+      }
+      eligible.push(candidate);
+    }
+    const removable = blockAll ? [] : eligible;
+
+    const removablePaths = new Set(
+      removable.map((item) => item.classification.canonicalPath),
+    );
+    const repairs: RelinkWorktreeAction[] = [];
+    for (const planned of linkPlan.actions) {
+      if (!removablePaths.has(planned.worktreePath)) {
+        repairs.push(planned);
+      }
+    }
+
+    for (const candidate of removable) {
+      const result = reportByCandidate.get(
+        candidate.classification.canonicalPath,
+      );
+      const plan: WorktreeRemovalPlan = {
+        relinkActions: linkPlan.actions.filter(
+          (planned) =>
+            planned.worktreePath === candidate.classification.canonicalPath,
+        ),
+        reportMoves: result?.moves ?? [],
+      };
+      yield* executeWorktreeRemoval({
+        classification: candidate.classification,
+        defaultBranch: defaultBranch ?? "",
+        emit: {
+          action: (line) => action(state, line),
+          fail: (line, remediation) => fail(state, line, remediation),
+          info: (line) => info(state, line),
+        },
+        homeDir: options.homeDir,
+        mainCheckout: main,
+        mode: "apply",
+        plan,
+        run: options.run,
+        worktreeRoot: root.canonicalPath,
+      });
+    }
+
+    for (const planned of repairs) {
+      action(state, `relink ${planned.target} ${planned.entry}`);
+      const applied = yield* applyRelinkAction(planned);
+      if (!applied.ok) {
+        fail(
+          state,
+          `relink ${planned.target} ${planned.entry}: ${applied.message ?? "failed"}`,
+          removalRemediations({
+            branch: "",
+            mainCheckout: main,
+            mode: "apply",
+            path,
+            worktreePath: planned.worktreePath,
+          }).relink,
+        );
+      }
+    }
+
+    return { events: state.events, exitCode: state.failures > 0 ? 1 : 0 };
+  });
+
+export const removeWorktree = <R = never>(
+  options: WorktreeRemoveOptions<R>,
+): Effect.Effect<
+  WorktreeActionResult,
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const state = mutationState();
+    const branch = options.branch;
+    const mergedHead = options.mergedHead;
+    if (!/^[0-9a-f]{40}$/.test(mergedHead)) {
+      fail(
+        state,
+        "remove-worktree: merged-head must be a full 40-character SHA",
+        "pass the reviewed merged commit SHA with --merged-head",
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    if (branch.trim().length === 0) {
+      fail(
+        state,
+        "remove-worktree: branch is required",
+        "pass the branch to remove with --remove <branch> --merged-head <sha>",
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const main = yield* resolveMainCheckout(state, options);
+    if (main === null) {
+      return { events: state.events, exitCode: 1 };
+    }
+    info(state, `repository ${main}`);
+    const defaultBranch = yield* resolveDefaultBranch(options, main);
+    if (defaultBranch === null) {
+      fail(
+        state,
+        "default-branch: unknown",
+        `git -C ${shellQuote(main)} remote set-head origin -a`,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    info(state, `default-branch ${defaultBranch}`);
+    if (branch === defaultBranch) {
+      fail(
+        state,
+        `remove-worktree: ${branch} is the default branch`,
+        "checkout the ticket branch in a linked worktree; never remove the default branch",
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const root = yield* resolveRoot(state, options, main);
+    if (state.failures > 0) {
+      return { events: state.events, exitCode: 1 };
+    }
+
+    const listArgs = ["worktree", "list", "--porcelain"];
+    const listResult = yield* runGit(options, main, listArgs);
+    if (!listResult.ok || listResult.exitCode !== 0) {
+      reportGitFailure(state, listArgs, listResult);
+      return { events: state.events, exitCode: 1 };
+    }
+    const entries = parsePorcelain(listResult.stdout);
+    const matched = entries
+      .slice(1)
+      .find((entry) => entry.branch === branch);
+    if (matched === undefined) {
+      fail(
+        state,
+        `remove-worktree: ${branch} not found`,
+        `inspect with git -C ${shellQuote(main)} worktree list; run pnpm dev worktree --apply to prune stale metadata`,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const resolved = yield* canonicalizePath(
+      matched.path,
+      true,
+      options.onCanonicalize,
+    );
+    const classification = yield* classifyLinkedWorktree(
+      state,
+      options,
+      main,
+      root,
+      {
+        canonicalPath: resolved.path,
+        entry: matched,
+        resolutionIssue: resolved.issue,
+      },
+      "remove",
+      defaultBranch,
+      (matched.head ?? "") === mergedHead,
+    );
+    if (classification.failureReason !== null) {
+      emitClassifiedFailure(
+        state,
+        main,
+        root.canonicalPath,
+        classification,
+        mergedHead,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    if (classification.skipReason !== null) {
+      const canonicalPath = classification.canonicalPath;
+      if (classification.skipReason === "locked") {
+        fail(
+          state,
+          `remove-worktree: ${canonicalPath} locked`,
+          `git -C ${shellQuote(main)} worktree unlock ${shellQuote(canonicalPath)}`,
+        );
+      } else if (classification.skipReason === "dirty") {
+        if (classification.tracked > 0) {
+          fail(
+            state,
+            `remove-worktree: ${canonicalPath} tracked changes present`,
+            `commit or discard changes in ${shellQuote(canonicalPath)} before cleanup`,
+          );
+        } else {
+          fail(
+            state,
+            `remove-worktree: ${canonicalPath} unrelated untracked files present`,
+            `remove or preserve unrelated files in ${shellQuote(canonicalPath)}`,
+          );
+        }
+      }
+      return { events: state.events, exitCode: 1 };
+    }
+
+    const preflight = yield* preflightRemoveWorktree({
+      branch,
+      classification,
+      homeDir: options.homeDir,
+      mainCheckout: main,
+      mergedHead,
+      ...(options.onCanonicalize === undefined
+        ? {}
+        : { onCanonicalize: options.onCanonicalize }),
+    });
+    for (const absent of preflight.absentTargets) {
+      info(state, `link-target ${absent.target} ${absent.dir} absent`);
+    }
+    if (!preflight.ok) {
+      for (const failure of preflight.failures) {
+        fail(state, failure.line, failure.remediation);
+      }
+      return { events: state.events, exitCode: 1 };
+    }
+    const execution = yield* executeWorktreeRemoval({
+      classification,
+      defaultBranch,
+      emit: {
+        action: (line) => action(state, line),
+        fail: (line, remediation) => fail(state, line, remediation),
+        info: (line) => info(state, line),
+      },
+      homeDir: options.homeDir,
+      mainCheckout: main,
+      mergedHead,
+      mode: "remove",
+      plan: preflight.plan,
+      run: options.run,
+      worktreeRoot: root.canonicalPath,
+    });
+    return {
+      events: state.events,
+      exitCode:
+        execution.status === "removed" && state.failures === 0 ? 0 : 1,
     };
   });

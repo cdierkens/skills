@@ -22,6 +22,10 @@ Commands:
   link [--check] [options]   Symlink shipped skills or check installed links
   worktree --check [--target <name>]...
                              Read-only audit of checkout branch, worktree root, and links
+  worktree --create <branch>    Create and prepare a ticket worktree
+  worktree --apply              Repair safe worktree drift
+  worktree --remove <branch> --merged-head <sha>
+                              Remove a verified merged ticket worktree
 
 Link options:
   --check                  Report installed link freshness without changing anything (local only)

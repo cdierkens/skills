@@ -9,6 +9,21 @@ Turn one ticket into an approved behavior and systems plan in `docs/plans/YYYY-M
 
 At every human stop, including missing or unreadable ticket input, declined human decisions, blocked checks, missing audits, and low confidence, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links.
 
+## Start the ticket worktree
+
+Before planning or editing any file, read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. If the current checkout is not already inside the recorded ticket worktree, derive a short-lived branch from the ticket slug, run pnpm dev worktree --create <branch>, and enter the printed worktree path. Stop blocked with remediation if creation fails.
+
+After creating the worktree or replanning, update the ticket body through configured tracker operations with exactly one `## Worktree` section using these literal lines:
+
+- Branch: `<branch>`
+- Path: `<repo-relative-path>`
+- Status: `active`
+- Reviewed head: `none`
+- Cleanup: `none`
+- Updated: `<ISO-8601 UTC timestamp>`
+
+Record the branch and repo-relative path in the plan Ticket section. Run all plan writing, checkers, and reports inside the ticket worktree.
+
 ## Depth check
 
 Keep the flow the same but scale depth. On a small clear ticket with settled behavior, keep the plan compact with settled facts, approach, decisions, and one or few slices. On unclear scope or behavior, use the full grilling rounds and decision tree. Never skip the check or plan approval. A compact plan still includes frontmatter, Ticket, Scope and non-goals, Approach and tradeoffs, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Planning lenses, Slices, Risks and stop points, and Open questions, and still runs the full `plan` checklist.
@@ -64,7 +79,7 @@ date: YYYY-MM-DD
 
 ## Ticket
 
-Link or reference, problem, intended outcome, and done criteria.
+Link or reference, problem, intended outcome, done criteria, ticket worktree branch, and worktree path.
 
 ## Scope and non-goals
 

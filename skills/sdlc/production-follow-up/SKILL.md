@@ -17,6 +17,12 @@ When tracker config provides stage labels, set the ticket stage label to `stage:
 2. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch it through configured operations. Require the release report to have `outcome: "pass"` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits; if the report is missing, failed, low confidence, or has missing audits, stop and name the missing release evidence. Require a stated follow-up window in the release contract; if missing or unknown, stop blocked asking for the window.
 3. Confirm what was released: commit or version, environment, timestamp, flags enabled, and open manual QA or follow-up checklist items in the ticket.
 
+## Worktree cleanup
+
+Production follow-up runs from the main checkout. Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Parse the ticket `## Worktree` record with Branch, Path, Status, Reviewed head, Cleanup, and Updated fields. Skip cleanup with an info line when the record is missing or already `removed`; a malformed record stops with remediation.
+
+If Status is `cleanup-pending`, retry cleanup with `pnpm dev worktree --remove <branch> --merged-head <Reviewed head>` only when `Reviewed head` matches `/^[0-9a-f]{40}$/` and the branch and path are valid; otherwise run `pnpm dev worktree --apply`. On success, update the ticket record with Status `removed`, Cleanup `removed`, and a fresh Updated timestamp, and record the cleanup result in the follow-up report. On failure, keep `cleanup-pending`, update Cleanup with `pending: <one-line evidence>`, record the cleanup failure evidence in the follow-up report, and do not claim cleanup complete.
+
 ## Verify follow-up
 
 1. Run or inspect the post-release checks for the stated follow-up window. Check success signals and health signals from the release contract: error rates, latency, logs, metrics, dashboards, smoke checks, or other named observability.

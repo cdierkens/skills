@@ -1,7 +1,7 @@
 # Personal SDLC
 
 Status: accepted
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 This is the map for Chris's software development lifecycle. It moves one ticket from discovery to production follow-up through small stages. Each stage owns one artifact or state change, adversarial checks sit at the plan, spec, diff, and release boundaries, and human stops sit only where product judgment, authority, manual QA, or risk acceptance is required.
 
@@ -175,7 +175,11 @@ Use discovery when choosing what to work on. A direct ticket skips discovery and
 
 ### Work mechanics
 
-An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch, using an existing or declared-preference isolated worktree, and making local commits at coherent checkpoints through plan, spec, implementation, and review fixes. Never edit the default branch directly. Do not ask the user to approve branch, worktree, or local commit mechanics. Push, PR creation, merge, deploy, publish, destructive actions, public tracker changes, and release actions remain explicit or gated.
+An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch, making local commits at coherent checkpoints through plan, spec, implementation, and review fixes, and using the automatic ticket worktree from plan through validation. Create one ticket worktree at plan start with pnpm dev worktree --create <branch>, keep the main checkout on the default branch, run plan through validation in the worktree, and remove it with pnpm dev worktree --remove after verified release; production follow-up uses pnpm dev worktree --apply for leftover cleanup. Never edit the default branch directly. Do not ask the user to approve branch, worktree, or local commit mechanics. Push, PR creation, merge, deploy, publish, destructive actions, public tracker changes, and release actions remain explicit or gated.
+
+Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main.
+
+Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.
 
 ### Unattended runs
 

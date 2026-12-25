@@ -50,7 +50,11 @@ pnpm dev worktree --check
 pnpm dev validate
 ```
 
-`pnpm dev link` creates one symlink per shipped skill ID in the default `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`) targets. `pnpm dev link --check` is a local-only read-only diagnostic and is not run by `pnpm check` or CI. `pnpm dev worktree --check` is a local-only read-only worktree audit of the main checkout branch and dirt, the `.worktrees/` root or a literal `Worktree root: <relative-path>` override in `AGENTS.md`, linked worktrees, exact `docs/reports/*.report.json` report artifacts, and global shipped-skill links pointing into worktrees. Clean, dirty, locked, and merged worktree state and exact untracked report artifacts are informational and exit 0; off-default main checkout branch, tracked or unrelated dirt, invalid or unignored root, nonstandard, missing, or unreadable worktrees, unreadable link targets or shipped skills, and links into worktrees fail and exit 1. Read errors and usage errors go to stderr. It accepts `--target <name>` and is not run by `pnpm check` or CI. Run `pnpm dev validate` to validate skill files, frontmatter, links, eval scenarios, and script mappings.
+`pnpm dev link` creates one symlink per shipped skill ID in the default `claude` (`~/.claude/skills`) and `agents` (`~/.agents/skills`) targets. `pnpm dev link --check` is a local-only read-only diagnostic and is not run by `pnpm check` or CI. `pnpm dev worktree --check` is a local-only read-only worktree audit of the main checkout branch and dirt, the `.worktrees/` root or a literal `Worktree root: <relative-path>` override in `AGENTS.md`, linked worktrees, exact `docs/reports/*.report.json` report artifacts, and global shipped-skill links pointing into worktrees. Clean, dirty, locked, and merged worktree state and exact untracked report artifacts are informational and exit 0; off-default main checkout branch, tracked or unrelated dirt, invalid or unignored root, nonstandard, missing, or unreadable worktrees, unreadable link targets or shipped skills, and links into worktrees fail and exit 1. Read errors and usage errors go to stderr. It accepts `--target <name>` and is not run by `pnpm check` or CI. `pnpm dev worktree --create <branch>` creates and prepares a ticket worktree under the ignored root, copies gitignored files declared by literal `Worktree include: <relative-path>` lines in `AGENTS.md`, and runs the detected package-manager install, optional `codegen`, and optional `typecheck` baseline. `pnpm dev worktree --apply` repairs safe worktree drift, relinks worktree-bound shipped-skill links, and removes ancestor-merged clean worktrees. `pnpm dev worktree --remove <branch> --merged-head <sha>` removes a verified merged ticket worktree and its local branch after moving exact reports and relinking affected links.
+
+Automatic ticket worktrees run from plan through validation, keep the main checkout on the default branch, and clean up after release. Never run global pnpm dev link from a worktree; global harness links stay on the main checkout and cleanup relinks worktree links from main. Release cleanup runs from the main checkout after verified release and readback; production follow-up runs pnpm dev worktree --apply for leftover cleanup before closing.
+
+Run `pnpm dev validate` to validate skill files, frontmatter, links, eval scenarios, and script mappings.
 
 ## Skills
 
@@ -136,6 +140,9 @@ pnpm dev catalog --check
 pnpm dev link [--target <name>]... [--all-targets] [--project] [--force]
 pnpm dev link --check
 pnpm dev worktree --check [--target <name>]...
+pnpm dev worktree --create <branch>
+pnpm dev worktree --apply
+pnpm dev worktree --remove <branch> --merged-head <sha>
 pnpm docs:diagram
 pnpm docs:dev
 pnpm docs:build

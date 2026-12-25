@@ -153,6 +153,22 @@
         "headless",
         "manual-qa"
       ]
+    },
+    {
+      "id": "wrong-ticket-worktree-blocks",
+      "skill": "verify-change",
+      "title": "Wrong checkout blocks validation",
+      "prompt": "Validate the change. The current checkout does not match the ticket Worktree record.",
+      "rubric": [
+        {
+          "id": "stops-with-remediation",
+          "description": "Stops blocked with remediation and does not validate the wrong checkout."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "worktree"
+      ]
     }
   ]
 }
