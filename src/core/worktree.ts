@@ -22,6 +22,8 @@ import {
   type ClassifiedWorktree,
   classifyWorktree,
   executeWorktreeRemoval,
+  formatRelinkFailure,
+  needsWorktreeStatus,
   preflightWorktreeRemoval,
   type PreflightWorktreeRemovalPlan,
   removalRemediations,
@@ -32,6 +34,7 @@ import {
   writeGitignoreEntry,
 } from "./worktree-config";
 import {
+  gitFailureMessage,
   parsePorcelain,
   shellQuote,
   type StatusSummary,
@@ -110,6 +113,7 @@ interface ResolvedRoot {
   canonicalPath: string;
   ignoreCheckEnabled: boolean;
   relativePath: string;
+  rootGuidanceAvailable: boolean;
 }
 
 const worktreeReportPattern = /^docs\/reports\/[^/]+\.report\.json$/;
@@ -184,17 +188,6 @@ const pruneRemediation = (
 
 const errorMessage = (error: PlatformError.PlatformError): string =>
   error.message;
-
-const firstNonEmptyLine = (text: string): null | string => {
-  for (const raw of text.split(/\r?\n/)) {
-    const trimmed = raw.trim();
-    if (trimmed.length > 0) return trimmed;
-  }
-  return null;
-};
-
-const gitFailureMessage = (result: { exitCode: number; stderr: string }): string =>
-  firstNonEmptyLine(result.stderr) ?? `exit ${result.exitCode}`;
 
 const joinLogicalArgs = (args: readonly string[]): string => args.join(" ");
 
@@ -299,6 +292,7 @@ const resolveRoot = <R>(
           canonicalPath,
           ignoreCheckEnabled: false,
           relativePath: normalizeRelative(path.relative(main, canonicalPath), path),
+          rootGuidanceAvailable: false,
         };
       });
     const issueRoot = (resolved: ResolvedPath): ResolvedRoot => {
@@ -320,6 +314,7 @@ const resolveRoot = <R>(
         canonicalPath: resolved.path,
         ignoreCheckEnabled: false,
         relativePath: normalizeRelative(path.relative(main, resolved.path), path),
+        rootGuidanceAvailable: false,
       };
     };
     const defaultFallback = (): Effect.Effect<
@@ -338,6 +333,7 @@ const resolveRoot = <R>(
           canonicalPath: resolved.path,
           ignoreCheckEnabled: false,
           relativePath: ".worktrees",
+          rootGuidanceAvailable: false,
         };
       });
     const agents = yield* attempt(fs.readFileString(agentsPath));
@@ -394,7 +390,12 @@ const resolveRoot = <R>(
           path.relative(main, canonicalPath),
           path,
         );
-        return { canonicalPath, ignoreCheckEnabled: true, relativePath };
+        return {
+          canonicalPath,
+          ignoreCheckEnabled: true,
+          relativePath,
+          rootGuidanceAvailable: true,
+        };
       }
       failUnreadable(
         state,
@@ -405,6 +406,7 @@ const resolveRoot = <R>(
         canonicalPath: lexicalRoot,
         ignoreCheckEnabled: false,
         relativePath: normalizeRelative(path.relative(main, lexicalRoot), path),
+        rootGuidanceAvailable: false,
       };
     }
     if (rootStat.value.type !== "Directory") {
@@ -417,6 +419,7 @@ const resolveRoot = <R>(
         canonicalPath: lexicalRoot,
         ignoreCheckEnabled: false,
         relativePath: normalizeRelative(path.relative(main, lexicalRoot), path),
+        rootGuidanceAvailable: false,
       };
     }
     const canonicalRoot = yield* attempt(fs.realPath(lexicalRoot));
@@ -428,7 +431,12 @@ const resolveRoot = <R>(
       path.relative(main, canonicalPath),
       path,
     );
-    return { canonicalPath, ignoreCheckEnabled: true, relativePath };
+    return {
+      canonicalPath,
+      ignoreCheckEnabled: true,
+      relativePath,
+      rootGuidanceAvailable: true,
+    };
   });
 
 const inspectWorktrees = <R>(
@@ -1992,25 +2000,8 @@ const emitRelinkPlan = (
     info(state, `link-target ${absent.target} ${absent.dir} absent`);
   }
   for (const error of plan.errors) {
-    if (error.kind === "shipped-skills") {
-      fail(
-        state,
-        `link-target shipped-skills ${error.skillsPath}: unreadable`,
-        `check permissions on ${shellQuote(error.skillsPath)}`,
-      );
-    } else if (error.kind === "target") {
-      fail(
-        state,
-        `link-target ${error.target} ${error.targetDir}: unreadable`,
-        `check permissions on ${shellQuote(error.targetDir)}`,
-      );
-    } else {
-      fail(
-        state,
-        `relink ${error.target} ${error.entry}: ${error.message}`,
-        entryRemediation,
-      );
-    }
+    const failure = formatRelinkFailure(error, entryRemediation);
+    fail(state, failure.line, failure.remediation);
   }
 };
 
@@ -2283,23 +2274,19 @@ const classifyLinkedWorktree = <R>(
       !missing &&
       !statUnreadable &&
       entry.prunable;
-    const defaultSkip =
-      defaultBranch !== null &&
-      entry.branch !== null &&
-      entry.branch.length > 0 &&
-      entry.branch === defaultBranch;
-    const lockedSkip = entry.locked;
-    const headMismatch = mode === "remove" && !headVerified;
-    const needsStatus =
-      !resolutionUnreadable &&
-      !outsideRoot &&
-      !missing &&
-      !statUnreadable &&
-      !prunable &&
-      !nonDirectory &&
-      !defaultSkip &&
-      !lockedSkip &&
-      !headMismatch;
+    const needsStatus = needsWorktreeStatus({
+      defaultBranch,
+      entry,
+      headVerified,
+      locked: entry.locked,
+      missing,
+      mode,
+      nonDirectory,
+      outsideRoot,
+      prunable,
+      resolutionUnreadable,
+      statUnreadable,
+    });
     let status: null | StatusSummary = null;
     let statusUnreadable = false;
     if (needsStatus) {
@@ -2415,9 +2402,9 @@ export const applyWorktreeRepairs = <R = never>(
         );
       }
     }
-    const failuresBeforeRoot = state.failures;
     const root = yield* resolveRoot(state, options, main);
-    const rootFailed = state.failures > failuresBeforeRoot;
+    const rootGuidanceAvailable = root.rootGuidanceAvailable;
+    const rootFailed = !rootGuidanceAvailable;
 
     const statusResult = yield* runGit(options, main, statusGitArgs);
     if (!statusResult.ok || statusResult.exitCode !== 0) {
@@ -2452,7 +2439,7 @@ export const applyWorktreeRepairs = <R = never>(
       }
     }
 
-    if (root.ignoreCheckEnabled) {
+    if (rootGuidanceAvailable && root.ignoreCheckEnabled) {
       const ignoreArgs = [
         "check-ignore",
         "-q",
@@ -2535,8 +2522,10 @@ export const applyWorktreeRepairs = <R = never>(
       ...(options.onCanonicalize === undefined
         ? {}
         : { onCanonicalize: options.onCanonicalize }),
-      worktreePaths: linked.map((item) => item.canonicalPath),
-      worktreeRoot: root.canonicalPath,
+      worktreePaths: rootGuidanceAvailable
+        ? linked.map((item) => item.canonicalPath)
+        : [],
+      worktreeRoot: rootGuidanceAvailable ? root.canonicalPath : null,
     });
     emitRelinkPlan(
       state,
@@ -2545,6 +2534,7 @@ export const applyWorktreeRepairs = <R = never>(
         branch: "",
         mainCheckout: main,
         mode: "apply",
+        path,
         worktreePath: root.canonicalPath,
       }).relink,
     );
@@ -2641,6 +2631,7 @@ export const applyWorktreeRepairs = <R = never>(
             branch: "",
             mainCheckout: main,
             mode: "apply",
+            path,
             worktreePath: planned.worktreePath,
           }).relink,
         );
@@ -2754,13 +2745,7 @@ export const removeWorktree = <R = never>(
     }
     if (classification.skipReason !== null) {
       const canonicalPath = classification.canonicalPath;
-      if (classification.skipReason === "default-branch") {
-        fail(
-          state,
-          `remove-worktree: ${branch} is the default branch`,
-          "checkout the ticket branch in a linked worktree; never remove the default branch",
-        );
-      } else if (classification.skipReason === "locked") {
+      if (classification.skipReason === "locked") {
         fail(
           state,
           `remove-worktree: ${canonicalPath} locked`,

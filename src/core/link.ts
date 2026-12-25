@@ -150,7 +150,7 @@ export interface RelinkWorktreeLinksOptions {
   mainCheckout: string;
   onCanonicalize?: (targetPath: string) => void;
   worktreePaths: readonly string[];
-  worktreeRoot: string;
+  worktreeRoot: null | string;
 }
 
 export interface RelinkWorktreeLinksPlan {
@@ -252,12 +252,15 @@ export function inspectWorktreeLinks(
       options.onCanonicalize,
     );
     const mainCheckout = mainResolved.path;
-    const rootResolved = yield* canonicalizePath(
-      options.worktreeRoot,
-      true,
-      options.onCanonicalize,
-    );
-    const worktreeRoot = rootResolved.path;
+    let worktreeRoot: null | string = null;
+    if (options.worktreeRoot !== null) {
+      const rootResolved = yield* canonicalizePath(
+        options.worktreeRoot,
+        true,
+        options.onCanonicalize,
+      );
+      worktreeRoot = rootResolved.path;
+    }
     const worktreePaths: string[] = [];
     for (const worktreePath of options.worktreePaths) {
       const resolved = yield* canonicalizePath(
@@ -440,7 +443,10 @@ export function inspectWorktreeLinks(
         let worktreePath: null | string = null;
         if (owningWorktree !== undefined) {
           worktreePath = owningWorktree;
-        } else if (containsOrEqual(targetPath, worktreeRoot, path)) {
+        } else if (
+          worktreeRoot !== null &&
+          containsOrEqual(targetPath, worktreeRoot, path)
+        ) {
           worktreePath = worktreeRoot;
         }
         if (worktreePath === null) continue;

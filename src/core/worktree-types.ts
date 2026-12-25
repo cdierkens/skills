@@ -23,6 +23,20 @@ const escapeSingleQuotes = (value: string): string =>
 export const shellQuote = (value: string): string =>
   shellSafePattern.test(value) ? value : `'${escapeSingleQuotes(value)}'`;
 
+export const firstNonEmptyLine = (text: string): null | string => {
+  for (const raw of text.split(/\r?\n/)) {
+    const trimmed = raw.trim();
+    if (trimmed.length > 0) return trimmed;
+  }
+  return null;
+};
+
+export const gitFailureMessage = (result: {
+  exitCode: number;
+  stderr: string;
+}): string =>
+  firstNonEmptyLine(result.stderr) ?? `exit ${result.exitCode}`;
+
 export const parsePorcelain = (stdout: string): WorktreePorcelainEntry[] => {
   const entries: WorktreePorcelainEntry[] = [];
   let current: null | WorktreePorcelainEntry = null;

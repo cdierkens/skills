@@ -134,6 +134,11 @@ export default tseslint.config(
               message:
                 "Use Effect ChildProcess (effect/process) with ChildProcessSpawner provided by NodeServices.layer at the boundary. Do not import node:child_process in application code.",
             },
+            {
+              group: ["node:path", "path"],
+              message:
+                "Use the Effect Path service (Path.Path) inside effects. Do not import node:path in application code.",
+            },
           ],
         },
       ],

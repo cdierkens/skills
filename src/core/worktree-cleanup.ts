@@ -1,10 +1,4 @@
-import {
-  Effect,
-  FileSystem,
-  Path,
-  type PlatformError,
-} from "effect";
-import { join as joinPath } from "node:path";
+import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
 import type { CommandRunner } from "./tracker/types";
 import type { StatusSummary, WorktreePorcelainEntry } from "./worktree-types";
@@ -14,9 +8,10 @@ import {
   inspectWorktreeLinks,
   type RelinkWorktreeAbsent,
   type RelinkWorktreeAction,
+  type RelinkWorktreeError,
   type RelinkWorktreeLinksPlan,
 } from "./link";
-import { parsePorcelain, shellQuote } from "./worktree-types";
+import { gitFailureMessage, parsePorcelain, shellQuote } from "./worktree-types";
 
 export interface ClassifiedWorktree {
   branch: null | string;
@@ -129,9 +124,30 @@ export type PreflightWorktreeRemovalResult =
       plan: PreflightWorktreeRemovalPlan;
     };
 
+export interface PreStatusDecision {
+  failureReason: FailureReason | null;
+  needsStatus: boolean;
+  skipReason: null | SkipReason;
+}
+
+export interface PreStatusInput {
+  defaultBranch: null | string;
+  entry: WorktreePorcelainEntry;
+  headVerified?: boolean;
+  locked?: boolean;
+  missing?: boolean;
+  mode: "apply" | "remove";
+  nonDirectory?: boolean;
+  outsideRoot?: boolean;
+  prunable?: boolean;
+  resolutionUnreadable?: boolean;
+  statUnreadable?: boolean;
+}
+
 export type RemovalRemediationContext = {
   branch: string;
   mainCheckout: string;
+  path: Path.Path;
   worktreePath: string;
 } & (
   | { mergedHead: string; mode: "remove" }
@@ -214,27 +230,24 @@ export function classifyWorktree(
     unrelated,
   });
 
-  if (input.resolutionUnreadable) return failure("unreadable");
-  if (input.outsideRoot) return failure("outside-root");
-  if (input.missing) {
-    return failure(input.locked ? "missing-locked" : "missing");
+  const preStatus = decidePreStatus({
+    defaultBranch: input.defaultBranch,
+    entry: input.entry,
+    headVerified: input.headVerified,
+    locked: input.locked,
+    missing: input.missing,
+    mode: input.mode,
+    nonDirectory: input.nonDirectory,
+    outsideRoot: input.outsideRoot,
+    prunable: input.prunable,
+    resolutionUnreadable: input.resolutionUnreadable,
+    statUnreadable: input.statUnreadable,
+  });
+  if (preStatus.failureReason !== null) {
+    return failure(preStatus.failureReason);
   }
-  if (input.statUnreadable) return failure("unreadable");
-  if (input.prunable) {
-    return failure(input.locked ? "prunable-locked" : "prunable");
-  }
-  if (input.nonDirectory) return failure("unreadable");
-  if (
-    input.defaultBranch !== null &&
-    input.entry.branch !== null &&
-    input.entry.branch.length > 0 &&
-    input.entry.branch === input.defaultBranch
-  ) {
-    return skipped("default-branch");
-  }
-  if (input.locked) return skipped("locked");
-  if (input.mode === "remove" && !input.headVerified) {
-    return failure("head-mismatch");
+  if (preStatus.skipReason !== null) {
+    return skipped(preStatus.skipReason);
   }
   if (input.statusUnreadable) return failure("unreadable");
   const status = input.status ?? { reports: [], tracked: 0, unrelated: 0 };
@@ -262,11 +275,75 @@ export function classifyWorktree(
   };
 }
 
+export function decidePreStatus(input: PreStatusInput): PreStatusDecision {
+  const locked = input.locked ?? false;
+  const headVerified = input.headVerified ?? true;
+  const failure = (failureReason: FailureReason): PreStatusDecision => ({
+    failureReason,
+    needsStatus: false,
+    skipReason: null,
+  });
+  const skip = (skipReason: SkipReason): PreStatusDecision => ({
+    failureReason: null,
+    needsStatus: false,
+    skipReason,
+  });
+  if (input.resolutionUnreadable === true) return failure("unreadable");
+  if (input.outsideRoot === true) return failure("outside-root");
+  if (input.missing === true) {
+    return failure(locked ? "missing-locked" : "missing");
+  }
+  if (input.statUnreadable === true) return failure("unreadable");
+  if (input.prunable === true) {
+    return failure(locked ? "prunable-locked" : "prunable");
+  }
+  if (input.nonDirectory === true) return failure("unreadable");
+  if (
+    input.defaultBranch !== null &&
+    input.entry.branch !== null &&
+    input.entry.branch.length > 0 &&
+    input.entry.branch === input.defaultBranch
+  ) {
+    return skip("default-branch");
+  }
+  if (locked) return skip("locked");
+  if (input.mode === "remove" && !headVerified) {
+    return failure("head-mismatch");
+  }
+  return { failureReason: null, needsStatus: true, skipReason: null };
+}
+
+export function formatRelinkFailure(
+  error: RelinkWorktreeError,
+  remediation: string,
+): WorktreeRemovalFailure {
+  if (error.kind === "shipped-skills") {
+    return {
+      line: `link-target shipped-skills ${error.skillsPath}: unreadable`,
+      remediation: `check permissions on ${shellQuote(error.skillsPath)}`,
+    };
+  }
+  if (error.kind === "target") {
+    return {
+      line: `link-target ${error.target} ${error.targetDir}: unreadable`,
+      remediation: `check permissions on ${shellQuote(error.targetDir)}`,
+    };
+  }
+  return {
+    line: `relink ${error.target} ${error.entry}: ${error.message}`,
+    remediation,
+  };
+}
+
+export function needsWorktreeStatus(input: PreStatusInput): boolean {
+  return decidePreStatus(input).needsStatus;
+}
+
 export function removalRemediations(
   context: RemovalRemediationContext,
 ): RemovalRemediations {
-  const reportMain = `check permissions on ${shellQuote(joinPath(context.mainCheckout, "docs/reports"))}`;
-  const reportWorktree = `check permissions on ${shellQuote(joinPath(context.worktreePath, "docs/reports"))}`;
+  const reportMain = `check permissions on ${shellQuote(context.path.join(context.mainCheckout, "docs/reports"))}`;
+  const reportWorktree = `check permissions on ${shellQuote(context.path.join(context.worktreePath, "docs/reports"))}`;
   const deleteRemediation = `delete or repair branch ${shellQuote(context.branch)} after confirming merge`;
   if (context.mode === "apply") {
     return {
@@ -287,6 +364,9 @@ export function removalRemediations(
   };
 }
 
+const sourceNotRegularRemediation =
+  "replace the source report entry with a regular file or remove it before cleanup";
+
 const bytesEqual = (left: Uint8Array, right: Uint8Array): boolean => {
   if (left.length !== right.length) return false;
   for (let index = 0; index < left.length; index += 1) {
@@ -306,204 +386,6 @@ const attemptEffect = <A, R>(
     Effect.map((value) => ({ ok: true as const, value })),
     Effect.catch((error) => Effect.succeed({ error, ok: false as const })),
   );
-
-const preflightReports = (
-  reports: readonly string[],
-  mainCheckout: string,
-  worktreePath: string,
-): Effect.Effect<
-  {
-    failures: WorktreeRemovalFailure[];
-    reportMoves: WorktreeReportMove[];
-  },
-  never,
-  FileSystem.FileSystem | Path.Path
-> =>
-  Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const mainReports = joinPath(mainCheckout, "docs/reports");
-    const reportMain = `check permissions on ${shellQuote(mainReports)}`;
-    const collisionRemediation = `resolve the conflicting report in ${shellQuote(mainReports)} before cleanup`;
-    const sorted = [...reports].sort((left, right) =>
-      left < right ? -1 : left > right ? 1 : 0,
-    );
-    const failures: WorktreeRemovalFailure[] = [];
-    const reportMoves: WorktreeReportMove[] = [];
-    for (const relativePath of sorted) {
-      const source = joinPath(worktreePath, relativePath);
-      const destination = joinPath(mainCheckout, relativePath);
-      const destinationStat = yield* attemptEffect(fs.lstat(destination));
-      if (!destinationStat.ok) {
-        if (destinationStat.error.reason._tag === "NotFound") {
-          const sourceBytes = yield* attemptEffect(fs.readFile(source));
-          if (!sourceBytes.ok) {
-            failures.push({
-              line: `move-report: ${relativePath} ${sourceBytes.error.message}`,
-              remediation: reportMain,
-            });
-            continue;
-          }
-          reportMoves.push({
-            destination,
-            identical: false,
-            relativePath,
-            source,
-          });
-          continue;
-        }
-        failures.push({
-          line: `move-report: ${relativePath} ${destinationStat.error.message}`,
-          remediation: reportMain,
-        });
-        continue;
-      }
-      if (destinationStat.value.type !== "File") {
-        failures.push({
-          line: `report-collision: ${relativePath}`,
-          remediation: collisionRemediation,
-        });
-        continue;
-      }
-      const sourceBytes = yield* attemptEffect(fs.readFile(source));
-      if (!sourceBytes.ok) {
-        failures.push({
-          line: `move-report: ${relativePath} ${sourceBytes.error.message}`,
-          remediation: reportMain,
-        });
-        continue;
-      }
-      const destinationBytes = yield* attemptEffect(fs.readFile(destination));
-      if (!destinationBytes.ok) {
-        failures.push({
-          line: `move-report: ${relativePath} ${destinationBytes.error.message}`,
-          remediation: reportMain,
-        });
-        continue;
-      }
-      if (!bytesEqual(sourceBytes.value, destinationBytes.value)) {
-        failures.push({
-          line: `report-collision: ${relativePath}`,
-          remediation: collisionRemediation,
-        });
-        continue;
-      }
-      reportMoves.push({
-        destination,
-        identical: true,
-        relativePath,
-        source,
-      });
-    }
-    void path;
-    return { failures, reportMoves };
-  });
-
-export function preflightWorktreeRemoval(
-  input: PreflightWorktreeRemovalInput,
-): Effect.Effect<
-  PreflightWorktreeRemovalResult,
-  never,
-  FileSystem.FileSystem | Path.Path
-> {
-  return Effect.gen(function* () {
-    if (input.mode === "apply") {
-      const reportResult = yield* preflightReports(
-        input.classification.reports,
-        input.mainCheckout,
-        input.classification.canonicalPath,
-      );
-      if (reportResult.failures.length > 0) {
-        return {
-          absentTargets: [],
-          failures: reportResult.failures,
-          ok: false as const,
-        };
-      }
-      return {
-        absentTargets: [],
-        ok: true as const,
-        plan: {
-          relinkActions: input.precomputedLinkPlan.actions.filter(
-            (action) =>
-              action.worktreePath === input.classification.canonicalPath,
-          ),
-          reportMoves: reportResult.reportMoves,
-        },
-      };
-    }
-
-    const remediationContext: RemovalRemediationContext = {
-      branch: input.branch,
-      mainCheckout: input.mainCheckout,
-      mergedHead: input.mergedHead,
-      mode: "remove",
-      worktreePath: input.classification.canonicalPath,
-    };
-    const remediations = removalRemediations(remediationContext);
-    const linkPlan = yield* inspectWorktreeLinks({
-      homeDir: input.homeDir,
-      mainCheckout: input.mainCheckout,
-      ...(input.onCanonicalize === undefined
-        ? {}
-        : { onCanonicalize: input.onCanonicalize }),
-      worktreePaths: [input.classification.canonicalPath],
-      worktreeRoot: input.classification.canonicalPath,
-    });
-    const linkFailures: WorktreeRemovalFailure[] = [];
-    for (const error of linkPlan.errors) {
-      if (error.kind === "shipped-skills") {
-        linkFailures.push({
-          line: `link-target shipped-skills ${shellQuote(error.skillsPath)}: unreadable`,
-          remediation: `check permissions on ${shellQuote(error.skillsPath)}`,
-        });
-      } else if (error.kind === "target") {
-        linkFailures.push({
-          line: `link-target ${error.target} ${shellQuote(error.targetDir)}: unreadable`,
-          remediation: `check permissions on ${shellQuote(error.targetDir)}`,
-        });
-      } else {
-        linkFailures.push({
-          line: `relink ${error.target} ${error.entry}: ${error.message}`,
-          remediation: remediations.relink,
-        });
-      }
-    }
-    const reportResult = yield* preflightReports(
-      input.classification.reports,
-      input.mainCheckout,
-      input.classification.canonicalPath,
-    );
-    if (linkFailures.length > 0 || reportResult.failures.length > 0) {
-      return {
-        absentTargets: linkPlan.absentTargets,
-        failures: [...linkFailures, ...reportResult.failures],
-        ok: false as const,
-      };
-    }
-    return {
-      absentTargets: linkPlan.absentTargets,
-      ok: true as const,
-      plan: {
-        relinkActions: linkPlan.actions,
-        reportMoves: reportResult.reportMoves,
-      },
-    };
-  });
-}
-
-const firstNonEmptyLine = (text: string): null | string => {
-  for (const raw of text.split(/\r?\n/)) {
-    const trimmed = raw.trim();
-    if (trimmed.length > 0) return trimmed;
-  }
-  return null;
-};
-
-const gitFailureMessage = (result: {
-  exitCode: number;
-  stderr: string;
-}): string => firstNonEmptyLine(result.stderr) ?? `exit ${result.exitCode}`;
 
 export function executeWorktreeRemoval<R = never>(
   options: ExecuteWorktreeRemovalOptions<R>,
@@ -528,6 +410,7 @@ export function executeWorktreeRemoval<R = never>(
             branch: options.classification.branch ?? "",
             mainCheckout: options.mainCheckout,
             mode: "apply",
+            path,
             worktreePath: options.classification.canonicalPath,
           }
         : {
@@ -535,6 +418,7 @@ export function executeWorktreeRemoval<R = never>(
             mainCheckout: options.mainCheckout,
             mergedHead: options.mergedHead,
             mode: "remove",
+            path,
             worktreePath: options.classification.canonicalPath,
           };
     const remediations = removalRemediations(remediationContext);
@@ -591,6 +475,19 @@ export function executeWorktreeRemoval<R = never>(
           : 0,
     );
     for (const move of reportMoves) {
+      const sourceStat = yield* attemptEffect(fs.lstat(move.source));
+      if (!sourceStat.ok) {
+        return stopped(
+          `move-report: ${move.relativePath} ${sourceStat.error.message}`,
+          remediations.reportWorktree,
+        );
+      }
+      if (sourceStat.value.type !== "File") {
+        return stopped(
+          `move-report: ${move.relativePath} source is not a regular file`,
+          sourceNotRegularRemediation,
+        );
+      }
       if (move.identical) {
         options.emit.info(`report ${move.relativePath} already present`);
         const removed = yield* attemptEffect(fs.remove(move.source));
@@ -669,7 +566,22 @@ export function executeWorktreeRemoval<R = never>(
 
     const branch = options.classification.branch ?? "";
     options.emit.action(`delete-branch ${branch}`);
-    const deletedBranch = yield* runGit(["branch", "-D", branch]);
+    const expectedHead =
+      options.mode === "remove"
+        ? options.mergedHead
+        : options.classification.entry.head;
+    if (expectedHead === null || !/^[0-9a-f]{40}$/.test(expectedHead)) {
+      return stopped(
+        `delete-branch: ${branch} missing expected head`,
+        "verify the worktree head and rerun pnpm dev worktree --apply",
+      );
+    }
+    const deletedBranch = yield* runGit([
+      "update-ref",
+      "-d",
+      `refs/heads/${branch}`,
+      expectedHead,
+    ]);
     if ("message" in deletedBranch) {
       return stopped(
         `delete-branch: ${branch} ${deletedBranch.message}`,
@@ -704,5 +616,218 @@ export function executeWorktreeRemoval<R = never>(
       changed.pruned = true;
     }
     return { changed, status: "removed" as const };
+  });
+}
+
+export function preflightReports(options: {
+  mainCheckout: string;
+  remediation: { reportMain: string };
+  reports: readonly string[];
+  worktreePath: string;
+}): Effect.Effect<
+  | {
+      failures: WorktreeRemovalFailure[];
+      ok: false;
+    }
+  | {
+      moves: readonly {
+        destination: string;
+        identical: boolean;
+        relativePath: string;
+        source: string;
+      }[];
+      ok: true;
+    },
+  never,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const mainReports = path.join(options.mainCheckout, "docs/reports");
+    const collisionRemediation = `resolve the conflicting report in ${shellQuote(mainReports)} before cleanup`;
+    const sorted = [...options.reports].sort((left, right) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    );
+    const failures: WorktreeRemovalFailure[] = [];
+    const moves: WorktreeReportMove[] = [];
+    for (const relativePath of sorted) {
+      const source = path.join(options.worktreePath, relativePath);
+      const destination = path.join(options.mainCheckout, relativePath);
+      const sourceStat = yield* attemptEffect(fs.lstat(source));
+      if (!sourceStat.ok) {
+        failures.push({
+          line: `move-report: ${relativePath} ${sourceStat.error.message}`,
+          remediation: options.remediation.reportMain,
+        });
+        continue;
+      }
+      if (sourceStat.value.type !== "File") {
+        failures.push({
+          line: `move-report: ${relativePath} source is not a regular file`,
+          remediation: sourceNotRegularRemediation,
+        });
+        continue;
+      }
+      const destinationStat = yield* attemptEffect(fs.lstat(destination));
+      if (!destinationStat.ok) {
+        if (destinationStat.error.reason._tag === "NotFound") {
+          const sourceBytes = yield* attemptEffect(fs.readFile(source));
+          if (!sourceBytes.ok) {
+            failures.push({
+              line: `move-report: ${relativePath} ${sourceBytes.error.message}`,
+              remediation: options.remediation.reportMain,
+            });
+            continue;
+          }
+          moves.push({
+            destination,
+            identical: false,
+            relativePath,
+            source,
+          });
+          continue;
+        }
+        failures.push({
+          line: `move-report: ${relativePath} ${destinationStat.error.message}`,
+          remediation: options.remediation.reportMain,
+        });
+        continue;
+      }
+      if (destinationStat.value.type !== "File") {
+        failures.push({
+          line: `report-collision: ${relativePath}`,
+          remediation: collisionRemediation,
+        });
+        continue;
+      }
+      const sourceBytes = yield* attemptEffect(fs.readFile(source));
+      if (!sourceBytes.ok) {
+        failures.push({
+          line: `move-report: ${relativePath} ${sourceBytes.error.message}`,
+          remediation: options.remediation.reportMain,
+        });
+        continue;
+      }
+      const destinationBytes = yield* attemptEffect(fs.readFile(destination));
+      if (!destinationBytes.ok) {
+        failures.push({
+          line: `move-report: ${relativePath} ${destinationBytes.error.message}`,
+          remediation: options.remediation.reportMain,
+        });
+        continue;
+      }
+      if (!bytesEqual(sourceBytes.value, destinationBytes.value)) {
+        failures.push({
+          line: `report-collision: ${relativePath}`,
+          remediation: collisionRemediation,
+        });
+        continue;
+      }
+      moves.push({
+        destination,
+        identical: true,
+        relativePath,
+        source,
+      });
+    }
+    if (failures.length > 0) {
+      return { failures, ok: false as const };
+    }
+    return { moves, ok: true as const };
+  });
+}
+
+export function preflightWorktreeRemoval(
+  input: PreflightWorktreeRemovalInput,
+): Effect.Effect<
+  PreflightWorktreeRemovalResult,
+  never,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const path = yield* Path.Path;
+    if (input.mode === "apply") {
+      const remediations = removalRemediations({
+        branch: input.classification.branch ?? "",
+        mainCheckout: input.mainCheckout,
+        mode: "apply",
+        path,
+        worktreePath: input.classification.canonicalPath,
+      });
+      const reportResult = yield* preflightReports({
+        mainCheckout: input.mainCheckout,
+        remediation: { reportMain: remediations.reportMain },
+        reports: input.classification.reports,
+        worktreePath: input.classification.canonicalPath,
+      });
+      if (!reportResult.ok) {
+        return {
+          absentTargets: [],
+          failures: reportResult.failures,
+          ok: false as const,
+        };
+      }
+      return {
+        absentTargets: [],
+        ok: true as const,
+        plan: {
+          relinkActions: input.precomputedLinkPlan.actions.filter(
+            (action) =>
+              action.worktreePath === input.classification.canonicalPath,
+          ),
+          reportMoves: [...reportResult.moves],
+        },
+      };
+    }
+
+    const remediations = removalRemediations({
+      branch: input.branch,
+      mainCheckout: input.mainCheckout,
+      mergedHead: input.mergedHead,
+      mode: "remove",
+      path,
+      worktreePath: input.classification.canonicalPath,
+    });
+    const linkPlan = yield* inspectWorktreeLinks({
+      homeDir: input.homeDir,
+      mainCheckout: input.mainCheckout,
+      ...(input.onCanonicalize === undefined
+        ? {}
+        : { onCanonicalize: input.onCanonicalize }),
+      worktreePaths: [input.classification.canonicalPath],
+      worktreeRoot: input.classification.canonicalPath,
+    });
+    const linkFailures = linkPlan.errors.map((error) =>
+      formatRelinkFailure(error, remediations.relink),
+    );
+    const reportResult = yield* preflightReports({
+      mainCheckout: input.mainCheckout,
+      remediation: { reportMain: remediations.reportMain },
+      reports: input.classification.reports,
+      worktreePath: input.classification.canonicalPath,
+    });
+    if (!reportResult.ok) {
+      return {
+        absentTargets: linkPlan.absentTargets,
+        failures: [...linkFailures, ...reportResult.failures],
+        ok: false as const,
+      };
+    }
+    if (linkFailures.length > 0) {
+      return {
+        absentTargets: linkPlan.absentTargets,
+        failures: linkFailures,
+        ok: false as const,
+      };
+    }
+    return {
+      absentTargets: linkPlan.absentTargets,
+      ok: true as const,
+      plan: {
+        relinkActions: linkPlan.actions,
+        reportMoves: [...reportResult.moves],
+      },
+    };
   });
 }

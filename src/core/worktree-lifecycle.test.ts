@@ -43,6 +43,7 @@ import {
   parseWorktreeRootConfig,
   worktreeRootEntry,
 } from "./worktree-config";
+import { shellQuote } from "./worktree-types";
 
 const tempRoots: string[] = [];
 
@@ -64,6 +65,10 @@ interface SetupCall {
   command: string;
   options: CommandOptions | undefined;
 }
+
+type SnapshotEntry =
+  | { contentBytes: Uint8Array; mode: number; type: "file" }
+  | { linkTarget: string; type: "symlink" };
 
 function addSkill(repo: string, id: string): void {
   commitFile(
@@ -104,7 +109,17 @@ function initRepo(options: {
   ignoreWorktrees?: boolean;
   remote?: boolean;
 } = {}): string {
-  const repo = tempDir("chris-skills-lifecycle-repo-");
+  return initRepoIn(tempDir("chris-skills-lifecycle-repo-"), options);
+}
+
+function initRepoIn(
+  repo: string,
+  options: {
+    ignoreWorktrees?: boolean;
+    remote?: boolean;
+  } = {},
+): string {
+  mkdirSync(repo, { recursive: true });
   git(repo, ["init", "-q", "-b", "main"]);
   git(repo, ["config", "user.email", "test@example.com"]);
   git(repo, ["config", "user.name", "Test User"]);
@@ -165,6 +180,23 @@ function normalize(result: {
   };
 }
 
+function originDirectories(repo: string, ref: string): string[] {
+  const directories = new Set<string>();
+  const listing = execFileSync(
+    "git",
+    ["-C", repo, "ls-tree", "-r", "-z", "--name-only", ref],
+    { encoding: "utf8" },
+  );
+  for (const record of listing.split("\0")) {
+    if (record.length === 0) continue;
+    const parts = record.split("/");
+    for (let index = 1; index < parts.length; index += 1) {
+      directories.add(parts.slice(0, index).join("/"));
+    }
+  }
+  return [...directories].sort();
+}
+
 function pushOrigin(repo: string): void {
   git(repo, ["push", "-q", "origin", "main"]);
 }
@@ -202,28 +234,104 @@ function runRemove(
   ).pipe(Effect.map(normalize));
 }
 
-function snapshotTree(root: string): string[] {
-  const lines: string[] = [];
+function snapshotDirectories(
+  root: string,
+  excludeRelative: readonly string[] = [],
+): string[] {
+  const directories: string[] = [];
+  if (!existsSync(root)) return directories;
   const walk = (dir: string): void => {
-    const entries = readdirSync(dir, { withFileTypes: true }).sort((left, right) =>
-      left.name.localeCompare(right.name),
+    const children = readdirSync(dir, { withFileTypes: true }).sort(
+      (left, right) => left.name.localeCompare(right.name),
     );
-    for (const entry of entries) {
-      const full = join(dir, entry.name);
+    for (const child of children) {
+      if (child.name === ".git") continue;
+      const full = join(dir, child.name);
       const relative = full.slice(root.length + 1);
+      if (excludeRelative.includes(relative)) continue;
       const stat = lstatSync(full);
-      if (stat.isSymbolicLink()) {
-        lines.push(`link ${relative} -> ${readlinkSync(full)}`);
-      } else if (stat.isDirectory()) {
-        lines.push(`dir ${relative}`);
+      if (stat.isDirectory()) {
+        directories.push(relative);
         walk(full);
-      } else {
-        lines.push(`file ${relative} ${readFileSync(full).toString("base64")}`);
       }
     }
   };
-  if (existsSync(root)) walk(root);
-  return lines;
+  walk(root);
+  return directories.sort();
+}
+
+function snapshotOriginTree(
+  repo: string,
+  ref: string,
+): Record<string, SnapshotEntry> {
+  const entries: Record<string, SnapshotEntry> = {};
+  const listing = execFileSync(
+    "git",
+    ["-C", repo, "ls-tree", "-r", "-z", ref],
+    { encoding: "utf8" },
+  );
+  for (const record of listing.split("\0")) {
+    if (record.length === 0) continue;
+    const tabIndex = record.indexOf("\t");
+    const metadata = record.slice(0, tabIndex);
+    const relative = record.slice(tabIndex + 1);
+    const [modeText, _type, objectId] = metadata.split(" ");
+    const gitMode = Number.parseInt(modeText ?? "0", 8);
+    if (modeText === "120000") {
+      const target = execFileSync(
+        "git",
+        ["-C", repo, "cat-file", "-p", objectId ?? ""],
+        { encoding: "utf8" },
+      );
+      entries[relative] = { linkTarget: target, type: "symlink" };
+    } else {
+      const bytes = new Uint8Array(
+        execFileSync("git", ["-C", repo, "cat-file", "-p", objectId ?? ""]),
+      );
+      entries[relative] = {
+        contentBytes: bytes,
+        mode: gitMode & 0o777,
+        type: "file",
+      };
+    }
+  }
+  return entries;
+}
+
+function snapshotTree(
+  root: string,
+  excludeRelative: readonly string[] = [],
+): Record<string, SnapshotEntry> {
+  const entries: Record<string, SnapshotEntry> = {};
+  if (!existsSync(root)) return entries;
+  const walk = (dir: string): void => {
+    const children = readdirSync(dir, { withFileTypes: true }).sort(
+      (left, right) => left.name.localeCompare(right.name),
+    );
+    for (const child of children) {
+      if (child.name === ".git") continue;
+      const full = join(dir, child.name);
+      const relative = full.slice(root.length + 1);
+      if (excludeRelative.includes(relative)) continue;
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) {
+        entries[relative] = {
+          linkTarget: readlinkSync(full),
+          type: "symlink",
+        };
+      } else if (stat.isDirectory()) {
+        walk(full);
+      } else {
+        entries[relative] = {
+          contentBytes: new Uint8Array(readFileSync(full)),
+          mode: stat.mode & 0o777,
+          type: "file",
+        };
+      }
+    }
+  };
+  walk(root);
+  return entries;
 }
 
 function tempDir(prefix: string): string {
@@ -879,8 +987,10 @@ describe("removeWorktree", () => {
       const externalDir = tempDir("chris-skills-lifecycle-external-");
       const externalLink = join(claudeDir, "external");
       symlinkSync(externalDir, externalLink, "dir");
+      const failingCalls: (readonly string[])[] = [];
       const failing = makeRunner((command, args) => {
-        if (command === "git" && args.includes("branch") && args.includes("-D")) {
+        if (command === "git") failingCalls.push(args);
+        if (command === "git" && args.includes("update-ref")) {
           return { exitCode: 1, stderr: "branch locked\n", stdout: "" };
         }
         return undefined;
@@ -894,6 +1004,20 @@ describe("removeWorktree", () => {
       );
       expect(result.exitCode).toBe(1);
       expect(result.stderr[0]).toBe("fail delete-branch: feat/release branch locked");
+      expect(
+        failingCalls.some((args) => {
+          const logical = args[0] === "-C" ? args.slice(2) : args;
+          return logical[0] === "branch" && logical[1] === "-D";
+        }),
+      ).toBe(false);
+      expect(failingCalls).toContainEqual([
+        "-C",
+        repo,
+        "update-ref",
+        "-d",
+        "refs/heads/feat/release",
+        head,
+      ]);
       expect(existsSync(worktree)).toBe(false);
       expect(git(repo, ["branch", "--list", "feat/release"]).trim()).toContain(
         "feat/release",
@@ -1297,7 +1421,7 @@ describe("review fixes include copy and setup", () => {
     }),
   );
 
-  it.effect("refuses an escaping symlink inside a declared include directory", () =>
+  it.effect("refuses an escaping symlink inside a declared include directory without writing destinations", () =>
     Effect.gen(function* () {
       const repo = initRepo();
       commitFile(repo, "AGENTS.md", "Worktree include: ignored-dir\n");
@@ -1305,9 +1429,13 @@ describe("review fixes include copy and setup", () => {
       pushOrigin(repo);
       mkdirSync(join(repo, "ignored-dir"), { recursive: true });
       writeFileSync(join(repo, "ignored-dir/ok.txt"), "ok\n", "utf8");
+      chmodSync(join(repo, "ignored-dir/ok.txt"), 0o640);
       const outside = tempDir("chris-skills-lifecycle-outside-link-");
       writeFileSync(join(outside, "secret.txt"), "secret\n", "utf8");
+      chmodSync(join(outside, "secret.txt"), 0o600);
       symlinkSync(join(outside, "secret.txt"), join(repo, "ignored-dir/escape"));
+      const mainBaseline = snapshotTree(repo, [".worktrees"]);
+      const outsideBaseline = snapshotTree(outside);
       const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
       const result = yield* runCreate(repo, homeDir, "feat/demo");
       expect(result.exitCode).toBe(1);
@@ -1316,10 +1444,51 @@ describe("review fixes include copy and setup", () => {
         `remediation: fix Worktree include lines in ${repo}/AGENTS.md`,
       ]);
       expect(result.stdout).toContain("action copy-include ignored-dir");
+      const worktree = join(repo, ".worktrees/feat/demo");
+      expect(snapshotTree(worktree)).toEqual(
+        snapshotOriginTree(repo, "refs/remotes/origin/main"),
+      );
+      expect(snapshotDirectories(worktree)).toEqual(
+        originDirectories(repo, "refs/remotes/origin/main"),
+      );
+      expect(
+        lstatSync(join(worktree, "ignored-dir"), { throwIfNoEntry: false }),
+      ).toBeUndefined();
+      expect(
+        lstatSync(join(worktree, "ignored-dir/ok.txt"), {
+          throwIfNoEntry: false,
+        }),
+      ).toBeUndefined();
+      expect(
+        lstatSync(join(worktree, "ignored-dir/escape"), {
+          throwIfNoEntry: false,
+        }),
+      ).toBeUndefined();
+      expect(snapshotTree(outside)).toEqual(outsideBaseline);
+      expect(snapshotTree(repo, [".worktrees"])).toEqual(mainBaseline);
+      expect(mainBaseline["ignored-dir/ok.txt"]).toEqual({
+        contentBytes: new Uint8Array(Buffer.from("ok\n", "utf8")),
+        mode: 0o640,
+        type: "file",
+      });
+      expect(mainBaseline["ignored-dir/escape"]).toEqual({
+        linkTarget: join(outside, "secret.txt"),
+        type: "symlink",
+      });
+      expect(
+        Object.keys(snapshotTree(worktree)).some((path) =>
+          path.includes("real-config"),
+        ),
+      ).toBe(false);
+      expect(
+        Object.keys(snapshotTree(repo, [".worktrees"])).some((path) =>
+          path.includes("real-config"),
+        ),
+      ).toBe(false);
     }),
   );
 
-  it.effect("refuses destination symlink, existing file, and ancestor symlink", () =>
+  it.effect("refuses destination symlink, existing file, and ancestor symlink without mutation", () =>
     Effect.gen(function* () {
       const homeDir = realpathSync(tempDir("chris-skills-lifecycle-home-"));
       const expectations: readonly {
@@ -1338,6 +1507,7 @@ describe("review fixes include copy and setup", () => {
       ];
       for (const item of expectations) {
         const repo = originWithTrackedEnv(item.kind);
+        const mainBaseline = snapshotTree(repo, [".worktrees"]);
         const result = yield* runCreate(repo, homeDir, "feat/demo");
         expect(result.exitCode).toBe(1);
         expect(result.stderr).toEqual([
@@ -1348,6 +1518,63 @@ describe("review fixes include copy and setup", () => {
           result.stdout.some((line) => line.startsWith("info worktree ")),
         ).toBe(false);
         expect(result.stdout.some((line) => line.startsWith("action setup "))).toBe(false);
+        const worktree = join(repo, ".worktrees/feat/demo");
+        const originTree = snapshotOriginTree(
+          repo,
+          "refs/remotes/origin/main",
+        );
+        expect(snapshotTree(worktree)).toEqual(originTree);
+        expect(snapshotDirectories(worktree)).toEqual(
+          originDirectories(repo, "refs/remotes/origin/main"),
+        );
+        expect(snapshotTree(repo, [".worktrees"])).toEqual(mainBaseline);
+        if (item.kind === "symlink") {
+          expect(lstatSync(join(worktree, ".env")).isSymbolicLink()).toBe(true);
+          expect(readlinkSync(join(worktree, ".env"))).toBe("README.md");
+          const originReadme = originTree["README.md"];
+          expect(originReadme?.type).toBe("file");
+          if (originReadme?.type === "file") {
+            expect(readFileSync(join(worktree, "README.md"))).toEqual(
+              Buffer.from(originReadme.contentBytes),
+            );
+            expect(lstatSync(join(worktree, "README.md")).mode & 0o777).toBe(
+              originReadme.mode,
+            );
+          }
+          expect(readFileSync(join(repo, ".env"), "utf8")).toBe("local\n");
+          expect(mainBaseline[".env"]?.type).toBe("file");
+        } else if (item.kind === "file") {
+          const envStat = lstatSync(join(worktree, ".env"));
+          expect(envStat.isFile()).toBe(true);
+          expect(readFileSync(join(worktree, ".env"), "utf8")).toBe(
+            "origin\n",
+          );
+          const originEnv = originTree[".env"];
+          expect(originEnv?.type).toBe("file");
+          if (originEnv?.type === "file") {
+            expect(envStat.mode & 0o777).toBe(originEnv.mode);
+          }
+          expect(readFileSync(join(repo, ".env"), "utf8")).toBe("local\n");
+          expect(mainBaseline[".env"]).toEqual({
+            contentBytes: new Uint8Array(Buffer.from("local\n", "utf8")),
+            mode: lstatSync(join(repo, ".env")).mode & 0o777,
+            type: "file",
+          });
+        } else {
+          expect(lstatSync(join(worktree, ".config")).isSymbolicLink()).toBe(
+            true,
+          );
+          expect(readlinkSync(join(worktree, ".config"))).toBe("real-config");
+          expect(
+            lstatSync(join(worktree, "real-config"), {
+              throwIfNoEntry: false,
+            }),
+          ).toBeUndefined();
+          expect(readFileSync(join(repo, ".config/file"), "utf8")).toBe(
+            "local\n",
+          );
+          expect(mainBaseline[".config/file"]?.type).toBe("file");
+        }
       }
     }),
   );
@@ -2135,15 +2362,25 @@ describe("review fixes removal and apply safety", () => {
         "feat/remove",
       );
       expect(
-        removeCalls.some((args) => args.includes("branch") && args.includes("-D")),
+        removeCalls.some((args) => {
+          const logical = args[0] === "-C" ? args.slice(2) : args;
+          return logical[0] === "branch" && logical[1] === "-D";
+        }),
       ).toBe(false);
 
       const listRepo = initRepo();
       const listWt = addWorktree(listRepo, "list", "feat/list");
       const listHead = git(listWt, ["rev-parse", "HEAD"]).trim();
       let listDeleted = false;
+      const listCalls: (readonly string[])[] = [];
       const listRunner = makeRunner((command, args) => {
-        if (command === "git" && args.includes("branch") && args.includes("-D")) {
+        if (command === "git") listCalls.push(args);
+        if (
+          command === "git" &&
+          args.includes("update-ref") &&
+          args.includes("-d") &&
+          args.includes("refs/heads/feat/list")
+        ) {
           listDeleted = true;
           return undefined;
         }
@@ -2171,6 +2408,20 @@ describe("review fixes removal and apply safety", () => {
       expect(listFailure.stderr[1]).toBe(
         "remediation: verify git is installed and the checkout is readable",
       );
+      expect(listCalls).toContainEqual([
+        "-C",
+        listRepo,
+        "update-ref",
+        "-d",
+        "refs/heads/feat/list",
+        listHead,
+      ]);
+      expect(
+        listCalls.some((args) => {
+          const logical = args[0] === "-C" ? args.slice(2) : args;
+          return logical[0] === "branch" && logical[1] === "-D";
+        }),
+      ).toBe(false);
       expect(existsSync(listWt)).toBe(false);
       expect(git(listRepo, ["branch", "--list", "feat/list"]).trim()).toBe("");
 
@@ -2178,8 +2429,15 @@ describe("review fixes removal and apply safety", () => {
       const pruneWt = addWorktree(pruneRepo, "prune", "feat/prune");
       const pruneHead = git(pruneWt, ["rev-parse", "HEAD"]).trim();
       let pruneDeleted = false;
+      const pruneCalls: (readonly string[])[] = [];
       const pruneRunner = makeRunner((command, args) => {
-        if (command === "git" && args.includes("branch") && args.includes("-D")) {
+        if (command === "git") pruneCalls.push(args);
+        if (
+          command === "git" &&
+          args.includes("update-ref") &&
+          args.includes("-d") &&
+          args.includes("refs/heads/feat/prune")
+        ) {
           pruneDeleted = true;
           return undefined;
         }
@@ -2221,6 +2479,20 @@ describe("review fixes removal and apply safety", () => {
       );
       expect(existsSync(pruneWt)).toBe(false);
       expect(pruneFailure.stdout).toContain("action prune-worktrees");
+      expect(pruneCalls).toContainEqual([
+        "-C",
+        pruneRepo,
+        "update-ref",
+        "-d",
+        "refs/heads/feat/prune",
+        pruneHead,
+      ]);
+      expect(
+        pruneCalls.some((args) => {
+          const logical = args[0] === "-C" ? args.slice(2) : args;
+          return logical[0] === "branch" && logical[1] === "-D";
+        }),
+      ).toBe(false);
     }),
   );
 
@@ -2483,6 +2755,260 @@ describe("review fixes removal and apply safety", () => {
       expect(
         git(missingRemoveRepo, ["branch", "--list", "feat/release"]).trim(),
       ).toContain("feat/release");
+    }),
+  );
+
+  it.effect("keeps escaped roots unusable for relinks and aborts remove before mutation", () =>
+    Effect.gen(function* () {
+      for (const override of ["..", "../sibling"] as const) {
+        const base = tempDir("chris-skills-lifecycle-escaped-root-");
+        const repo = initRepoIn(join(base, "repo"));
+        addSkill(repo, "alpha");
+        commitFile(repo, "AGENTS.md", `Worktree root: ${override}\n`);
+        const sibling = join(base, "sibling");
+        const externalTarget = join(sibling, "skills/meta/alpha");
+        mkdirSync(externalTarget, { recursive: true });
+        const worktree = addWorktree(repo, "linked", "feat/linked");
+        const homeDir = realpathSync(
+          tempDir("chris-skills-lifecycle-escaped-home-"),
+        );
+        const claudeDir = join(homeDir, ".claude/skills");
+        mkdirSync(claudeDir, { recursive: true });
+        const siblingLink = join(claudeDir, "alpha");
+        symlinkSync(externalTarget, siblingLink, "dir");
+        const agentsDir = join(homeDir, ".agents/skills");
+        mkdirSync(agentsDir, { recursive: true });
+        const linkedTarget = join(worktree, "skills/meta/alpha");
+        const linkedLink = join(agentsDir, "alpha");
+        symlinkSync(linkedTarget, linkedLink, "dir");
+        const mainBaseline = snapshotTree(repo, [".worktrees"]);
+        const result = yield* runApply(repo, homeDir);
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).toContain(
+          "fail worktree-root: Worktree root escapes repository",
+        );
+        expect(
+          result.stdout.some((line) => line.startsWith("action relink")),
+        ).toBe(false);
+        expect(readlinkSync(siblingLink)).toBe(externalTarget);
+        expect(readlinkSync(linkedLink)).toBe(linkedTarget);
+        expect(existsSync(worktree)).toBe(true);
+        expect(
+          git(repo, ["branch", "--list", "feat/linked"]).trim(),
+        ).toContain("feat/linked");
+        expect(snapshotTree(repo, [".worktrees"])).toEqual(mainBaseline);
+        expect(existsSync(externalTarget)).toBe(true);
+
+        const head = git(worktree, ["rev-parse", "HEAD"]).trim();
+        const removeResult = yield* runRemove(
+          repo,
+          homeDir,
+          "feat/linked",
+          head,
+        );
+        expect(removeResult.exitCode).toBe(1);
+        expect(removeResult.stderr).toEqual([
+          "fail worktree-root: Worktree root escapes repository",
+          `remediation: set one 'Worktree root: <repo-relative-path>' line in ${shellQuote(join(repo, "AGENTS.md"))}`,
+        ]);
+        expect(
+          removeResult.stdout.some((line) => line.startsWith("action ")),
+        ).toBe(false);
+        expect(readlinkSync(siblingLink)).toBe(externalTarget);
+        expect(readlinkSync(linkedLink)).toBe(linkedTarget);
+        expect(existsSync(worktree)).toBe(true);
+        expect(
+          git(repo, ["branch", "--list", "feat/linked"]).trim(),
+        ).toContain("feat/linked");
+        expect(snapshotTree(repo, [".worktrees"])).toEqual(mainBaseline);
+      }
+    }),
+  );
+
+  it.effect("repairs an unignored valid root and still relinks root and worktree links", () =>
+    Effect.gen(function* () {
+      const repo = initRepo({ ignoreWorktrees: false });
+      addSkill(repo, "alpha");
+      const homeDir = realpathSync(
+        tempDir("chris-skills-lifecycle-valid-root-home-"),
+      );
+      const worktree = addWorktree(repo, "linked", "feat/linked");
+      writeFileSync(join(worktree, "dirty.txt"), "dirty\n", "utf8");
+      const claudeDir = join(homeDir, ".claude/skills");
+      mkdirSync(claudeDir, { recursive: true });
+      const rootTarget = join(repo, ".worktrees/root-level");
+      const rootLink = join(claudeDir, "alpha");
+      symlinkSync(rootTarget, rootLink, "dir");
+      const agentsDir = join(homeDir, ".agents/skills");
+      mkdirSync(agentsDir, { recursive: true });
+      const worktreeTarget = join(worktree, "skills/meta/alpha");
+      const worktreeLink = join(agentsDir, "alpha");
+      symlinkSync(worktreeTarget, worktreeLink, "dir");
+      const result = yield* runApply(repo, homeDir);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain(
+        "fail main-checkout: 0 tracked change(s), 1 unrelated untracked file(s)",
+      );
+      expect(result.stdout).toContain("action append-ignore /.worktrees/");
+      expect(result.stdout).toContain("info tracked-change .gitignore");
+      expect(readFileSync(join(repo, ".gitignore"), "utf8")).toBe(
+        "/.worktrees/\n",
+      );
+      expect(result.stdout).toContain("action relink claude alpha");
+      expect(result.stdout).toContain("action relink agents alpha");
+      expect(readlinkSync(rootLink)).toBe(join(repo, "skills/meta/alpha"));
+      expect(readlinkSync(worktreeLink)).toBe(
+        join(repo, "skills/meta/alpha"),
+      );
+      expect(result.stdout).toContain(`info remove-skip ${worktree} dirty`);
+      expect(existsSync(worktree)).toBe(true);
+    }),
+  );
+
+  it.effect("formats apply relink failures with raw path lines and quoted remediations", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      addSkill(repo, "alpha");
+      const rawHomeDir = join(
+        tempDir("chris-skills-lifecycle-special-home-"),
+        "home space 'q'",
+      );
+      mkdirSync(rawHomeDir, { recursive: true });
+      const homeDir = realpathSync(rawHomeDir);
+      mkdirSync(join(homeDir, ".claude"), { recursive: true });
+      writeFileSync(join(homeDir, ".claude/skills"), "file\n", "utf8");
+      const result = yield* runApply(repo, homeDir);
+      expect(result.exitCode).toBe(1);
+      const targetDir = join(homeDir, ".claude/skills");
+      expect(result.stderr).toContain(
+        `fail link-target claude ${targetDir}: unreadable`,
+      );
+      expect(result.stderr).toContain(
+        `remediation: check permissions on ${shellQuote(targetDir)}`,
+      );
+      expect(shellQuote(targetDir)).toContain("'");
+    }),
+  );
+
+  it.effect("refuses report-named symlinks through apply and remove without mutation", () =>
+    Effect.gen(function* () {
+      const relativePath = "docs/reports/r.report.json";
+      for (const mode of ["apply", "remove"] as const) {
+        const repo = initRepo();
+        const worktree = addWorktree(repo, "report", "feat/report");
+        const head = git(worktree, ["rev-parse", "HEAD"]).trim();
+        const external = tempDir(
+          `chris-skills-lifecycle-report-${mode}-`,
+        );
+        const target = join(external, "external.report.json");
+        writeFileSync(target, "external\n", "utf8");
+        chmodSync(target, 0o600);
+        mkdirSync(join(worktree, "docs/reports"), { recursive: true });
+        symlinkSync(target, join(worktree, relativePath));
+        const mainBaseline = snapshotTree(repo, [".worktrees"]);
+        const worktreeBaseline = snapshotTree(worktree);
+        const externalBaseline = snapshotTree(external);
+        const homeDir = realpathSync(
+          tempDir("chris-skills-lifecycle-report-home-"),
+        );
+        const result =
+          mode === "apply"
+            ? yield* runApply(repo, homeDir)
+            : yield* runRemove(repo, homeDir, "feat/report", head);
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr[0]).toBe(
+          `fail move-report: ${relativePath} source is not a regular file`,
+        );
+        expect(result.stderr[1]).toBe(
+          "remediation: replace the source report entry with a regular file or remove it before cleanup",
+        );
+        expect(
+          result.stdout.some((line) => line.startsWith("action move-report")),
+        ).toBe(false);
+        expect(
+          result.stdout.some((line) =>
+            line.startsWith("action remove-worktree"),
+          ),
+        ).toBe(false);
+        expect(
+          result.stdout.some((line) =>
+            line.startsWith("action delete-branch"),
+          ),
+        ).toBe(false);
+        expect(snapshotTree(worktree)).toEqual(worktreeBaseline);
+        expect(snapshotTree(repo, [".worktrees"])).toEqual(mainBaseline);
+        expect(snapshotTree(external)).toEqual(externalBaseline);
+        expect(existsSync(join(repo, relativePath))).toBe(false);
+        expect(lstatSync(join(worktree, relativePath)).isSymbolicLink()).toBe(
+          true,
+        );
+        expect(readlinkSync(join(worktree, relativePath))).toBe(target);
+        expect(existsSync(worktree)).toBe(true);
+        expect(
+          git(repo, ["branch", "--list", "feat/report"]).trim(),
+        ).toContain("feat/report");
+      }
+    }),
+  );
+
+  it.effect("refuses an advanced branch at compare-and-delete after the head check", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      const worktree = addWorktree(repo, "race", "feat/race");
+      const head = git(worktree, ["rev-parse", "HEAD"]).trim();
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-race-home-"));
+      const calls: (readonly string[])[] = [];
+      const raceRun = makeRunner((command, args) => {
+        if (command === "git") calls.push(args);
+        if (
+          command === "git" &&
+          args.includes("worktree") &&
+          args.includes("remove")
+        ) {
+          execFileSync(
+            "git",
+            ["-C", worktree, "commit", "--allow-empty", "-qm", "race"],
+            { encoding: "utf8" },
+          );
+        }
+        return undefined;
+      });
+      const result = yield* runRemove(
+        repo,
+        homeDir,
+        "feat/race",
+        head,
+        raceRun,
+      );
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr[0]?.startsWith("fail delete-branch: feat/race ")).toBe(
+        true,
+      );
+      expect(result.stderr[1]).toBe(
+        "remediation: delete or repair branch feat/race after confirming merge",
+      );
+      expect(result.stdout).toContain(`action remove-worktree ${worktree}`);
+      expect(result.stdout).toContain("action delete-branch feat/race");
+      expect(existsSync(worktree)).toBe(false);
+      const advancedHead = git(repo, ["rev-parse", "refs/heads/feat/race"]).trim();
+      expect(advancedHead).not.toBe(head);
+      expect(
+        git(repo, ["branch", "--list", "feat/race"]).trim(),
+      ).toContain("feat/race");
+      expect(calls).toContainEqual([
+        "-C",
+        repo,
+        "update-ref",
+        "-d",
+        "refs/heads/feat/race",
+        head,
+      ]);
+      expect(
+        calls.some((args) => {
+          const logical = args[0] === "-C" ? args.slice(2) : args;
+          return logical[0] === "branch" && logical[1] === "-D";
+        }),
+      ).toBe(false);
     }),
   );
 });

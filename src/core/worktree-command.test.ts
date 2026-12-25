@@ -429,7 +429,8 @@ describe("runWorktreeCommand lifecycle dispatch", () => {
       const worktree = join(main, ".worktrees/feat-demo");
       const head = "a".repeat(40);
       let deleted = false;
-      const run = fakeRunner((command, args) => {
+      const calls: (readonly string[])[] = [];
+      const runBase = fakeRunner((command, args) => {
         if (command !== "git") return undefined;
         if (args.includes("rev-parse")) {
           return { exitCode: 0, stderr: "", stdout: "true\n" };
@@ -451,12 +452,20 @@ describe("runWorktreeCommand lifecycle dispatch", () => {
         if (args.includes("status")) {
           return { exitCode: 0, stderr: "", stdout: "" };
         }
-        if (args.includes("branch") && args.includes("-D")) {
+        if (
+          args.includes("update-ref") &&
+          args.includes("-d") &&
+          args.includes("refs/heads/feat/demo")
+        ) {
           deleted = true;
           return { exitCode: 0, stderr: "", stdout: "" };
         }
         return { exitCode: 0, stderr: "", stdout: "" };
       });
+      const run: CommandRunner<never> = (command, args, options) => {
+        calls.push([command, ...args]);
+        return runBase(command, args, options);
+      };
       const result = yield* live(
         runWorktreeCommand({
           args: ["--remove", "feat/demo", "--merged-head", head],
@@ -471,6 +480,27 @@ describe("runWorktreeCommand lifecycle dispatch", () => {
       expect(result.stdout).toContain("info default-branch main");
       expect(result.stdout).toContain(`action remove-worktree ${worktree}`);
       expect(result.stdout).toContain("action delete-branch feat/demo");
+      expect(
+        calls
+          .map((call) => call.slice(1))
+          .filter((args) => args.includes("update-ref")),
+      ).toEqual([
+        [
+          "-C",
+          main,
+          "update-ref",
+          "-d",
+          "refs/heads/feat/demo",
+          head,
+        ],
+      ]);
+      expect(
+        calls.some((call) => {
+          const args = call.slice(1);
+          const logical = args[0] === "-C" ? args.slice(2) : args;
+          return logical[0] === "branch" && logical[1] === "-D";
+        }),
+      ).toBe(false);
 
       const missingRun = fakeRunner((command, args) => {
         if (command !== "git") return undefined;

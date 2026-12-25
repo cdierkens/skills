@@ -1,8 +1,28 @@
-import { Effect, FileSystem, Path, type PlatformError } from "effect";
+import {
+  Effect,
+  FileSystem,
+  Path,
+  type PlatformError,
+  Random,
+} from "effect";
 
 export interface GitignoreWriteOps {
+  candidate?: (
+    attempt: number,
+    directory: string,
+  ) => Effect.Effect<string, never>;
+  createTempFile?: (
+    directory: string,
+    content: string,
+    mode: number,
+  ) => Effect.Effect<
+    | { alreadyExists?: boolean; message: string; ok: false; }
+    | { ok: true; tempPath: string },
+    never,
+    FileSystem.FileSystem | Path.Path
+  >;
   removeTemp?: (
-    path: string,
+    tempPath: string,
   ) => Effect.Effect<
     { message: string; ok: false } | { ok: true },
     never,
@@ -15,15 +35,6 @@ export interface GitignoreWriteOps {
     { message: string; ok: false } | { ok: true },
     never,
     FileSystem.FileSystem | Path.Path
-  >;
-  writeTemp?: (
-    path: string,
-    content: string,
-    mode: number,
-  ) => Effect.Effect<
-    { message: string; ok: false } | { ok: true },
-    never,
-    FileSystem.FileSystem
   >;
 }
 
@@ -86,10 +97,8 @@ const attempt = <A, R = never>(
     Effect.catch((error) => Effect.succeed({ error, ok: false as const })),
   );
 
-const defaultWriteTemp = (
-  path: string,
-  content: string,
-  mode: number,
+const defaultRemoveTemp = (
+  tempPath: string,
 ): Effect.Effect<
   { message: string; ok: false } | { ok: true },
   never,
@@ -97,13 +106,9 @@ const defaultWriteTemp = (
 > =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const written = yield* attempt(fs.writeFileString(path, content));
-    if (!written.ok) {
-      return { message: written.error.message, ok: false as const };
-    }
-    const changed = yield* attempt(fs.chmod(path, mode));
-    if (!changed.ok) {
-      return { message: changed.error.message, ok: false as const };
+    const removed = yield* attempt(fs.remove(tempPath));
+    if (!removed.ok) {
+      return { message: removed.error.message, ok: false as const };
     }
     return { ok: true as const };
   });
@@ -125,20 +130,77 @@ const defaultRenameTemp = (
     return { ok: true as const };
   });
 
-const defaultRemoveTemp = (
-  path: string,
+const defaultCandidate =
+  (path: Path.Path) =>
+  (
+    _attempt: number,
+    directory: string,
+  ): Effect.Effect<string, never> =>
+    Effect.gen(function* () {
+      const left = yield* Random.nextInt;
+      const right = yield* Random.nextInt;
+      return path.join(
+        directory,
+        `.gitignore-${left.toString(36)}-${right.toString(36)}.tmp`,
+      );
+    });
+
+const defaultCreateTempFile = (
+  ops: GitignoreWriteOps,
+  attemptNumber: number,
+  directory: string,
+  content: string,
+  mode: number,
 ): Effect.Effect<
-  { message: string; ok: false } | { ok: true },
+  | { alreadyExists?: boolean; message: string; ok: false; }
+  | { ok: true; tempPath: string },
   never,
-  FileSystem.FileSystem
+  FileSystem.FileSystem | Path.Path
 > =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const removed = yield* attempt(fs.remove(path));
-    if (!removed.ok) {
-      return { message: removed.error.message, ok: false as const };
+    const path = yield* Path.Path;
+    const candidate = yield* (
+      ops.candidate ?? defaultCandidate(path)
+    )(attemptNumber, directory);
+    const created = yield* Effect.scoped(
+      Effect.gen(function* () {
+        const opened = yield* attempt(
+          fs.open(candidate, { flag: "wx", mode, noFollow: true }),
+        );
+        if (!opened.ok) {
+          if (opened.error.reason._tag === "AlreadyExists") {
+            return {
+              kind: "already-exists" as const,
+              message: opened.error.message,
+            };
+          }
+          return { kind: "error" as const, message: opened.error.message };
+        }
+        const written = yield* attempt(
+          opened.value.writeAll(new TextEncoder().encode(content)),
+        );
+        if (!written.ok) {
+          return { kind: "write-error" as const, message: written.error.message };
+        }
+        return { kind: "ok" as const, tempPath: candidate };
+      }),
+    );
+    if (created.kind === "already-exists") {
+      return {
+        alreadyExists: true,
+        message: created.message,
+        ok: false as const,
+      };
     }
-    return { ok: true as const };
+    if (created.kind === "error") {
+      return { message: created.message, ok: false as const };
+    }
+    if (created.kind === "write-error") {
+      yield* defaultRemoveTemp(candidate);
+      return { message: created.message, ok: false as const };
+    }
+    return { ok: true as const, tempPath: created.tempPath };
   });
 
 export const writeGitignoreEntry = (options: {
@@ -146,7 +208,6 @@ export const writeGitignoreEntry = (options: {
   existing: string;
   gitignorePath: string;
   ops?: GitignoreWriteOps;
-  tempPath?: string;
 }): Effect.Effect<
   WriteGitignoreEntryResult,
   never,
@@ -156,28 +217,48 @@ export const writeGitignoreEntry = (options: {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const content = appendGitignoreEntry(options.existing, options.entry);
-    const tempPath = options.tempPath ?? `${options.gitignorePath}.tmp`;
+    const directory = path.dirname(options.gitignorePath);
+    const ops = options.ops ?? {};
     let mode = 0o644;
     const targetStat = yield* attempt(fs.lstat(options.gitignorePath));
     if (targetStat.ok && targetStat.value.type === "File") {
       mode = targetStat.value.mode & 0o777;
     }
-    void path;
-    const writeTemp = options.ops?.writeTemp ?? defaultWriteTemp;
-    const renameTemp = options.ops?.renameTemp ?? defaultRenameTemp;
-    const removeTemp = options.ops?.removeTemp ?? defaultRemoveTemp;
-    const written = yield* writeTemp(tempPath, content, mode);
-    if (!written.ok) {
-      const removed = yield* removeTemp(tempPath);
+    let created: null | { tempPath: string } = null;
+    for (let attemptNumber = 1; attemptNumber <= 10; attemptNumber += 1) {
+      const result =
+        ops.createTempFile === undefined
+          ? yield* defaultCreateTempFile(
+              ops,
+              attemptNumber,
+              directory,
+              content,
+              mode,
+            )
+          : yield* ops.createTempFile(directory, content, mode);
+      if (result.ok) {
+        created = { tempPath: result.tempPath };
+        break;
+      }
+      if (result.alreadyExists === true) continue;
       return {
-        message: written.message,
+        message: result.message,
         ok: false as const,
-        tempRemoved: removed.ok,
+        tempRemoved: false,
       };
     }
-    const renamed = yield* renameTemp(tempPath, options.gitignorePath);
+    if (created === null) {
+      return {
+        message: "could not create unique temp file",
+        ok: false as const,
+        tempRemoved: false,
+      };
+    }
+    const renameTemp = ops.renameTemp ?? defaultRenameTemp;
+    const renamed = yield* renameTemp(created.tempPath, options.gitignorePath);
     if (!renamed.ok) {
-      const removed = yield* removeTemp(tempPath);
+      const removeTemp = ops.removeTemp ?? defaultRemoveTemp;
+      const removed = yield* removeTemp(created.tempPath);
       return {
         message: renamed.message,
         ok: false as const,
