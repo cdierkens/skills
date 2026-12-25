@@ -24,9 +24,10 @@ import {
   executeWorktreeRemoval,
   formatRelinkFailure,
   needsWorktreeStatus,
-  preflightWorktreeRemoval,
-  type PreflightWorktreeRemovalPlan,
+  planReportMoves,
+  preflightRemoveWorktree,
   removalRemediations,
+  type WorktreeRemovalPlan,
 } from "./worktree-cleanup";
 import {
   parseWorktreeRootConfig,
@@ -2540,9 +2541,8 @@ export const applyWorktreeRepairs = <R = never>(
     );
     const blockAll = rootFailed || linkPlan.errors.length > 0;
 
-    const removable: {
+    const candidates: {
       classification: ClassifiedWorktree;
-      plan: PreflightWorktreeRemovalPlan;
     }[] = [];
     for (const item of linked) {
       const classification = yield* classifyLinkedWorktree(
@@ -2571,26 +2571,44 @@ export const applyWorktreeRepairs = <R = never>(
         );
         continue;
       }
-      const preflight = yield* preflightWorktreeRemoval({
-        classification,
-        homeDir: options.homeDir,
-        mainCheckout: main,
-        mode: "apply",
-        ...(options.onCanonicalize === undefined
-          ? {}
-          : { onCanonicalize: options.onCanonicalize }),
-        precomputedLinkPlan: linkPlan,
-        worktreeRoot: root.canonicalPath,
-      });
-      if (!preflight.ok) {
-        for (const failure of preflight.failures) {
+      candidates.push({ classification });
+    }
+    candidates.sort((left, right) => {
+      const leftPath = left.classification.canonicalPath;
+      const rightPath = right.classification.canonicalPath;
+      return leftPath < rightPath ? -1 : leftPath > rightPath ? 1 : 0;
+    });
+    const reportPlan = yield* planReportMoves({
+      candidates: candidates.map((candidate) => ({
+        canonicalPath: candidate.classification.canonicalPath,
+        reports: candidate.classification.reports,
+      })),
+      mainCheckout: main,
+    });
+    if (!reportPlan.ok) {
+      fail(
+        state,
+        reportPlan.reportsDirectoryFailure.line,
+        reportPlan.reportsDirectoryFailure.remediation,
+      );
+      return { events: state.events, exitCode: 1 };
+    }
+    const reportByCandidate = new Map(
+      reportPlan.byCandidate.map((result) => [result.canonicalPath, result]),
+    );
+    const eligible: { classification: ClassifiedWorktree }[] = [];
+    for (const candidate of candidates) {
+      const result = reportByCandidate.get(candidate.classification.canonicalPath);
+      const failures = result?.failures ?? [];
+      if (failures.length > 0) {
+        for (const failure of failures) {
           fail(state, failure.line, failure.remediation);
         }
         continue;
       }
-      if (blockAll) continue;
-      removable.push({ classification, plan: preflight.plan });
+      eligible.push(candidate);
     }
+    const removable = blockAll ? [] : eligible;
 
     const removablePaths = new Set(
       removable.map((item) => item.classification.canonicalPath),
@@ -2603,6 +2621,16 @@ export const applyWorktreeRepairs = <R = never>(
     }
 
     for (const candidate of removable) {
+      const result = reportByCandidate.get(
+        candidate.classification.canonicalPath,
+      );
+      const plan: WorktreeRemovalPlan = {
+        relinkActions: linkPlan.actions.filter(
+          (planned) =>
+            planned.worktreePath === candidate.classification.canonicalPath,
+        ),
+        reportMoves: result?.moves ?? [],
+      };
       yield* executeWorktreeRemoval({
         classification: candidate.classification,
         defaultBranch: defaultBranch ?? "",
@@ -2614,7 +2642,7 @@ export const applyWorktreeRepairs = <R = never>(
         homeDir: options.homeDir,
         mainCheckout: main,
         mode: "apply",
-        plan: candidate.plan,
+        plan,
         run: options.run,
         worktreeRoot: root.canonicalPath,
       });
@@ -2769,17 +2797,15 @@ export const removeWorktree = <R = never>(
       return { events: state.events, exitCode: 1 };
     }
 
-    const preflight = yield* preflightWorktreeRemoval({
+    const preflight = yield* preflightRemoveWorktree({
       branch,
       classification,
       homeDir: options.homeDir,
       mainCheckout: main,
       mergedHead,
-      mode: "remove",
       ...(options.onCanonicalize === undefined
         ? {}
         : { onCanonicalize: options.onCanonicalize }),
-      worktreeRoot: root.canonicalPath,
     });
     for (const absent of preflight.absentTargets) {
       info(state, `link-target ${absent.target} ${absent.dir} absent`);

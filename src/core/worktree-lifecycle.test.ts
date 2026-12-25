@@ -3012,3 +3012,244 @@ describe("review fixes removal and apply safety", () => {
     }),
   );
 });
+
+
+function setupCommittedSymlinkReportFixture(
+  target: "different" | "identical" | "missing" = "missing",
+  options: { withSkill?: boolean } = {},
+) {
+  const repo = initRepo();
+  if (options.withSkill === true) {
+    addSkill(repo, "alpha");
+    pushOrigin(repo);
+  }
+  const homeDir = realpathSync(
+    tempDir("chris-skills-lifecycle-symlink-report-home-"),
+  );
+  const outsideDir = tempDir("chris-skills-lifecycle-symlink-report-outside-");
+  const worktree = addWorktree(repo, "report", "feat/report");
+  const relativePath = "docs/reports/r.report.json";
+  mkdirSync(dirname(join(worktree, relativePath)), { recursive: true });
+  writeFileSync(join(worktree, relativePath), "worktree\n", "utf8");
+  mkdirSync(join(repo, "docs"), { recursive: true });
+  symlinkSync(outsideDir, join(repo, "docs", "reports"), "dir");
+  git(repo, ["add", "-f", "docs/reports"]);
+  git(repo, ["commit", "-qm", "track symlinked reports directory"]);
+  if (target === "identical") {
+    writeFileSync(join(outsideDir, "r.report.json"), "worktree\n", "utf8");
+  } else if (target === "different") {
+    writeFileSync(join(outsideDir, "r.report.json"), "outside\n", "utf8");
+  }
+  return {
+    head: git(worktree, ["rev-parse", "HEAD"]).trim(),
+    homeDir,
+    outsideDir,
+    relativePath,
+    repo,
+    targetPath: join(outsideDir, "r.report.json"),
+    worktree,
+  };
+}
+
+describe("review 3 report destination safety", () => {
+  it.effect("apply refuses shared report destinations with different bytes", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-shared-diff-home-"));
+      const first = addWorktree(repo, "a", "feat/a");
+      const second = addWorktree(repo, "b", "feat/b");
+      const relativePath = "docs/reports/r.report.json";
+      mkdirSync(dirname(join(first, relativePath)), { recursive: true });
+      mkdirSync(dirname(join(second, relativePath)), { recursive: true });
+      writeFileSync(join(first, relativePath), "A-content\n", "utf8");
+      writeFileSync(join(second, relativePath), "B-content\n", "utf8");
+      const firstBefore = snapshotTree(first);
+      const secondBefore = snapshotTree(second);
+      const mainBefore = snapshotTree(repo, [".worktrees"]);
+      const result = yield* runApply(repo, homeDir);
+      expect(result.exitCode).toBe(1);
+      const collisionLines = result.stderr.filter(
+        (line) =>
+          line === "fail report-collision: docs/reports/r.report.json",
+      );
+      expect(collisionLines).toHaveLength(2);
+      const remediation = `remediation: resolve the conflicting report in ${repo}/docs/reports before cleanup`;
+      expect(
+        result.stderr.filter((line) => line === remediation),
+      ).toHaveLength(2);
+      expect(
+        result.stdout.some((line) => line.startsWith("action move-report")),
+      ).toBe(false);
+      expect(
+        result.stdout.some((line) => line.startsWith("action remove-worktree")),
+      ).toBe(false);
+      expect(
+        result.stdout.some((line) => line.startsWith("action delete-branch")),
+      ).toBe(false);
+      expect(existsSync(join(repo, relativePath))).toBe(false);
+      expect(snapshotTree(first)).toEqual(firstBefore);
+      expect(snapshotTree(second)).toEqual(secondBefore);
+      expect(snapshotTree(repo, [".worktrees"])).toEqual(mainBefore);
+      expect(git(repo, ["branch", "--list", "feat/a"]).trim()).toContain("feat/a");
+      expect(git(repo, ["branch", "--list", "feat/b"]).trim()).toContain("feat/b");
+    }),
+  );
+
+  it.effect("apply moves one shared report and cleans up identical bytes in another", () =>
+    Effect.gen(function* () {
+      const repo = initRepo();
+      const homeDir = realpathSync(tempDir("chris-skills-lifecycle-shared-same-home-"));
+      const first = addWorktree(repo, "a", "feat/a");
+      const second = addWorktree(repo, "b", "feat/b");
+      const relativePath = "docs/reports/r.report.json";
+      mkdirSync(dirname(join(first, relativePath)), { recursive: true });
+      mkdirSync(dirname(join(second, relativePath)), { recursive: true });
+      writeFileSync(join(first, relativePath), "same\n", "utf8");
+      writeFileSync(join(second, relativePath), "same\n", "utf8");
+      const result = yield* runApply(repo, homeDir);
+      expect(result.exitCode).toBe(0);
+      expect(result.stderr).toEqual([]);
+      expect(
+        result.stdout.filter(
+          (line) => line === "action move-report docs/reports/r.report.json",
+        ),
+      ).toHaveLength(1);
+      expect(
+        result.stdout.filter(
+          (line) =>
+            line === "info report docs/reports/r.report.json already present",
+        ),
+      ).toHaveLength(1);
+      expect(readFileSync(join(repo, relativePath), "utf8")).toBe("same\n");
+      expect(existsSync(first)).toBe(false);
+      expect(existsSync(second)).toBe(false);
+      expect(git(repo, ["branch", "--list", "feat/a"]).trim()).toBe("");
+      expect(git(repo, ["branch", "--list", "feat/b"]).trim()).toBe("");
+    }),
+  );
+
+  for (const target of ["missing", "identical", "different"] as const) {
+    for (const mode of ["apply", "remove"] as const) {
+      it.effect(
+        `refuses committed main docs/reports symlinks in ${mode} with ${target} outside target`,
+        () =>
+          Effect.gen(function* () {
+            const fixture = setupCommittedSymlinkReportFixture(target);
+            const outsideBefore = snapshotTree(fixture.outsideDir);
+            const result =
+              mode === "apply"
+                ? yield* runApply(fixture.repo, fixture.homeDir)
+                : yield* runRemove(
+                    fixture.repo,
+                    fixture.homeDir,
+                    "feat/report",
+                    fixture.head,
+                  );
+            const reportsPath = join(fixture.repo, "docs", "reports");
+            expect(result.exitCode).toBe(1);
+            expect(result.stderr).toContain(
+              `fail report-directory: ${shellQuote(reportsPath)} symlink component`,
+            );
+            expect(result.stderr).toContain(
+              `remediation: replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`,
+            );
+            expect(
+              result.stderr.some((line) => line.includes("main-checkout")),
+            ).toBe(false);
+            expect(snapshotTree(fixture.outsideDir)).toEqual(outsideBefore);
+            expect(
+              readFileSync(
+                join(fixture.worktree, fixture.relativePath),
+                "utf8",
+              ),
+            ).toBe("worktree\n");
+            expect(existsSync(fixture.worktree)).toBe(true);
+            expect(
+              git(fixture.repo, ["branch", "--list", "feat/report"]).trim(),
+            ).toContain("feat/report");
+            expect(
+              result.stdout.some((line) =>
+                line.startsWith("action remove-worktree"),
+              ),
+            ).toBe(false);
+          }),
+      );
+    }
+  }
+
+  it.effect("apply aborts globally without relinking when main docs/reports is symlinked", () =>
+    Effect.gen(function* () {
+      const fixture = setupCommittedSymlinkReportFixture("missing", {
+        withSkill: true,
+      });
+      const linkDir = join(fixture.homeDir, ".claude", "skills");
+      mkdirSync(linkDir, { recursive: true });
+      const linkPath = join(linkDir, "alpha");
+      const linkTarget = join(fixture.worktree, "skills/meta/alpha");
+      symlinkSync(linkTarget, linkPath, "dir");
+      const outsideBefore = snapshotTree(fixture.outsideDir);
+      const result = yield* runApply(fixture.repo, fixture.homeDir);
+      const reportsPath = join(fixture.repo, "docs", "reports");
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain(
+        `fail report-directory: ${shellQuote(reportsPath)} symlink component`,
+      );
+      expect(result.stderr).toContain(
+        `remediation: replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`,
+      );
+      expect(
+        result.stderr.some((line) => line.includes("main-checkout")),
+      ).toBe(false);
+      expect(
+        result.stdout.some((line) => line.startsWith("action relink")),
+      ).toBe(false);
+      expect(readlinkSync(linkPath)).toBe(linkTarget);
+      expect(snapshotTree(fixture.outsideDir)).toEqual(outsideBefore);
+      expect(
+        readFileSync(join(fixture.worktree, fixture.relativePath), "utf8"),
+      ).toBe("worktree\n");
+      expect(existsSync(fixture.worktree)).toBe(true);
+      expect(
+        git(fixture.repo, ["branch", "--list", "feat/report"]).trim(),
+      ).toContain("feat/report");
+    }),
+  );
+
+  it.effect("apply and remove canonicalize symlinked main checkout paths before cleanup failure", () =>
+    Effect.gen(function* () {
+      const aliasRoot = tempDir("chris-skills-lifecycle-main-alias-");
+      for (const mode of ["apply", "remove"] as const) {
+        const fixture = setupCommittedSymlinkReportFixture("missing");
+        const mainLink = join(aliasRoot, mode);
+        symlinkSync(fixture.repo, mainLink, "dir");
+        const outsideBefore = snapshotTree(fixture.outsideDir);
+        const result =
+          mode === "apply"
+            ? yield* runApply(mainLink, fixture.homeDir)
+            : yield* runRemove(
+                mainLink,
+                fixture.homeDir,
+                "feat/report",
+                fixture.head,
+              );
+        const reportsPath = join(fixture.repo, "docs", "reports");
+        expect(result.exitCode).toBe(1);
+        expect(result.stdout).toContain(`info repository ${fixture.repo}`);
+        expect(result.stderr).toContain(
+          `fail report-directory: ${shellQuote(reportsPath)} symlink component`,
+        );
+        expect(result.stderr).toContain(
+          `remediation: replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`,
+        );
+        expect(
+          result.stderr.some((line) => line.includes("main-checkout")),
+        ).toBe(false);
+        expect(snapshotTree(fixture.outsideDir)).toEqual(outsideBefore);
+        expect(
+          readFileSync(join(fixture.worktree, fixture.relativePath), "utf8"),
+        ).toBe("worktree\n");
+        expect(existsSync(fixture.worktree)).toBe(true);
+      }
+    }),
+  );
+});

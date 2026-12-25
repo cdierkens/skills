@@ -1,15 +1,15 @@
-import { Effect, FileSystem, Path, type PlatformError } from "effect";
+import { Effect, FileSystem, Option, Path, type PlatformError } from "effect";
 
 import type { CommandRunner } from "./tracker/types";
 import type { StatusSummary, WorktreePorcelainEntry } from "./worktree-types";
 
+import { canonicalizePath, isInside } from "./canonical-path";
 import {
   applyRelinkAction,
   inspectWorktreeLinks,
   type RelinkWorktreeAbsent,
   type RelinkWorktreeAction,
   type RelinkWorktreeError,
-  type RelinkWorktreeLinksPlan,
 } from "./link";
 import { gitFailureMessage, parsePorcelain, shellQuote } from "./worktree-types";
 
@@ -57,7 +57,7 @@ export interface ExecuteWorktreeRemovalCommon<R> {
   emit: ExecuteWorktreeRemovalEmit;
   homeDir: string;
   mainCheckout: string;
-  plan: PreflightWorktreeRemovalPlan;
+  plan: WorktreeRemovalPlan;
   run: CommandRunner<R>;
   worktreeRoot: string;
 }
@@ -96,32 +96,38 @@ export type FailureReason =
   | "prunable-locked"
   | "unreadable";
 
-export type PreflightWorktreeRemovalInput =
-  | (PreflightCommon & {
-      branch: string;
-      mergedHead: string;
-      mode: "remove";
-    })
-  | (PreflightCommon & {
-      mode: "apply";
-      precomputedLinkPlan: RelinkWorktreeLinksPlan;
-    });
+export type PlanReportMovesResult =
+  | {
+      byCandidate: readonly ReportMoveCandidateResult[];
+      mainCheckout: string;
+      ok: true;
+      reportsPath: string;
+    }
+  | {
+      byCandidate: readonly ReportMoveCandidateResult[];
+      ok: false;
+      reportsDirectoryFailure: WorktreeRemovalFailure;
+    };
 
-export interface PreflightWorktreeRemovalPlan {
-  relinkActions: RelinkWorktreeAction[];
-  reportMoves: WorktreeReportMove[];
+export interface PreflightRemoveWorktreeInput {
+  branch: string;
+  classification: ClassifiedWorktree;
+  homeDir: string;
+  mainCheckout: string;
+  mergedHead: string;
+  onCanonicalize?: (targetPath: string) => void;
 }
 
-export type PreflightWorktreeRemovalResult =
+export type PreflightRemoveWorktreeResult =
   | {
       absentTargets: readonly RelinkWorktreeAbsent[];
-      failures: WorktreeRemovalFailure[];
+      failures: readonly WorktreeRemovalFailure[];
       ok: false;
     }
   | {
       absentTargets: readonly RelinkWorktreeAbsent[];
       ok: true;
-      plan: PreflightWorktreeRemovalPlan;
+      plan: WorktreeRemovalPlan;
     };
 
 export interface PreStatusDecision {
@@ -162,6 +168,27 @@ export interface RemovalRemediations {
   reportWorktree: string;
 }
 
+export interface ReportMoveCandidate {
+  canonicalPath: string;
+  reports: readonly string[];
+}
+
+export interface ReportMoveCandidateResult {
+  canonicalPath: string;
+  failures: readonly WorktreeRemovalFailure[];
+  moves: readonly WorktreeReportMove[];
+}
+
+export type ReportsDirectoryReason =
+  | "escapes main checkout"
+  | "not a directory"
+  | "symlink component"
+  | "unreadable";
+
+export type ReportsDirectoryResult =
+  | { mainCheckout: string; ok: true; path: string }
+  | { ok: false; reason: ReportsDirectoryReason; reportPath: string };
+
 export type SkipReason =
   | "default-branch"
   | "detached"
@@ -176,19 +203,16 @@ export interface WorktreeRemovalFailure {
 
 export type WorktreeRemovalMode = "apply" | "remove";
 
+export interface WorktreeRemovalPlan {
+  relinkActions: readonly RelinkWorktreeAction[];
+  reportMoves: readonly WorktreeReportMove[];
+}
+
 export interface WorktreeReportMove {
   destination: string;
   identical: boolean;
   relativePath: string;
   source: string;
-}
-
-interface PreflightCommon {
-  classification: ClassifiedWorktree;
-  homeDir: string;
-  mainCheckout: string;
-  onCanonicalize?: (targetPath: string) => void;
-  worktreeRoot: string;
 }
 
 export function classifyWorktree(
@@ -387,6 +411,21 @@ const attemptEffect = <A, R>(
     Effect.catch((error) => Effect.succeed({ error, ok: false as const })),
   );
 
+interface PendingReportEntry {
+  bytes: Uint8Array;
+  destination: string;
+  destinationExists: boolean;
+  relativePath: string;
+  source: string;
+  state: ReportCandidateState;
+}
+
+interface ReportCandidateState {
+  canonicalPath: string;
+  failures: { failure: WorktreeRemovalFailure; relativePath: string }[];
+  moves: WorktreeReportMove[];
+}
+
 export function executeWorktreeRemoval<R = never>(
   options: ExecuteWorktreeRemovalOptions<R>,
 ): Effect.Effect<
@@ -404,24 +443,6 @@ export function executeWorktreeRemoval<R = never>(
       reports: false,
       worktreeRemoved: false,
     };
-    const remediationContext: RemovalRemediationContext =
-      options.mode === "apply"
-        ? {
-            branch: options.classification.branch ?? "",
-            mainCheckout: options.mainCheckout,
-            mode: "apply",
-            path,
-            worktreePath: options.classification.canonicalPath,
-          }
-        : {
-            branch: options.classification.branch ?? "",
-            mainCheckout: options.mainCheckout,
-            mergedHead: options.mergedHead,
-            mode: "remove",
-            path,
-            worktreePath: options.classification.canonicalPath,
-          };
-    const remediations = removalRemediations(remediationContext);
     const stopped = (
       failureLine: string,
       remediation: string,
@@ -433,6 +454,38 @@ export function executeWorktreeRemoval<R = never>(
         remediation,
         status: "stopped" as const,
       };
+    };
+    const validation = yield* validateReportsDirectory(options.mainCheckout);
+    if (!validation.ok) {
+      return stopped(
+        `report-directory: ${shellQuote(validation.reportPath)} ${validation.reason}`,
+        `replace ${shellQuote(validation.reportPath)} with a real directory inside the main checkout`,
+      );
+    }
+    const canonicalMain = validation.mainCheckout;
+    const mainReports = validation.path;
+    const reportMain = `check permissions on ${shellQuote(mainReports)}`;
+    const collisionRemediation = `resolve the conflicting report in ${shellQuote(mainReports)} before cleanup`;
+    const remediationContext: RemovalRemediationContext =
+      options.mode === "apply"
+        ? {
+            branch: options.classification.branch ?? "",
+            mainCheckout: canonicalMain,
+            mode: "apply",
+            path,
+            worktreePath: options.classification.canonicalPath,
+          }
+        : {
+            branch: options.classification.branch ?? "",
+            mainCheckout: canonicalMain,
+            mergedHead: options.mergedHead,
+            mode: "remove",
+            path,
+            worktreePath: options.classification.canonicalPath,
+          };
+    const remediations = {
+      ...removalRemediations(remediationContext),
+      reportMain,
     };
     const runGit = (
       args: readonly string[],
@@ -475,7 +528,9 @@ export function executeWorktreeRemoval<R = never>(
           : 0,
     );
     for (const move of reportMoves) {
-      const sourceStat = yield* attemptEffect(fs.lstat(move.source));
+      const destination = path.join(canonicalMain, move.relativePath);
+      const source = move.source;
+      const sourceStat = yield* attemptEffect(fs.lstat(source));
       if (!sourceStat.ok) {
         return stopped(
           `move-report: ${move.relativePath} ${sourceStat.error.message}`,
@@ -489,8 +544,47 @@ export function executeWorktreeRemoval<R = never>(
         );
       }
       if (move.identical) {
+        const destinationStat = yield* attemptEffect(fs.lstat(destination));
+        if (!destinationStat.ok) {
+          if (destinationStat.error.reason._tag === "NotFound") {
+            return stopped(
+              `report-collision: ${move.relativePath}`,
+              collisionRemediation,
+            );
+          }
+          return stopped(
+            `move-report: ${move.relativePath} ${destinationStat.error.message}`,
+            remediations.reportMain,
+          );
+        }
+        if (destinationStat.value.type !== "File") {
+          return stopped(
+            `report-collision: ${move.relativePath}`,
+            collisionRemediation,
+          );
+        }
+        const sourceBytes = yield* readFileAllNoFollow(source);
+        if (!sourceBytes.ok) {
+          return stopped(
+            `move-report: ${move.relativePath} ${sourceBytes.message}`,
+            remediations.reportMain,
+          );
+        }
+        const destinationBytes = yield* readFileAllNoFollow(destination);
+        if (!destinationBytes.ok) {
+          return stopped(
+            `move-report: ${move.relativePath} ${destinationBytes.message}`,
+            remediations.reportMain,
+          );
+        }
+        if (!bytesEqual(sourceBytes.bytes, destinationBytes.bytes)) {
+          return stopped(
+            `report-collision: ${move.relativePath}`,
+            collisionRemediation,
+          );
+        }
         options.emit.info(`report ${move.relativePath} already present`);
-        const removed = yield* attemptEffect(fs.remove(move.source));
+        const removed = yield* attemptEffect(fs.remove(source));
         if (!removed.ok) {
           return stopped(
             `move-report: ${move.relativePath} ${removed.error.message}`,
@@ -501,15 +595,15 @@ export function executeWorktreeRemoval<R = never>(
         continue;
       }
       options.emit.action(`move-report ${move.relativePath}`);
-      const sourceBytes = yield* attemptEffect(fs.readFile(move.source));
+      const sourceBytes = yield* readFileAllNoFollow(source);
       if (!sourceBytes.ok) {
         return stopped(
-          `move-report: ${move.relativePath} ${sourceBytes.error.message}`,
+          `move-report: ${move.relativePath} ${sourceBytes.message}`,
           remediations.reportMain,
         );
       }
       const made = yield* attemptEffect(
-        fs.makeDirectory(path.dirname(move.destination), { recursive: true }),
+        fs.makeDirectory(path.dirname(destination), { recursive: true }),
       );
       if (!made.ok) {
         return stopped(
@@ -517,29 +611,126 @@ export function executeWorktreeRemoval<R = never>(
           remediations.reportMain,
         );
       }
-      const written = yield* attemptEffect(
-        fs.writeFile(move.destination, sourceBytes.value),
+      const openedResult = yield* Effect.scoped(
+        Effect.gen(function* () {
+          const opened = yield* attemptEffect(
+            fs.open(destination, {
+              flag: "wx",
+              mode: 0o644,
+              noFollow: true,
+            }),
+          );
+          if (!opened.ok) {
+            if (opened.error.reason._tag === "AlreadyExists") {
+              return { kind: "already-exists" as const };
+            }
+            return {
+              kind: "open-error" as const,
+              message: opened.error.message,
+            };
+          }
+          const written = yield* attemptEffect(
+            opened.value.writeAll(sourceBytes.bytes),
+          );
+          if (!written.ok) {
+            return {
+              kind: "write-error" as const,
+              message: written.error.message,
+            };
+          }
+          return { kind: "ok" as const };
+        }),
       );
-      if (!written.ok) {
+      if (openedResult.kind === "open-error") {
         return stopped(
-          `move-report: ${move.relativePath} ${written.error.message}`,
+          `move-report: ${move.relativePath} ${openedResult.message}`,
           remediations.reportMain,
         );
       }
-      const verified = yield* attemptEffect(fs.readFile(move.destination));
-      if (!verified.ok) {
+      if (openedResult.kind === "write-error") {
+        const cleaned = yield* attemptEffect(fs.remove(destination));
+        const failureLine = cleaned.ok
+          ? `move-report: ${move.relativePath} ${openedResult.message}`
+          : `move-report: ${move.relativePath} ${openedResult.message}; cleanup failed: ${cleaned.error.message}`;
+        return stopped(failureLine, remediations.reportMain);
+      }
+      if (openedResult.kind === "already-exists") {
+        const destinationStat = yield* attemptEffect(fs.lstat(destination));
+        if (!destinationStat.ok) {
+          if (destinationStat.error.reason._tag === "NotFound") {
+            return stopped(
+              `report-collision: ${move.relativePath}`,
+              collisionRemediation,
+            );
+          }
+          return stopped(
+            `move-report: ${move.relativePath} ${destinationStat.error.message}`,
+            remediations.reportMain,
+          );
+        }
+        if (destinationStat.value.type !== "File") {
+          return stopped(
+            `report-collision: ${move.relativePath}`,
+            collisionRemediation,
+          );
+        }
+        const destinationBytes = yield* readFileAllNoFollow(destination);
+        if (!destinationBytes.ok) {
+          return stopped(
+            `move-report: ${move.relativePath} ${destinationBytes.message}`,
+            remediations.reportMain,
+          );
+        }
+        if (!bytesEqual(sourceBytes.bytes, destinationBytes.bytes)) {
+          return stopped(
+            `report-collision: ${move.relativePath}`,
+            collisionRemediation,
+          );
+        }
+        options.emit.info(`report ${move.relativePath} already present`);
+        const removed = yield* attemptEffect(fs.remove(source));
+        if (!removed.ok) {
+          return stopped(
+            `move-report: ${move.relativePath} ${removed.error.message}`,
+            remediations.reportWorktree,
+          );
+        }
+        changed.reports = true;
+        continue;
+      }
+      const verifiedStat = yield* attemptEffect(fs.lstat(destination));
+      if (!verifiedStat.ok) {
+        if (verifiedStat.error.reason._tag === "NotFound") {
+          return stopped(
+            `move-report: ${move.relativePath} verification failed`,
+            remediations.reportMain,
+          );
+        }
         return stopped(
-          `move-report: ${move.relativePath} ${verified.error.message}`,
+          `move-report: ${move.relativePath} ${verifiedStat.error.message}`,
           remediations.reportMain,
         );
       }
-      if (!bytesEqual(sourceBytes.value, verified.value)) {
+      if (verifiedStat.value.type !== "File") {
         return stopped(
           `move-report: ${move.relativePath} verification failed`,
           remediations.reportMain,
         );
       }
-      const removed = yield* attemptEffect(fs.remove(move.source));
+      const verifiedBytes = yield* readFileAllNoFollow(destination);
+      if (!verifiedBytes.ok) {
+        return stopped(
+          `move-report: ${move.relativePath} ${verifiedBytes.message}`,
+          remediations.reportMain,
+        );
+      }
+      if (!bytesEqual(sourceBytes.bytes, verifiedBytes.bytes)) {
+        return stopped(
+          `move-report: ${move.relativePath} verification failed`,
+          remediations.reportMain,
+        );
+      }
+      const removed = yield* attemptEffect(fs.remove(source));
       if (!removed.ok) {
         return stopped(
           `move-report: ${move.relativePath} ${removed.error.message}`,
@@ -619,168 +810,377 @@ export function executeWorktreeRemoval<R = never>(
   });
 }
 
-export function preflightReports(options: {
-  mainCheckout: string;
-  remediation: { reportMain: string };
-  reports: readonly string[];
-  worktreePath: string;
-}): Effect.Effect<
-  | {
-      failures: WorktreeRemovalFailure[];
-      ok: false;
-    }
-  | {
-      moves: readonly {
-        destination: string;
-        identical: boolean;
-        relativePath: string;
-        source: string;
-      }[];
-      ok: true;
-    },
+export function readFileAllNoFollow(
+  filePath: string,
+): Effect.Effect<
+  { bytes: Uint8Array; ok: true } | { message: string; ok: false },
+  never,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.scoped(
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const opened = yield* attemptEffect(
+        fs.open(filePath, { flag: "r", noFollow: true }),
+      );
+      if (!opened.ok) {
+        return { message: opened.error.message, ok: false as const };
+      }
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      while (true) {
+        const chunk = yield* attemptEffect(opened.value.readAlloc(65536));
+        if (!chunk.ok) {
+          return { message: chunk.error.message, ok: false as const };
+        }
+        if (Option.isNone(chunk.value)) break;
+        chunks.push(chunk.value.value);
+        total += chunk.value.value.length;
+      }
+      const bytes = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return { bytes, ok: true as const };
+    }),
+  );
+}
+
+export function validateReportsDirectory(
+  mainCheckout: string,
+): Effect.Effect<
+  ReportsDirectoryResult,
   never,
   FileSystem.FileSystem | Path.Path
 > {
   return Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const mainReports = path.join(options.mainCheckout, "docs/reports");
-    const collisionRemediation = `resolve the conflicting report in ${shellQuote(mainReports)} before cleanup`;
-    const sorted = [...options.reports].sort((left, right) =>
-      left < right ? -1 : left > right ? 1 : 0,
+    const rawReportPath = path.join(
+      path.resolve(mainCheckout),
+      "docs",
+      "reports",
     );
-    const failures: WorktreeRemovalFailure[] = [];
-    const moves: WorktreeReportMove[] = [];
-    for (const relativePath of sorted) {
-      const source = path.join(options.worktreePath, relativePath);
-      const destination = path.join(options.mainCheckout, relativePath);
-      const sourceStat = yield* attemptEffect(fs.lstat(source));
-      if (!sourceStat.ok) {
-        failures.push({
-          line: `move-report: ${relativePath} ${sourceStat.error.message}`,
-          remediation: options.remediation.reportMain,
-        });
-        continue;
-      }
-      if (sourceStat.value.type !== "File") {
-        failures.push({
-          line: `move-report: ${relativePath} source is not a regular file`,
-          remediation: sourceNotRegularRemediation,
-        });
-        continue;
-      }
-      const destinationStat = yield* attemptEffect(fs.lstat(destination));
-      if (!destinationStat.ok) {
-        if (destinationStat.error.reason._tag === "NotFound") {
-          const sourceBytes = yield* attemptEffect(fs.readFile(source));
-          if (!sourceBytes.ok) {
-            failures.push({
-              line: `move-report: ${relativePath} ${sourceBytes.error.message}`,
-              remediation: options.remediation.reportMain,
-            });
-            continue;
-          }
-          moves.push({
-            destination,
-            identical: false,
-            relativePath,
-            source,
-          });
-          continue;
-        }
-        failures.push({
-          line: `move-report: ${relativePath} ${destinationStat.error.message}`,
-          remediation: options.remediation.reportMain,
-        });
-        continue;
-      }
-      if (destinationStat.value.type !== "File") {
-        failures.push({
-          line: `report-collision: ${relativePath}`,
-          remediation: collisionRemediation,
-        });
-        continue;
-      }
-      const sourceBytes = yield* attemptEffect(fs.readFile(source));
-      if (!sourceBytes.ok) {
-        failures.push({
-          line: `move-report: ${relativePath} ${sourceBytes.error.message}`,
-          remediation: options.remediation.reportMain,
-        });
-        continue;
-      }
-      const destinationBytes = yield* attemptEffect(fs.readFile(destination));
-      if (!destinationBytes.ok) {
-        failures.push({
-          line: `move-report: ${relativePath} ${destinationBytes.error.message}`,
-          remediation: options.remediation.reportMain,
-        });
-        continue;
-      }
-      if (!bytesEqual(sourceBytes.value, destinationBytes.value)) {
-        failures.push({
-          line: `report-collision: ${relativePath}`,
-          remediation: collisionRemediation,
-        });
-        continue;
-      }
-      moves.push({
-        destination,
-        identical: true,
-        relativePath,
-        source,
-      });
+    const mainResolved = yield* canonicalizePath(mainCheckout, true);
+    if (mainResolved.issue !== null) {
+      return {
+        ok: false as const,
+        reason: "unreadable" as const,
+        reportPath: rawReportPath,
+      };
     }
-    if (failures.length > 0) {
-      return { failures, ok: false as const };
+    const canonicalMain = mainResolved.path;
+    const mainReports = path.join(canonicalMain, "docs", "reports");
+    const docsPath = path.join(canonicalMain, "docs");
+    const docsStat = yield* attemptEffect(fs.lstat(docsPath));
+    if (!docsStat.ok) {
+      if (docsStat.error.reason._tag === "NotFound") {
+        return {
+          mainCheckout: canonicalMain,
+          ok: true as const,
+          path: mainReports,
+        };
+      }
+      return {
+        ok: false as const,
+        reason: "unreadable" as const,
+        reportPath: mainReports,
+      };
     }
-    return { moves, ok: true as const };
+    if (docsStat.value.type === "SymbolicLink") {
+      return {
+        ok: false as const,
+        reason: "symlink component" as const,
+        reportPath: mainReports,
+      };
+    }
+    if (docsStat.value.type !== "Directory") {
+      return {
+        ok: false as const,
+        reason: "not a directory" as const,
+        reportPath: mainReports,
+      };
+    }
+    const reportsStat = yield* attemptEffect(fs.lstat(mainReports));
+    if (!reportsStat.ok) {
+      if (reportsStat.error.reason._tag === "NotFound") {
+        return {
+          mainCheckout: canonicalMain,
+          ok: true as const,
+          path: mainReports,
+        };
+      }
+      return {
+        ok: false as const,
+        reason: "unreadable" as const,
+        reportPath: mainReports,
+      };
+    }
+    if (reportsStat.value.type === "SymbolicLink") {
+      return {
+        ok: false as const,
+        reason: "symlink component" as const,
+        reportPath: mainReports,
+      };
+    }
+    if (reportsStat.value.type !== "Directory") {
+      return {
+        ok: false as const,
+        reason: "not a directory" as const,
+        reportPath: mainReports,
+      };
+    }
+    const reportsResolved = yield* canonicalizePath(mainReports, true);
+    if (reportsResolved.issue !== null) {
+      return {
+        ok: false as const,
+        reason: "unreadable" as const,
+        reportPath: mainReports,
+      };
+    }
+    if (!isInside(reportsResolved.path, canonicalMain, path)) {
+      return {
+        ok: false as const,
+        reason: "escapes main checkout" as const,
+        reportPath: mainReports,
+      };
+    }
+    return {
+      mainCheckout: canonicalMain,
+      ok: true as const,
+      path: reportsResolved.path,
+    };
   });
 }
 
-export function preflightWorktreeRemoval(
-  input: PreflightWorktreeRemovalInput,
+const compareStrings = (left: string, right: string): number =>
+  left < right ? -1 : left > right ? 1 : 0;
+
+export function planReportMoves(options: {
+  candidates: readonly ReportMoveCandidate[];
+  mainCheckout: string;
+}): Effect.Effect<
+  PlanReportMovesResult,
+  never,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const validation = yield* validateReportsDirectory(options.mainCheckout);
+    if (!validation.ok) {
+      return {
+        byCandidate: [],
+        ok: false as const,
+        reportsDirectoryFailure: {
+          line: `report-directory: ${shellQuote(validation.reportPath)} ${validation.reason}`,
+          remediation: `replace ${shellQuote(validation.reportPath)} with a real directory inside the main checkout`,
+        },
+      };
+    }
+    const canonicalMain = validation.mainCheckout;
+    const mainReports = validation.path;
+    const reportMain = `check permissions on ${shellQuote(mainReports)}`;
+    const collisionRemediation = `resolve the conflicting report in ${shellQuote(mainReports)} before cleanup`;
+    const sortedCandidates = [...options.candidates].sort((left, right) =>
+      compareStrings(left.canonicalPath, right.canonicalPath),
+    );
+    const states: ReportCandidateState[] = sortedCandidates.map(
+      (candidate) => ({
+        canonicalPath: candidate.canonicalPath,
+        failures: [],
+        moves: [],
+      }),
+    );
+    const groups = new Map<string, PendingReportEntry[]>();
+    for (let index = 0; index < sortedCandidates.length; index += 1) {
+      const candidate = sortedCandidates[index];
+      const state = states[index];
+      if (candidate === undefined || state === undefined) continue;
+      const reports = [...candidate.reports].sort(compareStrings);
+      for (const relativePath of reports) {
+        const source = path.join(candidate.canonicalPath, relativePath);
+        const destination = path.join(canonicalMain, relativePath);
+        const sourceStat = yield* attemptEffect(fs.lstat(source));
+        if (!sourceStat.ok) {
+          state.failures.push({
+            failure: {
+              line: `move-report: ${relativePath} ${sourceStat.error.message}`,
+              remediation: reportMain,
+            },
+            relativePath,
+          });
+          continue;
+        }
+        if (sourceStat.value.type !== "File") {
+          state.failures.push({
+            failure: {
+              line: `move-report: ${relativePath} source is not a regular file`,
+              remediation: sourceNotRegularRemediation,
+            },
+            relativePath,
+          });
+          continue;
+        }
+        const destinationStat = yield* attemptEffect(fs.lstat(destination));
+        let destinationExists = false;
+        if (!destinationStat.ok) {
+          if (destinationStat.error.reason._tag !== "NotFound") {
+            state.failures.push({
+              failure: {
+                line: `move-report: ${relativePath} ${destinationStat.error.message}`,
+                remediation: reportMain,
+              },
+              relativePath,
+            });
+            continue;
+          }
+        } else {
+          if (destinationStat.value.type !== "File") {
+            state.failures.push({
+              failure: {
+                line: `report-collision: ${relativePath}`,
+                remediation: collisionRemediation,
+              },
+              relativePath,
+            });
+            continue;
+          }
+          destinationExists = true;
+        }
+        const sourceBytes = yield* readFileAllNoFollow(source);
+        if (!sourceBytes.ok) {
+          state.failures.push({
+            failure: {
+              line: `move-report: ${relativePath} ${sourceBytes.message}`,
+              remediation: reportMain,
+            },
+            relativePath,
+          });
+          continue;
+        }
+        if (destinationExists) {
+          const destinationBytes = yield* readFileAllNoFollow(destination);
+          if (!destinationBytes.ok) {
+            state.failures.push({
+              failure: {
+                line: `move-report: ${relativePath} ${destinationBytes.message}`,
+                remediation: reportMain,
+              },
+              relativePath,
+            });
+            continue;
+          }
+          if (!bytesEqual(sourceBytes.bytes, destinationBytes.bytes)) {
+            state.failures.push({
+              failure: {
+                line: `report-collision: ${relativePath}`,
+                remediation: collisionRemediation,
+              },
+              relativePath,
+            });
+            continue;
+          }
+        }
+        const entry: PendingReportEntry = {
+          bytes: sourceBytes.bytes,
+          destination,
+          destinationExists,
+          relativePath,
+          source,
+          state,
+        };
+        const existingGroup = groups.get(relativePath);
+        if (existingGroup === undefined) {
+          groups.set(relativePath, [entry]);
+        } else {
+          existingGroup.push(entry);
+        }
+      }
+    }
+    const collisionGroups = new Set<string>();
+    for (const [relativePath, entries] of groups) {
+      const first = entries[0];
+      if (first === undefined) continue;
+      if (entries.some((entry) => !bytesEqual(first.bytes, entry.bytes))) {
+        collisionGroups.add(relativePath);
+        for (const entry of entries) {
+          entry.state.failures.push({
+            failure: {
+              line: `report-collision: ${relativePath}`,
+              remediation: collisionRemediation,
+            },
+            relativePath,
+          });
+        }
+      }
+    }
+    for (const [relativePath, entries] of groups) {
+      if (collisionGroups.has(relativePath)) continue;
+      const eligible = entries.filter(
+        (entry) => entry.state.failures.length === 0,
+      );
+      const existing = eligible.filter((entry) => entry.destinationExists);
+      existing.sort((left, right) =>
+        compareStrings(left.state.canonicalPath, right.state.canonicalPath),
+      );
+      for (const entry of existing) {
+        entry.state.moves.push({
+          destination: entry.destination,
+          identical: true,
+          relativePath,
+          source: entry.source,
+        });
+      }
+      const missing = eligible
+        .filter((entry) => !entry.destinationExists)
+        .sort((left, right) =>
+          compareStrings(left.state.canonicalPath, right.state.canonicalPath),
+        );
+      for (let index = 0; index < missing.length; index += 1) {
+        const entry = missing[index];
+        if (entry === undefined) continue;
+        entry.state.moves.push({
+          destination: entry.destination,
+          identical: index !== 0,
+          relativePath,
+          source: entry.source,
+        });
+      }
+    }
+    const byCandidate: ReportMoveCandidateResult[] = states.map((state) => {
+      const failures = [...state.failures].sort((left, right) =>
+        compareStrings(left.relativePath, right.relativePath),
+      );
+      const moves = [...state.moves].sort((left, right) =>
+        compareStrings(left.relativePath, right.relativePath),
+      );
+      return {
+        canonicalPath: state.canonicalPath,
+        failures: failures.map((item) => item.failure),
+        moves,
+      };
+    });
+    return {
+      byCandidate,
+      mainCheckout: canonicalMain,
+      ok: true as const,
+      reportsPath: mainReports,
+    };
+  });
+}
+
+export function preflightRemoveWorktree(
+  input: PreflightRemoveWorktreeInput,
 ): Effect.Effect<
-  PreflightWorktreeRemovalResult,
+  PreflightRemoveWorktreeResult,
   never,
   FileSystem.FileSystem | Path.Path
 > {
   return Effect.gen(function* () {
     const path = yield* Path.Path;
-    if (input.mode === "apply") {
-      const remediations = removalRemediations({
-        branch: input.classification.branch ?? "",
-        mainCheckout: input.mainCheckout,
-        mode: "apply",
-        path,
-        worktreePath: input.classification.canonicalPath,
-      });
-      const reportResult = yield* preflightReports({
-        mainCheckout: input.mainCheckout,
-        remediation: { reportMain: remediations.reportMain },
-        reports: input.classification.reports,
-        worktreePath: input.classification.canonicalPath,
-      });
-      if (!reportResult.ok) {
-        return {
-          absentTargets: [],
-          failures: reportResult.failures,
-          ok: false as const,
-        };
-      }
-      return {
-        absentTargets: [],
-        ok: true as const,
-        plan: {
-          relinkActions: input.precomputedLinkPlan.actions.filter(
-            (action) =>
-              action.worktreePath === input.classification.canonicalPath,
-          ),
-          reportMoves: [...reportResult.moves],
-        },
-      };
-    }
-
     const remediations = removalRemediations({
       branch: input.branch,
       mainCheckout: input.mainCheckout,
@@ -801,23 +1201,29 @@ export function preflightWorktreeRemoval(
     const linkFailures = linkPlan.errors.map((error) =>
       formatRelinkFailure(error, remediations.relink),
     );
-    const reportResult = yield* preflightReports({
+    const plan = yield* planReportMoves({
+      candidates: [
+        {
+          canonicalPath: input.classification.canonicalPath,
+          reports: input.classification.reports,
+        },
+      ],
       mainCheckout: input.mainCheckout,
-      remediation: { reportMain: remediations.reportMain },
-      reports: input.classification.reports,
-      worktreePath: input.classification.canonicalPath,
     });
-    if (!reportResult.ok) {
+    if (!plan.ok) {
       return {
         absentTargets: linkPlan.absentTargets,
-        failures: [...linkFailures, ...reportResult.failures],
+        failures: [plan.reportsDirectoryFailure, ...linkFailures],
         ok: false as const,
       };
     }
-    if (linkFailures.length > 0) {
+    const candidate = plan.byCandidate[0];
+    const candidateFailures = candidate?.failures ?? [];
+    const failures = [...linkFailures, ...candidateFailures];
+    if (failures.length > 0) {
       return {
         absentTargets: linkPlan.absentTargets,
-        failures: linkFailures,
+        failures,
         ok: false as const,
       };
     }
@@ -826,7 +1232,7 @@ export function preflightWorktreeRemoval(
       ok: true as const,
       plan: {
         relinkActions: linkPlan.actions,
-        reportMoves: [...reportResult.moves],
+        reportMoves: candidate?.moves ?? [],
       },
     };
   });

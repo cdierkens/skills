@@ -1,6 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { Effect, FileSystem, Path } from "effect";
+import { Effect, FileSystem, Path, PlatformError } from "effect";
 import { execFileSync } from "node:child_process";
 import {
   chmodSync,
@@ -31,11 +31,15 @@ import {
   executeWorktreeRemoval,
   formatRelinkFailure,
   needsWorktreeStatus,
-  preflightReports,
-  preflightWorktreeRemoval,
-  type PreflightWorktreeRemovalInput,
+  planReportMoves,
+  preflightRemoveWorktree,
+  type PreflightRemoveWorktreeInput,
   type PreStatusInput,
+  readFileAllNoFollow,
   removalRemediations,
+  validateReportsDirectory,
+  type WorktreeRemovalPlan,
+  type WorktreeReportMove,
 } from "./worktree-cleanup";
 import { firstNonEmptyLine, gitFailureMessage, shellQuote } from "./worktree-types";
 
@@ -121,6 +125,19 @@ function entry(
   };
 }
 
+function expectedAbsentTargets(home: string) {
+  const all = [
+    { dir: join(home, ".agents", "skills"), target: "agents" },
+    { dir: join(home, ".claude", "skills"), target: "claude" },
+    { dir: join(home, ".codex", "skills"), target: "codex-legacy" },
+    { dir: join(home, ".copilot", "skills"), target: "copilot" },
+    { dir: join(home, ".cursor", "skills"), target: "cursor" },
+    { dir: join(home, ".gemini", "skills"), target: "gemini" },
+    { dir: join(home, ".config", "opencode", "skills"), target: "opencode" },
+  ];
+  return all;
+}
+
 function live<A, E>(
   effect: Effect.Effect<A, E, NodeServices.NodeServices>,
 ): Effect.Effect<A, E> {
@@ -135,6 +152,21 @@ function liveWithFileSystem<A, E>(
     Effect.updateService(FileSystem.FileSystem, wrap),
     Effect.provide(NodeServices.layer),
   );
+}
+
+function platformError(
+  method: string,
+  targetPath: string,
+  description: string,
+  tag: "AlreadyExists" | "NotFound" | "PermissionDenied" = "PermissionDenied",
+): PlatformError.PlatformError {
+  return PlatformError.systemError({
+    _tag: tag,
+    description,
+    method,
+    module: "FileSystem",
+    pathOrDescriptor: targetPath,
+  });
 }
 
 function tempDir(prefix: string): string {
@@ -706,225 +738,981 @@ function snapshotTree(root: string): string[] {
   return lines;
 }
 
-describe("preflightWorktreeRemoval", () => {
-  it.effect("plans apply reports and owned relinks with zero mutation", () =>
+describe("validateReportsDirectory", () => {
+  it.effect("accepts missing and real docs/reports without creating directories", () =>
     Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-");
-      const main = join(root, "repo");
-      const worktree = join(main, ".worktrees/feat-demo");
-      const other = join(main, ".worktrees/other");
-      const home = join(root, "home");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(join(worktree, "skills/meta/alpha"), { recursive: true });
-      mkdirSync(join(main, "docs/reports"), { recursive: true });
-      mkdirSync(home, { recursive: true });
-      addSkill(main, "alpha");
-      writeFileSync(
-        join(worktree, "docs/reports/r.report.json"),
-        '{"ok":true}\n',
-        "utf8",
-      );
-      const reports = ["docs/reports/r.report.json"];
-      const owned = relinkAction({
-        linkPath: join(home, ".claude/skills/alpha"),
-        sourcePath: join(main, "skills/meta/alpha"),
-        targetPath: join(worktree, "skills/meta/alpha"),
-        worktreePath: worktree,
+      const root = tempDir("chris-skills-validate-reports-");
+      const realMain = join(root, "repo");
+      mkdirSync(realMain, { recursive: true });
+      const missing = yield* live(validateReportsDirectory(realMain));
+      expect(missing).toEqual({
+        mainCheckout: realMain,
+        ok: true,
+        path: join(realMain, "docs", "reports"),
       });
-      const otherAction = relinkAction({
-        entry: "beta",
-        worktreePath: other,
+      expect(existsSync(join(realMain, "docs"))).toBe(false);
+
+      mkdirSync(join(realMain, "docs", "reports"), { recursive: true });
+      const real = yield* live(validateReportsDirectory(realMain));
+      expect(real).toEqual({
+        mainCheckout: realMain,
+        ok: true,
+        path: join(realMain, "docs", "reports"),
       });
-      const before = {
-        home: snapshotTree(home),
-        main: snapshotTree(main),
-        worktree: snapshotTree(worktree),
-      };
-      const input: PreflightWorktreeRemovalInput = {
-        classification: classification(worktree, { reports }),
-        homeDir: home,
-        mainCheckout: main,
-        mode: "apply",
-        precomputedLinkPlan: {
-          absentTargets: [{ dir: join(home, ".claude/skills"), target: "claude" }],
-          actions: [owned, otherAction],
-          errors: [],
-        },
-        worktreeRoot: join(main, ".worktrees"),
-      };
-      const result = yield* live(preflightWorktreeRemoval(input));
-      expect(result.ok).toBe(true);
-      if (!result.ok) return;
-      expect(result.absentTargets).toEqual([]);
-      expect(result.plan.relinkActions).toEqual([owned]);
-      expect(result.plan.reportMoves).toEqual([
-        {
-          destination: join(main, "docs/reports/r.report.json"),
-          identical: false,
-          relativePath: "docs/reports/r.report.json",
-          source: join(worktree, "docs/reports/r.report.json"),
-        },
-      ]);
-      expect({
-        home: snapshotTree(home),
-        main: snapshotTree(main),
-        worktree: snapshotTree(worktree),
-      }).toEqual(before);
     }),
   );
 
-  it.effect("marks identical report collisions as satisfied without mutation", () =>
+  it.effect("rejects symlink components and non-directory docs entries", () =>
     Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-identical-");
+      for (const kind of ["docs-symlink", "reports-symlink"] as const) {
+        const root = tempDir(`chris-skills-validate-${kind}-`);
+        const realMain = join(root, "repo");
+        const outside = join(root, "outside");
+        mkdirSync(realMain, { recursive: true });
+        mkdirSync(outside, { recursive: true });
+        if (kind === "docs-symlink") {
+          symlinkSync(outside, join(realMain, "docs"), "dir");
+        } else {
+          mkdirSync(join(realMain, "docs"), { recursive: true });
+          symlinkSync(outside, join(realMain, "docs", "reports"), "dir");
+        }
+        const result = yield* live(validateReportsDirectory(realMain));
+        expect(result).toEqual({
+          ok: false,
+          reason: "symlink component",
+          reportPath: join(realMain, "docs", "reports"),
+        });
+      }
+
+      for (const kind of ["docs-file", "reports-file"] as const) {
+        const root = tempDir(`chris-skills-validate-${kind}-`);
+        const realMain = join(root, "repo");
+        mkdirSync(realMain, { recursive: true });
+        if (kind === "docs-file") {
+          writeFileSync(join(realMain, "docs"), "file\n", "utf8");
+        } else {
+          mkdirSync(join(realMain, "docs"), { recursive: true });
+          writeFileSync(join(realMain, "docs", "reports"), "file\n", "utf8");
+        }
+        const result = yield* live(validateReportsDirectory(realMain));
+        expect(result).toEqual({
+          ok: false,
+          reason: "not a directory",
+          reportPath: join(realMain, "docs", "reports"),
+        });
+      }
+    }),
+  );
+
+  it.effect("maps lstat and canonicalize failures to unreadable and escapes to containment failure", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-validate-unreadable-");
+      const realMain = join(root, "repo");
+      mkdirSync(realMain, { recursive: true });
+      const reportPath = join(realMain, "docs", "reports");
+      const denied = platformError("lstat", realMain, "lstat denied");
+
+      const mainFailure = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === realMain
+              ? Effect.fail(denied)
+              : fs.lstat(targetPath),
+        }),
+        validateReportsDirectory(realMain),
+      );
+      expect(mainFailure).toEqual({
+        ok: false,
+        reason: "unreadable",
+        reportPath,
+      });
+
+      const docsFailure = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === join(realMain, "docs")
+              ? Effect.fail(denied)
+              : fs.lstat(targetPath),
+        }),
+        validateReportsDirectory(realMain),
+      );
+      expect(docsFailure).toEqual({
+        ok: false,
+        reason: "unreadable",
+        reportPath,
+      });
+
+      mkdirSync(reportPath, { recursive: true });
+      let reportCalls = 0;
+      const canonicalizeFailure = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) => {
+            if (targetPath === reportPath) {
+              reportCalls += 1;
+              if (reportCalls > 1) return Effect.fail(denied);
+            }
+            return fs.lstat(targetPath);
+          },
+        }),
+        validateReportsDirectory(realMain),
+      );
+      expect(canonicalizeFailure).toEqual({
+        ok: false,
+        reason: "unreadable",
+        reportPath,
+      });
+
+      const outside = join(root, "outside-reports");
+      let escapeCalls = 0;
+      const escapes = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) => {
+            if (targetPath === reportPath) {
+              escapeCalls += 1;
+              if (escapeCalls > 1) {
+                return fs.lstat(targetPath).pipe(
+                  Effect.map((info) => ({ ...info, type: "SymbolicLink" as const })),
+                );
+              }
+            }
+            return fs.lstat(targetPath);
+          },
+          readLink: (targetPath) =>
+            targetPath === reportPath
+              ? Effect.succeed(outside)
+              : fs.readLink(targetPath),
+        }),
+        validateReportsDirectory(realMain),
+      );
+      expect(escapes).toEqual({
+        ok: false,
+        reason: "escapes main checkout",
+        reportPath,
+      });
+    }),
+  );
+});
+
+describe("readFileAllNoFollow", () => {
+  it.effect("reads with no-follow and maps open and readAlloc failures", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-read-nofollow-");
+      const filePath = join(root, "report.json");
+      writeFileSync(filePath, "hello\n", "utf8");
+      const read = yield* live(readFileAllNoFollow(filePath));
+      expect(read.ok).toBe(true);
+      if (read.ok) {
+        expect(Array.from(read.bytes)).toEqual(
+          Array.from(new TextEncoder().encode("hello\n")),
+        );
+      }
+
+      const openDenied = platformError("open", filePath, "open denied");
+      const openFailed = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) =>
+            targetPath === filePath
+              ? Effect.fail(openDenied)
+              : fs.open(targetPath, options),
+        }),
+        readFileAllNoFollow(filePath),
+      );
+      expect(openFailed).toEqual({
+        message: openDenied.message,
+        ok: false,
+      });
+
+      const readDenied = platformError("readAlloc", filePath, "read denied");
+      const readFailed = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) =>
+            fs.open(targetPath, options).pipe(
+              Effect.map((file) => ({
+                ...file,
+                readAlloc: (size: number) =>
+                  targetPath === filePath
+                    ? Effect.fail(readDenied)
+                    : file.readAlloc(size),
+              })),
+            ),
+        }),
+        readFileAllNoFollow(filePath),
+      );
+      expect(readFailed).toEqual({
+        message: readDenied.message,
+        ok: false,
+      });
+
+      const opens: { flag: string | undefined; noFollow: boolean | undefined; path: string }[] = [];
+      const inspect = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            opens.push({
+              flag: options?.flag,
+              noFollow: options?.noFollow,
+              path: targetPath,
+            });
+            return fs.open(targetPath, options);
+          },
+        }),
+        readFileAllNoFollow(filePath),
+      );
+      expect(inspect.ok).toBe(true);
+      expect(opens).toEqual([
+        { flag: "r", noFollow: true, path: filePath },
+      ]);
+    }),
+  );
+});
+
+describe("planReportMoves", () => {
+  it.effect("plans empty and no-report candidates without mutation", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-empty-");
+      const main = join(root, "repo");
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      const empty = yield* live(
+        planReportMoves({ candidates: [], mainCheckout: main }),
+      );
+      expect(empty).toEqual({
+        byCandidate: [],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      const worktree = join(main, ".worktrees/wt");
+      mkdirSync(worktree, { recursive: true });
+      const noReport = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(noReport).toEqual({
+        byCandidate: [{ canonicalPath: worktree, failures: [], moves: [] }],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      const missingMain = join(root, "missing-main");
+      mkdirSync(missingMain, { recursive: true });
+      const missing = yield* live(
+        planReportMoves({ candidates: [], mainCheckout: missingMain }),
+      );
+      expect(missing).toEqual({
+        byCandidate: [],
+        mainCheckout: missingMain,
+        ok: true,
+        reportsPath: join(missingMain, "docs", "reports"),
+      });
+      expect(existsSync(join(missingMain, "docs"))).toBe(false);
+    }),
+  );
+
+  it.effect("records missing and identical moves and blocks destination collisions", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-basic-");
       const main = join(root, "repo");
       const worktree = join(main, ".worktrees/wt");
-      const home = join(root, "home");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(join(main, "docs/reports"), { recursive: true });
-      mkdirSync(home, { recursive: true });
-      const relativePath = "docs/reports/same.report.json";
-      writeFileSync(join(worktree, relativePath), "same\n", "utf8");
-      writeFileSync(join(main, relativePath), "same\n", "utf8");
-      const result = yield* live(
-        preflightWorktreeRemoval({
-          classification: classification(worktree, { reports: [relativePath] }),
-          homeDir: home,
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      const reportMain = `check permissions on ${shellQuote(join(main, "docs", "reports"))}`;
+      const collision = `resolve the conflicting report in ${shellQuote(join(main, "docs", "reports"))} before cleanup`;
+      const missingPath = "docs/reports/missing.report.json";
+      const samePath = "docs/reports/same.report.json";
+      const differentPath = "docs/reports/different.report.json";
+      const dirPath = "docs/reports/dir.report.json";
+      const linkPath = "docs/reports/link.report.json";
+      writeFileSync(join(worktree, missingPath), "missing\n", "utf8");
+      writeFileSync(join(worktree, samePath), "same\n", "utf8");
+      writeFileSync(join(main, samePath), "same\n", "utf8");
+      writeFileSync(join(worktree, differentPath), "new\n", "utf8");
+      writeFileSync(join(main, differentPath), "old\n", "utf8");
+      writeFileSync(join(worktree, dirPath), "dir\n", "utf8");
+      mkdirSync(join(main, dirPath));
+      const external = join(root, "external.json");
+      writeFileSync(external, "external\n", "utf8");
+      writeFileSync(join(worktree, linkPath), "link\n", "utf8");
+      symlinkSync(external, join(main, linkPath));
+
+      const missing = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [missingPath] }],
           mainCheckout: main,
-          mode: "apply",
-          precomputedLinkPlan: { absentTargets: [], actions: [], errors: [] },
-          worktreeRoot: join(main, ".worktrees"),
+        }),
+      );
+      expect(missing).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [],
+            moves: [
+              {
+                destination: join(main, missingPath),
+                identical: false,
+                relativePath: missingPath,
+                source: join(worktree, missingPath),
+              },
+            ],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+      expect(existsSync(join(main, missingPath))).toBe(false);
+
+      const same = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [samePath] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(same).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [],
+            moves: [
+              {
+                destination: join(main, samePath),
+                identical: true,
+                relativePath: samePath,
+                source: join(worktree, samePath),
+              },
+            ],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      for (const relativePath of [differentPath, dirPath, linkPath]) {
+        const conflict = yield* live(
+          planReportMoves({
+            candidates: [{ canonicalPath: worktree, reports: [relativePath] }],
+            mainCheckout: main,
+          }),
+        );
+        expect(conflict).toEqual({
+          byCandidate: [
+            {
+              canonicalPath: worktree,
+              failures: [
+                {
+                  line: `report-collision: ${relativePath}`,
+                  remediation: collision,
+                },
+              ],
+              moves: [],
+            },
+          ],
+          mainCheckout: main,
+          ok: true,
+          reportsPath: join(main, "docs", "reports"),
+        });
+      }
+      expect(readFileSync(join(main, differentPath), "utf8")).toBe("old\n");
+      expect(readlinkSync(join(main, linkPath))).toBe(external);
+      expect(readFileSync(external, "utf8")).toBe("external\n");
+      expect(reportMain).toContain(join(main, "docs", "reports"));
+    }),
+  );
+
+  it.effect("sorts candidate, report, move, and failure ordering", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-order-");
+      const main = join(root, "repo");
+      const first = join(main, ".worktrees/a");
+      const second = join(main, ".worktrees/b");
+      mkdirSync(join(first, "docs", "reports"), { recursive: true });
+      mkdirSync(join(second, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      const zPath = "docs/reports/z.report.json";
+      const aPath = "docs/reports/a.report.json";
+      writeFileSync(join(first, zPath), "z\n", "utf8");
+      writeFileSync(join(first, aPath), "a\n", "utf8");
+      const result = yield* live(
+        planReportMoves({
+          candidates: [
+            { canonicalPath: second, reports: [] },
+            { canonicalPath: first, reports: [zPath, aPath] },
+          ],
+          mainCheckout: main,
         }),
       );
       expect(result).toEqual({
-        absentTargets: [],
+        byCandidate: [
+          {
+            canonicalPath: first,
+            failures: [],
+            moves: [
+              {
+                destination: join(main, aPath),
+                identical: false,
+                relativePath: aPath,
+                source: join(first, aPath),
+              },
+              {
+                destination: join(main, zPath),
+                identical: false,
+                relativePath: zPath,
+                source: join(first, zPath),
+              },
+            ],
+          },
+          { canonicalPath: second, failures: [], moves: [] },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+    }),
+  );
+
+  it.effect("reports non-regular sources and source/destination I/O failures", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-errors-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      const reportMain = `check permissions on ${shellQuote(join(main, "docs", "reports"))}`;
+      const sourceRemediation =
+        "replace the source report entry with a regular file or remove it before cleanup";
+      const dirPath = "docs/reports/a-dir.report.json";
+      const linkPath = "docs/reports/b-link.report.json";
+      const fifoPath = "docs/reports/c-fifo.report.json";
+      mkdirSync(join(worktree, dirPath));
+      const external = join(root, "external.report.json");
+      writeFileSync(external, "external\n", "utf8");
+      symlinkSync(external, join(worktree, linkPath));
+      execFileSync("mkfifo", [join(worktree, fifoPath)]);
+      const nonRegular = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [fifoPath, linkPath, dirPath] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(nonRegular).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [dirPath, linkPath, fifoPath].map((relativePath) => ({
+              line: `move-report: ${relativePath} source is not a regular file`,
+              remediation: sourceRemediation,
+            })),
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      const missingPath = "docs/reports/missing-source.report.json";
+      const missing = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [missingPath] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(missing.ok).toBe(true);
+      if (missing.ok) {
+        const failures = missing.byCandidate[0]?.failures ?? [];
+        expect(failures).toHaveLength(1);
+        expect(failures[0]?.line.startsWith(`move-report: ${missingPath} `)).toBe(true);
+        expect(failures[0]?.remediation).toBe(reportMain);
+        expect(missing.byCandidate[0]?.moves).toEqual([]);
+      }
+
+      const unreadableSource = "docs/reports/unreadable-source.report.json";
+      writeFileSync(join(worktree, unreadableSource), "bytes\n", "utf8");
+      chmodSync(join(worktree, unreadableSource), 0o000);
+      const sourceRead = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [unreadableSource] }],
+          mainCheckout: main,
+        }),
+      );
+      chmodSync(join(worktree, unreadableSource), 0o644);
+      expect(sourceRead.ok).toBe(true);
+      if (sourceRead.ok) {
+        const failure = sourceRead.byCandidate[0]?.failures[0];
+        expect(failure?.line.startsWith(`move-report: ${unreadableSource} `)).toBe(true);
+        expect(failure?.remediation).toBe(reportMain);
+        expect(sourceRead.byCandidate[0]?.moves).toEqual([]);
+      }
+
+      const sourceLstatError = platformError("lstat", "source", "source lstat denied");
+      const sourceLstat = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath.endsWith(unreadableSource)
+              ? Effect.fail(sourceLstatError)
+              : fs.lstat(targetPath),
+        }),
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [unreadableSource] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(sourceLstat).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [
+              {
+                line: `move-report: ${unreadableSource} ${sourceLstatError.message}`,
+                remediation: reportMain,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      const destinationLstatError = platformError("lstat", "dest", "destination lstat denied");
+      const opens: string[] = [];
+      const destinationLstat = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === join(main, unreadableSource)
+              ? Effect.fail(destinationLstatError)
+              : fs.lstat(targetPath),
+          open: (targetPath, options) => {
+            opens.push(targetPath);
+            return fs.open(targetPath, options);
+          },
+        }),
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [unreadableSource] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(destinationLstat).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [
+              {
+                line: `move-report: ${unreadableSource} ${destinationLstatError.message}`,
+                remediation: reportMain,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+      expect(opens).toEqual([]);
+
+      const existingPath = "docs/reports/existing.report.json";
+      writeFileSync(join(worktree, existingPath), "same\n", "utf8");
+      writeFileSync(join(main, existingPath), "same\n", "utf8");
+      const destinationReadError = platformError("open", "dest-read", "destination read denied");
+      const destinationRead = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) =>
+            targetPath === join(main, existingPath)
+              ? Effect.fail(destinationReadError)
+              : fs.open(targetPath, options),
+        }),
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [existingPath] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(destinationRead).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [
+              {
+                line: `move-report: ${existingPath} ${destinationReadError.message}`,
+                remediation: reportMain,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+    }),
+  );
+
+  it.effect("resolves shared report destinations and excludes failing candidates", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-shared-");
+      const main = join(root, "repo");
+      const first = join(main, ".worktrees/a");
+      const second = join(main, ".worktrees/b");
+      mkdirSync(join(first, "docs", "reports"), { recursive: true });
+      mkdirSync(join(second, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      const sharedPath = "docs/reports/shared.report.json";
+      const collision = `resolve the conflicting report in ${shellQuote(join(main, "docs", "reports"))} before cleanup`;
+
+      writeFileSync(join(first, sharedPath), "same\n", "utf8");
+      writeFileSync(join(second, sharedPath), "same\n", "utf8");
+      const same = yield* live(
+        planReportMoves({
+          candidates: [
+            { canonicalPath: second, reports: [sharedPath] },
+            { canonicalPath: first, reports: [sharedPath] },
+          ],
+          mainCheckout: main,
+        }),
+      );
+      expect(same).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: first,
+            failures: [],
+            moves: [
+              {
+                destination: join(main, sharedPath),
+                identical: false,
+                relativePath: sharedPath,
+                source: join(first, sharedPath),
+              },
+            ],
+          },
+          {
+            canonicalPath: second,
+            failures: [],
+            moves: [
+              {
+                destination: join(main, sharedPath),
+                identical: true,
+                relativePath: sharedPath,
+                source: join(second, sharedPath),
+              },
+            ],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+      expect(existsSync(join(main, sharedPath))).toBe(false);
+
+      writeFileSync(join(second, sharedPath), "different\n", "utf8");
+      const different = yield* live(
+        planReportMoves({
+          candidates: [
+            { canonicalPath: second, reports: [sharedPath] },
+            { canonicalPath: first, reports: [sharedPath] },
+          ],
+          mainCheckout: main,
+        }),
+      );
+      expect(different).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: first,
+            failures: [
+              {
+                line: `report-collision: ${sharedPath}`,
+                remediation: collision,
+              },
+            ],
+            moves: [],
+          },
+          {
+            canonicalPath: second,
+            failures: [
+              {
+                line: `report-collision: ${sharedPath}`,
+                remediation: collision,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      const badPath = "docs/reports/0-bad.report.json";
+      mkdirSync(join(first, badPath));
+      writeFileSync(join(second, sharedPath), "same\n", "utf8");
+      const excluded = yield* live(
+        planReportMoves({
+          candidates: [
+            { canonicalPath: first, reports: [badPath, sharedPath] },
+            { canonicalPath: second, reports: [sharedPath] },
+          ],
+          mainCheckout: main,
+        }),
+      );
+      expect(excluded).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: first,
+            failures: [
+              {
+                line: `move-report: ${badPath} source is not a regular file`,
+                remediation:
+                  "replace the source report entry with a regular file or remove it before cleanup",
+              },
+            ],
+            moves: [],
+          },
+          {
+            canonicalPath: second,
+            failures: [],
+            moves: [
+              {
+                destination: join(main, sharedPath),
+                identical: false,
+                relativePath: sharedPath,
+                source: join(second, sharedPath),
+              },
+            ],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+
+      const zero = yield* live(
+        planReportMoves({
+          candidates: [
+            { canonicalPath: first, reports: [] },
+            { canonicalPath: second, reports: [badPath] },
+          ],
+          mainCheckout: main,
+        }),
+      );
+      expect(zero.ok).toBe(true);
+      if (zero.ok) {
+        expect(zero.byCandidate[0]).toEqual({
+          canonicalPath: first,
+          failures: [],
+          moves: [],
+        });
+        expect(zero.byCandidate[1]?.moves).toEqual([]);
+        expect(zero.byCandidate[1]?.failures).toHaveLength(1);
+      }
+    }),
+  );
+
+  it.effect("returns exact reports-directory failures with no candidates", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-report-dir-fail-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const outside = join(root, "outside");
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs"), { recursive: true });
+      mkdirSync(outside, { recursive: true });
+      const relativePath = "docs/reports/r.report.json";
+      writeFileSync(join(worktree, relativePath), "r\n", "utf8");
+      symlinkSync(outside, join(main, "docs", "reports"), "dir");
+      const reportsPath = join(main, "docs", "reports");
+      const result = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [relativePath] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(result).toEqual({
+        byCandidate: [],
+        ok: false,
+        reportsDirectoryFailure: {
+          line: `report-directory: ${shellQuote(reportsPath)} symlink component`,
+          remediation: `replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`,
+        },
+      });
+      expect(readdirSync(outside)).toEqual([]);
+      expect(readFileSync(join(worktree, relativePath), "utf8")).toBe("r\n");
+    }),
+  );
+
+  it.effect("checks destination collisions before reading unreadable sources", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-dest-first-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const relativePath = "docs/reports/r.report.json";
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      writeFileSync(join(worktree, relativePath), "secret\n", "utf8");
+      mkdirSync(join(main, relativePath));
+      chmodSync(join(worktree, relativePath), 0o000);
+      const opens: string[] = [];
+      const result = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            opens.push(targetPath);
+            return fs.open(targetPath, options);
+          },
+        }),
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [relativePath] }],
+          mainCheckout: main,
+        }),
+      );
+      chmodSync(join(worktree, relativePath), 0o644);
+      expect(result).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [
+              {
+                line: `report-collision: ${relativePath}`,
+                remediation: `resolve the conflicting report in ${shellQuote(join(main, "docs", "reports"))} before cleanup`,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+      expect(opens).toEqual([]);
+    }),
+  );
+
+  it.effect("checks destination lstat I/O before reading sources and reports missing-destination source read errors", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-plan-lstat-first-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const relativePath = "docs/reports/r.report.json";
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs", "reports"), { recursive: true });
+      writeFileSync(join(worktree, relativePath), "r\n", "utf8");
+      const reportMain = `check permissions on ${shellQuote(join(main, "docs", "reports"))}`;
+      const destinationError = platformError("lstat", relativePath, "destination lstat denied");
+      const opens: string[] = [];
+      const destLstat = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === join(main, relativePath)
+              ? Effect.fail(destinationError)
+              : fs.lstat(targetPath),
+          open: (targetPath, options) => {
+            opens.push(targetPath);
+            return fs.open(targetPath, options);
+          },
+        }),
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [relativePath] }],
+          mainCheckout: main,
+        }),
+      );
+      expect(destLstat).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: worktree,
+            failures: [
+              {
+                line: `move-report: ${relativePath} ${destinationError.message}`,
+                remediation: reportMain,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: main,
+        ok: true,
+        reportsPath: join(main, "docs", "reports"),
+      });
+      expect(opens).toEqual([]);
+
+      const unreadablePath = "docs/reports/unreadable.report.json";
+      writeFileSync(join(worktree, unreadablePath), "bytes\n", "utf8");
+      chmodSync(join(worktree, unreadablePath), 0o000);
+      const sourceRead = yield* live(
+        planReportMoves({
+          candidates: [{ canonicalPath: worktree, reports: [unreadablePath] }],
+          mainCheckout: main,
+        }),
+      );
+      chmodSync(join(worktree, unreadablePath), 0o644);
+      expect(sourceRead.ok).toBe(true);
+      if (sourceRead.ok) {
+        const failure = sourceRead.byCandidate[0]?.failures[0];
+        expect(failure?.line.startsWith(`move-report: ${unreadablePath} `)).toBe(true);
+        expect(failure?.remediation).toBe(reportMain);
+        expect(sourceRead.byCandidate[0]?.moves).toEqual([]);
+      }
+    }),
+  );
+});
+
+describe("preflightRemoveWorktree", () => {
+  it.effect("plans remove scoped links, reports, and exact absent targets without mutation", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-preflight-remove-valid-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const home = join(root, "home");
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(worktree, "skills/meta/alpha"), { recursive: true });
+      mkdirSync(home, { recursive: true });
+      addSkill(main, "alpha");
+      const relativePath = "docs/reports/r.report.json";
+      writeFileSync(join(worktree, relativePath), "r\n", "utf8");
+      const before = snapshotTree(main);
+      const result = yield* live(
+        preflightRemoveWorktree({
+          branch: "feat/demo",
+          classification: classification(worktree, { reports: [relativePath] }),
+          homeDir: home,
+          mainCheckout: main,
+          mergedHead: "a".repeat(40),
+        }),
+      );
+      expect(result).toEqual({
+        absentTargets: expectedAbsentTargets(home),
         ok: true,
         plan: {
           relinkActions: [],
           reportMoves: [
             {
               destination: join(main, relativePath),
-              identical: true,
+              identical: false,
               relativePath,
               source: join(worktree, relativePath),
             },
           ],
         },
       });
-    }),
-  );
-
-  it.effect("reports apply report collisions and preflight failures with exact lines", () =>
-    Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-collision-");
-      const main = join(root, "repo");
-      const worktree = join(main, ".worktrees/wt");
-      const home = join(root, "home");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(join(main, "docs/reports"), { recursive: true });
-      mkdirSync(home, { recursive: true });
-      const relativePath = "docs/reports/conflict.report.json";
-      writeFileSync(join(worktree, relativePath), "old\n", "utf8");
-      writeFileSync(join(main, relativePath), "new\n", "utf8");
-      const reportMain = `resolve the conflicting report in ${join(main, "docs/reports")} before cleanup`;
-      const result = yield* live(
-        preflightWorktreeRemoval({
-          classification: classification(worktree, { reports: [relativePath] }),
-          homeDir: home,
-          mainCheckout: main,
-          mode: "apply",
-          precomputedLinkPlan: { absentTargets: [], actions: [], errors: [] },
-          worktreeRoot: join(main, ".worktrees"),
-        }),
-      );
-      expect(result).toEqual({
-        absentTargets: [],
-        failures: [
-          {
-            line: `report-collision: ${relativePath}`,
-            remediation: reportMain,
-          },
-        ],
-        ok: false,
-      });
-
-      chmodSync(join(worktree, relativePath), 0o000);
-      const unreadable = yield* live(
-        preflightWorktreeRemoval({
-          classification: classification(worktree, { reports: [relativePath] }),
-          homeDir: home,
-          mainCheckout: main,
-          mode: "apply",
-          precomputedLinkPlan: { absentTargets: [], actions: [], errors: [] },
-          worktreeRoot: join(main, ".worktrees"),
-        }),
-      );
-      chmodSync(join(worktree, relativePath), 0o644);
-      expect(unreadable.ok).toBe(false);
-      if (unreadable.ok) return;
-      expect(unreadable.failures).toHaveLength(1);
-      expect(unreadable.failures[0]?.line.startsWith(`move-report: ${relativePath} `)).toBe(true);
-      expect(unreadable.failures[0]?.remediation).toBe(
-        `check permissions on ${join(main, "docs/reports")}`,
-      );
-    }),
-  );
-
-  it.effect("reports apply destination read and lstat failures with reportMain remediation", () =>
-    Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-dest-");
-      const main = join(root, "repo");
-      const worktree = join(main, ".worktrees/wt");
-      const home = join(root, "home");
-      const reportsDir = join(main, "docs/reports");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(reportsDir, { recursive: true });
-      mkdirSync(home, { recursive: true });
-      const relativePath = "docs/reports/dest.report.json";
-      writeFileSync(join(worktree, relativePath), "same\n", "utf8");
-      writeFileSync(join(main, relativePath), "same\n", "utf8");
-      const reportMain = `check permissions on ${reportsDir}`;
-
-      chmodSync(join(main, relativePath), 0o000);
-      const destUnreadable = yield* live(
-        preflightWorktreeRemoval({
-          classification: classification(worktree, { reports: [relativePath] }),
-          homeDir: home,
-          mainCheckout: main,
-          mode: "apply",
-          precomputedLinkPlan: { absentTargets: [], actions: [], errors: [] },
-          worktreeRoot: join(main, ".worktrees"),
-        }),
-      );
-      chmodSync(join(main, relativePath), 0o644);
-      expect(destUnreadable.ok).toBe(false);
-      if (!destUnreadable.ok) {
-        expect(destUnreadable.failures[0]?.line.startsWith(`move-report: ${relativePath} `)).toBe(true);
-        expect(destUnreadable.failures[0]?.remediation).toBe(reportMain);
-      }
-
-      chmodSync(reportsDir, 0o000);
-      const destLstat = yield* live(
-        preflightWorktreeRemoval({
-          classification: classification(worktree, { reports: [relativePath] }),
-          homeDir: home,
-          mainCheckout: main,
-          mode: "apply",
-          precomputedLinkPlan: { absentTargets: [], actions: [], errors: [] },
-          worktreeRoot: join(main, ".worktrees"),
-        }),
-      );
-      chmodSync(reportsDir, 0o755);
-      expect(destLstat.ok).toBe(false);
-      if (!destLstat.ok) {
-        expect(destLstat.failures[0]?.line.startsWith(`move-report: ${relativePath} `)).toBe(true);
-        expect(destLstat.failures[0]?.remediation).toBe(reportMain);
-      }
+      expect(snapshotTree(main)).toEqual(before);
     }),
   );
 
   it.effect("scopes remove inspection to the target worktree and reports absent targets", () =>
     Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-remove-");
+      const root = tempDir("chris-skills-preflight-remove-scope-");
       const main = join(root, "repo");
       const worktree = join(main, ".worktrees/wt");
       const sibling = join(main, ".worktrees/sibling");
@@ -942,24 +1730,21 @@ describe("preflightWorktreeRemoval", () => {
       symlinkSync(join(sibling, "skills/meta/beta"), siblingLink, "dir");
       const before = snapshotTree(home);
       const result = yield* live(
-        preflightWorktreeRemoval({
+        preflightRemoveWorktree({
           branch: "feat/demo",
           classification: classification(worktree, { branch: "feat/demo" }),
           homeDir: home,
           mainCheckout: main,
           mergedHead: "a".repeat(40),
-          mode: "remove",
-          worktreeRoot: worktree,
         }),
       );
       expect(snapshotTree(home)).toEqual(before);
       expect(result.ok).toBe(true);
       if (!result.ok) return;
-      expect(result.absentTargets.map((item) => item.target)).toContain(
-        "cursor",
-      );
-      expect(result.absentTargets.map((item) => item.target)).not.toContain(
-        "claude",
+      expect(result.absentTargets).toEqual(
+        expectedAbsentTargets(home).filter(
+          (item) => item.target !== "claude" && item.target !== "agents",
+        ),
       );
       expect(result.plan.relinkActions).toEqual([
         relinkAction({
@@ -969,6 +1754,83 @@ describe("preflightWorktreeRemoval", () => {
           worktreePath: worktree,
         }),
       ]);
+    }),
+  );
+
+  it.effect("orders reports-directory failure before link errors and keeps absent targets", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-preflight-remove-report-dir-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const home = join(root, "home");
+      const outside = join(root, "outside");
+      mkdirSync(worktree, { recursive: true });
+      mkdirSync(join(main, "docs"), { recursive: true });
+      mkdirSync(outside, { recursive: true });
+      mkdirSync(join(home, ".claude"), { recursive: true });
+      writeFileSync(join(home, ".claude/skills"), "file\n", "utf8");
+      symlinkSync(outside, join(main, "docs", "reports"), "dir");
+      const reportsPath = join(main, "docs", "reports");
+      const result = yield* live(
+        preflightRemoveWorktree({
+          branch: "feat/demo",
+          classification: classification(worktree),
+          homeDir: home,
+          mainCheckout: main,
+          mergedHead: "a".repeat(40),
+        }),
+      );
+      expect(result).toEqual({
+        absentTargets: expectedAbsentTargets(home).filter(
+          (item) => item.target !== "claude",
+        ),
+        failures: [
+          {
+            line: `report-directory: ${shellQuote(reportsPath)} symlink component`,
+            remediation: `replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`,
+          },
+          {
+            line: `link-target claude ${join(home, ".claude/skills")}: unreadable`,
+            remediation: `check permissions on ${join(home, ".claude/skills")}`,
+          },
+        ],
+        ok: false,
+      });
+    }),
+  );
+
+  it.effect("reports reports-directory failure alone with full absent targets", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-preflight-remove-dir-only-");
+      const realMain = realpathSync(tempDir("chris-skills-preflight-real-main-"));
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const home = join(root, "home");
+      mkdirSync(worktree, { recursive: true });
+      mkdirSync(join(main, "docs"), { recursive: true });
+      mkdirSync(join(realMain, "outside"), { recursive: true });
+      mkdirSync(home, { recursive: true });
+      symlinkSync(join(realMain, "outside"), join(main, "docs", "reports"), "dir");
+      const reportsPath = join(main, "docs", "reports");
+      const result = yield* live(
+        preflightRemoveWorktree({
+          branch: "feat/demo",
+          classification: classification(worktree),
+          homeDir: home,
+          mainCheckout: main,
+          mergedHead: "a".repeat(40),
+        }),
+      );
+      expect(result).toEqual({
+        absentTargets: expectedAbsentTargets(home),
+        failures: [
+          {
+            line: `report-directory: ${shellQuote(reportsPath)} symlink component`,
+            remediation: `replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`,
+          },
+        ],
+        ok: false,
+      });
     }),
   );
 
@@ -989,14 +1851,12 @@ describe("preflightWorktreeRemoval", () => {
       writeFileSync(join(main, relativePath), "main\n", "utf8");
       const mergedHead = "a".repeat(40);
       const result = yield* live(
-        preflightWorktreeRemoval({
+        preflightRemoveWorktree({
           branch: "feat/demo",
           classification: classification(worktree, { reports: [relativePath] }),
           homeDir: home,
           mainCheckout: main,
           mergedHead,
-          mode: "remove",
-          worktreeRoot: worktree,
         }),
       );
       expect(result.ok).toBe(false);
@@ -1031,20 +1891,23 @@ describe("preflightWorktreeRemoval", () => {
         homeDir: home,
         mainCheckout: main,
         mergedHead: "a".repeat(40),
-        mode: "remove" as const,
-        worktreeRoot: worktree,
       };
-      const targetFailure = yield* live(preflightWorktreeRemoval(input));
-      expect(targetFailure.ok).toBe(false);
-      if (!targetFailure.ok) {
-        expect(targetFailure.failures[0]).toEqual({
-          line: `link-target claude ${join(home, ".claude/skills")}: unreadable`,
-          remediation: `check permissions on ${join(home, ".claude/skills")}`,
-        });
-      }
+      const targetFailure = yield* live(preflightRemoveWorktree(input));
+      expect(targetFailure).toEqual({
+        absentTargets: expectedAbsentTargets(home).filter(
+          (item) => item.target !== "claude",
+        ),
+        failures: [
+          {
+            line: `link-target claude ${join(home, ".claude/skills")}: unreadable`,
+            remediation: `check permissions on ${join(home, ".claude/skills")}`,
+          },
+        ],
+        ok: false,
+      });
 
       chmodSync(join(main, "skills"), 0o000);
-      const shippedFailure = yield* live(preflightWorktreeRemoval(input));
+      const shippedFailure = yield* live(preflightRemoveWorktree(input));
       chmodSync(join(main, "skills"), 0o755);
       expect(shippedFailure.ok).toBe(false);
       if (!shippedFailure.ok) {
@@ -1056,9 +1919,9 @@ describe("preflightWorktreeRemoval", () => {
     }),
   );
 
-  it.effect("uses raw link paths in lines and shell-quoted paths in removals remediations", () =>
+  it.effect("uses raw link paths in lines and shell-quoted paths in remediations", () =>
     Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-special-");
+      const root = tempDir("chris-skills-preflight-remove-special-");
       const main = join(root, "repo space 'q'");
       const worktree = join(main, ".worktrees/wt");
       const home = join(root, "home space 'q'");
@@ -1067,17 +1930,15 @@ describe("preflightWorktreeRemoval", () => {
       addSkill(main, "alpha");
       mkdirSync(join(home, ".claude"), { recursive: true });
       writeFileSync(join(home, ".claude/skills"), "file\n", "utf8");
-      const input = {
+      const input: PreflightRemoveWorktreeInput = {
         branch: "feat/demo",
         classification: classification(worktree),
         homeDir: home,
         mainCheckout: main,
         mergedHead: "a".repeat(40),
-        mode: "remove" as const,
-        worktreeRoot: worktree,
       };
       const targetDir = join(home, ".claude/skills");
-      const targetFailure = yield* live(preflightWorktreeRemoval(input));
+      const targetFailure = yield* live(preflightRemoveWorktree(input));
       expect(targetFailure.ok).toBe(false);
       if (!targetFailure.ok) {
         expect(targetFailure.failures[0]).toEqual({
@@ -1087,7 +1948,7 @@ describe("preflightWorktreeRemoval", () => {
         expect(targetFailure.failures[0]?.remediation).toContain("'");
       }
       chmodSync(join(main, "skills"), 0o000);
-      const shippedFailure = yield* live(preflightWorktreeRemoval(input));
+      const shippedFailure = yield* live(preflightRemoveWorktree(input));
       chmodSync(join(main, "skills"), 0o755);
       expect(shippedFailure.ok).toBe(false);
       if (!shippedFailure.ok) {
@@ -1099,285 +1960,32 @@ describe("preflightWorktreeRemoval", () => {
       }
     }),
   );
-});
 
-describe("preflightReports", () => {
-  it.effect("records missing-destination moves, identical moves, and mismatched collisions", () =>
+  it.effect("forwards onCanonicalize to link inspection when provided", () =>
     Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-reports-");
+      const root = tempDir("chris-skills-preflight-remove-canonicalize-");
       const main = join(root, "repo");
       const worktree = join(main, ".worktrees/wt");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(join(main, "docs/reports"), { recursive: true });
-      const reportMain = "passed reportMain remediation";
-      const remediation = { reportMain };
-      const relativeMissing = "docs/reports/missing.report.json";
-      const relativeSame = "docs/reports/same.report.json";
-      const relativeConflict = "docs/reports/conflict.report.json";
-      writeFileSync(
-        join(worktree, relativeMissing),
-        "missing-destination\n",
-        "utf8",
-      );
-      writeFileSync(join(worktree, relativeSame), "same\n", "utf8");
-      writeFileSync(join(main, relativeSame), "same\n", "utf8");
-      writeFileSync(join(worktree, relativeConflict), "new\n", "utf8");
-      writeFileSync(join(main, relativeConflict), "old\n", "utf8");
-
-      const missing = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [relativeMissing],
-          worktreePath: worktree,
-        }),
-      );
-      expect(missing).toEqual({
-        moves: [
-          {
-            destination: join(main, relativeMissing),
-            identical: false,
-            relativePath: relativeMissing,
-            source: join(worktree, relativeMissing),
-          },
-        ],
-        ok: true,
-      });
-      expect(existsSync(join(main, relativeMissing))).toBe(false);
-
-      const identical = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [relativeSame],
-          worktreePath: worktree,
-        }),
-      );
-      expect(identical).toEqual({
-        moves: [
-          {
-            destination: join(main, relativeSame),
-            identical: true,
-            relativePath: relativeSame,
-            source: join(worktree, relativeSame),
-          },
-        ],
-        ok: true,
-      });
-
-      const conflict = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [relativeConflict],
-          worktreePath: worktree,
-        }),
-      );
-      expect(conflict).toEqual({
-        failures: [
-          {
-            line: `report-collision: ${relativeConflict}`,
-            remediation: `resolve the conflicting report in ${shellQuote(join(main, "docs/reports"))} before cleanup`,
-          },
-        ],
-        ok: false,
-      });
-    }),
-  );
-
-  it.effect("classifies nonregular report sources before destination collisions", () =>
-    Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-nonregular-");
-      const main = join(root, "repo");
-      const worktree = join(main, ".worktrees/wt");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(join(main, "docs/reports"), { recursive: true });
-      const reportMain = "passed reportMain remediation";
-      const relativeDir = "docs/reports/a.report.json";
-      const relativeLink = "docs/reports/b.report.json";
-      const relativeFifo = "docs/reports/c.report.json";
-      mkdirSync(join(worktree, relativeDir));
-      const external = join(root, "external.report.json");
-      writeFileSync(external, "external\n", "utf8");
-      symlinkSync(external, join(worktree, relativeLink));
-      execFileSync("mkfifo", [join(worktree, relativeFifo)]);
-      for (const relativePath of [
-        relativeDir,
-        relativeLink,
-        relativeFifo,
-      ]) {
-        writeFileSync(join(main, relativePath), "main\n", "utf8");
-      }
+      const home = join(root, "home");
+      mkdirSync(worktree, { recursive: true });
+      mkdirSync(home, { recursive: true });
+      const calls: string[] = [];
       const result = yield* live(
-        preflightReports({
+        preflightRemoveWorktree({
+          branch: "feat/demo",
+          classification: classification(worktree),
+          homeDir: home,
           mainCheckout: main,
-          remediation: { reportMain },
-          reports: [relativeFifo, relativeLink, relativeDir],
-          worktreePath: worktree,
+          mergedHead: "a".repeat(40),
+          onCanonicalize: (targetPath) => calls.push(targetPath),
         }),
       );
-      expect(result).toEqual({
-        failures: [relativeDir, relativeLink, relativeFifo].map(
-          (relativePath) => ({
-            line: `move-report: ${relativePath} source is not a regular file`,
-            remediation:
-              "replace the source report entry with a regular file or remove it before cleanup",
-          }),
-        ),
-        ok: false,
-      });
-      expect(readFileSync(external, "utf8")).toBe("external\n");
-      for (const relativePath of [
-        relativeDir,
-        relativeLink,
-        relativeFifo,
-      ]) {
-        expect(readFileSync(join(main, relativePath), "utf8")).toBe("main\n");
-      }
-    }),
-  );
-
-  it.effect("reports missing source, source lstat, missing-destination read, and destination failures", () =>
-    Effect.gen(function* () {
-      const root = tempDir("chris-skills-preflight-report-errors-");
-      const main = join(root, "repo");
-      const worktree = join(main, ".worktrees/wt");
-      mkdirSync(join(worktree, "docs/reports"), { recursive: true });
-      mkdirSync(join(main, "docs/reports"), { recursive: true });
-      const reportMain = "passed reportMain remediation";
-      const remediation = { reportMain };
-
-      const missingSource = "docs/reports/missing-source.report.json";
-      writeFileSync(join(main, missingSource), "main\n", "utf8");
-      const missing = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [missingSource],
-          worktreePath: worktree,
-        }),
-      );
-      expect(missing.ok).toBe(false);
-      if (!missing.ok) {
-        expect(missing.failures).toHaveLength(1);
-        expect(
-          missing.failures[0]?.line.startsWith(
-            `move-report: ${missingSource} `,
-          ),
-        ).toBe(true);
-        expect(missing.failures[0]?.remediation).toBe(reportMain);
-      }
-
-      const unreadableRead = "docs/reports/unreadable.report.json";
-      writeFileSync(join(worktree, unreadableRead), "bytes\n", "utf8");
-      chmodSync(join(worktree, unreadableRead), 0o000);
-      const readFailure = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [unreadableRead],
-          worktreePath: worktree,
-        }),
-      );
-      chmodSync(join(worktree, unreadableRead), 0o644);
-      expect(readFailure.ok).toBe(false);
-      if (!readFailure.ok) {
-        expect(
-          readFailure.failures[0]?.line.startsWith(
-            `move-report: ${unreadableRead} `,
-          ),
-        ).toBe(true);
-        expect(readFailure.failures[0]?.remediation).toBe(reportMain);
-        expect(existsSync(join(main, unreadableRead))).toBe(false);
-      }
-
-      const directoryDestination = "docs/reports/dir-dest.report.json";
-      writeFileSync(join(worktree, directoryDestination), "bytes\n", "utf8");
-      mkdirSync(join(main, directoryDestination));
-      const nonFileDestination = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [directoryDestination],
-          worktreePath: worktree,
-        }),
-      );
-      expect(nonFileDestination).toEqual({
-        failures: [
-          {
-            line: `report-collision: ${directoryDestination}`,
-            remediation: `resolve the conflicting report in ${shellQuote(join(main, "docs/reports"))} before cleanup`,
-          },
-        ],
-        ok: false,
-      });
-
-      const unreadableDestination = "docs/reports/dest-unreadable.report.json";
-      writeFileSync(join(worktree, unreadableDestination), "same\n", "utf8");
-      writeFileSync(join(main, unreadableDestination), "same\n", "utf8");
-      chmodSync(join(main, unreadableDestination), 0o000);
-      const destinationReadFailure = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [unreadableDestination],
-          worktreePath: worktree,
-        }),
-      );
-      chmodSync(join(main, unreadableDestination), 0o644);
-      expect(destinationReadFailure.ok).toBe(false);
-      if (!destinationReadFailure.ok) {
-        expect(
-          destinationReadFailure.failures[0]?.line.startsWith(
-            `move-report: ${unreadableDestination} `,
-          ),
-        ).toBe(true);
-        expect(destinationReadFailure.failures[0]?.remediation).toBe(reportMain);
-      }
-
-      chmodSync(join(worktree, "docs/reports"), 0o000);
-      const sourceLstatFailure = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [unreadableRead],
-          worktreePath: worktree,
-        }),
-      );
-      chmodSync(join(worktree, "docs/reports"), 0o755);
-      expect(sourceLstatFailure.ok).toBe(false);
-      if (!sourceLstatFailure.ok) {
-        expect(
-          sourceLstatFailure.failures[0]?.line.startsWith(
-            `move-report: ${unreadableRead} `,
-          ),
-        ).toBe(true);
-        expect(sourceLstatFailure.failures[0]?.remediation).toBe(reportMain);
-      }
-
-      chmodSync(join(main, "docs/reports"), 0o000);
-      const destinationLstatFailure = yield* live(
-        preflightReports({
-          mainCheckout: main,
-          remediation,
-          reports: [unreadableRead],
-          worktreePath: worktree,
-        }),
-      );
-      chmodSync(join(main, "docs/reports"), 0o755);
-      expect(destinationLstatFailure.ok).toBe(false);
-      if (!destinationLstatFailure.ok) {
-        expect(
-          destinationLstatFailure.failures[0]?.line.startsWith(
-            `move-report: ${unreadableRead} `,
-          ),
-        ).toBe(true);
-        expect(destinationLstatFailure.failures[0]?.remediation).toBe(reportMain);
-      }
+      expect(result.ok).toBe(true);
+      expect(calls).toContain(main);
+      expect(calls).toContain(worktree);
     }),
   );
 });
-
 interface ExecuteRecorder {
   actions: string[];
   fails: { line: string; remediation: string }[];
@@ -1389,15 +1997,7 @@ function executeOptions(
     classification: ClassifiedWorktree;
     homeDir: string;
     main: string;
-    plan: {
-      relinkActions: RelinkWorktreeAction[];
-      reportMoves: {
-        destination: string;
-        identical: boolean;
-        relativePath: string;
-        source: string;
-      }[];
-    };
+    plan: WorktreeRemovalPlan;
     rec: ExecuteRecorder;
     root: string;
     run: CommandRunner<never>;
@@ -2256,10 +2856,18 @@ describe("executeWorktreeRemoval", () => {
       const verifyResult = yield* liveWithFileSystem(
         (fs) => ({
           ...fs,
-          writeFile: (targetPath, bytes) =>
-            targetPath === destination
-              ? fs.writeFile(targetPath, new TextEncoder().encode("corrupted\n"))
-              : fs.writeFile(targetPath, bytes),
+          open: (targetPath, options) =>
+            fs.open(targetPath, options).pipe(
+              Effect.map((file) =>
+                targetPath === destination && options?.flag === "wx"
+                  ? {
+                      ...file,
+                      writeAll: () =>
+                        file.writeAll(new TextEncoder().encode("corrupted\n")),
+                    }
+                  : file,
+              ),
+            ),
         }),
         executeWorktreeRemoval(
           executeOptions({
@@ -2538,6 +3146,1519 @@ describe("executeWorktreeRemoval", () => {
           mergedHead,
         ],
       ]);
+    }),
+  );
+});
+
+function executeReportFixture(prefix: string) {
+  const root = tempDir(prefix);
+  const main = join(root, "repo");
+  const worktree = join(main, ".worktrees/wt");
+  const home = join(root, "home");
+  mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+  mkdirSync(join(main, "docs", "reports"), { recursive: true });
+  mkdirSync(home, { recursive: true });
+  const relativePath = "docs/reports/r.report.json";
+  const source = join(worktree, relativePath);
+  const destination = join(main, relativePath);
+  const mainReports = join(main, "docs", "reports");
+  const worktreeReports = join(worktree, "docs", "reports");
+  const reportMain = `check permissions on ${shellQuote(mainReports)}`;
+  const reportWorktree = `check permissions on ${shellQuote(worktreeReports)}`;
+  const collision = `resolve the conflicting report in ${shellQuote(mainReports)} before cleanup`;
+  const makePlan = (identical: boolean): WorktreeRemovalPlan => ({
+    relinkActions: [],
+    reportMoves: [
+      reportMove(relativePath, source, destination, identical),
+    ],
+  });
+  const run = (calls: (readonly string[])[] = []) =>
+    fakeRunner(
+      (args) =>
+        args.includes("list")
+          ? success(
+              `worktree ${main}\nHEAD ${"a".repeat(40)}\nbranch refs/heads/main\n\n`,
+            )
+          : undefined,
+      calls,
+    );
+  return {
+    classificationValue: classification(worktree),
+    collision,
+    destination,
+    home,
+    main,
+    mainReports,
+    makePlan,
+    relativePath,
+    reportMain,
+    reportWorktree,
+    root,
+    run,
+    source,
+    worktree,
+    worktreeReports,
+  };
+}
+
+function noncanonicalFixture(
+  setup: "existing-different" | "missing" | "real" | "symlink",
+) {
+  const root = tempDir("chris-skills-noncanonical-");
+  const home = join(root, "home");
+  mkdirSync(home, { recursive: true });
+  const outsideDir = join(root, "outside-reports");
+  mkdirSync(outsideDir, { recursive: true });
+  const repo = join(root, "repo");
+  mkdirSync(join(repo, ".worktrees/wt/docs/reports"), { recursive: true });
+  writeFileSync(
+    join(repo, ".worktrees/wt/docs/reports/r.report.json"),
+    "r\n",
+    "utf8",
+  );
+  const realMain = realpathSync(repo);
+  const mainLink = join(root, "main");
+  symlinkSync(realMain, mainLink, "dir");
+  if (setup === "symlink") {
+    mkdirSync(join(realMain, "docs"), { recursive: true });
+    symlinkSync(outsideDir, join(realMain, "docs", "reports"), "dir");
+  } else if (setup === "real" || setup === "existing-different") {
+    mkdirSync(join(realMain, "docs", "reports"), { recursive: true });
+  }
+  if (setup === "existing-different") {
+    writeFileSync(
+      join(realMain, "docs", "reports", "r.report.json"),
+      "different\n",
+      "utf8",
+    );
+  }
+  const canonicalWorktree = join(realMain, ".worktrees/wt");
+  const relativePath = "docs/reports/r.report.json";
+  const candidate = {
+    canonicalPath: canonicalWorktree,
+    reports: [relativePath],
+  };
+  const classificationValue: ClassifiedWorktree = {
+    branch: "feat/x",
+    canonicalPath: canonicalWorktree,
+    entry: entry({
+      branch: "feat/x",
+      detached: false,
+      head: "a".repeat(40),
+      locked: false,
+      lockReason: null,
+      path: canonicalWorktree,
+      prunable: false,
+      prunableReason: null,
+    }),
+    failureReason: null,
+    merged: true,
+    reports: [relativePath],
+    skipReason: null,
+    tracked: 0,
+    unrelated: 0,
+  };
+  return {
+    candidate,
+    canonicalWorktree,
+    classificationValue,
+    home,
+    mainLink,
+    outsideDir,
+    realMain,
+    relativePath,
+    root,
+  };
+}
+
+function reportMove(
+  relativePath: string,
+  source: string,
+  destination: string,
+  identical: boolean,
+): WorktreeReportMove {
+  return { destination, identical, relativePath, source };
+}
+
+describe("executeWorktreeRemoval report safety", () => {
+  it.effect("validates the reports directory before relinks and report moves", () =>
+    Effect.gen(function* () {
+      const root = tempDir("chris-skills-execute-invalid-reports-");
+      const main = join(root, "repo");
+      const worktree = join(main, ".worktrees/wt");
+      const home = join(root, "home");
+      const outside = join(root, "outside");
+      mkdirSync(join(worktree, "docs", "reports"), { recursive: true });
+      mkdirSync(join(main, "docs"), { recursive: true });
+      mkdirSync(outside, { recursive: true });
+      mkdirSync(home, { recursive: true });
+      const relativePath = "docs/reports/r.report.json";
+      writeFileSync(join(worktree, relativePath), "r\n", "utf8");
+      symlinkSync(outside, join(main, "docs", "reports"), "dir");
+      const linkTarget = join(root, "link-target");
+      mkdirSync(linkTarget, { recursive: true });
+      const linkPath = join(home, "alpha-link");
+      symlinkSync(linkTarget, linkPath, "dir");
+      const reportsPath = join(main, "docs", "reports");
+      const failureLine = `report-directory: ${shellQuote(reportsPath)} symlink component`;
+      const remediation = `replace ${shellQuote(reportsPath)} with a real directory inside the main checkout`;
+      const rec = recorder();
+      const calls: (readonly string[])[] = [];
+      const result = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: classification(worktree),
+            homeDir: home,
+            main,
+            plan: {
+              relinkActions: [
+                relinkAction({
+                  linkPath,
+                  worktreePath: worktree,
+                }),
+              ],
+              reportMoves: [
+                reportMove(
+                  relativePath,
+                  join(worktree, relativePath),
+                  join(main, relativePath),
+                  false,
+                ),
+              ],
+            },
+            rec,
+            root,
+            run: fakeRunner(() => success(), calls),
+            worktreeRoot: join(main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(result).toEqual({
+        changed: {
+          branchDeleted: false,
+          links: false,
+          pruned: false,
+          reports: false,
+          worktreeRemoved: false,
+        },
+        failureLine,
+        remediation,
+        status: "stopped",
+      });
+      expect(rec.actions).toEqual([]);
+      expect(rec.infos).toEqual([]);
+      expect(rec.fails).toEqual([{ line: failureLine, remediation }]);
+      expect(calls).toEqual([]);
+      expect(readlinkSync(linkPath)).toBe(linkTarget);
+      expect(existsSync(join(main, relativePath))).toBe(false);
+      expect(existsSync(join(worktree, relativePath))).toBe(true);
+      expect(readdirSync(outside)).toEqual([]);
+    }),
+  );
+
+  it.effect("refuses identical destination collisions without info, action, or unlink", () =>
+    Effect.gen(function* () {
+      for (const kind of ["missing", "directory", "symlink", "different"] as const) {
+        const fixture = executeReportFixture(
+          `chris-skills-execute-identical-${kind}-`,
+        );
+        writeFileSync(fixture.source, "same\n", "utf8");
+        let external: null | string = null;
+        if (kind === "directory") {
+          mkdirSync(fixture.destination);
+        } else if (kind === "symlink") {
+          external = join(fixture.root, "external.report.json");
+          writeFileSync(external, "same\n", "utf8");
+          symlinkSync(external, fixture.destination);
+        } else if (kind === "different") {
+          writeFileSync(fixture.destination, "different\n", "utf8");
+        }
+        const rec = recorder();
+        const calls: (readonly string[])[] = [];
+        const result = yield* live(
+          executeWorktreeRemoval(
+            executeOptions({
+              classification: fixture.classificationValue,
+              homeDir: fixture.home,
+              main: fixture.main,
+              plan: fixture.makePlan(true),
+              rec,
+              root: fixture.root,
+              run: fixture.run(calls),
+              worktreeRoot: join(fixture.main, ".worktrees"),
+            }),
+          ),
+        );
+        expect(result.status).toBe("stopped");
+        if (result.status === "stopped") {
+          expect(result.failureLine).toBe(
+            `report-collision: ${fixture.relativePath}`,
+          );
+          expect(result.remediation).toBe(fixture.collision);
+        }
+        expect(result.changed).toEqual({
+          branchDeleted: false,
+          links: false,
+          pruned: false,
+          reports: false,
+          worktreeRemoved: false,
+        });
+        expect(rec.actions).toEqual([]);
+        expect(rec.infos).toEqual([]);
+        expect(rec.fails).toEqual([
+          {
+            line: `report-collision: ${fixture.relativePath}`,
+            remediation: fixture.collision,
+          },
+        ]);
+        expect(calls).toEqual([]);
+        expect(existsSync(fixture.source)).toBe(true);
+        if (kind === "missing") {
+          expect(existsSync(fixture.destination)).toBe(false);
+        } else if (kind === "directory") {
+          expect(lstatSync(fixture.destination).isDirectory()).toBe(true);
+        } else if (kind === "symlink" && external !== null) {
+          expect(readlinkSync(fixture.destination)).toBe(external);
+        } else {
+          expect(readFileSync(fixture.destination, "utf8")).toBe("different\n");
+        }
+      }
+    }),
+  );
+
+  it.effect("maps identical lstat/read failures and checks destination before reading source", () =>
+    Effect.gen(function* () {
+      const lstatFixture = executeReportFixture("chris-skills-execute-identical-lstat-");
+      writeFileSync(lstatFixture.source, "same\n", "utf8");
+      writeFileSync(lstatFixture.destination, "same\n", "utf8");
+      const lstatError = platformError(
+        "lstat",
+        lstatFixture.destination,
+        "destination lstat denied",
+      );
+      const recLstat = recorder();
+      const lstatResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === lstatFixture.destination
+              ? Effect.fail(lstatError)
+              : fs.lstat(targetPath),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: lstatFixture.classificationValue,
+            homeDir: lstatFixture.home,
+            main: lstatFixture.main,
+            plan: lstatFixture.makePlan(true),
+            rec: recLstat,
+            root: lstatFixture.root,
+            run: lstatFixture.run(),
+            worktreeRoot: join(lstatFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(lstatResult.status).toBe("stopped");
+      if (lstatResult.status === "stopped") {
+        expect(lstatResult.failureLine).toBe(
+          `move-report: ${lstatFixture.relativePath} ${lstatError.message}`,
+        );
+        expect(lstatResult.remediation).toBe(lstatFixture.reportMain);
+      }
+      expect(lstatResult.changed).toEqual({
+        branchDeleted: false,
+        links: false,
+        pruned: false,
+        reports: false,
+        worktreeRemoved: false,
+      });
+      expect(recLstat.actions).toEqual([]);
+      expect(recLstat.infos).toEqual([]);
+      expect(existsSync(lstatFixture.source)).toBe(true);
+
+      const readFixture = executeReportFixture("chris-skills-execute-identical-read-");
+      writeFileSync(readFixture.source, "same\n", "utf8");
+      writeFileSync(readFixture.destination, "same\n", "utf8");
+      const readError = platformError(
+        "open",
+        readFixture.destination,
+        "destination read denied",
+      );
+      const recRead = recorder();
+      const readResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) =>
+            targetPath === readFixture.destination && options?.flag === "r"
+              ? Effect.fail(readError)
+              : fs.open(targetPath, options),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: readFixture.classificationValue,
+            homeDir: readFixture.home,
+            main: readFixture.main,
+            plan: readFixture.makePlan(true),
+            rec: recRead,
+            root: readFixture.root,
+            run: readFixture.run(),
+            worktreeRoot: join(readFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(readResult.status).toBe("stopped");
+      if (readResult.status === "stopped") {
+        expect(readResult.failureLine).toBe(
+          `move-report: ${readFixture.relativePath} ${readError.message}`,
+        );
+        expect(readResult.remediation).toBe(readFixture.reportMain);
+      }
+      expect(recRead.actions).toEqual([]);
+      expect(recRead.infos).toEqual([]);
+      expect(existsSync(readFixture.source)).toBe(true);
+      expect(readFileSync(readFixture.destination, "utf8")).toBe("same\n");
+
+      const combined = executeReportFixture("chris-skills-execute-identical-combined-");
+      writeFileSync(combined.source, "same\n", "utf8");
+      mkdirSync(combined.destination);
+      chmodSync(combined.source, 0o000);
+      const recCombined = recorder();
+      const opens: string[] = [];
+      const combinedResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            opens.push(targetPath);
+            return fs.open(targetPath, options);
+          },
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: combined.classificationValue,
+            homeDir: combined.home,
+            main: combined.main,
+            plan: combined.makePlan(true),
+            rec: recCombined,
+            root: combined.root,
+            run: combined.run(),
+            worktreeRoot: join(combined.main, ".worktrees"),
+          }),
+        ),
+      );
+      chmodSync(combined.source, 0o644);
+      expect(combinedResult.status).toBe("stopped");
+      if (combinedResult.status === "stopped") {
+        expect(combinedResult.failureLine).toBe(
+          `report-collision: ${combined.relativePath}`,
+        );
+        expect(combinedResult.remediation).toBe(combined.collision);
+      }
+      expect(opens).toEqual([]);
+      expect(recCombined.actions).toEqual([]);
+      expect(recCombined.infos).toEqual([]);
+      expect(existsSync(combined.source)).toBe(true);
+      expect(lstatSync(combined.destination).isDirectory()).toBe(true);
+    }),
+  );
+
+  it.effect("handles nonidentical source read errors and destination AlreadyExists nonregular entries", () =>
+    Effect.gen(function* () {
+      const unreadable = executeReportFixture("chris-skills-execute-nonident-unreadable-");
+      writeFileSync(unreadable.source, "bytes\n", "utf8");
+      chmodSync(unreadable.source, 0o000);
+      mkdirSync(unreadable.destination);
+      const recUnreadable = recorder();
+      const callsUnreadable: (readonly string[])[] = [];
+      const unreadableResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: unreadable.classificationValue,
+            homeDir: unreadable.home,
+            main: unreadable.main,
+            plan: unreadable.makePlan(false),
+            rec: recUnreadable,
+            root: unreadable.root,
+            run: unreadable.run(callsUnreadable),
+            worktreeRoot: join(unreadable.main, ".worktrees"),
+          }),
+        ),
+      );
+      chmodSync(unreadable.source, 0o644);
+      expect(unreadableResult.status).toBe("stopped");
+      if (unreadableResult.status === "stopped") {
+        expect(
+          unreadableResult.failureLine.startsWith(
+            `move-report: ${unreadable.relativePath} `,
+          ),
+        ).toBe(true);
+        expect(unreadableResult.remediation).toBe(unreadable.reportMain);
+      }
+      expect(recUnreadable.actions).toEqual([
+        `move-report ${unreadable.relativePath}`,
+      ]);
+      expect(recUnreadable.infos).toEqual([]);
+      expect(recUnreadable.fails).toHaveLength(1);
+      expect(callsUnreadable).toEqual([]);
+      expect(lstatSync(unreadable.destination).isDirectory()).toBe(true);
+      expect(existsSync(unreadable.source)).toBe(true);
+
+      for (const kind of ["directory", "symlink"] as const) {
+        const fixture = executeReportFixture(
+          `chris-skills-execute-already-nonregular-${kind}-`,
+        );
+        writeFileSync(fixture.source, "bytes\n", "utf8");
+        let external: null | string = null;
+        if (kind === "directory") {
+          mkdirSync(fixture.destination);
+        } else {
+          external = join(fixture.root, "external.report.json");
+          writeFileSync(external, "external\n", "utf8");
+          symlinkSync(external, fixture.destination);
+        }
+        const alreadyExists = platformError(
+          "open",
+          fixture.destination,
+          "already exists",
+          "AlreadyExists",
+        );
+        const rec = recorder();
+        const calls: (readonly string[])[] = [];
+        const result = yield* liveWithFileSystem(
+          (fs) => ({
+            ...fs,
+            open: (targetPath, options) =>
+              targetPath === fixture.destination && options?.flag === "wx"
+                ? Effect.fail(alreadyExists)
+                : fs.open(targetPath, options),
+          }),
+          executeWorktreeRemoval(
+            executeOptions({
+              classification: fixture.classificationValue,
+              homeDir: fixture.home,
+              main: fixture.main,
+              plan: fixture.makePlan(false),
+              rec,
+              root: fixture.root,
+              run: fixture.run(calls),
+              worktreeRoot: join(fixture.main, ".worktrees"),
+            }),
+          ),
+        );
+        expect(result.status).toBe("stopped");
+        if (result.status === "stopped") {
+          expect(result.failureLine).toBe(
+            `report-collision: ${fixture.relativePath}`,
+          );
+          expect(result.remediation).toBe(fixture.collision);
+        }
+        expect(rec.actions).toEqual([`move-report ${fixture.relativePath}`]);
+        expect(rec.infos).toEqual([]);
+        expect(rec.fails).toEqual([
+          {
+            line: `report-collision: ${fixture.relativePath}`,
+            remediation: fixture.collision,
+          },
+        ]);
+        expect(calls).toEqual([]);
+        expect(existsSync(fixture.source)).toBe(true);
+        if (kind === "directory") {
+          expect(lstatSync(fixture.destination).isDirectory()).toBe(true);
+        } else if (external !== null) {
+          expect(readlinkSync(fixture.destination)).toBe(external);
+          expect(readFileSync(external, "utf8")).toBe("external\n");
+        }
+      }
+
+      const readErrorFixture = executeReportFixture(
+        "chris-skills-execute-already-read-error-",
+      );
+      writeFileSync(readErrorFixture.source, "bytes\n", "utf8");
+      writeFileSync(readErrorFixture.destination, "same\n", "utf8");
+      const alreadyExists = platformError(
+        "open",
+        readErrorFixture.destination,
+        "already exists",
+        "AlreadyExists",
+      );
+      const readDenied = platformError(
+        "open",
+        readErrorFixture.destination,
+        "existing read denied",
+      );
+      const recReadError = recorder();
+      const readErrorResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            if (targetPath === readErrorFixture.destination) {
+              if (options?.flag === "wx") return Effect.fail(alreadyExists);
+              if (options?.flag === "r") return Effect.fail(readDenied);
+            }
+            return fs.open(targetPath, options);
+          },
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: readErrorFixture.classificationValue,
+            homeDir: readErrorFixture.home,
+            main: readErrorFixture.main,
+            plan: readErrorFixture.makePlan(false),
+            rec: recReadError,
+            root: readErrorFixture.root,
+            run: readErrorFixture.run(),
+            worktreeRoot: join(readErrorFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(readErrorResult.status).toBe("stopped");
+      if (readErrorResult.status === "stopped") {
+        expect(readErrorResult.failureLine).toBe(
+          `move-report: ${readErrorFixture.relativePath} ${readDenied.message}`,
+        );
+        expect(readErrorResult.remediation).toBe(readErrorFixture.reportMain);
+      }
+      expect(recReadError.actions).toEqual([
+        `move-report ${readErrorFixture.relativePath}`,
+      ]);
+      expect(recReadError.infos).toEqual([]);
+      expect(existsSync(readErrorFixture.source)).toBe(true);
+      expect(readFileSync(readErrorFixture.destination, "utf8")).toBe("same\n");
+    }),
+  );
+
+  it.effect("handles AlreadyExists comparisons and races", () =>
+    Effect.gen(function* () {
+      const different = executeReportFixture("chris-skills-execute-already-different-");
+      writeFileSync(different.source, "new\n", "utf8");
+      writeFileSync(different.destination, "old\n", "utf8");
+      const recDifferent = recorder();
+      const differentResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: different.classificationValue,
+            homeDir: different.home,
+            main: different.main,
+            plan: different.makePlan(false),
+            rec: recDifferent,
+            root: different.root,
+            run: different.run(),
+            worktreeRoot: join(different.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(differentResult.status).toBe("stopped");
+      if (differentResult.status === "stopped") {
+        expect(differentResult.failureLine).toBe(
+          `report-collision: ${different.relativePath}`,
+        );
+        expect(differentResult.remediation).toBe(different.collision);
+      }
+      expect(recDifferent.actions).toEqual([
+        `move-report ${different.relativePath}`,
+      ]);
+      expect(recDifferent.infos).toEqual([]);
+      expect(existsSync(different.source)).toBe(true);
+      expect(readFileSync(different.destination, "utf8")).toBe("old\n");
+
+      const same = executeReportFixture("chris-skills-execute-already-same-");
+      writeFileSync(same.source, "same\n", "utf8");
+      writeFileSync(same.destination, "same\n", "utf8");
+      const recSame = recorder();
+      const sameCalls: (readonly string[])[] = [];
+      const sameResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: same.classificationValue,
+            homeDir: same.home,
+            main: same.main,
+            plan: same.makePlan(false),
+            rec: recSame,
+            root: same.root,
+            run: same.run(sameCalls),
+            worktreeRoot: join(same.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(sameResult).toEqual({
+        changed: {
+          branchDeleted: true,
+          links: false,
+          pruned: false,
+          reports: true,
+          worktreeRemoved: true,
+        },
+        status: "removed",
+      });
+      expect(recSame.actions).toEqual([
+        `move-report ${same.relativePath}`,
+        `remove-worktree ${same.worktree}`,
+        "delete-branch feat/demo",
+      ]);
+      expect(recSame.infos).toEqual([
+        `report ${same.relativePath} already present`,
+      ]);
+      expect(recSame.fails).toEqual([]);
+      expect(existsSync(same.source)).toBe(false);
+      expect(readFileSync(same.destination, "utf8")).toBe("same\n");
+
+      for (const race of ["same", "different"] as const) {
+        const fixture = executeReportFixture(
+          `chris-skills-execute-already-race-${race}-`,
+        );
+        const sourceBytes = race === "same" ? "same\n" : "worktree\n";
+        const raceBytes = race === "same" ? "same\n" : "different\n";
+        writeFileSync(fixture.source, sourceBytes, "utf8");
+        const alreadyExists = platformError(
+          "open",
+          fixture.destination,
+          "already exists",
+          "AlreadyExists",
+        );
+        const rec = recorder();
+        const calls: (readonly string[])[] = [];
+        const result = yield* liveWithFileSystem(
+          (fs) => ({
+            ...fs,
+            open: (targetPath, options) => {
+              if (
+                targetPath === fixture.destination &&
+                options?.flag === "wx"
+              ) {
+                writeFileSync(fixture.destination, raceBytes, "utf8");
+                return Effect.fail(alreadyExists);
+              }
+              return fs.open(targetPath, options);
+            },
+          }),
+          executeWorktreeRemoval(
+            executeOptions({
+              classification: fixture.classificationValue,
+              homeDir: fixture.home,
+              main: fixture.main,
+              plan: fixture.makePlan(false),
+              rec,
+              root: fixture.root,
+              run: fixture.run(calls),
+              worktreeRoot: join(fixture.main, ".worktrees"),
+            }),
+          ),
+        );
+        if (race === "same") {
+          expect(result.status).toBe("removed");
+          expect(result.changed.reports).toBe(true);
+          expect(rec.actions).toEqual([
+            `move-report ${fixture.relativePath}`,
+            `remove-worktree ${fixture.worktree}`,
+            "delete-branch feat/demo",
+          ]);
+          expect(rec.infos).toEqual([
+            `report ${fixture.relativePath} already present`,
+          ]);
+          expect(existsSync(fixture.source)).toBe(false);
+          expect(readFileSync(fixture.destination, "utf8")).toBe(raceBytes);
+        } else {
+          expect(result.status).toBe("stopped");
+          if (result.status === "stopped") {
+            expect(result.failureLine).toBe(
+              `report-collision: ${fixture.relativePath}`,
+            );
+            expect(result.remediation).toBe(fixture.collision);
+          }
+          expect(rec.actions).toEqual([
+            `move-report ${fixture.relativePath}`,
+          ]);
+          expect(rec.infos).toEqual([]);
+          expect(existsSync(fixture.source)).toBe(true);
+          expect(readFileSync(fixture.destination, "utf8")).toBe(raceBytes);
+        }
+      }
+    }),
+  );
+
+  it.effect("maps makeDirectory and write failures with cleanup semantics", () =>
+    Effect.gen(function* () {
+      const makeDirFixture = executeReportFixture(
+        "chris-skills-execute-makedir-fail-",
+      );
+      writeFileSync(makeDirFixture.source, "bytes\n", "utf8");
+      const makeDirError = platformError(
+        "makeDirectory",
+        makeDirFixture.mainReports,
+        "make directory denied",
+      );
+      const recMakeDir = recorder();
+      const callsMakeDir: (readonly string[])[] = [];
+      const makeDirResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          makeDirectory: (targetPath, options) =>
+            targetPath === makeDirFixture.mainReports
+              ? Effect.fail(makeDirError)
+              : fs.makeDirectory(targetPath, options),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: makeDirFixture.classificationValue,
+            homeDir: makeDirFixture.home,
+            main: makeDirFixture.main,
+            plan: makeDirFixture.makePlan(false),
+            rec: recMakeDir,
+            root: makeDirFixture.root,
+            run: makeDirFixture.run(callsMakeDir),
+            worktreeRoot: join(makeDirFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(makeDirResult.status).toBe("stopped");
+      if (makeDirResult.status === "stopped") {
+        expect(makeDirResult.failureLine).toBe(
+          `move-report: ${makeDirFixture.relativePath} ${makeDirError.message}`,
+        );
+        expect(makeDirResult.remediation).toBe(makeDirFixture.reportMain);
+      }
+      expect(recMakeDir.actions).toEqual([
+        `move-report ${makeDirFixture.relativePath}`,
+      ]);
+      expect(recMakeDir.infos).toEqual([]);
+      expect(existsSync(makeDirFixture.destination)).toBe(false);
+      expect(existsSync(makeDirFixture.source)).toBe(true);
+      expect(callsMakeDir).toEqual([]);
+
+      const writeFixture = executeReportFixture("chris-skills-execute-write-fail-");
+      writeFileSync(writeFixture.source, "bytes\n", "utf8");
+      const writeError = platformError(
+        "writeAll",
+        writeFixture.destination,
+        "write denied",
+      );
+      const recWrite = recorder();
+      const writeOpens: { flag: string | undefined; path: string }[] = [];
+      const writeResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            writeOpens.push({ flag: options?.flag, path: targetPath });
+            if (targetPath === writeFixture.destination && options?.flag === "wx") {
+              return fs.open(targetPath, options).pipe(
+                Effect.map((file) => ({
+                  ...file,
+                  writeAll: () => Effect.fail(writeError),
+                })),
+              );
+            }
+            return fs.open(targetPath, options);
+          },
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: writeFixture.classificationValue,
+            homeDir: writeFixture.home,
+            main: writeFixture.main,
+            plan: writeFixture.makePlan(false),
+            rec: recWrite,
+            root: writeFixture.root,
+            run: writeFixture.run(),
+            worktreeRoot: join(writeFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(writeResult.status).toBe("stopped");
+      if (writeResult.status === "stopped") {
+        expect(writeResult.failureLine).toBe(
+          `move-report: ${writeFixture.relativePath} ${writeError.message}`,
+        );
+        expect(writeResult.remediation).toBe(writeFixture.reportMain);
+      }
+      expect(recWrite.actions).toEqual([
+        `move-report ${writeFixture.relativePath}`,
+      ]);
+      expect(recWrite.infos).toEqual([]);
+      expect(existsSync(writeFixture.destination)).toBe(false);
+      expect(existsSync(writeFixture.source)).toBe(true);
+      expect(
+        writeOpens.some(
+          (open) =>
+            open.path === writeFixture.destination && open.flag === "r",
+        ),
+      ).toBe(false);
+
+      const cleanupFixture = executeReportFixture(
+        "chris-skills-execute-write-cleanup-fail-",
+      );
+      writeFileSync(cleanupFixture.source, "bytes\n", "utf8");
+      const cleanupWriteError = platformError(
+        "writeAll",
+        cleanupFixture.destination,
+        "write denied",
+      );
+      const cleanupError = platformError(
+        "remove",
+        cleanupFixture.destination,
+        "cleanup denied",
+      );
+      const recCleanup = recorder();
+      const cleanupOpens: { flag: string | undefined; path: string }[] = [];
+      const cleanupResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            cleanupOpens.push({ flag: options?.flag, path: targetPath });
+            if (
+              targetPath === cleanupFixture.destination &&
+              options?.flag === "wx"
+            ) {
+              return fs.open(targetPath, options).pipe(
+                Effect.map((file) => ({
+                  ...file,
+                  writeAll: () => Effect.fail(cleanupWriteError),
+                })),
+              );
+            }
+            return fs.open(targetPath, options);
+          },
+          remove: (targetPath, options) =>
+            targetPath === cleanupFixture.destination
+              ? Effect.fail(cleanupError)
+              : fs.remove(targetPath, options),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: cleanupFixture.classificationValue,
+            homeDir: cleanupFixture.home,
+            main: cleanupFixture.main,
+            plan: cleanupFixture.makePlan(false),
+            rec: recCleanup,
+            root: cleanupFixture.root,
+            run: cleanupFixture.run(),
+            worktreeRoot: join(cleanupFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(cleanupResult.status).toBe("stopped");
+      if (cleanupResult.status === "stopped") {
+        expect(cleanupResult.failureLine).toBe(
+          `move-report: ${cleanupFixture.relativePath} ${cleanupWriteError.message}; cleanup failed: ${cleanupError.message}`,
+        );
+        expect(cleanupResult.remediation).toBe(cleanupFixture.reportMain);
+      }
+      expect(recCleanup.actions).toEqual([
+        `move-report ${cleanupFixture.relativePath}`,
+      ]);
+      expect(recCleanup.infos).toEqual([]);
+      expect(existsSync(cleanupFixture.destination)).toBe(true);
+      expect(existsSync(cleanupFixture.source)).toBe(true);
+      expect(
+        cleanupOpens.some(
+          (open) =>
+            open.path === cleanupFixture.destination && open.flag === "r",
+        ),
+      ).toBe(false);
+    }),
+  );
+
+  it.effect("maps verification lstat and read failures without unlinking sources", () =>
+    Effect.gen(function* () {
+      const lstatNotFoundFixture = executeReportFixture(
+        "chris-skills-execute-verify-lstat-missing-",
+      );
+      writeFileSync(lstatNotFoundFixture.source, "bytes\n", "utf8");
+      const notFound = platformError(
+        "lstat",
+        lstatNotFoundFixture.destination,
+        "missing after write",
+        "NotFound",
+      );
+      const recNotFound = recorder();
+      const notFoundResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === lstatNotFoundFixture.destination
+              ? Effect.fail(notFound)
+              : fs.lstat(targetPath),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: lstatNotFoundFixture.classificationValue,
+            homeDir: lstatNotFoundFixture.home,
+            main: lstatNotFoundFixture.main,
+            plan: lstatNotFoundFixture.makePlan(false),
+            rec: recNotFound,
+            root: lstatNotFoundFixture.root,
+            run: lstatNotFoundFixture.run(),
+            worktreeRoot: join(lstatNotFoundFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(notFoundResult.status).toBe("stopped");
+      if (notFoundResult.status === "stopped") {
+        expect(notFoundResult.failureLine).toBe(
+          `move-report: ${lstatNotFoundFixture.relativePath} verification failed`,
+        );
+        expect(notFoundResult.remediation).toBe(lstatNotFoundFixture.reportMain);
+      }
+      expect(recNotFound.actions).toEqual([
+        `move-report ${lstatNotFoundFixture.relativePath}`,
+      ]);
+      expect(recNotFound.infos).toEqual([]);
+      expect(existsSync(lstatNotFoundFixture.source)).toBe(true);
+      expect(readFileSync(lstatNotFoundFixture.destination, "utf8")).toBe("bytes\n");
+
+      const lstatErrorFixture = executeReportFixture(
+        "chris-skills-execute-verify-lstat-error-",
+      );
+      writeFileSync(lstatErrorFixture.source, "bytes\n", "utf8");
+      const lstatError = platformError(
+        "lstat",
+        lstatErrorFixture.destination,
+        "verify lstat denied",
+      );
+      const recLstatError = recorder();
+      const lstatErrorResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === lstatErrorFixture.destination
+              ? Effect.fail(lstatError)
+              : fs.lstat(targetPath),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: lstatErrorFixture.classificationValue,
+            homeDir: lstatErrorFixture.home,
+            main: lstatErrorFixture.main,
+            plan: lstatErrorFixture.makePlan(false),
+            rec: recLstatError,
+            root: lstatErrorFixture.root,
+            run: lstatErrorFixture.run(),
+            worktreeRoot: join(lstatErrorFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(lstatErrorResult.status).toBe("stopped");
+      if (lstatErrorResult.status === "stopped") {
+        expect(lstatErrorResult.failureLine).toBe(
+          `move-report: ${lstatErrorFixture.relativePath} ${lstatError.message}`,
+        );
+        expect(lstatErrorResult.remediation).toBe(lstatErrorFixture.reportMain);
+      }
+      expect(recLstatError.infos).toEqual([]);
+      expect(existsSync(lstatErrorFixture.source)).toBe(true);
+      expect(readFileSync(lstatErrorFixture.destination, "utf8")).toBe("bytes\n");
+
+      const readErrorFixture = executeReportFixture(
+        "chris-skills-execute-verify-read-error-",
+      );
+      writeFileSync(readErrorFixture.source, "bytes\n", "utf8");
+      const readError = platformError(
+        "open",
+        readErrorFixture.destination,
+        "verify read denied",
+      );
+      const recReadError = recorder();
+      const readErrorResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) =>
+            targetPath === readErrorFixture.destination && options?.flag === "r"
+              ? Effect.fail(readError)
+              : fs.open(targetPath, options),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: readErrorFixture.classificationValue,
+            homeDir: readErrorFixture.home,
+            main: readErrorFixture.main,
+            plan: readErrorFixture.makePlan(false),
+            rec: recReadError,
+            root: readErrorFixture.root,
+            run: readErrorFixture.run(),
+            worktreeRoot: join(readErrorFixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(readErrorResult.status).toBe("stopped");
+      if (readErrorResult.status === "stopped") {
+        expect(readErrorResult.failureLine).toBe(
+          `move-report: ${readErrorFixture.relativePath} ${readError.message}`,
+        );
+        expect(readErrorResult.remediation).toBe(readErrorFixture.reportMain);
+      }
+      expect(recReadError.actions).toEqual([
+        `move-report ${readErrorFixture.relativePath}`,
+      ]);
+      expect(recReadError.infos).toEqual([]);
+      expect(existsSync(readErrorFixture.source)).toBe(true);
+      expect(readFileSync(readErrorFixture.destination, "utf8")).toBe("bytes\n");
+    }),
+  );
+
+  it.effect("uses exclusive no-follow opens and handle writes without writeFile", () =>
+    Effect.gen(function* () {
+      const fixture = executeReportFixture("chris-skills-execute-exclusive-");
+      writeFileSync(fixture.source, "bytes\n", "utf8");
+      const rec = recorder();
+      const calls: (readonly string[])[] = [];
+      const opens: {
+        flag: string | undefined;
+        mode: number | undefined;
+        noFollow: boolean | undefined;
+        path: string;
+      }[] = [];
+      const writes: Uint8Array[] = [];
+      const result = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          open: (targetPath, options) => {
+            opens.push({
+              flag: options?.flag,
+              mode: options?.mode,
+              noFollow: options?.noFollow,
+              path: targetPath,
+            });
+            return fs.open(targetPath, options).pipe(
+              Effect.map((file) =>
+                options?.flag === "wx"
+                  ? {
+                      ...file,
+                      writeAll: (bytes: Uint8Array) => {
+                        writes.push(bytes);
+                        return file.writeAll(bytes);
+                      },
+                    }
+                  : file,
+              ),
+            );
+          },
+          writeFile: (targetPath) =>
+            Effect.fail(
+              platformError(
+                "writeFile",
+                targetPath,
+                "writeFile should not be used",
+              ),
+            ),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: fixture.classificationValue,
+            homeDir: fixture.home,
+            main: fixture.main,
+            plan: fixture.makePlan(false),
+            rec,
+            root: fixture.root,
+            run: fixture.run(calls),
+            worktreeRoot: join(fixture.main, ".worktrees"),
+          }),
+        ),
+      );
+      expect(result).toEqual({
+        changed: {
+          branchDeleted: true,
+          links: false,
+          pruned: false,
+          reports: true,
+          worktreeRemoved: true,
+        },
+        status: "removed",
+      });
+      expect(rec.actions).toEqual([
+        `move-report ${fixture.relativePath}`,
+        `remove-worktree ${fixture.worktree}`,
+        "delete-branch feat/demo",
+      ]);
+      expect(rec.fails).toEqual([]);
+      expect(opens).toEqual([
+        { flag: "r", mode: undefined, noFollow: true, path: fixture.source },
+        {
+          flag: "wx",
+          mode: 0o644,
+          noFollow: true,
+          path: fixture.destination,
+        },
+        {
+          flag: "r",
+          mode: undefined,
+          noFollow: true,
+          path: fixture.destination,
+        },
+      ]);
+      expect(writes).toHaveLength(1);
+      expect(Array.from(writes[0] ?? new Uint8Array())).toEqual(
+        Array.from(new TextEncoder().encode("bytes\n")),
+      );
+      expect(readFileSync(fixture.destination, "utf8")).toBe("bytes\n");
+      expect(existsSync(fixture.source)).toBe(false);
+    }),
+  );
+});
+
+describe("noncanonical mainCheckout", () => {
+  it.effect("handles symlinked noncanonical mainCheckout canonically", () =>
+    Effect.gen(function* () {
+      const real = noncanonicalFixture("real");
+      expect(
+        yield* live(validateReportsDirectory(real.mainLink)),
+      ).toEqual({
+        mainCheckout: real.realMain,
+        ok: true,
+        path: join(real.realMain, "docs", "reports"),
+      });
+
+      const symlink = noncanonicalFixture("symlink");
+      expect(
+        yield* live(validateReportsDirectory(symlink.mainLink)),
+      ).toEqual({
+        ok: false,
+        reason: "symlink component",
+        reportPath: join(symlink.realMain, "docs", "reports"),
+      });
+
+      const missing = noncanonicalFixture("missing");
+      const planned = yield* live(
+        planReportMoves({
+          candidates: [missing.candidate],
+          mainCheckout: missing.mainLink,
+        }),
+      );
+      expect(planned).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: missing.canonicalWorktree,
+            failures: [],
+            moves: [
+              {
+                destination: join(missing.realMain, missing.relativePath),
+                identical: false,
+                relativePath: missing.relativePath,
+                source: join(
+                  missing.realMain,
+                  ".worktrees/wt",
+                  missing.relativePath,
+                ),
+              },
+            ],
+          },
+        ],
+        mainCheckout: missing.realMain,
+        ok: true,
+        reportsPath: join(missing.realMain, "docs", "reports"),
+      });
+      expect(existsSync(join(missing.realMain, "docs"))).toBe(false);
+
+      const invalidPlan = yield* live(
+        planReportMoves({
+          candidates: [symlink.candidate],
+          mainCheckout: symlink.mainLink,
+        }),
+      );
+      expect(invalidPlan).toEqual({
+        byCandidate: [],
+        ok: false,
+        reportsDirectoryFailure: {
+          line: `report-directory: ${shellQuote(join(symlink.realMain, "docs", "reports"))} symlink component`,
+          remediation: `replace ${shellQuote(join(symlink.realMain, "docs", "reports"))} with a real directory inside the main checkout`,
+        },
+      });
+
+      const existing = noncanonicalFixture("existing-different");
+      const collision = `resolve the conflicting report in ${shellQuote(join(existing.realMain, "docs", "reports"))} before cleanup`;
+      const existingPlan = yield* live(
+        planReportMoves({
+          candidates: [existing.candidate],
+          mainCheckout: existing.mainLink,
+        }),
+      );
+      expect(existingPlan).toEqual({
+        byCandidate: [
+          {
+            canonicalPath: existing.canonicalWorktree,
+            failures: [
+              {
+                line: `report-collision: ${existing.relativePath}`,
+                remediation: collision,
+              },
+            ],
+            moves: [],
+          },
+        ],
+        mainCheckout: existing.realMain,
+        ok: true,
+        reportsPath: join(existing.realMain, "docs", "reports"),
+      });
+
+      const executeExisting = noncanonicalFixture("existing-different");
+      const recExisting = recorder();
+      const callsExisting: (readonly string[])[] = [];
+      const existingResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: executeExisting.classificationValue,
+            homeDir: executeExisting.home,
+            main: executeExisting.mainLink,
+            plan: {
+              relinkActions: [],
+              reportMoves: [
+                reportMove(
+                  executeExisting.relativePath,
+                  join(
+                    executeExisting.realMain,
+                    ".worktrees/wt",
+                    executeExisting.relativePath,
+                  ),
+                  join(executeExisting.realMain, executeExisting.relativePath),
+                  false,
+                ),
+              ],
+            },
+            rec: recExisting,
+            root: executeExisting.root,
+            run: fakeRunner(() => success(), callsExisting),
+            worktreeRoot: join(executeExisting.realMain, ".worktrees"),
+          }),
+        ),
+      );
+      const existingCollision = `resolve the conflicting report in ${shellQuote(join(executeExisting.realMain, "docs", "reports"))} before cleanup`;
+      expect(existingResult.status).toBe("stopped");
+      if (existingResult.status === "stopped") {
+        expect(existingResult.failureLine).toBe(
+          `report-collision: ${executeExisting.relativePath}`,
+        );
+        expect(existingResult.remediation).toBe(existingCollision);
+      }
+      expect(callsExisting).toEqual([]);
+      expect(readFileSync(join(executeExisting.realMain, executeExisting.relativePath), "utf8")).toBe("different\n");
+      expect(
+        existsSync(
+          join(
+            executeExisting.realMain,
+            ".worktrees/wt",
+            executeExisting.relativePath,
+          ),
+        ),
+      ).toBe(true);
+
+      const executeUnreadable = noncanonicalFixture("real");
+      const unreadableSource = join(
+        executeUnreadable.realMain,
+        ".worktrees/wt",
+        executeUnreadable.relativePath,
+      );
+      chmodSync(unreadableSource, 0o000);
+      const recUnreadable = recorder();
+      const callsUnreadable: (readonly string[])[] = [];
+      const unreadableResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: executeUnreadable.classificationValue,
+            homeDir: executeUnreadable.home,
+            main: executeUnreadable.mainLink,
+            plan: {
+              relinkActions: [],
+              reportMoves: [
+                reportMove(
+                  executeUnreadable.relativePath,
+                  unreadableSource,
+                  join(executeUnreadable.realMain, executeUnreadable.relativePath),
+                  false,
+                ),
+              ],
+            },
+            rec: recUnreadable,
+            root: executeUnreadable.root,
+            run: fakeRunner(() => success(), callsUnreadable),
+            worktreeRoot: join(executeUnreadable.realMain, ".worktrees"),
+          }),
+        ),
+      );
+      chmodSync(unreadableSource, 0o644);
+      expect(unreadableResult.status).toBe("stopped");
+      if (unreadableResult.status === "stopped") {
+        expect(
+          unreadableResult.failureLine.startsWith(
+            `move-report: ${executeUnreadable.relativePath} `,
+          ),
+        ).toBe(true);
+        expect(unreadableResult.remediation).toBe(
+          `check permissions on ${shellQuote(join(executeUnreadable.realMain, "docs", "reports"))}`,
+        );
+      }
+      expect(existsSync(unreadableSource)).toBe(true);
+      expect(
+        existsSync(join(executeUnreadable.realMain, executeUnreadable.relativePath)),
+      ).toBe(false);
+      expect(callsUnreadable).toEqual([]);
+
+      const executeLstat = noncanonicalFixture("real");
+      writeFileSync(
+        join(executeLstat.realMain, executeLstat.relativePath),
+        "r\n",
+        "utf8",
+      );
+      const lstatError = platformError(
+        "lstat",
+        join(executeLstat.realMain, executeLstat.relativePath),
+        "destination lstat denied",
+      );
+      const recLstat = recorder();
+      const lstatResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (targetPath) =>
+            targetPath === join(executeLstat.realMain, executeLstat.relativePath)
+              ? Effect.fail(lstatError)
+              : fs.lstat(targetPath),
+        }),
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: executeLstat.classificationValue,
+            homeDir: executeLstat.home,
+            main: executeLstat.mainLink,
+            plan: {
+              relinkActions: [],
+              reportMoves: [
+                reportMove(
+                  executeLstat.relativePath,
+                  join(
+                    executeLstat.realMain,
+                    ".worktrees/wt",
+                    executeLstat.relativePath,
+                  ),
+                  join(executeLstat.realMain, executeLstat.relativePath),
+                  true,
+                ),
+              ],
+            },
+            rec: recLstat,
+            root: executeLstat.root,
+            run: fakeRunner(() => success()),
+            worktreeRoot: join(executeLstat.realMain, ".worktrees"),
+          }),
+        ),
+      );
+      expect(lstatResult.status).toBe("stopped");
+      if (lstatResult.status === "stopped") {
+        expect(lstatResult.failureLine).toBe(
+          `move-report: ${executeLstat.relativePath} ${lstatError.message}`,
+        );
+        expect(lstatResult.remediation).toBe(
+          `check permissions on ${shellQuote(join(executeLstat.realMain, "docs", "reports"))}`,
+        );
+      }
+      expect(recLstat.infos).toEqual([]);
+      expect(existsSync(join(executeLstat.realMain, ".worktrees/wt", executeLstat.relativePath))).toBe(true);
+
+      const preflightInvalid = noncanonicalFixture("symlink");
+      const preflightResult = yield* live(
+        preflightRemoveWorktree({
+          branch: "feat/x",
+          classification: preflightInvalid.classificationValue,
+          homeDir: preflightInvalid.home,
+          mainCheckout: preflightInvalid.mainLink,
+          mergedHead: "a".repeat(40),
+        }),
+      );
+      expect(preflightResult).toEqual({
+        absentTargets: expectedAbsentTargets(preflightInvalid.home),
+        failures: [
+          {
+            line: `report-directory: ${shellQuote(join(preflightInvalid.realMain, "docs", "reports"))} symlink component`,
+            remediation: `replace ${shellQuote(join(preflightInvalid.realMain, "docs", "reports"))} with a real directory inside the main checkout`,
+          },
+        ],
+        ok: false,
+      });
+
+      const executeInvalid = noncanonicalFixture("symlink");
+      const recInvalid = recorder();
+      const failureLine = `report-directory: ${shellQuote(join(executeInvalid.realMain, "docs", "reports"))} symlink component`;
+      const remediation = `replace ${shellQuote(join(executeInvalid.realMain, "docs", "reports"))} with a real directory inside the main checkout`;
+      const invalidResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: executeInvalid.classificationValue,
+            homeDir: executeInvalid.home,
+            main: executeInvalid.mainLink,
+            plan: {
+              relinkActions: [],
+              reportMoves: [
+                reportMove(
+                  executeInvalid.relativePath,
+                  join(
+                    executeInvalid.realMain,
+                    ".worktrees/wt",
+                    executeInvalid.relativePath,
+                  ),
+                  join(executeInvalid.realMain, executeInvalid.relativePath),
+                  false,
+                ),
+              ],
+            },
+            rec: recInvalid,
+            root: executeInvalid.root,
+            run: fakeRunner(() => success(), []),
+            worktreeRoot: join(executeInvalid.realMain, ".worktrees"),
+          }),
+        ),
+      );
+      expect(invalidResult).toEqual({
+        changed: {
+          branchDeleted: false,
+          links: false,
+          pruned: false,
+          reports: false,
+          worktreeRemoved: false,
+        },
+        failureLine,
+        remediation,
+        status: "stopped",
+      });
+      expect(recInvalid.fails).toEqual([{ line: failureLine, remediation }]);
+      expect(readdirSync(executeInvalid.outsideDir)).toEqual([]);
+
+      const validExecute = noncanonicalFixture("real");
+      const recValid = recorder();
+      const callsValid: (readonly string[])[] = [];
+      const validResult = yield* live(
+        executeWorktreeRemoval(
+          executeOptions({
+            classification: validExecute.classificationValue,
+            homeDir: validExecute.home,
+            main: validExecute.mainLink,
+            plan: {
+              relinkActions: [],
+              reportMoves: [
+                reportMove(
+                  validExecute.relativePath,
+                  join(
+                    validExecute.realMain,
+                    ".worktrees/wt",
+                    validExecute.relativePath,
+                  ),
+                  join(validExecute.realMain, validExecute.relativePath),
+                  false,
+                ),
+              ],
+            },
+            rec: recValid,
+            root: validExecute.root,
+            run: fakeRunner(
+              (args) =>
+                args.includes("list")
+                  ? success(
+                      `worktree ${validExecute.realMain}\nHEAD ${"a".repeat(40)}\nbranch refs/heads/main\n\n`,
+                    )
+                  : undefined,
+              callsValid,
+            ),
+            worktreeRoot: join(validExecute.realMain, ".worktrees"),
+          }),
+        ),
+      );
+      expect(validResult.status).toBe("removed");
+      expect(existsSync(join(validExecute.realMain, validExecute.relativePath))).toBe(true);
+      expect(readFileSync(join(validExecute.realMain, validExecute.relativePath), "utf8")).toBe("r\n");
+      expect(existsSync(join(validExecute.realMain, ".worktrees/wt", validExecute.relativePath))).toBe(false);
     }),
   );
 });
