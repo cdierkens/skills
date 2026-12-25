@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:669054bbc8eae2f1af9e5f5645ab68c3c9982da7",
+  "subject": "ticket #63",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #63, AGENTS.md, approved plan docs/plans/2026-12-25-substantive-decision-overviews.md with status active, approved spec docs/specs/2026-12-25-substantive-decision-overviews.md with status active, GLOSSARY.md Decision overview term, ADR 0021, and ADR 0019 status metadata. Worktree branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews matched the ticket record. Set ticket #63 label to stage:implement."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 passed with recommendation proceed, confidence 88, no findings, and no missing audits. Spec challenge round 4 passed with recommendation proceed, confidence 88, no findings, and no missing audits after the human approved continuing past the round cap on 2026-12-25."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated the four spec-named test files first and ran targeted vitest before any content or production edits: 4 files failed with 10 tests failed and 59 passed (69 total). Failures were the expected missing new contract labels, old-word absence, Done-when lines, ADR/GLOSSARY/TODO assertions, new README and workflow copy, and the substantive-overview rubric."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementing the spec content, targeted vitest passed 4 files and 69 tests. Full pnpm test passed 24 test files and 221 tests plus the eslint rule test. An initial targeted failure on the discover skill missing the existing 'tickets for all' phrase was fixed by preserving the human selection options sentence from the old gate overview."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "After committing implementation 669054bc, pnpm check exited 0: eslint, tsc, site typecheck, docs build, 24 test files and 221 tests plus eslint rule test, build of 6 skill script bundles, validate reported Validated 15 skill(s), 0 draft(s), 4 deprecated, catalog is up to date with 15 skill(s), and generated freshness passed. An earlier pnpm check run failed only at check:generated because the skill edits were still uncommitted; the clean checkpoint passed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation changed exactly 26 files from the approved spec: docs/SDLC.md, README.md, TODO.md, site/src/pages/workflow.ts, the nine gate skills, the nine gate eval scenario files, and the four test files. No runtime code, scripts, bundles, migrations, ReportSchema fields, catalog entries, historical reports, or unrelated docs changed. Commit 669054bc is local only; no push, merge, deploy, or ticket close."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The Slice 4 isolated-fixture manual dry runs have not been executed yet; they belong to validation and ticket #63 Manual QA after automated checks pass.",
+      "impact": "medium",
+      "validation": "Run the two fresh-session dry runs and the metadata-only failure check during validation and record evidence in ticket #63 Manual QA."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified approved active plan and spec, passing plan and spec checkers, tests-first failures, implementation across the 26 specified files, and passing pnpm check on committed checkpoint 669054bc on 2026-12-25. No missing audits. Residual risk is that behavioral quality of generated decision overviews still needs the manual Slice 4 dry runs until an automated LLM eval runner exists. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 10,
+    "implement.tests_passed": 221,
+    "implement.files_changed": 26,
+    "implement.fix_round": 0,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}

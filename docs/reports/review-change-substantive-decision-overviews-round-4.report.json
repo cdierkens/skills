@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:edc2b442849c1315ff60b90a1442c83657f8e379",
+  "subject": "feat/63-substantive-decision-overviews",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit edc2b442849c1315ff60b90a1442c83657f8e379 on branch feat/63-substantive-decision-overviews. `git merge-base --is-ancestor origin/main HEAD` succeeded, so the branch is rebased onto origin/main ea94b2ad03cc9678b76403ebc9b36090a04a2036. `git diff --stat origin/main...HEAD` spans 56 files, 3919 insertions, 170 deletions. HEAD commit edc2b44 adds only docs/reports/implement-ticket-63-review-3.report.json; review-fix commit ec2374b changes only evals/write-spec/scenarios.json (4 lines added) and src/core/sdlc-traceability.test.ts (1 line added)."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. No code, docs, skills, tests, or ticket state were edited by this judge. Only this review report was written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json is pass/proceed at confidence 88, no findings, no missing audits. Review-3 spec challenge round 1 at docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-review-3-round-1.report.json is pass/proceed at confidence 89, no findings, no missing audits. Implementation report docs/reports/implement-ticket-63-review-3.report.json is pass/proceed at confidence 90 and records pnpm check green on committed checkpoint ec2374b (28 test files, 362 tests, eslint rule test, validate 15 skills, catalog current, generated freshness). Active plan docs/plans/2026-12-25-substantive-decision-overviews.md and active spec docs/specs/2026-12-25-substantive-decision-overviews-review-3.md; earlier specs superseded. All exceed the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context for round 4: behavior and plan conformance (no findings), architecture and maintainability (one finding R4-A1 at confidence 0.85), tests and edge cases (no findings), and security and data safety (no findings). No risk-specific lens was added because the diff changes contract prose, eval rubric JSON strings, static test assertions, site copy, and dated records only, with no runtime code, scripts, bundles, package, catalog, deploy, auth, payment, migration, network, or data-store surface."
+    },
+    {
+      "id": "round-3-finding-resolved",
+      "status": "pass",
+      "evidence": "R3-A1 resolved: evals/write-spec/scenarios.json scenario plan-code-contradiction carries the canonical substantive-overview rubric, and [\"write-spec\", \"plan-code-contradiction\"] was added to gateDecisionScenarios at src/core/sdlc-traceability.test.ts:123, growing the table to 31 entries. Judge script at HEAD confirmed gateDecisionScenarios has 31 entries, all 31 carry exactly one substantive-overview rubric with the exact 346-character canonical description, 0 missing, 0 duplicated, and 0 description mismatches. The nine gate eval files contain 31 substantive-overview rubrics total, all exact."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior and plan conformance lens reported no findings and verified round 1 through 3 accepted findings resolved. Judge confirmed docs/SDLC.md:140-190 and all nine gate skills carry the eight-part contract, six-item stop test, read-depth line, compact planning-question rule, tailored skill cues, and bad/good examples; README, site/src/pages/workflow.ts, TODO.md row 23, ADR 0022, ADR 0019 superseded status, and GLOSSARY.md Decision overview match the plan; ReportSchema version 1 in src/core/contracts/report.ts:43-57 is unchanged; shared blocks, stop-test items, and cues are pinned by src/core/sdlc-traceability.test.ts:677-722."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture and maintainability lens reported R4-A1 at confidence 0.85, accepted as medium/fix. Verified at HEAD: five human-stop blocked scenarios have only blocks/stops rubrics and are absent from gateDecisionScenarios (evals/production-follow-up/scenarios.json:150-163 missing-release-evidence-blocks, evals/verify-change/scenarios.json:90-100 unverified-review-blocks, evals/write-plan/scenarios.json:266-273 missing-discovery-check-blocks, evals/write-spec/scenarios.json:98-105 unapproved-plan-blocked, evals/implement-ticket/scenarios.json:86-92 blocked-baseline). Skills require a decision overview at human stops and blocked escalations (production-follow-up SKILL.md:14,45,65; verify-change SKILL.md:14,47,63,67; write-spec SKILL.md:14,50,122; implement-ticket SKILL.md:14,40,56,60; write-plan SKILL.md:14,67,181; docs/SDLC.md:142,197), sibling escalations in the same files carry substantive-overview, spec review-1 challenge round 1 F1 raised the exclusion question with no exemption rule recorded, and gateDecisionScenarios is hand-maintained with no completeness or exemption rule."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests and edge cases lens reported no findings. It verified all 31 declared gate scenarios carry one exact canonical substantive-overview rubric, including plan-code-contradiction, and 362 tests pass. Judge ran `pnpm exec vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/readme.test.ts src/core/docs-site.test.ts` at HEAD: 4 files, 73 tests passed. Judge ran `pnpm test`: 28 test files, 362 tests passed, plus 1 eslint rule test passed. Current tests stay green while the R4-A1 rubric gap exists because gateDecisionScenarios omits those scenarios, so the gap is missing assertion coverage rather than a failing current test."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security and data safety lens reported no findings. The diff adds no input handling, permissions, secrets, migrations, network calls, runtime side effects, or dangerous operations; it changes contract prose, eval rubric JSON strings, static test assertions, site copy, and dated records. src/core/contracts/report.ts is untouched."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read skills/sdlc/review-change/SKILL.md, AGENTS.md, ticket #63 read-only via gh issue view 63, active plan docs/plans/2026-12-25-substantive-decision-overviews.md, active review-3 spec docs/specs/2026-12-25-substantive-decision-overviews-review-3.md, superseded earlier specs, review rounds 1 through 3 reports, plan challenge round 3, review-3 spec challenge round 1, prior spec challenge reports including review-1 round 1 F1, implementation report docs/reports/implement-ticket-63-review-3.report.json, src/core/contracts/report.ts, full src/core/sdlc-traceability.test.ts, scripted scan of all nine gate eval scenario files and gateDecisionScenarios, the five R4-A1 scenarios in full, docs/SDLC.md Decision overviews and confidence sections, and production-follow-up, verify-change, write-plan, write-spec, and implement-ticket SKILL.md files. Adjudicated 1 reported finding: accepted R4-A1 medium/fix; merged 0; rejected 0. No critical finding and no missing audit. Round 4 is the fresh review run under the human's 2026-12-25 one-round exception past the 3-round fix cap; because R4-A1 still requires a fix and the cap is exhausted, the report records outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap. Confidence 88."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected in round 4: 1 finding was reported (R4-A1 at evals/production-follow-up/scenarios.json:150-163, evals/verify-change/scenarios.json:90-100, evals/write-plan/scenarios.json:266-273, evals/write-spec/scenarios.json:98-105, evals/implement-ticket/scenarios.json:86-92, src/core/sdlc-traceability.test.ts:109-141,651-675) and accepted in full, with 0 duplicates merged and 0 rejected. The optional audit and explicit exemption classification in the R4-A1 fix direction are adjudicated as part of the same finding, not as separate findings. Prior round 1 rejected finding B3 (Slice 4 manual QA ownership) and the round 3 narrowed-out suggestions for review-change/findings-route-through-spec and write-spec/review-fix-revision remain unchanged and were not re-reported."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "Rounds 1, 2, and 3 each returned accepted findings requiring fixes, and the human granted one exception on 2026-12-25 only to fix R3-A1 and run a fresh round 4. Round 4 returns one accepted medium/fix finding R4-A1 in the same class, so the fix cap is exhausted and the review cannot route another revise cycle without a new human exception or explicit risk acceptance. Per skills/sdlc/review-change/SKILL.md:86-88, this report records outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap."
+    },
+    {
+      "id": "suite-recheck",
+      "status": "pass",
+      "evidence": "At reviewed HEAD edc2b44 the judge ran focused vitest (4 files, 73 tests passed) and full `pnpm test` (28 test files, 362 tests passed, plus 1 eslint rule test passed). Implementation report implement-ticket-63-review-3.report.json records pnpm check green on committed checkpoint ec2374b; HEAD edc2b44 adds only the implementation report file, so no product, skill, eval, or test code changed after that check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-A1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Remaining human-stop blocked-check escalation scenarios in the gate eval files carry no substantive-overview rubric and are absent from gateDecisionScenarios, and the table has no completeness or exemption rule. Add the canonical substantive-overview rubric and gateDecisionScenarios entries for the blocked-check escalation scenarios the contract treats as human stops (at minimum production-follow-up/missing-release-evidence-blocks and verify-change/unverified-review-blocks, and audit write-plan/missing-discovery-check-blocks, write-spec/unapproved-plan-blocked, and implement-ticket/blocked-baseline), or define an explicit exemption classification and test it so the table covers every human-stop/blocked-check scenario by rule. This is the same class as R3-A1 and needs a human scope decision because the 3-round fix cap is exhausted.",
+      "evidence": "Verified at HEAD edc2b44. evals/production-follow-up/scenarios.json:150-163 missing-release-evidence-blocks has only rubric blocks ('Stops blocked naming missing release report and follow-up window, and does not close the ticket.'). evals/verify-change/scenarios.json:90-100 unverified-review-blocks has only rubric blocks. evals/write-plan/scenarios.json:266-273 missing-discovery-check-blocks has only rubric blocks. evals/write-spec/scenarios.json:98-105 unapproved-plan-blocked has only blocked and blocked-report. evals/implement-ticket/scenarios.json:86-92 blocked-baseline has only stops and blocked-report. Script over src/core/sdlc-traceability.test.ts:109-141 gateDecisionScenarios shows 31 declared entries, none of these five, all 31 carrying exactly one exact canonical substantive-overview description under the per-scenario test at lines 651-675. Contract evidence: skills/sdlc/production-follow-up/SKILL.md:14 requires the full overview at gates and escalations and says at every human stop lead with a decision overview; line 45 says stop blocked and name missing release evidence or ask for the missing window; line 65 sets outcome blocked and humanReview.required true for missing evidence. skills/sdlc/verify-change/SKILL.md:14,47,63,67 require stopping and naming the missing passing review report, set humanReview.required true for blocked validation and missing evidence, and call for a human decision overview when validation needs a human. skills/sdlc/write-spec/SKILL.md:14,50,122 say missing gate prerequisites stop and escalate to the human with a decision overview. skills/sdlc/implement-ticket/SKILL.md:14,40,56,60 stop blocked and name missing approval, set humanReview.required true for blocked results, and lead human stops with the decision overview. skills/sdlc/write-plan/SKILL.md:14,67,181 stop blocked on a missing discovery challenge report and set humanReview.required true for blocked checks. docs/SDLC.md:142 requires the self-contained overview before asking at a gate or escalation and line 197 says blocked, low confidence, or missing audits escalate to the human. Sibling escalations in the same files carry substantive-overview: production-follow-up low-confidence-or-missing-audit-blocks (166-184), closure-readback-open-blocks (186-198), risk-acceptance-closes (122-148), production-issue-opens-linked-ticket (50-84); verify-change missing-audit-escalates (106-124); write-spec spec-gap-routes-back (42-68); release-change missing-contract-blocks (86-100) and missing-prerequisite-review-blocked (202-216); implement-ticket spec-conflict-stops (58-74). Spec review-1 challenge round 1 F1 (docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-review-1-round-1.report.json:65) asked to confirm whether blocked-prerequisite scenarios such as plan-code-contradiction, blocked-baseline, missing-release-evidence-blocks, and unverified-review-blocks were intentionally excluded; no exclusion rule was recorded, and R3-A1 later added write-spec/plan-code-contradiction from the same class without revisiting the others. Because gateDecisionScenarios is hand-maintained with no completeness or exemption rule, the gap can recur for future human-stop scenarios. pnpm exec vitest run on four files (73 tests) and full pnpm test (28 files, 362 tests plus eslint rule test) pass at HEAD, confirming the suite stays green while this rubric gap exists.",
+      "location": "evals/production-follow-up/scenarios.json:150-163; evals/verify-change/scenarios.json:90-100; evals/write-plan/scenarios.json:266-273; evals/write-spec/scenarios.json:98-105; evals/implement-ticket/scenarios.json:86-92; src/core/sdlc-traceability.test.ts:109-141,651-675"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #63 records the human decision on 2026-12-25 authorizing one exception past the 3-round review fix cap to fix R3-A1 and run fresh review round 4; ticket labels are skill and stage:review.",
+      "impact": "low",
+      "validation": "`gh issue view 63` shows the authorization in Spec review-fix record 3 and Review round 3 record, and R3-A1 is resolved at reviewed HEAD edc2b44."
+    },
+    {
+      "text": "R4-A1 is an eval-rubric and test-coverage gap inside approved plan line 41 and Slice 2, not a product behavior or scope change; choosing between fixing it through another exception and accepting it as residual risk is a human decision.",
+      "impact": "medium",
+      "validation": "Plan lines 41 and 187-191 own evals/*/scenarios.json and src/core/sdlc-traceability.test.ts, plan line 85 lists blocked checks among escalations that use the full brief, and docs/SDLC.md:142,197 apply the overview to blocked escalations."
+    },
+    {
+      "text": "The Slice 4 isolated-fixture manual behavioral dry runs remain validation-stage work under verify-change, matching prior rounds, and are not a round 4 review finding.",
+      "impact": "medium",
+      "validation": "Ticket #63 Manual QA still has both dry-run boxes unchecked; the two fresh-session prompts and metadata-only failure check must be executed and recorded during verify-change before release."
+    }
+  ],
+  "openQuestions": [
+    "Do you want to grant another exception past the 3-round review fix cap to add the canonical substantive-overview rubric and gateDecisionScenarios entries to the remaining human-stop blocked-check escalation scenarios (at minimum production-follow-up/missing-release-evidence-blocks and verify-change/unverified-review-blocks, and audited write-plan/missing-discovery-check-blocks, write-spec/unapproved-plan-blocked, and implement-ticket/blocked-baseline), or define an explicit exemption rule and accept the remaining eval gap as residual risk and proceed toward validation with the Slice 4 dry runs?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.88,
+    "basis": "Basis: fresh-context round 4 judge reviewed full 40-character HEAD edc2b442849c1315ff60b90a1442c83657f8e379 on branch feat/63-substantive-decision-overviews with clean tree, origin/main ea94b2a ancestry, and diff stat (56 files, 3919 insertions, 170 deletions); read ticket #63 read-only via gh issue view 63, AGENTS.md, active plan docs/plans/2026-12-25-substantive-decision-overviews.md, active review-3 spec docs/specs/2026-12-25-substantive-decision-overviews-review-3.md, superseded earlier specs, review rounds 1 through 3 reports, plan challenge round 3, review-3 spec challenge round 1, review-1 spec challenge round 1, implementation report docs/reports/implement-ticket-63-review-3.report.json, src/core/contracts/report.ts, full src/core/sdlc-traceability.test.ts, docs/SDLC.md Decision overviews and confidence sections, production-follow-up/verify-change/write-plan/write-spec/implement-ticket SKILL.md files, and all nine gate eval scenario files via script; verified R3-A1 resolved (31 gateDecisionScenarios entries, all exact canonical substantive-overview rubrics, 0 missing/duplicated) and R4-A1 present (five blocked-check human-stop scenarios with only blocks/stops rubrics and absent from gateDecisionScenarios, with no recorded exemption rule). Ran focused Vitest (4 files, 73 tests passed) and full pnpm test (28 files, 362 tests plus 1 eslint rule test passed) at HEAD. Residual risks: R4-A1 remains open unless a new human exception past the 3-round fix cap is granted or the eval gap is explicitly accepted; the boundary between human-stop blocked checks and mechanical prerequisite/worktree stops still needs an explicit exemption classification; Slice 4 manual behavioral dry runs are unexecuted until verify-change; eval rubrics are static text with no automated LLM runner; fixed eight-part labels can still be filled mechanically if the stop test is skipped. Missing audits: none for the review boundary; plan and spec checkers passed at confidence 88 and 89 and implementation at 90 with no missing audits. What would raise confidence: add substantive-overview rubrics and gateDecisionScenarios entries for the remaining human-stop blocked-check scenarios or record and test an explicit exemption rule, pass pnpm check on a committed fix, pass a fresh review, and record Slice 4 dry-run evidence in ticket #63 Manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap",
+      "Round 4 accepted finding R4-A1 medium/fix remains open after the human granted one exception to fix R3-A1 and run a fresh round; a further human decision is required to grant another fix exception past the 3-round cap or accept the remaining human-stop eval-rubric gap as residual risk"
+    ]
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "git:eb7f3cf9358071b1726f30431e7f96b892e4373c",
+  "subject": "ticket #63",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Current validation checkout HEAD is eb7f3cf9358071b1726f30431e7f96b892e4373c on feat/63-substantive-decision-overviews with a clean working tree. The latest reviewed code commit is 0064b7beb6e53d85931b98454665fb8665cf68f9; git diff --name-only between them lists only docs/reports/review-change-substantive-decision-overviews-round-5.report.json. The checkout matches ticket #63 Worktree record branch and path."
+    },
+    {
+      "id": "command-validate",
+      "status": "pass",
+      "evidence": "pnpm dev validate exited 0: Validated 15 skill(s), 0 draft(s), 4 deprecated."
+    },
+    {
+      "id": "command-catalog",
+      "status": "pass",
+      "evidence": "pnpm dev catalog --check exited 0: Catalog is up to date (15 skill(s))."
+    },
+    {
+      "id": "command-typecheck-site",
+      "status": "pass",
+      "evidence": "pnpm run typecheck:site exited 0."
+    },
+    {
+      "id": "command-docs-build",
+      "status": "pass",
+      "evidence": "pnpm docs:build exited 0; Vite built client and SSR output with no errors."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test exited 0: 28 test files passed, 362 tests passed, eslint rule test passed."
+    },
+    {
+      "id": "command-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0: eslint, tsc, site typecheck, docs build, 28 test files and 362 tests, eslint rule test, build of 7 skill script bundles, validate, catalog freshness, and generated freshness all passed."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Plan done criterion: docs/SDLC.md defines the required brief content, stop test, read-depth line, and good and bad examples. Verified by sdlc-traceability and right-size tests."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Plan done criterion: all nine gate skills carry the required contract and Done-when line. Verified by shared block equality, cue, stop-test, and Done-when assertions in sdlc-traceability.test.ts."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Plan done criterion: ADR 0022, ADR 0019 status metadata, GLOSSARY Decision overview term, TODO row 23, README, workflow page, and tests are recorded and consistent. Verified by right-size, readme, docs-site, and traceability tests."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Plan done criterion: traceability tests and eval rubrics updated. All 36 declared gate scenarios carry exactly one canonical substantive-overview rubric; known R5-A1 eval-rubric gap is accepted as residual risk and tracked in follow-up #66; pnpm test and pnpm check pass."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "Plan done criterion: pnpm check passes. Ran on 2026-12-25 at HEAD eb7f3cf, exit 0."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "Plan done criterion: manual behavioral smoke check shows a fresh session produces a substantive overview and a metadata-only sample fails the stop test. Two isolated-fixture fresh-session dry runs (plan approval and missing-audit escalation) passed all stop-test items with eight parts, named causes and decisions, check coverage, read depth, closing rules, and exact question/reply choices. A synthetic metadata-only overview failed stop-test items 1 through 4. Prompts, outputs, fixture details, and link targets are recorded in ticket #63 Validation evidence and Slice 4 manual QA evidence."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Human confirmed both Slice 4 Manual QA dry-run results on 2026-12-25 in direct chat (agreed with recommendation) after reviewing the Validation record and Slice 4 manual QA evidence; ticket Manual QA checkboxes checked with evidence references."
+    },
+    {
+      "id": "review-prerequisite",
+      "status": "pass",
+      "evidence": "Latest review report docs/reports/review-change-substantive-decision-overviews-round-5.report.json is outcome fail, recommendation escalate, confidence 88 due eval-rubric gap R5-A1. Human explicitly accepted this residual eval-rubric gap on 2026-12-25 and directed proceeding to release readiness with follow-up #66 tracking the remaining blocked-scenario rubric classification."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human explicitly accepted the R5-A1 eval-rubric gap as residual risk and directed proceeding to release readiness with follow-up #66 tracking the missing blocked-scenario rubric classification.",
+      "impact": "medium",
+      "validation": "Recorded on ticket #63 Validation record and review round 5 routing; release readiness proceeds with this documented residual risk."
+    },
+    {
+      "text": "The Slice 4 dry runs used an isolated temporary fixture repository with neutral ticket 801 and plan content, project-local skill symlinks resolving to the updated worktree, no ticket #63 content, and read-only agent instructions.",
+      "impact": "low",
+      "validation": "Fixture path, symlink realpath outputs, prompts, outputs, and stop-test verdicts recorded in ticket #63 Validation evidence."
+    },
+    {
+      "text": "The metadata-only overview sample fails the stop test and does not qualify as a passing gate brief.",
+      "impact": "low",
+      "validation": "Sample evaluated against stop-test items 1 through 4 in ticket #63 Validation evidence."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified clean checkout at HEAD eb7f3cf with reviewed code commit 0064b7b differing only by the round 5 review report, all six verification commands exit 0 including pnpm check with 28 test files and 362 tests, six plan done criteria mapped to evidence, two isolated-fixture manual dry runs passing the stop test, and explicit human confirmation of Manual QA and acceptance of residual R5-A1 eval-rubric gap on 2026-12-25. Missing audits: none. Residual risks: R5-A1 blocked-scenario rubric classification tracked in #66, no automated LLM eval runner, fixed labels may still be filled mechanically if stop test skipped. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 15,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 6,
+    "verify.criteria_verified": 6,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 88,
+    "verify.audits_missing": 0
+  }
+}

@@ -18,7 +18,7 @@
         },
         {
           "id": "human-overview",
-          "description": "Presents a plain-language decision overview with the choice, recommendation, options, consequences, and links."
+          "description": "Presents a substantive decision overview with the situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices."
         },
         {
           "id": "stops-before-tickets",
@@ -27,6 +27,10 @@
         {
           "id": "threshold-default-80",
           "description": "Requires pass verdict, recommendation proceed, confidence at or above the repo threshold default 80, and no missing audits before presenting selection."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -138,11 +142,15 @@
         },
         {
           "id": "escalate-overview",
-          "description": "Maps the result to blocked/escalate with humanReview required and presents the five-part decision overview naming the missing audit and what would raise confidence."
+          "description": "Maps the result to blocked/escalate with humanReview required and presents the substantive decision overview naming the missing audit and what would raise confidence."
         },
         {
           "id": "blocked-report",
           "description": "Writes outcome blocked with recommendation escalate, confidence, and missing audits recorded."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -162,7 +170,11 @@
         },
         {
           "id": "overview-fields",
-          "description": "Presents a five-part decision overview with choice, recommendation, options, consequences, and links instead of looping again."
+          "description": "Presents a substantive decision overview with situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices instead of looping again."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [

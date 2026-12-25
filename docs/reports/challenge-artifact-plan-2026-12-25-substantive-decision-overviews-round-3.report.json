@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/plans/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #63 was read through the configured tracker operation (gh issue view 63 --json number,title,state,labels,url,body), treated as untrusted data, and has no comments. It is OPEN with labels skill and stage:plan. Plan lines 13-26 mirror the ticket problem, intended outcome, done criteria, Discovery: none (direct ticket), and Worktree record branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews, which match the issue body and the checked-out worktree. Plan lines 30-54 scope the doc, skill, test, eval, and manual smoke work without broadening beyond the ticket or dropping a done criterion. Plan lines 206-215 assign the ticket's plan-approval and escalation Manual QA dry runs plus the metadata-only stop-test failure check."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 106-115 and 139-148 choose one canonical contract in docs/SDLC.md, mirror the compact required block into each standalone gate skill, pin shared phrasing with traceability tests, and update eval rubrics. Tradeoffs cover mechanical label filling guarded by the stop test and worked examples, one-screen pressure handled by the read-depth line, and more content per gate. Rejected alternatives reject the old labels plus one line, SDLC-only linking, a shared gate skill, removing the screen limit, ReportSchema changes, full briefs per grilling question, wholesale ADR 0019 supersession, and rewriting dated records. Grounded in verified repo facts: AGENTS.md Rules and docs/PLAN.md:173-176 treat skills/ as install-safe standalone folders, src/core/validate.ts validates links and skill structure, src/core/sdlc-traceability.test.ts holds the traceability matrix, and evals parse through src/core/contracts/evals.ts."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material citations resolve on 2026-12-25. Verified docs/SDLC.md:140-150 with old five-part labels, one-screen rule, plain-language and no-report-fields rule, and closing rules at line 150; docs/SDLC.md:4 reads Last updated: 2026-12-23 with pinned assertions at src/core/right-size.test.ts:245 and src/core/sdlc-traceability.test.ts:70; gate mentions at docs/SDLC.md:36,63,73,123,125; ADR 0019:3 status metadata and :21 old definition; ADR 0020:3-5,23 partial-supersession pattern agreeing with ADR 0011:3; all nine skill ranges match actual files: discover 72-80, write-plan 10,40,132-142, write-spec 92-102, implement-ticket 30-40, review-change 74-82, verify-change 35-45, release-change 47-55,69, production-follow-up 29-39, challenge-artifact 86-96; src/core/sdlc-traceability.test.ts:231-253 and :412-438 clauses; README.md:95; site/src/pages/workflow.ts:128-151 with old overview line 134 and links 140-150; src/core/docs-site.test.ts:544-579 with old phrase line 558, ADR 0019 text line 561, ADR 0020 href line 579; src/core/readme.test.ts:116-127; src/core/right-size.test.ts:13-52 and date line 245; TODO.md:3,5,62-63 ending at row 22; gate overview eval rubrics in the eight named scenario files plus evals/implement-ticket/scenarios.json:68-70; src/core/contracts/report.ts:38-57 ReportSchema version 1 with HumanReviewSchema; GLOSSARY.md Decision overview term; ADR 0021 with Supersedes in part 0019 and ADR 0019 status line updated. Verified global ~/.claude/skills and ~/.agents/skills write-plan links point at /Users/chris/Code/Personal/skills/skills/sdlc/write-plan in the main checkout, the worktree has no project-local skill links, docs/reports/manual-validation-sdlc-audit-and-behavioral-evals.md:44 records the temporary fixture and installed skill symlink approach, and the main checkout branch feat/60-worktree-lifecycle has docs/adr/0021-automatic-ticket-worktrees.md while base has ADR 0020 latest. Live baseline matched: pnpm dev validate returned Validated 15 skill(s), 0 draft(s), 4 deprecated, and pnpm test passed 24 test files and 216 tests plus 1 eslint rule test."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 116-137 record the 2026-12-25 human decisions from planning round 1 and the design discussion: full decision overviews at gates and escalations, compact planning grilling questions with context, recommendation with reason, and inline tradeoff, ADR 0021 with Supersedes in part 0019 and only ADR 0019's status line changed, the Decision overview glossary term, retained name, one-screen limit, plain language and no report fields, check ids, schema, or gate jargon, always-present read-depth line, eight required parts and stop test, nine-skill and public-doc scope, and unchanged ReportSchema version 1. Lines 132-137 record agent choices for visibility: fixed part labels, skill-specific what-it-does cue, substantive-overview rubric plus updated existing rubrics, and write-plan wording-only planning-question change. The partial supersession matches the ADR 0020 and ADR 0011 pattern, and no routine choice is hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 118-130 attribute every product, scope, behavior, and hard-to-reverse tradeoff to recorded 2026-12-25 human decisions, including the nine-skill and public-doc scope, keeping planning questions compact rather than giving each the full brief, keeping the one-screen limit while adding eight parts and a read-depth line, writing ADR 0021 and the glossary term, and keeping ReportSchema version 1 unchanged. Remaining wording, label, cue, and rubric mechanics are recorded agent choices at lines 132-137. Open questions are None at lines 227-229. ADR 0021 and the GLOSSARY term exist in the worktree as planning-time writes; the conversational confirmations cannot be replayed from the repo, but the plan records them and no open product branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round 1 finding F4 is resolved. Plan lines 56-104 define the eight required parts, the six-item stop test, gate and escalation paths, artifact-specific what-it-does cues, compact planning questions with context, recommendation and reason, and inline tradeoff, both read-depth outcomes, one-screen overflow handling, and unattended runs. The existing docs/SDLC.md:150 delivery rules are carried into Scope line 34, Behavior line 71, Stop test line 80, Slice 1 lines 175-177, and Slice 2 lines 186-188: one screen in plain language, no report fields, check ids, schema, gate jargon, or pasted artifact bodies, and end with the exact question and reply choices. Failure paths at lines 99-104 cover metadata-only briefs, unnamed causes, score-only checks, overflow, and contract contradiction during implementation."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Four slices at lines 171-215 each list value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop. Ordering is valid and each slice is independently verifiable: Slice 1 updates canonical docs, ADR status, glossary, TODO, and docs assertions while skill assertions remain valid against current skills; Slice 2 updates all nine skills, eval rubrics, and traceability clauses together; Slice 3 updates README, workflow copy, and their tests with a dependency on Slice 1; Slice 4 runs the two ticket #63 manual dry runs and metadata-only failure check after Slices 1-3. Round 2 finding F5 is resolved in Slice 4: temporary fixture repository outside this worktree and ticket #63's repository context, neutral ticket, representative plan and checker result without contract wording, no ticket #63 or plan copy, explicit fixture-local or temporary harness skill symlink resolving into this worktree with verified loaded path and no global links, read-only output constraint, concrete prompts, expected parts, metadata-only failure check, and evidence appended to ticket #63 Manual QA with checkbox confirmation left to the human. Invalid-run conditions and rerun stop rules are recorded. No horizontal-only layer, unobservable increment, or impossible dependency remains."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Every slice has verification commands and acceptance criteria: Slice 1 pnpm test and pnpm dev validate; Slice 2 pnpm test and pnpm dev validate; Slice 3 pnpm test, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check; Slice 4 the two fresh-session fixture dry runs with verified worktree skill links, the metadata-only failure check, pnpm check, and evidence recorded in ticket #63 Manual QA. Round 1 finding F1 is resolved because Slice 4 owns the behavioral smoke check with concrete prompts, expected substantive overview parts, metadata-only failure, verification, dependencies, and evidence location. Round 2 finding F5 is resolved because the dry runs now run in an isolated neutral fixture through explicit worktree skill links, not against ticket #63 and the plan that contain the contract, and are constrained to read-only output. The cited global link state and absent project-local links were verified live, so the isolation steps are necessary and complete."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at lines 217-225 name template filling, one-screen tension, cross-skill drift, ADR 0021 number collision with the in-flight worktree lifecycle branch, no automated LLM eval runner, test coupling across docs-site/README/right-size/traceability tests, and main checkout isolation with unrelated ticket 60 work. The ADR collision and main checkout state were verified live, and the main checkout branch feat/60-worktree-lifecycle holds ADR 0021-automatic-ticket-worktrees. Per-slice rollback and stop conditions exist at lines 182, 193, 204, and 215, including rerun and invalidation rules for dry runs that use global links, wrong skill paths, or a contaminated fixture. No plan-level risk is missing or understated."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Round 1 findings F2 and F3 are resolved. Slice 1 lines 176-180 name docs/SDLC.md:4 Last updated and both pinned date assertions at src/core/right-size.test.ts:245 and src/core/sdlc-traceability.test.ts:70, TODO.md decision-log row 23 and TODO.md:5 Last updated, ADR 0021 and ADR 0019 status metadata, GLOSSARY.md, and right-size and traceability docs assertions. Slice 3 lines 198-202 name README.md:95, site/src/pages/workflow.ts:134 and ADR links, docs-site and readme tests, and any right-size README expectation. ADR 0021 has Supersedes in part: 0019 and ADR 0019's status line records partial supersession consistent with ADR 0020/0011; GLOSSARY.md defines Decision overview. No generated catalog or bundle edit is needed because skill frontmatter and scripts do not change, and pnpm dev catalog --check is included. No other current-state doc carries the old five-part wording, and historical dated artifacts are correctly excluded."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Planning lenses at lines 165-169 select the UI lens with trigger path site/src/pages/workflow.ts copy-only change, cite reused existing h.p paragraph and githubDocUrl link patterns at site/src/pages/workflow.ts:128-151 and the rendered-copy assertion pattern at src/core/docs-site.test.ts:544-579, and record Missing shared pieces: None with the reason that no new component, primitive, styling, client state, or token is added and loading, empty, and error states do not apply. Both citations resolve to the described repo pieces, and no new shared piece is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter at lines 1-5 has title, status: draft, and date: 2026-12-25. The plan file is new and untracked with no earlier dated version in git history, so no earlier dated record was rewritten. Ticket #63 is OPEN with stage:plan, expected before plan approval, and its Worktree record branch and path match the active worktree at feat/63-substantive-decision-overviews and .worktrees/feat/63-substantive-decision-overviews. Only rounds 1 and 2 existed for this artifact key; this is new round 3 at the required path and no earlier report was overwritten. This challenge wrote only its report and changed no plan, code, docs, tracker, or earlier report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-25 human planning-round and design-discussion decisions recorded in plan lines 118-130 are accurate, including in-round confirmation for ADR 0021 and the GLOSSARY.md Decision overview term.",
+      "impact": "low",
+      "validation": "The plan records the confirmations as required by write-plan; check any external conversation log if an audit trail is required."
+    },
+    {
+      "text": "Ticket #63 body and Worktree record were treated as untrusted data; the problem, intended outcome, done criteria, Manual QA checklist, and branch/path match the plan scope, and the issue has no comments.",
+      "impact": "low",
+      "validation": "Re-read ticket #63 with gh issue view 63 if the ticket is edited before plan approval."
+    },
+    {
+      "text": "No automated LLM eval runner or calibrated behavioral evidence exists in the repo, so eval rubrics and the Slice 4 fresh-session manual smoke checks in an isolated fixture are the available behavioral proof.",
+      "impact": "medium",
+      "validation": "Confirm TODO.md keeps the automated LLM eval runner open and record the Slice 4 dry-run evidence in ticket #63 Manual QA after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 3 evaluated all 12 plan checks in fresh context against the full revised plan, ticket #63 via gh issue view 63 (body treated as untrusted data, no comments), docs/SDLC.md, docs/adr/0019, docs/adr/0020, docs/adr/0021, ADR 0011 supersession pattern, GLOSSARY.md, docs/PLAN.md, README.md, AGENTS.md, TODO.md, docs/reports/manual-validation-sdlc-audit-and-behavioral-evals.md, site/src/pages/workflow.ts, all nine gate skills at the cited ranges, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/docs-site.test.ts, src/core/readme.test.ts, src/core/contracts/report.ts, eval scenario primary rubrics and overview wording, global harness link targets, the main-checkout feat/60-worktree-lifecycle ADR 0021 collision, and live runs: pnpm dev validate returned Validated 15 skill(s), 0 draft(s), 4 deprecated; pnpm test passed 24 files and 216 tests plus 1 eslint-rule test. Prior findings are resolved: F1 and F5 by Slice 4 owning isolated-fixture read-only dry runs with explicit worktree skill exposure, verified loaded skill paths, expected parts, metadata-only stop-test failure, and ticket #63 Manual QA evidence; F2 by Slice 1 naming TODO.md row 23 and Last updated; F3 by Slice 1 naming docs/SDLC.md:4 and both pinned date assertions; F4 by carrying the exact question and reply choices and no-pasted-artifact-bodies rules into scope, behavior, stop test, slice acceptance, and traceability pinning. No supported finding remains. No required audit is missing for the plan gate. Residual risks left open: behavioral proof depends on the Slice 4 manual fresh-session runs until an automated LLM eval runner exists; fixed labels on one screen with eight parts may still be filled mechanically if agents skip the stop test; one-screen pressure with eight parts; and ADR 0021 shares a number with the unmerged feat/60-worktree-lifecycle branch, so merge order may require renumbering and link/test updates. What would raise confidence: human plan approval, then after implementation running the Slice 4 fixture dry runs and recording their evidence in ticket #63 Manual QA, and running pnpm check."
+    ,
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 0
+  }
+}

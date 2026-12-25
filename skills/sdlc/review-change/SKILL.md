@@ -7,6 +7,34 @@ description: Run four default fresh-context review lenses against a change and h
 
 Review a diff, branch, or pull request against its ticket, plan, and spec. Run the default review lenses in fresh contexts, then have a judge adjudicate their findings into one review record with a verdict and confidence. Do not edit code, create branches, commit, push, post PR comments, approve, or merge. Ticket record updates below are allowed and required.
 
+## Human decision overview
+
+For a review escalation, **What it does** is the review verdict, accepted findings, and fix direction, and **Check** is the lenses run, judge rejections, and confidence coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Ticket and stage record
 
 When tracker config provides stage labels, set the ticket stage label to `stage:review` at start, replacing the previous stage label. Append the review record overview, verdict, confidence, and report link to the ticket. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write code, specs, or unrelated tracker state.
@@ -73,15 +101,7 @@ Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `Re
 - `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence, and `humanReview`
 - `metrics`: include `review.round`, `review.lenses`, `review.findings_reported`, `review.findings_accepted`, `review.findings_rejected`, `review.confidence`, `review.audits_missing`, and `review.escalations`
 
-Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`; findings that need a fix to `partial` or `fail` with `revise`; blocked, low confidence, missing audits, or cap to `escalate`. Set `humanReview.required` true for critical findings, low confidence, missing audits, blocked review, cap, or unresolved questions. When a human decision is needed, lead with a decision overview:
-
-- **The choice:** what the review found and what decision is requested.
-- **Recommendation:** fix named findings, request more audit, accept risk, or stop, and why.
-- **Options:** fix, dispute with evidence, audit further, accept documented risk, or stop.
-- **Consequences:** what happens next and what changes with no answer.
-- **Links:** diff, review record, lens reports, and checker evidence.
-
-Keep it to one screen in plain language, no report fields or gate jargon.
+Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`; findings that need a fix to `partial` or `fail` with `revise`; blocked, low confidence, missing audits, or cap to `escalate`. Set `humanReview.required` true for critical findings, low confidence, missing audits, blocked review, cap, or unresolved questions. When a human decision is needed, lead with a human decision overview using the Human decision overview section.
 
 ## Unattended runs
 
@@ -101,6 +121,7 @@ Report the review report path and round, verdict, confidence, tested evidence, r
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket stage label, review record overview, verdict, confidence, and report link were updated, or escalation marked `blocked`.
 - Every default lens plus any risk-specific lens ran in fresh context.
 - The judge deduped findings, recorded rejected findings with reasons, assigned final severity from confidence and impact, and returned one verdict and confidence.

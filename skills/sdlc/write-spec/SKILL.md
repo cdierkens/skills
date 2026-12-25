@@ -7,6 +7,34 @@ description: Turn an approved plan into a mechanical code-change spec with concr
 
 Turn an approved plan in `docs/plans/YYYY-MM-DD-<slug>.md` into a code-change spec in `docs/specs/YYYY-MM-DD-<slug>.md`. Own the mechanical translation from behavior and systems decisions into exact code changes, tests, and verification steps. Make no product, scope, or behavior decisions. Leave planning to `write-plan`, code to `implement-ticket`, and review to `review-change`.
 
+## Human decision overview
+
+For spec approval, **What it does** is the exact code touchpoints, tests, and verification commands, and **Check** is the spec challenge coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Depth check
 
 Keep the spec flow on every ticket. For a small clear ticket with a compact plan, keep the spec short while still including frontmatter, Source, Change summary, Code touchpoints, Data and interface shapes, Test cases with exact assertions, Verification commands, Docs and generated updates, Rollback and stop points, and Open gaps, and still run the full `spec` checklist. Never skip the check or spec approval.
@@ -92,16 +120,9 @@ Run a fresh `challenge-artifact` run with the `spec` checklist against the spec.
 
 - On `revise`, fix mechanical findings and recheck. The fix-and-check cap is 3 rounds; on the third failed round, escalate to the human.
 - On `blocked`, missing gate prerequisites, or confidence below the repo threshold (default 80) or missing audits, stop and escalate to the human with a decision overview.
-- On `pass` with adequate confidence, stop for spec approval. Present a human decision overview:
-  - **The choice:** approve the code-change spec for implementation.
-  - **Recommendation:** approve, or name the specific revision, and why.
-  - **Options:** approve, revise named parts, reject, or route back to planning.
-  - **Consequences:** approval sets the spec `active` and starts `implement-ticket`; nothing else changes until you answer.
-  - **Links:** the spec, test cases and verification commands, checker report, and open gaps.
+- On `pass` with adequate confidence, stop for spec approval. Present a human decision overview using the Human decision overview section.
 
-Only after explicit human approval for an initial spec, record the approval and set the spec `status: active` in a follow-up update. Update the ticket with the approved spec link and approval record. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`. Keep every decision overview to one screen in plain language and leave out report fields, check ids, and gate jargon.
-
-At every human stop, including missing plan approval, unrouted gaps, blocked checks, missing audits, low confidence, and spec approval, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links.
+Only after explicit human approval for an initial spec, record the approval and set the spec `status: active` in a follow-up update. Update the ticket with the approved spec link and approval record. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`.
 
 ## Report
 
@@ -125,6 +146,7 @@ Report the spec path, report path, test count, verification commands, confidence
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket and stage record were updated with stage label, spec link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
 - The plan was `status: active` and no plan gap was silently decided.
 - The spec contains concrete touchpoints, data shapes, exact test cases, verification commands, docs updates, and rollback or stop points.

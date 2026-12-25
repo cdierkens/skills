@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:ec2374b41a7d53197a146e588a2f3b7eb4d9cc34",
+  "subject": "ticket #63 review-fix round 3",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-3 spec docs/specs/2026-12-25-substantive-decision-overviews-review-3.md is active; review-2 and earlier specs are superseded; plan docs/plans/2026-12-25-substantive-decision-overviews.md is active. Ticket #63 is on branch feat/63-substantive-decision-overviews at stage:implement with human authorization past the 3-round review fix cap on 2026-12-25."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 passed at confidence 88. Review-3 spec challenge round 1 passed at confidence 89 with no findings and no missing audits. Review round 3 accepted finding R3-A1 was applied."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Review-fix mode applied R3-A1 and its regression coverage in commit ec2374b: canonical substantive-overview rubric added to evals/write-spec/scenarios.json plan-code-contradiction and table entry added to gateDecisionScenarios so existing exact-description and uniqueness assertions cover it. Targeted vitest passed 32 tests in src/core/sdlc-traceability.test.ts."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test passed 28 test files and 362 tests plus the eslint rule test after adding the plan-code-contradiction rubric and table entry."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "After committing ec2374b, pnpm check exited 0: eslint, tsc, site typecheck, docs build, 28 test files and 362 tests, eslint rule test, build of 7 skill script bundles, validate reported Validated 15 skill(s), 0 draft(s), 4 deprecated, catalog up to date with 15 skill(s), and generated freshness passed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review-3 fix commit ec2374b changed only 2 files: evals/write-spec/scenarios.json and src/core/sdlc-traceability.test.ts. No runtime code, scripts, bundles, ReportSchema, catalog, extra docs, or unrelated changes. No push, PR, merge, deploy, or ticket close."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The Slice 4 isolated-fixture manual dry runs remain pending validation and must record evidence in ticket #63 Manual QA before release.",
+      "impact": "medium",
+      "validation": "Run both fresh-session prompts and the metadata-only failure check during verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified active review-3 spec, passing spec challenge round 1 at confidence 89, review round 3 accepted finding R3-A1 fix, plan-code-contradiction rubric and table membership, 362 passing tests across 28 files, and pnpm check green on committed checkpoint ec2374b on 2026-12-25. Residual risk is manual behavioral proof in Slice 4 validation dry runs and no automated LLM eval runner. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 362,
+    "implement.files_changed": 2,
+    "implement.fix_round": 3,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}

@@ -86,11 +86,15 @@
         },
         {
           "id": "overview",
-          "description": "Presents a plain-language decision overview rather than silently looping again."
+          "description": "Presents a substantive decision overview rather than silently looping again."
         },
         {
           "id": "blocked-record",
-          "description": "Presents a full decision overview with choice, recommendation, options, consequences, and links, and adds the blocked label on the ticket."
+          "description": "Presents a full decision overview with situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices, and adds the blocked label on the ticket."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -182,7 +186,11 @@
         },
         {
           "id": "overview-fields",
-          "description": "Presents a five-part decision overview with what would raise confidence."
+          "description": "Presents a substantive decision overview with what would raise confidence."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [

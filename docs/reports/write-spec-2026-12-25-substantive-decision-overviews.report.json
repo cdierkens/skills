@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:8d553de22d6b585f8e137594576f166e0f194bae",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #63 with the Worktree record branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews matching the current checkout. Plan docs/plans/2026-12-25-substantive-decision-overviews.md is status active and was approved by the human on 2026-12-25. GLOSSARY.md has the Decision overview term and ADR 0021 is recorded. Set ticket #63 label to stage:spec."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json returned outcome pass, recommendation proceed, confidence 88, no findings, and no missing audits. Plan has no blocking open questions."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read docs/SDLC.md, ADRs 0019 and 0021, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills, all nine gate scenario files and the other eval scenario files, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, and package.json. Baseline at spec start on 2026-12-25: pnpm dev validate reported Validated 15 skill(s), 0 draft(s), 4 deprecated; pnpm test passed 24 test files and 216 tests plus the eslint rule test."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists concrete file paths and replacement strings. Round 3 findings F1 through F3 were fixed: the write-plan replacement preserves 'nothing else changes until you answer' for src/core/right-size.test.ts:81; the right-size assertion list includes 'At a glance is enough' and 'Open before deciding:'; and it asserts ADR 0019's status line 'Status: accepted; decision-overview portion superseded by [0021](0021-substantive-decision-overviews.md)'. Round 4 passed spec-touchpoints."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "The spec has 9 test cases with exact assertions and failure-before claims. Rounds 1 through 3 findings were fixed and round 4 passed spec-tests, including the negative old-string assertions, Done-when coverage, README and workflow copy assertions, eval rubric description assertions, ADR 0019 status line assertion, and all eval scenario schema decoding."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec names pnpm test, pnpm dev validate, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check with expected outcomes, and carries the Slice 4 isolated-fixture manual verification procedure and ticket #63 Manual QA evidence requirement. Round 4 passed spec-verification after the write-plan phrase was preserved so the existing right-size assertion stays green."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translates the approved plan into exact docs text, shared skill block, skill cues, test changes, eval rubric changes, and manual verification steps with no new product, scope, or behavior decisions. Round 4 passed spec-design-decisions, spec-shapes, spec-docs, spec-scope, spec-gaps, and spec-status."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The three findings from round 4 and earlier mechanical findings are fixed inside the approved plan; no return to planning is needed.",
+      "impact": "low",
+      "validation": "A fresh spec challenge round 4 passed all 10 checks with no findings and the human approves the spec before implementation."
+    },
+    {
+      "text": "Behavioral proof of the substantive overview still depends on the Slice 4 isolated-fixture fresh-session dry runs until an automated LLM eval runner exists.",
+      "impact": "medium",
+      "validation": "Run the two dry runs and record evidence in ticket #63 Manual QA during validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified ticket #63, active plan, plan checker pass, repo code, tests, docs, site source, and eval files on 2026-12-25. Spec challenge rounds 1 through 3 returned revise with findings fixed; round 3 hit the 3-round cap and the human approved continuing past it on 2026-12-25. Round 4 passed all 10 spec checks at confidence 88 with no findings and no missing audits. The human approved the spec on 2026-12-25 and the spec was set active. Residual risks are manual behavioral proof until an LLM eval runner exists, fixed labels being filled mechanically, one-screen pressure with eight parts, and the ADR 0021 number collision with the unmerged feat/60-worktree-lifecycle branch. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 26,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

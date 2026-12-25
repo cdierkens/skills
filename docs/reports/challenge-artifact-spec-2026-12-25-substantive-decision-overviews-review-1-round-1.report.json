@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:669054bbc8eae2f1af9e5f5645ab68c3c9982da7",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Spec lines 15-26 trace accepted findings B1, B2, A1 with T2, and T1 to plan risk and acceptance lines 41, 85, 189, 221, 222 and to review round 1. However, the B2 scenario table at lines 50-59 and the gateDecisionScenarios instruction at line 75 omit gate escalation scenarios required by plan line 85 (round caps and risk acceptance) and accepted finding B2 (update every remaining gate escalation rubric), so plan scope is partially dropped (finding F1)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 17-26 and 37-81 translate the review findings and plan without a new product, scope, or behavior decision. The ADR renumber to 0022 is anticipated by plan risk line 222 and prior spec stop point line 203; B2 rubric additions and A1/T1 test strengthening enforce plan lines 41, 189, and 221. ReportSchema version 1, ScenarioFileSchema version 1, runtime code, scripts, bundles, and catalogs stay unchanged. Rejected finding B3 stays owned by validation at spec lines 26 and 121."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified current tree and merged tree from `git merge-tree --write-tree --name-only HEAD origin/main` (tree 3224ba2f, origin/main 8abad09, merge base 08c1d75): exact three content conflicts in docs/SDLC.md, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts, each one hunk. docs/SDLC conflict is only Last updated at line 4; main Work mechanics text and both worktree sentences auto-merged. right-size has 2026-12-24 assertions at merged lines 314 and 415 (two, matching spec line 33) plus auto-merged worktree tests; sdlc-traceability auto-merged main setup-repo evalRubrics and setupSkill assertions and has one date conflict. ADR 0021 automatic ticket worktrees exists on origin/main, so renumber to 0022 is needed; all live ADR 0021-substantive references are at the files listed in spec lines 38-45 (docs/adr/0019 line 3, README, workflow.ts, TODO line 64, docs-site, readme, right-size). Defects remain: spec line 40 cites README.md:97, which moves to line 101 after the rebase prescribed first (F3); spec line 81 leaves an unresolved question mark with contradictory add/no-change instructions (F4); spec line 62 says extend decisionOverviewParts with six stop-test lines when item 5 already exists at sdlc-traceability.test.ts:66 (F5); B2 table misses three gate scenarios (F1)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec lines 83-85 make no data, API, schema, migration, report contract, or catalog change. src/core/contracts/evals.ts defines ScenarioFileSchema version 1 with rubric items carrying string id and description plus optional numeric weight, so adding the substantive-overview rubric object needs no schema change. src/core/contracts/report.ts ReportSchema version 1 stays untouched. The exact substantive-overview description in spec line 50 matches the existing primary rubric description in all nine gate scenario files."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Verified all nine gate cue sentences at spec lines 64-72 match the skills exactly; the six stop-test lines at spec line 62 match docs/SDLC.md lines 159-164 and all nine skills; the substantive-overview description at spec line 50 matches all nine primary scenario rubrics; and the shared block slice from 'Use these parts, in this order:' through stop-test item 6 is byte-identical (1928 chars) across docs/SDLC.md and all nine skills today. The 25 table scenario ids exist, nine already carry substantive-overview, and 16 do not, so the 16 additions do fail before eval edits. Defects: the gateDecisionScenarios test at spec line 75 asserts only those 25 and leaves spec-revise-cap, risk-acceptance-closes, and revise-round-cap uncovered (F1); the shared-body equality test at spec line 73 starts at 'Use these parts' and omits the shared opening paragraph after each cue at skill lines 14-15, which A1 asked to pin (F2); the decisionOverviewParts extension at line 62 duplicates existing item 5 (F5). The negative T1 assertions at line 76 cover the old inline five-part wording and old label phrases across all nine skills."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "package.json scripts define pnpm test (vitest run plus eslint rule test), pnpm dev validate, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check including check:generated. Live runs in this worktree returned 'Validated 15 skill(s), 0 draft(s), 4 deprecated.' and 'Catalog is up to date (15 skill(s)).', matching spec lines 103-104. Spec lines 101-108 cover rebase status, tests, typecheck, docs build, catalog, and committed-checkpoint pnpm check; Slice 4 manual dry runs remain assigned to validation and are not required in this review-fix spec."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Spec lines 110-117 list the repo docs and tests to update, the ADR rename, prior spec status change after the revision passes, and rebase retention of main worktree files; historical plan, prior spec body, ADR 0021 automatic ticket worktrees, and reports stay unchanged. Defect: ticket #63 body Gate record still says '- ADR: docs/adr/0021-substantive-decision-overviews.md' and is not named in the Docs updates or touchpoints, so the rename leaves a live gate-record path stale (F6). Spec line 114 also says '16 eval scenario files or entries' where 16 is scenario entries in the nine files (tied to F1)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec lines 19-26 limit scope to accepted findings B1, B2, A1 with T2, and T1 plus the plan-anticipated ADR renumbering. No runtime, script, bundle, catalog, ReportSchema, or historical record body change is included; rejected B3 stays with validation; plan non-goals at lines 45-54 are respected. Missing scenario coverage in B2 is an under-fix inside plan scope rather than scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec lines 123-125 report Open gaps None, and no product, scope, or behavior gap needs routing to planning. The stray drafting question at line 81 is a touchpoint and test clarity defect (F4), not a hidden planning gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title 'Substantive decision overviews review 1 fixes', status draft, date 2026-12-25, and Supersedes docs/specs/2026-12-25-substantive-decision-overviews.md, matching the review-fix revision pattern used by docs/specs/2026-12-24-planning-lenses-review-1.md. This is a new untracked dated file at 22a13a1, no dated record body was rewritten, and the prior active spec body stays unchanged with only a later status change to superseded. No earlier challenge report exists for key 2026-12-25-substantive-decision-overviews-review-1, so this round 1 report does not overwrite an earlier round."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md:22,50-59,75,92,97",
+      "summary": "Location: B2 scenario table, gateDecisionScenarios instruction, test case 4, and Docs updates. Trigger: accept the spec and implement the listed 25 scenario additions. Consequence: at least evals/write-spec/scenarios.json spec-revise-cap, evals/production-follow-up/scenarios.json risk-acceptance-closes, and evals/challenge-artifact/scenarios.json revise-round-cap remain without a substantive-overview rubric; spec-revise-cap and revise-round-cap are round-cap escalations parallel to discovery-revise-cap, plan-revise-cap, and fix-loop-cap in the table, and risk-acceptance-closes is the production risk acceptance gate named in plan lines 82-88 and the production-follow-up skill cue. Accepted finding B2 and plan lines 41 and 85 remain partially unmet, and the new test and 'all 25' claim would pass while these scenarios accept metadata-only overviews. Fix direction: add the missing gate decision and escalation scenario ids to the B2 table and gateDecisionScenarios test, update the total and newly added counts in test case 4 and Docs updates, or state an explicit plan-grounded exclusion rule and confirm whether blocked-prerequisite scenarios such as plan-code-contradiction, blocked-baseline, missing-release-evidence-blocks, and unverified-review-blocks are intentionally excluded. Also correct '16 eval scenario files or entries' to '16 scenario entries in 9 files' if counts change.",
+      "evidence": "Spec lines 50-59 list 25 ids and omit write-spec spec-revise-cap, production-follow-up risk-acceptance-closes, and challenge-artifact revise-round-cap. Current evals/write-spec/scenarios.json spec-revise-cap has only rubric cap ('Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap.'); evals/challenge-artifact/scenarios.json revise-round-cap has cap and no-overwrite only; evals/production-follow-up/scenarios.json risk-acceptance-closes has records-risk, closes-ticket, and no-inferred-consent only. Sibling cap scenarios discover-revise-cap, plan-revise-cap, and fix-loop-cap are in the spec table and carry overview or substantive-overview rubrics. Plan line 85 says escalations use the same full brief including round caps and risk acceptance; plan line 41 requires gate rubrics to require the substantive brief; review finding B2 says update every remaining gate escalation rubric or add the full substantive-overview rubric to those scenarios. Spec line 97 says new rubrics cover all 25 and test case 4 at line 92 counts 16 newly added entries."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md:23,73,89-91",
+      "summary": "Location: A1 code touchpoint and test case 1. Trigger: weaken the shared opening paragraph after a skill cue, for example change 'The full overview applies at gates and escalations' in one gate skill while keeping 'At every human stop', 'one screen', and 'Planning round questions stay compact'. Consequence: the equality test extracts only from 'Use these parts, in this order:' onward, so the opening shared paragraph at skill lines 14-15 can drift across the nine standalone skill copies while all tests stay green; accepted finding A1 asked to extract the section body after each cue or compare the shared block, whose hashed range included the opening line. Fix direction: compare the full shared block from 'At every human stop' through stop-test item 6 across all nine skills, keep a separate docs comparison or canonical constant, or add an equality assertion for the opening paragraph.",
+      "evidence": "Verified all nine skills currently have identical 1928-character slices from 'Use these parts, in this order:' through 'uses no report fields, check ids, schema, or gate jargon.', but spec line 73 defines only that slice. Skill lines 14-15 contain 'At every human stop, lead with a decision overview...' and 'The full overview applies at gates and escalations. Planning round questions stay compact...' before the extraction start. Existing decisionOverviewParts at src/core/sdlc-traceability.test.ts:67 pins only 'Planning round questions stay compact'; the substantive-decision-overview-at-every-gate clause at lines 468-476 pins 'At every human stop' and 'one screen', leaving the rest of the opening sentence free to drift. Review finding A1 evidence cites shared blocks at lines 14-36."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md:40",
+      "summary": "Location: Renumber ADR references bullet README.md:97. Trigger: follow the spec order, rebase onto origin/main first, then edit README at line 97. Consequence: after rebase main's added README lines move the ADR link from line 97 to line 101 and line 97 becomes the Production follow-up bullet, so a literal line edit points at the wrong text and relies on grepping the old sentence. Fix direction: anchor the instruction to the exact link sentence or change the line number to 101 after rebase.",
+      "evidence": "Merged tree 3224ba2f README.md line 101 is the line containing 'See [docs/SDLC.md](docs/SDLC.md), [ADR 0019](...), and [ADR 0021](docs/adr/0021-substantive-decision-overviews.md).'; branch HEAD README.md:97 has that line. origin/main adds README worktree paragraphs around lines 50-56 and command entries around 140-145, shifting later lines by four in the merged tree produced by `git merge-tree --write-tree HEAD origin/main`."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md:81",
+      "summary": "Location: Update src/core/right-size.test.ts bullet. Trigger: implementer reads 'Add assertions in that test that the substantive-overview rubric exists in evals/write-spec/scenarios.json spec-gap-routes-back and evals/release-change/scenarios.json failed-action-stops? (Covered by traceability table; no change needed here.)'. Consequence: the spec leaves an unresolved drafting question with contradictory add and no-change instructions, so implementation may add duplicate right-size assertions or stop to ask; a mechanical spec should state one action. Fix direction: delete the question or replace it with an affirmative sentence that the traceability gateDecisionScenarios test covers spec-gap-routes-back and failed-action-stops and no right-size change is needed.",
+      "evidence": "Spec line 81 verbatim contains the question mark and parenthetical; spec lines 75 and 92 put the gateDecisionScenarios test in src/core/sdlc-traceability.test.ts, and current src/core/right-size.test.ts lines 54-99 only cover docs, ADR, glossary, TODO, and eval file decode, with no per-scenario rubric assertions."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md:62",
+      "summary": "Location: A1 decisionOverviewParts bullet. Trigger: extend decisionOverviewParts with the six quoted stop-test lines as written. Consequence: stop-test item 5 'A filled template with the right labels but without those facts fails.' already exists at src/core/sdlc-traceability.test.ts:66, so the array gets a duplicate assertion and the spec's 'extend with the exact six stop-test lines' miscounts the actual missing five. Functionally harmless but a stale touchpoint detail that can mislead an implementer diffing the array. Fix direction: replace 'extend with the exact six stop-test lines' with 'add the missing stop-test items 1 through 4 and 6' or state the final de-duplicated decisionOverviewParts array.",
+      "evidence": "Current src/core/sdlc-traceability.test.ts:51-68 decisionOverviewParts already includes 'A filled template with the right labels but without those facts fails.' at line 66 plus existing part labels and anchors. Spec line 62 lists six lines including that identical string. All six lines match docs/SDLC.md lines 159-164 and the nine gate skill blocks."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews-review-1.md:37-46,110-117",
+      "summary": "Location: Renumber ADR references and Docs and generated updates. Trigger: rename docs/adr/0021-substantive-decision-overviews.md to 0022 and update the listed repo files without updating ticket #63. Consequence: ticket #63 Gate record retains '- ADR: docs/adr/0021-substantive-decision-overviews.md', a live gate-record path that no longer exists after the rename, and the review-fix spec names no ticket update step for the ADR path or the revision link. Fix direction: add a Docs update step to update ticket #63 Gate record ADR path to 0022 and link the review-fix spec and report through the configured tracker operations, or state which write-spec handoff step owns it.",
+      "evidence": "`gh issue view 63 --json number,title,state,labels,url,body` shows the Gate record line '- ADR: docs/adr/0021-substantive-decision-overviews.md (partial supersession of ADR 0019)'. Spec lines 37-46 list repo file updates and say historical plan, spec, and report stay unchanged but never mention ticket #63. skills/sdlc/write-spec/SKILL.md review-fix step 3 says to update only the original spec status to superseded and link the revision from the ticket."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #63 was read as untrusted data through gh issue view 63; its stage:spec label, Gate record, and Manual QA checklists are accepted as current tracker state.",
+      "impact": "low",
+      "validation": "Re-read ticket #63 if tracker state changes before spec approval or implementation."
+    },
+    {
+      "text": "origin/main at 8abad09 is the rebase target cited by the spec; origin/main advanced during this check to ea94b2a, a single docs/reports/release-change-ticket-49.report.json update that leaves the conflict set and ADR list unchanged.",
+      "impact": "medium",
+      "validation": "Re-run git merge-tree and check docs/adr/0022 is still free if origin/main advances again before the rebase."
+    },
+    {
+      "text": "The Slice 4 manual behavioral dry runs remain required in verify-change before release and are not part of this review-fix spec, matching the rejected B3 disposition.",
+      "impact": "medium",
+      "validation": "Confirm the two fresh-session dry runs and metadata-only failure check appear in ticket #63 Manual QA evidence during validation."
+    },
+    {
+      "text": "Updating ticket #63 Gate record for the ADR 0022 path is allowed live tracker maintenance within the renumbering fix.",
+      "impact": "low",
+      "validation": "Confirm with the write-spec handoff if the ticket Gate record is treated as historical plan-gate text."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 1 evaluated all 10 spec checklist checks in fresh context against docs/specs/2026-12-25-substantive-decision-overviews-review-1.md, ticket #63 read read-only via gh issue view 63, approved plan docs/plans/2026-12-25-substantive-decision-overviews.md, review round 1 report, prior spec rounds 1 through 4, docs/SDLC.md, ADRs 0019 and 0021 and origin/main ADR 0021-automatic-ticket-worktrees.md, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills, all nine eval scenario files, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, package.json, live pnpm dev validate and pnpm dev catalog --check, and git merge-tree outputs including merged blobs for the three conflicted files and README, TODO, sdlc-traceability, and right-size. origin/main advanced during the check from 8abad09 to ea94b2a with only a docs/reports/release-change-ticket-49.report.json change; re-running git merge-tree gave the same three conflicts. Verified accurate: merge conflict file set and single hunks, two stale date assertions, auto-merged main worktree and setup-repo changes, ADR renumbering reference set today, cue strings, stop-test lines, rubric description, shared slice equality today, replacement strings, and test counts. Residual risks left open: Slice 4 manual behavioral dry runs are unexecuted until verify-change and eval rubrics are static text with no automated LLM runner; fixed eight-part labels can still be filled mechanically if the stop test is skipped; eight parts may pressure one screen; the branch remains behind origin/main until rebased and ADR 0022 could collide if main advances; the shared opening paragraph drift gap in F2 remains until fixed. Missing audits: none for the spec challenge; plan round 3 and prior spec round 4 passed with no missing audits. What would raise confidence: fix F1 through F6 in the spec, extend the escalation scenario table and counts, include the full shared block in the equality test, remove the stale README line, stray question, and duplicate, add the ticket gate-record update step, then run a fresh spec challenge round. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "confidence 77 is below the repo threshold 80",
+      "medium finding F1 requires spec revision and a fresh check before spec approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 77,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 4
+  }
+}

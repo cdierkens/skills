@@ -10,18 +10,40 @@ interface Clause {
 }
 
 function hasRubric(skill: string, scenarioId: string, rubricId: string): boolean {
-  const text = read(`evals/${skill}/scenarios.json`);
-  const startMarker = `"id": "${scenarioId}"`;
-  const start = text.indexOf(startMarker);
-  if (start < 0) return false;
-  const rest = text.slice(start + startMarker.length);
-  const nextScenario = rest.search(/\n {4}\{\n {6}"id": "/);
-  const block = nextScenario < 0 ? rest : rest.slice(0, nextScenario);
-  return block.includes('"rubric"') && block.includes(`"id": "${rubricId}"`);
+  const block = scenarioBlock(skill, scenarioId);
+  return (
+    block.length > 0 &&
+    block.includes('"rubric"') &&
+    block.includes(`"id": "${rubricId}"`)
+  );
+}
+
+function hasRubricWithDescription(
+  skill: string,
+  scenarioId: string,
+  rubricId: string,
+  description: string,
+): boolean {
+  const block = scenarioBlock(skill, scenarioId);
+  return (
+    block.length > 0 &&
+    block.includes(`"id": "${rubricId}"`) &&
+    block.includes(`"description": "${description}"`)
+  );
 }
 
 function read(relativePath: string): string {
   return readFileSync(join(process.cwd(), relativePath), "utf8");
+}
+
+function scenarioBlock(skill: string, scenarioId: string): string {
+  const text = read(`evals/${skill}/scenarios.json`);
+  const startMarker = `"id": "${scenarioId}"`;
+  const start = text.indexOf(startMarker);
+  if (start < 0) return "";
+  const rest = text.slice(start + startMarker.length);
+  const nextScenario = rest.search(/\n {4}\{\n {6}"id": "/);
+  return nextScenario < 0 ? rest : rest.slice(0, nextScenario);
 }
 
 const sdlc = "docs/SDLC.md";
@@ -35,6 +57,93 @@ const followUpSkill = "skills/sdlc/production-follow-up/SKILL.md";
 const challengeSkill = "skills/sdlc/challenge-artifact/SKILL.md";
 const discoverSkill = "skills/sdlc/discover/SKILL.md";
 const setupSkill = "skills/bootstrap/setup-repo/SKILL.md";
+
+const gateSkills = [
+  "discover",
+  "write-plan",
+  "write-spec",
+  "implement-ticket",
+  "review-change",
+  "verify-change",
+  "release-change",
+  "production-follow-up",
+  "challenge-artifact",
+] as const;
+
+const decisionOverviewParts = [
+  "**Situation:**",
+  "**What it does:**",
+  "**Tradeoffs and risks:**",
+  "**Recommendation and options:**",
+  "**Check:**",
+  "**Read depth:**",
+  "**Consequences:**",
+  "**Links:**",
+  "At a glance is enough",
+  "Open before deciding:",
+  "Keep it to one screen",
+  "pasted artifact bodies",
+  "End with the exact question and reply choices",
+  "The stop test before sending:",
+  "A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.",
+  "The brief says whether at-a-glance is enough or which sections to open, and why.",
+  `Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".`,
+  "The check line says what was verified and what was not. A score alone fails.",
+  "A filled template with the right labels but without those facts fails.",
+  "It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.",
+  "Planning round questions stay compact",
+] as const;
+
+const gateOverviewCues = [
+  [discoverSkill, "For the selection gate, **What it does** is the top candidate's outcome and evidence, and **Check** is the discovery challenge coverage."],
+  [planSkill, "For plan approval, **What it does** is the plan's behavior, slices, and tradeoffs, and **Check** is the plan challenge coverage."],
+  [specSkill, "For spec approval, **What it does** is the exact code touchpoints, tests, and verification commands, and **Check** is the spec challenge coverage."],
+  [implementSkill, "For a spec conflict or missing product decision, **What it does** is what implementation was about to change and the blocked slice, and **Check** is the conflicting spec and code evidence."],
+  [reviewSkill, "For a review escalation, **What it does** is the review verdict, accepted findings, and fix direction, and **Check** is the lenses run, judge rejections, and confidence coverage."],
+  [verifySkill, "For manual QA or a validation gap, **What it does** is the validation evidence, failed or unrun criteria, and manual QA steps, and **Check** is the commands and criteria coverage."],
+  [releaseSkill, "For release approval, **What it does** is the exact merge, deploy, publish, flag, environment, and rollback effects, and **Check** is the release-readiness coverage."],
+  [followUpSkill, "For a production decision or risk acceptance, **What it does** is the follow-up evidence, remaining risk, and closure or rollback effect, and **Check** is the signals and follow-up window coverage."],
+  [challengeSkill, "For a challenge escalation, **What it does** is the verdict, findings, missing audits, and what would raise confidence, and **Check** is the checks run and evidence tested."],
+] as const;
+
+const gateDecisionScenarios = [
+  ["discover", "ranked-discovery-decision"],
+  ["discover", "discovery-low-confidence-escalates"],
+  ["discover", "discovery-revise-cap"],
+  ["write-plan", "confidence-check-and-plan-approval"],
+  ["write-plan", "low-confidence-escalates"],
+  ["write-plan", "declined-human-decision"],
+  ["write-plan", "plan-revise-cap"],
+  ["write-plan", "compact-clear-ticket"],
+  ["write-plan", "missing-discovery-check-blocks"],
+  ["write-spec", "spec-approval-separate"],
+  ["write-spec", "spec-gap-routes-back"],
+  ["write-spec", "spec-low-confidence-escalates"],
+  ["write-spec", "spec-revise-cap"],
+  ["write-spec", "compact-spec-clear-ticket"],
+  ["write-spec", "plan-code-contradiction"],
+  ["write-spec", "unapproved-plan-blocked"],
+  ["implement-ticket", "spec-conflict-stops"],
+  ["implement-ticket", "blocked-baseline"],
+  ["review-change", "fix-loop-cap"],
+  ["review-change", "low-confidence-escalates"],
+  ["verify-change", "manual-qa-in-ticket"],
+  ["verify-change", "missing-audit-escalates"],
+  ["verify-change", "unverified-review-blocks"],
+  ["release-change", "release-readiness-and-approval"],
+  ["release-change", "missing-contract-blocks"],
+  ["release-change", "readiness-low-confidence-escalates"],
+  ["release-change", "incomplete-contract-missing-follow-up-window"],
+  ["release-change", "failed-action-stops"],
+  ["release-change", "missing-prerequisite-review-blocked"],
+  ["production-follow-up", "production-issue-opens-linked-ticket"],
+  ["production-follow-up", "risk-acceptance-closes"],
+  ["production-follow-up", "low-confidence-or-missing-audit-blocks"],
+  ["production-follow-up", "closure-readback-open-blocks"],
+  ["production-follow-up", "missing-release-evidence-blocks"],
+  ["challenge-artifact", "low-confidence-escalates"],
+  ["challenge-artifact", "revise-round-cap"],
+] as const;
 
 const clauses: readonly Clause[] = [
   {
@@ -67,7 +176,7 @@ const clauses: readonly Clause[] = [
     ],
   },
   {
-    docs: [[sdlc, ["task-surface planning lenses", "plan-reuse", "Last updated: 2026-12-24"]]],
+    docs: [[sdlc, ["task-surface planning lenses", "plan-reuse", "Last updated: 2026-12-25"]]],
     evalRubrics: [
       ["write-plan", "ui-lens-reuse-and-missing-primitive", "selects-ui-lens"],
       ["write-plan", "ui-lens-reuse-and-missing-primitive", "cites-reused-primitive"],
@@ -233,7 +342,7 @@ const clauses: readonly Clause[] = [
     ],
   },
   {
-    docs: [[sdlc, ["### Decision overviews", "**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "leave out report fields", "### Unattended runs", "### Conditional depth"]]],
+    docs: [[sdlc, ["### Decision overviews", ...decisionOverviewParts, "Bad example (fails the stop test):", "Good example (passes the stop test):", "### Unattended runs", "### Conditional depth"]]],
     evalRubrics: [
       ["discover", "ranked-discovery-decision", "human-overview"],
       ["write-plan", "confidence-check-and-plan-approval", "plain-overview"],
@@ -247,15 +356,15 @@ const clauses: readonly Clause[] = [
     ],
     id: "decision-overviews-unattended-and-depth",
     skills: [
-      [planSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Depth check", "## Unattended runs"]],
-      [specSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Depth check", "## Unattended runs"]],
-      [implementSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
-      [reviewSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
-      [verifySkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
-      [releaseSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
-      [followUpSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
-      [discoverSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
-      [challengeSkill, ["**The choice:**", "**Recommendation:**", "**Options:**", "**Consequences:**", "**Links:**", "one screen", "## Unattended runs"]],
+      [planSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Depth check", "## Unattended runs"]],
+      [specSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Depth check", "## Unattended runs"]],
+      [implementSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
+      [reviewSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
+      [verifySkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
+      [releaseSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
+      [followUpSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
+      [discoverSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
+      [challengeSkill, ["## Human decision overview", "one screen", ...decisionOverviewParts, "## Unattended runs"]],
     ],
   },
   {
@@ -415,7 +524,7 @@ const clauses: readonly Clause[] = [
     ],
   },
   {
-    docs: [[sdlc, ["### Decision overviews", "Keep it to one screen"]]],
+    docs: [[sdlc, ["### Decision overviews", "The stop test before sending:"]]],
     evalRubrics: [
       ["write-plan", "declined-human-decision", "overview-fields"],
       ["write-plan", "plan-revise-cap", "overview-fields"],
@@ -427,18 +536,27 @@ const clauses: readonly Clause[] = [
       ["release-change", "readiness-low-confidence-escalates", "overview-fields"],
       ["production-follow-up", "production-issue-opens-linked-ticket", "overview-fields"],
       ["challenge-artifact", "low-confidence-escalates", "escalation"],
+      ["discover", "ranked-discovery-decision", "substantive-overview"],
+      ["write-plan", "confidence-check-and-plan-approval", "substantive-overview"],
+      ["write-spec", "spec-approval-separate", "substantive-overview"],
+      ["implement-ticket", "spec-conflict-stops", "substantive-overview"],
+      ["review-change", "fix-loop-cap", "substantive-overview"],
+      ["verify-change", "manual-qa-in-ticket", "substantive-overview"],
+      ["release-change", "release-readiness-and-approval", "substantive-overview"],
+      ["production-follow-up", "production-issue-opens-linked-ticket", "substantive-overview"],
+      ["challenge-artifact", "low-confidence-escalates", "substantive-overview"],
     ],
-    id: "five-part-overview-at-every-escalation",
+    id: "substantive-decision-overview-at-every-gate",
     skills: [
-      [planSkill, ["At every human stop", "five-part decision overview", "one screen"]],
-      [specSkill, ["At every human stop", "five-part decision overview", "one screen"]],
-      [implementSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
-      [reviewSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
-      [verifySkill, ["**The choice:**", "**Consequences:**", "one screen"]],
-      [releaseSkill, ["At every human stop", "five-part decision overview", "one screen"]],
-      [followUpSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
-      [discoverSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
-      [challengeSkill, ["**The choice:**", "**Consequences:**", "one screen"]],
+      [planSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [specSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [implementSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [reviewSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [verifySkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [releaseSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [followUpSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [discoverSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
+      [challengeSkill, ["## Human decision overview", "At every human stop", "one screen", "The stop test before sending:"]],
     ],
   },
   {
@@ -533,6 +651,139 @@ describe("SDLC traceability matrix", () => {
     expect(setup).toContain("missingConfigKeys");
     expect(setup).toContain("report each missing config key as blocking remediation");
     expect(setup).toContain("treats required labels as desired state");
+  });
+
+  it("requires the exact substantive-overview rubric on every gate decision scenario", () => {
+    const canonicalDescription =
+      "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails.";
+    expect(canonicalDescription.length).toBeGreaterThan(0);
+    for (const [skill, scenarioId] of gateDecisionScenarios) {
+      const block = scenarioBlock(skill, scenarioId);
+      expect(
+        block.length,
+        `evals/${skill} ${scenarioId} missing scenario block`,
+      ).toBeGreaterThan(0);
+      expect(
+        hasRubricWithDescription(
+          skill,
+          scenarioId,
+          "substantive-overview",
+          canonicalDescription,
+        ),
+        `evals/${skill} ${scenarioId} missing exact substantive-overview rubric`,
+      ).toBe(true);
+      expect(
+        block.split('"id": "substantive-overview"').length - 1,
+        `evals/${skill} ${scenarioId} must have exactly one substantive-overview rubric`,
+      ).toBe(1);
+    }
+  });
+
+  it("keeps the shared decision overview parts and stop test identical across docs and gate skills", () => {
+    const start = "Use these parts, in this order:";
+    const end =
+      "leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.";
+    const slice = (path: string): string => {
+      const content = read(path);
+      const from = content.indexOf(start);
+      const to = content.indexOf(end, from);
+      return from < 0 || to < 0 ? "" : content.slice(from, to + end.length);
+    };
+    const docsSlice = slice(sdlc);
+    expect(docsSlice.length).toBeGreaterThan(0);
+    for (const skill of gateSkills) {
+      const skillSlice = slice(`skills/sdlc/${skill}/SKILL.md`);
+      expect(skillSlice.length).toBeGreaterThan(0);
+      expect(skillSlice).toBe(docsSlice);
+    }
+    expect(read(sdlc)).toContain(
+      "A gate or escalation is a decision for a person, not a status report. Before asking, lead with a self-contained decision overview that a reader who has not opened the artifact can act on. Planning round questions stay compact: each question carries its context, the recommendation with its reason, and the tradeoff inline.",
+    );
+  });
+
+  it("keeps the full skill decision overview block identical across all nine gate skills", () => {
+    const start = "At every human stop";
+    const end =
+      "leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.";
+    const slice = (skill: (typeof gateSkills)[number]): string => {
+      const content = read(`skills/sdlc/${skill}/SKILL.md`);
+      const from = content.indexOf(start);
+      const to = content.indexOf(end, from);
+      return from < 0 || to < 0 ? "" : content.slice(from, to + end.length);
+    };
+    const first = slice(gateSkills[0]);
+    expect(first.length).toBeGreaterThan(0);
+    for (const skill of gateSkills) {
+      const skillSlice = slice(skill);
+      expect(skillSlice.length).toBeGreaterThan(0);
+      expect(skillSlice).toBe(first);
+    }
+  });
+
+  it("pins every gate skill overview cue", () => {
+    for (const [file, cue] of gateOverviewCues) {
+      expect(read(file)).toContain(cue);
+    }
+  });
+
+  it("removes old overview wording from current docs and gate skills", () => {
+    const sdlcContent = read(sdlc);
+    for (const line of [
+      "- **The choice:** what is being decided and why it is here now.",
+      "- **Recommendation:** what you recommend and the main reason.",
+      "- **Options:** the realistic alternatives and their main tradeoffs, including revise or stop when they apply.",
+      "- **Consequences:** what happens next if accepted, and what stays unchanged if there is no answer.",
+      "- **Links:** where to read the full artifact, diff, or evidence.",
+    ]) {
+      expect(sdlcContent).not.toContain(line);
+    }
+    for (const skill of gateSkills) {
+      const content = read(`skills/sdlc/${skill}/SKILL.md`);
+      for (const old of [
+        "**The choice:**",
+        "**Recommendation:**",
+        "**Options:**",
+        "five-part decision overview",
+        "five-part overview",
+        "the choice, recommendation, options, consequences including what stays unchanged with no answer, and links",
+        "the choice, recommendation, options, consequences, and links",
+        "choice, recommendation, options, consequences, and links",
+      ]) {
+        expect(content, `skills/sdlc/${skill} still contains old wording: ${old}`).not.toContain(old);
+      }
+    }
+    for (const file of ["README.md", "site/src/pages/workflow.ts"]) {
+      expect(read(file)).not.toContain(
+        "choice, recommendation, options, consequences, and links",
+      );
+    }
+    for (const skill of gateSkills) {
+      const content = read(`evals/${skill}/scenarios.json`);
+      for (const old of [
+        "five-part decision overview",
+        "five-part overview",
+        "plain-language decision overview",
+        "choice, recommendation, options, consequences, and links",
+        "choice, recommendation, options (approve, defer, revise, reject), consequences including what stays unchanged, and links",
+        "Presents a decision overview",
+        "escalates with a decision overview",
+        "with a decision overview on the ticket",
+        "plan gap and decision overview",
+        "a decision overview for retry",
+        "with a decision overview rather than closing",
+        "required and a decision overview.",
+      ]) {
+        expect(content, `evals/${skill} still contains old wording: ${old}`).not.toContain(old);
+      }
+    }
+  });
+
+  it("requires the human decision overview Done-when line in every gate skill", () => {
+    for (const skill of gateSkills) {
+      expect(read(`skills/sdlc/${skill}/SKILL.md`)).toContain(
+        "The human decision overview passed the stop test, including the read-depth line.",
+      );
+    }
   });
 
   for (const clause of clauses) {

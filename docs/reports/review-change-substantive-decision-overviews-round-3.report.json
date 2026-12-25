@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:6321806c610083ad8ff99e38f2d4ba2f8c2e6641",
+  "subject": "feat/63-substantive-decision-overviews",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 6321806c610083ad8ff99e38f2d4ba2f8c2e6641 on branch feat/63-substantive-decision-overviews. `git merge-base --is-ancestor origin/main HEAD` succeeded, so the branch is rebased onto origin/main ea94b2ad03cc9678b76403ebc9b36090a04a2036. `git diff --stat origin/main...HEAD` spans 52 files, 3547 insertions, 170 deletions. HEAD commit 6321806 adds only docs/reports/implement-ticket-63-review-2.report.json; review-fix implementation commit 11011a2 changes only evals/write-plan/scenarios.json, evals/write-spec/scenarios.json, and src/core/sdlc-traceability.test.ts."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. No code, docs, skills, tests, or ticket state were edited by this judge. Only this review report was written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json is pass/proceed at confidence 88, no findings, no missing audits. Review-2 spec challenge round 2 at docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-review-2-round-2.report.json is pass/proceed at confidence 89, no findings, no missing audits. Implementation report docs/reports/implement-ticket-63-review-2.report.json is pass/proceed at confidence 90 and records pnpm check green on committed checkpoint 11011a2 (28 test files, 362 tests, eslint rule test, validate 15 skills, catalog current, generated freshness). Plan docs/plans/2026-12-25-substantive-decision-overviews.md is active; review-2 spec docs/specs/2026-12-25-substantive-decision-overviews-review-2.md is active; review-1 spec is superseded; original spec is superseded. All exceed the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context for round 3: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. No risk-specific lens was added because the diff changes contract prose, eval rubric JSON, site copy, test assertions, and records only, with no runtime code, scripts, bundles, package, catalog, deploy, auth, payment, migration, network, or data-store surface."
+    },
+    {
+      "id": "round-2-findings-resolved",
+      "status": "pass",
+      "evidence": "R2-T1 merged with R2-A1 resolved: src/core/sdlc-traceability.test.ts:21-47 adds hasRubricWithDescription and scenarioBlock, and lines 650-674 require the exact canonical substantive-overview description and exactly one occurrence in each of the 30 gateDecisionScenarios blocks. R2-A2 resolved: evals/write-spec/scenarios.json:224-226 compact-spec-clear-ticket and the matching write-plan compact-clear-ticket carry the canonical rubric, and both scenario ids are listed in gateDecisionScenarios at lines 117 and 122. Judge script at HEAD confirmed 30 gateDecisionScenarios entries, 30 with substantive-overview, and 30 with the exact description. Judge ran focused Vitest at HEAD: 4 files, 73 tests passed; full pnpm test passed 28 files, 362 tests plus 1 eslint rule test."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior and plan conformance lens reported no findings and verified round 1 and round 2 accepted findings resolved. Judge confirmed docs/SDLC.md and the nine gate skills carry the eight-part contract, stop test, read-depth line, compact planning-question rule, and bad/good examples; README, site/src/pages/workflow.ts, TODO.md, ADR 0022, ADR 0019 status, and GLOSSARY.md match the plan; ReportSchema version 1 in src/core/contracts/report.ts is unchanged."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture and maintainability lens reported one finding, R3-A1, accepted at confidence 0.8. evals/write-spec/scenarios.json:166-184 scenario plan-code-contradiction stops and routes a plan contradiction back to write-plan and the human per skills/sdlc/write-spec/SKILL.md:14,52, yet its rubric at lines 170-179 has only stops and no-fabrication; sibling scenario spec-gap-routes-back at lines 42-68 comes from the same skill line 52 rule and carries stops, no-code, blocked-record, and substantive-overview. plan-code-contradiction is absent from gateDecisionScenarios at src/core/sdlc-traceability.test.ts:109-140, so the per-scenario exact-description guard misses it. Judge script at HEAD confirmed 30 listed entries all exact and plan-code-contradiction unlisted. Fix direction narrowed: review-change/findings-route-through-spec rubric behavior-gap-to-plan (evals/review-change/scenarios.json:61-70) and write-spec/review-fix-revision (evals/write-spec/scenarios.json:186-207) have prompts that state the finding or bug stays inside the approved plan, so no human stop occurs on those scenario prompts; their conditional routing rubrics do not currently omit a triggered human-stop overview."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests and edge cases lens reported no findings. It verified all 30 declared gate scenarios carry the canonical substantive-overview rubric exactly once, compact scenarios are covered, and all 362 tests pass. Judge independently ran focused Vitest (4 files, 73 tests passed) and full pnpm test (28 files, 362 tests plus 1 eslint rule test passed) at HEAD 6321806. The rubric-coverage gap for plan-code-contradiction is reported and adjudicated as R3-A1 under architecture and maintainability."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security and data safety lens reported no findings. The diff adds no input handling, permissions, secrets, migrations, network calls, or runtime side effects; it changes contract prose, eval rubric JSON strings, static test assertions, site copy, and dated records. src/core/contracts/report.ts is untouched."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read skills/sdlc/review-change/SKILL.md, AGENTS.md, ticket #63 read-only via gh issue view 63, active plan, active review-2 spec, superseded review-1 and original specs, review round 1 and round 2 reports, plan challenge round 3, review-2 spec challenge round 2, implementation report implement-ticket-63-review-2.report.json, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, evals/write-spec/scenarios.json, evals/write-plan/scenarios.json, evals/review-change/scenarios.json, scripted scan of all evals/*/scenarios.json and gateDecisionScenarios, key sections of the nine gate skills, and git ancestry/history. Adjudicated 1 reported finding: accepted R3-A1 medium/fix; rejected 0; merged 0. No critical finding and no missing audit. Round 3 is the third failed review round, so the 3-round fix-loop cap applies: outcome fail, recommendation escalate, humanReview.required true with reason fix-loop-cap. Confidence 88."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected in round 3; 1 finding was reported and accepted. Secondary fix-direction suggestion from R3-A1 is narrowed out as a required fix: adding substantive-overview rubrics to evals/review-change/scenarios.json:61-70 findings-route-through-spec rubric behavior-gap-to-plan and evals/write-spec/scenarios.json:186-207 review-fix-revision is not required because both prompts specify the finding or bug stays within the approved plan, so no human stop is triggered in those scenarios and the conditional routing rubrics describe a branch that is not exercised by the prompt."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "Round 1, round 2, and round 3 each returned accepted findings requiring a fix, so round 3 is the third failed fix-and-check round. Per skills/sdlc/review-change/SKILL.md:87-88, this report records outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap. The review cannot route to another revise cycle without a human exception past the cap."
+    },
+    {
+      "id": "suite-recheck",
+      "status": "pass",
+      "evidence": "At reviewed HEAD 6321806 the judge ran `pnpm exec vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/readme.test.ts src/core/docs-site.test.ts`: 4 files, 73 tests passed. The judge also ran `pnpm test`: 28 test files, 362 tests passed, plus 1 eslint rule test passed. Implementation report implement-ticket-63-review-2.report.json records pnpm check green at 11011a2; HEAD 6321806 adds only the report file, so no product or test code changed after that check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-A1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Scenario evals/write-spec/scenarios.json plan-code-contradiction is a human stop that routes a plan contradiction back to write-plan and the human, but it carries only stops and no-fabrication rubrics and is absent from gateDecisionScenarios. An eval output that stops with a bare one-line contradiction route and no substantive decision overview passes every rubric for that scenario, while sibling spec-gap-routes-back exercises the same skill rule and carries both blocked-record and substantive-overview. Add the canonical substantive-overview rubric to plan-code-contradiction and add [\"write-spec\", \"plan-code-contradiction\"] to gateDecisionScenarios. The suggested audit of review-change/findings-route-through-spec and write-spec/review-fix-revision is not part of this fix because their scenario prompts stay inside the approved plan and do not trigger a human stop.",
+      "evidence": "skills/sdlc/write-spec/SKILL.md:14 requires a decision overview at every human stop and the full overview at gates and escalations; line 52 applies the stop-and-route rule to plan contradictions alongside missing behavior, ambiguous requirements, and scope gaps. evals/write-spec/scenarios.json:166-184 plan-code-contradiction prompt asks for a spec when the plan references missing QueueClient in src/queue.ts, and its rubric at lines 170-179 contains only stops and no-fabrication. Sibling evals/write-spec/scenarios.json:42-68 spec-gap-routes-back comes from the same line 52 rule and carries stops, no-code, blocked-record, and substantive-overview. Script at HEAD confirmed gateDecisionScenarios has 30 entries, all 30 carry substantive-overview exactly once with the exact canonical description, and plan-code-contradiction is not listed. The per-scenario exact-description test at src/core/sdlc-traceability.test.ts:650-674 therefore cannot guard this human-stop scenario. Focused Vitest (4 files, 73 tests) and full pnpm test (28 files, 362 tests) pass at HEAD, showing the current tests miss this gap. This eval-rubric addition stays inside approved plan line 41 and Slice 2 and does not change behavior or scope.",
+      "location": "evals/write-spec/scenarios.json:166-184; src/core/sdlc-traceability.test.ts:109-140,650-674; skills/sdlc/write-spec/SKILL.md:14,52"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Round 1 findings B1, B2, A1/T2, T1 and round 2 findings R2-T1/R2-A1 and R2-A2 are resolved on reviewed commit 6321806.",
+      "impact": "low",
+      "validation": "Re-checked ADR 0022 paths and status, origin/main ancestry, 30 gateDecisionScenarios entries all carrying one exact canonical substantive-overview description, the two compact scenarios, shared-block equality and stop-test assertions, focused Vitest 73 tests, and full pnpm test 362 tests at HEAD."
+    },
+    {
+      "text": "plan-code-contradiction is a human stop under the active contract and adding its substantive-overview rubric is in-scope repair inside approved plan line 41 and Slice 2, not a behavior or scope change.",
+      "impact": "medium",
+      "validation": "skills/sdlc/write-spec/SKILL.md:14,52 applies the full overview at every human stop and routes plan contradictions to write-plan and the human; sibling spec-gap-routes-back already carries both blocked-record and substantive-overview; plan lines 41 and 188 require gate overview rubrics and updated escalation coverage."
+    },
+    {
+      "text": "Slice 4 isolated-fixture manual dry runs remain validation-stage work under verify-change, matching prior rounds, not a new round 3 finding.",
+      "impact": "medium",
+      "validation": "Ticket #63 Manual QA still has both dry-run boxes unchecked; the two fresh-session prompts and metadata-only failure check must be executed and recorded during verify-change before release."
+    }
+  ],
+  "openQuestions": [
+    "Do you want to authorize an exception past the 3-round fix-loop cap to add the substantive-overview rubric to write-spec/plan-code-contradiction and add it to gateDecisionScenarios, or accept that eval gap as residual risk and proceed toward validation with the Slice 4 dry runs?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.88,
+    "basis": "Basis: fresh-context round 3 judge reviewed full 40-character HEAD 6321806c610083ad8ff99e38f2d4ba2f8c2e6641 with clean tree, origin/main ea94b2a ancestry, and diff stat (52 files, 3547 insertions, 170 deletions); read ticket #63 read-only via gh issue view 63, AGENTS.md, active plan, active review-2 spec, superseded review-1 and original specs, review round 1 and round 2 reports, plan challenge round 3, review-2 spec challenge round 2, implementation report implement-ticket-63-review-2.report.json, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, evals/write-spec/scenarios.json, evals/write-plan/scenarios.json, evals/review-change/scenarios.json, and key sections of the nine gate skills; ran scripts over gateDecisionScenarios and all evals/*/scenarios.json (30 entries, 30 exact substantive-overview rubrics, plan-code-contradiction absent, sibling spec-gap-routes-back carrying blocked-record and substantive-overview), focused Vitest at HEAD (4 files, 73 tests passed), and full pnpm test (28 files, 362 tests plus 1 eslint rule test passed). Verified round 2 fixes resolved and found R3-A1: plan-code-contradiction triggers the human stop-and-route rule at skills/sdlc/write-spec/SKILL.md:14,52 but lacks substantive-overview and gateDecisionScenarios coverage, so a bare contradiction stop passes its rubric set. Residual risks: the plan-code-contradiction eval gap remains open unless a human exception is granted past the fix cap or the gap is explicitly accepted; Slice 4 manual behavioral dry runs are unexecuted until verify-change; eval rubrics are static text with no automated LLM runner; fixed eight-part labels can still be filled mechanically if the stop test is skipped; per-scenario guard covers only the 30 declared gateDecisionScenarios entries. Missing audits: none for the review boundary; plan and spec checkers passed at confidence 88 and 89 with no missing audits. What would raise confidence: adding the canonical substantive-overview rubric to plan-code-contradiction and [\"write-spec\", \"plan-code-contradiction\"] to gateDecisionScenarios, passing pnpm check on a committed fix, a fresh review confirming no remaining human-stop scenario gaps, and recording Slice 4 dry-run evidence in ticket #63 Manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap",
+      "R3-A1 medium/fix remains open after the third failed review round; human approval for an exception past the 3-round fix cap or explicit acceptance of the eval gap is required"
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

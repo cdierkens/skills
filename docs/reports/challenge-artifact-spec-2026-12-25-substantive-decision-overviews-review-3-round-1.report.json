@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:6321806c610083ad8ff99e38f2d4ba2f8c2e6641",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Spec lines 13-30 and 40-46 trace the single accepted finding R3-A1 from docs/reports/review-change-substantive-decision-overviews-round-3.report.json:76-82: add the canonical substantive-overview rubric to evals/write-spec/scenarios.json scenario plan-code-contradiction and add [\"write-spec\", \"plan-code-contradiction\"] to gateDecisionScenarios so the per-scenario exact-description and uniqueness test covers it. Ticket #63 (read read-only via gh issue view 63) records the human decision on 2026-12-25 authorizing one exception past the 3-round review fix cap to fix R3-A1 and run review round 4. Active plan docs/plans/2026-12-25-substantive-decision-overviews.md:41 requires gate overview rubrics in evals/*/scenarios.json to require a substantive brief, and slice 2 lines 187-191 own evals/*/scenarios.json and src/core/sdlc-traceability.test.ts. No approved plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 19-24 and 26-46 are a mechanical translation of accepted finding R3-A1. The canonical rubric description is copied from the existing test constant, the target scenario and table entry are named exactly in the review finding, and the record updates follow review-fix mechanics. No product, scope, or behavior decision is made or hidden; no new scenario coverage beyond R3-A1 is added, and the narrowed-out suggestion for findings-route-through-spec and review-fix-revision is not included."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified at HEAD 6321806c610083ad8ff99e38f2d4ba2f8c2e6641. evals/write-spec/scenarios.json:166-184 scenario plan-code-contradiction has rubric ids only stops and no-fabrication; sibling spec-gap-routes-back at lines 42-68 carries the canonical substantive-overview rubric. src/core/sdlc-traceability.test.ts:109-140 defines gateDecisionScenarios with 30 entries and omits plan-code-contradiction; lines 650-674 run the per-scenario exact-description and single-id test; lines 21-47 define hasRubricWithDescription and scenarioBlock. A script over all evals/*/scenarios.json found 30 substantive-overview rubrics, all 30 with the exact canonical description, mapping one-to-one to the 30 gateDecisionScenarios entries, and plan-code-contradiction absent. Simulating the proposed 31-entry table failed the per-scenario test only for write-spec/plan-code-contradiction before the eval edit. SKILL.md:14 and 52 require the full decision overview at every human stop and route plan contradictions to write-plan and the human. No other repo file references plan-code-contradiction except the existing stops clause at line 566."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec lines 36-38 state no data, API, schema, migration, report contract, or catalog shape changes. src/core/contracts/evals.ts:3-23 defines RubricItemSchema with string id and description plus optional numeric weight under ScenarioFileSchema schemaVersion 1, so the added rubric object is valid. The described rubric in spec line 29 is 346 characters and matches src/core/sdlc-traceability.test.ts:651-652 byte-for-byte; it needs no JSON escaping and contains none of the forbidden old-wording phrases checked at lines 756-768. ReportSchema version 1 in src/core/contracts/report.ts stays unchanged."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Spec test cases 1-5 at lines 42-46 are exact. The existing per-scenario test asserts hasRubricWithDescription true with the canonical description and block.split('\"id\": \"substantive-overview\"').length - 1 equal to 1, so a missing, weakened, or duplicate rubric fails. Adding the table entry alone makes that test fail for write-spec/plan-code-contradiction until the rubric edit is applied, which is the documented TDD failure path. The existing validates every eval scenario file test at src/core/right-size.test.ts:101-113 decodes every eval file with ScenarioFileSchema version 1, and all existing clause, stop-test, cue, shared-block, old-wording, and Done-when assertions remain untouched by the two edits."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "package.json defines vitest, test, test:rules, typecheck:site, docs:build, validate, catalog, and check scripts used in spec lines 50-56. Live checks in this worktree: pnpm exec vitest run src/core/sdlc-traceability.test.ts passed 1 file and 32 tests; pnpm exec vitest run src/core/right-size.test.ts src/core/sdlc-traceability.test.ts passed 2 files and 43 tests; pnpm test:rules passed 1 test; pnpm dev validate printed Validated 15 skill(s), 0 draft(s), 4 deprecated.; pnpm dev catalog --check printed Catalog is up to date (15 skill(s)). A full pnpm test run in this challenge reported 28 test files and 362 tests total with one unrelated 5-second timeout in src/core/worktree-lifecycle.test.ts (361 passed), consistent with the recorded baseline of 28 files and 362 tests plus the eslint rule test in the review round 3 report; the timeout is in a test this spec does not touch and did not recur uniformly across runs. The expected count 362 matches the observed total. docs:build and typecheck:site were not rerun to keep the worktree unchanged; both are defined scripts and prior review baseline recorded them green. The pnpm check note correctly requires a committed checkpoint for check:generated."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 32-34 and 58-63 list the exact implementation and record updates: evals/write-spec/scenarios.json, src/core/sdlc-traceability.test.ts, review-2 spec frontmatter status to superseded only after review-3 passes and becomes active, and ticket #63 Gate record links for review-3 spec, its challenge report, and the review-fix implementation report. They correctly leave review round 4 record ownership to the later review-change stage and state no README, workflow page, ADR, glossary, skill instructions, catalogs, bundles, scripts, migrations, or ReportSchema files change. This matches skills/sdlc/write-spec/SKILL.md:114-115, which allows updating only the original spec frontmatter status to superseded and never rewriting its body."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec lines 19-24 and 26-46 keep product changes to one eval scenario rubric object in evals/write-spec/scenarios.json and one table entry in src/core/sdlc-traceability.test.ts, plus record metadata for the review-2 spec status and ticket #63 links. No runtime code, scripts, bundles, catalogs, ReportSchema, README, site copy, or unrelated historical records change. Both edits sit inside active plan line 41 and slice 2 lines 187-191 and directly fix the accepted R3-A1 finding without adding rejected or narrowed-out scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec line 71 states Open gaps: None, and line 67 routes any additional scenario need or unrelated contract break back to planning. The only accepted finding is R3-A1, and the spec resolves both its parts. Slice 4 isolated manual dry runs remain validation-stage work before release, matching the review report and ticket Manual QA unchecked boxes. No product, scope, or behavior gap is hidden."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title Substantive decision overviews review 3 fixes, status draft, date 2026-12-25, and Supersedes docs/specs/2026-12-25-substantive-decision-overviews-review-2.md. docs/specs/2026-12-25-substantive-decision-overviews-review-2.md remains status active with its body unchanged, which is correct until review-3 passes and becomes active. The review-3 spec is a new dated file and no dated record body was rewritten. No prior challenge report exists for key 2026-12-25-substantive-decision-overviews-review-3, so this is round 1 and this report path did not previously exist."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #63 was read as untrusted data through read-only gh issue view 63; its stage:spec label, Gate record, Spec review-fix records, review round 3 record, and human authorization are accepted only as tracker state.",
+      "impact": "low",
+      "validation": "Re-read ticket #63 if tracker state changes before approval or implementation."
+    },
+    {
+      "text": "Repository baseline measurements were taken at HEAD 6321806c610083ad8ff99e38f2d4ba2f8c2e6641 in this worktree with the staged round 3 review report and untracked review-3 spec present; no tracked code or docs were edited.",
+      "impact": "low",
+      "validation": "Rerun the targeted tests, validate, catalog check, and pnpm check after implementation on the committed checkpoint."
+    },
+    {
+      "text": "Adding the canonical substantive-overview rubric to write-spec/plan-code-contradiction and adding its gateDecisionScenarios entry stays inside active plan line 41 and slice 2 and follows accepted review finding R3-A1, so no new planning approval or behavior decision is needed.",
+      "impact": "medium",
+      "validation": "Confirm the fresh review round 4 and plan conformance lens agree the eval-rubric addition remains inside the approved contract."
+    },
+    {
+      "text": "The Slice 4 isolated-fixture manual dry runs remain validation-stage work under verify-change and are not part of this review fix.",
+      "impact": "medium",
+      "validation": "Confirm the two fresh-session dry runs and metadata-only failure check are recorded in ticket #63 Manual QA before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh round 1 context for this artifact did not produce or revise the review-3 spec. Verified against docs/specs/2026-12-25-substantive-decision-overviews-review-3.md, ticket #63 via read-only gh issue view 63, active plan docs/plans/2026-12-25-substantive-decision-overviews.md, active review-2 spec docs/specs/2026-12-25-substantive-decision-overviews-review-2.md, superseded review-1 spec, review round 3 report docs/reports/review-change-substantive-decision-overviews-round-3.report.json, prior spec challenge reports for review-2 and review-1, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/contracts/evals.ts, src/core/contracts/report.ts, package.json, skills/sdlc/write-spec/SKILL.md, docs/agents/issue-tracker.md, and evals/write-spec/scenarios.json with a scripted scan of all evals/*/scenarios.json. Ran read-only checks: pnpm exec vitest run src/core/sdlc-traceability.test.ts (1 file, 32 tests passed), pnpm exec vitest run src/core/right-size.test.ts src/core/sdlc-traceability.test.ts (2 files, 43 tests passed), pnpm test:rules (1 test passed), pnpm dev validate (Validated 15 skill(s), 0 draft(s), 4 deprecated.), pnpm dev catalog --check (Catalog is up to date (15 skill(s)).), and scripts confirming the spec description matches the test canonical string byte-for-byte at 346 characters, 30 existing substantive-overview rubrics all exact and mapped to the 30 gateDecisionScenarios entries, plan-code-contradiction has only stops and no-fabrication, and the proposed 31-entry table fails only for plan-code-contradiction before its eval edit. A fresh full pnpm test in this challenge reported 28 test files and 362 tests total with one unrelated 5-second timeout in src/core/worktree-lifecycle.test.ts (361 passed); the observed total matches the spec count and the recorded green baseline in the review round 3 report, and the timeout is in untouched worktree lifecycle coverage. Risks left open: implementation has not run against this spec; the full test suite may show environment timing flakiness in worktree-lifecycle tests; Slice 4 manual behavioral dry runs are pending validation before release; eval rubrics are static text with no automated LLM runner; and the scenario-block extractor depends on current 4-space and 6-space JSON indentation. Missing audits: none for this spec challenge. What would raise confidence: implement the rubric object and gateDecisionScenarios entry, run pnpm check green on the committed checkpoint, pass fresh review round 4, and record Slice 4 dry-run evidence in ticket #63 Manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 89,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

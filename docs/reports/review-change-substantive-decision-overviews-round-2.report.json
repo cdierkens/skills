@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:3e05ecc2f03be590c0a7ee91568b78bad49e68c9",
+  "subject": "feat/63-substantive-decision-overviews",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 3e05ecc2f03be590c0a7ee91568b78bad49e68c9 on branch feat/63-substantive-decision-overviews. `git merge-base --is-ancestor origin/main HEAD` succeeded, so the branch is rebased onto origin/main ea94b2ad03cc9678b76403ebc9b36090a04a2036. `git diff --stat origin/main...HEAD` spans 47 files, 2994 insertions, 163 deletions. Recent commits: 69a7174 review-fix implementation, 3e05ecc adds only docs/reports/implement-ticket-63-review-1.report.json."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. No code, docs, skills, tests, or ticket state were edited by this judge. Only this review report was written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json is pass/proceed at confidence 88, no findings, no missing audits. Review-fix spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-review-1-round-3.report.json is pass/proceed at confidence 88, no findings, no missing audits. Original spec challenge round 4 at docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-round-4.report.json is pass/proceed at confidence 88, no findings, no missing audits. Active plan is docs/plans/2026-12-25-substantive-decision-overviews.md; active spec is docs/specs/2026-12-25-substantive-decision-overviews-review-1.md; original spec docs/specs/2026-12-25-substantive-decision-overviews.md is superseded. All exceed the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context for round 2: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety. No risk-specific lens was added because the diff changes markdown contract text, site copy, eval JSON rubrics, and static test assertions only, with no runtime code, scripts, bundles, package, catalog, deploy, auth, payment, migration, or data-store surface."
+    },
+    {
+      "id": "round-1-findings-resolved",
+      "status": "pass",
+      "evidence": "B1 resolved: origin/main is an ancestor of HEAD; docs/adr/0022-substantive-decision-overviews.md exists and docs/adr/0019 status points to 0022; grep finds no live reference to ADR 0021 substantive in README, workflow page, TODO, SDLC, docs-site/readme/right-size tests, or ADR 0019; both 2026-12-25 date assertions present. B2 resolved: 19 added substantive-overview rubrics across the nine gate scenario files and all bare decision overview phrases updated; script over evals/*/scenarios.json found 28 substantive-overview rubrics, all with exact canonical description, and 0 occurrence of the four old bare phrases in gate files. A1/T2 resolved: src/core/sdlc-traceability.test.ts:645-690 extracts and compares the shared parts/stop-test slice across docs and nine skills, compares the full skill block across nine skills, and pins all nine cues; decisionOverviewParts now includes all six stop-test items. T1 resolved: lines 703-741 assert old inline overview wording and the four bare scenario phrases absent from all nine gate skills and all nine gate scenario files. Focused Vitest at HEAD passed 4 files and 74 tests."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior and plan conformance lens reported no findings and verified round 1 findings B1, B2, A1/T2, and T1 resolved. Judge confirmed by file reads: docs/SDLC.md and all nine gate skills carry the eight-part contract, stop test, read-depth line, compact planning-question rule, and bad/good examples; SDLC and nine skill blocks match; README, site/src/pages/workflow.ts, TODO.md, ADR 0022, ADR 0019 status, GLOSSARY.md, and ReportSchema version 1 in src/core/contracts/report.ts match the plan."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture and maintainability lens reported R2-A1 (merged into R2-T1) and R2-A2 (accepted). R2-A2: write-plan/compact-clear-ticket at evals/write-plan/scenarios.json:222-236 and write-spec/compact-spec-clear-ticket at evals/write-spec/scenarios.json:210-224 both stop at human plan or spec approval yet carry no substantive-overview rubric, and neither is in gateDecisionScenarios at src/core/sdlc-traceability.test.ts:87-116. The skill contracts say the full overview applies at every human stop and compact plans/specs still stop for approval (skills/sdlc/write-plan/SKILL.md:14,55; skills/sdlc/write-spec/SKILL.md:14,40), so a label-only brief would pass those scenarios."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests and edge cases lens reported R2-T1 (accepted, merged with architecture R2-A1). Judge verified: hasRubric at src/core/sdlc-traceability.test.ts:12-21 checks only the scenario block contains `\"rubric\"` and the rubric id string, not its description; the exact-description test at lines 626-634 checks only that the whole scenario file contains `\"id\": \"substantive-overview\"` and the canonical description somewhere. With 2 to 6 substantive-overview rubrics per gate file, weakening one scenario's description to empty or generic while another keeps the canonical text leaves all tests green. Current file state is correct: script confirmed all 28 descriptions exactly match the canonical string, so this is a regression-guard gap, not current content drift."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security and data safety lens reported no findings. The diff adds no input handling, permissions, secrets, migrations, network calls, or runtime side effects; it changes contract prose, eval rubric JSON strings, and static test assertions. src/core/contracts/report.ts is untouched."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read skills/sdlc/review-change/SKILL.md, AGENTS.md, ticket #63 read-only via gh issue view, active plan docs/plans/2026-12-25-substantive-decision-overviews.md, active review-fix spec docs/specs/2026-12-25-substantive-decision-overviews-review-1.md, superseded original spec, review round 1 report, plan challenge round 3 and spec review-fix challenge round 3 and original spec challenge round 4 reports, implementation reports implement-ticket-63.report.json and implement-ticket-63-review-1.report.json, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts in full, evals/write-plan/scenarios.json and evals/write-spec/scenarios.json in full, a scripted scan of all evals/*/scenarios.json, the nine gate skills, docs/SDLC.md, ADRs 0019 and 0022, and git history/ancestry. Adjudicated 3 reported findings across lenses: merged R2-A1 into R2-T1, accepted R2-T1 (low/fix) and R2-A2 (medium/fix). No critical finding, no block or escalate disposition, no missing audit. Ran focused Vitest at HEAD: 4 files, 74 tests passed. Returned outcome partial, recommendation revise, confidence 90, humanReview.required false; both accepted findings are test and eval-rubric fixes inside approved plan line 41 and Slice 2, so they route to write-spec with the finding ids."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected in round 2. One duplicate was merged instead of rejected: architecture lens R2-A1 (location src/core/sdlc-traceability.test.ts:12-21,626-643) duplicates tests lens R2-T1, same trigger (weakening one scenario's substantive-overview description while another in the same file keeps canonical text), same consequence (tests stay green), and same fix direction (assert exact description per scenario). Merged evidence: hasRubric checks rubric id only, exact-description test checks per file, and a script confirms 28 exact descriptions across nine files today, so the gap is future drift coverage in the per-scenario assertion."
+    },
+    {
+      "id": "suite-recheck",
+      "status": "pass",
+      "evidence": "At reviewed HEAD 3e05ecc, the judge ran `pnpm exec vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/readme.test.ts src/core/docs-site.test.ts`: 4 files, 74 tests passed. Implementation report implement-ticket-63-review-1.report.json records pnpm check green at 69a7174 (28 test files, 363 tests, eslint rule test, validate 15 skills, catalog current, generated freshness). Commit 3e05ecc changes only the implementation report, so no product code changed after that check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-T1",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence high, impact low). Merged duplicate R2-A1. The substantive-overview rubric description is pinned only once per scenario file, not per scenario. Extend scenario-block extraction or JSON decoding so every scenario's substantive-overview rubric is asserted to carry the exact canonical description and a non-empty description, covering all 28 gateDecisionScenarios entries (at minimum all nine primaries).",
+      "evidence": "src/core/sdlc-traceability.test.ts:12-21 hasRubric returns true when the scenario block contains `\"rubric\"` and `\"id\": \"<rubricId>\"`; it never inspects the description. Lines 626-634 assert only that each eval file contains `\"id\": \"substantive-overview\"` and the canonical description string somewhere, using file-wide toContain. After B2, gate files carry 2 to 6 substantive-overview rubrics each (script count: discover 3, write-plan 4, write-spec 4, implement-ticket 1, review-change 2, verify-change 2, release-change 6, production-follow-up 4, challenge-artifact 2, total 28), so changing one scenario's description to a weak or empty string while another scenario in the same file keeps canonical text leaves the suite green. The judge script confirmed all 28 descriptions currently equal the canonical string, so the current content is correct and the defect is the missing per-scenario assertion. Focused Vitest passed 74 tests at HEAD, consistent with a mutation escaping the suite. Spec review-1 test case 4 only asserts rubric existence per scenario and kept the file-level exact-description test, so the acceptance criteria stop short of catching this drift.",
+      "location": "src/core/sdlc-traceability.test.ts:12-21,626-643; evals/*/scenarios.json rubric descriptions"
+    },
+    {
+      "id": "R2-A2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). Compact-path gate scenarios write-plan/compact-clear-ticket and write-spec/compact-spec-clear-ticket stop at human plan or spec approval but carry no substantive-overview rubric. Add the canonical substantive-overview rubric to both compact gate approval scenarios and include them in gateDecisionScenarios (or a declared classification that covers them), and strengthen the per-scenario description assertion from R2-T1 while touching these files.",
+      "evidence": "evals/write-plan/scenarios.json:222-236 scenario compact-clear-ticket has only compact-plan and full-check, where full-check says it `stops for human plan approval`. evals/write-spec/scenarios.json:210-224 scenario compact-spec-clear-ticket has only minimum-sections and full-check-approval, where full-check-approval says it `stops for human spec approval`. Neither id appears in gateDecisionScenarios at src/core/sdlc-traceability.test.ts:87-116, and a script over evals/*/scenarios.json confirmed substantive-overview is absent from both, while all 28 listed gate scenarios carry it. The skill contract applies the full overview at every human stop (skills/sdlc/write-plan/SKILL.md:14, `At every human stop, lead with a decision overview... The full overview applies at gates and escalations`; skills/sdlc/write-spec/SKILL.md:14), and the depth checks say compact plans and specs never skip the check or approval (write-plan SKILL.md:55, write-spec SKILL.md:40). Plan line 41 requires updating gate overview rubrics to require a substantive brief and Slice 2 requires every gate skill's gate rubrics updated; review-1 spec B2 asked for the substantive-overview rubric on every remaining gate decision scenario. Without the rubric, a compact scenario output with a label-only or bare approve question passes all its rubrics, and the test name `requires the substantive-overview rubric on every gate decision scenario` overstates coverage.",
+      "location": "evals/write-plan/scenarios.json:222-236; evals/write-spec/scenarios.json:210-224; src/core/sdlc-traceability.test.ts:87-116,636-643"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Round 1 findings B1, B2, A1/T2, and T1 are accepted as resolved on reviewed commit 3e05ecc based on the active review-fix spec and implementation report, confirmed independently by judge file reads, scripts, and focused Vitest.",
+      "impact": "low",
+      "validation": "Re-checked ADR 0022 paths and status, origin/main ancestry, 28 substantive-overview rubrics with exact descriptions, shared-block equality tests, stop-test items, cue pins, and expanded negative assertions."
+    },
+    {
+      "text": "The two compact-depth gate approval scenarios are gate decision scenarios under the approved plan and skill contract, so adding the substantive-overview rubric to them is inside plan scope and routes through write-spec rather than back to write-plan.",
+      "impact": "medium",
+      "validation": "Plan line 41 requires gate overview rubrics to require a substantive brief, plan Slice 2 requires gate rubrics updated, and the skill contract applies the full overview at every human stop including compact plans and specs. No product behavior or scope changes."
+    },
+    {
+      "text": "Slice 4 isolated-fixture manual dry runs remain validation-stage work under verify-change, not a round 2 review finding, matching the round 1 rejection of B3.",
+      "impact": "medium",
+      "validation": "Ticket #63 Manual QA still has both dry-run boxes unchecked; the two fresh-session prompts and the metadata-only failure check must be run and recorded during verify-change before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.9,
+    "basis": "Basis: fresh-context review of reviewed HEAD 3e05ecc2f03be590c0a7ee91568b78bad49e68c9 with git ancestry and diff checks, ticket #63 read-only via gh issue view, AGENTS.md, active plan, active review-fix spec, superseded original spec, review round 1 report, plan challenge round 3 report, spec review-fix challenge round 3 report, original spec challenge round 4 report, implementation reports, full src/core/sdlc-traceability.test.ts, evals/write-plan/scenarios.json, evals/write-spec/scenarios.json, scripted JSON scan of all evals/*/scenarios.json, nine gate skills, docs/SDLC.md, ADRs 0019 and 0022, src/core/contracts/report.ts, and focused Vitest at HEAD (4 files, 74 tests passed). Verified findings: per-scenario substantive-overview description is unpinned behind a file-level exact-text check (R2-T1, merged with duplicate R2-A1), and two compact human-approval scenarios lack the substantive-overview rubric and are absent from gateDecisionScenarios while the test claims every gate decision scenario (R2-A2). Residual risks: Slice 4 manual behavioral dry runs are unexecuted until verify-change; eval rubrics are static text with no automated LLM runner; fixed eight-part labels can still be filled mechanically if the stop test is skipped; per-scenario rubric description drift on the 28 existing scenarios is not yet guarded. Missing audits: none for the review boundary; plan and spec checkers all passed at confidence 88 with no missing audits. What would raise confidence: per-scenario exact description assertions over every substantive-overview rubric, substantive-overview rubrics added to both compact gate scenarios with updated gateDecisionScenarios, pnpm check green on the committed fix, a fresh round 3 review, and Slice 4 dry-run evidence recorded in ticket #63 Manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_merged": 1,
+    "review.findings_accepted": 2,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

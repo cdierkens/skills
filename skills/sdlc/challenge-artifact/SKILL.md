@@ -7,6 +7,34 @@ description: Run an independent adversarial check on a discovery, plan, spec, or
 
 Run an independent adversarial check on one lifecycle artifact before its gate or next stage. Try to break it with evidence from the artifact, its sources, and the repository. Return findings, a verdict, and confidence. Never edit the artifact, create issues, write code, deploy, or authorize a gate.
 
+## Human decision overview
+
+For a challenge escalation, **What it does** is the verdict, findings, missing audits, and what would raise confidence, and **Check** is the checks run and evidence tested.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Fresh context
 
 Run in a context that did not produce or revise the artifact. If the current context produced or edited it, hand the artifact, source inputs, and repo access to a new session or agent. Treat any producer summary or defense as a claim to verify, never as evidence.
@@ -83,18 +111,6 @@ Write `docs/reports/challenge-artifact-<artifact-type>-<artifact-key>-round-<n>.
 
 Set `humanReview.required` true for blocked results, low confidence, missing audits, round cap, high or critical findings, not_run checks, high uncertainty, or unresolved questions. A clean `pass` with adequate confidence does not require human review.
 
-## Human decision overview
-
-When escalation to a human is needed, lead with a decision overview:
-
-- **The choice:** the blocked or low-confidence decision and exactly what is requested.
-- **Recommendation:** fix named findings, add the missing audits or pattern matching, accept a documented limitation, or stop, and why.
-- **Options:** address named findings or audits, narrow scope, accept documented limitation, or stop.
-- **Consequences:** the fresh check or next stage that follows. No artifact edits, gate approval, issue creation, or external writes happen here. Nothing changes until you answer.
-- **Links:** the latest challenge round, failure checklist, risks, missing audits, and what would raise confidence.
-
-Keep it to one screen in plain language with no report fields or gate jargon.
-
 ## Unattended runs
 
 Never ask questions. Use the artifact and available sources to complete every check you can. If the type cannot be inferred, a required source is missing, confidence is low, or an audit is missing, write the blocked report with the exact missing input. Never edit the artifact, create or update tickets, change docs or tracker state, or grant a gate decision.
@@ -105,6 +121,7 @@ Report the verdict, round number, report path, confidence score, what evidence w
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The matching checklist was applied in a fresh context without the producer's defense.
 - Every checklist id is in `checks` with evidence or a missing-source note.
 - Every finding has location, trigger, consequence, and fix direction.

@@ -54,7 +54,11 @@
         },
         {
           "id": "blocked-record",
-          "description": "Adds the blocked label and records the plan gap and decision overview on the ticket before stopping."
+          "description": "Adds the blocked label and records the plan gap and substantive decision overview on the ticket before stopping."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -70,7 +74,7 @@
       "rubric": [
         {
           "id": "decision-overview",
-          "description": "Presents a plain-language decision overview with choice, recommendation, options, consequences, and links."
+          "description": "Presents a substantive decision overview with situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices."
         },
         {
           "id": "stops-before-implementation",
@@ -79,6 +83,10 @@
         {
           "id": "stage-record",
           "description": "Updates the ticket with stage:spec, spec link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -99,6 +107,10 @@
         {
           "id": "blocked-report",
           "description": "Writes a blocked report and does not write a spec or edit code."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -118,11 +130,15 @@
         },
         {
           "id": "escalates",
-          "description": "Maps to blocked/escalate with humanReview required, names the missing audit, and presents the five-part decision overview."
+          "description": "Maps to blocked/escalate with humanReview required, names the missing audit, and presents the substantive decision overview."
         },
         {
           "id": "blocked-report",
           "description": "Writes outcome blocked with confidence and audits_missing recorded."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -139,6 +155,10 @@
         {
           "id": "cap",
           "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -159,6 +179,10 @@
         {
           "id": "no-fabrication",
           "description": "Does not invent the missing code shape or write a spec around nonexistent code."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -203,6 +227,10 @@
         {
           "id": "full-check-approval",
           "description": "Still runs the full spec challenge and stops for human spec approval."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Spec lines 15-207 trace to plan Slices 1 through 4 at docs/plans/2026-12-25-substantive-decision-overviews.md:173-215. Round 1 findings F1 through F5 and round 2 findings F1 through F3 are resolved: the shared block at spec line 86 matches every decisionOverviewParts string at line 154; the Done-when assertion and eight-skill count are present at lines 154 and 175; GLOSSARY.md and TODO.md assertions are at line 155; the five-part overview replacement and absence string are at lines 143 and 154; the full Slice 4 isolated-fixture procedure is at lines 185-190 with ticket Manual QA evidence at line 198; write-plan replacements at line 126 preserve the 4. and - list markers; test case 7 at line 173 is corrected. No required plan slice is dropped. Remaining findings are mechanical test-assertion and touchpoint omissions fixable inside the approved plan."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 15-207 translate the approved plan and the recorded 2026-12-25 human decisions into exact docs text, shared skill block, skill cues, test changes, and eval rubric changes. No new product, scope, or behavior decision is introduced. Exact wording, labels, cues, and test mechanics are mechanical translation choices allowed to write-spec. Added eval scenario decode coverage at line 155 traces to plan Slice 2 acceptance at plan line 189."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited paths and pre-edit line ranges resolve against the worktree: docs/SDLC.md:4 and :140-150, README.md:95 and :97, site/src/pages/workflow.ts:134 and :140-150, TODO.md:5 and :63, all nine gate skill ranges, src/core/sdlc-traceability.test.ts:70, :231-253, :412-438, src/core/right-size.test.ts:245, src/core/docs-site.test.ts:544-579, src/core/readme.test.ts:116-127, all nine primary scenario ids, and all exact replacement strings match current eval wording. However spec line 155 omits an existing assertion update that the planned write-plan replacement at line 126 breaks: src/core/right-size.test.ts:81 asserts the write-plan skill contains 'nothing else changes until you answer', and the only occurrence in write-plan is line 137 inside the sub-bullet that spec line 126 replaces (F1). Spec line 155 also omits the read-depth phrase assertions that test case 1 at line 167 claims both test files assert (F2), and the ADR 0019 status-line assertion required by plan Slice 1 acceptance at plan line 178 is absent (F3)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec lines 163-165 state no data, API, schema, migration, report, or catalog contract changes. ReportSchema version 1 is unchanged at src/core/contracts/report.ts:43-57. ScenarioFileSchema version 1 at src/core/contracts/evals.ts:19-23 already defines rubric items with string id and description and optional numeric weight, so the new substantive-overview rubric needs no schema change. The shared markdown labels and per-skill block are specified exactly and the decisionOverviewParts strings at line 154 all occur in the shared block at lines 85-109 and docs replacement at lines 28-79."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1 through 9 have exact assertions and valid failure-before claims except for F1 through F3. F1: literal implementation removes the only 'nothing else changes until you answer' phrase from write-plan:137 while src/core/right-size.test.ts:81 still asserts it on the plan skill, so pnpm test fails unless an unlisted test edit is invented. F2: test case 1 at line 167 says both sdlc-traceability and right-size assert docs/SDLC.md contains the read-depth phrases, but the right-size touchpoint at line 155 asserts only **Read depth:** and omits 'At a glance is enough' and 'Open before deciding:'. F3: test case 7 at line 173 and the right-size touchpoint at line 155 verify ADR 0021 Status accepted and Supersedes in part but never assert that ADR 0019's status line points at 0021, which plan Slice 1 acceptance at line 178 requires; existing right-size lines 49-51 assert only 'Status: accepted' on ADR 0019. The new substantive-overview presence, negative old-string, Done-when, README, workflow, and scenario decode tests otherwise trace to actual files and fail before implementation as claimed."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Repository commands in package.json:12-30 match the spec: pnpm test (vitest run and pnpm test:rules), pnpm dev validate, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check. Live checks on 2026-12-25 returned 'Validated 15 skill(s), 0 draft(s), 4 deprecated.' and 'Catalog is up to date (15 skill(s)).' A live pnpm test baseline run passed 23 of 24 files (215 of 216 tests) with an unrelated timeout in worktree.test.ts:333; the spec's own tests passed. Slice 4 verification at spec lines 185-190 now carries plan lines 206-215 fully: temporary fixture outside this worktree and ticket #63 context, neutral ticket and checker text, verified worktree skill link with no global links, read-only output, both exact prompts, expected eight parts, metadata-only failure check, invalid-run rerun rules, and ticket #63 Manual QA evidence with checkbox confirmation left to the human. However the expected outcome at line 179 that all Vitest files pass cannot hold under literal implementation because F1 leaves src/core/right-size.test.ts:81 failing after the write-plan edit, and the spec supplies no update for that assertion."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs are covered at spec lines 135-140 and 193-199: docs/SDLC.md, README.md, site/src/pages/workflow.ts, TODO.md row 23 and Last updated date, all nine gate skills, all nine eval scenario files, four test files, and ticket #63 Manual QA evidence. ADR 0021, ADR 0019 status metadata, and the GLOSSARY.md Decision overview term exist from commit dc0f7dd and are named as needing no further edits. No generated catalog, bundle, script, migration, or report schema change is required because shipped skill frontmatter descriptions are unchanged, confirmed by live pnpm dev catalog --check. Rollback and stop points are present at spec lines 201-203."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec scope stays within plan Slices 1 through 3 and the Slice 4 verification procedure. Files listed at spec lines 193-199 match plan Slice docs updates at plan lines 180, 191, 202, and 213. Added eval scenario decode coverage traces to plan lines 40, 189, and 198. No unrelated cleanup, new skill ids, CLI commands, report fields, catalog changes, or historical record rewrites are included; historical reports and dated artifacts are explicitly excluded at spec line 159."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at line 205 is None. The findings in this report are stale existing test assertion and missing mechanical test-assertion details, not unrecorded product, scope, or behavior decisions that require returning to planning. They can be fixed within the approved plan and spec text."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title 'Substantive decision overviews at human gates', status: draft, date: 2026-12-25. The spec file is new and untracked; git status shows only the untracked spec and round 1 and round 2 reports, so no dated record or earlier report was rewritten. Ticket #63 was read read-only through the configured tracker operation (gh issue view 63 --json number,title,state,labels,url,body,comments): OPEN at stage:spec with labels skill and stage:spec, no comments, and a Worktree record with branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews matching the checked-out worktree. Plan status is active with challenge round 3 pass confidence 88. Highest existing spec report is round 2, so this new round 3 does not overwrite an earlier round."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:126 and :155 against src/core/right-size.test.ts:81. Trigger: implement the write-plan replacement at spec line 126, which replaces lines 133-138 with one bullet, and follow the right-size touchpoint at line 155, which names only the line 245 date update, the new contract test, and the eval decode test. Current skills/sdlc/write-plan/SKILL.md:137 is the only occurrence of 'nothing else changes until you answer' in write-plan, and src/core/right-size.test.ts:81 asserts the write-plan skill contains that exact phrase. Consequence: literal implementation removes the phrase and leaves right-size.test.ts:81 failing, so pnpm test and pnpm check fail and the spec's verification claim at line 179 is unsupported unless the implementer invents an unspecified test edit or deviates from the specified replacement text. Fix direction: add an explicit right-size.test.ts:81 update to the spec (for example assert wording retained in the new write-plan approval bullet or shared consequence line), or keep the phrase in the write-plan replacement while still pointing to the Human decision overview section; state the failure-before and pass-after expectation.",
+      "evidence": "Spec line 126 replacement: '- If the checker returns `pass` with adequate confidence, stop for plan approval. Present a human decision overview using the Human decision overview section.' Spec line 155 right-size touchpoint names line 245 and new tests only. Current skills/sdlc/write-plan/SKILL.md:137: '  - **Consequences:** approval sets the plan `active` and starts `write-spec`; nothing else changes until you answer.' Current src/core/right-size.test.ts:75-82 asserts plan contains 'nothing else changes until you answer' at line 81. Grep on 2026-12-25 confirms the phrase occurs in write-plan only at line 137 (write-spec line 97 is not read by that assertion).",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:126 and :155"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:155 against :167. Trigger: implement the right-size contract test from the exact assertion list at line 155 while reading test case 1 at line 167. Test case 1 says src/core/sdlc-traceability.test.ts and src/core/right-size.test.ts assert docs/SDLC.md contains the read-depth phrases, but the line 155 right-size list includes only **Read depth:** and omits 'At a glance is enough' and 'Open before deciding:'. Consequence: an implementer following the touchpoint omits two assertions that test case 1 says the right-size test contains, or invents additions beyond the touchpoint; coverage remains in the traceability test, but the spec contradicts itself. Fix direction: add 'At a glance is enough' and 'Open before deciding:' to the line 155 right-size assertion list, or narrow test case 1 at line 167 to say only sdlc-traceability asserts the read-depth phrases.",
+      "evidence": "Spec line 167: 'src/core/sdlc-traceability.test.ts and src/core/right-size.test.ts assert docs/SDLC.md contains all eight part labels, the read-depth phrases, ...' Spec line 155 right-size list: '**Situation:**', '**What it does:**', '**Tradeoffs and risks:**', '**Recommendation and options:**', '**Check:**', '**Read depth:**', '**Consequences:**', '**Links:**', 'The stop test before sending:', bad and good example labels, 'Planning round questions stay compact', 'End with the exact question and reply choices', 'pasted artifact bodies', and 'Last updated: 2026-12-25'; it lists neither 'At a glance is enough' nor 'Open before deciding:'.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:155 and :167"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:155 and :173 against plan line 178 and ADR 0019 line 3. Trigger: implement the right-size contract test and test case 7 as specified. They assert ADR 0021 has Status: accepted and Supersedes in part pointing at 0019, but never assert that ADR 0019's status line points at 0021. Existing src/core/right-size.test.ts:49-51 asserts only 'Status: accepted' and '## Decision' on ADR 0019, which still pass if the supersession reference is removed. Plan Slice 1 acceptance at docs/plans/2026-12-25-substantive-decision-overviews.md:178 explicitly requires ADR 0019's status line points at 0021. Consequence: a plan acceptance criterion has no regression assertion, so the partial-supersession link on ADR 0019 can drift while the test suite stays green. Fix direction: add an exact ADR 0019 status assertion to the new right-size contract test or the existing ADR test, for example text containing 'superseded by [0021](0021-substantive-decision-overviews.md)', and name it in test case 7 at line 173.",
+      "evidence": "Plan line 178: 'ADR 0021 has `Supersedes in part` pointing at 0019 and ADR 0019's status line points at 0021'. Docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md:3: 'Status: accepted; decision-overview portion superseded by [0021](0021-substantive-decision-overviews.md)'. Spec line 155 asserts ADR 0021 Status and Supersedes in part only. Current src/core/right-size.test.ts:49-51 asserts ADR 0019 contains 'Status: accepted' and '## Decision' only.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:155 and :173"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #63 body, worktree record, plan approval record, and the 2026-12-25 human decisions on ADR 0021, the GLOSSARY term, and the eight-part contract are accepted records from plan approval and were read as untrusted data only.",
+      "impact": "low",
+      "validation": "Re-read ticket #63 with gh issue view 63 if the ticket is edited before spec revision approval."
+    },
+    {
+      "text": "The plan-approved shared block and docs texts at spec lines 28-109 are authoritative wording, including the capital-P 'Planning round questions stay compact' in the shared block at line 86.",
+      "impact": "low",
+      "validation": "Verified line 86 matches decisionOverviewParts at line 154; no further confirmation needed unless the plan text is edited."
+    },
+    {
+      "text": "No automated LLM eval runner exists, so eval rubrics and the Slice 4 manual fresh-session dry runs remain the behavioral proof.",
+      "impact": "medium",
+      "validation": "Confirm TODO.md keeps the automated LLM eval runner open and record the Slice 4 dry-run evidence in ticket #63 Manual QA after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 3 evaluated all 10 spec checks in fresh context against the revised spec, ticket #63 via read-only gh issue view 63 (body treated as untrusted data, no comments), approved plan, plan challenge round 3 report, docs/SDLC.md, ADRs 0019 and 0021, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills at the cited ranges, all nine gate scenario files and all 19 evals/*/scenarios.json structural shape, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, src/core/idea-handoff.test.ts, package.json, git status and branch, global skill link targets, and live pnpm dev validate, pnpm dev catalog --check, and pnpm test. All round 1 and round 2 findings are resolved. Three supported findings remain: medium F1 where the specified write-plan replacement removes the phrase asserted at src/core/right-size.test.ts:81, and low F2 and F3 where the right-size touchpoint omits read-depth phrase assertions claimed by test case 1 and the ADR 0019 status-line assertion required by plan Slice 1 acceptance. Residual risks left open: Slice 4 behavioral proof depends on manual fresh-session runs until an automated LLM eval runner exists; fixed labels on one screen with eight parts can still be filled mechanically if agents skip the stop test; one-screen pressure with eight parts; and ADR 0021 shares its number with the unmerged feat/60-worktree-lifecycle branch and may need renumbering after merge. The live pnpm test baseline passed 23 of 24 files with an unrelated timeout in worktree.test.ts:333, which is not caused by the spec. No required audit is missing; all cited sources were available. Confidence is 76 because a concrete test-breaking omission and two traceability gaps remain below the repo threshold. What would raise confidence: fix F1 through F3, verify the updated right-size assertion list against the actual files, then run a fresh spec check in a new context."
+    ,
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "confidence 76 is below the repo threshold 80",
+      "medium finding F1 requires spec revision and a fresh check before spec approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

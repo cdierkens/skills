@@ -7,7 +7,33 @@ description: Plan behavior and systems for one ticket through design-tree grilli
 
 Turn one ticket into an approved behavior and systems plan in `docs/plans/YYYY-MM-DD-<slug>.md`. Own the thinking: problem, scope, decisions, behavior and failure paths, and vertical slices. Leave code-change specs to `write-spec` and code to other stages.
 
-At every human stop, including missing or unreadable ticket input, declined human decisions, blocked checks, missing audits, and low confidence, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links.
+## Human decision overview
+
+For plan approval, **What it does** is the plan's behavior, slices, and tradeoffs, and **Check** is the plan challenge coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
 
 ## Start the ticket worktree
 
@@ -52,7 +78,7 @@ Planning is a grilling interview, not a questionnaire.
 1. Map open decisions as a design tree where each decision branches into decisions that depend on it. Cover both design decision branches and behavior and failure paths: error flows, state changes, edge cases, migrations, rollback, and operational behavior.
 2. Work in rounds. The frontier is every decision whose prerequisites are settled. Ask the whole frontier in one round as numbered questions, each with your recommended answer, worded so "yes" accepts the recommendation. Wait for the answers before computing the next round. Do not create or edit the plan file while answers are pending; write it only after the frontier is empty. Preliminary notes stay outside `docs/plans/` and are never a plan artifact. The interview ends when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed.
 3. Human decisions are product, scope, behavior, and hard-to-reverse tradeoffs. Make routine reversible design choices yourself and record them in the plan for visibility.
-4. When a question is a real tradeoff, lead with a human decision overview: the choice, recommendation, options, consequences, and links.
+4. When a question is a real tradeoff, state the context, the options with their tradeoffs, the recommendation and its reason, and what depends on the answer inline. Keep planning round questions compact; use the full decision overview at a gate or escalation.
 5. If the human says "just decide" or declines to answer, make only routine reversible assumptions, record those in the plan, and stop blocked with an escalation for any unresolved product, scope, behavior, or hard-to-reverse decision. Never turn an unanswered human-owned decision into an accepted decision or an assumption.
 
 ## Write docs while grilling
@@ -145,16 +171,10 @@ Run a fresh `challenge-artifact` run with the `plan` checklist against the plan.
 
 - If the checker returns `revise`, fix the plan and request a fresh check. Fix-and-check rounds are capped at 3; on the third failed round, escalate to the human.
 - If the checker returns `blocked`, or confidence is below the repo threshold (default 80) or audits are missing, stop and escalate to the human with a decision overview so they can plan how to improve confidence through audits, pattern matching, or more evidence.
-- If the checker returns `pass` with adequate confidence, stop for plan approval. Present a human decision overview:
-  - **The choice:** approve the plan for `write-spec`.
-  - **Recommendation:** approve, or name the specific revision, and why.
-  - **Options:** approve, revise named parts, reject, or return to grilling.
-  - **Consequences:** approval sets the plan `active` and starts `write-spec`; nothing else changes until you answer.
-  - **Links:** the plan, checker report, glossary and ADR edits, and open questions.
+- If the checker returns `pass` with adequate confidence, stop for plan approval. Present a human decision overview using the Human decision overview section; nothing else changes until you answer.
 
-Only after explicit human approval, record the approval and set the plan `status: active` in a follow-up update. Update the ticket with the approved plan link and approval record. Keep it `draft` while any blocking question or revision remains. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`. Keep every decision overview to one screen in plain language and leave out report fields, check ids, and gate jargon.
+Only after explicit human approval, record the approval and set the plan `status: active` in a follow-up update. Update the ticket with the approved plan link and approval record. Keep it `draft` while any blocking question or revision remains. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`.
 
-At every human stop, including missing or unreadable ticket input, blocked checks, missing audits, low confidence, declined human decisions, and plan approval, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links.
 
 ## Report
 
@@ -178,6 +198,7 @@ Report the plan path, report path, slice count, confidence, glossary and ADR cha
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket and stage record were updated with stage label, plan link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
 - The ticket was read and no blocking input or repo contradiction was ignored.
 - The decision tree was worked in grilling rounds until the frontier was empty, or the run stopped with the unresolved frontier named.

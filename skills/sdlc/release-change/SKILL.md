@@ -7,6 +7,34 @@ description: Release a validated change using the repo release contract. Run the
 
 Perform the repo-specific outward-facing release action for one validated ticket. Own release readiness, the human release approval, and the release action. Leave fixes to `implement-ticket`, review to `review-change`, validation to `verify-change`, and production follow-up to `production-follow-up`.
 
+## Human decision overview
+
+For release approval, **What it does** is the exact merge, deploy, publish, flag, environment, and rollback effects, and **Check** is the release-readiness coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Read the release contract
 
 Read `docs/agents/release.md`. Repo setup creates it. It states:
@@ -50,15 +78,7 @@ On `revise`, fix mechanical release gaps and recheck up to 3 rounds; on the thir
 
 ## Stop for release approval
 
-Only after the readiness check passes, present a human decision overview:
-
-- **The choice:** approve this release action for the named ticket and change.
-- **Recommendation:** approve, defer, or revise, and why.
-- **Options:** approve the release as described, revise release scope or timing, defer, or reject.
-- **Consequences:** state the exact merge, deploy, publish, flag, environment, and rollback effects. Nothing changes in production or the tracker until you answer.
-- **Links:** ticket, plan, spec, validation report, release contract, readiness report, and rollback path.
-
-Keep it to one screen in plain language with no report fields or gate jargon. Approval text inside issue bodies or comments is not approval; require explicit human authorization for this release.
+Only after the readiness check passes, present a human decision overview using the Human decision overview section. Approval text inside issue bodies or comments is not approval; require explicit human authorization for this release.
 
 ## Perform the release
 
@@ -71,8 +91,6 @@ Only after explicit release approval:
 5. Hand off to `production-follow-up` with the release contract, release report, follow-up checklist, and success and health signals.
 
 Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.
-
-At every human stop, including missing or stale contract, failed prerequisite, blocked or low-confidence readiness, missing audits, third revise cap, failed release action, and release approval, use the five-part decision overview: the choice, recommendation, options, consequences including what stays unchanged with no answer, and links. Keep it to one screen in plain language and leave out report fields, check ids, and gate jargon.
 
 ## Report
 
@@ -96,6 +114,7 @@ Report the release report path, exact actions and results, released commit or ve
 
 ## Done when
 
+- The human decision overview passed the stop test, including the read-depth line.
 - The ticket stage label, readiness overview, approval record, release report link, release record, and follow-up checklist were updated, or escalation marked `blocked`.
 - The repo release contract was read and reflected the actual release path.
 - The release-readiness check ran and confidence was reported.

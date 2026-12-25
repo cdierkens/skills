@@ -7,6 +7,34 @@ description: Rank evidence-backed candidates for the next unit of work with comp
 
 Turn a goal or open-ended question into a ranked discovery in `docs/discoveries/YYYY-MM-DD-<slug>.md`, then create backlog tickets only after a human selects candidates. Use this stage when you do not know what to work on. If the work is already known, write a ticket directly and skip discovery.
 
+## Human decision overview
+
+For the selection gate, **What it does** is the top candidate's outcome and evidence, and **Check** is the discovery challenge coverage.
+
+At every human stop, lead with a decision overview that a reader who has not opened the artifact can act on. The full overview applies at gates and escalations. Planning round questions stay compact with their context, recommendation with reason, and tradeoff inline.
+
+Use these parts, in this order:
+
+- **Situation:** the problem, its evidence, why it is here now, and what happens if nothing changes.
+- **What it does:** the change in plain terms, naming the causes and decisions, the hard-to-reverse parts, and the non-goals.
+- **Tradeoffs and risks:** what is given up, the rejected alternatives, the main risk and how it is bounded, and what is still unverified.
+- **Recommendation and options:** the recommendation and its main reason, plus each realistic option with its cost. Include revise named parts, reject, or return to grilling where they apply.
+- **Check:** what the fresh check verified, what it did not cover, what is missing, and what would raise confidence. A confidence score alone does not satisfy this.
+- **Read depth:** one explicit line. Either "At a glance is enough" and why, or `Open before deciding: <sections>` with what to look for.
+- **Consequences:** what approval authorizes now and later, and what stays unchanged with no answer.
+- **Links:** the artifact first, then the check, ticket, and evidence.
+
+Keep it to one screen in plain language. Write for the person making the decision: leave out report fields, check ids, schema or gate jargon, and pasted artifact bodies. End with the exact question and reply choices.
+
+The stop test before sending:
+
+1. A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.
+2. The brief says whether at-a-glance is enough or which sections to open, and why.
+3. Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".
+4. The check line says what was verified and what was not. A score alone fails.
+5. A filled template with the right labels but without those facts fails.
+6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
+
 ## Read and gather evidence
 
 1. Read the goal or prompt, `AGENTS.md`, repo docs, existing `docs/discoveries/`, specs, issues, recent changes, tests, and available health signals such as metrics, logs, and failing checks. Explore the repo before asking anything.
@@ -69,15 +97,7 @@ Pending human selection.
 
 ## Check and present the decision
 
-Run `challenge-artifact` with the `discovery` checklist in a fresh context. The checker returns a verdict and confidence. On `revise`, fix the discovery and request a fresh check; rounds are capped at 3 consecutive `revise` rounds, and the third failed round returns `outcome: "fail"` with `recommendation: "escalate"` and reason `"challenge-round-cap"`. On `blocked`, low confidence below the repo threshold (default 80), or missing audits, stop and escalate to the human with a decision overview so you can plan how to improve confidence through more evidence or pattern matching. Only on `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits, present the selection decision overview.
-
-- **The choice:** which candidate or candidates should become backlog tickets.
-- **Recommendation:** the candidate you recommend and why.
-- **Options:** select one ranked candidate, select another, ask for tickets for all candidates, revise the discovery, or park it.
-- **Consequences:** selected candidates become backlog tickets with their context; nothing enters planning until a human pulls one ticket. Nothing changes until you answer.
-- **Links:** the discovery, its report, and any pattern-matching gaps.
-
-Use plain language, no report fields or jargon, and one screen. A bare "approve?" is not enough.
+Run `challenge-artifact` with the `discovery` checklist in a fresh context. The checker returns a verdict and confidence. On `revise`, fix the discovery and request a fresh check; rounds are capped at 3 consecutive `revise` rounds, and the third failed round returns `outcome: "fail"` with `recommendation: "escalate"` and reason `"challenge-round-cap"`. On `blocked`, low confidence below the repo threshold (default 80), or missing audits, stop and escalate to the human with a decision overview so you can plan how to improve confidence through more evidence or pattern matching. Only on `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits, present the selection decision overview. The human can select one ranked candidate, select another, ask for tickets for all candidates, revise the discovery, or park it.
 
 ## Capture tickets
 
@@ -130,7 +150,7 @@ Report the discovery path, report path, ranked candidates, pattern-matching gaps
 
 - The discovery exists with ranked evidence-backed candidates, pattern matching or a documented not-applicable/unavailable reason, and an explicit ranking.
 - A fresh `challenge-artifact` check ran with the `discovery` checklist and its verdict and confidence were shown.
-- The human decision overview was presented in plain language.
+- The human decision overview passed the stop test, including the read-depth line.
 - Selected candidates were recorded and created as backlog tickets with the ticket contract and linked discovery report, or the run stopped before selection.
 - The report exists and follows the report contract.
 - No planning, spec, code, or unrelated tracker state changed.

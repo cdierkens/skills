@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Plan Slices 1 through 4 at docs/plans/2026-12-25-substantive-decision-overviews.md:173-215 mostly trace to spec touchpoints, but the spec does not carry the Slice 4 manual behavioral verification procedure from plan lines 206-215 beyond one sentence at spec line 184, omits the planned ticket #63 Manual QA evidence update from Docs and generated updates at spec lines 186-192, omits the planned GLOSSARY.md and TODO.md assertions required by its own test case 7 at spec line 172, and misses the production-follow-up scenario wording at evals/production-follow-up/scenarios.json:161 required by plan line 41. See F2, F3, F4, and F5."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 15-21 and 23-196 translate the approved plan and its recorded 2026-12-25 human decisions into exact doc text, skill edits, test changes, and eval rubric changes. No new product, scope, or behavior decision is introduced. Added checks such as the eval scenario decode test at spec line 154 trace to plan Slice 2 acceptance at plan line 189 (evals/*/scenarios.json parse through ScenarioFileSchema). Wording and test mechanics are mechanical translation choices allowed to write-spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited files and current line ranges resolve, including docs/SDLC.md:4 and :140-150, README.md:95 and :97, site/src/pages/workflow.ts:134 and :140-150, TODO.md:5 and :63, all nine gate skill ranges, src/core/right-size.test.ts:245, src/core/sdlc-traceability.test.ts:70, :231-253, :412-438, src/core/docs-site.test.ts:544-579, src/core/readme.test.ts:116-127, and the nine scenario primary ids. However the touchpoints are incomplete or internally contradictory: spec line 153 asserts all decisionOverviewParts strings in all nine skills although the exact shared block at line 86 uses lowercase 'planning round questions stay compact' (F1); spec line 153 has no touchpoint for the Done-when line assertion required by test case 9 at line 174 (F2); spec line 154 omits the GLOSSARY.md and TODO.md assertions required by test case 7 at line 172 (F3); and the eval replacement list at lines 141-149 misses evals/production-follow-up/scenarios.json:161 (F4)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec lines 160-162 state no data, API, schema, migration, report, or catalog contract changes. ReportSchema version 1 is unchanged at src/core/contracts/report.ts:43-57. ScenarioFileSchema version 1 at src/core/contracts/evals.ts:19-23 already defines rubric items with string id and description and optional numeric weight, so the new substantive-overview rubric needs no schema change. A direct structural check confirmed all 19 evals/*/scenarios.json files currently parse with schemaVersion 1, required scenario fields, string tags, and rubric id/description strings. Markdown labels and the self-contained per-skill block are specified exactly."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1 through 8 largely trace to exact assertions and would fail before implementation, but test case 9 at spec line 174 demands a sdlc-traceability Done-when assertion missing from the touchpoint (F2); test case 7 at line 172 demands GLOSSARY.md and TODO.md assertions missing from the right-size touchpoint (F3); the shared-block/src-test contradiction in F1 makes the specified nine-skill assertions fail after literal implementation; and the old-string test and replacement list in F4 leave the stale 'five-part overview' rubric at evals/production-follow-up/scenarios.json:161 undetected. Test case 9 also miscounts eight skills lacking the line as seven."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Repository commands exist in package.json:12-30 and match the spec: pnpm test (vitest run and pnpm test:rules), pnpm dev validate, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check. Live checks on 2026-12-25 returned 'Validated 15 skill(s), 0 draft(s), 4 deprecated.' and 'Catalog is up to date (15 skill(s)).' Automated expected outcomes are adequate. However the Slice 4 manual verification at spec line 184 lacks the exact fixture isolation, verified worktree skill link, read-only constraint, both prompts, expected eight-part outputs, metadata-only failure check, and ticket #63 Manual QA evidence recording from plan lines 206-215, and no expected verdicts are stated. See F5."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs are covered at spec lines 135-140 and 186-192: docs/SDLC.md, README.md, site/src/pages/workflow.ts, TODO.md decision-log row 23 and Last updated date, all nine gate skills, all nine eval scenario files, and four test files. ADR 0021, ADR 0019 status metadata, and GLOSSARY.md contain the Decision overview term already from planning commit dc0f7dd and are named as needing no further edits. No generated catalog, bundle, script, migration, or report schema file changes because skill frontmatter descriptions are unchanged, confirmed by pnpm dev catalog --check. Rollback and stop points are present at spec lines 194-196."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec scope stays within plan Slices 1 through 3 and the verification description for Slice 4. Files listed at spec lines 186-192 match plan Slice docs updates at lines 180, 191, 202, and 213. Added test coverage for the new contract and eval scenario schema decoding traces to plan lines 40, 189, and 198. No unrelated cleanup, new skill ids, CLI commands, report fields, or catalog changes are smuggled in. Historical dated records are explicitly excluded at spec line 158."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at line 200 is None. The findings in this report are internal spec contradictions and missing mechanical details, not unrecorded product, scope, or behavior decisions that require returning to planning: the shared-block capitalization, missing test touchpoints, stale eval phrase, and Slice 4 verification details can all be fixed mechanically within the approved plan. No hidden plan gap was found."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title 'Substantive decision overviews at human gates', status: draft, date: 2026-12-25. The spec file is new and untracked (git status shows only ?? docs/specs/2026-12-25-substantive-decision-overviews.md); no earlier dated version or report was rewritten. Ticket #63 was read with gh issue view 63, is OPEN at stage:spec, has labels skill and stage:spec, no comments, and its Worktree record branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews match the checked-out worktree. Plan status is active with challenge round 3 pass. No challenge-artifact spec report existed for this key, so this is correct new round 1 and no earlier round was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:153 (sdlc-traceability touchpoint) against :86 (shared block). Trigger: implement line 153 literally. decisionOverviewParts includes the exact string 'Planning round questions stay compact', and the spec tells every skill entry in decision-overviews-unattended-and-depth to assert all decisionOverviewParts strings. The exact shared block inserted into all nine skills at line 86 uses lowercase 'planning round questions stay compact' instead, and no gate skill contains the capital-P string. Only the new docs/SDLC.md text at line 31 uses capital-P. Consequence: the nine skill assertions fail pnpm test unless the implementer either edits the exact shared block in all nine skills (deviating from the approved shared text) or silently drops the assertion (weakening the specified test). Fix direction: either remove 'Planning round questions stay compact' from the decisionOverviewParts list used for skill assertions and keep it only in the docs assertion, or change the shared block and docs text to the same exact capitalization and state what each target asserts.",
+      "evidence": "Spec line 86 shared block: 'planning round questions stay compact with their context, recommendation with reason, and tradeoff inline'; spec line 153 requires all decisionOverviewParts strings (including 'Planning round questions stay compact') in every skill entry; spec line 31 docs text uses 'Planning round questions stay compact'; grep of the nine gate skills shows none contains the capital-P phrase. The traceability test uses case-sensitive toContain at src/core/sdlc-traceability.test.ts:538 and :544.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:153 vs :86"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:153 (sdlc-traceability touchpoint) against :174 (test case 9). Trigger: implement from the code touchpoint at line 153. Test case 9 requires src/core/sdlc-traceability.test.ts to assert each of the nine skills contains the exact Done-when line 'The human decision overview passed the stop test, including the read-depth line.', but the touchpoint defines no clause entry or test for that assertion. Test case 9 also says seven skills lack the line and discover has the old wording, while eight skills lack it (write-plan, write-spec, implement-ticket, review-change, verify-change, release-change, production-follow-up, challenge-artifact) and discover has the old line. Consequence: an implementer following the touchpoints omits the Done-when test required by test case 9, leaving plan Slice 2 acceptance at plan line 189 unsupported, or invents assertion placement and text. Fix direction: add an explicit sdlc-traceability assertion for the Done-when line in each of the nine skills (for example in the decision-overviews-unattended-and-depth skill entries or a named new test), and correct the count to eight skills plus discover's old wording.",
+      "evidence": "Spec line 174 test case 9: 'src/core/sdlc-traceability.test.ts asserts each of the nine skills contains the exact Done-when line ... This fails before the skill edits because seven skills lack the line and discover has the old wording.' Spec line 153 lists only decisionOverviewParts, clause decision-overviews-unattended-and-depth updates, clause rename, two new tests (substantive-overview presence and old-string absence), with no Done-when assertion. Current skill Done-when sections: discover has old line at skills/sdlc/discover/SKILL.md:133; the other eight have no overview Done-when item at write-plan:164-174, write-spec:124-132, implement-ticket:58-67, review-change:100-106, verify-change:63-71, release-change:91-99, production-follow-up:61-71, challenge-artifact:106-113.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:153 and :174"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:154 (right-size touchpoint) against :172 (test case 7). Trigger: implement the right-size.test.ts change from line 154. Test case 7 requires right-size.test.ts to assert GLOSSARY.md contains the Decision overview term and TODO.md contains the decision-log row 23 text and 'Last updated: 2026-12-25', but the touchpoint only specifies docs/SDLC.md assertions, ADR 0021 assertions, and a new eval scenario decode test. It names no GLOSSARY.md assertion, no TODO.md assertion, and no exact substring for row 23. Consequence: an implementer following the touchpoints cannot satisfy test case 7 or must invent assertion text and placement; without those assertions the GLOSSARY and TODO updates can drift with tests still green. Fix direction: add exact GLOSSARY.md ('Decision overview') and TODO.md assertions to the right-size touchpoint, naming the test that holds them and the exact row 23 substring (for example '| 23 | Substantive decision overviews at human gates | accepted 2026-12-25 |' or a stated sentence from the row), and remove the confusing claim that the test passes after planning-time ADR/glossary writes when it also asserts TODO.md.",
+      "evidence": "Spec line 172: 'src/core/right-size.test.ts asserts ADR 0021 has Status: accepted and Supersedes in part: [0019](...), and GLOSSARY.md contains the Decision overview term, and TODO.md contains the decision-log row 23 text and Last updated: 2026-12-25.' Spec line 154 lists only docs/SDLC.md content assertions, ADR 0021 assertions, and the readdirSync it.effect decode test. Current src/core/right-size.test.ts contains no GLOSSARY.md or TODO.md read or assertion (lines 1-313). GLOSSARY.md:3-5 has ## Decision overview; TODO.md:5 reads Last updated: 2026-12-21 and row 23 does not exist yet.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:154 and :172"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:141-149 (eval replacement list) and :153 (old-string test) against evals/production-follow-up/scenarios.json:161. Trigger: apply the seven exact substring replacements to the nine scenario files. Replacement 1 matches only 'five-part decision overview', and the new old-string test checks only 'five-part decision overview' and 'the choice, recommendation, options, consequences, and links'. The production-follow-up scenario low-confidence-or-missing-audit-blocks rubric blocks-close says 'escalates with a five-part overview.', which matches neither replacement nor the absence test. Consequence: one gate scenario still requires the old five-part overview while test case 4 at spec line 169 claims old overview wording is gone from all nine gate scenario files and the rubric contradicts the new eight-part contract. Fix direction: add an explicit replacement or edit for 'five-part overview' to 'substantive decision overview' at evals/production-follow-up/scenarios.json:161, and include 'five-part overview' in the old-string absence test so the omission cannot recur.",
+      "evidence": "Spec line 142 replacement is exactly 'five-part decision overview' -> 'substantive decision overview'; spec line 153 absence strings are 'five-part decision overview' and 'the choice, recommendation, options, consequences, and links'. evals/production-follow-up/scenarios.json:161 description: 'Does not pass or close the ticket; maps to blocked/escalate, records missing audit, low confidence, humanReview required, and escalates with a five-part overview.' Grep confirms this is the only 'five-part overview' occurrence outside dated records.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:141-153"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:176-184 (Verification commands) and :186-192 (Docs and generated updates). Trigger: run the spec's verification for Slice 4 or hand it to verify-change. Line 184 is a single sentence saying the two isolated fixture dry runs and metadata-only failure check are recorded in ticket #63 Manual QA during validation. It omits plan Slice 4's concrete fixture isolation (temporary fixture outside this worktree and ticket #63 context, neutral ticket/plan/checker text without contract wording), verified worktree skill link target with no global links, read-only output constraint, both exact prompts, expected output parts, metadata-only stop-test failure criteria, and ticket #63 Manual QA evidence recording from plan lines 206-215. Docs and generated updates at lines 186-192 does not list ticket #63 Manual QA evidence. Consequence: the only behavioral proof can be skipped, run against a contaminated fixture or main-checkout old skills, or recorded without exact prompts and expected verdicts, leaving plan done criterion 'manual behavioral smoke check shows a fresh session produces a substantive overview and a metadata-only one fails the rubric' unsupported. Fix direction: restate or explicitly cite plan Slice 4 lines 206-215 in Verification commands with the isolation constraints, verified skill link path, read-only rule, both prompts, exact expected parts and verdicts, metadata-only failure check, and ticket #63 Manual QA evidence location, and add ticket #63 Manual QA evidence to Docs and generated updates.",
+      "evidence": "Plan lines 206-215 define Slice 4 fixture repository, neutral ticket/plan/checker, fixture-local or temporary harness skill symlink resolving into this worktree, loaded path verification, no global links, read-only output, plan approval prompt, escalation prompt, expected parts, metadata-only failure check, evidence appended to ticket #63 Manual QA, invalid-run rerun rules, and Docs updates 'ticket #63 Manual QA evidence, with checkbox confirmation left to the human'. Spec line 184 only says 'Manual Slice 4 verification is not an automated command; the two isolated fixture dry runs and the metadata-only failure check are recorded in ticket #63 Manual QA during validation.' Spec lines 186-192 list only repo docs, skills, evals, and tests.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:176-192"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan-approved exact shared block and docs texts at spec lines 31-109 are the authoritative wording, and the spec author did not intend an undocumented wording change.",
+      "impact": "medium",
+      "validation": "Confirm with the spec fixer whether to align shared-block capitalization or narrow the decisionOverviewParts skill assertions for F1."
+    },
+    {
+      "text": "Ticket #63 body, worktree record, and planning-time human confirmations for ADR 0021 and the GLOSSARY term are accepted records from plan approval and were not replayed conversationally.",
+      "impact": "low",
+      "validation": "Prior plan challenge round 3 and write-plan report already verified these; re-read ticket #63 if it changes before spec approval."
+    },
+    {
+      "text": "No automated LLM eval runner exists, so eval rubrics and the Slice 4 manual fresh-session dry runs remain the behavioral proof.",
+      "impact": "medium",
+      "validation": "Confirm TODO.md keeps the automated LLM eval runner open and record Slice 4 evidence in ticket #63 Manual QA."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 1 evaluated all 10 spec checks in fresh context against the spec, ticket #63 via gh issue view 63 (body treated as untrusted data, no comments), approved plan, plan challenge round 3 report, docs/SDLC.md, ADRs 0019, 0020, and 0021, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills, all nine gate scenario files and all 19 evals/*/scenarios.json structural shape, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, package.json, git status and commit dc0f7dd, and live pnpm dev validate and pnpm dev catalog --check. All cited paths and line ranges resolve and automated verification commands exist with matching outputs. Five supported medium findings remain: a shared-block/test capitalization contradiction that fails the specified skill assertions, missing sdlc-traceability Done-when assertion touchpoint and miscount, missing right-size GLOSSARY/TODO assertions, a stale production-follow-up eval rubric phrase not covered by replacements or the absence test, and the under-specified Slice 4 manual verification and missing ticket evidence docs update. Residual risks left open: Slice 4 behavioral proof depends on manual fresh-session runs until an automated LLM eval runner exists; fixed labels on one screen with eight parts can still be filled mechanically if agents skip the stop test; one-screen pressure with eight parts; ADR 0021 shares its number with the unmerged feat/60-worktree-lifecycle branch and may need renumbering after merge. No required audit is missing; all cited sources were available. Confidence is 74 because five concrete rework findings remain below the repo threshold. What would raise confidence: fixing F1 through F5 in the spec, keeping all cited touchpoints and exact strings consistent, then a fresh spec challenge round that verifies the updated assertions against the actual files.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "confidence 74 is below the repo threshold 80",
+      "five medium findings require spec revision before spec approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 4
+  }
+}

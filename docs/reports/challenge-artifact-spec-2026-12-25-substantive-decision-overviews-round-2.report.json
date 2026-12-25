@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb2306170e64a2cd5aaaa6a301360c859617f775e59026af49aea052",
+  "subject": "docs/specs/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Spec lines 15-207 trace to plan Slices 1 through 4 at docs/plans/2026-12-25-substantive-decision-overviews.md:173-215. Round 1 F2 is resolved by the Done-when assertion at spec line 154 and corrected count of eight skills at line 175; F3 by GLOSSARY.md and TODO.md assertions at line 155; F4 by the five-part overview replacement at line 143 and absence string at line 154; F5 by the full Slice 4 isolation, link, prompt, expected-output, metadata-only, and ticket Manual QA evidence steps at lines 185-190 and 198; and F1 by the capital-P shared block at line 86 matching decisionOverviewParts at line 154. No required plan slice or acceptance criterion is dropped. Remaining findings are a missing old-form regression assertion and two small mechanical clarity defects, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 15-199 translate the approved plan and its recorded 2026-12-25 human decisions into exact doc text, skill edits, test changes, and eval rubric changes. No new product, scope, or behavior decision is introduced. Added eval scenario decode coverage at line 155 traces to plan Slice 2 acceptance at plan line 189. Exact wording, label, cue, and test mechanics remain mechanical translation choices allowed to write-spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited files and current line ranges resolve against the worktree: docs/SDLC.md:4 and :140-150, README.md:95 and :97, site/src/pages/workflow.ts:134 and :140-150, TODO.md:5 and :63, all nine gate skill ranges, src/core/right-size.test.ts:245, src/core/sdlc-traceability.test.ts:70, src/core/docs-site.test.ts:544-579, src/core/readme.test.ts:116-127, and all nine primary scenario ids. Shared block line 86 contains every decisionOverviewParts string from line 154, including capital-P 'Planning round questions stay compact'. However, the write-plan replacement text at line 126 omits the existing '4. ' and '- ' list markers from lines 40 and 133 (F2)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec lines 161-163 state no data, API, schema, migration, report, or catalog contract changes. ReportSchema version 1 is unchanged at src/core/contracts/report.ts:43-57. ScenarioFileSchema version 1 at src/core/contracts/evals.ts:19-23 already supports rubric items with string id and description and optional numeric weight. A direct check confirmed all 19 evals/*/scenarios.json files parse with schemaVersion 1 and required scenario, string tag, and rubric id and description fields. The shared markdown labels and per-skill block are specified exactly."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1 through 9 have exact assertions and failure-before claims except for the gaps in F1 and F3. F1: the old-string absence test at spec line 154 checks only 'five-part decision overview', 'five-part overview', and 'the choice, recommendation, options, consequences, and links', which do not match the old five-label bullet lists ('**The choice:**' through '**Links:**') present in docs/SDLC.md:144-148 and the nine skills, or the without-'the' phrase targeted by replacement 4 at line 145 and present in most gate scenario rubrics such as evals/write-spec/scenarios.json:73 and evals/verify-change/scenarios.json:57. F3: test case 7 at line 173 still claims the test passes after the planning-time ADR/glossary writes when it also requires the not-yet-made TODO.md edit. All other test assertions trace to actual files and would fail before implementation."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Repository commands in package.json:12-30 match the spec: pnpm test (vitest run and pnpm test:rules), pnpm dev validate, pnpm run typecheck:site, pnpm docs:build, pnpm dev catalog --check, and pnpm check. Live checks on 2026-12-25 returned 'Validated 15 skill(s), 0 draft(s), 4 deprecated.' and 'Catalog is up to date (15 skill(s)).' Slice 4 verification at spec lines 185-190 now carries plan lines 206-215 fully: temporary fixture outside this worktree and ticket #63 context, neutral ticket/plan/checker text without contract wording, verified worktree skill link with no global links, read-only output constraint, both exact prompts, all eight parts and stop-test expectations, metadata-only failure sample, invalid-run rerun rules, and ticket #63 Manual QA evidence with checkbox confirmation left to the human."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs are covered at lines 135-140 and 193-199: docs/SDLC.md, README.md, site/src/pages/workflow.ts, TODO.md row 23 and Last updated date, nine gate skills, nine eval scenario files, four test files, and ticket #63 Manual QA evidence. ADR 0021, ADR 0019 status metadata, and the GLOSSARY.md Decision overview term exist from commit dc0f7dd and are named as needing no further edits. No generated catalog, bundle, script, migration, or report schema change is required because shipped skill frontmatter descriptions are unchanged, confirmed by pnpm dev catalog --check. Rollback and stop points are present at lines 203."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec scope stays within plan Slices 1 through 3 and the verification procedure for Slice 4. Files listed at spec lines 193-199 match plan Slice docs updates at lines 180, 191, 202, and 213. Added eval scenario decode coverage traces to plan lines 40, 189, and 198. No unrelated cleanup, new skill ids, CLI commands, report fields, catalog changes, or historical record rewrites are included; historical reports and dated artifacts are explicitly excluded at spec line 159."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at line 207 is None. The findings in this report are internal test-wording and mechanical formatting defects, not unrecorded product, scope, or behavior decisions that require returning to planning. They can be fixed within the approved plan and spec text."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title 'Substantive decision overviews at human gates', status: draft, date: 2026-12-25. The spec is new and untracked; git status shows only the untracked spec and round 1 report, so no dated record or round 1 report was rewritten. Ticket #63 read with gh issue view 63 is OPEN at stage:spec with labels skill and stage:spec, no comments, and its Worktree record branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews match the checked-out worktree. Plan status is active with challenge round 3 pass confidence 88. Highest existing spec report is round 1, so this new round 2 does not overwrite an earlier round."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:154 and :170 against the old content it claims to guard, and line 145 replacement 4. Trigger: implement the specified old-string absence test without widening its strings. It checks 'five-part decision overview', 'five-part overview', and the contiguous phrase 'the choice, recommendation, options, consequences, and links'. The old five-label overviews in docs/SDLC.md and the nine gate skills are separate bullet labels ('**The choice:**', '**Recommendation:**', '**Options:**', '**Consequences:**', '**Links:**'), so they never contain that contiguous phrase. Most old gate scenario rubrics use 'with choice, recommendation, options, consequences, and links' without 'the', such as evals/write-spec/scenarios.json:73, evals/verify-change/scenarios.json:57, and evals/challenge-artifact/scenarios.json:49, and replacement 5 at evals/release-change/scenarios.json:29 has a different parenthetical form. Consequence: an implementation that inserts the new sections and applies the new per-file removals except one stale old bullet list or one missed scenario replacement still passes the specified suite, contradicting test case 4's claim that old overview wording is gone from docs, skills, and scenario files and leaving plan Slice 2 acceptance unsupported. Fix direction: add absence assertions for the old label strings ('**The choice:**' through '**Links:**') in docs/SDLC.md and all nine skills, add the unqualified 'choice, recommendation, options, consequences, and links' and the other replaced old phrases such as 'plain-language decision overview' and 'Presents a decision overview' to the scenario-file absence test, and keep the presence assertions for the new labels and substantive-overview rubric.",
+      "evidence": "Spec line 154 old-string list and line 170 test case 4; spec line 145 replacement 4 searches without 'the'; current old bullet labels at docs/SDLC.md:144-148, skills/sdlc/discover/SKILL.md:74-78, skills/sdlc/write-plan/SKILL.md:134-138, skills/sdlc/write-spec/SKILL.md:94-98, skills/sdlc/implement-ticket/SKILL.md:34-38, skills/sdlc/review-change/SKILL.md:76-80, skills/sdlc/verify-change/SKILL.md:39-43, skills/sdlc/release-change/SKILL.md:49-53, skills/sdlc/production-follow-up/SKILL.md:33-37, and skills/sdlc/challenge-artifact/SKILL.md:90-94; scenario strings at evals/write-spec/scenarios.json:73, evals/verify-change/scenarios.json:57, evals/challenge-artifact/scenarios.json:49, evals/discover/scenarios.json:21, and evals/release-change/scenarios.json:29.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:154, :170, and :145"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:126 (write-plan skill replacement). Trigger: follow 'Replace line 40 with ...' and 'Replace lines 133-138 ... with ...' literally. Current line 40 is ordered-list item '4. When a question is a real tradeoff, ...' and current line 133 is bullet '- If the checker returns ...'. The replacement strings omit the '4. ' and '- ' prefixes, which breaks the ordered and bullet list structure in the installed skill if applied as whole-line replacements. Consequence: Markdown list numbering and bullets drift, causing review rework even though content assertions pass. Fix direction: include the existing '4. ' and '- ' markers in the replacement text or say to replace the text after the existing markers.",
+      "evidence": "Spec line 126 replacement text starts 'When a question...' and 'If the checker returns...'; current skills/sdlc/write-plan/SKILL.md:40 starts '4. ' and :133 starts '- '.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:126"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-substantive-decision-overviews.md:173 (test case 7) against :139-140 and :155. Trigger: read the test case 7 rationale while implementing or verifying. It says the test 'fails before the TODO edit and passes after the planning-time ADR/glossary writes.' The planning-time ADR and glossary writes already exist in commit dc0f7dd; the test still fails until the TODO.md row 23 and Last updated edits at lines 139-140 land. Consequence: misleading failure-before and pass-after provenance in the spec's test case list, the same clarity defect round 1 F3 asked to remove. Fix direction: say the test fails before the TODO.md edit and passes once the TODO.md row and Last updated date are added alongside the existing planning-time ADR and glossary content.",
+      "evidence": "Spec line 173; spec line 155 asserts TODO.md contains Last updated: 2026-12-25, row 23, and See ADR 0021; current TODO.md:5 reads Last updated: 2026-12-21 and has no row 23; commit dc0f7dd already added GLOSSARY.md:3-5 and docs/adr/0021-substantive-decision-overviews.md.",
+      "location": "docs/specs/2026-12-25-substantive-decision-overviews.md:173"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan-approved shared block and docs texts at spec lines 31-109 are authoritative wording, including the capital-P 'Planning round questions stay compact' in the shared block at line 86.",
+      "impact": "low",
+      "validation": "Confirmed line 86 now matches decisionOverviewParts at line 154; no further confirmation needed unless the plan text is edited."
+    },
+    {
+      "text": "Ticket #63 body, worktree record, plan approval record, and the 2026-12-25 human decisions on ADR 0021 and the GLOSSARY term are accepted records from plan approval and were read as untrusted data only.",
+      "impact": "low",
+      "validation": "Re-read ticket #63 with gh issue view 63 if the ticket is edited before spec approval."
+    },
+    {
+      "text": "No automated LLM eval runner exists, so eval rubrics and the Slice 4 manual fresh-session dry runs remain the behavioral proof.",
+      "impact": "medium",
+      "validation": "Confirm TODO.md keeps the automated LLM eval runner open and record Slice 4 evidence in ticket #63 Manual QA after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 2 evaluated all 10 spec checks in fresh context against the revised spec, ticket #63 via gh issue view 63, approved plan, plan challenge round 3 report, docs/SDLC.md, ADRs 0019 and 0021, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills, all nine gate scenario files and all 19 evals/*/scenarios.json structural shape, src/core/contracts/evals.ts, src/core/contracts/report.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/readme.test.ts, src/core/docs-site.test.ts, package.json, git status and commit dc0f7dd, and live pnpm dev validate and pnpm dev catalog --check. Round 1 findings F1 through F5 are resolved: shared block capitalization now matches, the Done-when test and eight-skill count are present, GLOSSARY and TODO assertions plus exact substrings are in the right-size touchpoint, the five-part overview replacement and absence string are present, and Slice 4 manual verification and ticket Manual QA evidence are restated fully. Three supported findings remain: a medium old-form regression test gap (F1) and two low clarity and formatting defects (F2, F3). Residual risks left open: Slice 4 behavioral proof depends on manual fresh-session runs until an automated LLM eval runner exists; fixed labels on one screen with eight parts can still be filled mechanically if agents skip the stop test; ADR 0021 shares its number with the unmerged feat/60-worktree-lifecycle branch and may need renumbering after merge; and the specified test suite does not yet guard every old overview form if removals are incomplete. No required audit is missing; all cited sources were available. What would raise confidence: widen the absence test and fix the two replacement and test-case clarity defects, then a fresh spec challenge round that verifies every old form is asserted absent and every replacement preserves list structure.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "confidence 78 is below the repo threshold 80",
+      "medium finding F1 requires spec revision and a fresh check before spec approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

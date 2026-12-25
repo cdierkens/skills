@@ -1,6 +1,6 @@
 # 0019 Personal SDLC with grilling, lenses, and confidence
 
-Status: accepted
+Status: accepted; decision-overview portion superseded by [0022](0022-substantive-decision-overviews.md)
 Date: 2026-12-20
 
 ## Context

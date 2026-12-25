@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:08c1d756965ff15bb7309b9d3f38f8799c468ec8",
+  "subject": "docs/plans/2026-12-25-substantive-decision-overviews.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Direct ticket #63 carried problem, intended outcome, evidence, constraints, done criteria, unused discovery (none), Manual QA checklist, and Follow-up checklist. Created the issue with label skill, set stage:plan, and recorded the ticket worktree branch feat/63-substantive-decision-overviews and path .worktrees/feat/63-substantive-decision-overviews after the managed create guard stopped on unrelated in-progress ticket 60 changes in the main checkout."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, ADR 0019, ADR 0020, GLOSSARY.md, TODO.md, README.md, site/src/pages/workflow.ts, all nine gate skills, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, src/core/docs-site.test.ts, src/core/readme.test.ts, src/core/contracts/report.ts, eval scenarios, and the prior manual validation report. Baseline in the ticket worktree on 2026-12-25: pnpm dev validate reported Validated 15 skill(s), 0 draft(s), 4 deprecated; pnpm test passed 24 test files and 216 tests plus the 1 eslint rule test."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Planning round 1 asked three decisions: keep planning grilling questions compact with the full overview at gates and escalations, add ADR 0021 as a partial supersession of ADR 0019 with only its Status line updated, and add the Decision overview glossary term. The human answered yes on 2026-12-25. The frontier is empty; Open questions is None. The human approved the plan on 2026-12-25; plan status was set to active and the approval was recorded on ticket #63."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "The plan has frontmatter status draft and date 2026-12-25, and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, four slices with value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop, Risks and stop points, and Open questions set to None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "The plan replaces the five-label overview with an eight-part self-contained brief, stop test, read-depth line, and worked bad and good examples in docs/SDLC.md; carries a compact required block into each standalone gate skill; updates README, workflow site copy, ADR 0021, glossary, TODO decision log, traceability tests, and eval rubrics; owns two isolated manual dry runs in Slice 4. Tradeoffs and rejected alternatives are recorded, including template filling, one-screen pressure, cross-skill duplication, ADR number collision, fixture isolation, and the lack of an automated LLM eval runner."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "The human confirmed the Decision overview term and ADR 0021 scope in round 1 on 2026-12-25. GLOSSARY.md was updated with the term, docs/adr/0021-substantive-decision-overviews.md was written with Supersedes in part 0019, and only ADR 0019's Status line was changed to note the decision-overview portion is superseded by 0021."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The documented decision-overview brief quality can only be proven behaviorally by fresh-session dry runs until the repository has an automated LLM eval runner.",
+      "impact": "medium",
+      "validation": "Slice 4 runs two isolated-fixture dry runs and records evidence in ticket #63 Manual QA before release."
+    },
+    {
+      "text": "ADR 0021 collides in number with the unmerged feat/60-worktree-lifecycle branch, which also adds ADR 0021.",
+      "impact": "low",
+      "validation": "Renumber this ADR and update links if the worktree lifecycle branch merges first."
+    },
+    {
+      "text": "The ticket worktree was created manually from origin/main because the main checkout holds unrelated in-progress ticket 60 changes and the managed worktree create guard stopped on that dirt.",
+      "impact": "low",
+      "validation": "Declare the branch and path in ticket #63 and keep all planning files and reports in the ticket worktree."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified ticket #63, all cited docs, skills, tests, evals, and repo state in the ticket worktree on 2026-12-25. Fresh plan challenge round 3 passed all 12 checks with confidence 88, no findings, and no missing audits after round 1 raised F1-F4 and round 2 raised F5, all resolved. The human approved the plan on 2026-12-25 and the plan was set active. Residual risks are manual behavioral proof until an automated LLM eval runner exists, fixed labels on one screen being filled mechanically if the stop test is skipped, and the ADR 0021 number collision with the unmerged worktree lifecycle branch. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 4,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 1,
+    "plan.adrs_written": 1
+  }
+}
