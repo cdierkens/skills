@@ -1,5 +1,9 @@
 # Glossary
 
+## Decision overview
+
+A self-contained, plain-language brief at a human gate or escalation that states the situation, what changes, the tradeoffs and risks, what the check covered, the recommendation and options, whether the reader must open the artifact, the consequences, and links.
+
 ## Planning lens
 
 A task-surface planning view used when a change touches UI, API, or data, so the plan inventories existing pieces and turns missing shared ones into early slices.
