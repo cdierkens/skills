@@ -566,7 +566,7 @@ describe("docs site", () => {
       "report",
       "uncalibrated",
       "ADR 0019",
-      "ADR 0021: Substantive decision overviews at human gates",
+      "ADR 0022: Substantive decision overviews at human gates",
       "stage:plan",
       "stage:spec",
       "stage:implement",
@@ -585,7 +585,7 @@ describe("docs site", () => {
       "CLOSED",
       "follow-up window",
       `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md"`,
-      `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/docs/adr/0021-substantive-decision-overviews.md"`,
+      `href="${repositoryUrl}/blob/${siteConfig.repositoryBranch}/docs/adr/0022-substantive-decision-overviews.md"`,
     ]) {
       expect(html).toContain(text);
     }

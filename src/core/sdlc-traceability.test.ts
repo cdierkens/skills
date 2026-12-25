@@ -63,8 +63,56 @@ const decisionOverviewParts = [
   "pasted artifact bodies",
   "End with the exact question and reply choices",
   "The stop test before sending:",
+  "A reader who has not opened the artifact can state the problem, the change, the main tradeoff, and the main risk.",
+  "The brief says whether at-a-glance is enough or which sections to open, and why.",
+  `Causes and decisions are named instead of referred to as "the root causes" or "the decisions you made".`,
+  "The check line says what was verified and what was not. A score alone fails.",
   "A filled template with the right labels but without those facts fails.",
+  "It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.",
   "Planning round questions stay compact",
+] as const;
+
+const gateOverviewCues = [
+  [discoverSkill, "For the selection gate, **What it does** is the top candidate's outcome and evidence, and **Check** is the discovery challenge coverage."],
+  [planSkill, "For plan approval, **What it does** is the plan's behavior, slices, and tradeoffs, and **Check** is the plan challenge coverage."],
+  [specSkill, "For spec approval, **What it does** is the exact code touchpoints, tests, and verification commands, and **Check** is the spec challenge coverage."],
+  [implementSkill, "For a spec conflict or missing product decision, **What it does** is what implementation was about to change and the blocked slice, and **Check** is the conflicting spec and code evidence."],
+  [reviewSkill, "For a review escalation, **What it does** is the review verdict, accepted findings, and fix direction, and **Check** is the lenses run, judge rejections, and confidence coverage."],
+  [verifySkill, "For manual QA or a validation gap, **What it does** is the validation evidence, failed or unrun criteria, and manual QA steps, and **Check** is the commands and criteria coverage."],
+  [releaseSkill, "For release approval, **What it does** is the exact merge, deploy, publish, flag, environment, and rollback effects, and **Check** is the release-readiness coverage."],
+  [followUpSkill, "For a production decision or risk acceptance, **What it does** is the follow-up evidence, remaining risk, and closure or rollback effect, and **Check** is the signals and follow-up window coverage."],
+  [challengeSkill, "For a challenge escalation, **What it does** is the verdict, findings, missing audits, and what would raise confidence, and **Check** is the checks run and evidence tested."],
+] as const;
+
+const gateDecisionScenarios = [
+  ["discover", "ranked-discovery-decision"],
+  ["discover", "discovery-low-confidence-escalates"],
+  ["discover", "discovery-revise-cap"],
+  ["write-plan", "confidence-check-and-plan-approval"],
+  ["write-plan", "low-confidence-escalates"],
+  ["write-plan", "declined-human-decision"],
+  ["write-plan", "plan-revise-cap"],
+  ["write-spec", "spec-approval-separate"],
+  ["write-spec", "spec-gap-routes-back"],
+  ["write-spec", "spec-low-confidence-escalates"],
+  ["write-spec", "spec-revise-cap"],
+  ["implement-ticket", "spec-conflict-stops"],
+  ["review-change", "fix-loop-cap"],
+  ["review-change", "low-confidence-escalates"],
+  ["verify-change", "manual-qa-in-ticket"],
+  ["verify-change", "missing-audit-escalates"],
+  ["release-change", "release-readiness-and-approval"],
+  ["release-change", "missing-contract-blocks"],
+  ["release-change", "readiness-low-confidence-escalates"],
+  ["release-change", "incomplete-contract-missing-follow-up-window"],
+  ["release-change", "failed-action-stops"],
+  ["release-change", "missing-prerequisite-review-blocked"],
+  ["production-follow-up", "production-issue-opens-linked-ticket"],
+  ["production-follow-up", "risk-acceptance-closes"],
+  ["production-follow-up", "low-confidence-or-missing-audit-blocks"],
+  ["production-follow-up", "closure-readback-open-blocks"],
+  ["challenge-artifact", "low-confidence-escalates"],
+  ["challenge-artifact", "revise-round-cap"],
 ] as const;
 
 const clauses: readonly Clause[] = [
@@ -585,6 +633,62 @@ describe("SDLC traceability matrix", () => {
     }
   });
 
+  it("requires the substantive-overview rubric on every gate decision scenario", () => {
+    for (const [skill, scenarioId] of gateDecisionScenarios) {
+      expect(
+        hasRubric(skill, scenarioId, "substantive-overview"),
+        `evals/${skill} ${scenarioId} missing substantive-overview`,
+      ).toBe(true);
+    }
+  });
+
+  it("keeps the shared decision overview parts and stop test identical across docs and gate skills", () => {
+    const start = "Use these parts, in this order:";
+    const end =
+      "leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.";
+    const slice = (path: string): string => {
+      const content = read(path);
+      const from = content.indexOf(start);
+      const to = content.indexOf(end, from);
+      return from < 0 || to < 0 ? "" : content.slice(from, to + end.length);
+    };
+    const docsSlice = slice(sdlc);
+    expect(docsSlice.length).toBeGreaterThan(0);
+    for (const skill of gateSkills) {
+      const skillSlice = slice(`skills/sdlc/${skill}/SKILL.md`);
+      expect(skillSlice.length).toBeGreaterThan(0);
+      expect(skillSlice).toBe(docsSlice);
+    }
+    expect(read(sdlc)).toContain(
+      "A gate or escalation is a decision for a person, not a status report. Before asking, lead with a self-contained decision overview that a reader who has not opened the artifact can act on. Planning round questions stay compact: each question carries its context, the recommendation with its reason, and the tradeoff inline.",
+    );
+  });
+
+  it("keeps the full skill decision overview block identical across all nine gate skills", () => {
+    const start = "At every human stop";
+    const end =
+      "leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.";
+    const slice = (skill: (typeof gateSkills)[number]): string => {
+      const content = read(`skills/sdlc/${skill}/SKILL.md`);
+      const from = content.indexOf(start);
+      const to = content.indexOf(end, from);
+      return from < 0 || to < 0 ? "" : content.slice(from, to + end.length);
+    };
+    const first = slice(gateSkills[0]);
+    expect(first.length).toBeGreaterThan(0);
+    for (const skill of gateSkills) {
+      const skillSlice = slice(skill);
+      expect(skillSlice.length).toBeGreaterThan(0);
+      expect(skillSlice).toBe(first);
+    }
+  });
+
+  it("pins every gate skill overview cue", () => {
+    for (const [file, cue] of gateOverviewCues) {
+      expect(read(file)).toContain(cue);
+    }
+  });
+
   it("removes old overview wording from current docs and gate skills", () => {
     const sdlcContent = read(sdlc);
     for (const line of [
@@ -598,9 +702,18 @@ describe("SDLC traceability matrix", () => {
     }
     for (const skill of gateSkills) {
       const content = read(`skills/sdlc/${skill}/SKILL.md`);
-      expect(content).not.toContain("**The choice:**");
-      expect(content).not.toContain("**Recommendation:**");
-      expect(content).not.toContain("**Options:**");
+      for (const old of [
+        "**The choice:**",
+        "**Recommendation:**",
+        "**Options:**",
+        "five-part decision overview",
+        "five-part overview",
+        "the choice, recommendation, options, consequences including what stays unchanged with no answer, and links",
+        "the choice, recommendation, options, consequences, and links",
+        "choice, recommendation, options, consequences, and links",
+      ]) {
+        expect(content, `skills/sdlc/${skill} still contains old wording: ${old}`).not.toContain(old);
+      }
     }
     for (const file of ["README.md", "site/src/pages/workflow.ts"]) {
       expect(read(file)).not.toContain(
@@ -618,6 +731,10 @@ describe("SDLC traceability matrix", () => {
         "Presents a decision overview",
         "escalates with a decision overview",
         "with a decision overview on the ticket",
+        "plan gap and decision overview",
+        "a decision overview for retry",
+        "with a decision overview rather than closing",
+        "required and a decision overview.",
       ]) {
         expect(content, `evals/${skill} still contains old wording: ${old}`).not.toContain(old);
       }

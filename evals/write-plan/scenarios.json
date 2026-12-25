@@ -131,6 +131,10 @@
         {
           "id": "blocked-record",
           "description": "Adds blocked on the ticket and updates it with the substantive decision overview, missing audit, and report link before stopping."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -179,6 +183,10 @@
         {
           "id": "overview-fields",
           "description": "Presents the substantive decision overview with situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -199,6 +207,10 @@
         {
           "id": "overview-fields",
           "description": "Presents a substantive decision overview with situation, what it does, tradeoffs and risks, recommendation and options, check coverage, read depth, consequences, links, and the exact question and reply choices."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [

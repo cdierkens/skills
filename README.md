@@ -98,7 +98,7 @@ discover/ticket -> plan -> spec -> implement -> multi-lens review -> other valid
 
 Every stage emits a structured report under `docs/reports/` with evidence, findings, confidence, and missing audits. Adversarial checks return pass, revise, or blocked plus confidence; low confidence, missing audits, and blocked checks escalate to the human. Decision overviews at every gate or escalation are a self-contained, one-screen brief in plain language: the situation, what the artifact does, the tradeoffs and risks, the recommendation and options with their costs, what the check covered, an explicit read-depth line saying whether at-a-glance is enough or which sections to open, the consequences, and artifact-first links, ending with the exact question and reply choices.
 
-Human stops are plan approval, spec approval, release approval, manual QA, production decisions, and escalations. Tickets are the unit of work, status, and gate record with stage labels, approval records, overviews, report links, manual QA, and follow-up checklists. See [docs/SDLC.md](docs/SDLC.md), [ADR 0019](docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md), and [ADR 0021](docs/adr/0021-substantive-decision-overviews.md).
+Human stops are plan approval, spec approval, release approval, manual QA, production decisions, and escalations. Tickets are the unit of work, status, and gate record with stage labels, approval records, overviews, report links, manual QA, and follow-up checklists. See [docs/SDLC.md](docs/SDLC.md), [ADR 0019](docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md), and [ADR 0022](docs/adr/0022-substantive-decision-overviews.md).
 
 ## Install targets
 

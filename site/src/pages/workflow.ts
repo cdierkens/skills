@@ -145,8 +145,8 @@ export function WorkflowPage<M>(h: Html.H<M>) {
           .children("ADR 0019: Personal SDLC with grilling, lenses, and confidence"),
         ", ",
         h.a
-          .attr("href", githubDocUrl("docs/adr/0021-substantive-decision-overviews.md"))
-          .children("ADR 0021: Substantive decision overviews at human gates"),
+          .attr("href", githubDocUrl("docs/adr/0022-substantive-decision-overviews.md"))
+          .children("ADR 0022: Substantive decision overviews at human gates"),
         ", and ",
         h.a
           .attr("href", githubDocUrl("docs/adr/0020-no-auto-close-on-merge-and-required-stage-labels.md"))

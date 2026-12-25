@@ -124,7 +124,7 @@ describe("README", () => {
     expect(readme).toContain(
       "Decision overviews at every gate or escalation are a self-contained, one-screen brief in plain language: the situation, what the artifact does, the tradeoffs and risks, the recommendation and options with their costs, what the check covered, an explicit read-depth line saying whether at-a-glance is enough or which sections to open, the consequences, and artifact-first links, ending with the exact question and reply choices.",
     );
-    expect(readme).toContain("[ADR 0021](docs/adr/0021-substantive-decision-overviews.md)");
+    expect(readme).toContain("[ADR 0022](docs/adr/0022-substantive-decision-overviews.md)");
     expect(readme).toContain(
       "- **Plan** is a behavior and systems thinking session: design-tree grilling rounds with recommended answers, task-surface planning lenses for UI, API, and data that inventory existing pieces and map missing shared ones to early slices, glossary terms in `GLOSSARY.md` and qualifying ADRs written during the session, and a human plan approval after a fresh confidence check.",
     );

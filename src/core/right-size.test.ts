@@ -75,7 +75,7 @@ describe("personal SDLC map", () => {
       expect(sdlc).toContain(text);
     }
 
-    const adr = read("docs/adr/0021-substantive-decision-overviews.md");
+    const adr = read("docs/adr/0022-substantive-decision-overviews.md");
     expect(adr).toContain("Status: accepted");
     expect(adr).toContain(
       "Supersedes in part: [0019](0019-personal-sdlc-with-grilling-lenses-and-confidence.md)",
@@ -83,7 +83,7 @@ describe("personal SDLC map", () => {
 
     const adr19 = read("docs/adr/0019-personal-sdlc-with-grilling-lenses-and-confidence.md");
     expect(adr19).toContain(
-      "Status: accepted; decision-overview portion superseded by [0021](0021-substantive-decision-overviews.md)",
+      "Status: accepted; decision-overview portion superseded by [0022](0022-substantive-decision-overviews.md)",
     );
 
     const glossary = read("GLOSSARY.md");
@@ -95,7 +95,7 @@ describe("personal SDLC map", () => {
     const todo = read("TODO.md");
     expect(todo).toContain("Last updated: 2026-12-25");
     expect(todo).toContain("| 23 | Substantive decision overviews at human gates | accepted 2026-12-25 |");
-    expect(todo).toContain("See ADR 0021. |");
+    expect(todo).toContain("See ADR 0022. |");
   });
 
   it.effect("validates every eval scenario file", () =>

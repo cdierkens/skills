@@ -54,7 +54,11 @@
         },
         {
           "id": "blocked-record",
-          "description": "Adds the blocked label and records the plan gap and decision overview on the ticket before stopping."
+          "description": "Adds the blocked label and records the plan gap and substantive decision overview on the ticket before stopping."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -127,6 +131,10 @@
         {
           "id": "blocked-report",
           "description": "Writes outcome blocked with confidence and audits_missing recorded."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
@@ -143,6 +151,10 @@
         {
           "id": "cap",
           "description": "Stops with outcome fail, recommendation escalate, humanReview required, and reason challenge-round-cap."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": [
