@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:0064b7beb6e53d85931b98454665fb8665cf68f9",
+  "subject": "feat/63-substantive-decision-overviews",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 0064b7beb6e53d85931b98454665fb8665cf68f9 on branch feat/63-substantive-decision-overviews. `git merge-base --is-ancestor origin/main HEAD` succeeded, so the branch is rebased onto origin/main ea94b2ad03cc9678b76403ebc9b36090a04a2036. `git diff --stat origin/main...HEAD` spans 60 files, 4330 insertions, 170 deletions. HEAD commit 0064b7b adds only docs/reports/implement-ticket-63-review-4.report.json; review-fix commit e7e089e changes only five evals scenario files (4 lines added each) and src/core/sdlc-traceability.test.ts (5 lines added)."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. No code, docs, skills, tests, or ticket state were edited by this judge. Only this review report was written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 at docs/reports/challenge-artifact-plan-2026-12-25-substantive-decision-overviews-round-3.report.json is pass/proceed at confidence 88, no findings, no missing audits. Review-4 spec challenge round 1 at docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-review-4-round-1.report.json is pass/proceed at confidence 90, no findings, no missing audits. Implementation report docs/reports/implement-ticket-63-review-4.report.json is pass/proceed at confidence 90 and records pnpm check green on committed checkpoint e7e089e (28 test files, 362 tests, eslint rule test, validate 15 skills, catalog current, generated freshness). Active plan docs/plans/2026-12-25-substantive-decision-overviews.md and active spec docs/specs/2026-12-25-substantive-decision-overviews-review-4.md; earlier specs superseded. All exceed the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context for round 5: behavior and plan conformance (one finding at confidence 0.82), architecture and maintainability (one finding at confidence 0.85), tests and edge cases (one finding at confidence 0.8), and security and data safety (no findings). No risk-specific lens was added because the diff changes contract prose, eval rubric JSON strings, static test assertions, site copy, and dated records only, with no runtime code, scripts, bundles, package, catalog, deploy, auth, payment, migration, network, or data-store surface."
+    },
+    {
+      "id": "round-4-finding-resolved",
+      "status": "pass",
+      "evidence": "R4-A1 resolved: the five named blocked-check scenarios now carry the canonical substantive-overview rubric and are listed in gateDecisionScenarios: production-follow-up/missing-release-evidence-blocks, verify-change/unverified-review-blocks, write-plan/missing-discovery-check-blocks, write-spec/unapproved-plan-blocked, and implement-ticket/blocked-baseline. Judge script at HEAD confirmed gateDecisionScenarios has 36 unique entries, all 36 carry exactly one substantive-overview rubric with the exact 346-character canonical description, 0 missing, 0 duplicated, and 0 description mismatches; the nine gate eval files contain 36 substantive-overview rubrics total, all exact and matching the table one-to-one. Earlier accepted findings from rounds 1 through 3 (B1, B2, A1/T2, T1, R2-T1/R2-A1, R2-A2, R3-A1) remain resolved per the same scan, the shared-block and stop-test tests, and passing suite."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior and plan conformance lens reported R5-A1 at confidence 0.82: evals/challenge-artifact/scenarios.json:86-100 missing-artifact-blocked has only rubric blocked and is absent from gateDecisionScenarios at src/core/sdlc-traceability.test.ts:109-145. skills/sdlc/challenge-artifact/SKILL.md:14,53,120 require the decision overview at every human stop, blocked returns map to blocked/escalate at lines 78 and 87, and humanReview.required is true for blocked results at line 112, while docs/SDLC.md:142,197 require an overview before asking at a gate or escalation. The lens script over nine gate eval files and the 36-entry table confirmed missing-artifact-blocked is the only remaining attended blocked human-stop scenario with neither rubric nor table entry; mechanical worktree/dirty-tree stops and narrowed-out routes are outside its finding. Judge verified the defect directly at HEAD."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture and maintainability lens reported the same class at confidence 0.85: challenge-artifact/missing-artifact-blocked lacks both the substantive-overview rubric and gateDecisionScenarios membership, and dirty-tree-blocks plus worktree/missing-tracker prerequisite blocks sit on the same unclassified boundary. gateDecisionScenarios is a hand-maintained 36-entry list with no completeness or exemption rule, so future human-stop blocked scenarios can be omitted while tests stay green. Fixed by merging into R5-A1 medium/fix with an explicit exemption-classification or derived-set fix direction."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests and edge cases lens reported the same class at confidence 0.8: missing-artifact-blocked has only rubric blocked and is absent from gateDecisionScenarios; sibling not-run-blocks-pass at evals/challenge-artifact/scenarios.json:102-115 has only no-pass (blocked or revise branch) and unclear-type-blocked at lines 142-160 has attended-ask and unattended-blocked (unattended blocked report branch), and all three are absent from the table. The lens also found no exemption or completeness assertion prevents future omissions. Merged into R5-A1; judge ran focused and full suites at HEAD and confirmed tests pass green while the gap exists."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security and data safety lens reported no findings and verified rounds 1 through 4 accepted findings resolved, 36 exact scenario rubrics, and no unsafe instructions. The diff adds no input handling, permissions, secrets, migrations, network calls, or runtime side effects; it changes contract prose, eval rubric JSON strings, static test assertions, site copy, and dated records. src/core/contracts/report.ts is untouched."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read skills/sdlc/review-change/SKILL.md, AGENTS.md, ticket #63 read-only via gh issue view 63, active plan docs/plans/2026-12-25-substantive-decision-overviews.md, active review-4 spec docs/specs/2026-12-25-substantive-decision-overviews-review-4.md, superseded earlier specs, review rounds 1 through 4 reports, plan challenge round 3, review-4 spec challenge round 1, implementation report docs/reports/implement-ticket-63-review-4.report.json, src/core/contracts/report.ts, full src/core/sdlc-traceability.test.ts, evals/challenge-artifact/scenarios.json, evals/challenge-artifact/SKILL.md, docs/SDLC.md Decision overviews and confidence sections, and scripted scan of all nine gate eval scenario files (87 scenarios total) plus gateDecisionScenarios. Adjudicated 3 reported lens findings as one merged accepted finding R5-A1 medium/fix; 2 duplicates merged; 0 rejected. No critical finding and no missing audit. Per the human's 2026-12-25 direction, a round 5 scenario-only gap stops the fix loop, becomes a follow-up ticket, and work proceeds to validation rather than another cap exception. Because R5-A1 still requires a fix and the cap is exhausted, the report records outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap. Confidence 88."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected in round 5: 3 findings were reported (tests lens at evals/challenge-artifact/scenarios.json:86-99,102-115,142-160 and src/core/sdlc-traceability.test.ts:109-145,656-680; architecture lens at evals/challenge-artifact/scenarios.json:86-99 and src/core/sdlc-traceability.test.ts:109-145,656-680; behavior lens at evals/challenge-artifact/scenarios.json:84-100 and src/core/sdlc-traceability.test.ts:144-145) and all describe the same missing-artifact-blocked rubric and table gap with the hand-maintained table cause, so 2 duplicates were merged into R5-A1 and 0 rejected. Boundary items are not scored as separate findings: mechanical worktree, dirty-tree, and missing-tracker stops remain the unclassified boundary folded into R5-A1's classification audit; review-change/findings-route-through-spec and write-spec/review-fix-revision remain narrowed out unchanged from round 3 because their prompts keep findings inside the approved plan; and the Slice 4 manual dry runs remain validation-stage work consistent with the round 1 rejection of B3. Tests-lens candidates not-run-blocks-pass blocked branch and unclear-type-blocked unattended blocked branch are included in R5-A1's audit scope rather than scored separately."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "Rounds 1, 2, and 3 each returned accepted findings requiring fixes, exceeding the 3-round fix cap. The human granted a 2026-12-25 exception to fix R3-A1 and run round 4, then a final 2026-12-25 exception only to fix R4-A1 and run round 5, directing that another scenario-only gap stops the loop, is captured as a follow-up ticket, and proceeds to validation. Round 5 returns one accepted medium/fix finding R5-A1 in the same class, so the cap is exhausted and no further fix round is authorized. Per skills/sdlc/review-change/SKILL.md:87-88 and the ticket direction, this report records outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap."
+    },
+    {
+      "id": "human-directed-routing",
+      "status": "pass",
+      "evidence": "Ticket #63 Review round 4 record, Spec review-fix record 4, and Implementation review-fix record 4 record the 2026-12-25 human decision: one final exception past the fix cap to fix R4-A1 and run a fresh review round 5, and if round 5 surfaces another scenario-only gap, stop the loop, capture a follow-up ticket, and proceed with validation evidence rather than extending the exception. R4-A1 is verified resolved at HEAD. R5-A1 is a scenario-only eval-rubric and table-coverage gap in the same class, so the directed routing applies: follow-up ticket for challenge-artifact/missing-artifact-blocked rubric and table entry plus explicit exemption classification, then hand off to verify-change for Slice 4 validation evidence. This review does not create the ticket or edit code, docs, skills, tests, or tracker state."
+    },
+    {
+      "id": "suite-recheck",
+      "status": "pass",
+      "evidence": "At reviewed HEAD 0064b7b the judge ran `pnpm exec vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/readme.test.ts src/core/docs-site.test.ts`: 4 files, 73 tests passed. The judge also ran `pnpm test`: 28 test files, 362 tests passed, plus 1 eslint rule test passed. `pnpm dev validate` printed `Validated 15 skill(s), 0 draft(s), 4 deprecated.` and `pnpm dev catalog --check` printed `Catalog is up to date (15 skill(s)).` Implementation report implement-ticket-63-review-4.report.json records pnpm check green on committed checkpoint e7e089e; HEAD 0064b7b adds only the implementation report file, so no product, skill, eval, or test code changed after that check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R5-A1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence high, impact medium). The same scenario-only gap class as rounds 3 and 4 remains in challenge-artifact. Scenario missing-artifact-blocked stops blocked for a human and is required to lead with the decision overview, yet its only rubric is blocked and it is absent from gateDecisionScenarios, so a bare blocked report passes every rubric and traceability test. Sibling blocked scenarios not-run-blocks-pass (blocked or revise branch) and unclear-type-blocked (unattended blocked branch) share the missing rubric and table membership, and gateDecisionScenarios remains hand-maintained with no completeness or exemption rule, so mechanical worktree, dirty-tree, and missing-tracker stops sit on the same unclassified boundary. Fix direction for the follow-up ticket: add the canonical substantive-overview rubric and gateDecisionScenarios entries for missing-artifact-blocked, audit the other blocked and prerequisite scenarios and either add rubrics and entries or record and test an explicit exemption classification, and add a test that every non-exempt human-stop or blocked-check scenario carries exactly one canonical rubric, or derive the required set by rule. Per the human's 2026-12-25 decision, this scenario-only gap stops the fix loop, becomes a follow-up ticket, and proceeds to validation rather than another cap exception.",
+      "evidence": "Verified at HEAD 0064b7beb6e53d85931b98454665fb8665cf68f9. evals/challenge-artifact/scenarios.json:86-100 missing-artifact-blocked has prompt 'Challenge the plan, but the plan file is missing.' and only rubric blocked ('Writes a blocked report naming the missing artifact and does not invent findings.'). Lines 102-115 not-run-blocks-pass has only rubric no-pass ('Never returns pass when a checklist check is not_run; maps to blocked or revise with the missing source named.'). Lines 142-160 unclear-type-blocked has attended-ask and unattended-blocked with tags failure-mode and blocked. Judge script over src/core/sdlc-traceability.test.ts:109-145 gateDecisionScenarios shows 36 unique entries, none of these three, and the per-scenario exact-description test at lines 656-680 passes for all 36 declared entries with 0 missing, 0 duplicated, and 0 description mismatches; the nine gate eval files contain 87 scenarios and 36 substantive-overview rubrics total, all exact and matching the table one-to-one. challenge-artifact declares only low-confidence-escalates and revise-round-cap in the table. Contract evidence: skills/sdlc/challenge-artifact/SKILL.md:14 requires a decision overview at every human stop with the full overview at gates and escalations; line 53 says a missing or unreadable artifact or required source stops with a blocked result naming what is missing; line 78 defines blocked to include an unavailable artifact or required source and a check that cannot judge the artifact; line 87 maps blocked to outcome blocked and recommendation escalate; line 112 sets humanReview.required true for blocked results; line 120 says on blocked, low confidence, or round cap, stop for the human. docs/SDLC.md:142 requires a self-contained decision overview before asking at a gate or escalation and line 197 says blocked, low confidence, or missing audits escalate to the human. Sibling escalations in the same challenge-artifact file carry substantive-overview: low-confidence-escalates at lines 60-82 and revise-round-cap at lines 91-104. Spec review-1 challenge round 1 F1 (docs/reports/challenge-artifact-spec-2026-12-25-substantive-decision-overviews-review-1-round-1.report.json:65) asked to confirm whether blocked-prerequisite scenarios were intentionally excluded; no exemption rule was recorded, and rounds 3 and 4 added scenario-by-scenario fixes from the same class without a completeness rule. pnpm exec vitest run on four files (73 tests) and full pnpm test (28 files, 362 tests plus eslint rule test) pass at HEAD, confirming the suite stays green while this rubric gap exists.",
+      "location": "evals/challenge-artifact/scenarios.json:86-100,102-115,142-160; src/core/sdlc-traceability.test.ts:109-145,656-680; skills/sdlc/challenge-artifact/SKILL.md:14,53,78,87,112,120; docs/SDLC.md:142,197"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #63 records the human decisions on 2026-12-25 granting one final exception past the fix cap to fix R4-A1 and run round 5, and directing that another scenario-only gap stop the fix loop, be captured as a follow-up ticket, and proceed to validation rather than extend the exception.",
+      "impact": "medium",
+      "validation": "`gh issue view 63` Review round 4 record, Spec review-fix record 4, and Implementation review-fix record 4 carry the direction; R4-A1 is verified resolved at reviewed HEAD and R5-A1 is routed per that direction."
+    },
+    {
+      "text": "R5-A1 is an eval-rubric and test-coverage gap inside approved plan line 41 and Slice 2, not a product behavior or scope change, and its follow-up is a scenario-only eval and traceability update.",
+      "impact": "medium",
+      "validation": "Plan line 41 owns updating gate overview rubrics and Slice 2 lines 187-191 own evals/*/scenarios.json and src/core/sdlc-traceability.test.ts; plan line 85 lists blocked checks among escalations that use the full brief, and docs/SDLC.md:142,197 apply the overview to blocked escalations."
+    },
+    {
+      "text": "R4-A1 is fully resolved for the five named scenarios and no regressions occurred in prior accepted findings.",
+      "impact": "low",
+      "validation": "Script at HEAD confirmed 36 gateDecisionScenarios entries, each with exactly one exact canonical substantive-overview rubric, 0 missing, 0 duplicated, and 0 description mismatches, and focused and full suites pass."
+    },
+    {
+      "text": "The Slice 4 isolated-fixture manual behavioral dry runs remain validation-stage work under verify-change, matching the round 1 rejection of B3 and rounds 2 through 4, and are not a round 5 review finding.",
+      "impact": "medium",
+      "validation": "Ticket #63 Manual QA still has both dry-run boxes unchecked; the two fresh-session prompts and metadata-only failure check must be executed and recorded during verify-change before release."
+    }
+  ],
+  "openQuestions": [
+    "For the follow-up ticket: should the fix add the canonical substantive-overview rubric and gateDecisionScenarios entries to challenge-artifact/missing-artifact-blocked, not-run-blocks-pass, and unclear-type-blocked and classify the remaining mechanical worktree, dirty-tree, and missing-tracker blocked scenarios as explicit tested exemptions, or should the table derive its required set from a rule so no future human-stop scenario can be omitted? Either path is scenario-only eval and traceability work and does not change behavior."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "probability": 0.88,
+    "basis": "Basis: fresh-context round 5 judge reviewed full 40-character HEAD 0064b7beb6e53d85931b98454665fb8665cf68f9 on branch feat/63-substantive-decision-overviews with clean tree, origin/main ea94b2ad03cc9678b76403ebc9b36090a04a2036 ancestry, and diff stat (60 files, 4330 insertions, 170 deletions); read ticket #63 read-only via gh issue view 63, AGENTS.md, active plan docs/plans/2026-12-25-substantive-decision-overviews.md, active review-4 spec docs/specs/2026-12-25-substantive-decision-overviews-review-4.md, superseded earlier specs, review rounds 1 through 4 reports, plan challenge round 3, review-4 spec challenge round 1, review-1 spec challenge round 1 F1, implementation report docs/reports/implement-ticket-63-review-4.report.json, src/core/contracts/report.ts, full src/core/sdlc-traceability.test.ts, docs/SDLC.md Decision overviews and confidence sections, skills/sdlc/challenge-artifact/SKILL.md, evals/challenge-artifact/scenarios.json, and all nine gate eval scenario files via script; verified R4-A1 resolved (36 gateDecisionScenarios entries, all exact canonical substantive-overview rubrics, 0 missing/duplicated/mismatches; 87 eval scenarios total) and R5-A1 present (challenge-artifact/missing-artifact-blocked has only the blocked rubric and is absent from gateDecisionScenarios, with not-run-blocks-pass and unclear-type-blocked blocked branches absent and unclassified and no exemption rule recorded). Ran focused Vitest (4 files, 73 tests passed), full pnpm test (28 files, 362 tests plus 1 eslint rule test passed), pnpm dev validate (15 skills), and pnpm dev catalog --check (15 skills up to date) at HEAD. Residual risks: R5-A1 remains open until the human-directed follow-up ticket is filed and fixed; the boundary between human-stop blocked checks and mechanical prerequisite/worktree stops still has no explicit exemption classification; Slice 4 manual behavioral dry runs are unexecuted until verify-change; eval rubrics are static text with no automated LLM runner; fixed eight-part labels can still be filled mechanically if the stop test is skipped. Missing audits: none for the review boundary; plan and spec checkers passed at confidence 88 and 90 and implementation at 90 with no missing audits. What would raise confidence: file and complete the follow-up ticket (rubric and table entry for missing-artifact-blocked, audit of other blocked scenarios, and a tested exemption classification or derived required set), record Slice 4 dry-run evidence in ticket #63 Manual QA, and confirm no remaining human-stop scenario is omitted by rule. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap",
+      "Round 5 accepted finding R5-A1 medium/fix is another scenario-only eval-rubric and table-coverage gap of the same class as rounds 3 and 4. The 3-round fix cap is exhausted and the one final exception granted on 2026-12-25 covered only R4-A1 plus review round 5, so no further fix round is authorized. Per the human's 2026-12-25 direction, the loop stops here, R5-A1 is captured as a follow-up ticket, and work proceeds to verify-change validation evidence rather than another exception."
+    ]
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_merged": 2,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}
