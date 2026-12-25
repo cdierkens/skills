@@ -1,6 +1,6 @@
 ---
 title: Substantive decision overviews at human gates
-status: active
+status: superseded
 date: 2026-12-25
 ---
 
