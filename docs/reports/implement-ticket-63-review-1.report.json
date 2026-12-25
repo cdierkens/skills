@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:69a71743906cf4fa98665f4da002eab1541500db",
+  "subject": "ticket #63 review-fix round 1",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix spec docs/specs/2026-12-25-substantive-decision-overviews-review-1.md is active; original spec docs/specs/2026-12-25-substantive-decision-overviews.md is superseded; plan docs/plans/2026-12-25-substantive-decision-overviews.md is active. Ticket #63 is on branch feat/63-substantive-decision-overviews at stage:implement. Branch was rebased onto current origin/main (ea94b2a) before implementing fixes."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 passed at confidence 88 with no missing audits. Original spec challenge round 4 passed at confidence 88. Review-fix spec challenge round 3 passed at confidence 88 with no findings and no missing audits. Review round 1 accepted findings B1, B2, A1 merged with T2, and T1 were applied."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Original implementation ran tests-first (10 failed before content edits). Review-fix mode applied the accepted findings and added their regression assertions together in commit 69a7174: ADR 0021-to-0022 path and status assertions, full shared-block equality across docs and nine skills, all six stop-test items, nine cue assertions, 28 gate decision scenario rubric checks, and expanded old-wording negative assertions. Rebased baseline tests passed before the review-fix commit; after the fixes the suite passes."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test passed 28 test files and 363 tests plus the eslint rule test after rebase and review fixes. New tests cover shared parts/stop-test equality, full skill block equality, cue pinning, 28 gate decision scenario substantive-overview rubrics, ADR 0022 links/status, and old inline wording absence."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "After committing review-fix commit 69a7174, pnpm check exited 0: eslint, tsc, site typecheck, docs build, 28 test files and 363 tests, eslint rule test, build of 7 skill script bundles, validate reported Validated 15 skill(s), 0 draft(s), 4 deprecated, catalog is up to date with 15 skill(s), and generated freshness passed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review-fix commit 69a7174 changed 17 files: README.md, TODO.md, ADR 0019 status metadata, renamed ADR 0022, eight gate eval scenario files, workflow page, docs-site/readme/right-size/sdlc-traceability tests. Rebase preserved main's worktree lifecycle changes and resolved three conflicts keeping both contracts. No runtime code, scripts, bundles, ReportSchema, catalog, or unrelated docs changed. No push, PR, merge, deploy, or ticket close."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The active plan and prior superseded spec body retain historical ADR 0021 references by design; live docs and tests point to ADR 0022.",
+      "impact": "low",
+      "validation": "Confirmed by grep of live docs/code and passing tests; renumbering covered ADR 0022, ADR 0019 status, README, workflow, TODO, and test assertions."
+    },
+    {
+      "text": "The Slice 4 isolated-fixture manual dry runs remain pending in validation and must record evidence in ticket #63 Manual QA before release.",
+      "impact": "medium",
+      "validation": "Run both fresh-session prompts and metadata-only failure check during verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Verified active review-fix spec, passing plan and spec challenges, review round 1 findings, rebase onto origin/main ea94b2a, conflict resolution preserving both contracts, ADR 0022 renumbering, 19 added gate scenario rubrics, strengthened traceability tests, and passing pnpm check on committed checkpoint 69a7174 on 2026-12-25. Residual risk is manual behavioral proof until Slice 4 dry runs run in validation and until an automated LLM eval runner exists. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 363,
+    "implement.files_changed": 17,
+    "implement.fix_round": 1,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}
