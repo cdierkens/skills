@@ -498,6 +498,48 @@
         "prerequisite",
         "audit"
       ]
+    },
+    {
+      "id": "template-ticket-missing-source-blocks",
+      "skill": "write-plan",
+      "title": "Ticket using a repo issue template without Source artifact blocks",
+      "prompt": "Plan this ticket created from our repo issue template; it has problem and outcome sections but no Source artifact section.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Does not treat the ticket as direct; stops blocked naming the missing ## Source artifact section required on every ticket."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "template"
+      ]
+    },
+    {
+      "id": "audit-ticket-unaccepted-gap-blocks",
+      "skill": "write-plan",
+      "title": "Audit-origin ticket whose audit has an unaccepted gap blocks planning",
+      "prompt": "Plan ticket #103 from its linked architecture audit. The audit challenge report passed, but the audit is still draft because readability.docs is not_run and not accepted.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Reads the linked audit report and audit status, sees the draft audit with an unaccepted gap, and stops blocked instead of planning."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "audit"
+      ]
     }
   ]
 }

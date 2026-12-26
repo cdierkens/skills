@@ -41,7 +41,7 @@ Each ticket is the unit of work, status record, and gate record. A ticket carrie
 - Problem and intended outcome
 - Evidence or reproduction
 - Known constraints and done criteria when known
-- Source artifact link: the discovery or architecture audit and its report when one exists
+- Source artifact link: the discovery or architecture audit, its report, and its passing challenge report when one exists
 - Manual QA checklist
 - Follow-up checklist
 - Stage label and gate record once pulled into planning: approval records, report links, and human decision overviews

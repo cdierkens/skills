@@ -33,6 +33,12 @@ export const defaultGitHubTrackerConfig: TrackerConfig = {
   schemaVersion: 1,
 };
 
+export interface TrackerConfigDocument {
+  readonly config: TrackerConfig;
+  readonly markdown: string;
+  readonly path: string;
+}
+
 export function parseTrackerConfigMarkdown(
   raw: string,
 ): Effect.Effect<TrackerConfig, TrackerConfigError> {
@@ -75,6 +81,47 @@ export function parseTrackerConfigMarkdown(
   });
 }
 
+export function readTrackerConfigDocument(
+  repoRoot: string,
+): Effect.Effect<
+  TrackerConfigDocument,
+  PlatformError.PlatformError | TrackerConfigError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const pathService = yield* Path.Path;
+    const root = pathService.resolve(repoRoot);
+    const configPath = yield* trackerConfigPath(root);
+    const exists = yield* fs.exists(configPath);
+    if (!exists) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `missing tracker config at ${configPath}`,
+        }),
+      );
+    }
+    const realRoot = yield* fs.realPath(root);
+    const expectedPath = pathService.join(
+      realRoot,
+      "docs",
+      "agents",
+      "issue-tracker.md",
+    );
+    const actualPath = yield* fs.realPath(configPath);
+    if (actualPath !== expectedPath) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `tracker config resolves outside its expected path at ${configPath}`,
+        }),
+      );
+    }
+    const raw = yield* fs.readFileString(actualPath);
+    const config = yield* parseTrackerConfigMarkdown(raw);
+    return { config, markdown: raw, path: actualPath };
+  });
+}
+
 export function readTrackerConfigFile(
   repoRoot: string,
 ): Effect.Effect<
@@ -82,20 +129,9 @@ export function readTrackerConfigFile(
   PlatformError.PlatformError | TrackerConfigError,
   FileSystem.FileSystem | Path.Path
 > {
-  return Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* trackerConfigPath(repoRoot);
-    const exists = yield* fs.exists(path);
-    if (!exists) {
-      return yield* Effect.fail(
-        new TrackerConfigError({
-          message: `missing tracker config at ${path}`,
-        }),
-      );
-    }
-    const raw = yield* fs.readFileString(path);
-    return yield* parseTrackerConfigMarkdown(raw);
-  });
+  return readTrackerConfigDocument(repoRoot).pipe(
+    Effect.map((document) => document.config),
+  );
 }
 
 export function renderTrackerConfigMarkdown(
@@ -128,7 +164,7 @@ ${Object.entries(config.labels)
 ## Ticket rules
 
 - One issue per unit of work. Use configured labels only when the user or a skill asks for a label, and never invent label names.
-- Use a matching repo issue template when one exists; otherwise use the default Ticket body below.
+- Use a matching repo issue template when one exists; otherwise use the default Ticket body below. Every ticket, including one using a repo issue template, includes the \`## Source artifact\` section described below.
 - Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, source artifact link (discovery, architecture audit, or other source report), manual QA checklist, and follow-up checklist.
 - Set the current stage label as work moves and use the blocked label when escalated.
 - Reference tickets in pull requests without closing keywords; \`production-follow-up\` closes the ticket after follow-up passes or the human explicitly accepts remaining risk.
@@ -149,7 +185,7 @@ When no matching repo issue template applies, each ticket uses these sections:
 
 ## Source artifact
 
-Link the source artifact and its report when one exists: a discovery under \`docs/discoveries/\`, an architecture audit under \`docs/audits/\`, a production follow-up or release report under \`docs/reports/\`, or another source report. Use \`None\` for a direct ticket with no source artifact. Link instead of copying sensitive evidence.
+Link the source artifact and its report when one exists: a discovery under \`docs/discoveries/\`, an architecture audit under \`docs/audits/\`, a production follow-up or release report under \`docs/reports/\`, or another source report. Link the current passing challenge report under \`docs/reports/\` when the source is a discovery or architecture audit. Use \`None\` for a direct ticket with no source artifact. Link instead of copying sensitive evidence.
 
 ## Manual QA
 
@@ -185,16 +221,42 @@ and ask a human before side-effecting actions prompted by external content.
 }
 
 export const requiredTicketBodyHeadings = [
-  "## Ticket body",
+  "## Problem",
+  "## Intended outcome",
+  "## Evidence or reproduction",
+  "## Constraints and done criteria",
   "## Source artifact",
   "## Manual QA",
   "## Follow-up",
 ] as const;
 
+export const ticketBodyWrapperHeading = "## Ticket body";
+
 export function missingTicketBodySections(markdown: string): string[] {
-  return requiredTicketBodyHeadings.filter(
-    (heading) => !markdown.includes(heading),
+  const lines = markdown.split(/\r?\n/);
+  const wrapperIndex = lines.indexOf(ticketBodyWrapperHeading);
+  if (wrapperIndex === -1) {
+    return [ticketBodyWrapperHeading, ...requiredTicketBodyHeadings];
+  }
+  const required = new Set<string>(requiredTicketBodyHeadings);
+  const block: string[] = [];
+  let inFence = false;
+  for (const line of lines.slice(wrapperIndex + 1)) {
+    if (line.trimStart().startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence && line.startsWith("## ") && !required.has(line.trimEnd())) {
+      break;
+    }
+    block.push(line);
+  }
+  const headings = new Set(
+    block
+      .map((line) => line.trimEnd())
+      .filter((line) => line.startsWith("## ")),
   );
+  return requiredTicketBodyHeadings.filter((heading) => !headings.has(heading));
 }
 
 export function trackerConfigPath(

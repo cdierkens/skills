@@ -33,7 +33,7 @@ If `ok` is false, show the remediation steps to the user and stop. Never install
 
 ## 3. Write or validate the tracker config
 
-If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`, and that it contains the `## Ticket body` contract with `## Source artifact`, `## Manual QA`, and `## Follow-up`. If required keys or sections are missing, report each missing config key as blocking remediation and each missing ticket-body section as blocking remediation, and offer the refresh path: after user approval, run `init-tracker.mjs --root <repo-root> --force` to regenerate the default config, preserving any intentional frontmatter or label customizations first. Do not replace the config without approval.
+If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`, and that it contains the `## Ticket body` section with all seven required body headings: `## Problem`, `## Intended outcome`, `## Evidence or reproduction`, `## Constraints and done criteria`, `## Source artifact`, `## Manual QA`, and `## Follow-up`. If required keys or sections are missing, report each missing config key as blocking remediation and each missing ticket-body section as blocking remediation, and offer the refresh path: after user approval, run `init-tracker.mjs --root <repo-root> --force` to regenerate the default config, preserving any intentional frontmatter or label customizations first. Do not replace the config without approval.
 
 To write the default GitHub config, run:
 
@@ -115,7 +115,7 @@ Do not commit, push, or create issues unless the user asks.
 ## Done when
 
 - `gh` check result is `ok: true`.
-- `docs/agents/issue-tracker.md` exists and parses as tracker config with every required label key including `blocked` and all seven stage keys, and contains the `## Ticket body` contract with `## Source artifact`, `## Manual QA`, and `## Follow-up`; otherwise missing keys or sections are reported as blocking remediation with the approved refresh path.
+- `docs/agents/issue-tracker.md` exists and parses as tracker config with every required label key including `blocked` and all seven stage keys, and contains the `## Ticket body` section with `## Problem`, `## Intended outcome`, `## Evidence or reproduction`, `## Constraints and done criteria`, `## Source artifact`, `## Manual QA`, and `## Follow-up`; otherwise missing keys or sections are reported as blocking remediation with the approved refresh path.
 - `AGENTS.md` exists and references `docs/agents/issue-tracker.md`.
 - The worktree root ignore entry exists or `ensure-gitignore.mjs` reports a blocking remediation.
 - `docs/agents/release.md` exists with the repo release path and follow-up window, or clearly marked unknowns are reported.

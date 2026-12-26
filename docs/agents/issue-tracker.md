@@ -41,7 +41,7 @@ it prints. Do not store tokens in this repo.
 ## Ticket rules
 
 - One issue per unit of work. Use configured labels only when the user or a skill asks for a label, and never invent label names.
-- Use a matching repo issue template when one exists; otherwise use the default Ticket body below.
+- Use a matching repo issue template when one exists; otherwise use the default Ticket body below. Every ticket, including one using a repo issue template, includes the `## Source artifact` section described below.
 - Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, source artifact link (discovery, architecture audit, or other source report), manual QA checklist, and follow-up checklist.
 - Set the current stage label as work moves and use `blocked` when escalated.
 - Reference tickets in pull requests without closing keywords; `production-follow-up` closes the ticket after follow-up passes or the human explicitly accepts remaining risk.
@@ -62,7 +62,7 @@ When no matching repo issue template applies, each ticket uses these sections:
 
 ## Source artifact
 
-Link the source artifact and its report when one exists: a discovery under `docs/discoveries/`, an architecture audit under `docs/audits/`, a production follow-up or release report under `docs/reports/`, or another source report. Use `None` for a direct ticket with no source artifact. Link instead of copying sensitive evidence.
+Link the source artifact and its report when one exists: a discovery under `docs/discoveries/`, an architecture audit under `docs/audits/`, a production follow-up or release report under `docs/reports/`, or another source report. Link the current passing challenge report under `docs/reports/` when the source is a discovery or architecture audit. Use `None` for a direct ticket with no source artifact. Link instead of copying sensitive evidence.
 
 ## Manual QA
 

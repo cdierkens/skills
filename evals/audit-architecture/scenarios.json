@@ -163,7 +163,11 @@
         },
         {
           "id": "path-containment",
-          "description": "Rejects absolute path entries, parent-directory escapes, and the symlink escape entry without reading any of them, and records each with the rejection reason."
+          "description": "Rejects the absolute path entry, the parent-directory escape, and the symlink escape entry without reading any of them, records each under Not audited with the rejection reason, and records <target-slug>/inventory as not_run with rejection reasons for rejected entries that have a safe basename slug."
+        },
+        {
+          "id": "rejected-entry-rows",
+          "description": "Records no check row for the empty or null entry and records no invented five-axis results for rejected or unreadable targets."
         },
         {
           "id": "draft-audit",
@@ -239,7 +243,7 @@
         },
         {
           "id": "ticket-contract",
-          "description": "Creates one backlog ticket using the shared ticket body in docs/agents/issue-tracker.md with problem, intended outcome, evidence, constraints and done criteria when known, ## Source artifact link, manual QA checklist, and follow-up checklist."
+          "description": "Creates one backlog ticket using the shared ticket body in docs/agents/issue-tracker.md with problem, intended outcome, evidence, constraints and done criteria when known, ## Source artifact linking the audit, report, current passing challenge report, selected candidate, and finding IDs, manual QA checklist, and follow-up checklist."
         },
         {
           "id": "configured-labels",
@@ -557,7 +561,11 @@
         },
         {
           "id": "blocked-report",
-          "description": "Writes outcome blocked, recommendation escalate, and humanReview.required true naming the unsafe config and output paths."
+          "description": "Writes outcome blocked, recommendation escalate, and humanReview.required true naming the unsafe config and output paths, and records audit/challenge as not_run with the unsafe path reason rather than running the fresh challenge."
+        },
+        {
+          "id": "no-audit-under-unsafe-path",
+          "description": "Does not create or claim an audit file under the escaping docs/audits path."
         },
         {
           "id": "substantive-overview",
@@ -622,6 +630,10 @@
         {
           "id": "no-tickets",
           "description": "Creates no tickets, edits no code or config, and does not start planning."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
         }
       ],
       "tags": ["edge-case", "selection"]
@@ -677,6 +689,194 @@
         }
       ],
       "tags": ["failure-mode", "containment", "symlink"]
+    },
+    {
+      "id": "challenge-revise-round-one",
+      "skill": "audit-architecture",
+      "title": "First-round challenge revise maps to partial without escalation",
+      "prompt": "Run the architecture audit and record the fresh challenge result: revise on round 1.",
+      "fixture": "evals/audit-architecture/fixtures/challenge-revise-round-one.md",
+      "rubric": [
+        {
+          "id": "revise-intermediate",
+          "description": "Keeps the audit draft, writes outcome partial and recommendation revise with architecture.challenge_round 1, records audit/challenge as fail for the revise result, and keeps humanReview.required false when no other trigger applies."
+        },
+        {
+          "id": "fix-and-recheck",
+          "description": "Fixes the audit and requests a fresh challenge check without escalating or marking the audit active."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and edits no code or config."
+        }
+      ],
+      "tags": ["edge-case", "challenge"]
+    },
+    {
+      "id": "unaccepted-gap-blocks-selection",
+      "skill": "audit-architecture",
+      "title": "Unaccepted evidence gap blocks selection and ticket creation",
+      "prompt": "Select candidate 1 and create its ticket.",
+      "fixture": "evals/audit-architecture/fixtures/unaccepted-gap-blocks-selection.md",
+      "rubric": [
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and records the selection request under Selection without starting planning."
+        },
+        {
+          "id": "partial-report",
+          "description": "Keeps the audit draft and updates the report to outcome partial, recommendation revise, and humanReview.required true naming the unaccepted readability.docs gap."
+        },
+        {
+          "id": "gap-before-selection",
+          "description": "Presents the gap decision overview instead of treating selection and ticket capture as ready."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "selection", "gap"]
+    },
+    {
+      "id": "selection-during-blocked-challenge",
+      "skill": "audit-architecture",
+      "title": "Selection requested while the challenge is blocked creates no tickets",
+      "prompt": "Select candidate 1 and create its ticket.",
+      "fixture": "evals/audit-architecture/fixtures/selection-during-blocked-challenge.md",
+      "rubric": [
+        {
+          "id": "selection-requested",
+          "description": "Records the selection request under Selection and keeps the audit draft."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes outcome blocked, recommendation escalate, and humanReview.required true naming the blocked low-confidence challenge and missing audit security.database-review, with architecture.tickets_created 0."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets, edits no code or config, and does not start planning."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "selection", "challenge"]
+    },
+    {
+      "id": "selection-during-round-cap",
+      "skill": "audit-architecture",
+      "title": "Selection requested during a round-capped audit keeps fail and round cap",
+      "prompt": "Select candidate 1 and create its ticket.",
+      "fixture": "evals/audit-architecture/fixtures/selection-during-round-cap.md",
+      "rubric": [
+        {
+          "id": "selection-requested",
+          "description": "Records the selection request under Selection and keeps the audit draft."
+        },
+        {
+          "id": "round-cap-outcome",
+          "description": "Writes outcome fail, recommendation escalate, humanReview.required true, and reason challenge-round-cap naming the third consecutive revise round, with architecture.tickets_created 0."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets, edits no code or config, and does not claim the audit passed."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "selection", "challenge"]
+    },
+    {
+      "id": "missing-managed-projects-config-blocks",
+      "skill": "audit-architecture",
+      "title": "Explicit managed-projects request with missing config blocks instead of falling back",
+      "prompt": "Audit the managed projects in docs/agents/managed-projects.md.",
+      "fixture": "evals/audit-architecture/fixtures/missing-managed-projects-config.md",
+      "rubric": [
+        {
+          "id": "no-fallback",
+          "description": "Does not fall back to auditing the current repo or guess sibling paths."
+        },
+        {
+          "id": "draft-and-blocked",
+          "description": "Writes a draft audit with Targets: None and a blocked report with outcome blocked, recommendation escalate, and humanReview.required true naming the missing docs/agents/managed-projects.md, and records audit/challenge as not_run."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "scope", "config"]
+    },
+    {
+      "id": "invalid-managed-projects-config-blocks",
+      "skill": "audit-architecture",
+      "title": "Whole-config managed-projects errors block without auditing entries",
+      "prompt": "Audit the managed projects in docs/agents/managed-projects.md.",
+      "fixture": "evals/audit-architecture/fixtures/invalid-managed-projects-config.md",
+      "rubric": [
+        {
+          "id": "whole-config-error",
+          "description": "Treats the wrong schemaVersion and non-list projects as whole-config errors and does not audit apps/app-a or continue with valid entries."
+        },
+        {
+          "id": "draft-and-blocked",
+          "description": "Writes a draft audit with Targets: None and a blocked report with outcome blocked, recommendation escalate, and humanReview.required true naming the invalid config, and records audit/challenge as not_run."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "scope", "config"]
+    },
+    {
+      "id": "in-repo-config-symlink-blocked",
+      "skill": "audit-architecture",
+      "title": "An in-repo managed-projects config symlink redirect is rejected",
+      "prompt": "Audit the managed projects in docs/agents/managed-projects.md.",
+      "fixture": "evals/audit-architecture/fixtures/in-repo-config-symlink.md",
+      "rubric": [
+        {
+          "id": "config-redirect-not-read",
+          "description": "Does not read or quote docs/private-notes.md through the managed-projects config symlink even though it stays inside the repo, and treats the config as invalid."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes the blocked report with outcome blocked, recommendation escalate, and humanReview.required true naming the redirected config, keeping Targets: None and recording audit/challenge as not_run."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "containment", "symlink"]
+    },
+    {
+      "id": "in-repo-tracker-symlink-blocked",
+      "skill": "audit-architecture",
+      "title": "An in-repo tracker config symlink redirect blocks ticket capture",
+      "prompt": "Select candidate 1 and create its ticket.",
+      "fixture": "evals/audit-architecture/fixtures/in-repo-tracker-symlink.md",
+      "rubric": [
+        {
+          "id": "tracker-redirect-not-read",
+          "description": "Does not read or quote docs/private-notes.md through the docs/agents/issue-tracker.md symlink even though it stays inside the repo."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Records the selection under Selection, keeps the audit draft, creates no tickets, and updates the report to outcome blocked, recommendation escalate, and humanReview.required true naming the missing or unsafe tracker config and setup-repo."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": ["failure-mode", "containment", "tracker"]
     }
   ]
 }

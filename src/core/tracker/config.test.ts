@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -54,14 +54,45 @@ describe("tracker config", () => {
       expect(markdown).not.toContain("with closing keywords");
       expect(markdown).not.toContain("Closes #");
       expect(markdown).toContain("## Ticket body");
+      expect(markdown).toContain("## Problem");
+      expect(markdown).toContain("## Intended outcome");
+      expect(markdown).toContain("## Evidence or reproduction");
+      expect(markdown).toContain("## Constraints and done criteria");
       expect(markdown).toContain("## Source artifact");
       expect(markdown).toContain("## Manual QA");
       expect(markdown).toContain("## Follow-up");
       expect(markdown).toContain("production follow-up or release report");
+      expect(markdown).toContain("passing challenge report");
       expect(missingTicketBodySections(markdown)).toEqual([]);
+      expect(missingTicketBodySections("# Issue Tracker\n\n## Ticket rules\n")).toEqual([
+        "## Ticket body",
+        "## Problem",
+        "## Intended outcome",
+        "## Evidence or reproduction",
+        "## Constraints and done criteria",
+        "## Source artifact",
+        "## Manual QA",
+        "## Follow-up",
+      ]);
+      for (const heading of [
+        "## Problem",
+        "## Intended outcome",
+        "## Evidence or reproduction",
+        "## Constraints and done criteria",
+        "## Source artifact",
+        "## Manual QA",
+        "## Follow-up",
+      ]) {
+        const withoutHeading = markdown.replace(`${heading}\n`, "");
+        expect(missingTicketBodySections(withoutHeading)).toEqual([heading]);
+      }
       expect(
-        missingTicketBodySections("# Issue Tracker\n\n## Ticket rules\n"),
-      ).toEqual(["## Ticket body", "## Source artifact", "## Manual QA", "## Follow-up"]);
+        missingTicketBodySections(
+          markdown
+            .replace("## Manual QA\n", "Manual QA appears only in prose.\n")
+            .replace("## Follow-up\n", "### Follow-up\n"),
+        ),
+      ).toEqual(["## Manual QA", "## Follow-up"]);
       const parsed = yield* parseTrackerConfigMarkdown(markdown);
       expect(parsed).toEqual(defaultGitHubTrackerConfig);
     }),
@@ -97,6 +128,25 @@ describe("tracker config", () => {
       expect(reread.labels.docs).toBe("docs");
       expect(changed.created).toBe(true);
       expect(readFileSync(first.path, "utf8")).toContain("docs: docs");
+    }),
+  );
+
+  it.effect("rejects a tracker config symlink that redirects inside the repo", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      mkdirSync(join(root, "docs", "other"), { recursive: true });
+      writeFileSync(
+        join(root, "docs", "other", "tracker.md"),
+        renderTrackerConfigMarkdown(),
+        "utf8",
+      );
+      symlinkSync(
+        "../other/tracker.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const error = yield* Effect.flip(live(readTrackerConfigFile(root)));
+      expect(error.message).toContain("resolves outside its expected path");
     }),
   );
 
