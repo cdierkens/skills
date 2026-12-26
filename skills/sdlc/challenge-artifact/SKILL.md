@@ -1,6 +1,6 @@
 ---
 name: challenge-artifact
-description: Run an independent adversarial check on a discovery, plan, spec, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes.
+description: Run an independent adversarial check on a discovery, plan, spec, audit, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes.
 ---
 
 # Challenge an artifact
@@ -46,9 +46,10 @@ Run in a context that did not produce or revise the artifact. If the current con
 | Discovery | [Discovery checklist](references/discovery.md) | `docs/discoveries/YYYY-MM-DD-<slug>.md` |
 | Plan | [Plan checklist](references/plan.md) | `docs/plans/YYYY-MM-DD-<slug>.md` |
 | Spec | [Spec checklist](references/spec.md) | `docs/specs/YYYY-MM-DD-<slug>.md` |
+| Audit | [Audit checklist](references/audit.md) | `docs/audits/YYYY-MM-DD-<slug>.md` |
 | Release | [Release checklist](references/release.md) | release plan plus `docs/agents/release.md` and ticket |
 
-Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `plan`, `spec`, or `release`. Infer the type from the artifact path or explicit caller type. If the type is missing or unclear, attended runs ask; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill.
+Use the matching lowercase token as `<artifact-type>` in report paths: `discovery`, `plan`, `spec`, `audit`, or `release`. Infer the type from the artifact path or explicit caller type. If the type is missing or unclear, attended runs ask; unattended runs return a blocked report. Code diffs and pull requests belong to `review-change`, not this skill.
 
 Read the artifact in full, its source inputs (goal, ticket, approved plan, approved spec, ticket and release contract when used), and the repo files it cites. Do not ask the producer what they meant; verify claims against sources. If the artifact or a required source is missing or unreadable, stop with a blocked result naming what is missing. If an auxiliary source is unavailable, record the affected check as `not_run` and say what could not be verified.
 

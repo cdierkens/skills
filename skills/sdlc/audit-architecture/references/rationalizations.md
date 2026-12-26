@@ -21,3 +21,5 @@ Also drop any finding that:
 - Names a tool or style the repo does not use and cannot adopt cheaply.
 - Repeats another finding with the same root cause. Merge them.
 - Has no location or observable evidence.
+
+Record every dropped finding and excluded already-solved or duplicate item under `## Dropped and already-solved` in the audit with a one-line reason and its evidence.

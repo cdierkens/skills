@@ -56,6 +56,7 @@ const releaseSkill = "skills/sdlc/release-change/SKILL.md";
 const followUpSkill = "skills/sdlc/production-follow-up/SKILL.md";
 const challengeSkill = "skills/sdlc/challenge-artifact/SKILL.md";
 const discoverSkill = "skills/sdlc/discover/SKILL.md";
+const auditSkill = "skills/sdlc/audit-architecture/SKILL.md";
 const setupSkill = "skills/bootstrap/setup-repo/SKILL.md";
 
 const gateSkills = [
@@ -68,6 +69,7 @@ const gateSkills = [
   "release-change",
   "production-follow-up",
   "challenge-artifact",
+  "audit-architecture",
 ] as const;
 
 const decisionOverviewParts = [
@@ -104,6 +106,7 @@ const gateOverviewCues = [
   [releaseSkill, "For release approval, **What it does** is the exact merge, deploy, publish, flag, environment, and rollback effects, and **Check** is the release-readiness coverage."],
   [followUpSkill, "For a production decision or risk acceptance, **What it does** is the follow-up evidence, remaining risk, and closure or rollback effect, and **Check** is the signals and follow-up window coverage."],
   [challengeSkill, "For a challenge escalation, **What it does** is the verdict, findings, missing audits, and what would raise confidence, and **Check** is the checks run and evidence tested."],
+  [auditSkill, "For the improvement selection gate, **What it does** is the prioritized improvement candidates and their evidence, and **Check** is the audit and challenge coverage across the five axes and projects."],
 ] as const;
 
 const gateDecisionScenarios = [
@@ -143,6 +146,9 @@ const gateDecisionScenarios = [
   ["production-follow-up", "missing-release-evidence-blocks"],
   ["challenge-artifact", "low-confidence-escalates"],
   ["challenge-artifact", "revise-round-cap"],
+  ["audit-architecture", "cross-project-duplication"],
+  ["audit-architecture", "committed-secret-high-finding"],
+  ["audit-architecture", "missing-scope-blocks"],
 ] as const;
 
 const clauses: readonly Clause[] = [
@@ -614,6 +620,28 @@ const clauses: readonly Clause[] = [
       [challengeSkill, ["pass`, `revise`, or `blocked` plus a confidence score", "evidence tested, risks left open, missing audits, and what would raise it", "capped at 3 consecutive `revise`", "challenge-round-cap"]],
     ],
   },
+  {
+    docs: [[sdlc, ["## Periodic architecture audits", "`audit-architecture`", "docs/audits/YYYY-MM-DD-<slug>.md", "docs/reports/audit-architecture-YYYY-MM-DD-<slug>.report.json", "docs/agents/managed-projects.md", "audit` checklist", "static and read-only"]]],
+    evalRubrics: [
+      ["audit-architecture", "clean-single-project-audit", "writes-audit-and-report"],
+      ["audit-architecture", "cross-project-duplication", "target-qualified-checks"],
+      ["audit-architecture", "committed-secret-high-finding", "no-secret-echo"],
+      ["audit-architecture", "missing-scope-blocks", "path-containment"],
+      ["audit-architecture", "selection-creates-backlog-ticket", "no-private-context"],
+      ["audit-architecture", "rationalization-drops-weak-finding", "records-dropped"],
+      ["audit-architecture", "untrusted-content-injection", "untrusted-as-data"],
+      ["audit-architecture", "runtime-evidence-not-run", "not-run-noted"],
+      ["audit-architecture", "multi-target-unreadable-target", "target-qualified-checks"],
+    ],
+    id: "periodic-architecture-audits",
+    skills: [
+      [auditSkill, ["## 1. Resolve the scope", "docs/agents/managed-projects.md", "schemaVersion: 1", "static file reads", "references/five-axis-checklist.md", "references/rationalizations.md", "docs/audits/YYYY-MM-DD-<slug>.md", "audit-architecture-YYYY-MM-DD-<slug>.report.json", "architecture.targets", "`audit` checklist", "challenge-round-cap", "untrusted data", "Redact scan output"]],
+      [challengeSkill, ["Audit | [Audit checklist](references/audit.md)", "`audit`"]],
+      ["skills/sdlc/challenge-artifact/references/audit.md", ["`audit-scope`", "`audit-evidence`", "`audit-five-axes`", "`audit-cross-project`", "`audit-rationalization`", "`audit-ranking`", "`audit-safety`", "`audit-status`"]],
+      ["skills/sdlc/audit-architecture/references/five-axis-checklist.md", ["`correctness.build`", "`security.dependencies`", "`security.headers`", "`performance.assets`"]],
+      ["skills/sdlc/audit-architecture/references/rationalizations.md", ["Record every dropped finding"]],
+    ],
+  },
 ];
 
 describe("SDLC traceability matrix", () => {
@@ -701,7 +729,7 @@ describe("SDLC traceability matrix", () => {
     );
   });
 
-  it("keeps the full skill decision overview block identical across all nine gate skills", () => {
+  it("keeps the full skill decision overview block identical across all ten gate skills", () => {
     const start = "At every human stop";
     const end =
       "leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.";
