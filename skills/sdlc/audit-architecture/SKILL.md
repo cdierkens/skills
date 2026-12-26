@@ -238,7 +238,16 @@ Write `docs/reports/audit-architecture-YYYY-MM-DD-<slug>.report.json` as a `Repo
 - `subject`: the audit path
 - `outcome`: `pass`, `fail`, `partial`, or `blocked`
 - `recommendation`: `proceed`, `revise`, or `escalate`
-- `checks`: one entry per target checklist check with id `<target-slug>/<check-id>`, plus per-target `<target-slug>/inventory` entries and audit-level entries `audit/scope`, `audit/cross-project`, `audit/evidence`, `audit/rationalizations`, `audit/artifact`, and `audit/challenge`; each has `status` (`pass`, `fail`, or `not_run`) and `evidence`
+- `checks`: one entry per target checklist check with id `<target-slug>/<check-id>`, plus per-target `<target-slug>/inventory` entries and audit-level entries `audit/scope`, `audit/cross-project`, `audit/evidence`, `audit/rationalizations`, `audit/artifact`, and `audit/challenge`; each has `status` (`pass`, `fail`, or `not_run`) and `evidence`. Audit-level checks use these criteria:
+
+| Check id | Passes when | Fails when | `not_run` when |
+| --- | --- | --- | --- |
+| `audit/scope` | Scope is resolved from explicit paths, a valid managed-projects config, or the current repo; every target is readable or recorded missing; external targets are confirmed. | A target is undeclared or escapes containment, or an unconfirmed external target was read. | Scope cannot be resolved: missing or invalid config, or no readable target. |
+| `audit/evidence` | Checks and findings cite concrete static file evidence, untrusted content is not followed, and missing sources are recorded. | A claim lacks evidence, a guess is stated as fact, or target commands ran. | Required evidence could not be read. |
+| `audit/rationalizations` | Every finding survived the rationalization check and dropped or already-solved items are recorded with reasons. | A surviving finding is a preference or rationalization, duplicates are unmerged, or dropped items are unrecorded. | The rationalization reference or findings are unavailable. |
+| `audit/artifact` | Frontmatter, safe path, status, sections, and collision handling match §6, and any selection record matches the human decision. | Frontmatter or status is wrong, a slug or suffix is unsafe, a dated record was overwritten, or selection is unrecorded. | The audit file could not be written or read. |
+| `audit/cross-project` | Two or more readable targets are compared with both paths cited, or one readable target has a not-applicable reason (§4). | A claimed inconsistency omits a side or evidence, or comparison is skipped with two readable targets. | Two or more targets are declared but fewer than two are readable. |
+| `audit/challenge` | A fresh `challenge-artifact` audit check returned `pass` with `proceed`, confidence at or above the threshold, and no missing audits. | The challenge returned `revise`, `fail`, or `blocked`, confidence was below threshold, or audits were missing. | No target is readable or the challenge could not run. |
 - `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`; put trigger, consequence, and fix direction in `summary`, and name the target path or audit section in `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
@@ -250,7 +259,8 @@ Map the result to `outcome` and `recommendation` in this order:
 
 | Situation | `outcome` | `recommendation` |
 | --- | --- | --- |
-| No target readable, scope unresolved, challenge blocked, challenge confidence below threshold, missing audits, third consecutive challenge `revise` round, tracker config missing when creating selected tickets, or unattended run reaching pending selection | `blocked` | `escalate` |
+| No target readable, scope unresolved, challenge blocked, challenge confidence below threshold, missing audits, tracker config missing when creating selected tickets, or unattended run reaching pending selection | `blocked` | `escalate` |
+| Third consecutive challenge `revise` round | `fail` | `escalate` |
 | Challenge passed and any high or critical finding remains | `fail` | `revise` |
 | Challenge passed and only low or medium findings remain, or any required check is `not_run` or missing or unconfirmed source remains | `partial` | `revise` |
 | Challenge passed with confidence at or above the threshold, no missing audits, every required check evaluated, and no findings remain | `pass` | `proceed` |
