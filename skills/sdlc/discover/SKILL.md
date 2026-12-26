@@ -103,7 +103,7 @@ Run `challenge-artifact` with the `discovery` checklist in a fresh context. The 
 
 Only after the human explicitly selects one or more candidates, create those issues through `docs/agents/issue-tracker.md`.
 
-- If the tracker config is missing, stop and name `setup-repo`. Never invent label names or create labels here.
+- If the tracker config is missing, unreadable, redirected by a symlink even in-repo, or lacks required label keys (`blocked` and all seven stage keys) or the complete `## Ticket body` with all seven body headings, stop blocked and name `setup-repo` with the missing keys or sections. Never invent label names or create labels here.
 - Create one backlog ticket per selected candidate. Do not start planning automatically.
 - Do not assign any `stage:*` label to a backlog ticket under any circumstance. Planning sets `stage:plan` only when a human pulls the ticket into planning. Other configured labels may be applied only when the human asks.
 - Record the selection in the discovery under `## Selection` and set its status to `active` only after selection.

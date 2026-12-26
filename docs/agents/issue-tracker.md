@@ -43,6 +43,7 @@ it prints. Do not store tokens in this repo.
 - One issue per unit of work. Use configured labels only when the user or a skill asks for a label, and never invent label names.
 - Use a matching repo issue template when one exists; otherwise use the default Ticket body below. Every ticket, including one using a repo issue template, includes the `## Source artifact` section described below.
 - Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, source artifact link (discovery, architecture audit, or other source report), manual QA checklist, and follow-up checklist.
+- Legacy tickets with `## Discovery` linking `docs/discoveries/` are recognized during planning as legacy source artifacts; ask the human before updating the heading to `## Source artifact`.
 - Set the current stage label as work moves and use `blocked` when escalated.
 - Reference tickets in pull requests without closing keywords; `production-follow-up` closes the ticket after follow-up passes or the human explicitly accepts remaining risk.
 - Keep tokens, secrets, and private context out of public issues and PRs.

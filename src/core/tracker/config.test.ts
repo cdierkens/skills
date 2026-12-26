@@ -150,6 +150,89 @@ describe("tracker config", () => {
     }),
   );
 
+  it.effect("rejects a dangling tracker config symlink on read and write", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      symlinkSync(
+        "../missing.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const readError = yield* Effect.flip(live(readTrackerConfigFile(root)));
+      expect(readError.message).toContain("resolves outside its expected path");
+      const writeError = yield* Effect.flip(
+        live(writeTrackerConfigFile({ force: true, root })),
+      );
+      expect(writeError.message).toContain(
+        "resolves outside its expected path",
+      );
+    }),
+  );
+
+  it.effect("rejects a symlinked tracker config parent directory on read and write", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "other"), { recursive: true });
+      symlinkSync("other", join(root, "docs", "agents"));
+      const readError = yield* Effect.flip(live(readTrackerConfigFile(root)));
+      expect(readError.message).toContain("resolves outside its expected path");
+      const writeError = yield* Effect.flip(
+        live(writeTrackerConfigFile({ root })),
+      );
+      expect(writeError.message).toContain(
+        "resolves outside its expected path",
+      );
+    }),
+  );
+
+  it.effect("rejects writing through an existing redirected tracker config", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      writeFileSync(join(root, "docs", "private.md"), "private\n", "utf8");
+      symlinkSync(
+        "../private.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const writeError = yield* Effect.flip(
+        live(writeTrackerConfigFile({ force: true, root })),
+      );
+      expect(writeError.message).toContain(
+        "resolves outside its expected path",
+      );
+      expect(readFileSync(join(root, "docs", "private.md"), "utf8")).toBe(
+        "private\n",
+      );
+    }),
+  );
+
+  it.effect("updates the ticket body while preserving custom labels and frontmatter", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      const custom = `---\ncli: gh\nlabels:\n  bug: custom-bug\n  blocked: blocked\nminVersion: 2.72.0\nprovider: github\nschemaVersion: 1\ncustomField: keep-me\n---\n\n# Issue Tracker\n\nOld body without ticket contract.\n`;
+      writeFileSync(
+        join(root, "docs", "agents", "issue-tracker.md"),
+        custom,
+        "utf8",
+      );
+      const updated = yield* live(
+        writeTrackerConfigFile({ root, update: true }),
+      );
+      expect(updated.created).toBe(false);
+      expect(updated.config.labels.bug).toBe("custom-bug");
+      const content = readFileSync(
+        join(root, "docs", "agents", "issue-tracker.md"),
+        "utf8",
+      );
+      expect(content).toContain("bug: custom-bug");
+      expect(content).toContain("customField: keep-me");
+      expect(content).toContain("## Ticket body");
+      expect(content).toContain("## Source artifact");
+      expect(missingTicketBodySections(content)).toEqual([]);
+    }),
+  );
+
   it.effect("rejects missing frontmatter, bad YAML, and unsupported config values", () =>
     Effect.gen(function* () {
       const missing = yield* Effect.flip(

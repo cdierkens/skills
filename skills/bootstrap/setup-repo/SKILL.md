@@ -13,7 +13,7 @@ Configure the target repo's agent setup without installing tools, logging in, or
 Read:
 
 - `AGENTS.md`, if it exists.
-- `docs/agents/issue-tracker.md`, if it exists.
+- `docs/agents/issue-tracker.md` path status, if it exists, only after confirming it resolves to its expected path under the repo root with no symlink redirect even in-repo; do not read or display a redirected config.
 - `git remote -v` and the current branch.
 - The target repo root path.
 
@@ -33,7 +33,7 @@ If `ok` is false, show the remediation steps to the user and stop. Never install
 
 ## 3. Write or validate the tracker config
 
-If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`, and that it contains the `## Ticket body` section with all seven required body headings: `## Problem`, `## Intended outcome`, `## Evidence or reproduction`, `## Constraints and done criteria`, `## Source artifact`, `## Manual QA`, and `## Follow-up`. If required keys or sections are missing, report each missing config key as blocking remediation and each missing ticket-body section as blocking remediation, and offer the refresh path: after user approval, run `init-tracker.mjs --root <repo-root> --force` to regenerate the default config, preserving any intentional frontmatter or label customizations first. Do not replace the config without approval.
+If `docs/agents/issue-tracker.md` already exists, first verify it resolves to its expected path under the repo root with no symlink redirect even in-repo; if redirected or unreadable, do not read or display it, and report blocking remediation requiring the user to remove the redirect. Otherwise show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`, and that it contains the `## Ticket body` section with all seven required body headings: `## Problem`, `## Intended outcome`, `## Evidence or reproduction`, `## Constraints and done criteria`, `## Source artifact`, `## Manual QA`, and `## Follow-up`. If required keys or sections are missing, report each missing config key as blocking remediation and each missing ticket-body section as blocking remediation, and offer the refresh path: after user approval, run `init-tracker.mjs --root <repo-root> --update` to preserve existing frontmatter and custom labels while updating the ticket body contract. Do not replace the config without approval; `--force` remains only for replacing a config with the default template.
 
 To write the default GitHub config, run:
 

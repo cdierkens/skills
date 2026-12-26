@@ -1,7 +1,8 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -149,4 +150,20 @@ describe("ensureLabels", () => {
       expect(calls.some((args) => args[1] === "create")).toBe(false);
     }),
   );
+
+  it("runs the CLI through a symlinked script directory", () => {
+    const root = tempRepo(renderTrackerConfigMarkdown());
+    const linkedSkill = join(root, "linked-setup-repo");
+    symlinkSync(
+      join(process.cwd(), "skills", "bootstrap", "setup-repo"),
+      linkedSkill,
+    );
+    const result = spawnSync(
+      process.execPath,
+      [join(linkedSkill, "scripts", "ensure-labels.mjs"), "--help"],
+      { encoding: "utf8" },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("Usage: node scripts/ensure-labels.mjs");
+  });
 });

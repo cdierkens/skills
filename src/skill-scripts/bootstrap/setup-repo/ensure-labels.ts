@@ -1,3 +1,4 @@
+import { NodeServices } from "@effect/platform-node";
 import { Console, Effect, FileSystem, Path, type PlatformError } from "effect";
 import { fileURLToPath } from "node:url";
 
@@ -119,6 +120,18 @@ export const ensureLabels = <R = never>(
     };
   });
 
+export function entrypointMatches(
+  entry: string,
+  selfUrl: string,
+): Effect.Effect<boolean, PlatformError.PlatformError, FileSystem.FileSystem> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const entryPath = yield* fs.realPath(entry);
+    const selfPath = yield* fs.realPath(fileURLToPath(selfUrl));
+    return entryPath === selfPath;
+  });
+}
+
 const program = Effect.gen(function* () {
   const path = yield* Path.Path;
   const args = yield* parseArgs(process.argv.slice(2));
@@ -138,9 +151,14 @@ const program = Effect.gen(function* () {
   return 0;
 });
 
+const entry = process.argv[1];
 const isMain =
-  process.argv[1] !== undefined &&
-  fileURLToPath(import.meta.url) === process.argv[1];
+  entry !== undefined &&
+  (await Effect.runPromise(
+    entrypointMatches(entry, import.meta.url).pipe(
+      Effect.provide(NodeServices.layer),
+    ),
+  ));
 
 if (isMain) {
   runCli(program);
