@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "audit-skills",
+  "skillVersion": "git:3f1d34feaeec2a57ea4b84c843f48f0d0488989a",
+  "subject": "audit-architecture",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "layout.path",
+      "status": "pass",
+      "evidence": "audit-skills.mjs exited 0 with ok true; skills/sdlc/audit-architecture/SKILL.md is in promoted bucket sdlc."
+    },
+    {
+      "id": "layout.id",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; directory audit-architecture is lowercase kebab-case, at most 64 characters, unique, and matches frontmatter name."
+    },
+    {
+      "id": "layout.frontmatter",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; frontmatter has only name, description, and disable-model-invocation: true; description is non-empty, at most 1024 characters, and has no XML tags."
+    },
+    {
+      "id": "layout.size",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; skills/sdlc/audit-architecture/SKILL.md is 287 lines, under the 500-line limit."
+    },
+    {
+      "id": "layout.structure",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; skill folder contains only SKILL.md and references/ with two one-level files."
+    },
+    {
+      "id": "layout.links",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; links to references/five-axis-checklist.md and references/rationalizations.md resolve inside the skill folder."
+    },
+    {
+      "id": "layout.portability",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; instructions use forward-slash relative paths and no machine-specific home or absolute repository paths."
+    },
+    {
+      "id": "layout.style",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; no em dashes found in skill prose."
+    },
+    {
+      "id": "layout.scripts",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; the skill references no scripts and contains no .ts files."
+    },
+    {
+      "id": "eval.scenarios",
+      "status": "pass",
+      "evidence": "audit-skills.mjs exited 0: 34 scenarios decoded in evals/audit-architecture/scenarios.json with unique scenario IDs for audit-architecture."
+    },
+    {
+      "id": "eval.scenario-fields",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; every scenario has a non-empty title, prompt, and rubric items with unique non-empty IDs and descriptions."
+    },
+    {
+      "id": "eval.fixtures",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; all 34 fixture paths referenced by scenarios exist under evals/audit-architecture/fixtures/."
+    },
+    {
+      "id": "eval.experiments",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass with evidence \"no experiments recorded\"; evals/audit-architecture has no experiments directory."
+    },
+    {
+      "id": "eval.experiment-design",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass with evidence \"no experiments recorded\"; the skill makes no improvement claim requiring a paired experiment."
+    },
+    {
+      "id": "measurement.report-fields",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; SKILL.md section 9 names docs/reports/audit-architecture-YYYY-MM-DD-<slug>.report.json and lists every ReportSchema version 1 field inline."
+    },
+    {
+      "id": "measurement.report-policy",
+      "status": "pass",
+      "evidence": "audit-skills.mjs: pass; SKILL.md sections 2, 5, 8, and 9 require evidence, keep calibration uncalibrated unless documented, allow probability only when calibrated, define human-review triggers with reasons, and use architecture.* metric names."
+    },
+    {
+      "id": "semantic.placement",
+      "status": "pass",
+      "evidence": "Read docs/PLAN.md Bucket charters, Placement test, and Bucket stress test; docs/SDLC.md Periodic architecture audits; docs/adr/0023-periodic-architecture-audits.md; and skills/sdlc/audit-architecture/SKILL.md in full. The skill is a recurring SDLC checkpoint that moves work to dated audit artifacts and backlog ticket capture, so sdlc fits its charter and it does not straddle buckets."
+    },
+    {
+      "id": "semantic.instructions",
+      "status": "pass",
+      "evidence": "Read skills/sdlc/audit-architecture/SKILL.md in full, both references, all 34 scenarios and fixtures, skills/sdlc/challenge-artifact/SKILL.md and references/audit.md, skills/sdlc/write-plan/SKILL.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/PLAN.md, docs/EVALS.md, AGENTS.md, docs/agents/issue-tracker.md, src/core/tracker/config.ts, and docs/adr/0023-periodic-architecture-audits.md. Invocation with disable-model-invocation: true matches the explicit recurring checkpoint, the description triggers on architecture audits rather than one-change code review, instructions are portable and explicit with numbered steps and Done when criteria, and Unattended runs plus the challenge, selection, and ticket gates are stated."
+    },
+    {
+      "id": "semantic.eval-design",
+      "status": "pass",
+      "evidence": "Read evals/audit-architecture/scenarios.json (34 scenarios) and every fixture under evals/audit-architecture/fixtures/, plus docs/EVALS.md. Scenarios cover the common trigger, edge cases such as collisions, accepted gaps, rationalization drops, malicious git filters, and explicit external targets, and failure modes such as secrets, injection, symlink containment, round caps, and missing config. Rubrics check observable behavior and artifacts, fixtures describe self-contained setup states, and no scenario claims proof of improvement. No experiment records exist and the skill makes no improvement claim."
+    },
+    {
+      "id": "semantic.measurement-policy",
+      "status": "pass",
+      "evidence": "Read SKILL.md sections 1 through 9, references/five-axis-checklist.md, references/rationalizations.md, docs/MEASUREMENT.md, docs/SDLC.md, and src/core/contracts/report.ts. The skill writes both docs/audits/YYYY-MM-DD-<slug>.md and a named ReportSchema version 1 report under docs/reports/, requires evidence before confidence, keeps calibration uncalibrated without recorded outcome data, restricts probability to calibrated cases, lists human-review triggers and reasons including high or critical findings and unaccepted not_run gaps, and defines namespaced architecture.* metrics including architecture.audits_missing and architecture.confidence. Accepted gaps keep the not_run row and architecture.sources_missing count unchanged."
+    },
+    {
+      "id": "semantic.consistency",
+      "status": "pass",
+      "evidence": "Read docs/PLAN.md, docs/EVALS.md, docs/MEASUREMENT.md, docs/SDLC.md, AGENTS.md, docs/agents/issue-tracker.md, src/core/tracker/config.ts, docs/adr/0023-periodic-architecture-audits.md, skills/sdlc/challenge-artifact/SKILL.md and references/audit.md, skills/sdlc/write-plan/SKILL.md, and all 34 scenarios and fixtures at commit 3f1d34f. Paths, check ids, report fields, metrics, tracker label keys and ticket-body headings, challenge hash scope (including the exclusion of audit/challenge and audit/artifact rows), challenge round rules, outcome mapping rows, and human-review triggers agree across files."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The deterministic audit script output is authoritative for mechanical layout, eval schema, fixture existence, and report-contract checks; the skill has no scripts and no experiment records.",
+      "impact": "low",
+      "validation": "node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-architecture exited 0 with ok true, 16 passing checks, 34 decoded scenarios, and 0 script findings."
+    },
+    {
+      "text": "Fixture files under evals/audit-architecture/fixtures/ describe setup states for scenario evaluation, and dated paths such as docs/audits/2026-12-25-sample-app.md are read as the scenario's fixed date and subject.",
+      "impact": "low",
+      "validation": "Compared fixture format, rubric expectations, and setup preconditions with docs/EVALS.md and skills/sdlc/audit-architecture/SKILL.md."
+    },
+    {
+      "text": "Semantic checks rest on reading the skill, references, scenarios, fixtures, and governing docs at commit 3f1d34f rather than executing the skill against a live target repository.",
+      "impact": "low",
+      "validation": "Read every audited file in full and cited exact sections and lines for each check; no runtime execution was needed to support the pass."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The deterministic script ran cleanly at commit 3f1d34feaeec2a57ea4b84c843f48f0d0488989a with 16 passing mechanical checks, 34 decoded scenarios, and no script findings. Every required audited file was read in full: SKILL.md, both references, all 34 scenarios and fixtures, docs/PLAN.md, docs/EVALS.md, docs/MEASUREMENT.md, docs/SDLC.md, AGENTS.md, docs/agents/issue-tracker.md, src/core/tracker/config.ts, src/core/contracts/report.ts, skills/sdlc/challenge-artifact/SKILL.md and references/audit.md, skills/sdlc/write-plan/SKILL.md, and docs/adr/0023-periodic-architecture-audits.md. All five semantic checks pass with no supported findings. No documented calibration records exist for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "audit.skills": 1,
+    "audit.checks_total": 21,
+    "audit.checks_failed": 0,
+    "audit.checks_not_run": 0,
+    "audit.findings_total": 0,
+    "audit.findings_high_critical": 0,
+    "audit.findings_medium": 0,
+    "audit.findings_low": 0
+  }
+}
