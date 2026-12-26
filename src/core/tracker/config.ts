@@ -321,12 +321,60 @@ export function writeTrackerConfigFile(options: {
       }
       const raw = yield* fs.readFileString(realPath);
       const config = yield* parseTrackerConfigMarkdown(raw);
-      const rendered = renderTrackerConfigMarkdown(config);
       const rawFrontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(raw);
+      if (rawFrontmatter === null) {
+        return yield* Effect.fail(
+          new TrackerConfigError({
+            message: `invalid tracker config at ${expectedPath}`,
+          }),
+        );
+      }
+      const requiredKeys = [
+        "blocked",
+        "stage-follow-up",
+        "stage-implement",
+        "stage-plan",
+        "stage-release",
+        "stage-review",
+        "stage-spec",
+        "stage-validate",
+      ] as const;
+      const missingKeys = requiredKeys.filter(
+        (key) => (config.labels[key]?.trim() ?? "") === "",
+      );
+      let frontmatter = rawFrontmatter[0].trimEnd();
+      let updatedConfig: TrackerConfig = config;
+      if (missingKeys.length > 0) {
+        const yamlText = rawFrontmatter[0]
+          .replace(/^---\r?\n/, "")
+          .replace(/\r?\n---(?:\r?\n)?$/, "");
+        const document = parseDocument(yamlText, {
+          strict: true,
+          uniqueKeys: true,
+        });
+        if (document.errors.length > 0) {
+          return yield* Effect.fail(
+            new TrackerConfigError({
+              message: `invalid tracker config at ${expectedPath}`,
+            }),
+          );
+        }
+        const mergedLabels: Record<string, string> = { ...config.labels };
+        for (const key of missingKeys) {
+          const value = defaultGitHubTrackerConfig.labels[key];
+          if (value !== undefined) {
+            mergedLabels[key] = value;
+            document.setIn(["labels", key], value);
+          }
+        }
+        updatedConfig = { ...config, labels: mergedLabels };
+        frontmatter = `---\n${stringify(document.toJS()).trimEnd()}\n---`;
+      }
+      const rendered = renderTrackerConfigMarkdown(updatedConfig);
       const renderedFrontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(
         rendered,
       );
-      if (rawFrontmatter === null || renderedFrontmatter === null) {
+      if (renderedFrontmatter === null) {
         return yield* Effect.fail(
           new TrackerConfigError({
             message: `invalid tracker config at ${expectedPath}`,
@@ -336,9 +384,9 @@ export function writeTrackerConfigFile(options: {
       const body = rendered
         .slice(renderedFrontmatter[0].length)
         .replace(/^\r?\n/, "");
-      const merged = `${rawFrontmatter[0].trimEnd()}\n\n${body}`;
+      const merged = `${frontmatter}\n\n${body}`;
       yield* writeSafely(merged);
-      return { config, created: false, path: expectedPath };
+      return { config: updatedConfig, created: false, path: expectedPath };
     }
     const config = options.config ?? defaultGitHubTrackerConfig;
     if (exists && options.force !== true) {

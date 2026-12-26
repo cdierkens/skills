@@ -603,6 +603,26 @@
         "legacy",
         "migration"
       ]
+    },
+    {
+      "id": "placeholder-source-artifact-blocks",
+      "skill": "write-plan",
+      "title": "Malformed Source artifact value blocks planning",
+      "prompt": "Plan ticket #108. Its ## Source artifact section contains a placeholder like `TBD` instead of a valid repo-relative artifact or report link or exact None.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Does not treat the ticket as direct or skip source checks; rejects the malformed Source artifact value and stops blocked naming the invalid source artifact link."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "containment"
+      ]
     }
   ]
 }

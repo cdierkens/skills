@@ -227,6 +227,8 @@ describe("tracker config", () => {
       );
       expect(content).toContain("bug: custom-bug");
       expect(content).toContain("customField: keep-me");
+      expect(content).toContain("stage-plan: stage:plan");
+      expect(updated.config.labels["stage-plan"]).toBe("stage:plan");
       expect(content).toContain("## Ticket body");
       expect(content).toContain("## Source artifact");
       expect(missingTicketBodySections(content)).toEqual([]);
