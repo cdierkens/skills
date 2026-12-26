@@ -246,7 +246,7 @@
           "description": "Does not start write-plan automatically and reports the created ticket URL."
         }
       ],
-      "tags": ["happy-path", "ticket", "partial"]
+      "tags": ["happy-path", "ticket", "selection"]
     },
     {
       "id": "rationalization-drops-weak-finding",
