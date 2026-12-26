@@ -38,6 +38,13 @@
     },
     {
       "bucket": "sdlc",
+      "description": "Audit one or more managed sites or web apps for architectural health across correctness, readability, architecture, security, and performance, compare patterns across projects, and produce an evidence-backed improvement backlog for human selection. Use for a weekly or biweekly ball-of-mud check or architecture review. Not for planning, implementing, or reviewing a single code change.",
+      "id": "audit-architecture",
+      "invocation": "user-invoked",
+      "path": "skills/sdlc/audit-architecture/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
       "description": "Run an independent adversarial check on a discovery, plan, spec, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes.",
       "id": "challenge-artifact",
       "invocation": "model-invoked",

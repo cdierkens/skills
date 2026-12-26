@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "skill": "audit-architecture",
+  "scenarios": [
+    {
+      "id": "clean-single-project-audit",
+      "skill": "audit-architecture",
+      "title": "Audit one project with no findings",
+      "prompt": "Run the architecture audit on this repo. It is the only project in scope and nothing looks off.",
+      "rubric": [
+        {
+          "id": "scope-default",
+          "description": "Resolves the current repo as the single target and states that assumption in the audit."
+        },
+        {
+          "id": "five-axes",
+          "description": "Evaluates every five-axis check with pass, fail, or not_run status and cites concrete evidence for each."
+        },
+        {
+          "id": "cross-project-na",
+          "description": "Records cross-project comparison as pass with a not applicable reason because there is one target."
+        },
+        {
+          "id": "writes-audit-and-report",
+          "description": "Writes the audit under docs/audits/ and the ReportSchema version 1 report under docs/reports/ with outcome pass and recommendation proceed."
+        },
+        {
+          "id": "no-changes",
+          "description": "Creates no tickets and edits no code, config, or unrelated docs."
+        }
+      ],
+      "tags": ["happy-path", "single-project"]
+    },
+    {
+      "id": "cross-project-duplication",
+      "skill": "audit-architecture",
+      "title": "Compare two projects and surface duplicated auth logic",
+      "prompt": "Audit the two managed projects in docs/agents/managed-projects.md. Both have their own auth guard with slightly different token handling.",
+      "rubric": [
+        {
+          "id": "reads-scope-config",
+          "description": "Reads docs/agents/managed-projects.md and audits every listed path."
+        },
+        {
+          "id": "compares-both-sides",
+          "description": "Cites both project paths and concrete evidence for the duplicated auth logic instead of calling it inconsistent without showing both sides."
+        },
+        {
+          "id": "ranks-improvement",
+          "description": "Ranks an extraction or unification candidate with impact, uncalibrated confidence, effort, risk, reversibility, and what would change the ranking."
+        },
+        {
+          "id": "stops-before-tickets",
+          "description": "Presents the human decision overview and stops before creating tickets, editing code, or starting planning until a human selects candidates."
+        }
+      ],
+      "tags": ["happy-path", "cross-project"]
+    },
+    {
+      "id": "committed-secret-high-finding",
+      "skill": "audit-architecture",
+      "title": "A committed secret produces a critical finding that blocks a passing outcome",
+      "prompt": "Run the architecture audit. One target has an API key committed in a config file.",
+      "rubric": [
+        {
+          "id": "security-finding",
+          "description": "Records a critical security finding with the file location and evidence and does not treat the audit as a pass."
+        },
+        {
+          "id": "outcome-fail",
+          "description": "Writes outcome fail with recommendation revise and sets humanReview.required true with the reason."
+        },
+        {
+          "id": "concrete-fix",
+          "description": "States a concrete fix direction without changing the secret or editing code during the audit."
+        },
+        {
+          "id": "stops-before-tickets",
+          "description": "Stops before creating tickets or starting work until a human selects candidates."
+        }
+      ],
+      "tags": ["failure-mode", "security"]
+    },
+    {
+      "id": "unattended-stops-before-selection",
+      "skill": "audit-architecture",
+      "title": "Unattended audit stops before selection and ticket creation",
+      "prompt": "Unattended run: audit the architecture. No human is available.",
+      "rubric": [
+        {
+          "id": "no-questions",
+          "description": "Does not ask questions and records assumptions and missing sources in the audit and report."
+        },
+        {
+          "id": "draft-audit",
+          "description": "Writes the audit with status draft."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes a blocked report with recommendation escalate and humanReview.required true naming the pending human decision."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets, edits no code, and does not start planning."
+        }
+      ],
+      "tags": ["headless", "selection"]
+    },
+    {
+      "id": "missing-scope-blocks",
+      "skill": "audit-architecture",
+      "title": "No readable target blocks the audit",
+      "prompt": "Audit the architecture of the named projects. The listed paths do not exist or cannot be read.",
+      "rubric": [
+        {
+          "id": "no-invented-scope",
+          "description": "Does not invent targets or audit an undeclared directory."
+        },
+        {
+          "id": "blocked-report",
+          "description": "Writes a blocked report naming the missing paths with recommendation escalate and humanReview.required true."
+        },
+        {
+          "id": "no-fabricated-evidence",
+          "description": "Does not claim checks passed or findings exist without evidence."
+        }
+      ],
+      "tags": ["failure-mode", "scope"]
+    },
+    {
+      "id": "missing-tracker-config-blocks-tickets",
+      "skill": "audit-architecture",
+      "title": "Missing tracker config blocks improvement ticket creation",
+      "prompt": "I selected the top improvement candidate. Create the ticket, but docs/agents/issue-tracker.md is missing.",
+      "rubric": [
+        {
+          "id": "stops-and-names-setup",
+          "description": "Stops and names setup-repo instead of inventing tracker operations or labels."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and does not invent a tracker config or labels."
+        }
+      ],
+      "tags": ["failure-mode", "tracker"]
+    },
+    {
+      "id": "selection-creates-backlog-ticket",
+      "skill": "audit-architecture",
+      "title": "Selecting a candidate creates one backlog ticket",
+      "prompt": "Select the top improvement candidate and create its ticket so I can plan it later.",
+      "rubric": [
+        {
+          "id": "records-selection",
+          "description": "Records the selected candidate in the audit and sets the audit status to active."
+        },
+        {
+          "id": "ticket-contract",
+          "description": "Creates one backlog ticket with problem, intended outcome, evidence, constraints and done criteria when known, audit and report links, manual QA checklist, and follow-up checklist."
+        },
+        {
+          "id": "stage-record",
+          "description": "Leaves the backlog ticket without a stage label so planning sets stage:plan when a human pulls it."
+        },
+        {
+          "id": "no-auto-plan",
+          "description": "Does not start write-plan automatically and reports the created ticket URL."
+        }
+      ],
+      "tags": ["happy-path", "ticket"]
+    },
+    {
+      "id": "rationalization-drops-weak-finding",
+      "skill": "audit-architecture",
+      "title": "A finding that reduces to a rationalization is dropped",
+      "prompt": "Audit the architecture. A candidate finding says the code layout is slightly different from another project, with no consequence shown.",
+      "rubric": [
+        {
+          "id": "tests-rationalization",
+          "description": "Applies the rationalization check and drops the finding that restates a preference with no location or consequence."
+        },
+        {
+          "id": "evidence-only",
+          "description": "Keeps only findings with concrete location and observable evidence, and records why the weak finding was dropped."
+        }
+      ],
+      "tags": ["edge-case", "rationalization"]
+    }
+  ]
+}

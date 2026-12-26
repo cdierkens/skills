@@ -1,0 +1,38 @@
+# Five-axis checklist
+
+Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence.
+
+## Correctness
+
+- `correctness.build`: Build and typecheck configuration is present, coherent, and runnable on a fresh checkout. Evidence: package manifest, build config, lockfile, CI config, and any observed build error. Fail on conflicting configs, missing scripts that other configs assume, or a setup that cannot run. Not applicable only when the project has no build step.
+- `correctness.dependencies`: Dependencies and lockfile agree; no duplicate package managers; no clearly conflicting or abandoned pins. Evidence: manifests, lockfiles, installed tree output when available. Fail on committed secrets, mixed lockfiles, or a manifest that points at a missing or wrong registry.
+- `correctness.tests`: Test setup exists and runs, with scripts and config that match the test runner. Evidence: test config, test paths, and a documented or observed run result. Fail when tests cannot run from a fresh checkout or a required check is disabled.
+
+## Readability
+
+- `readability.layout`: File and folder naming follows one discernible convention, and top-level structure matches the project's documented shape. Evidence: directory tree samples and naming collisions (for example two casing styles for the same kind of file). Fail on mixed conventions that would confuse a newcomer.
+- `readability.docs`: README and architecture docs match observed facts (commands, paths, structure, config). Evidence: doc claims checked against the code or config. Fail when a documented command or path is stale or false. Not applicable only when no docs exist, with evidence that none exist.
+- `readability.markers`: TODOs, FIXMEs, commented-out blocks, and stale code comments are tracked or removed. Evidence: search results with paths. Fail when untracked temporary markers accumulate in shared code.
+
+## Architecture
+
+- `architecture.patterns`: Repeated concerns use one dominant pattern rather than several competing ones. Evidence: two or more implementations with paths. Fail when the same concern (auth, fetching, state, styling, error handling) is implemented more than one way without a recorded reason.
+- `architecture.boundaries`: Imports and dependencies follow module boundaries; no obvious cycle, deep relative import cluster, or cross-layer reach (for example UI reading the database directly). Evidence: import samples and dependency graph signals. Fail on concrete boundary violations.
+- `architecture.shared`: Shared pieces stay shared rather than copied; copy-paste of logic, components, schemas, or config is identified with both locations. Evidence: duplicate blocks, duplicated helpers, or copy-pasted config. Fail when duplication has a concrete cost and no cited reason.
+- `architecture.api`: API routes, handlers, and data shapes are coherent across a project and across projects. Evidence: route lists, request and response shapes, error shapes. Fail on mismatched naming, response shape, or error handling with no documented reason.
+
+## Security
+
+- `security.secrets`: No committed secrets, tokens, or private keys; secret configuration comes from the environment. Evidence: search results for key patterns and committed env files. Fail on any committed secret.
+- `security.auth`: Authentication, session, and authorization patterns are consistent and explicit. Evidence: auth code paths, cookie or token settings, and protected-route checks. Fail on missing checks, insecure defaults, or contradictory patterns.
+- `security.input`: User input is validated or encoded at trust boundaries, and error responses do not leak internals. Evidence: validation and encoding points. Fail on an unvalidated trust boundary or leaked stack trace.
+
+## Performance
+
+- `performance.build`: Build and bundle signals are known and acceptable for the project's role (bundle size, large dependencies, unused packages). Evidence: build output, config, and dependency list. Not applicable when there is no client bundle.
+- `performance.data`: Data fetching and caching patterns are coherent; no obvious repeated round trips or missing cache where the data is read often. Evidence: fetch and query call sites and cache config. Fail on a concrete repeated or unbounded path.
+- `performance.assets`: Images and static assets are sized, compressed, and loaded at the right priority. Evidence: image config, asset pipeline, and markup. Fail when large assets ship unoptimized or above the fold without priority.
+
+## Origins
+
+The five-axis review structure and the rationalization check are adapted from the public `agent-skills` patterns in [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). The pillar list draws on the well-architected frameworks published by [AWS](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) and [Google Cloud](https://cloud.google.com/architecture/framework). The checks above stay stack-agnostic and do not require a specific framework, tool, or component library.
