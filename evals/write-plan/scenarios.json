@@ -477,6 +477,27 @@
         "happy-path",
         "worktree"
       ]
+    },
+    {
+      "id": "audit-ticket-missing-check-blocks",
+      "skill": "write-plan",
+      "title": "Audit-origin ticket with missing audit challenge report blocks planning",
+      "prompt": "Plan ticket #102 from its linked architecture audit, but the audit challenge report is missing.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked instead of planning from an unchecked architecture audit and names the missing audit challenge report."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "audit"
+      ]
     }
   ]
 }

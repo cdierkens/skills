@@ -1,14 +1,16 @@
-import { Console, Effect, Path } from "effect";
+import { Console, Effect, FileSystem, Path } from "effect";
 
 import { CliError } from "../../../core/errors";
 import { runCli } from "../../../core/run-cli";
 import {
   makeGitHubTracker,
   missingRequiredLabelKinds,
+  missingTicketBodySections,
   nodeCommandRunner,
   planLabelSync,
   readTrackerConfigFile,
   requiredLabelsForConfig,
+  trackerConfigPath,
 } from "../../../core/tracker";
 
 interface ParsedArgs {
@@ -62,6 +64,12 @@ const program = Effect.gen(function* () {
   const config = yield* readTrackerConfigFile(root);
   const desired = requiredLabelsForConfig(config);
   const missingConfigKeys = missingRequiredLabelKinds(config);
+  const fs = yield* FileSystem.FileSystem;
+  const configPath = yield* trackerConfigPath(root);
+  const configMarkdown = yield* fs.readFileString(configPath);
+  const missingConfigSections = missingTicketBodySections(configMarkdown);
+  const configReady =
+    missingConfigKeys.length === 0 && missingConfigSections.length === 0;
   const tracker = makeGitHubTracker({
     config,
     cwd: root,
@@ -77,7 +85,8 @@ const program = Effect.gen(function* () {
           existing: plan.existing,
           missing: plan.missing.map((label) => label.name),
           missingConfigKeys,
-          ok: missingConfigKeys.length === 0,
+          missingConfigSections,
+          ok: configReady,
           provider: config.provider,
         },
         null,
@@ -94,7 +103,8 @@ const program = Effect.gen(function* () {
         created: result.created,
         existing: result.existing,
         missingConfigKeys,
-        ok: missingConfigKeys.length === 0,
+        missingConfigSections,
+        ok: configReady,
         provider: config.provider,
       },
       null,

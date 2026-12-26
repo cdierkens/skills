@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import {
   defaultGitHubTrackerConfig,
+  missingTicketBodySections,
   parseTrackerConfigMarkdown,
   readTrackerConfigFile,
   renderTrackerConfigMarkdown,
@@ -52,6 +53,15 @@ describe("tracker config", () => {
       expect(markdown).toContain("without closing keywords");
       expect(markdown).not.toContain("with closing keywords");
       expect(markdown).not.toContain("Closes #");
+      expect(markdown).toContain("## Ticket body");
+      expect(markdown).toContain("## Source artifact");
+      expect(markdown).toContain("## Manual QA");
+      expect(markdown).toContain("## Follow-up");
+      expect(markdown).toContain("production follow-up or release report");
+      expect(missingTicketBodySections(markdown)).toEqual([]);
+      expect(
+        missingTicketBodySections("# Issue Tracker\n\n## Ticket rules\n"),
+      ).toEqual(["## Ticket body", "## Source artifact", "## Manual QA", "## Follow-up"]);
       const parsed = yield* parseTrackerConfigMarkdown(markdown);
       expect(parsed).toEqual(defaultGitHubTrackerConfig);
     }),

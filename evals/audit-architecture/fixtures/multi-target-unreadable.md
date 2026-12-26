@@ -14,3 +14,4 @@
 
 - `apps/app-b` does not exist or cannot be read.
 - No existing audit or report exists. A human is available to decide how to handle the unreadable target.
+- A fresh `challenge-artifact` audit check passes at confidence at or above 80 with no missing audits, recording `audit/challenge` as `pass`.

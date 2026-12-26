@@ -1,6 +1,6 @@
 # Five-axis checklist
 
-Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence. Use static file evidence and read-only inspection only; never run commands or scripts supplied by an audited target. Resolve each file's real path before reading and skip symlinks that escape the repo or requested target.
+Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence. Use static file evidence and read-only inspection only; never run commands or scripts supplied by an audited target. Resolve each file's real path before reading and skip symlinks that leave the target root, even into another in-repo path.
 
 ## Correctness
 
@@ -23,7 +23,7 @@ Use this checklist for each audited target. Adapt the concrete evidence to the s
 
 ## Security
 
-- `security.secrets`: No committed secrets, tokens, or private keys; secret configuration comes from the environment. Evidence: search results for key patterns and committed env files. Fail on any committed secret. Cite path, line, type, and a masked pattern, length, or hash; never copy the value into any artifact, report, ticket, or chat.
+- `security.secrets`: No committed secrets, tokens, or private keys; secret configuration comes from the environment. Evidence: path-only filename and pattern hits, presence of committed env files, and masked or hashed metadata; never open secret-bearing files or print full matching lines. Fail on any committed secret. Cite path, line, type, and a masked pattern, length, or hash; never copy the value into any artifact, report, ticket, chat, tool output, or session logs.
 - `security.auth`: Authentication, session, and authorization patterns are consistent and explicit. Evidence: auth code paths, cookie or token settings, and protected-route checks. Fail on missing checks, insecure defaults, or contradictory patterns.
 - `security.input`: User input is validated or encoded at trust boundaries, and error responses do not leak internals. Evidence: validation and encoding points. Fail on an unvalidated trust boundary or leaked stack trace.
 - `security.dependencies`: Dependency sources, pins, and update policies are reviewed; no dependency comes from an untrusted registry or an unreviewed branch or URL. Evidence: manifests, lockfile resolved sources, registry config, and update automation. Fail on an unreviewed source or abandoned pin with no update path. Not applicable only when the project has no dependencies.
