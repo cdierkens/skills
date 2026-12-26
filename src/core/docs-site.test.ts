@@ -261,7 +261,7 @@ describe("docs site", () => {
       },
       {
         description:
-          "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
+          "Eight-stage SDLC stages, periodic architecture audits, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
         file: "workflow.html",
       },
       {

@@ -33,7 +33,7 @@ function pageDescription(route: SiteRouteValue): string {
     Privacy: () => "How the Dierkens Agent Skills docs site handles analytics, links, and privacy choices.",
     Reference: () => "CLI and direct install commands, bucket layout, and links to planning, SDLC, ADR, measurement, eval, risk, and release docs.",
     Skills: () => "Generated catalog of shipped skills grouped by bucket with invocation mode and source links.",
-    Workflow: () => "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
+    Workflow: () => "Eight-stage SDLC stages, periodic architecture audits, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
   });
 }
 

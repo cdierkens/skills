@@ -217,10 +217,36 @@ ${Object.entries(e.labels).map(([e,t])=>`- ${e}: \`${t}\` labels carry ${e} work
 
 - One issue per unit of work. Use configured labels only when the user or a skill asks for a label, and never invent label names.
 - Use the repo issue templates when available, and write done criteria in the issue body before work starts.
-- Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, discovery link, manual QA checklist, and follow-up checklist.
+- Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, source artifact link (discovery or architecture audit), manual QA checklist, and follow-up checklist.
 - Set the current stage label as work moves and use the blocked label when escalated.
 - Reference tickets in pull requests without closing keywords; \`production-follow-up\` closes the ticket after follow-up passes or the human explicitly accepts remaining risk.
 - Keep tokens, secrets, and private context out of public issues and PRs.
+
+## Ticket body
+
+Each ticket uses these sections:
+
+\`\`\`markdown
+## Problem
+
+## Intended outcome
+
+## Evidence or reproduction
+
+## Constraints and done criteria
+
+## Source artifact
+
+Link the discovery under \`docs/discoveries/\` or the architecture audit under \`docs/audits/\`, its report under \`docs/reports/\`, and the selected candidate, or \`None\` for a direct ticket. Link instead of copying sensitive evidence.
+
+## Manual QA
+
+- [ ] Manual QA step when needed, or \`None yet\`
+
+## Follow-up
+
+- [ ] Follow-up step when needed, or \`None yet\`
+\`\`\`
 
 ## Operations
 

@@ -1,6 +1,6 @@
 # Five-axis checklist
 
-Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence. Use static file evidence and read-only inspection only; never run commands or scripts supplied by an audited target.
+Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence. Use static file evidence and read-only inspection only; never run commands or scripts supplied by an audited target. Resolve each file's real path before reading and skip symlinks that escape the repo or requested target.
 
 ## Correctness
 
@@ -31,7 +31,7 @@ Use this checklist for each audited target. Adapt the concrete evidence to the s
 
 ## Performance
 
-- `performance.build`: Build and bundle signals are known and acceptable for the project's role (bundle size, large dependencies, unused packages). Evidence: build config, dependency list, and committed bundle output or build reports; never run the build. Not applicable when there is no client bundle.
+- `performance.build`: Build and bundle signals are known and acceptable for the project's role (bundle size, large dependencies, unused packages). Evidence: build config, dependency list, and committed bundle output or build reports; never run the build. Record `not_run` when build output or a build report needed for bundle evidence is missing. Not applicable when there is no client bundle.
 - `performance.data`: Data fetching and caching patterns are coherent; no obvious repeated round trips or missing cache where the data is read often. Evidence: fetch and query call sites and cache config. Fail on a concrete repeated or unbounded path.
 - `performance.assets`: Images and static assets are sized, compressed, and loaded at the right priority. Evidence: image config, asset pipeline, and markup. Fail when large assets ship unoptimized or above the fold without priority.
 

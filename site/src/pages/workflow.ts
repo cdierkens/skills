@@ -128,7 +128,10 @@ export function WorkflowPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("Across every stage"),
       h.p(
-        "Adversarial checks run at plan, spec, review/diff, and release readiness. Each returns pass, revise, or blocked plus confidence with tested evidence, risks, missing audits, and what would raise confidence. Pass with confidence at or above threshold (default 80) allows automatic progression. Revise loops automatically up to 3 fix-and-check rounds. Blocked checks, low confidence, missing audits, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
+        "Periodic architecture audits run audit-architecture beside the stage chain: static read-only evidence across correctness, readability, architecture, security, and performance, cross-project comparison, a fresh challenge check, and a human-selected improvement backlog that becomes backlog tickets only after selection.",
+      ),
+      h.p(
+        "Adversarial checks run at plan, spec, review/diff, release readiness, and periodic architecture audits. Each returns pass, revise, or blocked plus confidence with tested evidence, risks, missing audits, and what would raise confidence. Pass with confidence at or above threshold (default 80) allows automatic progression. Revise loops automatically up to 3 fix-and-check rounds. Blocked checks, low confidence, missing audits, and product, scope, behavior, or hard-to-reverse decisions escalate to the human.",
       ),
       h.p(
         "Every human gate and escalation leads with a self-contained, one-screen decision overview: the situation, what the artifact does with named causes and decisions, the tradeoffs and risks, the recommendation and options with their costs, what the check covered, an explicit read-depth line saying whether at-a-glance is enough or which sections to open, the consequences, and artifact-first links, ending with the exact question and reply choices.",
