@@ -1,5 +1,7 @@
 import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
+import { writeTextFileSafely } from "./atomic-write";
+import { resolvePathWithSymlinks } from "./canonical-path";
 import { AgentsPointerError, TrackerConfigError } from "./errors";
 import { readOptionalTrackerConfigFile, trackerConfigPath } from "./tracker";
 
@@ -89,12 +91,26 @@ export function writeAgentsPointerFile(options: {
       );
     }
 
-    const targetPath = yield* agentsFilePath(root);
+    const rootReal = yield* fs.realPath(root);
+    const targetPath = path.join(root, "AGENTS.md");
+    const realTargetPath = path.join(rootReal, "AGENTS.md");
+    const resolved = yield* resolvePathWithSymlinks(
+      rootReal,
+      "AGENTS.md",
+      true,
+    );
+    if (resolved.issue !== null || resolved.path !== realTargetPath) {
+      return yield* Effect.fail(
+        new AgentsPointerError({
+          message: `AGENTS.md resolves outside its expected path at ${realTargetPath}`,
+        }),
+      );
+    }
     const exists = yield* fs.exists(targetPath);
     const raw = exists ? yield* fs.readFileString(targetPath) : undefined;
     const merged = mergeAgentsPointer(raw);
     if (merged.action !== "unchanged") {
-      yield* fs.writeFileString(targetPath, merged.content);
+      yield* writeTextFileSafely(fs, path, targetPath, merged.content);
     }
     return {
       action: merged.action,

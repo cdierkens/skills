@@ -114,6 +114,23 @@ describe("AGENTS.md pointer", () => {
     }),
   );
 
+  it.effect("rejects a symlinked AGENTS.md without writing through it", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      yield* live(writeTrackerConfigFile({ root }));
+      const outsideRoot = tempRoot();
+      const outsideFile = join(outsideRoot, "outside.md");
+      writeFileSync(outsideFile, "outside content\n", "utf8");
+      symlinkSync(outsideFile, join(root, "AGENTS.md"));
+
+      const error = yield* Effect.flip(
+        live(writeAgentsPointerFile({ root })),
+      );
+      expect(error.message).toContain("AGENTS.md resolves outside its expected path");
+      expect(readFileSync(outsideFile, "utf8")).toBe("outside content\n");
+    }),
+  );
+
   it.effect("writes the pointer once and preserves existing instructions", () =>
     Effect.gen(function* () {
       const root = tempRoot();

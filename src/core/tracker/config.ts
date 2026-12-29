@@ -1,6 +1,7 @@
-import { Effect, FileSystem, Path, type PlatformError, Random, Result, Schema } from "effect";
+import { Effect, FileSystem, Path, type PlatformError, Schema } from "effect";
 import { parseDocument, stringify } from "yaml";
 
+import { writeTextFileSafely } from "../atomic-write";
 import { resolvePathWithSymlinks } from "../canonical-path";
 import { errorMessage, firstLine, TrackerConfigError } from "../errors";
 
@@ -310,55 +311,48 @@ export function trackerConfigPath(
   });
 }
 
-const writeFileSafely = (
-  fs: FileSystem.FileSystem,
-  path: Path.Path,
-  destination: string,
-  content: string,
-): Effect.Effect<void, PlatformError.PlatformError | TrackerConfigError> =>
-  Effect.gen(function* () {
-    const parent = path.dirname(destination);
-    yield* fs.makeDirectory(parent, { recursive: true });
-    for (let attempt = 0; attempt < 10; attempt += 1) {
-      const left = yield* Random.nextInt;
-      const right = yield* Random.nextInt;
-      const temporaryPath = path.join(
-        parent,
-        `.issue-tracker-${left.toString(36)}-${right.toString(36)}.tmp`,
-      );
-      const written = yield* Effect.result(
-        Effect.scoped(
-          Effect.gen(function* () {
-            const file = yield* fs.open(temporaryPath, {
-              flag: "wx",
-              mode: 0o644,
-              noFollow: true,
-            });
-            yield* file.writeAll(new TextEncoder().encode(content));
-          }),
-        ),
-      );
-      if (Result.isFailure(written)) {
-        if (written.failure.reason._tag === "AlreadyExists") {
-          continue;
-        }
-        return yield* Effect.fail(written.failure);
-      }
-      const renamed = yield* Effect.result(
-        fs.rename(temporaryPath, destination),
-      );
-      if (Result.isFailure(renamed)) {
-        yield* fs.remove(temporaryPath);
-        return yield* Effect.fail(renamed.failure);
-      }
-      return;
+const insertMissingLabelLines = (
+  frontmatter: string,
+  missingKeys: readonly string[],
+  values: Readonly<Record<string, string>>,
+): string => {
+  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const lines = frontmatter.split(/\r?\n/);
+  const index = lines.findIndex((line) => /^[ \t]*labels\s*:/.test(line));
+  if (index === -1) return frontmatter;
+  const line = lines[index] ?? "";
+  const colon = line.indexOf(":");
+  const after = line.slice(colon + 1);
+  const flowOpen = after.indexOf("{");
+  const flowClose = after.lastIndexOf("}");
+  if (flowOpen !== -1 && flowClose !== -1) {
+    const inner = after.slice(flowOpen + 1, flowClose).trim();
+    const additions = missingKeys
+      .map((key) => `${key}: ${values[key] ?? ""}`)
+      .join(", ");
+    const nextInner = inner.length === 0 ? additions : `${inner}, ${additions}`;
+    lines[index] = `${line.slice(0, colon + 1)}${after.slice(0, flowOpen + 1)}${nextInner}${after.slice(flowClose)}`;
+    return lines.join(eol);
+  }
+  const labelIndent = /^[ \t]*/.exec(line)?.[0] ?? "";
+  let childIndent = `${labelIndent}  `;
+  let end = index + 1;
+  for (let cursor = index + 1; cursor < lines.length; cursor += 1) {
+    const current = lines[cursor] ?? "";
+    if (current.trim() === "---") break;
+    if (current.trim() === "") {
+      end = cursor + 1;
+      continue;
     }
-    return yield* Effect.fail(
-      new TrackerConfigError({
-        message: "could not create a unique temporary file for the tracker config",
-      }),
-    );
-  });
+    const currentIndent = /^[ \t]*/.exec(current)?.[0] ?? "";
+    if (currentIndent.length <= labelIndent.length) break;
+    childIndent = currentIndent;
+    end = cursor + 1;
+  }
+  const inserted = missingKeys.map((key) => `${childIndent}${key}: ${values[key] ?? ""}`);
+  lines.splice(end, 0, ...inserted);
+  return lines.join(eol);
+};
 
 export function writeTrackerConfigFile(options: {
   config?: TrackerConfig;
@@ -378,7 +372,7 @@ export function writeTrackerConfigFile(options: {
     );
     const exists = yield* fs.exists(realPath);
     const writeSafely = (content: string) =>
-      writeFileSafely(fs, path, realPath, content);
+      writeTextFileSafely(fs, path, realPath, content);
     if (options.update === true) {
       if (!exists) {
         return yield* Effect.fail(
@@ -403,30 +397,17 @@ export function writeTrackerConfigFile(options: {
       let frontmatter = rawFrontmatter[0].trimEnd();
       let updatedConfig: TrackerConfig = config;
       if (missingKeys.length > 0) {
-        const yamlText = rawFrontmatter[0]
-          .replace(/^---\r?\n/, "")
-          .replace(/\r?\n---(?:\r?\n)?$/, "");
-        const document = parseDocument(yamlText, {
-          strict: true,
-          uniqueKeys: true,
-        });
-        if (document.errors.length > 0) {
-          return yield* Effect.fail(
-            new TrackerConfigError({
-              message: `invalid tracker config at ${expectedPath}`,
-            }),
-          );
-        }
         const mergedLabels: Record<string, string> = { ...config.labels };
         for (const key of missingKeys) {
           const value = defaultGitHubTrackerConfig.labels[key];
-          if (value !== undefined) {
-            mergedLabels[key] = value;
-            document.setIn(["labels", key], value);
-          }
+          if (value !== undefined) mergedLabels[key] = value;
         }
         updatedConfig = { ...config, labels: mergedLabels };
-        frontmatter = `---\n${document.toString().trimEnd()}\n---`;
+        frontmatter = insertMissingLabelLines(
+          frontmatter,
+          missingKeys,
+          defaultGitHubTrackerConfig.labels,
+        );
       }
       const rendered = renderTrackerConfigMarkdown(updatedConfig);
       const renderedFrontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(
@@ -439,10 +420,12 @@ export function writeTrackerConfigFile(options: {
           }),
         );
       }
+      const eol = raw.includes("\r\n") ? "\r\n" : "\n";
       const body = rendered
         .slice(renderedFrontmatter[0].length)
-        .replace(/^\r?\n/, "");
-      const merged = `${frontmatter}\n\n${body}`;
+        .replace(/^\r?\n/, "")
+        .replace(/\r?\n/g, eol);
+      const merged = `${frontmatter}${eol}${eol}${body}`;
       yield* writeSafely(merged);
       return { config: updatedConfig, created: false, path: expectedPath };
     }

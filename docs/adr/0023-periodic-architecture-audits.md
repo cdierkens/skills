@@ -1,6 +1,6 @@
 # 0023 Periodic architecture audits
 
-Status: accepted
+Status: superseded in part by [0024](0024-harden-audit-git-inspection.md)
 Date: 2026-12-25
 Supersedes in part: [0019](0019-personal-sdlc-with-grilling-lenses-and-confidence.md)
 

@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -238,6 +238,40 @@ describe("tracker config", () => {
       expect(content).toContain("## Ticket body");
       expect(content).toContain("## Source artifact");
       expect(missingTicketBodySections(content)).toEqual([]);
+    }),
+  );
+
+  it.effect("preserves flow-style labels, CRLF, and inline comments on update", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      const configPath = join(root, "docs", "agents", "issue-tracker.md");
+      const flow = `---\ncli: gh\nlabels: {bug: custom-bug, blocked: blocked} # inline\nminVersion: 2.72.0\nprovider: github\nschemaVersion: 1\n---\n\n# Issue Tracker\n\nOld body.\n`;
+      writeFileSync(configPath, flow, "utf8");
+      yield* live(writeTrackerConfigFile({ root, update: true }));
+      const updatedFlow = readFileSync(configPath, "utf8");
+      expect(updatedFlow).toContain("labels: {bug: custom-bug, blocked: blocked");
+      expect(updatedFlow).toContain("stage-plan: stage:plan");
+      expect(updatedFlow).toContain("# inline");
+
+      const crlf = `---\r\ncli: gh\r\nlabels:\r\n  bug: custom-bug\r\n  blocked: blocked\r\nminVersion: 2.72.0\r\nprovider: github\r\nschemaVersion: 1\r\n---\r\n\r\n# Issue Tracker\r\n\r\nOld body.\r\n`;
+      writeFileSync(configPath, crlf, "utf8");
+      yield* live(writeTrackerConfigFile({ root, update: true }));
+      const updatedCrlf = readFileSync(configPath, "utf8");
+      expect(updatedCrlf).toContain("\r\n");
+      expect(updatedCrlf.replace(/\r\n/g, "")).not.toContain("\n");
+      expect(updatedCrlf).toContain("bug: custom-bug");
+      expect(updatedCrlf).toContain("stage-plan: stage:plan");
+    }),
+  );
+
+  it.effect("preserves an existing tracker config file mode when replacing it", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      const first = yield* live(writeTrackerConfigFile({ root }));
+      chmodSync(first.path, 0o600);
+      yield* live(writeTrackerConfigFile({ force: true, root }));
+      expect(statSync(first.path).mode & 0o777).toBe(0o600);
     }),
   );
 

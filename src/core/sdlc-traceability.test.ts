@@ -872,6 +872,7 @@ describe("SDLC traceability matrix", () => {
       "skills/sdlc/audit-architecture/references/five-axis-checklist.md",
       challengeSkill,
       "skills/sdlc/challenge-artifact/references/audit.md",
+      "docs/adr/0024-harden-audit-git-inspection.md",
     ];
     for (const file of consumers) {
       const content = read(file);

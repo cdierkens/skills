@@ -11,7 +11,7 @@ This records how the `audit-architecture` skill was proven before a full SDLC. I
 
 - Skill: `skills/sdlc/audit-architecture/SKILL.md`, `references/five-axis-checklist.md`, `references/rationalizations.md`.
 - Checker contract: `skills/sdlc/challenge-artifact/references/audit.md` and the audit section in `skills/sdlc/challenge-artifact/SKILL.md`.
-- Shared contracts: `docs/agents/issue-tracker.md`, `src/core/tracker/config.ts`, `setup-repo` refresh via `init-tracker.mjs --update`, `ensure-labels.mjs` completeness reporting, `write-plan` audit-source checks, `production-follow-up` source report linking, `docs/SDLC.md`, and ADR 0023.
+- Shared contracts: `docs/agents/issue-tracker.md`, `src/core/tracker/config.ts`, `setup-repo` refresh via `init-tracker.mjs --update`, `ensure-labels.mjs` completeness reporting, `write-plan` audit-source checks, `production-follow-up` source report linking, `docs/SDLC.md`, and ADR 0024 (superseding the hardened git rule in ADR 0023).
 - Evals: 34 scenarios and 34 fixture descriptions under `evals/audit-architecture/`.
 - Final semantic audit report: `docs/reports/audit-skills-audit-architecture.report.json` (`pass`/`proceed`, 21/21 checks, uncalibrated confidence).
 
@@ -26,7 +26,7 @@ This records how the `audit-architecture` skill was proven before a full SDLC. I
 - `pnpm dev validate` with 16 shipped skills, 0 drafts, 4 deprecated.
 - Catalog freshness and generated-tree cleanliness.
 
-Added regression coverage includes tracker config ticket-body parsing for all seven headings, prose and `###` negative cases, read and write symlink containment (existing file, dangling link, parent directory, in-repo redirect), `--update` preserving custom labels and frontmatter while adding missing required keys and ticket body, the `ensure-labels` CLI through a symlinked skill directory, five-axis check-id set equality between the checklist and challenge reference, and a canonical-safety-rule consistency test across producer, checklist, challenge skill, audit reference, and ADR 0023.
+Added regression coverage includes tracker config ticket-body parsing for all seven headings, prose and `###` negative cases, read and write symlink containment (existing file, dangling link, parent directory, in-repo redirect), `--update` preserving custom labels and frontmatter while adding missing required keys and ticket body, the `ensure-labels` CLI through a symlinked skill directory, five-axis check-id set equality between the checklist and challenge reference, and a canonical-safety-rule consistency test across producer, checklist, challenge skill, audit reference, and ADR 0024 (superseding the hardened git rule in ADR 0023).
 
 ## Fresh semantic audit and multi-lens review
 
