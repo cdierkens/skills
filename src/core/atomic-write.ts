@@ -9,7 +9,7 @@ export const writeTextFileSafely = (
   Effect.gen(function* () {
     const parent = path.dirname(destination);
     yield* fs.makeDirectory(parent, { recursive: true });
-    const existing = yield* Effect.result(fs.stat(destination));
+    const existing = yield* Effect.result(fs.lstat(destination));
     const mode =
       Result.isSuccess(existing) && existing.success.type === "File"
         ? existing.success.mode & 0o777
@@ -23,22 +23,34 @@ export const writeTextFileSafely = (
         parent,
         `.${base}.${left.toString(36)}-${right.toString(36)}.tmp`,
       );
-      const written = yield* Effect.result(
-        Effect.scoped(
-          Effect.gen(function* () {
-            const file = yield* fs.open(temporaryPath, {
+      const written = yield* Effect.scoped(
+        Effect.gen(function* () {
+          const opened = yield* Effect.result(
+            fs.open(temporaryPath, {
               flag: "wx",
               mode,
               noFollow: true,
-            });
-            yield* file.writeAll(new TextEncoder().encode(content));
-          }),
-        ),
+            }),
+          );
+          if (Result.isFailure(opened)) {
+            return { error: opened.failure, kind: "open-failed" as const };
+          }
+          const writeResult = yield* Effect.result(
+            opened.success.writeAll(new TextEncoder().encode(content)),
+          );
+          if (Result.isFailure(writeResult)) {
+            return { error: writeResult.failure, kind: "write-failed" as const };
+          }
+          return { kind: "ok" as const };
+        }),
       );
-      if (Result.isFailure(written)) {
-        if (written.failure.reason._tag === "AlreadyExists") continue;
+      if (written.kind === "open-failed") {
+        if (written.error.reason._tag === "AlreadyExists") continue;
+        return yield* Effect.fail(written.error);
+      }
+      if (written.kind === "write-failed") {
         yield* Effect.result(fs.remove(temporaryPath));
-        return yield* Effect.fail(written.failure);
+        return yield* Effect.fail(written.error);
       }
       const renamed = yield* Effect.result(
         fs.rename(temporaryPath, destination),
