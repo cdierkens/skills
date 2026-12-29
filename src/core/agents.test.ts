@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -96,6 +96,21 @@ describe("AGENTS.md pointer", () => {
         live(writeAgentsPointerFile({ root })),
       );
       expect(error.message).toContain("missing tracker config");
+    }),
+  );
+
+  it.effect("rejects a redirected tracker config instead of treating it as missing", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      symlinkSync(
+        "../missing.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const error = yield* Effect.flip(
+        live(writeAgentsPointerFile({ root })),
+      );
+      expect(error.message).toContain("resolves outside its expected path");
     }),
   );
 

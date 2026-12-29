@@ -177,4 +177,40 @@ describe("validateRepo", () => {
       expect(result.issues.some((issue) => issue.message.includes("no matching source"))).toBe(true);
     }),
   );
+
+  it.effect("validates scenario fixture paths and existence", () =>
+    Effect.gen(function* () {
+      const root = validRepo();
+      const scenarioPath = join(root, "evals", "demo-skill", "scenarios.json");
+      const writeFixtureScenarios = (fixture: string) => {
+        const scenarios = [1, 2, 3].map((index) => ({
+          ...(index === 1 ? { fixture } : {}),
+          id: `scenario-${String(index)}`,
+          prompt: "Do the thing.",
+          rubric: [{ description: "Task completed.", id: "done" }],
+          skill: "demo-skill",
+          tags: ["test"],
+          title: `Scenario ${String(index)}`,
+        }));
+        writeFileSync(
+          scenarioPath,
+          JSON.stringify({ scenarios, schemaVersion: 1, skill: "demo-skill" }, null, 2),
+          "utf8",
+        );
+      };
+
+      writeFixtureScenarios("evals/demo-skill/fixtures/missing.md");
+      let result = yield* live(validateRepo(root));
+      expect(result.issues.some((issue) => issue.message.includes("does not exist"))).toBe(true);
+
+      writeFile(root, "evals/demo-skill/fixtures/exists.md", "fixture\n");
+      writeFixtureScenarios("evals/demo-skill/fixtures/exists.md");
+      result = yield* live(validateRepo(root));
+      expect(result.issues).toEqual([]);
+
+      writeFixtureScenarios("../outside.md");
+      result = yield* live(validateRepo(root));
+      expect(result.issues.some((issue) => issue.message.includes("must stay inside"))).toBe(true);
+    }),
+  );
 });

@@ -285,6 +285,7 @@ function validateScenarios(options: {
       );
     }
     const seenScenarioIds = new Set<string>();
+    const fixturesRoot = path.join(root, "evals", skillId, "fixtures");
     for (const scenario of decoded.value.scenarios) {
       if (seenScenarioIds.has(scenario.id)) {
         addIssue(evalRel, `duplicate scenario id "${scenario.id}"`);
@@ -314,6 +315,41 @@ function validateScenarios(options: {
           );
         }
         rubricIds.add(item.id);
+      }
+      if (scenario.fixture !== undefined) {
+        const fixtureFull = path.resolve(root, scenario.fixture);
+        const relativeToFixtures = path.relative(fixturesRoot, fixtureFull);
+        if (
+          path.isAbsolute(scenario.fixture) ||
+          scenario.fixture.includes("\\") ||
+          relativeToFixtures === "" ||
+          relativeToFixtures.startsWith("..") ||
+          path.isAbsolute(relativeToFixtures)
+        ) {
+          addIssue(
+            evalRel,
+            `scenario "${scenario.id}" fixture "${scenario.fixture}" must stay inside evals/${skillId}/fixtures`,
+          );
+        } else {
+          const fixtureExists = yield* fs.exists(fixtureFull);
+          if (!fixtureExists) {
+            addIssue(
+              evalRel,
+              `scenario "${scenario.id}" fixture "${scenario.fixture}" does not exist`,
+            );
+          } else {
+            const fixtureStat = yield* fs.stat(fixtureFull);
+            if (
+              fixtureStat.type !== "File" &&
+              fixtureStat.type !== "Directory"
+            ) {
+              addIssue(
+                evalRel,
+                `scenario "${scenario.id}" fixture "${scenario.fixture}" is not a file or directory`,
+              );
+            }
+          }
+        }
       }
     }
   });

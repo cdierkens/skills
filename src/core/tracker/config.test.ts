@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -9,6 +9,7 @@ import {
   defaultGitHubTrackerConfig,
   missingTicketBodySections,
   parseTrackerConfigMarkdown,
+  readOptionalTrackerConfigFile,
   readTrackerConfigFile,
   renderTrackerConfigMarkdown,
   trackerConfigPath,
@@ -160,6 +161,10 @@ describe("tracker config", () => {
       );
       const readError = yield* Effect.flip(live(readTrackerConfigFile(root)));
       expect(readError.message).toContain("resolves outside its expected path");
+      const optionalError = yield* Effect.flip(
+        live(readOptionalTrackerConfigFile(root)),
+      );
+      expect(optionalError.message).toContain("resolves outside its expected path");
       const writeError = yield* Effect.flip(
         live(writeTrackerConfigFile({ force: true, root })),
       );
@@ -210,7 +215,7 @@ describe("tracker config", () => {
     Effect.gen(function* () {
       const root = tempRoot();
       mkdirSync(join(root, "docs", "agents"), { recursive: true });
-      const custom = `---\ncli: gh\nlabels:\n  bug: custom-bug\n  blocked: blocked\nminVersion: 2.72.0\nprovider: github\nschemaVersion: 1\ncustomField: keep-me\n---\n\n# Issue Tracker\n\nOld body without ticket contract.\n`;
+      const custom = `---\ncli: gh\n# keep this comment\nlabels:\n  bug: custom-bug\n  blocked: blocked\nminVersion: 2.72.0\nprovider: github\nschemaVersion: 1\ncustomField: keep-me\n---\n\n# Issue Tracker\n\nOld body without ticket contract.\n`;
       writeFileSync(
         join(root, "docs", "agents", "issue-tracker.md"),
         custom,
@@ -227,11 +232,35 @@ describe("tracker config", () => {
       );
       expect(content).toContain("bug: custom-bug");
       expect(content).toContain("customField: keep-me");
+      expect(content).toContain("# keep this comment");
       expect(content).toContain("stage-plan: stage:plan");
       expect(updated.config.labels["stage-plan"]).toBe("stage:plan");
       expect(content).toContain("## Ticket body");
       expect(content).toContain("## Source artifact");
       expect(missingTicketBodySections(content)).toEqual([]);
+    }),
+  );
+
+  it.effect("leaves pre-existing temp paths untouched when writing the tracker config", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      const agentsDir = join(root, "docs", "agents");
+      mkdirSync(agentsDir, { recursive: true });
+      const existingNext = join(agentsDir, "issue-tracker.md.next");
+      writeFileSync(existingNext, "pre-existing\n", "utf8");
+      yield* live(writeTrackerConfigFile({ root }));
+      expect(readFileSync(existingNext, "utf8")).toBe("pre-existing\n");
+
+      const root2 = tempRoot();
+      const agentsDir2 = join(root2, "docs", "agents");
+      mkdirSync(agentsDir2, { recursive: true });
+      const privateFile = join(root2, "private.md");
+      writeFileSync(privateFile, "private\n", "utf8");
+      const symlinkNext = join(agentsDir2, "issue-tracker.md.next");
+      symlinkSync(privateFile, symlinkNext);
+      yield* live(writeTrackerConfigFile({ root: root2 }));
+      expect(lstatSync(symlinkNext).isSymbolicLink()).toBe(true);
+      expect(readFileSync(privateFile, "utf8")).toBe("private\n");
     }),
   );
 

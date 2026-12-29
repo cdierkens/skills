@@ -1,7 +1,7 @@
 import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
-import { AgentsPointerError } from "./errors";
-import { trackerConfigPath } from "./tracker";
+import { AgentsPointerError, TrackerConfigError } from "./errors";
+import { readOptionalTrackerConfigFile, trackerConfigPath } from "./tracker";
 
 export const agentsPointerHeading = "## Agent skills";
 export const agentsPointerTarget = "docs/agents/issue-tracker.md";
@@ -72,7 +72,7 @@ export function writeAgentsPointerFile(options: {
   root: string;
 }): Effect.Effect<
   { action: AgentsPointerAction; path: string; pointer: string },
-  AgentsPointerError | PlatformError.PlatformError,
+  AgentsPointerError | PlatformError.PlatformError | TrackerConfigError,
   FileSystem.FileSystem | Path.Path
 > {
   return Effect.gen(function* () {
@@ -80,8 +80,8 @@ export function writeAgentsPointerFile(options: {
     const path = yield* Path.Path;
     const root = path.resolve(options.root);
     const trackerPath = yield* trackerConfigPath(root);
-    const trackerExists = yield* fs.exists(trackerPath);
-    if (!trackerExists) {
+    const trackerConfig = yield* readOptionalTrackerConfigFile(root);
+    if (trackerConfig === null) {
       return yield* Effect.fail(
         new AgentsPointerError({
           message: `missing tracker config at ${trackerPath}; run init-tracker.mjs first`,

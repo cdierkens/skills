@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Path, type PlatformError, Schema } from "effect";
+import { Effect, FileSystem, Path, type PlatformError, Random, Result, Schema } from "effect";
 import { parseDocument, stringify } from "yaml";
 
 import { resolvePathWithSymlinks } from "../canonical-path";
@@ -13,6 +13,17 @@ export const TrackerConfigSchema = Schema.Struct({
 });
 
 export type TrackerConfig = typeof TrackerConfigSchema.Type;
+
+export const requiredLabelKinds = [
+  "blocked",
+  "stage-follow-up",
+  "stage-implement",
+  "stage-plan",
+  "stage-release",
+  "stage-review",
+  "stage-spec",
+  "stage-validate",
+] as const;
 
 export const defaultGitHubTrackerConfig: TrackerConfig = {
   cli: "gh",
@@ -110,6 +121,23 @@ const inspectTrackerConfigPath = (
     }
     return { expectedPath, realPath, rootReal };
   });
+
+export function readOptionalTrackerConfigFile(
+  repoRoot: string,
+): Effect.Effect<
+  null | TrackerConfig,
+  PlatformError.PlatformError | TrackerConfigError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const { realPath } = yield* inspectTrackerConfigPath(repoRoot);
+    const exists = yield* fs.exists(realPath);
+    if (!exists) return null;
+    const raw = yield* fs.readFileString(realPath);
+    return yield* parseTrackerConfigMarkdown(raw);
+  });
+}
 
 export function readTrackerConfigDocument(
   repoRoot: string,
@@ -282,6 +310,56 @@ export function trackerConfigPath(
   });
 }
 
+const writeFileSafely = (
+  fs: FileSystem.FileSystem,
+  path: Path.Path,
+  destination: string,
+  content: string,
+): Effect.Effect<void, PlatformError.PlatformError | TrackerConfigError> =>
+  Effect.gen(function* () {
+    const parent = path.dirname(destination);
+    yield* fs.makeDirectory(parent, { recursive: true });
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const left = yield* Random.nextInt;
+      const right = yield* Random.nextInt;
+      const temporaryPath = path.join(
+        parent,
+        `.issue-tracker-${left.toString(36)}-${right.toString(36)}.tmp`,
+      );
+      const written = yield* Effect.result(
+        Effect.scoped(
+          Effect.gen(function* () {
+            const file = yield* fs.open(temporaryPath, {
+              flag: "wx",
+              mode: 0o644,
+              noFollow: true,
+            });
+            yield* file.writeAll(new TextEncoder().encode(content));
+          }),
+        ),
+      );
+      if (Result.isFailure(written)) {
+        if (written.failure.reason._tag === "AlreadyExists") {
+          continue;
+        }
+        return yield* Effect.fail(written.failure);
+      }
+      const renamed = yield* Effect.result(
+        fs.rename(temporaryPath, destination),
+      );
+      if (Result.isFailure(renamed)) {
+        yield* fs.remove(temporaryPath);
+        return yield* Effect.fail(renamed.failure);
+      }
+      return;
+    }
+    return yield* Effect.fail(
+      new TrackerConfigError({
+        message: "could not create a unique temporary file for the tracker config",
+      }),
+    );
+  });
+
 export function writeTrackerConfigFile(options: {
   config?: TrackerConfig;
   force?: boolean;
@@ -300,17 +378,7 @@ export function writeTrackerConfigFile(options: {
     );
     const exists = yield* fs.exists(realPath);
     const writeSafely = (content: string) =>
-      Effect.gen(function* () {
-        const parent = path.dirname(realPath);
-        yield* fs.makeDirectory(parent, { recursive: true });
-        const temporaryPath = `${realPath}.next`;
-        const temporaryExists = yield* fs.exists(temporaryPath);
-        if (temporaryExists) {
-          yield* fs.remove(temporaryPath);
-        }
-        yield* fs.writeFileString(temporaryPath, content, { flag: "wx" });
-        yield* fs.rename(temporaryPath, realPath);
-      });
+      writeFileSafely(fs, path, realPath, content);
     if (options.update === true) {
       if (!exists) {
         return yield* Effect.fail(
@@ -329,17 +397,7 @@ export function writeTrackerConfigFile(options: {
           }),
         );
       }
-      const requiredKeys = [
-        "blocked",
-        "stage-follow-up",
-        "stage-implement",
-        "stage-plan",
-        "stage-release",
-        "stage-review",
-        "stage-spec",
-        "stage-validate",
-      ] as const;
-      const missingKeys = requiredKeys.filter(
+      const missingKeys = requiredLabelKinds.filter(
         (key) => (config.labels[key]?.trim() ?? "") === "",
       );
       let frontmatter = rawFrontmatter[0].trimEnd();
@@ -368,7 +426,7 @@ export function writeTrackerConfigFile(options: {
           }
         }
         updatedConfig = { ...config, labels: mergedLabels };
-        frontmatter = `---\n${stringify(document.toJS()).trimEnd()}\n---`;
+        frontmatter = `---\n${document.toString().trimEnd()}\n---`;
       }
       const rendered = renderTrackerConfigMarkdown(updatedConfig);
       const renderedFrontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(

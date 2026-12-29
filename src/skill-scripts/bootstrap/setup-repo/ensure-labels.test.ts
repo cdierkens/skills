@@ -126,11 +126,33 @@ describe("ensureLabels", () => {
       const result = yield* live(ensureLabels({ apply: true, root, run }));
       expect(result.applied).toBe(true);
       expect(result.ok).toBe(true);
+      expect(result.existing.length).toBeGreaterThan(0);
+      expect(result.existing).toContain("blocked");
       expect(result.created).toEqual([]);
       expect(result.missing).toEqual([]);
       expect(result.missingConfigKeys).toEqual([]);
       expect(result.missingConfigSections).toEqual([]);
       expect(calls.some((args) => args[1] === "create")).toBe(false);
+    }),
+  );
+
+  it.effect("apply creates missing labels and reports created names", () =>
+    Effect.gen(function* () {
+      const root = tempRepo(renderTrackerConfigMarkdown());
+      const { calls, run } = fakeGh(defaultGitHubTrackerConfig, {
+        existing: false,
+      });
+      const result = yield* live(ensureLabels({ apply: true, root, run }));
+      const expectedNames = requiredLabelsForConfig(defaultGitHubTrackerConfig).map(
+        (label) => label.name,
+      );
+      expect(result.applied).toBe(true);
+      expect(result.ok).toBe(true);
+      expect(result.existing).toEqual([]);
+      expect(result.created).toEqual(expectedNames);
+      const createCalls = calls.filter((args) => args[0] === "label" && args[1] === "create");
+      expect(createCalls).toHaveLength(expectedNames.length);
+      expect(createCalls.map((args) => args[2])).toEqual(expectedNames);
     }),
   );
 

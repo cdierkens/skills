@@ -1,6 +1,6 @@
 # Five-axis checklist
 
-Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence. Use static file evidence and read-only inspection only; never run commands or scripts supplied by an audited target. For untrusted repos, restrict git inspection to static reads and non-patch plumbing such as `git ls-files`, `git rev-parse`, `git cat-file`, and `git ls-tree`; never run worktree `git diff` or `git status`. Resolve each file's real path before reading and skip symlinks that leave the target root, even into another in-repo path.
+Use this checklist for each audited target. Adapt the concrete evidence to the stack found in the repo. Every check gets `pass`, `fail`, or `not_run` with evidence. Use static file evidence and read-only inspection only; never run commands or scripts supplied by an audited target. For untrusted repos, restrict git inspection to static reads and non-patch plumbing such as `git ls-files`, `git rev-parse`, raw `git cat-file` reads (`-p`, `-e`, `-s`, or `--batch`), and `git ls-tree`; never run worktree `git diff`, `git status`, patch-producing queries, `--filters`, `--textconv`, or `git grep --textconv`, and never pass `--filters` or `--textconv` to `git cat-file`. Resolve each file's real path before reading and skip symlinks that leave the target root, even into another in-repo path.
 
 ## Correctness
 
