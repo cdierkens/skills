@@ -8,6 +8,7 @@ interface ParsedArgs {
   force: boolean;
   help: boolean;
   root: string | undefined;
+  update: boolean;
 }
 
 function parseArgs(argv: readonly string[]): Effect.Effect<ParsedArgs, CliError> {
@@ -15,6 +16,7 @@ function parseArgs(argv: readonly string[]): Effect.Effect<ParsedArgs, CliError>
     let root: string | undefined;
     let force = false;
     let help = false;
+    let update = false;
     for (let index = 0; index < argv.length; index += 1) {
       const arg = argv[index] ?? "";
       if (arg === "--root") {
@@ -30,6 +32,8 @@ function parseArgs(argv: readonly string[]): Effect.Effect<ParsedArgs, CliError>
         root = arg.slice("--root=".length);
       } else if (arg === "--force") {
         force = true;
+      } else if (arg === "--update") {
+        update = true;
       } else if (arg === "--help" || arg === "-h") {
         help = true;
       } else {
@@ -38,7 +42,12 @@ function parseArgs(argv: readonly string[]): Effect.Effect<ParsedArgs, CliError>
         );
       }
     }
-    return { force, help, root };
+    if (force && update) {
+      return yield* Effect.fail(
+        new CliError({ message: "--force and --update cannot be combined" }),
+      );
+    }
+    return { force, help, root, update };
   });
 }
 
@@ -47,7 +56,7 @@ const program = Effect.gen(function* () {
   const args = yield* parseArgs(process.argv.slice(2));
   if (args.help) {
     yield* Console.log(
-      "Usage: node scripts/init-tracker.mjs [--root <repo-root>] [--force]",
+      "Usage: node scripts/init-tracker.mjs [--root <repo-root>] [--force | --update]",
     );
     return 0;
   }
@@ -55,6 +64,7 @@ const program = Effect.gen(function* () {
   const result = yield* writeTrackerConfigFile({
     root,
     ...(args.force ? { force: true } : {}),
+    ...(args.update ? { update: true } : {}),
   });
   yield* Console.log(
     JSON.stringify(

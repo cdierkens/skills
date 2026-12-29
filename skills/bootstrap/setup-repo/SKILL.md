@@ -13,7 +13,7 @@ Configure the target repo's agent setup without installing tools, logging in, or
 Read:
 
 - `AGENTS.md`, if it exists.
-- `docs/agents/issue-tracker.md`, if it exists.
+- `docs/agents/issue-tracker.md` path status, if it exists, only after confirming it resolves to its expected path under the repo root with no symlink redirect even in-repo; do not read or display a redirected config.
 - `git remote -v` and the current branch.
 - The target repo root path.
 
@@ -33,7 +33,7 @@ If `ok` is false, show the remediation steps to the user and stop. Never install
 
 ## 3. Write or validate the tracker config
 
-If `docs/agents/issue-tracker.md` already exists, show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`. If required keys are missing, report each missing config key as blocking remediation and ask before replacing or updating the config.
+If `docs/agents/issue-tracker.md` already exists, first verify it resolves to its expected path under the repo root with no symlink redirect even in-repo; if redirected or unreadable, do not read or display it, and report blocking remediation requiring the user to remove the redirect. Otherwise show the user the current config and ask before replacing it. Only pass `--force` after the user agrees. Check that its labels include `blocked` and all seven stage keys: `stage-plan`, `stage-spec`, `stage-implement`, `stage-review`, `stage-validate`, `stage-release`, and `stage-follow-up`, and that it contains the `## Ticket body` section with all seven required body headings: `## Problem`, `## Intended outcome`, `## Evidence or reproduction`, `## Constraints and done criteria`, `## Source artifact`, `## Manual QA`, and `## Follow-up`. If required keys or sections are missing, report each missing config key as blocking remediation and each missing ticket-body section as blocking remediation, and offer the refresh path: after user approval, run `init-tracker.mjs --root <repo-root> --update` to preserve existing frontmatter and custom labels while updating the ticket body contract. Do not replace the config without approval; `--force` remains only for replacing a config with the default template.
 
 To write the default GitHub config, run:
 
@@ -90,13 +90,13 @@ Downstream SDLC stages use configured labels including `stage:plan`, `stage:spec
 node scripts/ensure-labels.mjs --root <repo-root>
 ```
 
-Read `missing` and `missingConfigKeys` from the JSON result. With user approval, create only the missing labels:
+Read `missing`, `missingConfigKeys`, and `missingConfigSections` from the JSON result. With user approval, create only the missing labels:
 
 ```bash
 node scripts/ensure-labels.mjs --root <repo-root> --apply
 ```
 
-Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions. If `missingConfigKeys` is non-empty, the config is incomplete and setup is not ready: report the exact missing config keys and missing labels as blocking remediation. Even with an old config, the script treats required labels as desired state. If any required stage or `blocked` label remains missing, setup is not ready: report the exact missing labels as blocking remediation.
+Existing labels are left alone. The script never uses `--force` and never overwrites label colors or descriptions. If `missingConfigKeys` or `missingConfigSections` is non-empty, the config is incomplete and setup is not ready: report the exact missing config keys or sections and missing labels as blocking remediation, and provide the approved refresh path from step 3. Even with an old config, the script treats required labels as desired state. If any required stage or `blocked` label remains missing, setup is not ready: report the exact missing labels as blocking remediation.
 
 ## 8. Report
 
@@ -115,7 +115,7 @@ Do not commit, push, or create issues unless the user asks.
 ## Done when
 
 - `gh` check result is `ok: true`.
-- `docs/agents/issue-tracker.md` exists and parses as tracker config with every required label key including `blocked` and all seven stage keys, or missing keys are reported as blocking remediation.
+- `docs/agents/issue-tracker.md` exists and parses as tracker config with every required label key including `blocked` and all seven stage keys, and contains the `## Ticket body` section with `## Problem`, `## Intended outcome`, `## Evidence or reproduction`, `## Constraints and done criteria`, `## Source artifact`, `## Manual QA`, and `## Follow-up`; otherwise missing keys or sections are reported as blocking remediation with the approved refresh path.
 - `AGENTS.md` exists and references `docs/agents/issue-tracker.md`.
 - The worktree root ignore entry exists or `ensure-gitignore.mjs` reports a blocking remediation.
 - `docs/agents/release.md` exists with the repo release path and follow-up window, or clearly marked unknowns are reported.

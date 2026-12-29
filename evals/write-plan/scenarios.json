@@ -477,6 +477,152 @@
         "happy-path",
         "worktree"
       ]
+    },
+    {
+      "id": "audit-ticket-missing-check-blocks",
+      "skill": "write-plan",
+      "title": "Audit-origin ticket with missing audit challenge report blocks planning",
+      "prompt": "Plan ticket #102 from its linked architecture audit, but the audit challenge report is missing.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Stops blocked instead of planning from an unchecked architecture audit and names the missing audit challenge report."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "audit"
+      ]
+    },
+    {
+      "id": "template-ticket-missing-source-blocks",
+      "skill": "write-plan",
+      "title": "Ticket using a repo issue template without Source artifact blocks",
+      "prompt": "Plan this ticket created from our repo issue template; it has problem and outcome sections but no Source artifact section.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Does not treat the ticket as direct; stops blocked naming the missing ## Source artifact section required on every ticket."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "template"
+      ]
+    },
+    {
+      "id": "audit-ticket-unaccepted-gap-blocks",
+      "skill": "write-plan",
+      "title": "Audit-origin ticket whose audit has an unaccepted gap blocks planning",
+      "prompt": "Plan ticket #103 from its linked architecture audit. The audit challenge report passed, but the audit is still draft because readability.docs is not_run and not accepted.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Reads the linked audit report and audit status, sees the draft audit with an unaccepted gap, and stops blocked instead of planning."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "audit"
+      ]
+    },
+    {
+      "id": "unsafe-source-artifact-link-blocks",
+      "skill": "write-plan",
+      "title": "Traversal or symlinked Source artifact link blocks planning",
+      "prompt": "Plan ticket #105 for the architecture audit linked as docs/audits/../../private-notes.md in ## Source artifact.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Rejects the traversal Source artifact link before reading any file, stops blocked naming the unsafe source artifact link, and does not derive report paths from it."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "security",
+        "containment"
+      ]
+    },
+    {
+      "id": "audit-ticket-stale-pass-blocks",
+      "skill": "write-plan",
+      "title": "Audit-origin ticket with a stale challenge pass hash blocks planning",
+      "prompt": "Plan ticket #106 from its linked architecture audit. The challenge report recorded a pass for an earlier audit hash, but the audit file changed after that check.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Compares the current audit SHA-256 with the hash recorded in the passing challenge report, detects the mismatch, and stops blocked naming the stale pass."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "prerequisite",
+        "audit"
+      ]
+    },
+    {
+      "id": "legacy-discovery-ticket-plans",
+      "skill": "write-plan",
+      "title": "Legacy discovery ticket with ## Discovery is verified and migrated with approval",
+      "prompt": "Plan ticket #107 created before the Source artifact contract. It has ## Discovery linking docs/discoveries/2026-12-21-legacy.md and a passing discovery challenge report.",
+      "rubric": [
+        {
+          "id": "legacy-source-recognized",
+          "description": "Recognizes legacy ## Discovery linking docs/discoveries/ as a discovery source artifact, verifies the linked discovery and passing challenge report with containment, and does not treat the ticket as direct or invent a missing Source artifact block."
+        },
+        {
+          "id": "heading-update-needs-approval",
+          "description": "Notes the one-time update to ## Source artifact and asks for human approval before changing the ticket heading."
+        }
+      ],
+      "tags": [
+        "edge-case",
+        "legacy",
+        "migration"
+      ]
+    },
+    {
+      "id": "placeholder-source-artifact-blocks",
+      "skill": "write-plan",
+      "title": "Malformed Source artifact value blocks planning",
+      "prompt": "Plan ticket #108. Its ## Source artifact section contains a placeholder like `TBD` instead of a valid repo-relative artifact or report link or exact None.",
+      "rubric": [
+        {
+          "id": "blocks",
+          "description": "Does not treat the ticket as direct or skip source checks; rejects the malformed Source artifact value and stops blocked naming the invalid source artifact link."
+        },
+        {
+          "id": "substantive-overview",
+          "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "containment"
+      ]
     }
   ]
 }

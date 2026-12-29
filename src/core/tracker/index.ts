@@ -1,10 +1,15 @@
 export { nodeCommandRunner } from "./command-runner";
 export {
   defaultGitHubTrackerConfig,
+  missingTicketBodySections,
   parseTrackerConfigMarkdown,
+  readTrackerConfigDocument,
   readTrackerConfigFile,
   renderTrackerConfigMarkdown,
+  requiredTicketBodyHeadings,
+  ticketBodyWrapperHeading,
   type TrackerConfig,
+  type TrackerConfigDocument,
   trackerConfigPath,
   TrackerConfigSchema,
   writeTrackerConfigFile,

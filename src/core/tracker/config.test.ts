@@ -1,12 +1,13 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
   defaultGitHubTrackerConfig,
+  missingTicketBodySections,
   parseTrackerConfigMarkdown,
   readTrackerConfigFile,
   renderTrackerConfigMarkdown,
@@ -52,6 +53,46 @@ describe("tracker config", () => {
       expect(markdown).toContain("without closing keywords");
       expect(markdown).not.toContain("with closing keywords");
       expect(markdown).not.toContain("Closes #");
+      expect(markdown).toContain("## Ticket body");
+      expect(markdown).toContain("## Problem");
+      expect(markdown).toContain("## Intended outcome");
+      expect(markdown).toContain("## Evidence or reproduction");
+      expect(markdown).toContain("## Constraints and done criteria");
+      expect(markdown).toContain("## Source artifact");
+      expect(markdown).toContain("## Manual QA");
+      expect(markdown).toContain("## Follow-up");
+      expect(markdown).toContain("production follow-up or release report");
+      expect(markdown).toContain("passing challenge report");
+      expect(missingTicketBodySections(markdown)).toEqual([]);
+      expect(missingTicketBodySections("# Issue Tracker\n\n## Ticket rules\n")).toEqual([
+        "## Ticket body",
+        "## Problem",
+        "## Intended outcome",
+        "## Evidence or reproduction",
+        "## Constraints and done criteria",
+        "## Source artifact",
+        "## Manual QA",
+        "## Follow-up",
+      ]);
+      for (const heading of [
+        "## Problem",
+        "## Intended outcome",
+        "## Evidence or reproduction",
+        "## Constraints and done criteria",
+        "## Source artifact",
+        "## Manual QA",
+        "## Follow-up",
+      ]) {
+        const withoutHeading = markdown.replace(`${heading}\n`, "");
+        expect(missingTicketBodySections(withoutHeading)).toEqual([heading]);
+      }
+      expect(
+        missingTicketBodySections(
+          markdown
+            .replace("## Manual QA\n", "Manual QA appears only in prose.\n")
+            .replace("## Follow-up\n", "### Follow-up\n"),
+        ),
+      ).toEqual(["## Manual QA", "## Follow-up"]);
       const parsed = yield* parseTrackerConfigMarkdown(markdown);
       expect(parsed).toEqual(defaultGitHubTrackerConfig);
     }),
@@ -87,6 +128,110 @@ describe("tracker config", () => {
       expect(reread.labels.docs).toBe("docs");
       expect(changed.created).toBe(true);
       expect(readFileSync(first.path, "utf8")).toContain("docs: docs");
+    }),
+  );
+
+  it.effect("rejects a tracker config symlink that redirects inside the repo", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      mkdirSync(join(root, "docs", "other"), { recursive: true });
+      writeFileSync(
+        join(root, "docs", "other", "tracker.md"),
+        renderTrackerConfigMarkdown(),
+        "utf8",
+      );
+      symlinkSync(
+        "../other/tracker.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const error = yield* Effect.flip(live(readTrackerConfigFile(root)));
+      expect(error.message).toContain("resolves outside its expected path");
+    }),
+  );
+
+  it.effect("rejects a dangling tracker config symlink on read and write", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      symlinkSync(
+        "../missing.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const readError = yield* Effect.flip(live(readTrackerConfigFile(root)));
+      expect(readError.message).toContain("resolves outside its expected path");
+      const writeError = yield* Effect.flip(
+        live(writeTrackerConfigFile({ force: true, root })),
+      );
+      expect(writeError.message).toContain(
+        "resolves outside its expected path",
+      );
+    }),
+  );
+
+  it.effect("rejects a symlinked tracker config parent directory on read and write", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "other"), { recursive: true });
+      symlinkSync("other", join(root, "docs", "agents"));
+      const readError = yield* Effect.flip(live(readTrackerConfigFile(root)));
+      expect(readError.message).toContain("resolves outside its expected path");
+      const writeError = yield* Effect.flip(
+        live(writeTrackerConfigFile({ root })),
+      );
+      expect(writeError.message).toContain(
+        "resolves outside its expected path",
+      );
+    }),
+  );
+
+  it.effect("rejects writing through an existing redirected tracker config", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      writeFileSync(join(root, "docs", "private.md"), "private\n", "utf8");
+      symlinkSync(
+        "../private.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const writeError = yield* Effect.flip(
+        live(writeTrackerConfigFile({ force: true, root })),
+      );
+      expect(writeError.message).toContain(
+        "resolves outside its expected path",
+      );
+      expect(readFileSync(join(root, "docs", "private.md"), "utf8")).toBe(
+        "private\n",
+      );
+    }),
+  );
+
+  it.effect("updates the ticket body while preserving custom labels and frontmatter", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      const custom = `---\ncli: gh\nlabels:\n  bug: custom-bug\n  blocked: blocked\nminVersion: 2.72.0\nprovider: github\nschemaVersion: 1\ncustomField: keep-me\n---\n\n# Issue Tracker\n\nOld body without ticket contract.\n`;
+      writeFileSync(
+        join(root, "docs", "agents", "issue-tracker.md"),
+        custom,
+        "utf8",
+      );
+      const updated = yield* live(
+        writeTrackerConfigFile({ root, update: true }),
+      );
+      expect(updated.created).toBe(false);
+      expect(updated.config.labels.bug).toBe("custom-bug");
+      const content = readFileSync(
+        join(root, "docs", "agents", "issue-tracker.md"),
+        "utf8",
+      );
+      expect(content).toContain("bug: custom-bug");
+      expect(content).toContain("customField: keep-me");
+      expect(content).toContain("stage-plan: stage:plan");
+      expect(updated.config.labels["stage-plan"]).toBe("stage:plan");
+      expect(content).toContain("## Ticket body");
+      expect(content).toContain("## Source artifact");
+      expect(missingTicketBodySections(content)).toEqual([]);
     }),
   );
 

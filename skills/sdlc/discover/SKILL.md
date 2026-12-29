@@ -103,34 +103,11 @@ Run `challenge-artifact` with the `discovery` checklist in a fresh context. The 
 
 Only after the human explicitly selects one or more candidates, create those issues through `docs/agents/issue-tracker.md`.
 
-- If the tracker config is missing, stop and name `setup-repo`. Never invent label names or create labels here.
+- If the tracker config is missing, unreadable, redirected by a symlink even in-repo, or lacks required label keys (`blocked` and all seven stage keys) or the complete `## Ticket body` with all seven body headings, stop blocked and name `setup-repo` with the missing keys or sections. Never invent label names or create labels here.
 - Create one backlog ticket per selected candidate. Do not start planning automatically.
 - Do not assign any `stage:*` label to a backlog ticket under any circumstance. Planning sets `stage:plan` only when a human pulls the ticket into planning. Other configured labels may be applied only when the human asks.
 - Record the selection in the discovery under `## Selection` and set its status to `active` only after selection.
-
-Each ticket body must include:
-
-```markdown
-## Problem
-
-## Intended outcome
-
-## Evidence or reproduction
-
-## Constraints and done criteria
-
-## Discovery
-
-Link to `docs/discoveries/YYYY-MM-DD-<slug>.md`, its report under `docs/reports/`, and the selected candidate, or `None` for a direct ticket.
-
-## Manual QA
-
-- [ ] Manual QA step when needed, or `None yet`
-
-## Follow-up
-
-- [ ] Follow-up step when needed, or `None yet`
-```
+- Use the shared ticket body in `docs/agents/issue-tracker.md`, including its Manual QA and Follow-up checklists. Every ticket includes `## Source artifact` even when a repo issue template is used. Under `## Source artifact`, link `docs/discoveries/YYYY-MM-DD-<slug>.md`, its report under `docs/reports/`, the current passing discovery challenge report `docs/reports/challenge-artifact-discovery-<dated-stem>-round-<n>.report.json`, and the selected candidate, or `None` for a direct ticket.
 
 Use the candidate outcome and evidence to fill the ticket. Leave done criteria explicit when known; mark unknowns instead of inventing them. Leave stage labels unset on backlog tickets; planning sets `stage:plan` when the ticket is picked up.
 

@@ -1,15 +1,38 @@
-import { Console, Effect, Path } from "effect";
+import { NodeServices } from "@effect/platform-node";
+import { Console, Effect, FileSystem, Path, type PlatformError } from "effect";
+import { fileURLToPath } from "node:url";
 
-import { CliError } from "../../../core/errors";
+import type { TrackerError } from "../../../core/tracker";
+import type { CommandRunner } from "../../../core/tracker/types";
+
+import { CliError, TrackerConfigError } from "../../../core/errors";
 import { runCli } from "../../../core/run-cli";
 import {
   makeGitHubTracker,
   missingRequiredLabelKinds,
+  missingTicketBodySections,
   nodeCommandRunner,
   planLabelSync,
-  readTrackerConfigFile,
+  readTrackerConfigDocument,
   requiredLabelsForConfig,
 } from "../../../core/tracker";
+
+export interface EnsureLabelsOptions<R = never> {
+  readonly apply?: boolean;
+  readonly root: string;
+  readonly run: CommandRunner<R>;
+}
+
+export interface EnsureLabelsOutcome {
+  readonly applied: boolean;
+  readonly created?: readonly string[];
+  readonly existing: readonly string[];
+  readonly missing: readonly string[];
+  readonly missingConfigKeys: readonly string[];
+  readonly missingConfigSections: readonly string[];
+  readonly ok: boolean;
+  readonly provider: "github";
+}
 
 interface ParsedArgs {
   apply: boolean;
@@ -49,6 +72,66 @@ function parseArgs(argv: readonly string[]): Effect.Effect<ParsedArgs, CliError>
   });
 }
 
+export const ensureLabels = <R = never>(
+  options: EnsureLabelsOptions<R>,
+): Effect.Effect<
+  EnsureLabelsOutcome,
+  PlatformError.PlatformError | TrackerConfigError | TrackerError,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const path = yield* Path.Path;
+    const root = path.resolve(options.root);
+    const document = yield* readTrackerConfigDocument(root);
+    const config = document.config;
+    const desired = requiredLabelsForConfig(config);
+    const missingConfigKeys = missingRequiredLabelKinds(config);
+    const missingConfigSections = missingTicketBodySections(document.markdown);
+    const configReady =
+      missingConfigKeys.length === 0 && missingConfigSections.length === 0;
+    const tracker = makeGitHubTracker({
+      config,
+      cwd: root,
+      run: options.run,
+    });
+    if (options.apply !== true) {
+      const current = yield* tracker.listLabels();
+      const plan = planLabelSync(desired, current);
+      return {
+        applied: false,
+        existing: plan.existing,
+        missing: plan.missing.map((label) => label.name),
+        missingConfigKeys,
+        missingConfigSections,
+        ok: configReady,
+        provider: config.provider,
+      };
+    }
+    const result = yield* tracker.ensureLabels(desired);
+    return {
+      applied: true,
+      created: result.created,
+      existing: result.existing,
+      missing: [],
+      missingConfigKeys,
+      missingConfigSections,
+      ok: configReady,
+      provider: config.provider,
+    };
+  });
+
+export function entrypointMatches(
+  entry: string,
+  selfUrl: string,
+): Effect.Effect<boolean, PlatformError.PlatformError, FileSystem.FileSystem> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const entryPath = yield* fs.realPath(entry);
+    const selfPath = yield* fs.realPath(fileURLToPath(selfUrl));
+    return entryPath === selfPath;
+  });
+}
+
 const program = Effect.gen(function* () {
   const path = yield* Path.Path;
   const args = yield* parseArgs(process.argv.slice(2));
@@ -59,49 +142,24 @@ const program = Effect.gen(function* () {
     return 0;
   }
   const root = path.resolve(args.root ?? process.cwd());
-  const config = yield* readTrackerConfigFile(root);
-  const desired = requiredLabelsForConfig(config);
-  const missingConfigKeys = missingRequiredLabelKinds(config);
-  const tracker = makeGitHubTracker({
-    config,
-    cwd: root,
+  const result = yield* ensureLabels({
+    apply: args.apply,
+    root,
     run: nodeCommandRunner,
   });
-  if (!args.apply) {
-    const current = yield* tracker.listLabels();
-    const plan = planLabelSync(desired, current);
-    yield* Console.log(
-      JSON.stringify(
-        {
-          applied: false,
-          existing: plan.existing,
-          missing: plan.missing.map((label) => label.name),
-          missingConfigKeys,
-          ok: missingConfigKeys.length === 0,
-          provider: config.provider,
-        },
-        null,
-        2,
-      ),
-    );
-    return 0;
-  }
-  const result = yield* tracker.ensureLabels(desired);
-  yield* Console.log(
-    JSON.stringify(
-      {
-        applied: true,
-        created: result.created,
-        existing: result.existing,
-        missingConfigKeys,
-        ok: missingConfigKeys.length === 0,
-        provider: config.provider,
-      },
-      null,
-      2,
-    ),
-  );
+  yield* Console.log(JSON.stringify(result, null, 2));
   return 0;
 });
 
-runCli(program);
+const entry = process.argv[1];
+const isMain =
+  entry !== undefined &&
+  (await Effect.runPromise(
+    entrypointMatches(entry, import.meta.url).pipe(
+      Effect.provide(NodeServices.layer),
+    ),
+  ));
+
+if (isMain) {
+  runCli(program);
+}

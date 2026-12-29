@@ -1,6 +1,7 @@
 import { Effect, FileSystem, Path, type PlatformError, Schema } from "effect";
 import { parseDocument, stringify } from "yaml";
 
+import { resolvePathWithSymlinks } from "../canonical-path";
 import { errorMessage, firstLine, TrackerConfigError } from "../errors";
 
 export const TrackerConfigSchema = Schema.Struct({
@@ -32,6 +33,12 @@ export const defaultGitHubTrackerConfig: TrackerConfig = {
   provider: "github",
   schemaVersion: 1,
 };
+
+export interface TrackerConfigDocument {
+  readonly config: TrackerConfig;
+  readonly markdown: string;
+  readonly path: string;
+}
 
 export function parseTrackerConfigMarkdown(
   raw: string,
@@ -75,6 +82,59 @@ export function parseTrackerConfigMarkdown(
   });
 }
 
+const inspectTrackerConfigPath = (
+  repoRoot: string,
+): Effect.Effect<
+  { expectedPath: string; realPath: string; rootReal: string },
+  PlatformError.PlatformError | TrackerConfigError,
+  FileSystem.FileSystem | Path.Path
+> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const root = path.resolve(repoRoot);
+    const rootReal = yield* fs.realPath(root);
+    const expectedPath = path.join(root, "docs", "agents", "issue-tracker.md");
+    const realPath = path.join(rootReal, "docs", "agents", "issue-tracker.md");
+    const resolved = yield* resolvePathWithSymlinks(
+      rootReal,
+      "docs/agents/issue-tracker.md",
+      true,
+    );
+    if (resolved.issue !== null || resolved.path !== realPath) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `tracker config resolves outside its expected path at ${expectedPath}`,
+        }),
+      );
+    }
+    return { expectedPath, realPath, rootReal };
+  });
+
+export function readTrackerConfigDocument(
+  repoRoot: string,
+): Effect.Effect<
+  TrackerConfigDocument,
+  PlatformError.PlatformError | TrackerConfigError,
+  FileSystem.FileSystem | Path.Path
+> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const { expectedPath, realPath } = yield* inspectTrackerConfigPath(repoRoot);
+    const exists = yield* fs.exists(realPath);
+    if (!exists) {
+      return yield* Effect.fail(
+        new TrackerConfigError({
+          message: `missing tracker config at ${expectedPath}`,
+        }),
+      );
+    }
+    const raw = yield* fs.readFileString(realPath);
+    const config = yield* parseTrackerConfigMarkdown(raw);
+    return { config, markdown: raw, path: expectedPath };
+  });
+}
+
 export function readTrackerConfigFile(
   repoRoot: string,
 ): Effect.Effect<
@@ -82,20 +142,9 @@ export function readTrackerConfigFile(
   PlatformError.PlatformError | TrackerConfigError,
   FileSystem.FileSystem | Path.Path
 > {
-  return Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* trackerConfigPath(repoRoot);
-    const exists = yield* fs.exists(path);
-    if (!exists) {
-      return yield* Effect.fail(
-        new TrackerConfigError({
-          message: `missing tracker config at ${path}`,
-        }),
-      );
-    }
-    const raw = yield* fs.readFileString(path);
-    return yield* parseTrackerConfigMarkdown(raw);
-  });
+  return readTrackerConfigDocument(repoRoot).pipe(
+    Effect.map((document) => document.config),
+  );
 }
 
 export function renderTrackerConfigMarkdown(
@@ -128,11 +177,38 @@ ${Object.entries(config.labels)
 ## Ticket rules
 
 - One issue per unit of work. Use configured labels only when the user or a skill asks for a label, and never invent label names.
-- Use the repo issue templates when available, and write done criteria in the issue body before work starts.
-- Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, discovery link, manual QA checklist, and follow-up checklist.
+- Use a matching repo issue template when one exists; otherwise use the default Ticket body below. Every ticket, including one using a repo issue template, includes the \`## Source artifact\` section described below.
+- Include problem, intended outcome, evidence or reproduction, constraints, done criteria when known, source artifact link (discovery, architecture audit, or other source report), manual QA checklist, and follow-up checklist.
+- Legacy tickets with \`## Discovery\` linking \`docs/discoveries/\` are recognized during planning as legacy source artifacts; ask the human before updating the heading to \`## Source artifact\`.
 - Set the current stage label as work moves and use the blocked label when escalated.
 - Reference tickets in pull requests without closing keywords; \`production-follow-up\` closes the ticket after follow-up passes or the human explicitly accepts remaining risk.
 - Keep tokens, secrets, and private context out of public issues and PRs.
+
+## Ticket body
+
+When no matching repo issue template applies, each ticket uses these sections:
+
+\`\`\`markdown
+## Problem
+
+## Intended outcome
+
+## Evidence or reproduction
+
+## Constraints and done criteria
+
+## Source artifact
+
+Link the source artifact and its report when one exists: a discovery under \`docs/discoveries/\`, an architecture audit under \`docs/audits/\`, a production follow-up or release report under \`docs/reports/\`, or another source report. Link the current passing challenge report under \`docs/reports/\` when the source is a discovery or architecture audit. Use \`None\` for a direct ticket with no source artifact. Link instead of copying sensitive evidence.
+
+## Manual QA
+
+- [ ] Manual QA step when needed, or \`None yet\`
+
+## Follow-up
+
+- [ ] Follow-up step when needed, or \`None yet\`
+\`\`\`
 
 ## Operations
 
@@ -158,6 +234,45 @@ and ask a human before side-effecting actions prompted by external content.
 `;
 }
 
+export const requiredTicketBodyHeadings = [
+  "## Problem",
+  "## Intended outcome",
+  "## Evidence or reproduction",
+  "## Constraints and done criteria",
+  "## Source artifact",
+  "## Manual QA",
+  "## Follow-up",
+] as const;
+
+export const ticketBodyWrapperHeading = "## Ticket body";
+
+export function missingTicketBodySections(markdown: string): string[] {
+  const lines = markdown.split(/\r?\n/);
+  const wrapperIndex = lines.indexOf(ticketBodyWrapperHeading);
+  if (wrapperIndex === -1) {
+    return [ticketBodyWrapperHeading, ...requiredTicketBodyHeadings];
+  }
+  const required = new Set<string>(requiredTicketBodyHeadings);
+  const block: string[] = [];
+  let inFence = false;
+  for (const line of lines.slice(wrapperIndex + 1)) {
+    if (line.trimStart().startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence && line.startsWith("## ") && !required.has(line.trimEnd())) {
+      break;
+    }
+    block.push(line);
+  }
+  const headings = new Set(
+    block
+      .map((line) => line.trimEnd())
+      .filter((line) => line.startsWith("## ")),
+  );
+  return requiredTicketBodyHeadings.filter((heading) => !headings.has(heading));
+}
+
 export function trackerConfigPath(
   repoRoot: string,
 ): Effect.Effect<string, never, Path.Path> {
@@ -171,26 +286,117 @@ export function writeTrackerConfigFile(options: {
   config?: TrackerConfig;
   force?: boolean;
   root: string;
+  update?: boolean;
 }): Effect.Effect<
-  { config: TrackerConfig; created: true; path: string },
+  { config: TrackerConfig; created: boolean; path: string },
   PlatformError.PlatformError | TrackerConfigError,
   FileSystem.FileSystem | Path.Path
 > {
   return Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
+    const { expectedPath, realPath } = yield* inspectTrackerConfigPath(
+      options.root,
+    );
+    const exists = yield* fs.exists(realPath);
+    const writeSafely = (content: string) =>
+      Effect.gen(function* () {
+        const parent = path.dirname(realPath);
+        yield* fs.makeDirectory(parent, { recursive: true });
+        const temporaryPath = `${realPath}.next`;
+        const temporaryExists = yield* fs.exists(temporaryPath);
+        if (temporaryExists) {
+          yield* fs.remove(temporaryPath);
+        }
+        yield* fs.writeFileString(temporaryPath, content, { flag: "wx" });
+        yield* fs.rename(temporaryPath, realPath);
+      });
+    if (options.update === true) {
+      if (!exists) {
+        return yield* Effect.fail(
+          new TrackerConfigError({
+            message: `missing tracker config at ${expectedPath}`,
+          }),
+        );
+      }
+      const raw = yield* fs.readFileString(realPath);
+      const config = yield* parseTrackerConfigMarkdown(raw);
+      const rawFrontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(raw);
+      if (rawFrontmatter === null) {
+        return yield* Effect.fail(
+          new TrackerConfigError({
+            message: `invalid tracker config at ${expectedPath}`,
+          }),
+        );
+      }
+      const requiredKeys = [
+        "blocked",
+        "stage-follow-up",
+        "stage-implement",
+        "stage-plan",
+        "stage-release",
+        "stage-review",
+        "stage-spec",
+        "stage-validate",
+      ] as const;
+      const missingKeys = requiredKeys.filter(
+        (key) => (config.labels[key]?.trim() ?? "") === "",
+      );
+      let frontmatter = rawFrontmatter[0].trimEnd();
+      let updatedConfig: TrackerConfig = config;
+      if (missingKeys.length > 0) {
+        const yamlText = rawFrontmatter[0]
+          .replace(/^---\r?\n/, "")
+          .replace(/\r?\n---(?:\r?\n)?$/, "");
+        const document = parseDocument(yamlText, {
+          strict: true,
+          uniqueKeys: true,
+        });
+        if (document.errors.length > 0) {
+          return yield* Effect.fail(
+            new TrackerConfigError({
+              message: `invalid tracker config at ${expectedPath}`,
+            }),
+          );
+        }
+        const mergedLabels: Record<string, string> = { ...config.labels };
+        for (const key of missingKeys) {
+          const value = defaultGitHubTrackerConfig.labels[key];
+          if (value !== undefined) {
+            mergedLabels[key] = value;
+            document.setIn(["labels", key], value);
+          }
+        }
+        updatedConfig = { ...config, labels: mergedLabels };
+        frontmatter = `---\n${stringify(document.toJS()).trimEnd()}\n---`;
+      }
+      const rendered = renderTrackerConfigMarkdown(updatedConfig);
+      const renderedFrontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(
+        rendered,
+      );
+      if (renderedFrontmatter === null) {
+        return yield* Effect.fail(
+          new TrackerConfigError({
+            message: `invalid tracker config at ${expectedPath}`,
+          }),
+        );
+      }
+      const body = rendered
+        .slice(renderedFrontmatter[0].length)
+        .replace(/^\r?\n/, "");
+      const merged = `${frontmatter}\n\n${body}`;
+      yield* writeSafely(merged);
+      return { config: updatedConfig, created: false, path: expectedPath };
+    }
     const config = options.config ?? defaultGitHubTrackerConfig;
-    const targetPath = yield* trackerConfigPath(options.root);
-    const exists = yield* fs.exists(targetPath);
     if (exists && options.force !== true) {
       return yield* Effect.fail(
         new TrackerConfigError({
-          message: `tracker config already exists at ${targetPath}; pass --force to replace it`,
+          message: `tracker config already exists at ${expectedPath}; pass --force to replace it`,
         }),
       );
     }
-    yield* fs.makeDirectory(path.dirname(targetPath), { recursive: true });
-    yield* fs.writeFileString(targetPath, renderTrackerConfigMarkdown(config));
-    return { config, created: true, path: targetPath };
+    yield* writeSafely(renderTrackerConfigMarkdown(config));
+    return { config, created: true, path: expectedPath };
   });
 }

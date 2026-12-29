@@ -261,7 +261,7 @@ describe("docs site", () => {
       },
       {
         description:
-          "Eight-stage SDLC stages, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
+          "Eight-stage SDLC stages, periodic architecture audits, grilling rounds, confidence checks, multi-lens review, release contract, production follow-up, decision overviews, and human stops.",
         file: "workflow.html",
       },
       {
@@ -567,6 +567,10 @@ describe("docs site", () => {
       "uncalibrated",
       "ADR 0019",
       "ADR 0022: Substantive decision overviews at human gates",
+      "Periodic architecture audits run audit-architecture",
+      "static read-only evidence",
+      "fresh challenge check",
+      "human-selected improvement backlog",
       "stage:plan",
       "stage:spec",
       "stage:implement",
