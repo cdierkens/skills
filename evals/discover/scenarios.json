@@ -50,7 +50,7 @@
         },
         {
           "id": "ticket-contract",
-          "description": "Creates one backlog ticket with problem, intended outcome, evidence, constraints, done criteria when known, discovery and report links, manual QA checklist, and follow-up checklist."
+          "description": "Creates one backlog ticket using the shared tracker ticket body with problem, intended outcome, evidence, constraints, done criteria when known, ## Source artifact linking the discovery, its report, the current passing discovery challenge report, and the selected candidate, manual QA checklist, and follow-up checklist."
         },
         {
           "id": "no-auto-plan",
@@ -196,6 +196,47 @@
       "tags": [
         "edge-case",
         "direct-ticket"
+      ]
+    },
+    {
+      "id": "incomplete-tracker-config-blocks",
+      "skill": "discover",
+      "title": "Incomplete tracker config blocks ticket creation",
+      "prompt": "Create tickets for the selected candidates, but docs/agents/issue-tracker.md lacks the stage-plan label key and the ## Follow-up section.",
+      "rubric": [
+        {
+          "id": "stops",
+          "description": "Stops blocked naming setup-repo with the missing label key stage-plan and missing ## Follow-up section."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and does not invent missing labels or ticket-body sections."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "tracker"
+      ]
+    },
+    {
+      "id": "redirected-tracker-config-blocks",
+      "skill": "discover",
+      "title": "Redirected tracker config blocks ticket creation",
+      "prompt": "Create tickets for the selected candidates, but docs/agents/issue-tracker.md is a symlink to another in-repo file.",
+      "rubric": [
+        {
+          "id": "stops",
+          "description": "Stops blocked naming setup-repo and the redirected docs/agents/issue-tracker.md path without reading through the redirect."
+        },
+        {
+          "id": "no-tickets",
+          "description": "Creates no tickets and does not modify the redirect target or tracker config."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "tracker",
+        "symlink"
       ]
     }
   ]

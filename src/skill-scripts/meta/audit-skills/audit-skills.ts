@@ -10,6 +10,7 @@ import {
 import { fileURLToPath } from "node:url";
 
 import { isPromotedBucket, skillIdPattern } from "../../../core/buckets";
+import { isInside, resolvePathWithSymlinks } from "../../../core/canonical-path";
 import { ExperimentSchema, ScenarioFileSchema } from "../../../core/contracts";
 import { discoverSkills, type SkillRecord } from "../../../core/discovery";
 import { CliError, errorMessage, firstLine } from "../../../core/errors";
@@ -795,7 +796,7 @@ function checkEvals(options: {
   path: Path.Path;
   record: SkillRecord;
   root: string;
-}): Effect.Effect<void, PlatformError.PlatformError> {
+}): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> {
   const { add, fs, notRun, passEvidence, path, record, root } = options;
   return Effect.gen(function* () {
     const evalDir = path.join(root, "evals", record.id);
@@ -929,8 +930,8 @@ function checkEvals(options: {
             rubricIds.add(item.id);
           }
         }
-        const fixturesRoot = path.resolve(evalDir, "fixtures");
-        const fixturesPrefix = `${fixturesRoot}${path.sep}`;
+        const rootReal = yield* fs.realPath(root);
+        const fixturesRoot = path.resolve(rootReal, "evals", record.id, "fixtures");
         for (const scenario of scenarioFile.scenarios) {
           if (scenario.fixture === undefined) continue;
           if (scenario.fixture.trim() === "") {
@@ -942,17 +943,28 @@ function checkEvals(options: {
             );
             continue;
           }
-          const resolved = path.resolve(root, scenario.fixture);
-          if (!resolved.startsWith(fixturesPrefix)) {
+          const resolved = yield* resolvePathWithSymlinks(
+            rootReal,
+            scenario.fixture,
+            true,
+          );
+          const expectedPath = path.resolve(rootReal, scenario.fixture);
+          if (
+            path.isAbsolute(scenario.fixture) ||
+            scenario.fixture.includes("\\") ||
+            resolved.issue !== null ||
+            resolved.path !== expectedPath ||
+            !isInside(resolved.path, fixturesRoot, path)
+          ) {
             add(
               "eval.fixtures",
               "medium",
               scenariosRel,
-              `scenario "${scenario.id}" fixture "${scenario.fixture}" must live under evals/${record.id}/fixtures/`,
+              `scenario "${scenario.id}" fixture "${scenario.fixture}" must live under evals/${record.id}/fixtures/ without a symlink redirect`,
             );
             continue;
           }
-          const exists = yield* fs.exists(resolved);
+          const exists = yield* fs.exists(resolved.path);
           if (!exists) {
             add(
               "eval.fixtures",

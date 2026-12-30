@@ -1,7 +1,9 @@
 import { Effect, FileSystem, Path, type PlatformError } from "effect";
 
-import { AgentsPointerError } from "./errors";
-import { trackerConfigPath } from "./tracker";
+import { writeTextFileSafely } from "./atomic-write";
+import { resolvePathWithSymlinks } from "./canonical-path";
+import { AgentsPointerError, TrackerConfigError } from "./errors";
+import { readOptionalTrackerConfigFile, trackerConfigPath } from "./tracker";
 
 export const agentsPointerHeading = "## Agent skills";
 export const agentsPointerTarget = "docs/agents/issue-tracker.md";
@@ -72,7 +74,7 @@ export function writeAgentsPointerFile(options: {
   root: string;
 }): Effect.Effect<
   { action: AgentsPointerAction; path: string; pointer: string },
-  AgentsPointerError | PlatformError.PlatformError,
+  AgentsPointerError | PlatformError.PlatformError | TrackerConfigError,
   FileSystem.FileSystem | Path.Path
 > {
   return Effect.gen(function* () {
@@ -80,8 +82,8 @@ export function writeAgentsPointerFile(options: {
     const path = yield* Path.Path;
     const root = path.resolve(options.root);
     const trackerPath = yield* trackerConfigPath(root);
-    const trackerExists = yield* fs.exists(trackerPath);
-    if (!trackerExists) {
+    const trackerConfig = yield* readOptionalTrackerConfigFile(root);
+    if (trackerConfig === null) {
       return yield* Effect.fail(
         new AgentsPointerError({
           message: `missing tracker config at ${trackerPath}; run init-tracker.mjs first`,
@@ -89,12 +91,26 @@ export function writeAgentsPointerFile(options: {
       );
     }
 
-    const targetPath = yield* agentsFilePath(root);
+    const rootReal = yield* fs.realPath(root);
+    const targetPath = path.join(root, "AGENTS.md");
+    const realTargetPath = path.join(rootReal, "AGENTS.md");
+    const resolved = yield* resolvePathWithSymlinks(
+      rootReal,
+      "AGENTS.md",
+      true,
+    );
+    if (resolved.issue !== null || resolved.path !== realTargetPath) {
+      return yield* Effect.fail(
+        new AgentsPointerError({
+          message: `AGENTS.md resolves outside its expected path at ${realTargetPath}`,
+        }),
+      );
+    }
     const exists = yield* fs.exists(targetPath);
     const raw = exists ? yield* fs.readFileString(targetPath) : undefined;
     const merged = mergeAgentsPointer(raw);
     if (merged.action !== "unchanged") {
-      yield* fs.writeFileString(targetPath, merged.content);
+      yield* writeTextFileSafely(fs, path, targetPath, merged.content);
     }
     return {
       action: merged.action,

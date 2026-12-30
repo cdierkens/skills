@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -96,6 +96,38 @@ describe("AGENTS.md pointer", () => {
         live(writeAgentsPointerFile({ root })),
       );
       expect(error.message).toContain("missing tracker config");
+    }),
+  );
+
+  it.effect("rejects a redirected tracker config instead of treating it as missing", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      mkdirSync(join(root, "docs", "agents"), { recursive: true });
+      symlinkSync(
+        "../missing.md",
+        join(root, "docs", "agents", "issue-tracker.md"),
+      );
+      const error = yield* Effect.flip(
+        live(writeAgentsPointerFile({ root })),
+      );
+      expect(error.message).toContain("resolves outside its expected path");
+    }),
+  );
+
+  it.effect("rejects a symlinked AGENTS.md without writing through it", () =>
+    Effect.gen(function* () {
+      const root = tempRoot();
+      yield* live(writeTrackerConfigFile({ root }));
+      const outsideRoot = tempRoot();
+      const outsideFile = join(outsideRoot, "outside.md");
+      writeFileSync(outsideFile, "outside content\n", "utf8");
+      symlinkSync(outsideFile, join(root, "AGENTS.md"));
+
+      const error = yield* Effect.flip(
+        live(writeAgentsPointerFile({ root })),
+      );
+      expect(error.message).toContain("AGENTS.md resolves outside its expected path");
+      expect(readFileSync(outsideFile, "utf8")).toBe("outside content\n");
     }),
   );
 

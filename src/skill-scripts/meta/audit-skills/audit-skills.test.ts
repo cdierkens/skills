@@ -444,6 +444,12 @@ describe("auditRepo", () => {
     Effect.gen(function* () {
       const root = tempRepo();
       writeSkill(root, "skills/meta/demo-skill", "demo-skill");
+      const outsideRoot = tempRepo();
+      writeFile(outsideRoot, "outside.md", "outside\n");
+      const fixturesDir = join(root, "evals", "demo-skill", "fixtures");
+      mkdirSync(fixturesDir, { recursive: true });
+      writeFile(root, "evals/demo-skill/fixtures/..notes.md", "valid dotdot name\n");
+      symlinkSync(join(outsideRoot, "outside.md"), join(fixturesDir, "link.md"));
       writeScenarios(root, "demo-skill", [
         {
           id: "bad-fields",
@@ -468,6 +474,12 @@ describe("auditRepo", () => {
           tags: ["test"],
           title: "Outside fixture",
         },
+        scenario("symlink-fixture", {
+          fixture: "evals/demo-skill/fixtures/link.md",
+        }),
+        scenario("dotdot-prefixed-fixture", {
+          fixture: "evals/demo-skill/fixtures/..notes.md",
+        }),
       ]);
       const result = yield* live(auditRepo({ root }));
       const skill = result.skills[0];
@@ -488,6 +500,17 @@ describe("auditRepo", () => {
           item.message.includes("must live under"),
         ),
       ).toBe(true);
+      expect(
+        skill?.findings.some((item) =>
+          item.message.includes("without a symlink redirect"),
+        ),
+      ).toBe(true);
+      expect(
+        skill?.findings.some((item) =>
+          item.message.includes("fixtures/..notes.md") &&
+          item.rule === "eval.fixtures",
+        ),
+      ).toBe(false);
     }),
   );
 

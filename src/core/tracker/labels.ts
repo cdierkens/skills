@@ -1,17 +1,8 @@
 import type { TrackerLabelInput } from "./types";
 
-import { defaultGitHubTrackerConfig, type TrackerConfig } from "./config";
+import { defaultGitHubTrackerConfig, requiredLabelKinds, type TrackerConfig } from "./config";
 
-export const requiredLabelKinds = [
-  "blocked",
-  "stage-follow-up",
-  "stage-implement",
-  "stage-plan",
-  "stage-release",
-  "stage-review",
-  "stage-spec",
-  "stage-validate",
-] as const;
+export { requiredLabelKinds };
 
 export const requiredLabelNames = [
   "blocked",

@@ -1,6 +1,7 @@
 import { Effect, FileSystem, Path, type PlatformError, Schema } from "effect";
 
 import { isPromotedBucket, skillIdPattern } from "./buckets";
+import { isInside, resolvePathWithSymlinks } from "./canonical-path";
 import { ScenarioFileSchema } from "./contracts/evals";
 import {
   discoverSkills,
@@ -249,7 +250,11 @@ function validateScenarios(options: {
   path: Path.Path;
   root: string;
   skillId: string;
-}): Effect.Effect<void, PlatformError.PlatformError> {
+}): Effect.Effect<
+  void,
+  PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> {
   const { addIssue, fs, path, root, skillId } = options;
   return Effect.gen(function* () {
     const evalPath = path.join(root, "evals", skillId, "scenarios.json");
@@ -285,6 +290,8 @@ function validateScenarios(options: {
       );
     }
     const seenScenarioIds = new Set<string>();
+    const rootReal = yield* fs.realPath(root);
+    const fixturesRoot = path.join(rootReal, "evals", skillId, "fixtures");
     for (const scenario of decoded.value.scenarios) {
       if (seenScenarioIds.has(scenario.id)) {
         addIssue(evalRel, `duplicate scenario id "${scenario.id}"`);
@@ -315,6 +322,45 @@ function validateScenarios(options: {
         }
         rubricIds.add(item.id);
       }
+      if (scenario.fixture !== undefined) {
+        const fixtureFull = path.resolve(rootReal, scenario.fixture);
+        const resolved = yield* resolvePathWithSymlinks(
+          rootReal,
+          scenario.fixture,
+          true,
+        );
+        if (
+          path.isAbsolute(scenario.fixture) ||
+          scenario.fixture.includes("\\") ||
+          resolved.issue !== null ||
+          resolved.path !== fixtureFull ||
+          !isInside(resolved.path, fixturesRoot, path)
+        ) {
+          addIssue(
+            evalRel,
+            `scenario "${scenario.id}" fixture "${scenario.fixture}" must stay inside evals/${skillId}/fixtures without a symlink redirect`,
+          );
+        } else {
+          const fixtureExists = yield* fs.exists(resolved.path);
+          if (!fixtureExists) {
+            addIssue(
+              evalRel,
+              `scenario "${scenario.id}" fixture "${scenario.fixture}" does not exist`,
+            );
+          } else {
+            const fixtureStat = yield* fs.stat(resolved.path);
+            if (
+              fixtureStat.type !== "File" &&
+              fixtureStat.type !== "Directory"
+            ) {
+              addIssue(
+                evalRel,
+                `scenario "${scenario.id}" fixture "${scenario.fixture}" is not a file or directory`,
+              );
+            }
+          }
+        }
+      }
     }
   });
 }
@@ -328,7 +374,11 @@ function validateShippedSkill(options: {
   record: SkillRecord;
   root: string;
   skillFileRel: string;
-}): Effect.Effect<void, PlatformError.PlatformError> {
+}): Effect.Effect<
+  void,
+  PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> {
   const { addIssue, body, fs, mappingByBundle, path, record, root, skillFileRel } =
     options;
   return Effect.gen(function* () {

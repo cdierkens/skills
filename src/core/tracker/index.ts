@@ -3,6 +3,7 @@ export {
   defaultGitHubTrackerConfig,
   missingTicketBodySections,
   parseTrackerConfigMarkdown,
+  readOptionalTrackerConfigFile,
   readTrackerConfigDocument,
   readTrackerConfigFile,
   renderTrackerConfigMarkdown,

@@ -1,7 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -175,6 +175,57 @@ describe("validateRepo", () => {
       writeFile(root, "skills/meta/demo-skill/scripts/orphan.mjs", "export const x = 1;\n");
       result = yield* live(validateRepo(root));
       expect(result.issues.some((issue) => issue.message.includes("no matching source"))).toBe(true);
+    }),
+  );
+
+  it.effect("validates scenario fixture paths and existence", () =>
+    Effect.gen(function* () {
+      const root = validRepo();
+      const scenarioPath = join(root, "evals", "demo-skill", "scenarios.json");
+      const writeFixtureScenarios = (fixture: string) => {
+        const scenarios = [1, 2, 3].map((index) => ({
+          ...(index === 1 ? { fixture } : {}),
+          id: `scenario-${String(index)}`,
+          prompt: "Do the thing.",
+          rubric: [{ description: "Task completed.", id: "done" }],
+          skill: "demo-skill",
+          tags: ["test"],
+          title: `Scenario ${String(index)}`,
+        }));
+        writeFileSync(
+          scenarioPath,
+          JSON.stringify({ scenarios, schemaVersion: 1, skill: "demo-skill" }, null, 2),
+          "utf8",
+        );
+      };
+
+      writeFixtureScenarios("evals/demo-skill/fixtures/missing.md");
+      let result = yield* live(validateRepo(root));
+      expect(result.issues.some((issue) => issue.message.includes("does not exist"))).toBe(true);
+
+      writeFile(root, "evals/demo-skill/fixtures/exists.md", "fixture\n");
+      writeFixtureScenarios("evals/demo-skill/fixtures/exists.md");
+      result = yield* live(validateRepo(root));
+      expect(result.issues).toEqual([]);
+
+      writeFile(root, "evals/demo-skill/fixtures/..notes.md", "dotdot-prefixed name\n");
+      writeFixtureScenarios("evals/demo-skill/fixtures/..notes.md");
+      result = yield* live(validateRepo(root));
+      expect(result.issues).toEqual([]);
+
+      const outsideRoot = tempRepo();
+      writeFile(outsideRoot, "outside.md", "outside\n");
+      symlinkSync(
+        join(outsideRoot, "outside.md"),
+        join(root, "evals/demo-skill/fixtures/link.md"),
+      );
+      writeFixtureScenarios("evals/demo-skill/fixtures/link.md");
+      result = yield* live(validateRepo(root));
+      expect(result.issues.some((issue) => issue.message.includes("without a symlink redirect"))).toBe(true);
+
+      writeFixtureScenarios("../outside.md");
+      result = yield* live(validateRepo(root));
+      expect(result.issues.some((issue) => issue.message.includes("must stay inside"))).toBe(true);
     }),
   );
 });

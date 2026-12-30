@@ -6,9 +6,8 @@ import {
   defaultGitHubTrackerConfig,
   makeGitHubTracker,
   nodeCommandRunner,
-  readTrackerConfigFile,
+  readOptionalTrackerConfigFile,
   type TrackerConfig,
-  trackerConfigPath,
 } from "../../../core/tracker";
 
 interface ParsedArgs {
@@ -24,10 +23,8 @@ function loadConfig(
   FileSystem.FileSystem | Path.Path
 > {
   return Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const configPath = yield* trackerConfigPath(root);
-    const exists = yield* fs.exists(configPath);
-    return exists ? yield* readTrackerConfigFile(root) : defaultGitHubTrackerConfig;
+    const config = yield* readOptionalTrackerConfigFile(root);
+    return config ?? defaultGitHubTrackerConfig;
   });
 }
 
