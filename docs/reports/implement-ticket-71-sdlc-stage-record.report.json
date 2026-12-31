@@ -19,31 +19,36 @@
     {
       "id": "tests-first",
       "status": "pass",
-      "evidence": "Added head-override regression assertions proving --head accepts codeHead when default HEAD fails and dirty/untracked checks have no head failure, plus advisory fixture, helper, marker-span, and import cleanups."
+      "evidence": "Added report field bullets and calibration policy text to all eight report-emitting stage skills plus a validate.test.ts regression test that runs auditRepo over the repository."
     },
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "pnpm test in pnpm check passed 39 test files and 442 tests plus the ESLint rule test."
+      "evidence": "pnpm test passed 39 test files and 443 tests plus the ESLint rule test on code head 41366665b2226e0f17205df6d54d1c59bce29384."
     },
     {
       "id": "repo-checks",
       "status": "pass",
-      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and generated freshness on code head 92cae30b58a1b3b8891d53f1c2543cfb18c444b7."
+      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, 39 test files and 443 tests, build, validate 17 skills, catalog check, and generated freshness on code head 41366665b2226e0f17205df6d54d1c59bce29384. node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exited 0 with ok true, 272 checks, 0 findings."
     },
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "Implemented code head 92cae30b58a1b3b8891d53f1c2543cfb18c444b7; the implement report commit is an evidence-only docs/reports/ delta."
+      "evidence": "Implemented code head 41366665b2226e0f17205df6d54d1c59bce29384; the implement report commit is an evidence-only docs/reports/ delta."
     },
     {
       "id": "scope",
       "status": "pass",
-      "evidence": "Fixed round 3 T1 test gap and advisory cleanup items within approved plan; no runtime behavior or scope change; rejected S1/S2 remain out of scope."
+      "evidence": "Human authorized widening #71 after validation blocked on the pre-existing audit-skills findings; fixed report contracts in discover, write-plan, write-spec, implement-ticket, review-change, verify-change, release-change, and production-follow-up without changing report semantics or fields."
     }
   ],
   "findings": [],
   "assumptions": [
+    {
+      "text": "The report contract edits add explicit field bullets and calibration policy wording for fields already required by ReportSchema and the skills; no field values or report semantics changed.",
+      "impact": "low",
+      "validation": "audit-skills exits 0 and all traceability, validate, and full check suites pass."
+    },
     {
       "text": "Runtime GitHub pagination, PR reads, CI permissions, and branch protection are covered by tests and local status/check behavior but not by a live CI pull request run.",
       "impact": "medium",
@@ -53,7 +58,7 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "All 39 test files and 442 tests and pnpm check pass on code head 92cae30b58a1b3b8891d53f1c2543cfb18c444b7. Fresh review round 4 remains next.",
+    "basis": "All 39 test files and 443 tests pass, audit-skills exits 0 with 272 checks and 0 findings, and pnpm check passes on code head 41366665b2226e0f17205df6d54d1c59bce29384. Fresh review round 5 remains next.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -62,9 +67,9 @@
   },
   "metrics": {
     "implement.tests_failed_before": 0,
-    "implement.tests_passed": 442,
-    "implement.files_changed": 21,
-    "implement.fix_round": 3,
+    "implement.tests_passed": 443,
+    "implement.files_changed": 9,
+    "implement.fix_round": 4,
     "implement.confidence": 94,
     "implement.audits_missing": 0
   }
