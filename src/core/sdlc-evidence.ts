@@ -151,8 +151,11 @@ export const validateRepoRelativePath = (input: {
         `use the expected ${kind} path pattern`,
       );
     }
-    const exists = yield* Effect.result(fs.exists(resolved.path));
-    if (Result.isFailure(exists) || !exists.success) {
+    const stat = yield* Effect.result(fs.stat(resolved.path));
+    if (
+      Result.isFailure(stat) ||
+      stat.success.type !== "File"
+    ) {
       return fail("path is missing", `create or restore ${relative}`);
     }
     return { ok: true, value: { absolutePath: resolved.path } };
@@ -181,15 +184,26 @@ export const validateWorktreePath = (input: {
     );
     if (Result.isSuccess(agentsResult)) {
       const parsed = parseWorktreeRootConfig(agentsResult.success);
-      if (
-        parsed.ok &&
-        parsed.value !== null &&
-        parsed.value.length > 0 &&
-        !path.isAbsolute(parsed.value)
-      ) {
-        const trimmed = parsed.value.replace(/\/+$/, "");
-        if (trimmed.length > 0) configuredRoot = trimmed;
+      if (!parsed.ok) {
+        return fail(
+          `invalid worktree root config: ${parsed.reason}`,
+          "set one 'Worktree root: <repo-relative-path>' line in AGENTS.md",
+        );
       }
+      if (parsed.value !== null) {
+        if (parsed.value.length === 0 || path.isAbsolute(parsed.value)) {
+          return fail(
+            "invalid worktree root config: absolute path",
+            "set one 'Worktree root: <repo-relative-path>' line in AGENTS.md",
+          );
+        }
+        configuredRoot = parsed.value.replace(/\/+$/, "");
+      }
+    } else if (agentsResult.failure.reason._tag !== "NotFound") {
+      return fail(
+        "worktree root config is unreadable",
+        "set one 'Worktree root: <repo-relative-path>' line in AGENTS.md",
+      );
     }
     const remediation = `use a directory under ${configuredRoot} without symlinks`;
     if (!isRepoRelativePosix(relative)) {
@@ -243,16 +257,36 @@ export interface EvidenceContext<R = never> {
 const historyRemediation =
   "fetch full history with git fetch --unshallow or checkout fetch-depth: 0";
 
+type GitRunResult =
+  | {
+      readonly exitCode: number;
+      readonly ok: true;
+      readonly stderr: string;
+      readonly stdout: string;
+    }
+  | { readonly message: string; readonly ok: false };
+
 const runGit = <R = never>(
   ctx: EvidenceContext<R>,
   args: readonly string[],
-): Effect.Effect<{ exitCode: number; stderr: string; stdout: string }, never, R> =>
+): Effect.Effect<GitRunResult, never, R> =>
   Effect.result(ctx.run("git", args, { cwd: ctx.root })).pipe(
     Effect.map((result) =>
       Result.isSuccess(result)
-        ? result.success
-        : { exitCode: 1, stderr: result.failure.message, stdout: "" },
+        ? {
+            exitCode: result.success.exitCode,
+            ok: true as const,
+            stderr: result.success.stderr,
+            stdout: result.success.stdout,
+          }
+        : { message: result.failure.message, ok: false as const },
     ),
+  );
+
+const gitCommandFailure = (message: string): EvidenceFailure =>
+  fail(
+    `git command failed: ${message}`,
+    "check git is installed and retry",
   );
 
 export const evidenceGitState = <R = never>(
@@ -272,6 +306,7 @@ export const evidenceGitState = <R = never>(
       "--",
       relative,
     ]);
+    if (!trackedResult.ok) return gitCommandFailure(trackedResult.message);
     const tracked = trackedResult.exitCode === 0;
     if (!tracked) {
       if (requireTracked) {
@@ -280,6 +315,7 @@ export const evidenceGitState = <R = never>(
       return { ok: true, value: { tracked: false } };
     }
     const diff = yield* runGit(ctx, ["diff", "--quiet", "--", relative]);
+    if (!diff.ok) return gitCommandFailure(diff.message);
     if (diff.exitCode !== 0) {
       return fail(`evidence ${relative} has uncommitted changes`, remediation);
     }
@@ -290,6 +326,7 @@ export const evidenceGitState = <R = never>(
       "--",
       relative,
     ]);
+    if (!staged.ok) return gitCommandFailure(staged.message);
     if (staged.exitCode !== 0) {
       return fail(`evidence ${relative} has staged changes`, remediation);
     }
@@ -303,6 +340,7 @@ export const gitRevParseHead = <R = never>(
 ): Effect.Effect<EvidenceResult<string>, never, R> =>
   Effect.gen(function* () {
     const result = yield* runGit(ctx, ["rev-parse", "HEAD"]);
+    if (!result.ok) return gitCommandFailure(result.message);
     const value = result.stdout.trim();
     if (result.exitCode !== 0 || !fullShaPattern.test(value)) {
       return fail("missing git history for HEAD", historyRemediation);
@@ -316,6 +354,7 @@ export const gitCommitExists = <R = never>(
 ): Effect.Effect<EvidenceResult<true>, never, R> =>
   Effect.gen(function* () {
     const result = yield* runGit(ctx, ["cat-file", "-e", `${sha}^{commit}`]);
+    if (!result.ok) return gitCommandFailure(result.message);
     if (result.exitCode !== 0) {
       return fail(`missing git history for ${sha}`, historyRemediation);
     }
@@ -337,6 +376,7 @@ export const gitIsAncestor = <R = never>(
       earlier,
       later,
     ]);
+    if (!result.ok) return gitCommandFailure(result.message);
     if (result.exitCode === 0) {
       return { ok: true, value: { ancestor: true } };
     }
@@ -355,17 +395,18 @@ export const gitChangedPaths = <R = never>(
     const result = yield* runGit(ctx, [
       "diff",
       "--name-only",
+      "-z",
       "--no-renames",
       earlier,
       later,
     ]);
+    if (!result.ok) return gitCommandFailure(result.message);
     if (result.exitCode !== 0) {
       return fail(`missing git history for ${earlier}..${later}`, historyRemediation);
     }
     const paths = result.stdout
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0)
+      .split("\0")
+      .filter((item) => item.length > 0)
       .sort();
     return { ok: true, value: paths };
   });
@@ -375,6 +416,7 @@ export const gitWorktreeEntries = <R = never>(
 ): Effect.Effect<EvidenceResult<WorktreePorcelainEntry[]>, never, R> =>
   Effect.gen(function* () {
     const result = yield* runGit(ctx, ["worktree", "list", "--porcelain"]);
+    if (!result.ok) return gitCommandFailure(result.message);
     if (result.exitCode !== 0) {
       return fail(
         "could not read git worktree list",
@@ -498,7 +540,7 @@ const stripCode = (text: string): string =>
   text
     .replaceAll(/```[\s\S]*?```/g, " ")
     .replaceAll(/~~~[\s\S]*?~~~/g, " ")
-    .replaceAll(/`[^`\n]*`/g, " ");
+    .replaceAll(/(`+)[\s\S]*?\1/g, " ");
 
 export const parseTicketReferenceText = (
   text: string,
@@ -516,7 +558,7 @@ export const parseTicketReferenceText = (
     );
   }
   const urlPattern =
-    /https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/issues\/(\d+)/g;
+    /https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/issues\/(\d+)(?![A-Za-z0-9_-])/g;
   const tickets = new Set<number>();
   for (const match of cleaned.matchAll(urlPattern)) {
     const url = match[0];

@@ -1,7 +1,8 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, PlatformError } from "effect";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -180,6 +181,17 @@ describe("sdlc evidence path validation", () => {
         });
         expect(symlinkDir.ok).toBe(false);
         if (!symlinkDir.ok) expect(symlinkDir.message).toBe("path resolves through a symlink");
+        mkdirSync(join(root, "docs/plans/2026-12-31-dir.md"), { recursive: true });
+        const directory = yield* validateRepoRelativePath({
+          kind: "plan",
+          relative: "docs/plans/2026-12-31-dir.md",
+          root,
+        });
+        expect(directory.ok).toBe(false);
+        if (!directory.ok) {
+          expect(directory.message).toBe("path is missing");
+          expect(directory.remediation).toBe("create or restore docs/plans/2026-12-31-dir.md");
+        }
       }),
     ),
   );
@@ -238,6 +250,52 @@ describe("sdlc evidence path validation", () => {
             "worktree path must stay under the worktree root worktrees",
           );
         }
+        const invalidConfigs: readonly (readonly [string, string])[] = [
+          [
+            "Worktree root: one\nWorktree root: two\n",
+            "invalid worktree root config: duplicate Worktree root line",
+          ],
+          [
+            "Worktree root:\n",
+            "invalid worktree root config: empty Worktree root value",
+          ],
+          [
+            "Worktree root: /tmp\n",
+            "invalid worktree root config: absolute path",
+          ],
+        ];
+        for (const [agents, message] of invalidConfigs) {
+          const invalidRoot = tempRoot();
+          write(invalidRoot, "AGENTS.md", agents);
+          mkdirSync(join(invalidRoot, ".worktrees/feat/71"), { recursive: true });
+          const invalid = yield* validateWorktreePath({
+            relative: ".worktrees/feat/71",
+            root: invalidRoot,
+          });
+          expect(invalid.ok).toBe(false);
+          if (!invalid.ok) {
+            expect(invalid.message).toBe(message);
+            expect(invalid.remediation).toBe(
+              "set one 'Worktree root: <repo-relative-path>' line in AGENTS.md",
+            );
+          }
+        }
+        const unreadableRoot = tempRoot();
+        const unreadableAgents = write(unreadableRoot, "AGENTS.md", "Worktree root: worktrees\n");
+        mkdirSync(join(unreadableRoot, "worktrees/feat/71"), { recursive: true });
+        chmodSync(unreadableAgents, 0o000);
+        const unreadable = yield* validateWorktreePath({
+          relative: "worktrees/feat/71",
+          root: unreadableRoot,
+        });
+        chmodSync(unreadableAgents, 0o644);
+        expect(unreadable.ok).toBe(false);
+        if (!unreadable.ok) {
+          expect(unreadable.message).toBe("worktree root config is unreadable");
+          expect(unreadable.remediation).toBe(
+            "set one 'Worktree root: <repo-relative-path>' line in AGENTS.md",
+          );
+        }
       }),
     ),
   );
@@ -251,8 +309,8 @@ describe("git evidence helpers", () => {
         if (args[0] === "ls-files") return ok("docs/reports/a.report.json\n");
         if (args[0] === "diff" && args[1] === "--name-only") {
           return args.includes("--no-renames")
-            ? ok("docs/reports/a.report.json\nsrc/a.ts\n")
-            : ok("docs/reports/a.report.json\n");
+            ? ok("docs/reports/a.report.json\0src/a.ts\0")
+            : ok("docs/reports/a.report.json\0");
         }
         if (args[0] === "rev-parse" && args[1] === "HEAD") return ok(`${"a".repeat(40)}\n`);
         if (args[0] === "cat-file") {
@@ -293,6 +351,7 @@ describe("git evidence helpers", () => {
       expect(calls.find((call) => call.args[1] === "--name-only")?.args).toEqual([
         "diff",
         "--name-only",
+        "-z",
         "--no-renames",
         "a".repeat(40),
         "b".repeat(40),
@@ -356,6 +415,17 @@ describe("git evidence helpers", () => {
           "evidence docs/reports/a.report.json has uncommitted changes",
         );
       }
+      const postDirty = yield* evidenceGitState(
+        { root, run: dirty.run },
+        "docs/reports/a.report.json",
+        false,
+      );
+      expect(postDirty.ok).toBe(false);
+      if (!postDirty.ok) {
+        expect(postDirty.message).toBe(
+          "evidence docs/reports/a.report.json has uncommitted changes",
+        );
+      }
       const staged = fakeRunner((args) => {
         if (args[0] === "ls-files") return ok();
         if (args[0] === "diff" && args[2] === "--quiet") {
@@ -407,6 +477,91 @@ describe("git evidence helpers", () => {
           `commit ${"d".repeat(40)} is not a descendant of ${"c".repeat(40)}`,
         );
       }
+      const invalidHead = fakeRunner(() => ok("short\n"));
+      const badHead = yield* gitRevParseHead({ root, run: invalidHead.run });
+      expect(badHead.ok).toBe(false);
+      if (!badHead.ok) expect(badHead.message).toBe("missing git history for HEAD");
+      const catSuccess = fakeRunner(() => ok());
+      const commitOk = yield* gitCommitExists(
+        { root, run: catSuccess.run },
+        "b".repeat(40),
+      );
+      expect(commitOk.ok).toBe(true);
+      expect(catSuccess.calls[0]?.args).toEqual([
+        "cat-file",
+        "-e",
+        `${"b".repeat(40)}^{commit}`,
+      ]);
+      const ancestorFalse = fakeRunner(() => ({
+        exitCode: 1,
+        stderr: "",
+        stdout: "",
+      }));
+      const falseResult = yield* gitIsAncestor(
+        { root, run: ancestorFalse.run },
+        "c".repeat(40),
+        "d".repeat(40),
+      );
+      expect(falseResult).toEqual({ ok: true, value: { ancestor: false } });
+      const ancestorError = fakeRunner(() => ({
+        exitCode: 128,
+        stderr: "bad",
+        stdout: "",
+      }));
+      const errorResult = yield* gitIsAncestor(
+        { root, run: ancestorError.run },
+        "c".repeat(40),
+        "d".repeat(40),
+      );
+      expect(errorResult.ok).toBe(false);
+      const worktreeError = fakeRunner(() => ({
+        exitCode: 1,
+        stderr: "bad",
+        stdout: "",
+      }));
+      expect((yield* gitWorktreeEntries({ root, run: worktreeError.run })).ok).toBe(false);
+      const changedError = fakeRunner(() => ({
+        exitCode: 128,
+        stderr: "bad",
+        stdout: "",
+      }));
+      expect(
+        (yield* gitChangedPaths({ root, run: changedError.run }, "c".repeat(40), "d".repeat(40))).ok,
+      ).toBe(false);
+      const spawnFailure: CommandRunner = () =>
+        Effect.fail(
+          PlatformError.systemError({
+            _tag: "Unknown",
+            description: "spawn git ENOENT",
+            method: "spawn",
+            module: "ChildProcess",
+          }),
+        );
+      const spawnAncestor = yield* gitIsAncestor(
+        { root, run: spawnFailure },
+        "c".repeat(40),
+        "d".repeat(40),
+      );
+      expect(spawnAncestor.ok).toBe(false);
+      if (!spawnAncestor.ok) {
+        expect(spawnAncestor.message).toContain("git command failed:");
+      }
+      for (const badPath of ["src/a.ts", "docs/plans/a.md", " docs/reports/evil.ts"]) {
+        const single = fakeRunner((args) => {
+          if (args[0] === "merge-base") return ok();
+          if (args[0] === "diff") return ok(`${badPath}\0`);
+          return ok();
+        });
+        const singleDelta = yield* evidenceOnlyDelta(
+          { root, run: single.run },
+          "c".repeat(40),
+          "d".repeat(40),
+        );
+        expect(singleDelta.ok).toBe(false);
+        if (!singleDelta.ok) {
+          expect(singleDelta.message).toBe(`changes outside docs/reports: ${badPath}`);
+        }
+      }
     }),
   );
 });
@@ -450,6 +605,13 @@ describe("date, rounds, and ticket references", () => {
 
   it("parses ticket references and rejects wrong scopes", () => {
     expect(parseTicketReferenceText("#71").ok).toBe(true);
+    expect(parseTicketReferenceText("#71")).toEqual({ ok: true, value: [71] });
+    expect(parseTicketReferenceText("``#99``")).toEqual({ ok: true, value: [] });
+    expect(
+      parseTicketReferenceText("https://github.com/owner/repo/issues/71abc", {
+        currentRepo: "owner/repo",
+      }),
+    ).toEqual({ ok: true, value: [] });
     const dedup = parseTicketReferenceText("#71 #71");
     expect(dedup).toEqual({ ok: true, value: [71] });
     const multi = parseTicketReferenceText("#71 #12");

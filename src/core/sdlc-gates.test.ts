@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -533,28 +534,31 @@ describe("sdlc gate evaluation", () => {
           heads: {},
         });
         expect(missingHead.detail).toBe("missing implemented head");
+        const badImplementReport = reportJson(
+          "implement-ticket",
+          "ticket #999",
+          "implement.confidence",
+          "implement.audits_missing",
+          [
+            { evidence: `head ${fixture.heads.implemented}`, id: "head-match", status: "pass" },
+            { evidence: `${specPath} ${artifactSha256(artifactMarkdown("active", "# Spec\n\nBody"))}`, id: "spec-prerequisites", status: "pass" },
+          ],
+        );
+        writeFile(fixture.root, implementReportPath, badImplementReport);
+        commitAll(fixture.root, "bad implement subject");
         const badSubject = yield* evaluate(fixture, "implement", "implement", {
           gates: {
             ...gatesOf(fixture, "implement"),
             implement: {
               reportPath: implementReportPath,
-              reportSha256: reportSha256(
-                reportJson(
-                  "implement-ticket",
-                  "ticket #999",
-                  "implement.confidence",
-                  "implement.audits_missing",
-                  [
-                    { evidence: fixture.heads.implemented, id: "head-match", status: "pass" },
-                    { evidence: `${specPath} ${artifactSha256(artifactMarkdown("active", "# Spec\n\nBody"))}`, id: "spec-prerequisites", status: "pass" },
-                  ],
-                ),
-              ),
+              reportSha256: reportSha256(badImplementReport),
             },
           },
         });
-        // The committed report bytes no longer match the overridden hash.
         expect(badSubject.status).toBe("fail");
+        expect(badSubject.detail).toBe(
+          `subject mismatch for ${implementReportPath}: expected ticket #71 got ticket #999`,
+        );
         const review = yield* evaluate(fixture, "review", "review", {}, {
           expectedHead: fixture.heads.reviewed,
         });
@@ -568,36 +572,54 @@ describe("sdlc gate evaluation", () => {
         );
         const validate = yield* evaluate(fixture, "validate", "validate");
         expect(validate.detail).toBe("validate gate complete");
+        const noQaReport = reportJson(
+          "verify-change",
+          "ticket #71",
+          "verify.confidence",
+          "verify.audits_missing",
+          [
+            { evidence: "missing", id: "manual-qa", status: "not_run" },
+            { evidence: fixture.heads.validated, id: "head-match", status: "pass" },
+          ],
+        );
+        writeFile(fixture.root, verifyReportPath, noQaReport);
+        commitAll(fixture.root, "no manual qa");
         const noQa = yield* evaluate(fixture, "validate", "validate", {
           gates: {
             ...gatesOf(fixture, "validate"),
             validate: {
               reportPath: verifyReportPath,
-              reportSha256: reportSha256(
-                reportJson("verify-change", "ticket #71", "verify.confidence", "verify.audits_missing", [
-                  { evidence: "missing", id: "manual-qa", status: "not_run" },
-                  { evidence: fixture.heads.validated, id: "head-match", status: "pass" },
-                ]),
-              ),
+              reportSha256: reportSha256(noQaReport),
             },
           },
         });
         expect(noQa.status).toBe("fail");
+        expect(noQa.detail).toBe("report check failed: manual-qa");
+        const wrongSubjectReport = reportJson(
+          "verify-change",
+          "ticket #999",
+          "verify.confidence",
+          "verify.audits_missing",
+          [
+            { evidence: "done", id: "manual-qa", status: "pass" },
+            { evidence: fixture.heads.validated, id: "head-match", status: "pass" },
+          ],
+        );
+        writeFile(fixture.root, verifyReportPath, wrongSubjectReport);
+        commitAll(fixture.root, "wrong verify subject");
         const wrongSubject = yield* evaluate(fixture, "validate", "validate", {
           gates: {
             ...gatesOf(fixture, "validate"),
             validate: {
               reportPath: verifyReportPath,
-              reportSha256: reportSha256(
-                reportJson("verify-change", "ticket #999", "verify.confidence", "verify.audits_missing", [
-                  { evidence: "done", id: "manual-qa", status: "pass" },
-                  { evidence: fixture.heads.validated, id: "head-match", status: "pass" },
-                ]),
-              ),
+              reportSha256: reportSha256(wrongSubjectReport),
             },
           },
         });
         expect(wrongSubject.status).toBe("fail");
+        expect(wrongSubject.detail).toBe(
+          `subject mismatch for ${verifyReportPath}: expected ticket #71 got ticket #999`,
+        );
       }),
     ),
   );
@@ -648,6 +670,31 @@ describe("sdlc gate evaluation", () => {
         const closed: TrackerIssue = { ...issue, state: "closed" };
         const followup = yield* evaluate(fixture, "follow-up", "follow-up", {}, { issue: closed });
         expect(followup.detail).toBe("follow-up gate complete");
+        const noClosedPath = "docs/reports/production-follow-up-71-no-closed.report.json";
+        const noClosedRaw = reportJson(
+          "production-follow-up",
+          "ticket #71",
+          "followup.confidence",
+          "followup.audits_missing",
+          [{ evidence: "ok", id: "other", status: "pass" }],
+        );
+        writeFile(fixture.root, noClosedPath, noClosedRaw);
+        const missingClosedCheck = yield* evaluate(
+          fixture,
+          "follow-up",
+          "follow-up",
+          {
+            gates: {
+              ...gatesOf(fixture, "follow-up"),
+              followUp: {
+                reportPath: noClosedPath,
+                reportSha256: reportSha256(noClosedRaw),
+              },
+            },
+          },
+          { issue: closed },
+        );
+        expect(missingClosedCheck.detail).toBe("missing check ticket-closed");
         const openIssue = yield* evaluate(fixture, "follow-up", "follow-up", {}, { issue });
         expect(openIssue.detail).toBe("issue is not closed");
         const notComplete = yield* evaluate(fixture, "follow-up", "follow-up", {
@@ -658,11 +705,34 @@ describe("sdlc gate evaluation", () => {
           completedAt: undefined,
         }, { completing: true, issue: closed });
         expect(completing.detail).toBe("follow-up gate complete");
-        const nonAncestor = yield* evaluate(fixture, "follow-up", "follow-up", {}, {
-          expectedHead: fixture.heads.implemented === fixture.heads.reviewed ? fixture.heads.validated : "f".repeat(40),
-          issue: closed,
-        });
+        const nonAncestor = yield* evaluate(
+          fixture,
+          "follow-up",
+          "follow-up",
+          {
+            gates: {
+              ...gatesOf(fixture, "follow-up"),
+              releaseCompletion: {
+                preMergeVerifiedAt: timestamp,
+                releaseCommit: fixture.heads.validated,
+                reportPath: releaseReportPath,
+                reportSha256: reportSha256(
+                  reportJson("release-change", "ticket #71", "release.confidence", "release.audits_missing", [
+                    { evidence: "released", id: "release-result", status: "pass" },
+                  ]),
+                ),
+              },
+            },
+          },
+          {
+            expectedHead: fixture.heads.implemented,
+            issue: closed,
+          },
+        );
         expect(nonAncestor.status).toBe("fail");
+        expect(nonAncestor.detail).toBe(
+          `release commit not ancestor of ${fixture.heads.implemented}`,
+        );
         // PR mode ignores release ancestry and lets follow-up without completedAt pass prGates.
         const followRecordNoComplete = yield* decodeRecord(fixture, "follow-up", {
           completedAt: undefined,
@@ -794,4 +864,242 @@ describe("sdlc gate evaluation", () => {
       }),
     ),
   );
+  it.effect("covers common report validation failures and all waiver gates", () =>
+    live(
+      Effect.gen(function* () {
+        const fixture = setupRepo();
+        const baseGates = gatesOf(fixture, "plan");
+        const planReportBase = reportJson(
+          "write-plan",
+          planPath,
+          "plan.confidence",
+          "plan.audits_missing",
+        );
+        const challengeRaw = reportJson(
+          "challenge-artifact",
+          planPath,
+          "challenge.confidence",
+          "challenge.audits_missing",
+        );
+        const runPlanReport = (
+          raw: string,
+          extraGate: Record<string, unknown> = {},
+          path = planReportPath,
+        ) =>
+          Effect.gen(function* () {
+            writeFile(fixture.root, path, raw);
+            commitAll(fixture.root, `report ${path}`);
+            return yield* evaluate(fixture, "plan", "plan", {
+              gates: {
+                plan: {
+                  artifactPath: planPath,
+                  artifactSha256: artifactSha256(artifactMarkdown("active", "# Plan\n\nBody")),
+                  challengePath: planChallengePath,
+                  challengeSha256: reportSha256(challengeRaw),
+                  reportPath: path,
+                  reportSha256: reportSha256(raw),
+                  ...extraGate,
+                },
+              },
+            });
+          });
+        const failures: readonly (readonly [string, string])[] = [
+          [
+            reportJson("other-skill", planPath, "plan.confidence", "plan.audits_missing"),
+            "report skill mismatch: expected write-plan got other-skill",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", undefined, { outcome: "partial" }),
+            "report outcome not pass: partial",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", undefined, { recommendation: "revise" }),
+            "report recommendation not proceed: revise",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", undefined, { metrics: { "plan.audits_missing": 0, "plan.confidence": 79 } }),
+            "report confidence below 80",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", undefined, { metrics: { "plan.audits_missing": 1, "plan.confidence": 90 } }),
+            "report missing audits",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", []),
+            "report checks missing",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", [
+              { id: "bad", status: "fail" },
+            ]),
+            "report check failed: bad",
+          ],
+          [
+            reportJson("write-plan", planPath, "plan.confidence", "plan.audits_missing", [
+              { id: "not-run", status: "not_run" },
+            ]),
+            "report check failed: not-run",
+          ],
+        ];
+        for (const [raw, detail] of failures) {
+          const result = yield* runPlanReport(raw);
+          expect(result.status).toBe("fail");
+          expect(result.detail).toBe(detail);
+        }
+        // Reset to a valid plan report before structural failures.
+        writeFile(fixture.root, planReportPath, planReportBase);
+        commitAll(fixture.root, "restore plan report");
+        const wrongPath = "docs/reports/other-plan.report.json";
+        const wrongPathResult = yield* runPlanReport(planReportBase, {}, wrongPath);
+        expect(wrongPathResult.status).toBe("fail");
+        expect(wrongPathResult.detail).toBe(`report path mismatch: ${wrongPath}`);
+        const tamperedChallenge = yield* evaluate(fixture, "plan", "plan", {
+          gates: {
+            plan: {
+              artifactPath: planPath,
+              artifactSha256: artifactSha256(artifactMarkdown("active", "# Plan\n\nBody")),
+              challengePath: planChallengePath,
+              challengeSha256: "a".repeat(64),
+              reportPath: planReportPath,
+              reportSha256: reportSha256(planReportBase),
+            },
+          },
+        });
+        expect(tamperedChallenge.detail).toBe(
+          `report hash mismatch for ${planChallengePath}`,
+        );
+        expect(tamperedChallenge.remediation).toBe(
+          "restore the recorded report bytes or re-record the gate with the current report",
+        );
+        const artifactMismatch = yield* evaluate(fixture, "plan", "plan", {
+          gates: {
+            plan: {
+              artifactPath: planPath,
+              artifactSha256: "a".repeat(64),
+              challengePath: planChallengePath,
+              challengeSha256: reportSha256(challengeRaw),
+              reportPath: planReportPath,
+              reportSha256: reportSha256(planReportBase),
+            },
+          },
+        });
+        expect(artifactMismatch.detail).toBe(`artifact hash mismatch for ${planPath}`);
+        expect(artifactMismatch.remediation).toBe(
+          "restore the approved artifact body or rerun the stage and re-record approval",
+        );
+        const fakeCleanGit: CommandRunner = () =>
+          Effect.succeed({ exitCode: 0, stderr: "", stdout: "" });
+        const unreadableRecord = yield* decodeRecord(fixture, "plan");
+        chmodSync(join(fixture.root, planReportPath), 0o000);
+        const unreadable = yield* evaluateGate({
+          gate: "plan",
+          issue,
+          mode: "status",
+          record: unreadableRecord,
+          root: fixture.root,
+          run: fakeCleanGit,
+        });
+        chmodSync(join(fixture.root, planReportPath), 0o644);
+        expect(unreadable.detail).toBe(`could not read ${planReportPath}`);
+        expect(unreadable.remediation).toBe(
+          "check the file exists and is readable",
+        );
+        const waiverRecord = (gate: "implement" | "plan" | "release-readiness" | "review" | "spec" | "validate") => ({
+          approvedAt: timestamp,
+          approvedBy: "Chris",
+          gate,
+          reason: `${gate} accepted`,
+        });
+        const waived = [
+          ["plan" as const, "plan" as const, {}],
+          [
+            "spec" as const,
+            "spec" as const,
+            {
+              approvals: {
+                plan: { approvedAt: timestamp, approvedBy: "Chris" },
+                spec: { approvedAt: timestamp, approvedBy: "Chris" },
+              },
+              gates: {
+                ...baseGates,
+                spec: {
+                  artifactPath: specPath,
+                  artifactSha256: artifactSha256(artifactMarkdown("active", "# Spec\n\nBody")),
+                },
+              },
+            },
+          ],
+          ["implement" as const, "implement" as const, {}],
+          ["review" as const, "review" as const, {}],
+          ["validate" as const, "validate" as const, {}],
+          [
+            "release" as const,
+            "release-readiness" as const,
+            {
+              followUpDueAt: "2027-01-05T00:00:00Z",
+            },
+          ],
+        ] as const;
+        for (const [stage, gate, overrides] of waived) {
+          const result = yield* evaluate(fixture, stage, gate, {
+            ...overrides,
+            waivers: [waiverRecord(gate)],
+          });
+          expect(result.status).toBe("waived");
+          expect(result.detail).toBe(
+            `waived: ${gate} accepted (approved by Chris at ${timestamp})`,
+          );
+        }
+        // B1: waivers never bypass non-waivable head presence or head relations.
+        const reviewWaiverMissingHead = yield* evaluate(fixture, "review", "review", {
+          heads: { reviewed: fixture.heads.reviewed },
+          waivers: [waiverRecord("review")],
+        });
+        expect(reviewWaiverMissingHead.detail).toBe("missing implemented head");
+        const reviewWaiverBadRelation = yield* evaluate(fixture, "review", "review", {
+          heads: { implemented: fixture.heads.validated, reviewed: fixture.heads.reviewed },
+          waivers: [waiverRecord("review")],
+        });
+        expect(reviewWaiverBadRelation.detail).toBe(
+          `head mismatch: reviewed expected ${fixture.heads.validated} got ${fixture.heads.reviewed}`,
+        );
+        const validateWaiverMissingHead = yield* evaluate(fixture, "validate", "validate", {
+          heads: { validated: fixture.heads.validated },
+          waivers: [waiverRecord("validate")],
+        });
+        expect(validateWaiverMissingHead.detail).toBe("missing reviewed head");
+        const validateWaiverBadRelation = yield* evaluate(fixture, "validate", "validate", {
+          heads: { reviewed: fixture.heads.validated, validated: fixture.heads.reviewed },
+          waivers: [waiverRecord("validate")],
+        });
+        expect(validateWaiverBadRelation.detail).toBe(
+          `head mismatch: validated expected ${fixture.heads.validated} got ${fixture.heads.reviewed}`,
+        );
+        // B2: spec waiver requires the recorded spec artifact, and implement requires it.
+        const specWaiverNoArtifact = yield* evaluate(fixture, "spec", "spec", {
+          approvals: {
+            plan: { approvedAt: timestamp, approvedBy: "Chris" },
+            spec: { approvedAt: timestamp, approvedBy: "Chris" },
+          },
+          gates: { plan: baseGates.plan },
+          waivers: [waiverRecord("spec")],
+        });
+        expect(specWaiverNoArtifact.detail).toBe("missing spec artifact");
+        const implementNoSpec = yield* evaluate(fixture, "implement", "implement", {
+          gates: {
+            implement: gatesOf(fixture, "implement").implement,
+            plan: baseGates.plan,
+          },
+        });
+        expect(implementNoSpec.detail).toBe("missing spec artifact");
+        const mixedCase = legacyWarning({
+          issue: { ...issue, labels: ["Stage:Plan"] },
+          record: null,
+          stageLabels: ["stage:plan"],
+        });
+        expect(mixedCase?.kind).toBe("legacy-ticket");
+      }),
+    ),
+  );
+
 });

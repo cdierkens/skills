@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -21,11 +23,18 @@ import type {
   TrackerPullRequest,
 } from "./tracker/types";
 
+import { renderSdlcBlock } from "./sdlc-block";
 import { runSdlcCommand, type SdlcCommandResult } from "./sdlc-command";
 import { artifactSha256 } from "./sdlc-evidence";
-import { SdlcCheckJsonSchema, SdlcStatusJsonSchema } from "./sdlc-state";
+import {
+  SdlcCheckJsonSchema,
+  SdlcRecordSchema,
+  SdlcStatusJsonSchema,
+} from "./sdlc-state";
 import {
   defaultGitHubTrackerConfig,
+  renderTrackerConfigMarkdown,
+  requiredLabelKinds,
   type TrackerConfig,
 } from "./tracker/config";
 import { trackerError } from "./tracker/types";
@@ -126,12 +135,14 @@ interface Harness {
     updateIssue: number;
   };
   setIssue: (issue: TrackerIssue) => void;
+  setOpenIssues: (issues: readonly TrackerIssue[]) => void;
   setPullRequest: (pr: TrackerPullRequest) => void;
   readonly tracker: TrackerAdapter;
 }
 
 const makeHarness = (initial: TrackerIssue): Harness => {
   let issue = initial;
+  let openIssues: readonly TrackerIssue[] | undefined;
   let pullRequest: TrackerPullRequest = {
     body: "",
     headRefOid: "a".repeat(40),
@@ -194,7 +205,7 @@ const makeHarness = (initial: TrackerIssue): Harness => {
     listOpenIssuesAll: () =>
       Effect.sync(() => {
         calls.listOpenIssuesAll += 1;
-        return [issue];
+        return openIssues ?? [issue];
       }),
     updateIssue: (_issueNumber, update) =>
       Effect.sync(() => {
@@ -219,6 +230,9 @@ const makeHarness = (initial: TrackerIssue): Harness => {
     calls,
     setIssue: (next) => {
       issue = next;
+    },
+    setOpenIssues: (issues) => {
+      openIssues = issues;
     },
     setPullRequest: (next) => {
       pullRequest = next;
@@ -257,6 +271,7 @@ const run = (
   harness: Harness,
   args: readonly string[],
   now = "2026-12-31T00:00:00.000Z",
+  runner: CommandRunner = gitRunner,
 ): Effect.Effect<SdlcCommandResult> =>
   live(
     runSdlcCommand({
@@ -264,7 +279,7 @@ const run = (
       cwd: root,
       entry: "cli",
       now: () => now,
-      run: gitRunner,
+      run: runner,
       tracker: harness.tracker,
     }),
   );
@@ -514,6 +529,141 @@ describe("sdlc command", () => {
       expect(rejected.exitCode).toBe(1);
       expect(rejected.stderr).toContain("error: report outcome not pass: partial");
       expect(harness.calls.updateIssue).toBe(before);
+      const waivedInvalid = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--plan",
+        "/etc/passwd",
+        "--plan-report",
+        "/tmp/a",
+        "--plan-check",
+        "/tmp/b",
+        "--waive",
+        "plan",
+        "--reason",
+        "legacy",
+        "--approved-by",
+        "Chris",
+      ]);
+      expect(waivedInvalid.exitCode).toBe(1);
+      expect(waivedInvalid.stderr).toContain("error: path must be repo-relative POSIX");
+      expect(harness.calls.updateIssue).toBe(before);
+      const specPath = "docs/specs/2026-12-30-x.md";
+      writeFile(root, specPath, planArtifact("draft"));
+      commitAll(root, "add spec for waiver");
+      const partialSpecWaiver = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--waive",
+        "spec",
+        "--spec",
+        specPath,
+        "--reason",
+        "legacy spec",
+        "--approved-by",
+        "Chris",
+      ]);
+      expect(partialSpecWaiver.exitCode).toBe(0);
+      const afterWaiver = yield* run(root, harness, ["status", "--ticket", "71", "--json"]);
+      const waiverStatus = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcStatusJsonSchema),
+      )(afterWaiver.stdout);
+      expect(waiverStatus.artifacts.spec?.path).toBe(specPath);
+      expect(waiverStatus.artifacts.spec?.sha256).toBe(artifactSha256(planArtifact("draft")));
+      expect(waiverStatus.waivers[0]?.gate).toBe("spec");
+      const beforeUntracked = harness.calls.updateIssue;
+      const untrackedReport = "docs/reports/write-plan-2026-12-31-untracked.report.json";
+      writeFile(root, untrackedReport, report("write-plan", planPath, "plan.confidence", "plan.audits_missing"));
+      const untrackedWaived = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--plan",
+        planPath,
+        "--plan-report",
+        untrackedReport,
+        "--plan-check",
+        planChallengePath,
+        "--waive",
+        "plan",
+        "--reason",
+        "legacy",
+        "--approved-by",
+        "Chris",
+      ]);
+      expect(untrackedWaived.exitCode).toBe(1);
+      expect(untrackedWaived.stderr).toContain(
+        `error: evidence ${untrackedReport} is not tracked`,
+      );
+      expect(harness.calls.updateIssue).toBe(beforeUntracked);
+      const directoryPlan = "docs/plans/2026-12-31-dir.md";
+      mkdirSync(join(root, directoryPlan), { recursive: true });
+      const directoryWaived = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--plan",
+        directoryPlan,
+        "--plan-report",
+        planReportPath,
+        "--plan-check",
+        planChallengePath,
+        "--waive",
+        "plan",
+        "--reason",
+        "legacy",
+        "--approved-by",
+        "Chris",
+      ]);
+      expect(directoryWaived.exitCode).toBe(1);
+      expect(directoryWaived.stderr).toContain(
+        `error: path is missing`,
+      );
+      expect(directoryWaived.stderr).toContain(`remediation: create or restore ${directoryPlan}`);
+      expect(harness.calls.updateIssue).toBe(beforeUntracked);
+      const cleanFakeGit: CommandRunner = () =>
+        Effect.succeed({ exitCode: 0, stderr: "", stdout: "" });
+      chmodSync(join(root, planReportPath), 0o000);
+      const unreadableWaived = yield* run(
+        root,
+        harness,
+        [
+          "record",
+          "--ticket",
+          "71",
+          "--stage",
+          "plan",
+          "--plan",
+          planPath,
+          "--plan-report",
+          planReportPath,
+          "--plan-check",
+          planChallengePath,
+          "--waive",
+          "plan",
+          "--reason",
+          "legacy",
+          "--approved-by",
+          "Chris",
+        ],
+        "2026-12-31T00:00:00.000Z",
+        cleanFakeGit,
+      );
+      chmodSync(join(root, planReportPath), 0o644);
+      expect(unreadableWaived.exitCode).toBe(1);
+      expect(unreadableWaived.stderr).toContain(`error: could not read ${planReportPath}`);
+      expect(unreadableWaived.stderr).toContain(
+        "remediation: check the file exists and is readable",
+      );
+      expect(harness.calls.updateIssue).toBe(beforeUntracked);
     }),
   );
 
@@ -857,10 +1007,54 @@ describe("sdlc command", () => {
         "2027-01-05T00:00:00Z",
       ], now);
       expect(releaseRecord.exitCode).toBe(0);
+      const releaseHead = git(root, ["rev-parse", "HEAD"]);
+      harness.setPullRequest({
+        body: "Ticket: #71",
+        headRefOid: releaseHead,
+        labels: [],
+        number: 12,
+        state: "open",
+        title: "PR",
+        url: "https://github.com/owner/repo/pull/12",
+      });
+      const prPass = yield* run(root, harness, ["check", "--pr", "12", "--json"], now);
+      expect(prPass.exitCode).toBe(0);
+      const prPassJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(prPass.stdout);
+      expect(prPassJson.ok).toBe(true);
       git(root, ["branch", "feat/71", codeHead]);
       // Main advances with a squash merge commit after the branch head.
       writeFile(root, "src/b.ts", "export const b = 2;\n");
       const mainHead = commitAll(root, "squash merge");
+      harness.setPullRequest({
+        body: "Ticket: #71",
+        headRefOid: mainHead,
+        labels: [],
+        number: 12,
+        state: "open",
+        title: "PR",
+        url: "https://github.com/owner/repo/pull/12",
+      });
+      const prHeadOutsideDelta = yield* run(root, harness, [
+        "check",
+        "--pr",
+        "12",
+        "--json",
+      ], now);
+      expect(prHeadOutsideDelta.exitCode).toBe(1);
+      const prHeadFailures = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(prHeadOutsideDelta.stdout);
+      expect(prHeadFailures.ok).toBe(false);
+      expect(
+        prHeadFailures.failures.some(
+          (failure) =>
+            failure.gate === "head" &&
+            failure.message.includes("changes outside docs/reports") &&
+            failure.message.includes("src/b.ts"),
+        ),
+      ).toBe(true);
       writeFile(root, releasePath, makeReport(
         "release-change",
         "ticket #71",
@@ -868,6 +1062,22 @@ describe("sdlc command", () => {
         "release.audits_missing",
         [{ evidence: "deployed", id: "release-result", status: "pass" }],
       ));
+      const updatesBeforeInvalidCompletion = harness.calls.updateIssue;
+      const invalidFollowupTransition = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "follow-up",
+        "--release-report",
+        releasePath,
+        "--release-commit",
+        codeHead,
+        "--followup-report",
+        "docs/reports/production-follow-up-missing.report.json",
+      ], now);
+      expect(invalidFollowupTransition.exitCode).toBe(1);
+      expect(harness.calls.updateIssue).toBe(updatesBeforeInvalidCompletion);
       const completion = yield* run(root, harness, [
         "record",
         "--ticket",
@@ -901,6 +1111,21 @@ describe("sdlc command", () => {
         "--cleanup",
         "pending: worktree busy",
       ], now)).exitCode).toBe(0);
+      const cleanupStatusResult = yield* run(root, harness, [
+        "status",
+        "--ticket",
+        "71",
+        "--json",
+      ], now);
+      const cleanupStatus = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcStatusJsonSchema),
+      )(cleanupStatusResult.stdout);
+      expect(cleanupStatus.worktree).toEqual({
+        branch: "feat/71",
+        cleanup: "pending: worktree busy",
+        path: ".worktrees/feat/71",
+        status: "cleanup-pending",
+      });
       expect((yield* run(root, harness, [
         "record",
         "--ticket",
@@ -910,6 +1135,29 @@ describe("sdlc command", () => {
         "--cleanup",
         "removed",
       ], now)).exitCode).toBe(0);
+      const removedStatusResult = yield* run(root, harness, [
+        "status",
+        "--ticket",
+        "71",
+        "--json",
+      ], now);
+      const removedStatus = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcStatusJsonSchema),
+      )(removedStatusResult.stdout);
+      expect(removedStatus.worktree?.status).toBe("removed");
+      expect(removedStatus.worktree?.cleanup).toBe("removed");
+      const updatesBeforeInvalidFollowup = harness.calls.updateIssue;
+      const invalidFollowup = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "follow-up",
+        "--followup-report",
+        "docs/reports/production-follow-up-missing.report.json",
+      ], now);
+      expect(invalidFollowup.exitCode).toBe(1);
+      expect(harness.calls.updateIssue).toBe(updatesBeforeInvalidFollowup);
       writeFile(root, followupPath, makeReport(
         "production-follow-up",
         "ticket #71",
@@ -946,6 +1194,636 @@ describe("sdlc command", () => {
       expect(status2.nextReason).toBe("completed");
       expect(status2.followUp.state).toBe("completed");
       expect(mainHead.length).toBe(40);
+      const freshHead = "e".repeat(40);
+      const freshCalls: (readonly string[])[] = [];
+      const freshRunner: CommandRunner = (command, args) =>
+        Effect.sync(() => {
+          freshCalls.push([...args]);
+          if (command !== "git") return { exitCode: 1, stderr: "unexpected", stdout: "" };
+          if (args[0] === "rev-parse" && args[1] === "HEAD") {
+            return { exitCode: 0, stderr: "", stdout: `${freshHead}\n` };
+          }
+          if (args[0] === "ls-files" || args[0] === "diff" || args[0] === "merge-base") {
+            return { exitCode: 0, stderr: "", stdout: "" };
+          }
+          return { exitCode: 128, stderr: "missing old commit", stdout: "" };
+        });
+      const fresh = yield* run(
+        root,
+        harness,
+        ["check", "--ticket", "71", "--json"],
+        now,
+        freshRunner,
+      );
+      expect(fresh.exitCode).toBe(0);
+      expect(freshCalls.some((args) => args[0] === "cat-file")).toBe(false);
+      expect(freshCalls.filter((args) => args[0] === "merge-base")).toEqual([
+        ["merge-base", "--is-ancestor", codeHead, freshHead],
+      ]);
+      const shallowRunner: CommandRunner = (command, args) =>
+        Effect.sync(() => {
+          if (command !== "git") return { exitCode: 1, stderr: "unexpected", stdout: "" };
+          if (args[0] === "ls-files" || args[0] === "diff") {
+            return { exitCode: 0, stderr: "", stdout: "" };
+          }
+          return { exitCode: 128, stderr: "fatal: shallow repository", stdout: "" };
+        });
+      const shallowJson = yield* run(
+        root,
+        harness,
+        ["check", "--ticket", "71", "--json"],
+        now,
+        shallowRunner,
+      );
+      expect(shallowJson.exitCode).toBe(1);
+      const shallowDecoded = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(shallowJson.stdout);
+      expect(
+        shallowDecoded.failures.some(
+          (failure) =>
+            failure.gate === "head" &&
+            failure.message === "missing git history for HEAD" &&
+            failure.remediation ===
+              "fetch full history with git fetch --unshallow or checkout fetch-depth: 0",
+        ),
+      ).toBe(true);
+      const shallowText = yield* run(
+        root,
+        harness,
+        ["check", "--ticket", "71"],
+        now,
+        shallowRunner,
+      );
+      expect(shallowText.stdout).toContain("fail head: missing git history for HEAD");
+      expect(shallowText.stdout).toContain(
+        "remediation: fetch full history with git fetch --unshallow or checkout fetch-depth: 0",
+      );
+    }),
+  );
+
+  it.effect("rejects status --all malformed blocks and reports paginated warnings", () =>
+    Effect.gen(function* () {
+      const root = setupRepo();
+      const malformed = makeHarness({
+        body: `${"## Problem\n\nBody\n"}\n<!-- sdlc-state:start -->\nbody`,
+        labels: ["stage:spec"],
+        number: 71,
+        state: "open",
+        title: "Malformed",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const malformedResult = yield* run(root, malformed, ["status", "--all", "--json"]);
+      expect(malformedResult.exitCode).toBe(1);
+      expect(malformedResult.stderr).toContain(
+        "error: sdlc state block markers are incomplete or out of order",
+      );
+      expect(malformedResult.stderr).toContain(
+        "remediation: repair or remove the sdlc state block markers in the issue body",
+      );
+
+      const timestamp = "2026-12-31T00:00:00Z";
+      const recordBlock = (input: {
+        completedAt?: string;
+        path: string;
+        stage: "follow-up" | "plan";
+        ticket: number;
+      }) =>
+        Effect.gen(function* () {
+          const record = yield* Schema.decodeUnknownEffect(SdlcRecordSchema)({
+            approvals: {},
+            ...(input.completedAt !== undefined
+              ? { completedAt: input.completedAt }
+              : {}),
+            createdAt: timestamp,
+            gates: {},
+            heads: {},
+            schemaVersion: 1,
+            stage: input.stage,
+            ticket: input.ticket,
+            updatedAt: timestamp,
+            waivers: [],
+            worktree: {
+              branch: `feat/${input.ticket}`,
+              cleanup: input.completedAt === undefined ? "none" : "removed",
+              path: input.path,
+              status: input.completedAt === undefined ? "active" : "removed",
+              updatedAt: timestamp,
+            },
+          }).pipe(Effect.orDie);
+          return renderSdlcBlock(record);
+        });
+      const activeBody = `## Problem\n\nBody\n\n${yield* recordBlock({
+        path: ".worktrees/feat/29",
+        stage: "plan",
+        ticket: 29,
+      })}`;
+      const completedBody = `## Problem\n\nBody\n\n${yield* recordBlock({
+        completedAt: timestamp,
+        path: ".worktrees/completed",
+        stage: "follow-up",
+        ticket: 30,
+      })}`;
+      const closedBody = `## Problem\n\nBody\n\n${yield* recordBlock({
+        path: ".worktrees/closed",
+        stage: "plan",
+        ticket: 31,
+      })}`;
+      const openIssues: TrackerIssue[] = [];
+      for (let number = 1; number <= 28; number += 1) {
+        openIssues.push({
+          body: "## Problem\n\nBacklog\n",
+          labels: [],
+          number,
+          state: "open",
+          title: `Backlog ${number}`,
+          url: `https://github.com/owner/repo/issues/${number}`,
+        });
+      }
+      openIssues.push(
+        {
+          body: activeBody,
+          labels: ["stage:plan"],
+          number: 29,
+          state: "open",
+          title: "Active",
+          url: "https://github.com/owner/repo/issues/29",
+        },
+        {
+          body: completedBody,
+          labels: ["stage:follow-up"],
+          number: 30,
+          state: "open",
+          title: "Completed",
+          url: "https://github.com/owner/repo/issues/30",
+        },
+        {
+          body: closedBody,
+          labels: ["stage:plan"],
+          number: 31,
+          state: "closed",
+          title: "Closed",
+          url: "https://github.com/owner/repo/issues/31",
+        },
+        {
+          body: "## Problem\n\nLegacy\n",
+          labels: ["stage:spec"],
+          number: 32,
+          state: "open",
+          title: "Legacy",
+          url: "https://github.com/owner/repo/issues/32",
+        },
+      );
+      const harness = makeHarness(openIssues[0] ?? {
+        body: "",
+        labels: [],
+        number: 1,
+        state: "open",
+        title: "Backlog",
+        url: "https://github.com/owner/repo/issues/1",
+      });
+      harness.setOpenIssues(openIssues);
+      const worktreeRunner: CommandRunner = (command, args) =>
+        Effect.sync(() => {
+          if (
+            command === "git" &&
+            args[0] === "worktree" &&
+            args[1] === "list"
+          ) {
+            return {
+              exitCode: 0,
+              stderr: "",
+              stdout: [
+                "worktree /repo",
+                "HEAD aaaaa",
+                "branch refs/heads/main",
+                "",
+                "worktree /repo/.worktrees/feat/29",
+                "HEAD aaaaa",
+                "branch refs/heads/feat/29",
+                "",
+                "worktree /repo/.worktrees/completed",
+                "HEAD aaaaa",
+                "branch refs/heads/feat/30",
+                "",
+                "worktree /repo/.worktrees/closed",
+                "HEAD aaaaa",
+                "branch refs/heads/feat/31",
+                "",
+                "worktree /repo/.worktrees/stale",
+                "HEAD aaaaa",
+                "branch refs/heads/stale",
+                "",
+              ].join("\n"),
+            };
+          }
+          return { exitCode: 1, stderr: "unexpected", stdout: "" };
+        });
+      const result = yield* run(
+        root,
+        harness,
+        ["status", "--all", "--json"],
+        timestamp,
+        worktreeRunner,
+      );
+      expect(result.exitCode).toBe(0);
+      const decoded = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(
+          Schema.Struct({
+            schemaVersion: Schema.Literal(1),
+            tickets: Schema.Array(SdlcStatusJsonSchema),
+            worktreeWarnings: Schema.Array(
+              Schema.Struct({
+                kind: Schema.Literal("stale-worktree"),
+                message: Schema.String,
+                path: Schema.String,
+              }),
+            ),
+          }),
+        ),
+      )(result.stdout);
+      expect(harness.calls.listOpenIssuesAll).toBe(1);
+      expect(harness.calls.listIssues).toBe(0);
+      expect(decoded.tickets).toHaveLength(32);
+      expect(decoded.tickets[31]?.warnings[0]).toMatchObject({
+        kind: "legacy-ticket",
+        ticket: 32,
+      });
+      expect(decoded.tickets[31]?.nextReason).toBe("legacy-missing-record");
+      expect(decoded.worktreeWarnings.map((warning) => warning.path)).toEqual([
+        ".worktrees/closed",
+        ".worktrees/completed",
+        ".worktrees/stale",
+      ]);
+    }),
+  );
+
+  it.effect("aborts on concurrent issue changes and readback drift without extra writes", () =>
+    Effect.gen(function* () {
+      const root = setupRepo();
+      const initial: TrackerIssue = {
+        body: issueBody,
+        labels: ["skill"],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      };
+      const harness = makeHarness(initial);
+      const args = [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--branch",
+        "feat/71",
+        "--worktree",
+        ".worktrees/feat/71",
+      ];
+      let reads = 0;
+      const concurrentTracker: TrackerAdapter = {
+        ...harness.tracker,
+        getIssue: () =>
+          Effect.sync(() => {
+            reads += 1;
+            return reads === 1
+              ? initial
+              : { ...initial, body: `${issueBody}\nchanged` };
+          }),
+      };
+      const concurrent = yield* live(
+        runSdlcCommand({
+          args,
+          cwd: root,
+          entry: "cli",
+          now: () => "2026-12-31T00:00:00.000Z",
+          run: gitRunner,
+          tracker: concurrentTracker,
+        }),
+      );
+      expect(concurrent.exitCode).toBe(1);
+      expect(concurrent.stderr).toContain("error: issue changed before update");
+      expect(harness.calls.updateIssue).toBe(0);
+      const brokenTracker: TrackerAdapter = {
+        ...harness.tracker,
+        updateIssue: () => Effect.succeed(initial),
+      };
+      const readback = yield* live(
+        runSdlcCommand({
+          args,
+          cwd: root,
+          entry: "cli",
+          now: () => "2026-12-31T00:00:00.000Z",
+          run: gitRunner,
+          tracker: brokenTracker,
+        }),
+      );
+      expect(readback.exitCode).toBe(1);
+      expect(readback.stderr).toContain("error: readback mismatch");
+    }),
+  );
+
+  it.effect("maps missing config and tracker failures and runs the CLI smoke path", () =>
+    Effect.gen(function* () {
+      const emptyRoot = mkdtempSync(join(tmpdir(), "sdlc-command-empty-"));
+      tempRoots.push(emptyRoot);
+      const missingConfig = yield* live(
+        runSdlcCommand({
+          args: ["status", "--ticket", "71"],
+          cwd: emptyRoot,
+          entry: "cli",
+          run: gitRunner,
+        }),
+      );
+      expect(missingConfig.exitCode).toBe(1);
+      expect(missingConfig.stderr).toContain(
+        "error: tracker config is missing or invalid:",
+      );
+      expect(missingConfig.stderr).toContain(
+        "remediation: run setup-repo to create or refresh docs/agents/issue-tracker.md",
+      );
+      const root = setupRepo();
+      const harness = makeHarness({
+        body: issueBody,
+        labels: [],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const errorMappings = [
+        ["cli_missing", "gh CLI is missing or not on PATH", "install GitHub CLI and run gh auth login or set GH_TOKEN"],
+        ["auth_failed", "gh is not authenticated", "run gh auth login or set GH_TOKEN"],
+        ["rate_limited", "gh rate limit reached", "retry later or use GH_TOKEN with available quota"],
+        ["invalid_output", "invalid gh output", "check gh version and try again"],
+        ["command_failed", "gh command failed", "check the command detail and retry"],
+        ["unsupported", "unsupported tracker operation", "use a supported GitHub tracker config"],
+      ] as const;
+      for (const [code, message, remediation] of errorMappings) {
+        const failing: TrackerAdapter = {
+          ...harness.tracker,
+          getIssue: () => Effect.fail(trackerError(code, "failure")),
+        };
+        const result = yield* live(
+          runSdlcCommand({
+            args: ["status", "--ticket", "71"],
+            cwd: root,
+            entry: "cli",
+            run: gitRunner,
+            tracker: failing,
+          }),
+        );
+        expect(result.exitCode).toBe(1);
+        expect(result.stderr).toBe(`error: ${message}\nremediation: ${remediation}`);
+      }
+      const missingKeysRoot = mkdtempSync(join(tmpdir(), "sdlc-command-keys-"));
+      tempRoots.push(missingKeysRoot);
+      writeFile(
+        missingKeysRoot,
+        "docs/agents/issue-tracker.md",
+        renderTrackerConfigMarkdown({
+          ...defaultGitHubTrackerConfig,
+          labels: { bug: "bug" },
+        }),
+      );
+      const missingKeys = yield* live(
+        runSdlcCommand({
+          args: ["status", "--ticket", "71"],
+          cwd: missingKeysRoot,
+          entry: "cli",
+          run: gitRunner,
+        }),
+      );
+      expect(missingKeys.exitCode).toBe(1);
+      expect(missingKeys.stderr).toContain(
+        `error: tracker config missing required label keys: ${[...requiredLabelKinds].sort().join(", ")}`,
+      );
+      expect(missingKeys.stderr).toContain(
+        "remediation: run setup-repo to refresh docs/agents/issue-tracker.md and ensure labels",
+      );
+      const missingSectionRoot = mkdtempSync(join(tmpdir(), "sdlc-command-sections-"));
+      tempRoots.push(missingSectionRoot);
+      writeFile(
+        missingSectionRoot,
+        "docs/agents/issue-tracker.md",
+        renderTrackerConfigMarkdown().replace("## Manual QA\n", ""),
+      );
+      const missingSections = yield* live(
+        runSdlcCommand({
+          args: ["status", "--ticket", "71"],
+          cwd: missingSectionRoot,
+          entry: "cli",
+          run: gitRunner,
+        }),
+      );
+      expect(missingSections.exitCode).toBe(1);
+      expect(missingSections.stderr).toContain(
+        "error: tracker config missing required ticket body sections: ## Manual QA",
+      );
+      expect(missingSections.stderr).toContain(
+        "remediation: run setup-repo to refresh docs/agents/issue-tracker.md and ensure labels",
+      );
+      const spawn = spawnSync(
+        process.execPath,
+        ["--import", "tsx", "src/cli.ts", "sdlc", "--bad"],
+        { cwd: process.cwd(), encoding: "utf8" },
+      );
+      expect(spawn.status).toBe(1);
+      expect(spawn.stderr.trim()).toBe(
+        'error: unknown sdlc command "--bad"\nremediation: pnpm dev sdlc <status|check|record> [options]',
+      );
+      expect(spawn.stderr).not.toContain("at ");
+    }),
+  );
+
+  it.effect("records a backward-to-spec partial spec waiver", () =>
+    Effect.gen(function* () {
+      const root = setupRepo();
+      const specPath = "docs/specs/2026-12-30-x.md";
+      const specReportPath = "docs/reports/write-spec-2026-12-30-x.report.json";
+      const specChallengePath =
+        "docs/reports/challenge-artifact-spec-2026-12-30-x-round-1.report.json";
+      writeFile(root, specPath, planArtifact("active"));
+      writeFile(root, specReportPath, report("write-spec", specPath, "spec.confidence", "spec.audits_missing"));
+      writeFile(root, specChallengePath, report("challenge-artifact", specPath, "challenge.confidence", "challenge.audits_missing"));
+      commitAll(root, "spec files");
+      const harness = makeHarness({
+        body: issueBody,
+        labels: ["skill"],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const now = "2026-12-31T00:00:00.000Z";
+      yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--branch",
+        "feat/71",
+        "--worktree",
+        ".worktrees/feat/71",
+      ], now);
+      yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--plan",
+        planPath,
+        "--plan-report",
+        planReportPath,
+        "--plan-check",
+        planChallengePath,
+        "--approve-plan",
+        "--approved-by",
+        "Chris",
+      ], now);
+      yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "spec",
+        "--spec",
+        specPath,
+        "--spec-report",
+        specReportPath,
+        "--spec-check",
+        specChallengePath,
+        "--approve-spec",
+        "--approved-by",
+        "Chris",
+      ], now);
+      expect((yield* run(root, harness, ["record", "--ticket", "71", "--stage", "implement"], now)).exitCode).toBe(0);
+      const backward = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "spec",
+        "--reason",
+        "review route",
+        "--waive",
+        "spec",
+        "--spec",
+        specPath,
+        "--approved-by",
+        "Chris",
+      ], now);
+      expect(backward.exitCode).toBe(0);
+      const statusResult = yield* run(root, harness, ["status", "--ticket", "71", "--json"], now);
+      const status = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcStatusJsonSchema),
+      )(statusResult.stdout);
+      expect(status.stage).toBe("spec");
+      expect(status.artifacts.spec?.path).toBe(specPath);
+      expect(status.waivers[0]?.gate).toBe("spec");
+    }),
+  );
+
+  it.effect("maps cleanup-pending updates and production-follow-up retry commands", () =>
+    Effect.gen(function* () {
+      const root = setupRepo();
+      const timestamp = "2026-12-31T00:00:00.000Z";
+      const record = yield* Schema.decodeUnknownEffect(SdlcRecordSchema)({
+        approvals: {},
+        createdAt: timestamp,
+        gates: {},
+        heads: {},
+        schemaVersion: 1,
+        stage: "follow-up",
+        ticket: 71,
+        updatedAt: timestamp,
+        waivers: [],
+        worktree: {
+          branch: "feat/71",
+          cleanup: "pending: first try",
+          path: ".worktrees/feat/71",
+          status: "cleanup-pending",
+          updatedAt: timestamp,
+        },
+      }).pipe(Effect.orDie);
+      const block = renderSdlcBlock(record);
+      const harness = makeHarness({
+        body: `## Problem\\n\\nBody\\n\\n${block}`,
+        labels: ["stage:follow-up"],
+        number: 71,
+        state: "open",
+        title: "Cleanup retry",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const now = "2026-12-31T00:00:00.000Z";
+      const updated = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--worktree-status",
+        "cleanup-pending",
+        "--cleanup",
+        "pending: still busy",
+      ], now);
+      expect(updated.exitCode).toBe(0);
+      const pendingStatus = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcStatusJsonSchema),
+      )((yield* run(root, harness, ["status", "--ticket", "71", "--json"], now)).stdout);
+      expect(pendingStatus.worktree).toEqual({
+        branch: "feat/71",
+        cleanup: "pending: still busy",
+        path: ".worktrees/feat/71",
+        status: "cleanup-pending",
+      });
+      const removed = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--worktree-status",
+        "removed",
+        "--cleanup",
+        "removed",
+      ], now);
+      expect(removed.exitCode).toBe(0);
+      const removedStatus = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcStatusJsonSchema),
+      )((yield* run(root, harness, ["status", "--ticket", "71", "--json"], now)).stdout);
+      expect(removedStatus.worktree?.status).toBe("removed");
+      expect(removedStatus.worktree?.cleanup).toBe("removed");
+      const releaseSkill = readFileSync(
+        join(process.cwd(), "skills/sdlc/release-change/SKILL.md"),
+        "utf8",
+      );
+      const followupSkill = readFileSync(
+        join(process.cwd(), "skills/sdlc/production-follow-up/SKILL.md"),
+        "utf8",
+      );
+      const releaseEval = readFileSync(
+        join(process.cwd(), "evals/release-change/scenarios.json"),
+        "utf8",
+      );
+      const followupEval = readFileSync(
+        join(process.cwd(), "evals/production-follow-up/scenarios.json"),
+        "utf8",
+      );
+      for (const content of [releaseSkill, followupSkill]) {
+        expect(content).toContain("pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>");
+        expect(content).toContain("--worktree-status removed --cleanup removed");
+        expect(content).toContain('--worktree-status cleanup-pending --cleanup "pending: <one-line evidence>"');
+      }
+      expect(followupSkill).toContain(
+        "when the branch and path are valid and `heads.cleanup` is a full 40-hex SHA; otherwise run `pnpm dev worktree --apply`",
+      );
+      for (const content of [releaseEval, followupEval]) {
+        expect(content).toContain("heads.cleanup");
+        expect(content).toContain("cleanup-pending");
+        expect(content).toContain("removed");
+        expect(content).toContain("worktree --remove");
+      }
+      expect(followupEval).toContain("worktree --apply");
     }),
   );
 

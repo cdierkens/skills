@@ -1,4 +1,5 @@
-import { Console, Effect, type FileSystem, Path } from "effect";
+import { NodeServices } from "@effect/platform-node";
+import { Console, Effect, FileSystem, Path } from "effect";
 import { fileURLToPath } from "node:url";
 
 import type { CommandRunner } from "../../../core/tracker/types";
@@ -41,7 +42,13 @@ export const runSdlcScript = <R = never>(
       if (arg === "--root") {
         if (root !== undefined) return rootError();
         const value = argv[index + 1];
-        if (value === undefined || value.length === 0) return rootError();
+        if (
+          value === undefined ||
+          value.length === 0 ||
+          value.startsWith("--")
+        ) {
+          return rootError();
+        }
         root = value;
         index += 1;
       } else if (arg.startsWith("--root=")) {
@@ -75,9 +82,26 @@ const program = Effect.gen(function* () {
   return result.exitCode;
 });
 
+export function entrypointMatches(
+  entry: string,
+  selfUrl: string,
+): Effect.Effect<boolean, import("effect").PlatformError.PlatformError, FileSystem.FileSystem> {
+  return Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const entryPath = yield* fs.realPath(entry);
+    const selfPath = yield* fs.realPath(fileURLToPath(selfUrl));
+    return entryPath === selfPath;
+  });
+}
+
+const entry = process.argv[1];
 const isMain =
-  process.argv[1] !== undefined &&
-  fileURLToPath(import.meta.url) === process.argv[1];
+  entry !== undefined &&
+  (await Effect.runPromise(
+    entrypointMatches(entry, import.meta.url).pipe(
+      Effect.provide(NodeServices.layer),
+    ),
+  ));
 
 if (isMain) {
   runCli(program);

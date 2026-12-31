@@ -101,7 +101,7 @@ Only after explicit release approval:
 1. Run the approved actions from the release contract in order: merge, deploy or publish, and enable flags if planned.
 2. Record each command, environment, timestamp, resulting commit or version, URL, and observed side effect.
 3. Verify the release result read back from the tracker or environment. If an action fails partway, stop, write a failed report, present a decision overview for retry, rollback, or stop, and do not retry blindly or run rollback without checking the release contract and approval.
-4. Update the ticket stage label to `stage:follow-up` after the release completes, update the ticket with the release record and links, and hand off.
+4. After the release completes, run `pnpm dev sdlc record --ticket <n> --stage follow-up --release-report docs/reports/release-change-<slug>.report.json --release-commit <40-char-sha>` from the main checkout to record release completion, mirror the `stage:follow-up` label, update the ticket with the release record and links, and hand off. Do not edit the stage label by hand.
 5. Hand off to `production-follow-up` with the release contract, release report, follow-up checklist, and success and health signals.
 
 Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.

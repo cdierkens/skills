@@ -1,11 +1,11 @@
-import { Effect, FileSystem, Path, Result, Schema } from "effect";
+import { Effect, FileSystem, Path, Result } from "effect";
 
+import type { Report } from "./contracts/report";
 import type { CommandRunner, TrackerIssue } from "./tracker/types";
 
-import { type Report, ReportSchema } from "./contracts/report";
-import { errorMessage, firstLine } from "./errors";
 import {
   artifactSha256,
+  decodeReport,
   type EvidenceContext,
   evidenceGitState,
   evidenceOnlyDelta,
@@ -35,7 +35,6 @@ import {
   type SdlcGateStatus,
   type SdlcGateStatusJson,
   type SdlcRecord,
-  type SdlcReportGate,
   type SdlcStage,
   sdlcStageIndex,
   sdlcStages,
@@ -197,21 +196,6 @@ const artifactStatus = (raw: string): string => {
   return "missing";
 };
 
-const stripFrontmatterStatus = (raw: string): string => {
-  const normalized = raw.replaceAll("\r\n", "\n");
-  const match = /^---\n([\s\S]*?)\n---(?=\n|$)/.exec(normalized);
-  if (match === null) return normalized;
-  const lines = (match[1] ?? "").split("\n");
-  const index = lines.findIndex((line) => line.startsWith("status:"));
-  if (index === -1) return normalized;
-  lines.splice(index, 1);
-  return (
-    normalized.slice(0, match.index) +
-    `---\n${lines.join("\n")}\n---` +
-    normalized.slice(match.index + match[0].length)
-  );
-};
-
 const ticketNumbersInSubject = (subject: string): number[] => {
   const numbers = new Set<number>();
   for (const match of subject.matchAll(/#(\d+)\b/g)) {
@@ -248,20 +232,6 @@ const readText = (
     }
     return { ok: true, value: read.success };
   });
-
-const decodeReportRaw = (
-  raw: string,
-  relative: string,
-): Effect.Effect<EvidenceResult<Report>> =>
-  Schema.decodeUnknownEffect(Schema.fromJsonString(ReportSchema))(raw).pipe(
-    Effect.map((report) => ({ ok: true as const, value: report })),
-    Effect.catch((error) =>
-      Effect.succeed({
-        message: `invalid report ${relative}: ${firstLine(errorMessage(error))}`,
-        ok: false as const,
-      }),
-    ),
-  );
 
 type LoadedReport = LoadedReportFailure | LoadedReportSuccess;
 
@@ -337,11 +307,11 @@ const loadReport = <R = never>(input: {
         ),
       };
     }
-    const decoded = yield* decodeReportRaw(raw, relative);
+    const decoded = yield* decodeReport({ relative, root });
     if (!decoded.ok) {
       return {
         ok: false as const,
-        result: makeFail(gate, decoded.message),
+        result: makeFail(gate, decoded.message, decoded.remediation),
       };
     }
     return { ok: true as const, report: decoded.value };
@@ -473,7 +443,19 @@ const evaluateArtifactGate = <R = never>(
       return makeFail(gate, `missing ${gate} approval`);
     }
     const waiver = record.waivers.find((item) => item.gate === gate);
-    if (waiver !== undefined) return makeWaived(gate, waiver);
+    if (waiver !== undefined) {
+      if (gate === "spec") {
+        const specGate = record.gates.spec;
+        if (
+          specGate === undefined ||
+          specGate.artifactPath.length === 0 ||
+          specGate.artifactSha256.length === 0
+        ) {
+          return makeFail("spec", "missing spec artifact");
+        }
+      }
+      return makeWaived(gate, waiver);
+    }
     const evidence = record.gates[gate];
     if (evidence === undefined) return makeMissing(gate, "missing gate evidence");
     const artifactPath = evidence.artifactPath;
@@ -649,6 +631,14 @@ const evaluateGateInternal = <R = never>(
       }
       const waiver = record.waivers.find((item) => item.gate === "implement");
       if (waiver !== undefined) return makeWaived("implement", waiver);
+      const specGate = record.gates.spec;
+      if (
+        specGate === undefined ||
+        specGate.artifactPath.length === 0 ||
+        specGate.artifactSha256.length === 0
+      ) {
+        return makeFail("implement", "missing spec artifact");
+      }
       const evidence = record.gates.implement;
       if (evidence === undefined) {
         return makeMissing("implement", "missing gate evidence");
@@ -694,9 +684,8 @@ const evaluateGateInternal = <R = never>(
       if (specPrereq === null) {
         return makeFail("implement", "missing check spec-prerequisites");
       }
-      const specGate = record.gates.spec;
-      const specPath = specGate?.artifactPath ?? "";
-      const specSha = specGate?.artifactSha256 ?? "";
+      const specPath = specGate.artifactPath;
+      const specSha = specGate.artifactSha256;
       if (
         !specPrereq.evidence.includes(specPath) ||
         !specPrereq.evidence.includes(specSha)
@@ -713,12 +702,21 @@ const evaluateGateInternal = <R = never>(
       if (reviewed === undefined) {
         return makeFail("review", "missing reviewed head");
       }
-      const waiver = record.waivers.find((item) => item.gate === "review");
-      if (waiver !== undefined) return makeWaived("review", waiver);
       const implemented = record.heads.implemented;
       if (implemented === undefined) {
         return makeFail("review", "missing implemented head");
       }
+      if (!skipPreMergeHeadChecks(input)) {
+        const relation = yield* evaluateHeadRelation(
+          input,
+          "reviewed",
+          implemented,
+          reviewed,
+        );
+        if (relation !== null) return relation;
+      }
+      const waiver = record.waivers.find((item) => item.gate === "review");
+      if (waiver !== undefined) return makeWaived("review", waiver);
       const evidence = record.gates.review;
       if (evidence === undefined) {
         return makeMissing("review", "missing gate evidence");
@@ -772,15 +770,6 @@ const evaluateGateInternal = <R = never>(
           `head-match evidence does not contain ${reviewed}`,
         );
       }
-      if (!skipPreMergeHeadChecks(input)) {
-        const relation = yield* evaluateHeadRelation(
-          input,
-          "reviewed",
-          implemented,
-          reviewed,
-        );
-        if (relation !== null) return relation;
-      }
       return makePass("review");
     }
     if (gate === "validate") {
@@ -788,12 +777,21 @@ const evaluateGateInternal = <R = never>(
       if (validated === undefined) {
         return makeFail("validate", "missing validated head");
       }
-      const waiver = record.waivers.find((item) => item.gate === "validate");
-      if (waiver !== undefined) return makeWaived("validate", waiver);
       const reviewed = record.heads.reviewed;
       if (reviewed === undefined) {
         return makeFail("validate", "missing reviewed head");
       }
+      if (!skipPreMergeHeadChecks(input)) {
+        const relation = yield* evaluateHeadRelation(
+          input,
+          "validated",
+          reviewed,
+          validated,
+        );
+        if (relation !== null) return relation;
+      }
+      const waiver = record.waivers.find((item) => item.gate === "validate");
+      if (waiver !== undefined) return makeWaived("validate", waiver);
       const evidence = record.gates.validate;
       if (evidence === undefined) {
         return makeMissing("validate", "missing gate evidence");
@@ -838,15 +836,6 @@ const evaluateGateInternal = <R = never>(
           "validate",
           `head-match evidence does not contain ${validated}`,
         );
-      }
-      if (!skipPreMergeHeadChecks(input)) {
-        const relation = yield* evaluateHeadRelation(
-          input,
-          "validated",
-          reviewed,
-          validated,
-        );
-        if (relation !== null) return relation;
       }
       return makePass("validate");
     }
@@ -1093,6 +1082,50 @@ const evaluateGateInternal = <R = never>(
     return makeMissing(gate, "no record");
   });
 
+export const validateFollowupReportEvidence = <R = never>(input: {
+  readonly record: SdlcRecord;
+  readonly root: string;
+  readonly run: CommandRunner<R>;
+}): Effect.Effect<
+  EvaluatedGate,
+  never,
+  FileSystem.FileSystem | Path.Path | R
+> =>
+  Effect.gen(function* () {
+    const gate = "follow-up" as const;
+    const evidence = input.record.gates.followUp;
+    if (evidence === undefined) {
+      return makeMissing(gate, "missing gate evidence");
+    }
+    const loaded = yield* loadReport({
+      gate,
+      missingKind: "report",
+      path: evidence.reportPath,
+      recordedSha: evidence.reportSha256,
+      requireTracked: false,
+      root: input.root,
+      run: input.run,
+    });
+    if (!loaded.ok) return loaded.result;
+    const reportFailure = validateReportCriteria(gate, loaded.report, {
+      auditsMetric: "followup.audits_missing",
+      confidenceMetric: "followup.confidence",
+      expectedSkill: "production-follow-up",
+      pathOk: (candidate) =>
+        /^docs\/reports\/production-follow-up-[a-z0-9][a-z0-9-]*\.report\.json$/.test(
+          candidate,
+        ),
+      reportPath: evidence.reportPath,
+      subjectMode: { kind: "ticket", ticket: input.record.ticket },
+    });
+    if (reportFailure !== null) return reportFailure;
+    const closedCheck = findCheck(loaded.report, "ticket-closed");
+    if (closedCheck === null) {
+      return makeFail(gate, "missing check ticket-closed");
+    }
+    return makePass(gate);
+  });
+
 export const evaluateGate = <R = never>(input: {
   readonly completing?: boolean;
   readonly expectedHead?: string;
@@ -1301,9 +1334,10 @@ export const legacyWarning = (input: {
 }): null | SdlcWarning => {
   const { issue, record, stageLabels } = input;
   if (record !== null || issue.state !== "open") return null;
-  const label = issue.labels.find((candidate) =>
-    stageLabels.includes(candidate),
-  );
+  const label = issue.labels.find((candidate) => {
+    const lower = candidate.toLowerCase();
+    return stageLabels.some((stageLabel) => stageLabel.toLowerCase() === lower);
+  });
   if (label === undefined) return null;
   return {
     kind: "legacy-ticket",
@@ -1437,7 +1471,5 @@ export const buildCheckResult = (
 export const genericGateRemediationFor = genericGateRemediation;
 export const deltaRemediationText = deltaRemediation;
 export const gitHistoryRemediationText = gitHistoryRemediation;
-export const stripStatusLine = stripFrontmatterStatus;
 export const sdlcStageOrder = sdlcStages;
-export type ReportGateShape = SdlcReportGate;
 export type StageString = SdlcStage;

@@ -514,4 +514,49 @@ describe("makeGitHubTracker pull request and repository reads", () => {
       expect(invalidError.code).toBe("invalid_output");
     }),
   );
+  it.effect("maps repo identity and pagination failures and invalid output", () =>
+    Effect.gen(function* () {
+      const repoFailure = fakeRunner((call) =>
+        call.args[0] === "repo"
+          ? { exitCode: 1, stderr: "HTTP 401: Bad credentials", stdout: "" }
+          : ok("{}"),
+      );
+      const repoError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: repoFailure.run,
+        }).getRepoNameWithOwner(),
+      );
+      expect(repoError.code).toBe("auth_failed");
+
+      const apiFailure = fakeRunner((call) => {
+        if (call.args[0] === "repo") {
+          return ok(JSON.stringify({ nameWithOwner: "owner/repo" }));
+        }
+        return { exitCode: 1, stderr: "HTTP 403: rate limit", stdout: "" };
+      });
+      const apiError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: apiFailure.run,
+        }).listOpenIssuesAll(),
+      );
+      expect(apiError.code).toBe("rate_limited");
+
+      const invalidPages = fakeRunner((call) => {
+        if (call.args[0] === "repo") {
+          return ok(JSON.stringify({ nameWithOwner: "owner/repo" }));
+        }
+        return ok(JSON.stringify({ not: "pages" }));
+      });
+      const invalidError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: invalidPages.run,
+        }).listOpenIssuesAll(),
+      );
+      expect(invalidError.code).toBe("invalid_output");
+    }),
+  );
+
 });

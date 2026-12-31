@@ -566,10 +566,10 @@ describe("personal SDLC map", () => {
       "gate-complete:plan",
       "gate:follow-up",
       "docs/reports/",
-      "legacy probe",
+      "Legacy and worktree warnings:",
+      "legacy-missing-record",
       "no-ticket",
     ]) {
-      if (text === "legacy probe") continue;
       expect(sdlcDoc).toContain(text);
     }
     const releaseContract = read("docs/agents/release.md");

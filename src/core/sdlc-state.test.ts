@@ -175,6 +175,18 @@ describe("sdlc state schema", () => {
         }),
       );
       yield* expectDecodeFailure(
+        rawRecord({
+          waivers: [
+            {
+              approvedAt: validTimestamp,
+              approvedBy: "",
+              gate: "plan",
+              reason: "ok",
+            },
+          ],
+        }),
+      );
+      yield* expectDecodeFailure(
         rawRecord({ blocked: { at: validTimestamp, reason: "" } }),
       );
     }),
@@ -294,6 +306,17 @@ describe("stage transitions", () => {
         expect(result.record?.lastTransitionReason).toBeUndefined();
       }
       const plan = yield* recordAt("plan");
+      const seededPlan = yield* decodeRecord(
+        rawRecord({
+          blocked: undefined,
+          completedAt: undefined,
+          lastTransitionReason: "previous reason",
+          stage: "plan",
+        }),
+      );
+      const forward = applyStageTransition(seededPlan, "spec", undefined);
+      expect(forward.ok).toBe(true);
+      expect(forward.record?.lastTransitionReason).toBeUndefined();
       const skip = applyStageTransition(plan, "implement", undefined);
       expect(skip.ok).toBe(false);
       expect(skip.error?.message).toContain("cannot skip stage");
@@ -337,9 +360,11 @@ describe("stage transitions", () => {
       expect(implemented?.gates.implement).toBeUndefined();
       expect(implemented?.gates.review).toBeUndefined();
       expect(implemented?.gates.validate).toBeUndefined();
+      expect(implemented?.gates.releaseReadiness).toBeUndefined();
       expect(implemented?.gates.releaseCompletion).toBeUndefined();
       expect(implemented?.gates.followUp).toBeUndefined();
       expect(implemented?.heads).toEqual({});
+      expect(implemented?.followUpDueAt).toBeUndefined();
       expect(implemented?.completedAt).toBeUndefined();
       for (const from of ["spec", "implement", "review", "validate"] as const) {
         const record = yield* recordAt(from);
@@ -408,6 +433,14 @@ describe("next skill routing", () => {
           stageLabels: ["custom-stage"],
         }),
       ).toEqual({ nextReason: "backlog", nextSkill: null });
+      expect(
+        deriveNextSkill({
+          gateStatuses: [],
+          issue: { labels: ["custom-stage"], state: "open" },
+          record: null,
+          stageLabels: ["custom-stage"],
+        }),
+      ).toEqual({ nextReason: "legacy-missing-record", nextSkill: null });
       const record = yield* decodeRecord(rawRecord({ blocked: undefined }));
       expect(
         deriveNextSkill({

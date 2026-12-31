@@ -8,10 +8,12 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import type {
   CommandOptions,
@@ -22,7 +24,7 @@ import type {
 import { SdlcStatusJsonSchema } from "../../../core/sdlc-state";
 import { defaultGitHubTrackerConfig } from "../../../core/tracker/config";
 import { renderTrackerConfigMarkdown } from "../../../core/tracker/config";
-import { runSdlcScript } from "./sdlc";
+import { entrypointMatches, runSdlcScript } from "./sdlc";
 
 const tempRoots: string[] = [];
 
@@ -165,6 +167,38 @@ describe("route-sdlc script", () => {
         );
         expect(duplicate.exitCode).toBe(1);
         expect(duplicate.stderr).toContain("error: --root requires a path");
+        const optionAsValue = yield* runSdlcScript(
+          ["status", "--ticket", "71", "--root", "--json"],
+          ghRunner(""),
+        );
+        expect(optionAsValue.exitCode).toBe(1);
+        expect(optionAsValue.stderr).toContain("error: --root requires a path");
+      }),
+    ),
+  );
+
+  it.effect("recognizes a symlinked entrypoint and runs the linked bundle", () =>
+    live(
+      Effect.gen(function* () {
+        const root = mkdtempSync(join(tmpdir(), "route-sdlc-link-"));
+        tempRoots.push(root);
+        const realScript = join(
+          process.cwd(),
+          "skills/sdlc/route-sdlc/scripts/sdlc.mjs",
+        );
+        symlinkSync(realScript, join(root, "sdlc.mjs"));
+        const matches = yield* entrypointMatches(
+          join(root, "sdlc.mjs"),
+          pathToFileURL(realScript).href,
+        );
+        expect(matches).toBe(true);
+        const result = spawnSync(
+          process.execPath,
+          [join(root, "sdlc.mjs"), "--help"],
+          { encoding: "utf8" },
+        );
+        expect(result.status).toBe(0);
+        expect(result.stdout).toContain("Usage: node scripts/sdlc.mjs");
       }),
     ),
   );

@@ -36,7 +36,7 @@ const locateMarkers = (issueBody: string): MarkerSpanResult => {
   const starts = findAllIndices(issueBody, stateStartMarker);
   const ends = findAllIndices(issueBody, stateEndMarker);
   if (starts.length === 0 && ends.length === 0) return { kind: "absent" };
-  if (starts.length >= 2 || ends.length >= 2) {
+  if (starts.length === ends.length && starts.length >= 2) {
     return {
       kind: "error",
       message: "expected exactly one sdlc state block",
@@ -46,6 +46,8 @@ const locateMarkers = (issueBody: string): MarkerSpanResult => {
   const startIndex = starts[0];
   const endIndex = ends[0];
   if (
+    starts.length !== 1 ||
+    ends.length !== 1 ||
     startIndex === undefined ||
     endIndex === undefined ||
     endIndex < startIndex

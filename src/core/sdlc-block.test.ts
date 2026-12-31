@@ -152,6 +152,14 @@ describe("sdlc state block", () => {
           "sdlc state block markers are incomplete or out of order",
         ],
         [
+          `${stateStartMarker}\nbody\n${stateStartMarker}`,
+          "sdlc state block markers are incomplete or out of order",
+        ],
+        [
+          `${stateEndMarker}\nbody\n${stateEndMarker}`,
+          "sdlc state block markers are incomplete or out of order",
+        ],
+        [
           `${stateStartMarker}\n{"schemaVersion":1}\n${stateEndMarker}`,
           "sdlc state block is missing its comment wrapper",
         ],

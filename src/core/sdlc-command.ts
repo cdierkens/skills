@@ -17,6 +17,7 @@ import {
 import {
   artifactSha256,
   type EvidenceContext,
+  evidenceGitState,
   evidenceOnlyDelta,
   fullShaPattern,
   gitChangedPaths,
@@ -38,6 +39,7 @@ import {
   genericGateRemediationFor,
   labelMirrorFailures,
   legacyWarning,
+  validateFollowupReportEvidence,
 } from "./sdlc-gates";
 import {
   applyStageTransition,
@@ -796,6 +798,9 @@ const runStatus = <R>(
       const activePaths = new Set<string>();
       for (const issue of issues) {
         const block = yield* parseSdlcBlock(issue.body, issue.number);
+        if (block.kind === "error") {
+          return yield* fail(block.message, block.remediation);
+        }
         const record = block.kind === "ok" ? block.record : null;
         const gates = yield* evaluateGates({
           issue,
@@ -1012,6 +1017,26 @@ const runCheck = <R>(
       const headFailures: { message: string; remediation: string }[] = [];
       if (record !== null) {
         const ctx: EvidenceContext<R> = { root, run };
+        for (const [laterLabel, laterHead, earlierHead] of [
+          ["reviewed", record.heads.reviewed, record.heads.implemented],
+          ["validated", record.heads.validated, record.heads.reviewed],
+        ] as const) {
+          if (laterHead === undefined || earlierHead === undefined) continue;
+          if (laterHead === earlierHead) continue;
+          const chainDelta = yield* evidenceOnlyDelta(ctx, earlierHead, laterHead);
+          if (chainDelta.ok) continue;
+          if (chainDelta.message.startsWith("commit ")) {
+            headFailures.push({
+              message: `head mismatch: ${laterLabel} expected ${earlierHead} got ${laterHead}`,
+              remediation: deltaRemediation,
+            });
+          } else {
+            headFailures.push({
+              message: chainDelta.message,
+              remediation: chainDelta.remediation ?? deltaRemediation,
+            });
+          }
+        }
         for (const [label, head] of [
           ["reviewed", record.heads.reviewed],
           ["validated", record.heads.validated],
@@ -1230,30 +1255,47 @@ const runCheck = <R>(
     );
   });
 
-const readIfReadable = (
+const requireEvidenceHash = <R = never>(
   root: string,
+  run: CommandRunner<R>,
   relative: string,
   kind: "plan" | "report" | "spec",
   hash: (raw: string) => string,
-): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
+  requireTracked: boolean,
+): Effect.Effect<string, SdlcStateError, FileSystem.FileSystem | Path.Path | R> =>
   Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
     const validated = yield* validateRepoRelativePath({
       kind,
       relative,
       root,
     });
-    if (!validated.ok) return "0".repeat(64);
+    if (!validated.ok) {
+      return yield* fail(
+        validated.message,
+        validated.remediation ?? "use a valid repo-relative path",
+      );
+    }
+    const gitState = yield* evidenceGitState(
+      { root, run },
+      relative,
+      requireTracked,
+    );
+    if (!gitState.ok) {
+      return yield* fail(
+        gitState.message,
+        gitState.remediation ?? `commit or restore ${relative} before recording or checking`,
+      );
+    }
+    const fs = yield* FileSystem.FileSystem;
     const read = yield* Effect.result(fs.readFileString(validated.value.absolutePath));
-    if (Result.isFailure(read)) return "0".repeat(64);
+    if (Result.isFailure(read)) {
+      return yield* fail(
+        `could not read ${relative}`,
+        "check the file exists and is readable",
+      );
+    }
     return hash(read.success);
   });
-
-const trackerGetIssueOrFail = <R>(
-  tracker: TrackerAdapter<R>,
-  ticket: number,
-): Effect.Effect<TrackerIssue, SdlcStateError, R> =>
-  tracker.getIssue(ticket).pipe(Effect.mapError(mapTrackerError));
 
 const labelsMirrorOk = (input: {
   readonly blockedLabel: string;
@@ -1319,7 +1361,7 @@ const writeRecord = <R>(
     } else if (firstIssue.labels.includes(blockedLabel)) {
       removeLabels.push(blockedLabel);
     }
-    const secondIssue = yield* trackerGetIssueOrFail(tracker, finalRecord.ticket);
+    const secondIssue = yield* getIssueOrFail(tracker, finalRecord.ticket);
     const firstLabelsSorted = [...firstIssue.labels].sort().join("\n");
     const secondLabelsSorted = [...secondIssue.labels].sort().join("\n");
     if (
@@ -1383,7 +1425,7 @@ const runRecord = <R>(
     const config = tracker.config;
     const stageLabels = stageLabelsFor(config);
     const blockedLabel = blockedLabelFor(config);
-    const firstIssue = yield* trackerGetIssueOrFail(tracker, args.ticket);
+    const firstIssue = yield* getIssueOrFail(tracker, args.ticket);
     const block = yield* parseSdlcBlock(firstIssue.body, args.ticket);
     if (block.kind === "error") {
       return yield* fail(block.message, block.remediation);
@@ -1736,8 +1778,14 @@ const runRecord = <R>(
       ["--release-report", args.releaseReport, "follow-up"],
       ["--followup-report", args.followupReport, "follow-up"],
     ];
+    const partialSpecWaiverRequested =
+      args.waive === "spec" &&
+      args.spec !== undefined &&
+      args.specReport === undefined &&
+      args.specCheck === undefined;
     for (const [flag, value, owner] of evidenceOwners) {
       if (value !== undefined && owner !== targetStage) {
+        if (flag === "--spec" && partialSpecWaiverRequested) continue;
         return yield* fail(
           `${flag} is only allowed at stage ${owner}`,
           `record ${flag} at stage ${owner}`,
@@ -1843,6 +1891,7 @@ const runRecord = <R>(
         );
       }
     }
+    let specPartialWaiverApplied = false;
     if (args.waive !== undefined) {
       const waiverGate = args.waive;
       if (isWaiverGate(waiverGate)) {
@@ -1865,33 +1914,27 @@ const runRecord = <R>(
               "record the spec artifact with --spec and --waive spec",
             );
           }
-          const validatedSpec = yield* validateRepoRelativePath({
-            kind: "spec",
-            relative: args.spec,
-            root,
-          });
-          if (!validatedSpec.ok) {
-            return yield* fail(
-              validatedSpec.message,
-              validatedSpec.remediation ?? "use a valid spec path",
+          if (args.specReport === undefined && args.specCheck === undefined) {
+            const specHash = yield* requireEvidenceHash(
+              root,
+              run,
+              args.spec,
+              "spec",
+              artifactSha256,
+              true,
             );
-          }
-          const specHash = yield* readIfReadable(
-            root,
-            args.spec,
-            "spec",
-            artifactSha256,
-          );
-          draft = {
-            ...draft,
-            gates: {
-              ...draft.gates,
-              spec: {
-                artifactPath: args.spec,
-                artifactSha256: specHash,
+            draft = {
+              ...draft,
+              gates: {
+                ...draft.gates,
+                spec: {
+                  artifactPath: args.spec,
+                  artifactSha256: specHash,
+                },
               },
-            },
-          };
+            };
+            specPartialWaiverApplied = true;
+          }
         }
       }
     }
@@ -1915,37 +1958,38 @@ const runRecord = <R>(
           ...draft.gates,
           plan: {
             artifactPath: args.plan,
-            artifactSha256: yield* readIfReadable(
+            artifactSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.plan,
               "plan",
               artifactSha256,
+              true,
             ),
             challengePath: args.planCheck,
-            challengeSha256: yield* readIfReadable(
+            challengeSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.planCheck,
               "report",
               reportSha256,
+              true,
             ),
             reportPath: args.planReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.planReport,
               "report",
               reportSha256,
+              true,
             ),
           },
         },
       };
       gateKeys.push("plan");
     }
-    const specPartialWaiver =
-      args.waive === "spec" &&
-      existing.gates.spec === undefined &&
-      args.spec !== undefined &&
-      args.specReport === undefined &&
-      args.specCheck === undefined;
+    const specPartialWaiver = specPartialWaiverApplied;
     if (
       (args.spec !== undefined ||
         args.specReport !== undefined ||
@@ -1959,7 +2003,7 @@ const runRecord = <R>(
       ) {
         if (
           args.waive === "spec" &&
-          existing.gates.spec === undefined &&
+          draft.gates.spec === undefined &&
           args.spec === undefined
         ) {
           return yield* fail(
@@ -1978,25 +2022,31 @@ const runRecord = <R>(
           ...draft.gates,
           spec: {
             artifactPath: args.spec,
-            artifactSha256: yield* readIfReadable(
+            artifactSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.spec,
               "spec",
               artifactSha256,
+              true,
             ),
             challengePath: args.specCheck,
-            challengeSha256: yield* readIfReadable(
+            challengeSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.specCheck,
               "report",
               reportSha256,
+              true,
             ),
             reportPath: args.specReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.specReport,
               "report",
               reportSha256,
+              true,
             ),
           },
         },
@@ -2023,11 +2073,13 @@ const runRecord = <R>(
           ...draft.gates,
           implement: {
             reportPath: args.implementReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.implementReport,
               "report",
               reportSha256,
+              true,
             ),
           },
         },
@@ -2055,11 +2107,13 @@ const runRecord = <R>(
           ...draft.gates,
           review: {
             reportPath: args.reviewReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.reviewReport,
               "report",
               reportSha256,
+              true,
             ),
           },
         },
@@ -2087,11 +2141,13 @@ const runRecord = <R>(
           ...draft.gates,
           validate: {
             reportPath: args.verifyReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.verifyReport,
               "report",
               reportSha256,
+              true,
             ),
           },
         },
@@ -2106,11 +2162,13 @@ const runRecord = <R>(
           ...draft.gates,
           releaseReadiness: {
             reportPath: args.readinessReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.readinessReport,
               "report",
               reportSha256,
+              true,
             ),
           },
         },
@@ -2138,32 +2196,49 @@ const runRecord = <R>(
               : {}),
             releaseCommit: args.releaseCommit,
             reportPath: args.releaseReport,
-            reportSha256: yield* readIfReadable(
+            reportSha256: yield* requireEvidenceHash(
               root,
+              run,
               args.releaseReport,
               "report",
               reportSha256,
+              false,
             ),
           },
         },
       };
     }
     if (args.followupReport !== undefined) {
+      const followupHash = yield* requireEvidenceHash(
+        root,
+        run,
+        args.followupReport,
+        "report",
+        reportSha256,
+        false,
+      );
       draft = {
         ...draft,
         gates: {
           ...draft.gates,
           followUp: {
             reportPath: args.followupReport,
-            reportSha256: yield* readIfReadable(
-              root,
-              args.followupReport,
-              "report",
-              reportSha256,
-            ),
+            reportSha256: followupHash,
           },
         },
       };
+      const followupCheck = yield* validateFollowupReportEvidence({
+        record: draft,
+        root,
+        run,
+      });
+      if (followupCheck.status !== "pass" && followupCheck.status !== "waived") {
+        return yield* fail(
+          followupCheck.detail,
+          followupCheck.remediation ??
+            genericGateRemediationFor("follow-up"),
+        );
+      }
     }
     const releaseCompletionTransition =
       existing.stage === "release" && targetStage === "follow-up";
@@ -2242,15 +2317,18 @@ const runRecord = <R>(
       if (validatedRelation !== null) {
         return yield* Effect.fail(validatedRelation);
       }
-      const branchHeadResult = yield* run(
-        "git",
-        ["rev-parse", `refs/heads/${draft.worktree.branch}`],
-        { cwd: root },
-      ).pipe(
-        Effect.catch(() =>
-          Effect.succeed({ exitCode: 1, stderr: "", stdout: "" }),
-        ),
+      const branchHeadOutcome = yield* Effect.result(
+        run("git", ["rev-parse", `refs/heads/${draft.worktree.branch}`], {
+          cwd: root,
+        }),
       );
+      if (Result.isFailure(branchHeadOutcome)) {
+        return yield* fail(
+          `git command failed: ${branchHeadOutcome.failure.message}`,
+          "check git is installed and retry",
+        );
+      }
+      const branchHeadResult = branchHeadOutcome.success;
       const cleanupHead = branchHeadResult.stdout.trim();
       if (
         branchHeadResult.exitCode !== 0 ||
@@ -2355,35 +2433,6 @@ const runRecord = <R>(
             result.remediation ?? genericGateRemediationFor(gate),
           );
         }
-      }
-    }
-    if (
-      args.followupReport !== undefined &&
-      !args.complete &&
-      !releaseCompletionTransition
-    ) {
-      const probeIssue: TrackerIssue =
-        firstIssue.state === "closed"
-          ? firstIssue
-          : { ...firstIssue, state: "closed" };
-      const followupEvidence = yield* evaluateGate({
-        completing: true,
-        gate: "follow-up",
-        issue: probeIssue,
-        mode: "status",
-        record: draft,
-        root,
-        run,
-      });
-      if (
-        followupEvidence.status !== "pass" &&
-        followupEvidence.status !== "waived"
-      ) {
-        return yield* fail(
-          followupEvidence.detail,
-          followupEvidence.remediation ??
-            genericGateRemediationFor("follow-up"),
-        );
       }
     }
     if (args.complete) {
