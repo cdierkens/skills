@@ -31,6 +31,10 @@
         {
           "id": "report-fields",
           "description": "Report includes outcome, checks, findings, severity, confidence, missing audits, humanReview, and spec.* metrics."
+        },
+        {
+          "id": "sdlc-backward-spec",
+          "description": "Runs pnpm dev sdlc record --ticket <n> --stage spec --reason \"<finding or gap route>\" for spec gaps or non-pass review findings; does not call record --stage review --review-report for non-pass review reports."
         }
       ],
       "tags": [

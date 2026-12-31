@@ -41,11 +41,11 @@ Keep the spec flow on every ticket. For a small clear ticket with a compact plan
 
 ## Ticket and stage record
 
-When tracker config provides stage labels, set the ticket stage label to `stage:spec` at start, replacing the previous stage label. Keep the gate record on the ticket: append the spec link, each checker verdict and confidence, the decision overview, approval record, and report link as they happen. Add `blocked` when escalating and remove it once the human resolves the decision. Never write unrelated tracker state, code, or plans.
+Stage labels mirror the stage record; the stage record is authoritative state. At stage spec the record mirrors `stage:spec`. Use `pnpm dev sdlc status --ticket <n> --json` to read state and worktree fields instead of a `## Worktree` section. From stage plan run forward `pnpm dev sdlc record --ticket <n> --stage spec` requiring the plan gate pass or waiver. From stage implement, review, or validate for a spec gap or finding route run `pnpm dev sdlc record --ticket <n> --stage spec --reason "<finding or gap route>"`; from stage release or follow-up stop blocked because those backward edges are rejected. Keep the readable gate record on the ticket: append the spec link, each checker verdict and confidence, the decision overview, approval record, and report link as they happen. Use `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` when escalating and `pnpm dev sdlc record --ticket <n> --clear-blocked` once resolved. Never write unrelated tracker state, code, or plans. Never read or write a `## Worktree` section.
 
 ## Before writing
 
-Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Parse the ticket `## Worktree` record, resolve the main checkout and expected worktree path, and require the current checkout to be inside that recorded worktree with the recorded branch checked out before writing or checking. On a missing, malformed, stale, or wrong checkout record, stops blocked with remediation to create or enter the recorded ticket worktree or fix the ticket record. Write the spec and report inside the ticket worktree.
+Read worktree and state through `pnpm dev sdlc status --ticket <n> --json` and require the current checkout to be inside the recorded worktree with the recorded branch checked out before writing or checking. On a missing, malformed, stale, or wrong record, stop blocked with remediation to create or enter the recorded ticket worktree or fix the stage record. Write the spec and report inside the ticket worktree; never edit code in this stage.
 
 1. Read the ticket, `AGENTS.md`, the plan, `GLOSSARY.md`, relevant ADRs, and the repo files the plan touches. Read the linked plan challenge report (`docs/reports/challenge-artifact-plan-<plan-key>-round-<n>.report.json`) and require the latest round to be `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits; stop blocked if missing, failing, low confidence, or missing audits. Parse the plan frontmatter and require `status: active`. If it is `draft`, `abandoned`, `shipped`, or `superseded`, stop: attended runs explain that plan approval is required; unattended runs return a blocked report. If blocking open questions remain, stop and name them.
 2. Check for an existing spec on this plan or ticket. Update a `draft` spec only with consent. Never rewrite an active, shipped, superseded, or abandoned dated record.
@@ -122,7 +122,13 @@ Run a fresh `challenge-artifact` run with the `spec` checklist against the spec.
 - On `blocked`, missing gate prerequisites, or confidence below the repo threshold (default 80) or missing audits, stop and escalate to the human with a decision overview.
 - On `pass` with adequate confidence, stop for spec approval. Present a human decision overview using the Human decision overview section.
 
-Only after explicit human approval for an initial spec, record the approval and set the spec `status: active` in a follow-up update. Update the ticket with the approved spec link and approval record. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`.
+Only after explicit human approval for an initial spec (or after a passing review-fix revision check), set the spec `status: active`, write `docs/reports/write-spec-<spec-stem>.report.json`, and commit the spec, spec report, and checker reports locally on the ticket branch while keeping code edits, pushes, branches, and merges banned. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`. Then record one gate update:
+
+```bash
+pnpm dev sdlc record --ticket <n> --stage spec --spec docs/specs/... --spec-report docs/reports/write-spec-<spec-stem>.report.json --spec-check docs/reports/challenge-artifact-spec-<spec-stem>-round-<n>.report.json
+```
+
+Add `--approve-spec --approved-by <human>` only for the initial spec approval. Keep readable ticket gate record updates. Local commits containing only the spec, spec report, and checker reports are allowed and required on the ticket branch; never commit code.
 
 ## Report
 
@@ -142,15 +148,15 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report the spec path, report path, test count, verification commands, confidence, open gaps, checker report, and whether this was a review-fix revision. Record the report link on the ticket. On spec approval or passing review-fix revision, hand off to `implement-ticket` with the ticket, plan, and current spec revision. Do not edit code, create commits, or change unrelated tracker state.
+Report the spec path, report path, test count, verification commands, confidence, open gaps, checker report, and whether this was a review-fix revision. Record the report link on the ticket with `pnpm dev sdlc record`. On spec approval or passing review-fix revision, hand off to `implement-ticket` with the ticket, plan, and current spec revision. Do not edit code, push, create branches or PRs, merge, or change unrelated tracker state; local commits containing only the spec, spec report, and checker reports are allowed and required.
 
 ## Done when
 
 - The human decision overview passed the stop test, including the read-depth line.
-- The ticket and stage record were updated with stage label, spec link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
+- The ticket and stage record were updated through `pnpm dev sdlc record` with stage, spec link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
 - The plan was `status: active` and no plan gap was silently decided.
 - The spec contains concrete touchpoints, data shapes, exact test cases, verification commands, docs updates, and rollback or stop points.
 - A fresh `challenge-artifact` spec check ran and confidence was reported.
 - The spec is only `active` after explicit human approval.
 - The report exists and follows the report contract.
-- No code, tests, branches, unrelated tickets, or unrelated docs changed.
+- No code, tests, branches, PRs, merges, or unrelated tickets changed; local commits contain only the spec, spec report, and checker reports.

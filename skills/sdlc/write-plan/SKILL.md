@@ -35,20 +35,16 @@ The stop test before sending:
 5. A filled template with the right labels but without those facts fails.
 6. It ends with the exact question and reply choices, leaves out pasted artifact bodies, and uses no report fields, check ids, schema, or gate jargon.
 
-## Start the ticket worktree
+## Record setup and ticket worktree
 
-Before creating a worktree, editing any file, or changing ticket stage labels, validate the ticket and its source artifact using `## Before planning` step 1 and stop blocked if validation fails. After validation passes, read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. If the current checkout is not already inside the recorded ticket worktree, derive a short-lived branch from the ticket slug, run pnpm dev worktree --create <branch>, and enter the printed worktree path. Stop blocked with remediation if creation fails.
+Before creating a worktree, editing any file, or changing ticket stage state, validate the ticket and its source artifact using `## Before planning` step 1 and stop blocked if validation fails. After validation passes, read the ticket-hosted stage record and worktree state through `pnpm dev sdlc status --ticket <n> --json`.
 
-After creating the worktree or replanning, update the ticket body through configured tracker operations with exactly one `## Worktree` section using these literal lines:
+- If no record exists, derive a short-lived branch from the ticket slug, run `pnpm dev worktree --create <branch>`, enter the printed worktree path, and run `pnpm dev sdlc record --ticket <n> --stage plan --branch <branch> --worktree <repo-relative-path>`. Stop blocked with remediation if creation or recording fails.
+- If a record exists at stage plan, reuse its branch and worktree path from status without create flags.
+- If a record exists at spec, implement, review, or validate because a plan gap or scope change routes back, run `pnpm dev sdlc record --ticket <n> --stage plan --reason "<gap or scope change>"` and continue planning.
+- If a record exists at release or follow-up, stop blocked because those backward edges are rejected.
 
-- Branch: `<branch>`
-- Path: `<repo-relative-path>`
-- Status: `active`
-- Reviewed head: `none`
-- Cleanup: `none`
-- Updated: `<ISO-8601 UTC timestamp>`
-
-Record the branch and repo-relative path in the plan Ticket section. Run all plan writing, checkers, and reports inside the ticket worktree.
+The stage record is authoritative for branch, worktree path, worktree status, and cleanup state. Do not write a `## Worktree` section on the ticket; existing `## Worktree` sections on older tickets are historical and are not read or written for new work. Record the branch and repo-relative path in the plan Ticket section. Run all plan writing, checkers, and reports inside the ticket worktree.
 
 ## Depth check
 
@@ -60,7 +56,7 @@ A direct ticket skips discovery. Accept pasted ticket text that includes the pro
 
 ## Ticket and stage record
 
-When tracker config provides stage labels, set the ticket stage label to `stage:plan` at start, replacing the previous stage label. Keep the gate record on the ticket: append the plan link, each checker verdict and confidence, the decision overview, approval record, and report link as they happen. Add `blocked` when escalating and remove it once the human resolves the decision. Never write unrelated tracker state, code, or specs.
+Stage labels mirror the stage record; the stage record is authoritative state. At stage plan the record mirrors `stage:plan`. Use `pnpm dev sdlc status --ticket <n> --json` and `pnpm dev sdlc record --ticket <n> ...` to update stage, blockers, approvals, evidence, and labels instead of editing stage labels by hand. Keep the readable gate record on the ticket: append the plan link, each checker verdict and confidence, the decision overview, approval record, and report link as they happen. Use `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` when escalating and `pnpm dev sdlc record --ticket <n> --clear-blocked` once the human resolves the decision. Never write unrelated tracker state, code, or specs.
 
 ## Before planning
 
@@ -173,7 +169,13 @@ Run a fresh `challenge-artifact` run with the `plan` checklist against the plan.
 - If the checker returns `blocked`, or confidence is below the repo threshold (default 80) or audits are missing, stop and escalate to the human with a decision overview so they can plan how to improve confidence through audits, pattern matching, or more evidence.
 - If the checker returns `pass` with adequate confidence, stop for plan approval. Present a human decision overview using the Human decision overview section; nothing else changes until you answer.
 
-Only after explicit human approval, record the approval and set the plan `status: active` in a follow-up update. Update the ticket with the approved plan link and approval record. Keep it `draft` while any blocking question or revision remains. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`.
+Only after explicit human approval, set the plan `status: active`, write `docs/reports/write-plan-<plan-stem>.report.json`, and commit the plan, GLOSSARY/ADR changes, plan report, and checker reports locally on the ticket branch. Keep it `draft` while any blocking question or revision remains. Use `superseded` or `abandoned` when replaced or dropped; a later release stage sets `shipped`. Then record one gate update:
+
+```bash
+pnpm dev sdlc record --ticket <n> --stage plan --plan docs/plans/... --plan-report docs/reports/write-plan-<plan-stem>.report.json --plan-check docs/reports/challenge-artifact-plan-<plan-stem>-round-<n>.report.json --approve-plan --approved-by <human>
+```
+
+Keep readable ticket gate record updates. For a polled evidence-only local commit, commit only `docs/reports/` evidence after the plan branch commit and before recording.
 
 
 ## Report
@@ -194,12 +196,12 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report the plan path, report path, slice count, confidence, glossary and ADR changes, open questions, and checker report. Record the report link on the ticket. On plan approval, hand off to `write-spec` with the approved plan and the `spec` checklist. Do not write the code-change spec, edit code, or change unrelated tracker state.
+Report the plan path, report path, slice count, confidence, glossary and ADR changes, open questions, and checker report. Record the report link on the ticket with `pnpm dev sdlc record`. On plan approval, hand off to `write-spec` with the approved plan and the `spec` checklist. Local commits on the ticket branch containing only the plan, glossary/ADR docs, plan report, and checker reports are allowed and required. Do not write the code-change spec, edit code, push, create a PR, or change unrelated tracker state.
 
 ## Done when
 
 - The human decision overview passed the stop test, including the read-depth line.
-- The ticket and stage record were updated with stage label, plan link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
+- The ticket and stage record were updated through `pnpm dev sdlc record` with stage, plan link, checker verdict and confidence, decision overview, approval record, and report link, or the run stopped blocked.
 - The ticket was read and no blocking input or repo contradiction was ignored.
 - The decision tree was worked in grilling rounds until the frontier was empty, or the run stopped with the unresolved frontier named.
 - Settled terms and qualifying ADRs were written only with in-round human confirmation, and other settled decisions are in the plan.
@@ -207,4 +209,4 @@ Report the plan path, report path, slice count, confidence, glossary and ADR cha
 - A fresh `challenge-artifact` plan check ran and confidence was reported.
 - The plan is only `active` after explicit human approval.
 - The report exists and follows the report contract.
-- No code, spec, unrelated ticket state, or unrelated docs changed.
+- No code, spec, push, PR, or unrelated ticket state changed; local commits contain only plan docs, reports, and checker reports.

@@ -27,6 +27,11 @@ describe("tracker labels", () => {
         name: "idea",
       },
       {
+        color: "1d76db",
+        description: "Pull request has no SDLC ticket",
+        name: "no-ticket",
+      },
+      {
         color: "5319e7",
         description: "New or updated skill",
         name: "skill",
@@ -93,6 +98,7 @@ describe("tracker labels", () => {
     expect(plan.missing.map((label) => label.name)).toEqual([
       "blocked",
       "idea",
+      "no-ticket",
       "skill",
       "stage:follow-up",
       "stage:implement",
@@ -125,6 +131,7 @@ describe("tracker labels", () => {
       "blocked",
       "bug",
       "idea",
+      "no-ticket",
       "skill",
       "stage:follow-up",
       "stage:implement",
@@ -135,5 +142,16 @@ describe("tracker labels", () => {
       "stage:validate",
     ]);
     expect(missingRequiredLabelKinds(defaultGitHubTrackerConfig)).toEqual([]);
+    expect(
+      requiredLabelsForConfig(oldConfig)
+        .map((label) => label.name)
+        .includes("no-ticket"),
+    ).toBe(true);
+    expect(
+      requiredLabelsForConfig({
+        ...defaultGitHubTrackerConfig,
+        labels: { ...defaultGitHubTrackerConfig.labels, "no-ticket": "skip-gate" },
+      }).some((label) => label.name === "skip-gate"),
+    ).toBe(true);
   });
 });

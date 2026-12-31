@@ -28,6 +28,42 @@ export class ScenarioFileError extends Schema.TaggedError<ScenarioFileError>()(
   { message: Schema.String },
 ) {}
 
+export class SdlcBlockError extends Schema.TaggedError<SdlcBlockError>()(
+  "SdlcBlockError",
+  {
+    message: Schema.String,
+    path: Schema.optionalKey(Schema.String),
+    remediation: Schema.optionalKey(Schema.String),
+  },
+) {}
+
+export class SdlcEvidenceError extends Schema.TaggedError<SdlcEvidenceError>()(
+  "SdlcEvidenceError",
+  {
+    message: Schema.String,
+    path: Schema.optionalKey(Schema.String),
+    remediation: Schema.optionalKey(Schema.String),
+  },
+) {}
+
+export class SdlcGateError extends Schema.TaggedError<SdlcGateError>()(
+  "SdlcGateError",
+  {
+    message: Schema.String,
+    path: Schema.optionalKey(Schema.String),
+    remediation: Schema.optionalKey(Schema.String),
+  },
+) {}
+
+export class SdlcStateError extends Schema.TaggedError<SdlcStateError>()(
+  "SdlcStateError",
+  {
+    message: Schema.String,
+    path: Schema.optionalKey(Schema.String),
+    remediation: Schema.optionalKey(Schema.String),
+  },
+) {}
+
 export class StatsError extends Schema.TaggedError<StatsError>()("StatsError", {
   message: Schema.String,
 }) {}

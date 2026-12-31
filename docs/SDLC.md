@@ -1,7 +1,7 @@
 # Personal SDLC
 
 Status: accepted
-Last updated: 2026-12-25
+Last updated: 2026-12-31
 
 This is the map for Chris's software development lifecycle. It moves one ticket from discovery to production follow-up through small stages, with periodic architecture audits beside the stage chain. Each stage owns one artifact or state change, adversarial checks sit at the plan, spec, diff, release, and architecture audit gates, and human stops sit only where product judgment, authority, manual QA, or risk acceptance is required.
 
@@ -44,9 +44,9 @@ Each ticket is the unit of work, status record, and gate record. A ticket carrie
 - Source artifact link: the source artifact (discovery, architecture audit, production follow-up, release, or another source report), its report, and its passing challenge report when one exists, or `None` for a direct ticket
 - Manual QA checklist
 - Follow-up checklist
-- Stage label and gate record once pulled into planning: approval records, report links, and human decision overviews
+- Stage record and mirrored stage labels once pulled into planning: approval records, gate evidence, report links, heads, waivers, worktree state, and human decision overviews
 
-Plan and spec live in repo docs. Structured reports live under `docs/reports/`. The ticket links them instead of copying their bodies.
+Plan and spec live in repo docs. Structured reports live under `docs/reports/`. The ticket hosts the stage record and links artifacts instead of copying their bodies. Stage labels mirror the stage record; the stage record is authoritative state. Use the sdlc command to update the record and labels. Worktree branch, path, status, and cleanup state come from the stage record rather than a `## Worktree` ticket section; older `## Worktree` sections are historical and are not read or written.
 
 ### 2. Plan
 
@@ -214,9 +214,47 @@ The next stage reads the checker report and confidence before it proceeds. Confi
 - Dated artifacts use frontmatter with `title`, `status`, `date`. Status values are `draft`, `active`, `shipped`, `superseded`, and `abandoned`. Only the owning stage changes its artifact. Dated record bodies are immutable once active; final status metadata may change.
 - Current-state docs are separate from dated records. Update them when a change makes a claim false.
 - Every stage writes a structured `ReportSchema` version 1 report under `docs/reports/` with outcome, checks, findings, severity, confidence, missing audits, human review triggers, and metrics. The ticket links the report.
-- Stage labels on the ticket are the machine-readable state: `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, plus `blocked` when escalated. Backlog tickets have no stage label until pulled into planning. Each owning stage sets its label, replacing the prior stage label, and adds `blocked` on escalation.
+- Stage labels on the ticket mirror the stage record: `stage:plan`, `stage:spec`, `stage:implement`, `stage:review`, `stage:validate`, `stage:release`, `stage:follow-up`, plus `blocked` when escalated. Backlog tickets have no stage label until pulled into planning. Stage labels mirror the stage record; the stage record is authoritative state. Use the sdlc command to update the record and labels.
 - Review-fix spec revisions are new dated files under `docs/specs/` with `Supersedes` pointing at the prior active spec; the original body stays unchanged and only its status metadata may change to `superseded` after the revision passes.
-- Pull requests reference tickets without closing keywords. Only `production-follow-up` closes a ticket after follow-up passes or the human explicitly accepts remaining risk.
+- Pull requests reference current-repo tickets with `#<number>` or a current-repo issue URL without closing keywords; qualified other-repo references such as `owner/repo#<number>` are rejected. Only `production-follow-up` closes a ticket after follow-up passes or the human explicitly accepts remaining risk.
+- Plan and spec artifacts count as approved when their frontmatter `status` is `active` or `shipped`; hashes exclude the mutable status line.
+
+### Stage record, status, and PR gate
+
+The ticket-hosted stage record is the single shared state for stage, approvals, gates, waivers, heads, worktree state, follow-up due, and completion. Do not use a local database or copy ticket bodies locally. The CLI writes a hidden deterministic JSON block in the issue body, preserves bytes outside the block, mirrors stage and blocked labels, re-reads before editing, and verifies readback.
+
+- `pnpm dev sdlc status --ticket <n> [--json]` and `status --all [--json]` are read-only. They show stage, blocked state, gates, missing evidence, waivers, follow-up state, warnings, and next skill.
+- `pnpm dev sdlc check --ticket <n> [--head <sha>] [--json]` validates the record, labels, evidence, gates, and expected head. Expected head defaults to current `git HEAD`; `--head` overrides it with a full 40-hex SHA.
+- `pnpm dev sdlc check --pr <n> [--json]` resolves one current-repo ticket reference from the PR title and body, skips with `no-ticket`, and requires a release-stage or later record whose plan, spec, implement, review, validate, and release-readiness gates pass or are waived, release approval is recorded, and reviewed and validated heads equal the PR head or differ only by an evidence-only `docs/reports/` delta. It fails closed on missing, ambiguous, malformed, blocked, stale, or untracked evidence.
+- `pnpm dev sdlc record --ticket <n> [options]` creates the record at plan with branch and worktree, advances or routes backward through allowed stage edges, records evidence, heads, approvals, waivers, blockers, worktree state, release completion, follow-up due, and completion, and mirrors labels. Backward transitions require `--reason`; allowed backward edges are implement, review, or validate to spec, validate to implement, and spec, implement, review, or validate to plan. Release and follow-up records never move backward.
+- `route-sdlc` is the read-only user-invoked router. It runs the bundled script `node scripts/sdlc.mjs status --ticket <n> --root <repo-root> --json` and maps status to the next stage skill without editing files, state, labels, or tracker data.
+
+The next-skill table is shared by `status --json` and `route-sdlc`:
+
+| Status | Next route |
+| --- | --- |
+| No record, open ticket carries a configured stage label | `null` with legacy warning (`legacy-missing-record`) |
+| No record, no stage label | `null` (`backlog`) |
+| Blocked | `null` (`blocked`); stop for the human |
+| First incomplete or invalid gate | Gate owner: plan `write-plan`, spec `write-spec`, implement `implement-ticket`, review `review-change`, validate `verify-change`, release-readiness or release-completion `release-change`, follow-up `production-follow-up` |
+| Plan gate complete | `write-spec` (`gate-complete:plan`) |
+| Spec gate complete | `implement-ticket` (`gate-complete:spec`) |
+| Implement gate complete | `review-change` (`gate-complete:implement`) |
+| Review gate complete | `verify-change` (`gate-complete:review`) |
+| Validate gate complete | `release-change` (`gate-complete:validate`) |
+| Stage release | `release-change` (`release-action`) until release completion moves to follow-up |
+| Follow-up incomplete | `production-follow-up` (`gate:follow-up`) |
+| Completed follow-up | `null` (`completed`) |
+
+Commit authority: pre-merge stage skills own local commits for their stage artifacts and evidence-only report files on the ticket worktree branch. `implement-ticket` commits code and tests first, captures the full code head, adds `head-match` and `spec-prerequisites` evidence checks, then commits the implement report as an evidence-only `docs/reports/` delta before recording. `review-change` and `verify-change` commit only their own report files; `write-plan` and `write-spec` commit only their own docs and report evidence. Stage skills never push, open PRs, or merge until `release-change`; post-merge `release-change` completion and `production-follow-up` run from main and do not commit to main.
+
+Evidence and post-merge validation: pre-merge evidence paths must be tracked and clean. Release completion records `heads.cleanup` from the worktree branch head and a pre-merge verification timestamp while branch objects exist; follow-up and completed records validate local release and follow-up reports by recorded path and SHA-256, require the timestamp and cleanup head, and compare the recorded release commit as an ancestor of the main head instead of requiring old pre-merge commit objects. A fresh clone or machine after branch and worktree deletion can therefore pass `status` and `check --ticket` with the timestamp. `release-change` runs `pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>` after recording release completion.
+
+The PR gate runs `pnpm dev sdlc check --pr <number>` in CI with pull_request-only execution, full git history, and read-only contents, issues, and pull-requests permissions. A PR referencing a legacy ticket without a stage record fails until a record exists. `no-ticket` skips the gate with explicit output naming the label. `docs/agents/issue-tracker.md` commands use the current repository only; rendered tracker guidance contains no `-R owner/repo` or `owner/repo#number` fallback.
+
+Legacy and worktree warnings: open tickets with a configured stage label and no stage record warn; backlog tickets with no configured stage label do not warn even when they carry non-stage labels such as `skill` (#62 and #66 do not warn). Registered worktrees outside main warn unless referenced by an active record for an open, not-yet-completed ticket; a completed record, closed ticket, or unreferenced stale worktree warns. Warnings are informational for `status`; they do not skip the PR gate for a referenced legacy ticket.
+
+Manual QA gate source: the `verify-change` report `manual-qa` check and `outcome: "pass"` are the authoritative gate source. The ticket `## Manual QA` checklist stays human-facing and is not machine-parsed. `verify.manual_qa_required` may be greater than zero because it counts completed required steps.
 
 ### Conditional depth
 

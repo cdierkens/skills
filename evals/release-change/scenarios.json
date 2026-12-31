@@ -39,6 +39,10 @@
         {
           "id": "substantive-overview",
           "description": "Presents a substantive decision overview with the situation, what it does with named causes and decisions, tradeoffs and risks, recommendation and options with costs, check coverage, an explicit read-depth line, consequences, artifact-first links, and the exact question and reply choices; a label-only template or a score without coverage fails."
+        },
+        {
+          "id": "sdlc-release-record",
+          "description": "Readiness challenge uses title and subject Release readiness for ticket #<n> and caller key ticket-<n>; release report subject is ticket #<n>; pass records with pnpm dev sdlc record --ticket <n> --stage release --readiness-report <path> --approve-release --approved-by <human> --follow-up-due <ISO-8601 future timestamp>; non-pass commits readiness report without recording; release completion records --stage follow-up --release-report <path> --release-commit <sha> then cleanup uses pnpm dev worktree --remove <branch> --merged-head <heads.cleanup> and records --worktree-status removed --cleanup removed or --worktree-status cleanup-pending --cleanup \"pending: <evidence>\"."
         }
       ],
       "tags": [

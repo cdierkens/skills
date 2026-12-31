@@ -31,6 +31,10 @@
         {
           "id": "report-fields",
           "description": "Report records checks, criteria evidence, confidence, missing audits, humanReview, and verify.* metrics."
+        },
+        {
+          "id": "sdlc-validate-record",
+          "description": "Uses report subject ticket #<n>; records pass with pnpm dev sdlc record --ticket <n> --stage validate --verify-report <path> --head <validated-sha>; on non-pass commits the report without calling record --stage validate --verify-report and routes failure to implement-ticket to record pnpm dev sdlc record --ticket <n> --stage implement --reason \"<validation failure route>\"."
         }
       ],
       "tags": [

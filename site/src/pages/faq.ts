@@ -61,10 +61,13 @@ export function FaqPage<M>(h: Html.H<M>) {
     h.section.children(
       h.h2("How does a ticket move through the SDLC?"),
       h.p(
-        "Tickets move from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. Plan and spec are approved separately, and release requires explicit approval. Low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human. Backlog tickets have no stage label until planning. Direct tickets skip discovery. Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
+        "Tickets move from discover or a direct ticket through plan, spec, implement, multi-lens review, other validation, release, and production follow-up. The ticket hosts a hidden stage record managed through pnpm dev sdlc status, check, and record; stage labels mirror it. Plan and spec are approved separately, and release requires explicit approval. Low confidence, missing audits, blocked checks, and product, scope, behavior, or hard-to-reverse decisions escalate to the human. Backlog tickets have no stage label until planning. Direct tickets skip discovery. Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
       ),
       h.p(
-        "Success check: the ticket carries a current stage label, its plan and spec docs are approved before implementation, and every stage report lives under docs/reports/ and is linked from the ticket.",
+        "The PR gate runs pnpm dev sdlc check --pr <number> in CI. It requires one current-repo ticket reference or the no-ticket label, release-stage evidence, recorded release approval, and reviewed and validated heads equal to the PR head or an evidence-only docs/reports/ delta. Open staged tickets without a record warn as legacy; backlog tickets with no stage label do not warn. Stale worktrees outside main warn unless an active, open, incomplete record references them. Plan and spec artifacts stay valid as active or shipped, and post-merge release and follow-up checks validate local report hashes and the recorded pre-merge verification timestamp instead of old commits, so fresh clones pass.",
+      ),
+      h.p(
+        "Success check: pnpm dev sdlc status --ticket <n> shows the current stage, gate states, and next skill; the ticket carries mirrored labels and a stage record; its plan and spec docs are approved before implementation; and every stage report lives under docs/reports/ and is linked from the ticket.",
       ),
     ),
     h.section.children(

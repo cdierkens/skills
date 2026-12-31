@@ -117,6 +117,31 @@ describe("ensureLabels", () => {
     }),
   );
 
+  it.effect("previews and applies no-ticket from defaults for an old config", () =>
+    Effect.gen(function* () {
+      const oldConfig = {
+        ...defaultGitHubTrackerConfig,
+        labels: { ...defaultGitHubTrackerConfig.labels, "no-ticket": "" },
+      };
+      const root = tempRepo(renderTrackerConfigMarkdown(oldConfig));
+      const preview = yield* live(
+        ensureLabels({ root, run: fakeGh(defaultGitHubTrackerConfig, { existing: false }).run }),
+      );
+      expect(preview.ok).toBe(true);
+      expect(preview.missingConfigKeys).toEqual([]);
+      expect(preview.missing).toContain("no-ticket");
+      const apply = yield* live(
+        ensureLabels({
+          apply: true,
+          root,
+          run: fakeGh(defaultGitHubTrackerConfig, { existing: false }).run,
+        }),
+      );
+      expect(apply.ok).toBe(true);
+      expect(apply.created).toContain("no-ticket");
+    }),
+  );
+
   it.effect("applies a complete config without creating existing labels", () =>
     Effect.gen(function* () {
       const root = tempRepo(renderTrackerConfigMarkdown());

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "ticket": 71,
+  "title": "Overdue follow-up",
+  "issueState": "closed",
+  "hasRecord": true,
+  "stage": "follow-up",
+  "blocked": null,
+  "worktree": {
+    "branch": "feat/71",
+    "path": ".worktrees/feat/71",
+    "status": "removed",
+    "cleanup": "removed"
+  },
+  "heads": {
+    "implemented": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "validated": "cccccccccccccccccccccccccccccccccccccccc",
+    "cleanup": "dddddddddddddddddddddddddddddddddddddddd"
+  },
+  "artifacts": {
+    "plan": null,
+    "spec": null
+  },
+  "approvals": {
+    "plan": null,
+    "spec": null,
+    "release": null
+  },
+  "waivers": [],
+  "gates": [
+    {
+      "gate": "follow-up",
+      "status": "fail",
+      "detail": "completion not recorded"
+    }
+  ],
+  "nextSkill": "production-follow-up",
+  "nextReason": "gate:follow-up",
+  "followUp": {
+    "dueAt": "2026-12-01T00:00:00Z",
+    "state": "overdue"
+  },
+  "warnings": []
+}

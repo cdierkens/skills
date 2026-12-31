@@ -64,10 +64,15 @@ export interface TrackerAdapter<R = never> {
   readonly getIssue: (
     issueNumber: number,
   ) => Effect.Effect<TrackerIssue, TrackerError, R>;
+  readonly getPullRequest: (
+    pullRequestNumber: number,
+  ) => Effect.Effect<TrackerPullRequest, TrackerError, R>;
+  readonly getRepoNameWithOwner: () => Effect.Effect<string, TrackerError, R>;
   readonly listIssues: (
     options?: IssueListOptions,
   ) => Effect.Effect<readonly TrackerIssue[], TrackerError, R>;
   readonly listLabels: () => Effect.Effect<readonly TrackerLabel[], TrackerError, R>;
+  readonly listOpenIssuesAll: () => Effect.Effect<readonly TrackerIssue[], TrackerError, R>;
   readonly updateIssue: (
     issueNumber: number,
     update: IssueUpdate,
@@ -124,6 +129,16 @@ export interface TrackerLabelInput {
   readonly color?: string;
   readonly description?: string;
   readonly name: string;
+}
+
+export interface TrackerPullRequest {
+  readonly body: string;
+  readonly headRefOid: string;
+  readonly labels: readonly string[];
+  readonly number: number;
+  readonly state: string;
+  readonly title: string;
+  readonly url: string;
 }
 
 export function trackerError(

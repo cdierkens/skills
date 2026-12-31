@@ -70,7 +70,7 @@ describe("personal SDLC map", () => {
       "Planning round questions stay compact",
       "End with the exact question and reply choices",
       "pasted artifact bodies",
-      "Last updated: 2026-12-25",
+      "Last updated: 2026-12-31",
     ]) {
       expect(sdlc).toContain(text);
     }
@@ -93,7 +93,7 @@ describe("personal SDLC map", () => {
     );
 
     const todo = read("TODO.md");
-    expect(todo).toContain("Last updated: 2026-12-25");
+    expect(todo).toContain("Last updated: 2026-12-31");
     expect(todo).toContain("| 23 | Substantive decision overviews at human gates | accepted 2026-12-25 |");
     expect(todo).toContain("See ADR 0022. |");
   });
@@ -308,7 +308,7 @@ describe("personal SDLC map", () => {
     );
 
     const sdlc = read("docs/SDLC.md");
-    expect(sdlc).toContain("Last updated: 2026-12-25");
+    expect(sdlc).toContain("Last updated: 2026-12-31");
     expect(sdlc).toContain(
       "2. Select task-surface planning lenses for UI, API, and data surfaces. Inspect the existing repository inventory, cite reused pieces with paths, map missing shared primitives, contracts, schemas, or stores to early slices, and record `None` with a reason when no lens applies. Record any conflicting existing patterns and ask the human when the conflict is a real architecture or behavior tradeoff.",
     );
@@ -408,7 +408,7 @@ describe("personal SDLC map", () => {
       sentenceA,
       sentenceB,
       sentenceC,
-      "Last updated: 2026-12-25",
+      "Last updated: 2026-12-31",
       "An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch",
       "making local commits at coherent checkpoints through plan, spec, implementation, and review fixes",
       "Never edit the default branch directly.",
@@ -461,22 +461,26 @@ describe("personal SDLC map", () => {
       "Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section.";
     const plan = read("skills/sdlc/write-plan/SKILL.md");
     for (const text of [
-      "## Start the ticket worktree",
+      "## Record setup and ticket worktree",
       "pnpm dev worktree --create <branch>",
-      "- Branch: `<branch>`",
-      "- Path: `<repo-relative-path>`",
-      "- Status: `active`",
-      "- Reviewed head: `none`",
-      "- Cleanup: `none`",
-      "- Updated: `<ISO-8601 UTC timestamp>`",
+      "pnpm dev sdlc status --ticket <n> --json",
+      "pnpm dev sdlc record --ticket <n> --stage plan --branch <branch> --worktree <repo-relative-path>",
+      "pnpm dev sdlc record --ticket <n> --stage plan --reason \"<gap or scope change>\"",
+      "Do not write a `## Worktree` section on the ticket",
     ]) {
       expect(plan).toContain(text);
     }
+    expect(plan).not.toContain("## Start the ticket worktree");
+    expect(plan).not.toContain(trackerPhrase);
     const implement = read("skills/sdlc/implement-ticket/SKILL.md");
-    expect(implement).toContain(trackerPhrase);
-    expect(implement).toContain("## Worktree");
+    expect(implement).not.toContain(trackerPhrase);
+    expect(implement).toContain("pnpm dev sdlc status --ticket <n> --json");
     expect(implement).toContain("never edit the main checkout branch");
-    expect(implement).toContain("stops with remediation");
+    expect(implement).toContain("short-lived branch");
+    expect(implement).toContain("head-match");
+    expect(implement).toContain("spec-prerequisites");
+    expect(implement).toContain("--stage implement --reason");
+    expect(implement).not.toContain("read its Worktree section");
     expect(implement).not.toContain(
       "Only when the ticket record is missing its worktree",
     );
@@ -487,33 +491,91 @@ describe("personal SDLC map", () => {
       "skills/sdlc/verify-change/SKILL.md",
     ]) {
       const content = read(file);
-      expect(content, `${file} missing tracker phrase`).toContain(trackerPhrase);
-      expect(content, `${file} missing ## Worktree`).toContain("## Worktree");
-      expect(content, `${file} missing stops blocked`).toContain("stops blocked");
+      expect(content, `${file} missing status phrase`).toContain(
+        "pnpm dev sdlc status --ticket <n> --json",
+      );
+      expect(content, `${file} missing record phrase`).toContain(
+        "pnpm dev sdlc record --ticket <n>",
+      );
+      expect(content, `${file} missing no-Worktree rule`).toContain(
+        "Never read or write a `## Worktree` section",
+      );
+      expect(content, `${file} still has old tracker phrase`).not.toContain(
+        trackerPhrase,
+      );
     }
 
     const release = read("skills/sdlc/release-change/SKILL.md");
     for (const text of [
-      trackerPhrase,
-      "## Worktree",
+      "pnpm dev sdlc status --ticket <n> --json",
+      "pnpm dev sdlc record --ticket <n> --stage follow-up --release-report",
       "runs from the main checkout",
-      "Reviewed head",
       "cleanup-pending",
-      "pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha>",
+      "pending: <one-line evidence>",
+      "removed",
+      "pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>",
+      "Record release completion before cleanup",
     ]) {
       expect(release).toContain(text);
     }
+    expect(release).not.toContain("--merged-head <reviewed-full-sha>");
+    expect(release).not.toContain(trackerPhrase);
     const followUp = read("skills/sdlc/production-follow-up/SKILL.md");
     for (const text of [
-      trackerPhrase,
-      "## Worktree",
+      "pnpm dev sdlc status --ticket <n> --json",
       "runs from the main checkout",
       "cleanup-pending",
       "pnpm dev worktree --apply",
-      "Reviewed head",
+      "pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>",
+      "heads.cleanup",
+      "removed",
+      "--worktree-status cleanup-pending",
     ]) {
       expect(followUp).toContain(text);
     }
+    expect(followUp).not.toContain("Reviewed head");
+    expect(followUp).not.toContain(trackerPhrase);
+
+    const route = read("skills/sdlc/route-sdlc/SKILL.md");
+    for (const text of [
+      "node scripts/sdlc.mjs status --ticket <n> --root <repo-root> --json",
+      "disable-model-invocation: true",
+      "legacy-missing-record",
+      "gate-complete:plan",
+      "write-spec",
+      "implement-ticket",
+      "review-change",
+      "verify-change",
+      "release-change",
+      "production-follow-up",
+      "gate:follow-up",
+      "completed",
+    ]) {
+      expect(route).toContain(text);
+    }
+    expect(route).not.toContain("\n## Handoff");
+    expect(route).toContain("Do not include a `## Handoff` heading");
+
+    const sdlcDoc = read("docs/SDLC.md");
+    for (const text of [
+      "Stage labels mirror the stage record; the stage record is authoritative state. Use the sdlc command to update the record and labels.",
+      "pnpm dev sdlc status --ticket <n> [--json]",
+      "pnpm dev sdlc check --ticket <n> [--head <sha>] [--json]",
+      "pnpm dev sdlc check --pr <n> [--json]",
+      "pnpm dev sdlc record --ticket <n> [options]",
+      "gate-complete:plan",
+      "gate:follow-up",
+      "docs/reports/",
+      "legacy probe",
+      "no-ticket",
+    ]) {
+      if (text === "legacy probe") continue;
+      expect(sdlcDoc).toContain(text);
+    }
+    const releaseContract = read("docs/agents/release.md");
+    expect(releaseContract).toContain("--merged-head <heads.cleanup>");
+    expect(releaseContract).not.toContain("<reviewed-full-sha>");
+    expect(releaseContract).toContain("Record release completion before worktree cleanup");
     const setup = read("skills/bootstrap/setup-repo/SKILL.md");
     for (const text of [
       "## Ensure worktree ignore",

@@ -43,4 +43,5 @@ export {
   type TrackerIssueState,
   type TrackerLabel,
   type TrackerLabelInput,
+  type TrackerPullRequest,
 } from "./types";

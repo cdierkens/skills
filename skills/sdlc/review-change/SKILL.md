@@ -5,7 +5,7 @@ description: Run four default fresh-context review lenses against a change and h
 
 # Review the change across lenses
 
-Review a diff, branch, or pull request against its ticket, plan, and spec. Run the default review lenses in fresh contexts, then have a judge adjudicate their findings into one review record with a verdict and confidence. Do not edit code, create branches, commit, push, post PR comments, approve, or merge. Ticket record updates below are allowed and required.
+Review a diff, branch, or pull request against its ticket, plan, and spec. Run the default review lenses in fresh contexts, then have a judge adjudicate their findings into one review record with a verdict and confidence. Do not edit code, create branches, push, post PR comments, approve, or merge. Ticket record updates and local commits containing only the review report required below are allowed and required.
 
 ## Human decision overview
 
@@ -37,11 +37,13 @@ The stop test before sending:
 
 ## Ticket and stage record
 
-When tracker config provides stage labels, set the ticket stage label to `stage:review` at start, replacing the previous stage label. Append the review record overview, verdict, confidence, and report link to the ticket. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write code, specs, or unrelated tracker state.
+Stage labels mirror the stage record; the stage record is authoritative state. At stage review the record mirrors `stage:review`. Starting from stage implement run forward `pnpm dev sdlc record --ticket <n> --stage review` requiring the implement gate pass or waiver. Use `pnpm dev sdlc status --ticket <n> --json` to read state and worktree fields instead of a `## Worktree` section, and never read or write `## Worktree`. Keep the readable review record overview, verdict, confidence, and report link on the ticket. Use `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` when escalating and `--clear-blocked` once resolved. Do not write code, specs, or unrelated tracker state.
+
+Allow a local commit containing only this report: `docs/reports/review-change-<subject-slug>-round-<n>.report.json`. Keep bans on code edits, branches, push, PR comments, approval, and merge.
 
 ## Resolve the change
 
-Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Verify the current checkout matches the ticket `## Worktree` record before review. On a missing, malformed, stale, or wrong checkout, stops blocked with remediation to enter the recorded worktree or fix the ticket record.
+Read worktree and state through `pnpm dev sdlc status --ticket <n> --json` and verify the current checkout matches the recorded worktree and branch before review. On a missing, malformed, stale, or wrong record, stop blocked with remediation to enter the recorded worktree or fix the stage record. Never read or write a `## Worktree` section.
 
 - A pull request: read metadata, diff, linked issues, and checks through `docs/agents/issue-tracker.md`. If tracker config is missing, stop and point to `setup-repo`.
 - A branch or commit: require a clean working tree using `git status --porcelain --untracked-files=all`, ignoring only exact `docs/reports/*.report.json` paths. Record the reviewed full 40-character commit SHA. Block on dirty tree or HEAD mismatch.
@@ -79,7 +81,13 @@ Lenses propose confidence; the judge sets final severity and disposition. Never 
 
 ## Route findings and loop
 
-Hand one review record back to the caller and write the report.
+Hand one review record back to the caller and write the report. Capture the reviewed full 40-character commit SHA before the report commit; `head-match` check evidence contains that reviewed SHA. Only when the report meets gate pass criteria (outcome pass, recommendation proceed, confidence at or above 80, zero missing audits, every check pass) commit the review report as an evidence-only local commit and record:
+
+```bash
+pnpm dev sdlc record --ticket <n> --stage review --review-report docs/reports/review-change-<subject-slug>-round-<n>.report.json --head <reviewed-sha>
+```
+
+On a non-pass report (revise, partial, fail, blocked, or findings): commit the review report as an evidence-only local commit like a passing report, do not call `record --stage review --review-report` because record rejects non-pass evidence, update the readable ticket gate record with the report link, and hand revise findings to `write-spec` which records the backward transition `pnpm dev sdlc record --ticket <n> --stage spec --reason "<review finding route>"`; for blocked or low confidence stop with the human decision overview and record `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` without changing stage or evidence.
 
 - `pass` with adequate confidence (at or above the repo threshold, default 80) hands off to `verify-change`.
 - `revise` with accepted findings routes to `write-spec` with the finding ids. The spec updates the change plan and test cases, then `implement-ticket` applies the fix and a fresh multi-lens review runs. A finding that changes behavior or scope routes to `write-plan` and the human instead.
@@ -93,7 +101,7 @@ Multi-lens review with the judge is the diff-boundary adversarial check. Do not 
 Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object. Round `n` starts at one more than the highest existing round for this subject and never overwrites an earlier round. Include:
 
 - `skill`: `"review-change"`
-- `subject`: PR reference, branch, or artifact name
+- `subject`: PR reference, branch, or artifact name (the report subject remains its branch or PR subject)
 - `outcome`: `pass`, `fail`, `partial`, or `blocked`
 - `recommendation`: `proceed`, `revise`, or `escalate`
 - `checks`: `head-match`, `lenses-run`, `judge`, `judge-rejections` naming each rejected finding with location, reason, and evidence, and one check per required review concern, with evidence
@@ -105,7 +113,7 @@ Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`;
 
 ## Unattended runs
 
-Never ask questions. Run every available lens and the judge, record missing evidence and lowered confidence, and write the review report. Block when the diff is unavailable, the checkout is dirty or mismatched, or required evidence cannot be obtained. Never edit code or post PR comments; required ticket record updates still apply.
+Never ask questions. Run every available lens and the judge, record missing evidence and lowered confidence, and write the review report. Block when the diff is unavailable, the checkout is dirty or mismatched, or required evidence cannot be obtained. Never edit code or post PR comments; local commits containing only the review report and required ticket record updates still apply.
 
 ## Follow-up candidates
 
@@ -117,13 +125,13 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report the review report path and round, verdict, confidence, tested evidence, residual risks, missing audits, what would raise confidence, lenses run, accepted findings with severity and fix direction, rejected findings with reasons, ticket record updates, and next stage. Hand `pass` to `verify-change`. Hand `revise` findings to `write-spec`, then `implement-ticket`, then a fresh review. Escalate blocked, low confidence, missing audits, or cap to the human. Do not merge or deploy.
+Report the review report path and round, verdict, confidence, reviewed full commit SHA, tested evidence, residual risks, missing audits, what would raise confidence, lenses run, accepted findings with severity and fix direction, rejected findings with reasons, ticket record updates, and next stage. Hand `pass` to `verify-change`. Hand `revise` findings to `write-spec` which records `--stage spec --reason`; then `implement-ticket`, then a fresh review. Escalate blocked, low confidence, missing audits, or cap to the human and record `--blocked`. Do not merge or deploy.
 
 ## Done when
 
 - The human decision overview passed the stop test, including the read-depth line.
-- The ticket stage label, review record overview, verdict, confidence, and report link were updated, or escalation marked `blocked`.
+- The stage record was updated through `pnpm dev sdlc record` (or `--blocked` on escalation) with stage, review record overview, verdict, confidence, heads, and report link.
 - Every default lens plus any risk-specific lens ran in fresh context.
 - The judge deduped findings, recorded rejected findings with reasons, assigned final severity from confidence and impact, and returned one verdict and confidence.
-- The review report exists at its next round path and follows the report contract.
+- The review report exists at its next round path and follows the report contract; any local commit contains only that report file.
 - No code, git state, or unrelated tracker state changed.

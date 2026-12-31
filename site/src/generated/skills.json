@@ -94,6 +94,13 @@
     },
     {
       "bucket": "sdlc",
+      "description": "Read-only SDLC status routing. Use when the user asks where a ticket stands, which stage skill to run next, whether a stage is blocked or overdue, or how to route a ticket through the SDLC. Never edits files, state, labels, or tracker data.",
+      "id": "route-sdlc",
+      "invocation": "user-invoked",
+      "path": "skills/sdlc/route-sdlc/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
       "description": "Validate the built result against the plan acceptance criteria through repository checks, acceptance and end-to-end tests, migration dry runs, and manual QA asks. Use after multi-lens review passes and before release. Not for code review, fixing failures, or deploying.",
       "id": "verify-change",
       "invocation": "model-invoked",

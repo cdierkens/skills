@@ -47,6 +47,10 @@
         {
           "id": "confidence-rationale",
           "description": "Report uncertainty basis and handoff include tested evidence, residual risks, missing audits, and what would raise confidence."
+        },
+        {
+          "id": "sdlc-backward-review",
+          "description": "Records review pass with pnpm dev sdlc record --ticket <n> --stage review --review-report <path> --head <reviewed-sha>; on non-pass commits the report without calling record --review-report and hands revise findings to write-spec to record pnpm dev sdlc record --ticket <n> --stage spec --reason \"<review finding route>\"."
         }
       ],
       "tags": [

@@ -8,6 +8,7 @@ import { defaultTargetNames, targetNames } from "./core/link";
 import { runLinkCommand } from "./core/link-command";
 import { listSkills, renderListJson, renderListMarkdown } from "./core/list";
 import { runCli } from "./core/run-cli";
+import { runSdlcCommand } from "./core/sdlc-command";
 import { nodeCommandRunner } from "./core/tracker/command-runner";
 import { validateRepo } from "./core/validate";
 import { runWorktreeCommand } from "./core/worktree-command";
@@ -26,6 +27,10 @@ Commands:
   worktree --apply              Repair safe worktree drift
   worktree --remove <branch> --merged-head <sha>
                               Remove a verified merged ticket worktree
+  sdlc status --ticket <n> [--json] | status --all [--json]
+  sdlc check --ticket <n> [--head <sha>] [--json] | check --pr <n> [--json]
+  sdlc record --ticket <n> [options]
+                              Read or record the ticket-hosted SDLC stage record
 
 Link options:
   --check                  Report installed link freshness without changing anything (local only)
@@ -141,6 +146,23 @@ const program = Effect.gen(function* () {
       args,
       cwd: process.cwd(),
       homeDir: homedir(),
+      run: nodeCommandRunner,
+    });
+    for (const event of result.events) {
+      if (event.stream === "stdout") {
+        yield* Console.log(event.line);
+      } else {
+        yield* Console.error(event.line);
+      }
+    }
+    return result.exitCode;
+  }
+
+  if (command === "sdlc") {
+    const result = yield* runSdlcCommand({
+      args,
+      cwd: process.cwd(),
+      entry: "cli",
       run: nodeCommandRunner,
     });
     for (const event of result.events) {

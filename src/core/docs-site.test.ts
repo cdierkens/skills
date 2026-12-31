@@ -425,6 +425,9 @@ describe("docs site", () => {
       )(raw);
       expect(catalog.skills.length).toBeGreaterThan(0);
       const count = catalog.skills.length;
+      expect(
+        catalog.skills.find((skill) => skill.id === "route-sdlc")?.invocation,
+      ).toBe("user-invoked");
       const html = readPage("skills.html");
       expect(html).toContain(
         "select task-surface planning lenses for UI, API, and data",
@@ -526,7 +529,11 @@ describe("docs site", () => {
     expect(section).toContain(
       "Only production-follow-up closes tickets after follow-up passes or risk is accepted.",
     );
-    expect(section).toContain("Success check: the ticket carries a current stage label");
+    expect(section).toContain("Success check: pnpm dev sdlc status --ticket");
+    expect(section).toContain("The PR gate runs pnpm dev sdlc check --pr");
+    expect(section).toContain("Open staged tickets without a record warn as legacy");
+    expect(section).toContain("active or shipped");
+    expect(section).toContain("pre-merge verification timestamp");
   });
 
   it("renders workflow stages, decision overviews, confidence, lens review, and reports", () => {
@@ -578,7 +585,11 @@ describe("docs site", () => {
       "stage:validate",
       "stage:release",
       "stage:follow-up",
-      "Stage labels are stage:plan, stage:spec, stage:implement, stage:review, stage:validate, stage:release, stage:follow-up, and blocked when escalated.",
+      "Stage labels mirror the stage record; the stage record is authoritative state. Use the sdlc command to update the record and labels.",
+      "hidden stage record",
+      "pnpm dev sdlc check --pr",
+      "route-sdlc",
+      "release completion with heads.cleanup",
       "Backlog tickets carry no stage label until pulled into planning",
       "Behavior and systems plan from design-tree grilling rounds, with task-surface planning lenses for UI, API, and data, GLOSSARY.md terms, and qualifying ADRs written during the session.",
       "Planning lenses for UI, API, and data inspect existing primitives, contracts, and schemas with paths and turn missing shared pieces into early slices; None with a reason records that no lens applies.",
@@ -749,6 +760,10 @@ describe("docs site", () => {
       "Repair safe worktree drift, relink worktree links, and remove ancestor-merged clean worktrees.",
       "pnpm dev worktree --remove &lt;branch&gt; --merged-head &lt;sha&gt;",
       "Remove a verified merged ticket worktree and its local branch.",
+      "pnpm dev sdlc status --ticket &lt;n&gt; [--json]",
+      "pnpm dev sdlc check --ticket &lt;n&gt; [--head &lt;sha&gt;] [--json]",
+      "pnpm dev sdlc check --pr &lt;n&gt; [--json]",
+      "pnpm dev sdlc record --ticket &lt;n&gt; [options]",
       "pnpm docs:dev",
       "pnpm docs:build",
       "npx skills add cdierkens/skills",

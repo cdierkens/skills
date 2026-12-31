@@ -53,15 +53,29 @@ Also read `AGENTS.md`, `docs/agents/issue-tracker.md`, the ticket, approved plan
 
 ## Ticket and stage record
 
-When tracker config provides stage labels, set the ticket stage label to `stage:release` at start, replacing the previous stage label, and to `stage:follow-up` after release completes. Append the readiness overview, approval record, release report link, release record, and follow-up checklist to the ticket. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write unrelated tracker state or code.
+Stage labels mirror the stage record; the stage record is authoritative state. At stage release the record mirrors `stage:release`, and after release completion it mirrors `stage:follow-up`. Read state and worktree from `pnpm dev sdlc status --ticket <n> --json`. Never read or write a `## Worktree` section. Run `pnpm dev sdlc record --ticket <n> --stage release` at start. Append the readiness overview, approval record, release report link, release record, and follow-up checklist to the readable ticket record. Use `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` when escalating and `--clear-blocked` once resolved. Do not write unrelated tracker state or code.
 
 ## Worktree cleanup
 
-Release cleanup runs from the main checkout. Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Parse the ticket `## Worktree` record with Branch, Path, Status, Reviewed head, Cleanup, and Updated fields. A malformed record stops with remediation.
+Release cleanup runs from the main checkout. Read worktree state from `pnpm dev sdlc status --ticket <n> --json`. Never read or write a `## Worktree` section; stop with remediation on a malformed stage record.
 
-When recording release, set `Reviewed head` to the full 40-character reviewed SHA and update `Updated`. After the release completes and readback succeeds, run `pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha>`. On success, update the ticket record with Status `removed`, Cleanup `removed`, and a fresh Updated timestamp. On cleanup failure or skip with an active record, set Status `cleanup-pending`, Cleanup `pending: <one-line evidence>`, and Updated, record the failure in the release report `release-action` evidence, and do not roll back the release. Skip cleanup with an info line when the record is missing or already `removed`.
+Record release completion before cleanup while the ticket branch exists. After the release completes and readback succeeds, from main run:
+
+```bash
+pnpm dev sdlc record --ticket <n> --stage follow-up --release-report docs/reports/release-change-<slug>.report.json --release-commit <40-char-sha>
+```
+
+This sets the pre-merge verification timestamp, records `heads.cleanup` from the worktree branch head, and validates the pre-merge head chain. Then run worktree cleanup with `--merged-head <heads.cleanup>`:
+
+```bash
+pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>
+```
+
+On success, record `pnpm dev sdlc record --ticket <n> --stage follow-up --worktree-status removed --cleanup removed`. On cleanup failure or skip with an active record, record `pnpm dev sdlc record --ticket <n> --stage follow-up --worktree-status cleanup-pending --cleanup "pending: <one-line evidence>"`, record the failure in the release report `release-action` evidence, and do not roll back the release. Skip worktree flag updates with an info line when the record worktree is already `removed` or absent.
 
 ## Release-readiness check
+
+Run the readiness challenge with caller key `ticket-<n>` and supplied title/subject `Release readiness for ticket #<n>`, expecting `docs/reports/challenge-artifact-release-ticket-<n>-round-<m>.report.json`. Only when the readiness report meets gate pass criteria (outcome pass, recommendation proceed, confidence at or above 80, zero missing audits, every check pass, exact title and key) commit the readiness challenge report on the branch, record `pnpm dev sdlc record --ticket <n> --stage release --readiness-report <path> --approve-release --approved-by <human> --follow-up-due <ISO-8601 future timestamp>` after direct human release approval, and proceed to merge. On a non-pass readiness report: commit the challenge report as an evidence-only local commit, do not call `record --stage release --readiness-report`, update the readable ticket gate record with the report link, and either fix mechanical gaps and rerun the readiness challenge up to the 3-round cap or stop with the human decision overview and record `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` for blocked, low confidence, or cap; never record approval or proceed to merge without a passing readiness report.
 
 Run a fresh `challenge-artifact` run with the `release` checklist. The checker inspects the release plan against the release contract and change and returns evidence, risks, confidence, and a verdict. It checks:
 
@@ -94,7 +108,7 @@ Never force merge, bypass branch protections, change merge strategy, deploy to a
 
 ## Report
 
-Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "release-change"`, `subject`, `outcome`, `recommendation`, `checks` covering `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`. Set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action.
+Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "release-change"`, `subject` exact `ticket #<n>`, `outcome`, `recommendation`, `checks` covering `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`. Set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action.
 
 ## Unattended runs
 
@@ -115,7 +129,7 @@ Report the release report path, exact actions and results, released commit or ve
 ## Done when
 
 - The human decision overview passed the stop test, including the read-depth line.
-- The ticket stage label, readiness overview, approval record, release report link, release record, and follow-up checklist were updated, or escalation marked `blocked`.
+- The stage record was updated through `pnpm dev sdlc record` (or `--blocked` on escalation) with stage, readiness overview, approval record, release report link, heads, pre-merge timestamp, cleanup state, and follow-up checklist.
 - The repo release contract was read and reflected the actual release path.
 - The release-readiness check ran and confidence was reported.
 - Explicit human release approval was obtained before any outward action.

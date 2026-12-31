@@ -44,12 +44,17 @@ describe("tracker config", () => {
       expect(markdown).toContain("# Issue Tracker");
       expect(markdown).toContain("gh issue list --json number,title,state,labels,url,body");
       expect(markdown).toContain("gh pr list --state open --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences");
-      expect(markdown).toContain("gh pr view <number> -R owner/repo --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences,mergeable,mergeStateStatus,mergedAt,mergeCommit,headRefOid");
-      expect(markdown).toContain("gh pr diff <number> -R owner/repo");
-      expect(markdown).toContain("gh pr checks <number> -R owner/repo --json name,state,link");
+      expect(markdown).toContain("gh pr view <number> --json number,title,state,body,baseRefName,headRefName,url,closingIssuesReferences,mergeable,mergeStateStatus,mergedAt,mergeCommit,headRefOid");
+      expect(markdown).toContain("gh pr diff <number>");
+      expect(markdown).toContain("gh pr checks <number> --json name,state,link");
       expect(markdown).toContain("gh pr merge <number> --squash --delete-branch --match-head-commit <sha>");
       expect(markdown).toContain("minVersion: 2.72.0");
-      expect(markdown).toContain("owner/repo#number");
+      expect(markdown).not.toContain("-R owner/repo");
+      expect(markdown).not.toContain("owner/repo#number");
+      expect(markdown).toContain("Commands use the current repository only.");
+      expect(markdown).toContain("qualified other-repo references and other-repo issue URLs are rejected");
+      expect(markdown).toContain("Stage labels mirror the stage record; the stage record is authoritative state. Use the sdlc command to update the record and labels.");
+      expect(markdown).toContain("- no-ticket: `no-ticket` marks a pull request with no SDLC ticket.");
       expect(markdown).toContain("Use configured labels only when the user or a skill asks");
       expect(markdown).toContain("without closing keywords");
       expect(markdown).not.toContain("with closing keywords");
@@ -237,6 +242,12 @@ describe("tracker config", () => {
       expect(updated.config.labels["stage-plan"]).toBe("stage:plan");
       expect(content).toContain("## Ticket body");
       expect(content).toContain("## Source artifact");
+      expect(content).toContain("no-ticket: no-ticket");
+      expect(content).toContain("Stage labels mirror the stage record");
+      expect(content).toContain("no-ticket` marks a pull request with no SDLC ticket");
+      expect(content).not.toContain("-R owner/repo");
+      expect(content).not.toContain("owner/repo#number");
+      expect(content).toContain("Commands use the current repository only.");
       expect(missingTicketBodySections(content)).toEqual([]);
     }),
   );

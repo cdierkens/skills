@@ -14,6 +14,7 @@ import type {
   TrackerIssue,
   TrackerLabel,
   TrackerLabelInput,
+  TrackerPullRequest,
 } from "./types";
 
 import { errorMessage, firstLine } from "../errors";
@@ -44,6 +45,32 @@ const GhIssueSchema = Schema.Struct({
 });
 
 const GhIssueListSchema = Schema.Array(GhIssueSchema);
+
+const GhPullRequestSchema = Schema.Struct({
+  body: Schema.String,
+  headRefOid: Schema.String,
+  labels: Schema.Array(GhLabelSchema),
+  number: Schema.Number,
+  state: Schema.String,
+  title: Schema.String,
+  url: Schema.String,
+});
+
+const GhRepoViewSchema = Schema.Struct({
+  nameWithOwner: Schema.String,
+});
+
+const GhApiIssueSchema = Schema.Struct({
+  body: Schema.String,
+  html_url: Schema.String,
+  labels: Schema.Array(GhLabelSchema),
+  number: Schema.Number,
+  pull_request: Schema.optionalKey(Schema.Unknown),
+  state: Schema.String,
+  title: Schema.String,
+});
+
+const GhApiIssuePagesSchema = Schema.Array(Schema.Array(GhApiIssueSchema));
 
 const ghEnv: Readonly<Record<string, string>> = {
   GH_NO_UPDATE_NOTIFIER: "1",
@@ -227,6 +254,98 @@ export function makeGitHubTracker<R = never>(options: {
       return mapIssue(decoded);
     });
 
+  const getPullRequest = (
+    pullRequestNumber: number,
+  ): Effect.Effect<TrackerPullRequest, TrackerError, R> =>
+    Effect.gen(function* () {
+      const args = [
+        "pr",
+        "view",
+        String(pullRequestNumber),
+        "--json",
+        "number,title,body,labels,headRefOid,state,url",
+      ];
+      const result = yield* runGh(args);
+      if (result.exitCode !== 0) {
+        return yield* Effect.fail(failure(result, args));
+      }
+      const decoded = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(GhPullRequestSchema),
+      )(result.stdout).pipe(
+        Effect.mapError((error) =>
+          trackerError("invalid_output", "Could not decode gh pr view output.", {
+            command: `gh ${args.join(" ")}`,
+            detail: firstLine(errorMessage(error)),
+          }),
+        ),
+      );
+      return {
+        body: decoded.body,
+        headRefOid: decoded.headRefOid,
+        labels: decoded.labels.map((label) => label.name),
+        number: decoded.number,
+        state: decoded.state.toLowerCase(),
+        title: decoded.title,
+        url: decoded.url,
+      };
+    });
+
+  const getRepoNameWithOwner = (): Effect.Effect<string, TrackerError, R> =>
+    Effect.gen(function* () {
+      const args = ["repo", "view", "--json", "nameWithOwner"];
+      const result = yield* runGh(args);
+      if (result.exitCode !== 0) {
+        return yield* Effect.fail(failure(result, args));
+      }
+      const decoded = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(GhRepoViewSchema),
+      )(result.stdout).pipe(
+        Effect.mapError((error) =>
+          trackerError("invalid_output", "Could not decode gh repo view output.", {
+            command: `gh ${args.join(" ")}`,
+            detail: firstLine(errorMessage(error)),
+          }),
+        ),
+      );
+      return decoded.nameWithOwner;
+    });
+
+  const listOpenIssuesAll = (): Effect.Effect<readonly TrackerIssue[], TrackerError, R> =>
+    Effect.gen(function* () {
+      const repo = yield* getRepoNameWithOwner();
+      const args = [
+        "api",
+        "--paginate",
+        "--slurp",
+        `repos/${repo}/issues?state=open&per_page=100`,
+      ];
+      const result = yield* runGh(args);
+      if (result.exitCode !== 0) {
+        return yield* Effect.fail(failure(result, args));
+      }
+      const pages = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(GhApiIssuePagesSchema),
+      )(result.stdout).pipe(
+        Effect.mapError((error) =>
+          trackerError("invalid_output", "Could not decode gh api issue pages.", {
+            command: `gh ${args.join(" ")}`,
+            detail: firstLine(errorMessage(error)),
+          }),
+        ),
+      );
+      return pages
+        .flat()
+        .filter((issue) => issue.pull_request === undefined)
+        .map((issue) => ({
+          body: issue.body,
+          labels: issue.labels.map((label) => label.name),
+          number: issue.number,
+          state: issue.state.toLowerCase() === "closed" ? "closed" : "open",
+          title: issue.title,
+          url: issue.html_url,
+        }));
+    });
+
   const createIssue = (
     input: CreateIssueInput,
   ): Effect.Effect<TrackerIssue, TrackerError, R> =>
@@ -403,8 +522,11 @@ export function makeGitHubTracker<R = never>(options: {
     createLabel,
     ensureLabels,
     getIssue,
+    getPullRequest,
+    getRepoNameWithOwner,
     listIssues,
     listLabels,
+    listOpenIssuesAll,
     updateIssue,
   };
 }

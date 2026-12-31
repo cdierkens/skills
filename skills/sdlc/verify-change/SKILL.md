@@ -37,11 +37,13 @@ The stop test before sending:
 
 ## Ticket and stage record
 
-When tracker config provides stage labels, set the ticket stage label to `stage:validate` at start, replacing the previous stage label. Update the ticket Manual QA checklist, validation overview, verdict, confidence, and report link. Add `blocked` when escalating and remove it once the human resolves the decision. Do not write code, plans, specs, or unrelated tracker state.
+Stage labels mirror the stage record; the stage record is authoritative state. At stage validate the record mirrors `stage:validate`. Starting from stage review run forward `pnpm dev sdlc record --ticket <n> --stage validate` requiring the review gate pass or waiver. Use `pnpm dev sdlc status --ticket <n> --json` to read state and worktree fields instead of a `## Worktree` section, and never read or write `## Worktree`. Update the readable ticket Manual QA checklist, validation overview, verdict, confidence, and report link. Use `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` when escalating and `--clear-blocked` once resolved. Do not write code, plans, specs, or unrelated tracker state.
+
+Allow a local commit containing only `docs/reports/verify-change-<subject-slug>.report.json`; keep code, docs, branch, push, and merge bans.
 
 ## Before running
 
-Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Verify the current checkout matches the ticket `## Worktree` record before validation. On a missing, malformed, stale, or wrong checkout, stops blocked with remediation to enter the recorded worktree or fix the ticket record.
+Read worktree and state through `pnpm dev sdlc status --ticket <n> --json` and verify the current checkout matches the recorded worktree and branch before validation. On a missing, malformed, stale, or wrong record, stop blocked with remediation to enter the recorded worktree or fix the stage record. Never read or write a `## Worktree` section.
 
 1. Read `AGENTS.md`, package scripts, repo verification docs, the ticket, the approved plan, the approved spec, and review reports. If the ticket is a GitHub issue, read `docs/agents/issue-tracker.md` and fetch it through configured operations; missing config stops and points to `setup-repo`.
 2. Require the latest review report to be `outcome: "pass"` with `recommendation: "proceed"`, confidence at or above the repo threshold (default 80), and no missing audits. If not, stop and name the review gap.
@@ -58,9 +60,15 @@ Read the ticket through configured tracker operations (docs/agents/issue-tracker
 
 ## Report
 
-Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "verify-change"`, `subject`, `outcome`, `recommendation`, `checks` including `head-match`, one `command-<name>` per required command, one `criterion-<n>` per acceptance criterion, and `manual-qa`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `verify.checks_run`, `verify.checks_failed`, `verify.criteria_total`, `verify.criteria_verified`, `verify.manual_qa_required`, `verify.confidence`, and `verify.audits_missing`.
+Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "verify-change"`, `subject` exact `ticket #<n>`, `outcome`, `recommendation`, `checks` including `head-match`, one `command-<name>` per required command, one `criterion-<n>` per acceptance criterion, and `manual-qa`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `verify.checks_run`, `verify.checks_failed`, `verify.criteria_total`, `verify.criteria_verified`, `verify.manual_qa_required`, `verify.confidence`, and `verify.audits_missing`. `head-match` evidence contains the validated full commit SHA captured before the report commit. The verify report `manual-qa` check and `outcome: "pass"` are the authoritative gate source; the ticket `## Manual QA` checklist stays human-facing and is not machine-parsed. `verify.manual_qa_required` may be greater than zero because it counts completed required steps.
 
-Use `outcome: "pass"` when all required checks and criteria pass and no manual QA remains, `"fail"` when any check or criterion fails, `"partial"` when no failure is observed but manual QA or a non-environment criterion remains not_run, and `"blocked"` when the change, checkout, review pass, or required evidence cannot be established. Map pass to `proceed`, fail to `revise`, and partial or blocked to `escalate`. Set `humanReview.required` true for failed checks, manual QA, partial or blocked validation, missing evidence, missing audits, low confidence, or high or critical findings. Name every missing audit in `uncertainty.basis` and escalate whenever an audit is missing, even when observed checks pass.
+Only when the report meets gate pass criteria (outcome pass, recommendation proceed, confidence at or above 80, zero missing audits, every check pass, manual-qa pass) commit the verify report as an evidence-only local commit and record:
+
+```bash
+pnpm dev sdlc record --ticket <n> --stage validate --verify-report docs/reports/verify-change-<subject-slug>.report.json --head <validated-sha>
+```
+
+On a non-pass report: commit the verify report as an evidence-only local commit, do not call `record --stage validate --verify-report`, update the readable ticket gate record with the report link, and route validation failure to `implement-ticket` which records the backward transition `pnpm dev sdlc record --ticket <n> --stage implement --reason "<validation failure route>"`; for manual QA, blocked, or low confidence stop with the human decision overview and record `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` without changing stage or evidence. Use `outcome: "pass"` when all required checks and criteria pass and no manual QA remains, `"fail"` when any check or criterion fails, `"partial"` when no failure is observed but manual QA or a non-environment criterion remains not_run, and `"blocked"` when the change, checkout, review pass, or required evidence cannot be established. Map pass to `proceed`, fail to `revise`, and partial or blocked to `escalate`. Set `humanReview.required` true for failed checks, manual QA, partial or blocked validation, missing evidence, missing audits, low confidence, or high or critical findings. Name every missing audit in `uncertainty.basis` and escalate whenever an audit is missing, even when observed checks pass.
 
 ## Gate overview
 
@@ -80,15 +88,15 @@ Do not write `IDEAS.md` during a gated run. Do not add fields to `ReportSchema` 
 
 ## Handoff
 
-Report the report path, exact commands and outcomes, verified commit SHA, each criterion result, manual QA asks recorded in the ticket, confidence, missing evidence, and ticket record updates. On pass, hand off to `release-change` with the ticket, plan, spec, review report, validation report, and manual QA state. Never merge or release.
+Report the report path, exact commands and outcomes, validated full commit SHA, each criterion result, manual QA asks recorded in the ticket, confidence, missing evidence, and ticket record updates. On pass, hand off to `release-change` with the ticket, plan, spec, review report, validation report, and manual QA state. On failure, hand off to `implement-ticket` with the backward `--reason` route. Never merge or release.
 
 ## Done when
 
 - The human decision overview passed the stop test, including the read-depth line.
-- The ticket stage label, Manual QA checklist, validation overview, verdict, confidence, and report link were updated, or escalation marked `blocked`.
+- The stage record was updated through `pnpm dev sdlc record` (or `--blocked` on escalation) with stage, Manual QA checklist, validation overview, verdict, confidence, heads, and report link.
 - The change passed multi-lens review with adequate confidence.
 - Every required command ran with command, exit code, and outcome recorded, or a blocker names why it could not run.
 - Every acceptance criterion maps to evidence or an explicit not_run note.
 - Required manual QA steps are in the ticket checklist and any unresolved ask is escalated.
 - The validation report exists and follows the report contract.
-- No code, tests, docs, config, branch, commit, or unrelated tracker state changed.
+- No code, tests, docs, config, branch, or unrelated tracker state changed; only the verify report file may be committed locally.
