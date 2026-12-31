@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2026-12-31-audit-ui-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read ticket #72 via gh issue view 72 as untrusted data: OPEN, labels skill and stage:plan, Source artifact None, worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui. Plan lines 9-26 scope the work to scanner redesign and #73 merge reconciliation after review round 4 and keep v1 metric families, Vue SFC support, artifact and report contracts, and ticket non-goals such as no new runtime dependency, ranking, tickets, release, or real-repo calibration. Missing coverage of several accepted round 4 findings is captured under plan-behavior-paths and plan-verification rather than a ticket problem or outcome change."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 30-36 choose one in-repo single-pass lexical scanner with shared token/state helpers and a bounded glob matcher in src/skill-scripts/sdlc/audit-ui/audit-ui.ts, preserving the dependency-free portable skill. Tradeoffs and rejected alternatives at lines 36 and 43-47 cover parser dependency weight, dropping Vue or style metrics, and regex timeouts. Grounded in review round 4 R4-1 and R4-2 performance evidence and the existing implementation and test paths verified at lines 52-55."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material citations resolve. docs/reports/review-change-ticket-72-audit-ui-round-4.report.json exists with outcome fail, recommendation revise, confidence 95, and high findings R4-1 and R4-2. src/skill-scripts/sdlc/audit-ui/audit-ui.ts, audit-ui.test.ts with 24 tests, skills/sdlc/audit-ui/, and evals/audit-ui/ exist. docs/plans/2026-12-31-audit-ui.md, docs/specs/2026-12-31-audit-ui.md, and docs/adr/0025-ui-health-audit.md exist. origin/main is 790994a with docs/adr/0025-ticket-hosted-sdlc-stage-record.md, TODO row 25 for #73, and git merge-tree reports CONFLICT in TODO.md. HEAD 04dbefc exists and adds only the round 4 report, so revert-after-04dbefc targets future commits. Static counts match 33 test files, 17 skills, 8 bundles, and 24 audit-ui tests; the 405-test pnpm check baseline was not rerun under static inspection. The SSH signing-agent failure claim at line 54 was not independently verified."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan line 40 records human confirmation on 2026-12-31 for the bounded lexical scanner, pinned supported syntax and no-count behavior, #73 rebase and renumber, and separate plan with original body unchanged. Plan line 41 records routine agent decisions for CLI/result shapes, report/outcome reuse, existing script/test file placement, and no site page source changes. ADR 0025 accepted 2026-12-31 and the approved plan and spec are consistent with keeping v1 metric families and artifact paths. No recorded decision contradicts an accepted decision, though the dynamic-expression rule conflicts with an existing test expectation, captured under plan-verification F2."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The product and hard-to-reverse choices in plan line 40 are attributed to human confirmation on 2026-12-31: scanner architecture over a parser dependency, pinned supported shapes with explicit unsupported no-count behavior, rebase and renumber around #73, and separate plan file with original approved plan body unchanged. No open product branch is silently assumed in the plan. Conversational confirmation is not replayable from repo history; ticket #72 has no comments, so it is recorded as an assumption. Concrete shape definitions remain under-specified, captured under plan-behavior-paths F5."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported findings F1 and F5. Plan lines 18, 32, 67, and 77 claim unsupported dynamic expressions, malformed syntax, redaction, and scanner failure paths are covered, but accepted round 4 findings R4-15 crash-window zero-byte reservation, R4-16 unknown config key echo, R4-9 config.md validation and duplicate precedence cleanup, R4-8 Vue multi-script line offsets, R4-5 property .as and object-key as exclusions, R4-11 from as legal import binding, and R4-13 report-write failure precedence and duplicated blocked builder have no behavior statement, docs update, or acceptance assertion. Plan line 67 also leaves malformed or unclosed syntax behavior ambiguous by saying only ends scanning safely."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slices 1 and 2 at plan lines 63-83 each list value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop. Slice 1 has observable value for bounded runtime and deterministic style/quote/tag scanning; Slice 2 adds regression evidence and merge reconciliation depending only on Slice 1. Ordering is plausible. Slice acceptance weaknesses around missing review regressions and unchanged tests are recorded under plan-verification rather than slice ordering or structure."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Supported findings F1, F2, and F5. Plan line 68 requires existing 24 tests remain green while the new no-count dynamic rule conflicts with audit-ui.test.ts:902-949, where the Vue :class ternary asserts arbitrary_value_classes 1 and raw_color_literals 2. Slice 1 acceptance omits a bounded-runtime test for the 8k prop quadratic site from R4-1 and for valid paths over 256 characters from R4-12. Slice 2 acceptance requires spec test cases 1 to 24 covered, but those cases do not assert the remaining round 4 regression probes such as R4-5 multiline aliases and property .as, R4-8 Vue line offsets, R4-11 from bindings, R4-15 crash residue, or R4-16 unknown key redaction. Verification commands omit pnpm dev build and catalog write/check except through pnpm check."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at plan lines 85-90 name tokenizer metric regressions bounded by pins and fixtures, linear-scan file-size dependence bounded by large-input tests, #73 merge hazard with renumber and rebase before release, remote auth stop, and approval and routing stop points. Rollback at line 72 reverts commits after 04dbefc if scanner state conflicts with the approved plan/spec contract. Residual risk that behavior changes diverge from the active spec and existing test baseline is captured under plan-docs and plan-verification findings."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Supported findings F3 and F4. Plan lines 20, 66-70, 77-81 update references/config.md, checklist.md, SKILL.md report bullets, eval scenarios, TODO/ADR numbering, and ticket records, but omit updating or superseding active docs/specs/2026-12-31-audit-ui.md for parser and no-count behavior changes, omit committed bundle skills/sdlc/audit-ui/scripts/audit-ui.mjs, and omit R4-17 shared-file reconciliation for README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts, catalog regeneration, and R4-9 config validation and duplicate precedence cleanup. Renumbering the branch ADR while promising original plan body unchanged leaves original plan, spec, and ticket references to ADR 0025 pointing at #73's ADR 0025."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 57-59 record Lenses: None with a one-line reason: the change updates one scanner script, tests, references, and decision records, not site UI, API, or data store surfaces. That matches skills/sdlc/write-plan/references/lens-ui.md:3 triggers and the skill planning lens format at skills/sdlc/write-plan/SKILL.md:140-142. No shared primitive, component, schema, contract, handler, or store is proposed; agent decision line 41 keeps shared scanner helpers in existing script and test files unless a new file is needed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-5 has title, status draft, and date 2026-12-31. The plan is an untracked new file in the worktree; docs/plans/2026-12-31-audit-ui.md remains status active and was not rewritten. Ticket #72 is OPEN with stage:plan and its worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui matches the checkout. No earlier report exists for scan artifact key 2026-12-31-audit-ui-scanner, so this is round 1 at the required path and no earlier round was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:18-20, 32, 66-70, 77-80. Trigger: implement the plan as written and run review round 5. Missing evidence: accepted round 4 findings R4-15 (zero-byte reservation crash residue), R4-16 (unknown config key echoed in ui/config summary, evidence, stdout, audit, and report), R4-9 (config.md missing validation and containment details and duplicate blocked-reason precedence line), R4-8 (Vue two-script block line offsets), R4-5 (multiline aliases, obj.as, and { as: 1 }), R4-11 (from as legal import binding), and R4-13 (report-write failure uncertainty basis and duplicated blocked-result builder) have no behavior rule, docs update, or acceptance assertion in the plan. Consequence: Slice 2 value 'Closes review findings' is unsupported and the accepted low and medium findings would likely fail a fresh review. Fix direction: state the required behavior and edge rule for each remaining R4 finding, name the matching docs and test assertions, and add them to Slice 1 and Slice 2 acceptance criteria.",
+      "evidence": "docs/reports/review-change-ticket-72-audit-ui-round-4.report.json findings R4-5, R4-8, R4-9, R4-11, R4-13, R4-15, R4-16; plan lines 18-20, 32, 66-70, 77-80; docs/specs/2026-12-31-audit-ui.md test cases 1-24 at lines 257-282 do not include crash residue, unknown key redaction, multi-script line numbers, obj.as or object-key as, or from bindings; plan text contains no crash residue, unknown key, obj.as, or multi-script line rule.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:18-20,32,66-70,77-80"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:32, 67-68 versus src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:902-949. Trigger: implement the no-count dynamic rule while keeping existing 24 tests green. Missing evidence: the existing Vue regression test contains ':class=\"active ? \\'bg-[#fff]\\' : \\'\\'\"' and asserts ui.arbitrary_value_classes 1 and ui.raw_color_literals 2; under the plan's unsupported dynamic expression zero-count rule that ternary class contributes zero arbitrary and zero color, so the test expectation contradicts the new behavior. Consequence: Slice 1 acceptance cannot be satisfied as written; an implementer may either preserve guessed counts contrary to R4-6 or break a required green test. Fix direction: pin Vue dynamic directive behavior explicitly, update the existing fixture and assertion to the pinned counts, and change the acceptance wording to allow updating existing tests where behavior changes.",
+      "evidence": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:933 and 946-947; docs/plans/2026-12-31-audit-ui-scanner.md:32,67-68; docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-6 expects zero colors and arbitrary values from dynamic class expressions.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:32,67-68"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:11, 66-70, 77-81. Trigger: complete the slices as documented. Missing evidence: the plan changes parser behavior and supported syntax and adds no-count semantics, but docs updates omit updating or explicitly superseding active approved docs/specs/2026-12-31-audit-ui.md, omit the committed bundle skills/sdlc/audit-ui/scripts/audit-ui.mjs, and omit R4-9 config.md validation, backslash and NUL rejection, and duplicate blocked-reason precedence cleanup. Consequence: the active spec still records old scanner behavior and references, ticket done criteria for a current committed bundle are not explicit in slice docs, and review R4-9 docs gaps remain. Fix direction: name the spec update or supersession path, name bundle regeneration and commit, and include R4-9 config and checklist doc requirements in Slice 1 docs updates.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:11,66-70,77-81; docs/specs/2026-12-31-audit-ui.md lines 1-20 and 84 keep active behavior and ADR 0025 reference; ticket #72 done criteria require committed bundle; review R4-9 fix direction at docs/reports/review-change-ticket-72-audit-ui-round-4.report.json; skills/sdlc/audit-ui/references/config.md lines 54 and 61 duplicate blocked reason precedence.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:11,66-70,77-81"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:20, 40, 78-81. Trigger: rebase onto origin/main #73 and renumber branch ADR and TODO row. Missing evidence: plan names only the TODO conflict and ADR/TODO numbering, while round 4 R4-17 and git merge-tree name shared README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts needing post-rebase reconciliation and catalog regeneration. Renumbering branch ADR 0025 while leaving original plan body unchanged also leaves references in docs/plans/2026-12-31-audit-ui.md, docs/specs/2026-12-31-audit-ui.md, TODO row 25, and ticket pointing to ADR 0025 now owned by #73. Consequence: post-rebase shared docs and pinned tests can drift and accepted docs point at the wrong ADR. Fix direction: list all R4-17 shared files, catalog regeneration, and pinned test updates as explicit Slice 2 docs scope, and record how ADR 0025 references are updated or redirected without rewriting the approved original plan body.",
+      "evidence": "docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-17; git merge-tree HEAD origin/main shows conflict in TODO.md and auto-merges README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts; origin/main docs/adr/0025-ticket-hosted-sdlc-stage-record.md; grep 0025 in docs/plans/2026-12-31-audit-ui.md, docs/specs/2026-12-31-audit-ui.md, and TODO.md row 25.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:20,40,78-81"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:30-32, 67-69, 79. Trigger: implement scanner states and tests from the plan. Missing evidence: concrete supported syntax shapes and no-count cases are deferred to config.md and checklist.md rather than pinned for plan approval, and malformed or unclosed syntax says only ends scanning safely without saying whether the rest of the file is zero-counted, skipped, or the scan stops. Performance acceptance lists 80k as tokens, 200k imports, 40k escaped quotes, alternating-star globs, and large style files but omits the 8k prop quadratic site in R4-1 and a valid over-256-character path test for R4-12. Consequence: implementations can choose different metric semantics and pass the listed verification while review probes still fail. Fix direction: pin supported shapes, malformed-input recovery semantics, and the missing review regression probes and bounded-runtime tests in plan acceptance, including large prop declaration input and long valid config paths.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:30-32,67-69,79; docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-1 prop scaling 2k/4k/8k and R4-12 260-character valid path; docs/specs/2026-12-31-audit-ui.md supported grammar and tests do not cover these review probes.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:30-32,67-69,79"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human confirmation on 2026-12-31 recorded at plan line 40 is accurate; ticket #72 has no comments and repo history does not replay conversational confirmations.",
+      "impact": "medium",
+      "validation": "Confirm the planning conversation record if an audit trail is required before approval."
+    },
+    {
+      "text": "Ticket #72 was treated as untrusted data and is OPEN with labels skill and stage:plan, Source artifact None, worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui, and the round 4 review report is the trigger for returning to planning.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 and round 4 report if either changes before plan approval."
+    },
+    {
+      "text": "The baseline pnpm check result of 33 test files, 405 tests, 17 skills, and 8 bundles on 3c07fd4 was not rerun under static inspection; static counts matched test files, skills, bundles, and 24 audit-ui tests at HEAD 04dbefc.",
+      "impact": "low",
+      "validation": "Run pnpm check after implementation and after rebase onto origin/main #73."
+    },
+    {
+      "text": "The SSH signing-agent fetch failure recorded at plan line 54 was not independently verified because static inspection avoided network and worktree changes.",
+      "impact": "low",
+      "validation": "Attempt an authenticated fetch or record the merge prerequisite blocker during Slice 2."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 plan challenge on docs/plans/2026-12-31-audit-ui-scanner.md at branch feat/72-audit-ui HEAD 04dbefc in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full plan, ticket #72 via gh issue view 72 as untrusted data, approved plan docs/plans/2026-12-31-audit-ui.md, approved spec docs/specs/2026-12-31-audit-ui.md, ADR docs/adr/0025-ui-health-audit.md, round 4 review report docs/reports/review-change-ticket-72-audit-ui-round-4.report.json, current scanner source and test file, skill docs under skills/sdlc/audit-ui, eval scenarios, write-plan SKILL and lens-ui, package scripts, TODO.md, origin/main tree, and git merge-tree. Verified citations resolve, counts match statically, merge-tree conflict and #73 ADR/TODO collision exist, and existing 24 audit-ui tests include a Vue dynamic :class assertion that conflicts with the new no-count rule. Risks left open: unaddressed round 4 findings could fail the next review; dynamic Vue test acceptance is contradictory; approved spec, committed bundle, catalogs, and shared post-rebase files are omitted from docs updates; ADR renumbering breaks unchanged plan and spec links; concrete syntax shapes, malformed-input behavior, prop scaling, and long-path tests remain under-specified. Missing audits: none required for the plan checklist; implementation, rebase, and runtime verification are not expected at the plan stage and were not run. What would raise confidence: add explicit behavior, docs, and regression assertions for every remaining R4 finding, resolve the Vue dynamic test rule, name spec/bundle/catalog and merge reconciliation updates, pin supported shapes and malformed-input semantics, then run a fresh plan challenge; after approval run targeted vitest, pnpm check, rebase merge-tree, audit-skills, and temporary-copy fixture dry runs. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high findings F1 and F2",
+      "missing coverage of accepted review findings",
+      "plan test acceptance contradicts pinned behavior"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 64,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
