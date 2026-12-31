@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #71",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md in full (17 lines): release action is deploy the docs site and merge approved changes to main; environments are Cloudflare production for site/ at https://skills.dierkens.dev and main; commands include pnpm check, pnpm exec alchemy deploy --stage prod --yes, destroy only after explicit approval, sdlc record release completion before cleanup with heads.cleanup, and worktree remove with heads.cleanup; feature flags none; rollback, observability, post-release checks, and follow-up window are present. Ticket #71 ## Release plan matches the contract commands, names the readiness report commit before record, and refines rollback as a protected-branch revert PR. Record command naming docs/reports/release-change-ticket-71.report.json matches the release-change skill pattern and exact subject ticket #71."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #71 stage record is stage release with live labels skill and stage:release, plan and spec approvals recorded, no blocked state, no waivers, and followUp state none. pnpm dev sdlc status --ticket 71 --json exits 0 and shows plan, spec, implement, review, and validate gates pass with release-readiness failing only on missing release approval. pnpm dev sdlc check --ticket 71 exits 1 only on that expected pre-approval gate. Worktree HEAD 8e1b63c378a7383e6ae7e4157d05966bd2b199ae is on feat/71-sdlc-status-gate with clean git status; git diff --name-only a17ddbaef2e819112f5ac0356acc0d3d06a33d38..HEAD lists only docs/reports/challenge-artifact-release-ticket-71-round-1.report.json, docs/reports/challenge-artifact-release-ticket-71-round-2.report.json, and docs/reports/verify-change-ticket-71-sdlc-stage-record.report.json, an evidence-only delta from validated head a17ddba. Review round 6 is pass proceed confidence 90 with 0 missing audits; validation report is pass proceed confidence 94, 9/9 criteria, manual-qa pass, 0 missing audits. Release approval is absent as the separate human gate after this readiness check."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "No database, schema, migration, or stored data change. git diff main...HEAD is TypeScript tooling, skills, docs and site copy, CI workflow, and report evidence. Deploy replaces static Cloudflare website assets and rollback redeploys a reverted commit, so there is no data-loss path."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "pnpm exec alchemy profile list shows default: Cloudflare (oauth); alchemy.run.ts and site/src/deploy-config.ts target skills.dierkens.dev, rootDir site, stack ChrisSkillsDocs. .github/workflows/ci.yml has read-only contents, issues, and pull-requests permissions, actions/checkout@v7 with fetch-depth 0, and the Sdlc gate step using GH_TOKEN only on pull_request. Live branch protection requires strict status check check, pull request reviews with 0 required approvals, linear history, enforce_admins, and no force pushes or deletions. No feature flags. Live gh label list still lacks no-ticket and ensure-labels preview reports missing [no-ticket], but the release plan runs ensure-labels --apply and verifies no-ticket before merge; provisioning remains pending after human release approval."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No feature flags or staged rollout: docs/agents/release.md says flags none, and the release is one squash merge to protected main plus one static docs deploy. The disable path is the documented protected-branch revert PR rollback, with a new-ticket full-gates fallback if no-ticket is unavailable."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "The release plan defines rollback as a protected-branch revert PR: branch from main, revert the offending commit, push, open a PR labeled no-ticket with no ticket reference so the PR gate skips, wait for strict check, merge by PR using the verified PR head SHA, fast-forward local main, verify the source commit, run pnpm check, redeploy with pnpm exec alchemy deploy --stage prod --yes, rerun the seven-page readback and record restored content, and destroy prod only with explicit approval after plan review. It also provides a new-ticket full-gates fallback if no-ticket is unavailable. This is compatible with branch protection and the PR gate once the planned label provisioning runs before merge. Static site deploy has no data-loss path."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan captures pre-deploy baseline text and normalized hashes for all seven pages with shared content-hashed CSS href normalization, requires HTTP 200 text/html, asserts changed content on /getting-started, /skills, /workflow, /reference, and /faq for route-sdlc, pnpm dev sdlc, stage record, and no-ticket copy, checks baseline diagram assets read-only because no diagrams change, and records the Cloudflare deploy result. R3-F1 remains: the plan asserts / remains unchanged after CSS href normalization, but site/src/pages/home.ts renders Browse the ${skillCount} skills and Browse all ${skillCount} shipped skills from site/src/generated/skills.json. The live baseline serves 15 skills, main source has 16, and this branch has 17 after adding route-sdlc, so / must change its skill-count copy after deploy. site/src/pages/getting-started.ts and site/src/pages/faq.ts also embed the dynamic skill count and will change beyond the named new strings, while /privacy has no dynamic count and should stay unchanged."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Site user-facing docs are updated: site/src/pages/getting-started.ts, reference.ts, workflow.ts, faq.ts, and site/src/generated/skills.json add route-sdlc and stage record copy; README.md, docs/SDLC.md, docs/PLAN.md, AGENTS.md, TODO.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, docs/agents/issue-tracker.md, and docs/agents/release.md are updated. R2-F1 is resolved per its allowed deferral path: ticket #71 ## Follow-up candidates now includes 'Document PR gate red-until-ready rerun and evidence-only commit guidance in README, docs/SDLC.md, and site pages | Source: release readiness round 2 R2-F1; plan line 143', and the release plan records explicit human acceptance of the deferral on 2026-12-31 in direct chat. The rerun steps remain in ticket ## Release plan (Push and PR order). Residual traceability risk: the human acceptance is recorded only by ticket prose and caller context and cannot be independently verified from repository state."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "R2-F2 is resolved: the release plan states the passing readiness report is committed as an evidence-only docs/reports/ commit before record --stage release --readiness-report docs/reports/challenge-artifact-release-ticket-71-round-3.report.json --approve-release --approved-by Chris --follow-up-due 2027-01-04T17:00:00Z, uses gh pr view <pr> --json headRefOid -q .headRefOid to confirm and pass the actual pushed PR head SHA to --match-head-commit <pr-head-sha>, and correctly says the workflow triggers on pull_request and push to main with the Sdlc gate step only on pull_request plus gh run rerun or evidence-only commit remediation. Other commands match repo evidence: ensure-labels --apply and verification, git push, gh pr create with Ticket: #71 and no closing keywords, gh pr checks --watch, squash merge --delete-branch, main checkout fetch and ff-only merge plus HEAD verification with untracked reports untouched, pnpm check before deploy, alchemy deploy --yes, seven-page readback, release completion record with heads.cleanup, and worktree remove with heads.cleanup. The incorrect / unchanged readback assertion is scored under release-observability."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md line 17 requires immediate post-deploy check plus one business-day health check, including rollback readback when rollback is used. The release plan sets follow-up due 2027-01-04T17:00:00Z, future relative to the 2026-12-31 release approval, on the Monday after the New Year holiday and weekend, and adds immediate seven-page readback. The window suits a static docs site with live URL, deployment result, and CI health signals. Open ticket Follow-up items for #55, #60, and the stale worktree remain tracked separately, and the rerun docs deferral has a recorded follow-up candidate."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-F1",
+      "severity": "medium",
+      "summary": "Location: ticket #71 ## Release plan (Post-deploy readback) and site/src/pages/home.ts. Trigger: deploy the merged branch and run the planned post-deploy readback that asserts / remains unchanged after CSS href normalization. site/src/pages/home.ts derives skillCount from site/src/generated/skills.json and renders Browse the ${skillCount} skills and Browse all ${skillCount} shipped skills; adding route-sdlc raises the catalog from the live baseline 15 (and main source 16) to 17, so / will contain changed skill-count copy. Consequence: the required readback assertion fails or is skipped, causing avoidable release rework or a missed documented site change; the plan also does not tell the operator that /getting-started and /faq contain the same dynamic count beside the newly asserted strings. Fix direction: update the release plan readback to expect / to change only in its skill-count copy to 17 (or normalize the count in the baseline for /, /getting-started, and /faq), keep /privacy as the unchanged page, and state the expected new strings per changed page before rechecking readiness.",
+      "evidence": "Ticket #71 ## Release plan (Post-deploy readback): 'assert / and /privacy remain unchanged after CSS href normalization'; site/src/pages/home.ts:8,29,48 uses generatedCatalog.skills.length; site/src/pages/getting-started.ts:6,133,136,139 and site/src/pages/faq.ts:6,40,76 use the same count; node count of site/src/generated/skills.json is 17 on branch HEAD 8e1b63c and 16 on main; curl https://skills.dierkens.dev/ returns 'Browse the 15 skills' and live /getting-started returns 'Validated 15 skill(s)' and 'Catalog is up to date (15 skill(s))'; site/src/pages/privacy.ts has no generated catalog import.",
+      "location": "Ticket #71 ## Release plan (Post-deploy readback); site/src/pages/home.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Release approval is a separate human gate after this readiness check; this report authorizes no push, PR, merge, deploy, destroy, label creation, or tracker change.",
+      "impact": "high",
+      "validation": "Ticket #71 stage record approvals.release is null and release-readiness fails only on missing release approval; skills/sdlc/release-change/SKILL.md:95-99 requires explicit human authorization after a passing readiness check."
+    },
+    {
+      "text": "HEAD 8e1b63c differs from validated head a17ddba only by docs/reports files, so pre-merge gate evidence remains valid.",
+      "impact": "low",
+      "validation": "git diff --name-only a17ddba..HEAD returns only docs/reports/challenge-artifact-release-ticket-71-round-1.report.json, docs/reports/challenge-artifact-release-ticket-71-round-2.report.json, and docs/reports/verify-change-ticket-71-sdlc-stage-record.report.json; pnpm dev sdlc check --ticket 71 passes all gates except the expected missing release approval."
+    },
+    {
+      "text": "Human acceptance of the R2-F1 rerun-docs deferral on 2026-12-31 in direct chat is recorded in the ticket release plan and confirmed by the caller, but is not independently verifiable from repository evidence.",
+      "impact": "medium",
+      "validation": "Ticket #71 ## Release plan (Follow-up window) records the explicit acceptance and ## Follow-up candidates lists the rerun-guidance follow-up; no repository artifact outside ticket prose records the direct-chat statement."
+    },
+    {
+      "text": "The no-ticket label is not provisioned yet in the live repo and is expected to be created by the release plan's ensure-labels --apply step after human approval and before merge.",
+      "impact": "medium",
+      "validation": "gh label list lacks no-ticket and node skills/bootstrap/setup-repo/scripts/ensure-labels.mjs --root . reports missing [no-ticket]; release plan names the apply command and verification; no labels were created during this read-only check."
+    },
+    {
+      "text": "The default Alchemy profile with Cloudflare oauth is available and all seven live pages return HTTP 200 text/html at the pre-deploy baseline, but no credentialed deploy, rollback, or live pull request CI gate was run in this read-only check.",
+      "impact": "medium",
+      "validation": "pnpm exec alchemy profile list shows default Cloudflare oauth; curl returned 200 text/html for all seven pages; alchemy.run.ts and site/src/deploy-config.ts match the contract."
+    },
+    {
+      "text": "The main checkout is on main with no tracked changes, 138 untracked report files do not overlap branch-added tracked reports, and local main can fast-forward after the PR merge.",
+      "impact": "low",
+      "validation": "git -C /Users/chris/Code/Personal/skills branch --show-current is main; main has 0 tracked changes and is 1 behind origin/main; comm of main untracked reports against branch-added docs/reports paths is empty."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context read-only check at worktree HEAD 8e1b63c378a7383e6ae7e4157d05966bd2b199ae in /Users/chris/Code/Personal/skills/.worktrees/feat/71-sdlc-status-gate: read ticket #71 body, labels, hidden stage record, release plan, and follow-up candidates via gh; ran pnpm dev sdlc status --ticket 71 --json and check --ticket 71; validated release contract, release-change skill, approved plan, active spec, review round 6, validation report, prior release challenge rounds 1 and 2, site pages, generated catalog counts, ci.yml, alchemy stack, deploy config, live labels, ensure-labels preview, branch protection, alchemy profile list, live page HTTP status and baseline text, git ancestry and clean status, and main checkout state. Risks open: R3-F1 wrong / unchanged readback assertion from dynamic skill count; no-ticket label still absent until approved provisioning; live PR CI gate, real deploy, rollback PR path, and business-day follow-up are unexecuted because they require outward actions; R2-F1 human acceptance is recorded only in ticket prose and caller context. Missing audits: none required by the release checklist for this static docs and tooling change. What would raise confidence: fix R3-F1 readback assertions, commit and re-check a fresh round, then after approval provision no-ticket, open the PR and observe the live Sdlc gate check, deploy from verified main, and complete the corrected seven-page readback. This is the third consecutive partial/revise round (rounds 1, 2, 3), so challenge-round-cap applies and the result escalates to the human. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Medium finding R3-F1: post-deploy readback asserts / stays unchanged, but / renders the dynamic skill count from generated catalog data and must change from 15 to 17 after route-sdlc deploys",
+      "Third consecutive revise round escalates to the human; release approval remains a separate human gate and no outward action is authorized"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}
