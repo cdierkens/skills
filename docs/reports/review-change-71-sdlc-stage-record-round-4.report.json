@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:91044f8746ef50b64580d135729df642d2acffcfe818c8d214ac0546b0c2e060",
+  "subject": "feat/71-sdlc-status-gate",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit e168f50271086e037789f85751f370ea1baff3ad with clean working tree; report commit is evidence-only."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against diff f0458c0..e168f50271086e037789f85751f370ea1baff3ad."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate fresh judge found no findings, all four lenses pass, no missing audits, and returned pass confidence 94."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No new rejections needed; round 1 rejected S1/S2 and documented A5 duplication remain out of scope."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "T1 fixed: default HEAD fails after main squash commit while check --ticket 71 --head codeHead exits 0 with empty failures; dirty/untracked checks assert no head failure. Stale fixtures updated; branch helper, block span parse, duplicate import cleanups verified."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "gitResolveBranchHead is typed and reused by runRecord; replaceSdlcBlock consumes validated span from parseBlockWithSpan; duplicate errors import merged; fixtures use stage-record wording; boundary DAG and Effect guardrails intact."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Targeted suites passed 6 files and 51 tests; parseSdlcBlock and replaceSdlcBlock behavior preserved; T1 negative control and no-head-failure assertions verified; gitResolveBranchHead branches exercised through command tests."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Branch helper passes argv with no shell interpolation; span parser uses single validated parse; prior hash/decode, path/symlink, status --all, and CI read-only checks remain intact; no new defects."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "Judge ran sdlc-block, sdlc-command, sdlc-evidence, sdlc-gates, tracker/github, and route-sdlc tests: 6 files, 51 tests passed; eslint changed TS cleaned; typecheck passed; validate 17 skills."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human authorized one additional review-fix round beyond the three-round fix cap to resolve T1 and advisory cleanups.",
+      "impact": "medium",
+      "validation": "This round 4 pass."
+    },
+    {
+      "text": "Round 1 rejected S1/S2 and documented A5 duplication remain out of scope per approved plan and active spec.",
+      "impact": "high",
+      "validation": "Separate security or cleanup change if desired."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and a separate judge verified the round 3 fix commit and evidence commit; judge ran 6 targeted files (51 tests), eslint, typecheck, and validate on clean reviewed head. Round 3 ran full pnpm check green (39 files, 442 tests) before the test-only and advisory cleanup commit; review round 4 did not rerun full pnpm check. Live CI PR execution remains later validation work.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.findings_merged_duplicates": 0,
+    "review.confidence": 94,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
