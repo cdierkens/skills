@@ -19,27 +19,27 @@
     {
       "id": "tests-first",
       "status": "pass",
-      "evidence": "Added direct follow-up report validation tests, evidence helper failure tests, command failure/label/header/evidence tests, eval rubric updates, and lock/worktree config assertions for all accepted round 2 findings."
+      "evidence": "Added head-override regression assertions proving --head accepts codeHead when default HEAD fails and dirty/untracked checks have no head failure, plus advisory fixture, helper, marker-span, and import cleanups."
     },
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "pnpm test passed 39 test files and 442 tests plus the ESLint rule test."
+      "evidence": "pnpm test in pnpm check passed 39 test files and 442 tests plus the ESLint rule test."
     },
     {
       "id": "repo-checks",
       "status": "pass",
-      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and generated freshness on code head 9aef972039bd342f9859a7ebfd0ea457469d7e12."
+      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, tests, build, validate, catalog check, and generated freshness on code head 92cae30b58a1b3b8891d53f1c2543cfb18c444b7."
     },
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "Implemented code head 9aef972039bd342f9859a7ebfd0ea457469d7e12; the implement report commit is an evidence-only docs/reports/ delta."
+      "evidence": "Implemented code head 92cae30b58a1b3b8891d53f1c2543cfb18c444b7; the implement report commit is an evidence-only docs/reports/ delta."
     },
     {
       "id": "scope",
       "status": "pass",
-      "evidence": "Fixed accepted round 2 review findings A1-A5, S1, B1, B2, and T1-T3 inside approved plan scope; rejected round 1 S1/S2 remain out of scope."
+      "evidence": "Fixed round 3 T1 test gap and advisory cleanup items within approved plan; no runtime behavior or scope change; rejected S1/S2 remain out of scope."
     }
   ],
   "findings": [],
@@ -53,7 +53,7 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "All 39 test files and 442 tests pass and pnpm check passes on code head 9aef972039bd342f9859a7ebfd0ea457469d7e12. Fresh review round 3 remains the next gate.",
+    "basis": "All 39 test files and 442 tests and pnpm check pass on code head 92cae30b58a1b3b8891d53f1c2543cfb18c444b7. Fresh review round 4 remains next.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -63,9 +63,9 @@
   "metrics": {
     "implement.tests_failed_before": 0,
     "implement.tests_passed": 442,
-    "implement.files_changed": 19,
-    "implement.fix_round": 2,
-    "implement.confidence": 93,
+    "implement.files_changed": 21,
+    "implement.fix_round": 3,
+    "implement.confidence": 94,
     "implement.audits_missing": 0
   }
 }
