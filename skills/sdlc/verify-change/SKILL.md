@@ -60,7 +60,7 @@ Read worktree and state through `pnpm dev sdlc status --ticket <n> --json` and v
 
 ## Report
 
-Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "verify-change"`, `subject` exact `ticket #<n>`, `outcome`, `recommendation`, `checks` including `head-match`, one `command-<name>` per required command, one `criterion-<n>` per acceptance criterion, and `manual-qa`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `verify.checks_run`, `verify.checks_failed`, `verify.criteria_total`, `verify.criteria_verified`, `verify.manual_qa_required`, `verify.confidence`, and `verify.audits_missing`. `head-match` evidence contains the validated full commit SHA captured before the report commit. The verify report `manual-qa` check and `outcome: "pass"` are the authoritative gate source; the ticket `## Manual QA` checklist stays human-facing and is not machine-parsed. `verify.manual_qa_required` may be greater than zero because it counts completed required steps.
+Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `subject` exact `ticket #<n>`.
 
 - `schemaVersion`: `1`
 - `skill`: `"verify-change"`
@@ -72,9 +72,11 @@ Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema
 - `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, basis naming every missing audit, and `probability` allowed only when `calibrated`
 - `humanReview`: `{ required, reasons }`; set `humanReview.required` true for failed checks, manual QA, partial or blocked validation, missing evidence, missing audits, low confidence, or high or critical findings
 - `metrics`: `verify.checks_run`, `verify.checks_failed`, `verify.criteria_total`, `verify.criteria_verified`, `verify.manual_qa_required`, `verify.confidence`, and `verify.audits_missing`
+
+`head-match` evidence contains the validated full commit SHA captured before the report commit. The verify report `manual-qa` check and `outcome: "pass"` are the authoritative gate source; the ticket `## Manual QA` checklist stays human-facing and is not machine-parsed. `verify.manual_qa_required` may be greater than zero because it counts completed required steps.
 
 Only when the report meets gate pass criteria (outcome pass, recommendation proceed, confidence at or above 80, zero missing audits, every check pass, manual-qa pass) commit the verify report as an evidence-only local commit and record:
 
@@ -82,7 +84,8 @@ Only when the report meets gate pass criteria (outcome pass, recommendation proc
 pnpm dev sdlc record --ticket <n> --stage validate --verify-report docs/reports/verify-change-<subject-slug>.report.json --head <validated-sha>
 ```
 
-On a non-pass report: commit the verify report as an evidence-only local commit, do not call `record --stage validate --verify-report`, update the readable ticket gate record with the report link, and route validation failure to `implement-ticket` which records the backward transition `pnpm dev sdlc record --ticket <n> --stage implement --reason "<validation failure route>"`; for manual QA, blocked, or low confidence stop with the human decision overview and record `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` without changing stage or evidence. Use `outcome: "pass"` when all required checks and criteria pass and no manual QA remains, `"fail"` when any check or criterion fails, `"partial"` when no failure is observed but manual QA or a non-environment criterion remains not_run, and `"blocked"` when the change, checkout, review pass, or required evidence cannot be established. Map pass to `proceed`, fail to `revise`, and partial or blocked to `escalate`. Set `humanReview.required` true for failed checks, manual QA, partial or blocked validation, missing evidence, missing audits, low confidence, or high or critical findings. Name every missing audit in `uncertainty.basis` and escalate whenever an audit is missing, even when observed checks pass.
+On a non-pass report: commit the verify report as an evidence-only local commit, do not call `record --stage validate --verify-report`, update the readable ticket gate record with the report link, and route validation failure to `implement-ticket` which records the backward transition `pnpm dev sdlc record --ticket <n> --stage implement --reason "<validation failure route>"`; for manual QA, blocked, or low confidence stop with the human decision overview and record `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` without changing stage or evidence. Use `outcome: "pass"` when all required checks and criteria pass and no manual QA remains, `"fail"` when any check or criterion fails, `"partial"` when no failure is observed but manual QA or a non-environment criterion remains not_run, and `"blocked"` when the change, checkout, review pass, or required evidence cannot be established. Map pass to `proceed`, fail to `revise`, and partial or blocked to `escalate`. Name every missing audit in `uncertainty.basis` and escalate whenever an audit is missing, even when observed checks pass.
+
 
 ## Gate overview
 

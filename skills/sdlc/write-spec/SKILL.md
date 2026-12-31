@@ -132,7 +132,7 @@ Add `--approve-spec --approved-by <human>` only for the initial spec approval. K
 
 ## Report
 
-Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "write-spec"`, `subject` as the spec path, `outcome`, `recommendation`, `checks` covering `plan-prerequisites`, `plan-checker`, `repo-grounding`, `code-touchpoints`, `test-cases`, `verification-commands`, and `no-design-decisions`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `spec.test_cases`, `spec.touchpoints`, `spec.confidence`, `spec.audits_missing`, and `spec.gaps`. Set `humanReview.required` true for spec approval, routed gaps, low confidence, missing audits, blocked checks, or high or critical findings.
+Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object.
 
 - `schemaVersion`: `1`
 - `skill`: `"write-spec"`
@@ -144,9 +144,10 @@ Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema
 - `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, basis naming every missing audit, and `probability` allowed only when `calibrated`
 - `humanReview`: `{ required, reasons }`; set `humanReview.required` true for spec approval, routed gaps, low confidence, missing audits, blocked checks, or high or critical findings
 - `metrics`: `spec.test_cases`, `spec.touchpoints`, `spec.confidence`, `spec.audits_missing`, and `spec.gaps`
+
 
 ## Unattended runs
 

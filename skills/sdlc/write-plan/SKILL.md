@@ -180,7 +180,7 @@ Keep readable ticket gate record updates. For a polled evidence-only local commi
 
 ## Report
 
-Write `docs/reports/write-plan-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "write-plan"`, `subject` as the plan path, `outcome`, `recommendation`, `checks` covering `ticket-prerequisites`, `repo-research`, `frontier-resolved`, `plan-structure`, `approach-tradeoffs`, and `glossary-adr-writes`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `plan.slices`, `plan.questions`, `plan.rounds`, `plan.confidence`, `plan.audits_missing`, `plan.glossary_terms`, and `plan.adrs_written`. Set `humanReview.required` true for plan approval, low confidence, missing audits, blocked checks, blocking open questions, or high or critical findings.
+Write `docs/reports/write-plan-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object.
 
 - `schemaVersion`: `1`
 - `skill`: `"write-plan"`
@@ -192,9 +192,10 @@ Write `docs/reports/write-plan-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema
 - `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, basis naming every missing audit, and `probability` allowed only when `calibrated`
 - `humanReview`: `{ required, reasons }`; set `humanReview.required` true for plan approval, low confidence, missing audits, blocked checks, blocking open questions, or high or critical findings
 - `metrics`: `plan.slices`, `plan.questions`, `plan.rounds`, `plan.confidence`, `plan.audits_missing`, `plan.glossary_terms`, and `plan.adrs_written`
+
 
 ## Unattended runs
 

@@ -106,11 +106,11 @@ Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `Re
 - `subject`: PR reference, branch, or artifact name (the report subject remains its branch or PR subject)
 - `outcome`: `pass`, `fail`, `partial`, or `blocked`
 - `recommendation`: `proceed`, `revise`, or `escalate`
-- `checks`: `head-match`, `lenses-run`, `judge`, `judge-rejections` naming each rejected finding with location, reason, and evidence, and one check per required review concern, with evidence
-- `findings`: judge-adjudicated accepted findings with final severity (`low`, `medium`, `high`, or `critical`), disposition in the summary, evidence, and location
+- `checks`: `head-match`, `lenses-run`, `judge`, `judge-rejections` naming each rejected finding with location, reason, and evidence, and one check per required review concern, each with `id`, `status`, and `evidence`
+- `findings`: judge-adjudicated accepted findings, each with `id`, `severity` (`low`, `medium`, `high`, or `critical`), `summary` carrying the disposition and fix direction, `evidence`, and optional `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ level, basis, calibration, probability? }` with uncalibrated state unless documented calibration exists and basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence in `basis`; include `probability` only when `calibrated`
+- `uncertainty`: `{ level, basis, calibration, probability? }` with uncalibrated state unless documented calibration exists for this exact skill version, model, and harness and basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence in `basis`; include `probability` only when `calibrated`
 - `humanReview`: `{ required, reasons }`
 - `metrics`: include `review.round`, `review.lenses`, `review.findings_reported`, `review.findings_accepted`, `review.findings_rejected`, `review.confidence`, `review.audits_missing`, and `review.escalations`
 

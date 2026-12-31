@@ -108,7 +108,7 @@ Never force merge, bypass branch protections, change merge strategy, deploy to a
 
 ## Report
 
-Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "release-change"`, `subject` exact `ticket #<n>`, `outcome`, `recommendation`, `checks` covering `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`. Set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action.
+Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `subject` exact `ticket #<n>`.
 
 - `schemaVersion`: `1`
 - `skill`: `"release-change"`
@@ -120,9 +120,10 @@ Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchem
 - `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
 - `assumptions`: `{ text, impact, validation? }`
 - `openQuestions`: string array
-- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, basis naming every missing audit, and `probability` allowed only when `calibrated`
 - `humanReview`: `{ required, reasons }`; set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action
 - `metrics`: `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`
+
 
 ## Unattended runs
 
