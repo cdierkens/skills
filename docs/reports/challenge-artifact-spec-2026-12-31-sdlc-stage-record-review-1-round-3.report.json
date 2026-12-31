@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-sdlc-stage-record-review-1.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified the revised spec against active plan docs/plans/2026-12-30-sdlc-stage-record.md, plan challenge round 8 pass (confidence 85, findings 0), gh issue 71 body and hidden state, prior spec docs/specs/2026-12-30-sdlc-stage-record.md, and review round 1 report. The revision remains inside approved plan behavior and keeps the v1 trust boundary, CI model, ReportSchema v1, and rejected findings S1/S2 out of scope. Code touchpoints cover all 24 accepted review findings B1-B6, A1-A4, A7-A9, T4-T13, and S3. Prior spec test cases remain required. The remaining test wording issue is recorded under spec-tests."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the revision with plan Decisions and ADR 0025, prior spec behavior, and current src/core/sdlc-{gates,command,evidence,block,state}.ts, src/core/worktree-config.ts, src/skill-scripts/sdlc/route-sdlc/sdlc.ts, and skills/sdlc/release-change/SKILL.md. Waiver head ordering, missing spec artifact, partial spec waiver transitions, follow-up report validation, platform git failure propagation, exact NUL diff paths, case-insensitive legacy warning, entrypoint realpath detection, and release-change step 4 match accepted review findings and approved behavior. No new product, scope, or behavior decision or S1/S2 reopening found."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited touchpoints against current worktree source and tests: src/core/sdlc-gates.ts has validateFollowupReportEvidence at line 1085, B1/B2 gate ordering at lines 449-457, 634-641, 700-798, case-insensitive legacyWarning at lines 1330-1347, and decodeReport reuse; src/core/sdlc-block.ts locateMarkers returns expected exactly one only for equal counts at two or more pairs; src/core/sdlc-evidence.ts has regular-file stat, exact worktree root config failures, GitRunResult with gitCommandFailure, -z NUL diff splitting, and backtick/boundary parser updates; src/core/sdlc-command.ts has status --all fail-closed at lines 798-801, requireEvidenceHash at lines 1258-1300, partial spec waiver owner handling at lines 1781-1790 and 1894-1938, unconditional followup validation at lines 2211-2242, branch lookup Effect.result at lines 2320-2345, PR chain delta checks at lines 1017-1040, and one getIssueOrFail; route sdlc.ts has --root followed by -- protection and entrypointMatches; release-change step 4 has the record command and no manual stage label edit; cited test files exist and contain the listed updates. Generated bundle skills/sdlc/route-sdlc/scripts/sdlc.mjs is modified in the worktree."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round 1 F1 is resolved. Lines 37 and 78 pin parser failure reasons duplicate Worktree root line and empty Worktree root value, absolute path as invalid worktree root config: absolute path, unreadable AGENTS.md as worktree root config is unreadable, and remediation set one 'Worktree root: <repo-relative-path>' line in AGENTS.md. Current src/core/worktree-config.ts parseWorktreeRootConfig returns duplicate Worktree root line and empty Worktree root value, and src/core/sdlc-evidence.ts validateWorktreePath returns invalid worktree root config: <reason>, absolute path, and worktree root config is unreadable with that remediation. Line 65 requires exact message and remediation assertions for duplicate, empty, absolute, and unreadable cases, and src/core/sdlc-evidence.test.ts lines 252-299 assert them. Other shapes match code: validateFollowupReportEvidence signature and behavior, missing spec artifact, git command failed <message>, -z NUL diff args, and unchanged prior record, status, check, PR gate, and report shapes."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 1 F3 is resolved: line 62 no longer asserts a ticket-closed status --all warning and keeps legacy and stale-worktree warnings with ticket-closed scoped to follow-up report validation. Round 2 F2 is resolved: line 63 requires unreadable tracked report rejection via a clean fake git runner with could not read <path>, remediation check the file exists and is readable, and zero update calls, matched by src/core/sdlc-command.test.ts lines 632-666. Round 2 F1 is resolved for the production-follow-up cleanup-pending retry workflow: line 63 adds a production-follow-up cleanup retry mapping fixture with heads.cleanup, removed/removed and cleanup-pending pending evidence record updates, and worktree --apply fallback, matched by src/core/sdlc-command.test.ts lines 1730-1828. One new wording defect remains in line 63: the fallback worktree --apply assertion is stated in both skills and their eval rubric descriptions, but release-change SKILL.md and evals/release-change/scenarios.json contain no worktree --apply text and prior spec line 206 scopes worktree --apply rubric assertions to production-follow-up only. Finding F1."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, check, and vitest availability, prior verification patterns, and cited files. Line 87 pnpm check matches repo check script; line 88 pnpm vitest run lists exact existing core and route-sdlc test files, including src/skill-scripts/sdlc/route-sdlc/sdlc.test.ts; line 89 pnpm dev build maps src/skill-scripts/sdlc/route-sdlc/sdlc.ts to committed skills/sdlc/route-sdlc/scripts/sdlc.mjs via existing skill script build conventions; line 90 pnpm dev sdlc check --ticket 71 is the repo CLI command and requires re-recorded revision gates; line 91 review round 2 report path docs/reports/review-change-71-sdlc-stage-record-round-2.report.json follows round numbering with round 1 existing. Prior spec verification commands remain satisfied through pnpm check coverage."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates name prior spec docs/specs/2026-12-30-sdlc-stage-record.md status superseded after this revision passes, matching docs/SDLC.md immutable-body and status-metadata rules, and ticket #71 links the revision. Generated bundle skills/sdlc/route-sdlc/scripts/sdlc.mjs and skills/sdlc/release-change/SKILL.md step 4 are named. Rollback and stop points preserve prior spec and review round 1 report as documentation and stop on approved-plan, trust-boundary, CI-model, ReportSchema, or S1/S2 changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Line 19 keeps five core modules, CLI, route skill, tracker reads, stage skills, docs, workflow, and report contract unchanged in scope and limits work to accepted review fixes with no behavior or scope change. No scope smuggling found; S1/S2 remain rejected by approved plan and ADR 0025. Exact worktree config failures, follow-up report validation, partial spec waiver, platform git failure handling, and test corrections stay within accepted review fixes and prior spec behavior. The line 63 fallback scope wording is recorded under spec-tests rather than as intended scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and no hidden product, scope, or behavior decision requires routing to planning. Remaining finding F1 is a mechanical test-list scoping fix inside the existing Test touchpoints section."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "New dated revision docs/specs/2026-12-31-sdlc-stage-record-review-1.md has frontmatter title, status draft, date 2026-12-31, and Supersedes pointing to the prior active spec. Git status shows only this new spec plus uncommitted worktree fixes and no rewritten dated record. Existing reports for this artifact key are rounds 1 and 2 only, so round 3 is the next path. realpath docs/reports resolves to the exact repo docs/reports directory, docs/reports is not a symlink, and the round 3 destination was absent and not a symlink before write; the report was written through a newly created exclusive no-follow temporary file in that directory before rename."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-sdlc-stage-record-review-1.md line 63; skills/sdlc/release-change/SKILL.md lines 68-75; evals/release-change/scenarios.json lines 35-85; docs/specs/2026-12-30-sdlc-stage-record.md lines 97 and 206; src/core/sdlc-command.test.ts lines 1796-1826",
+      "summary": "Location: command test touchpoint line 63 production-follow-up cleanup retry mapping fixture clause. Trigger: implement the fixture assertion as written, requiring the fallback pnpm dev worktree --apply when heads.cleanup is not a full 40-hex SHA in both skills and their eval rubric descriptions. Current skills/sdlc/release-change/SKILL.md and evals/release-change/scenarios.json contain no pnpm dev worktree --apply text (search exits 1); fallback text exists only in skills/sdlc/production-follow-up/SKILL.md line 52 and evals/production-follow-up/scenarios.json lines 41 and 45. Prior spec line 206 scopes worktree --apply rubric assertions to production-follow-up and prior spec line 97 gives release-change cleanup-pending on failure without an apply fallback, and current test lines 1812-1826 assert fallback only for followupSkill and followupEval. Consequence: a literal implementation fails the fallback assertion against release-change or adds an unapproved worktree --apply instruction to release-change outside accepted review fixes, causing test rework or skill drift. Fix direction: state that the remove command and cleanup-pending/removed record update assertions apply to both cleanup skills and their eval rubrics, while the worktree --apply fallback assertion is scoped only to the production-follow-up skill and its eval rubric, matching prior spec line 206 and plan stage responsibilities.",
+      "evidence": "Spec line 63; skills/sdlc/release-change/SKILL.md lines 68-75 has only worktree --remove with heads.cleanup and cleanup-pending/removed record commands; rg for worktree --apply in skills/sdlc/release-change/SKILL.md and evals/release-change/scenarios.json exits 1; skills/sdlc/production-follow-up/SKILL.md line 52 and evals/production-follow-up/scenarios.json lines 41 and 45 contain fallback apply; prior spec lines 97 and 206; src/core/sdlc-command.test.ts lines 1796-1826 asserts fallback only for followupSkill and followupEval; docs/reports/challenge-artifact-spec-2026-12-31-sdlc-stage-record-review-1-round-2.report.json finding F1."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Rejected findings S1 and S2 remain out of scope as accepted v1 trust-boundary and CI-model risks from the approved plan and ADR 0025, and the revision does not reopen them.",
+      "impact": "low",
+      "validation": "Plan decisions and ADR 0025; review round 1 judge rejections; spec lines 15 and 102."
+    },
+    {
+      "text": "The working tree contains uncommitted implementation and test edits matching much of the revision; this challenge judged the spec text against the accepted review findings, approved plan, prior spec, and current code and test contracts, not the quality of those uncommitted edits.",
+      "impact": "medium",
+      "validation": "git status shows modified sdlc core, route-sdlc source and bundle, release-change skill, and test files; spec file is untracked; findings cite current source, skill, eval, and test contracts."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-30-sdlc-stage-record.md remains active until this revision passes and becomes active, after which only its status metadata changes to superseded.",
+      "impact": "low",
+      "validation": "docs/SDLC.md immutable dated record rule and review-fix spec convention in earlier review revisions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against active plan docs/plans/2026-12-30-sdlc-stage-record.md and plan challenge round 8 report, gh issue 71 body and state block, prior spec docs/specs/2026-12-30-sdlc-stage-record.md, review round 1 report, rounds 1 and 2 spec challenge reports, docs/SDLC.md, ADR 0025, package.json, src/core/sdlc-gates.ts, src/core/sdlc-command.ts, src/core/sdlc-evidence.ts, src/core/sdlc-block.ts, src/core/sdlc-state.ts, src/core/worktree-config.ts, src/skill-scripts/sdlc/route-sdlc/sdlc.ts, skills/sdlc/release-change/SKILL.md, skills/sdlc/production-follow-up/SKILL.md, evals/release-change/scenarios.json, evals/production-follow-up/scenarios.json, and cited test files. Round 1 findings F1-F3 and round 2 findings are resolved except that line 63 now states fallback worktree --apply in both skills and their eval rubric descriptions while release-change lacks and should not contain that fallback per prior spec scoping. Risk left open: F1 medium wording contradiction in the command test touchpoint likely to cause test rework or unapproved skill drift. No required spec-checklist audit is missing. Confidence would rise after scoping the fallback assertion to production-follow-up and running a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: third consecutive revise round after round 1 and round 2 partial outcomes",
+      "Medium-severity finding F1 remains for overbroad worktree --apply fallback assertion scope in line 63 conflicting with prior spec rubric scoping and current release-change text",
+      "Confidence 78 is below the repo threshold 80; one wording scoping fix and a fresh check are needed"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}

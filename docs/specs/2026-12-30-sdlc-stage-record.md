@@ -1,6 +1,6 @@
 ---
 title: Ticket-hosted SDLC stage record, status and gate check, and route skill
-status: active
+status: superseded
 date: 2026-12-30
 ---
 

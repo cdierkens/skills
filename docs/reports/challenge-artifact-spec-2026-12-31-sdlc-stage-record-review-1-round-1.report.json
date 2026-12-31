@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-sdlc-stage-record-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified the revised spec against active plan docs/plans/2026-12-30-sdlc-stage-record.md, plan challenge round 8 pass (confidence 85, findings 0), gh issue 71 body and hidden state, and prior spec docs/specs/2026-12-30-sdlc-stage-record.md. The revision remains inside approved plan behavior and keeps the v1 trust boundary, CI model, ReportSchema v1, and rejected findings S1/S2 out of scope. Code touchpoints cover all 24 accepted review findings B1-B6, A1-A4, A7-A9, T4-T13, S3; test omissions are recorded under spec-tests. Old spec body stays immutable and only its status metadata changes to superseded."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the revision with plan Decisions and ADR 0025, prior spec behavior, and current src/core/sdlc-{gates,command,evidence,block}.ts, src/skill-scripts/sdlc/route-sdlc/sdlc.ts, and skills/sdlc/release-change/SKILL.md. Waiver head ordering, missing spec artifact, partial spec waiver transitions, follow-up report validation, platform git failure propagation, exact NUL diff paths, case-insensitive legacy warning, entrypoint realpath detection, and release-change step 4 match accepted review findings and approved behavior. No new product, scope, or behavior decision or S1/S2 reopening found."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited touchpoints against current worktree source and tests: src/core/sdlc-gates.ts has validateFollowupReportEvidence, B1/B2 gate ordering, case-insensitive legacyWarning, and decodeReport reuse; src/core/sdlc-block.ts has equal-count marker classification; src/core/sdlc-evidence.ts has regular-file stat, worktree root config failure, GitRunResult and git command failed mapping, -z NUL diff splitting, and backtick/boundary parser updates; src/core/sdlc-command.ts has status --all fail-closed, requireEvidenceHash, partial spec waiver owner handling, followup validation, branch lookup Result handling, PR chain delta checks, and single getIssueOrFail; route sdlc.ts has --root followed by -- protection and entrypointMatches; release-change step 4 has the record command and no manual stage label edit; cited test files exist and contain related updates. The one failure string mismatch is recorded under spec-shapes. Generated bundle skills/sdlc/route-sdlc/scripts/sdlc.mjs is updated in the worktree."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Lines 37 and 78 pin exact worktree root config failure strings, including invalid worktree root config: empty value, while simultaneously saying parser errors use invalid worktree root config: <reason>. Current src/core/worktree-config.ts parseWorktreeRootConfig returns { ok: false, reason: \"empty Worktree root value\" } for empty, backtick-empty, and missing values and \"duplicate Worktree root line\" for duplicates, so validateWorktreePath returns invalid worktree root config: empty Worktree root value and invalid worktree root config: duplicate Worktree root line. The empty value branch in src/core/sdlc-evidence.ts lines 201-205 is unreachable because parser rejects empty values and path.isAbsolute catches slash-only values first. The spec also lists worktree root config is unreadable but no test touchpoint names that case. Finding F1."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Most accepted test changes are listed: gates tests rewrite altered bytes and hash actual bytes, assert exact subject/manual-qa/non-ancestor details, common report failure table, waivers, B1/B2 cases; command tests add malformed status --all, pagination/warnings, partial spec waiver, followup report failures, fresh clone, concurrency, readback, CLI smoke, PR head delta; evidence/state/block/route/right-size/tracker tests add listed cases. Failures: line 62 requires asserting ticket-closed/legacy warnings in a status --all test even though status --all emits only legacy-ticket and stale-worktree warnings and ticket-closed is a follow-up report check; and line 60 and line 63 omit accepted review test items from T6 read error could not read <path> with remediation, T5 cleanup mapping and complete CLI failure mapping beyond missing config and auth, and A4 untracked or unreadable waived evidence path failure. Findings F2 and F3."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, check, and vitest availability, prior verification patterns, and cited files. Line 87 pnpm check matches repo check script; line 88 pnpm vitest run lists exact existing core and route-sdlc test files; line 89 pnpm dev build maps src/skill-scripts/sdlc/route-sdlc/sdlc.ts to committed skills/sdlc/route-sdlc/scripts/sdlc.mjs; line 90 pnpm dev sdlc check --ticket 71 is the repo CLI command and requires re-recorded revision gates; line 91 review round 2 report path docs/reports/review-change-71-sdlc-stage-record-round-2.report.json follows round numbering with round 1 existing. Prior spec verification commands remain satisfied through pnpm check coverage."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates name prior spec docs/specs/2026-12-30-sdlc-stage-record.md status superseded after this revision passes, matching docs/SDLC.md line 218 and earlier review-fix revisions, and ticket #71 links the revision. Generated bundle skills/sdlc/route-sdlc/scripts/sdlc.mjs and skills/sdlc/release-change/SKILL.md step 4 are named. Rollback and stop points preserve prior spec and review round 1 report as documentation and stop on approved-plan, trust-boundary, CI-model, ReportSchema, or S1/S2 changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Line 19 keeps five core modules, CLI, route skill, tracker reads, stage skills, docs, workflow, and report contract unchanged in scope and limits work to accepted review fixes with no behavior or scope change. No scope smuggling found; S1/S2 remain rejected by approved plan/ADR 0025. The unreadable AGENTS.md and follow-up report validation specifics stay within fail-closed evidence validation behavior, though the unreadable failure lacks a test touchpoint under F1."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and no hidden product, scope, or behavior decision requires routing to planning. Findings F1-F3 are mechanical spec wording and test-case precision fixes."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "New dated revision docs/specs/2026-12-31-sdlc-stage-record-review-1.md has frontmatter title, status draft, date 2026-12-31, and Supersedes pointing to the prior active spec. Git status shows only this new spec plus uncommitted worktree fixes and no rewritten dated record. Existing reports for this artifact key do not exist, so round 1 is the next path. realpath docs/reports resolves to the exact repo docs/reports directory, docs/reports is not a symlink, and the round 1 destination was absent and not a symlink before write; the report was written through a newly created exclusive no-follow temporary file in that directory before rename."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-sdlc-stage-record-review-1.md lines 37, 65, and 78; src/core/sdlc-evidence.ts lines 184-214; src/core/worktree-config.ts lines 65-72",
+      "summary": "Location: worktree root config rules at spec lines 37 and 78 and evidence test touchpoint line 65. Trigger: implement or test an AGENTS.md Worktree root line that is empty, duplicate, or absolute using the pinned exact messages. Line 37 says parser errors return invalid worktree root config: <reason> and also says empty returns invalid worktree root config: empty value; line 78 lists both <reason> and empty value as exact messages. parseWorktreeRootConfig returns failure reason \"empty Worktree root value\" for empty config and \"duplicate Worktree root line\" for duplicate config, so validateWorktreePath produces invalid worktree root config: empty Worktree root value and invalid worktree root config: duplicate Worktree root line, and the empty value branch in sdlc-evidence.ts is unreachable for an empty config. Line 65 only requires an invalid worktree root config test and the current test asserts substring contains, not the exact messages required by line 83, and no test case covers the unreadable AGENTS.md failure named at line 37. Consequence: implementers cannot reconcile the pinned messages with the parser contract or may add a wrong empty-value expectation and leave unreadable/absolute cases untested. Fix direction: pin the exact failure detail for each case from the parser contract, for example duplicate -> invalid worktree root config: duplicate Worktree root line, empty -> invalid worktree root config: empty Worktree root value, absolute -> invalid worktree root config: absolute path, unreadable -> worktree root config is unreadable; remove or define the unreachable empty value branch, and extend line 65 to require exact detail and remediation assertions for duplicate, empty, absolute, and unreadable config with the pinned remediation.",
+      "evidence": "Spec lines 37, 65, 78, and 83; src/core/worktree-config.ts lines 65-72; src/core/sdlc-evidence.ts lines 184-214; src/core/sdlc-evidence.test.ts lines 252-263 asserts only toContain(\"invalid worktree root config\") and toContain(\"Worktree root:\"); src/core/worktree-config.test.ts lines 85-98 pins duplicate Worktree root line and empty Worktree root value."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-sdlc-stage-record-review-1.md lines 60, 63, and 83; docs/reports/review-change-71-sdlc-stage-record-round-1.report.json findings T5, T6, and A4",
+      "summary": "Location: gate test touchpoint line 60 and command test touchpoint line 63. Trigger: implement the revision test list to close accepted review findings T5, T6, and A4. Line 60 enumerates common report failure changes but omits T6 read error could not read <path> with remediation check the file exists and is readable, even though review round 1 accepted T6 for missing read-error assertions and current tests still contain no could-not-read assertion. Line 63 lists command test additions but omits T5 cleanup mapping (release cleanup success/failure and production-follow-up retry with heads.cleanup) and full CLI failure mapping beyond missing config and auth (cli_missing, rate_limited, invalid_output, command_failed, unsupported, shallow git history), and omits A4 rejection of untracked or unreadable waived evidence paths beyond an absolute path. Although line 83 says all prior spec test cases remain required, the revision says corrected cases are listed under Test touchpoints and the accepted review findings specifically exist because those prior cases were not implemented, so leaving them only in the superseded prior spec does not give an implementer a mechanical new test list. Consequence: accepted review findings can remain unfixed after round 2 and trigger another review round. Fix direction: add explicit test cases under lines 60 and 63 for read-error detail/remediation, cleanup mapping and followup retry workflow, all pinned tracker/config failure mappings and shallow-history check failure, and untracked or unreadable waived evidence path failures.",
+      "evidence": "Spec lines 60, 63, and 83; review round 1 findings T5, T6, A4; prior spec test cases 176, 191, 193, and 198; src/core/sdlc-gates.test.ts and src/core/sdlc-command.test.ts contain no could-not-read test and no production-follow-up worktree retry cleanup mapping test."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-sdlc-stage-record-review-1.md line 62; src/core/sdlc-state.ts warning schemas and src/core/sdlc-command.ts status --all output",
+      "summary": "Location: status --all command test touchpoint line 62. Trigger: implement the listed assertion \"assert ticket-closed/legacy warnings\" for status --all. status --all output in SdlcStatusAllJson has per-ticket legacy-ticket warnings and stale-worktree worktreeWarnings only; ticket-closed is a check id inside production-follow-up reports evaluated by the follow-up gate, not a warning kind or status --all field. Consequence: the implementer cannot write the assertion as written, or may add a wrong warning kind or misplace a follow-up check assertion in the status --all test. Fix direction: drop ticket-closed from line 62 and keep the legacy-ticket and stale-worktree warning assertions, or move any ticket-closed follow-up report check assertion to the command follow-up report validation test listed in line 63.",
+      "evidence": "Spec line 62; prior spec warning shape line 116 and status --all shape line 117; src/core/sdlc-gates.ts warning kinds legacy-ticket and stale-worktree; current status --all test in src/core/sdlc-command.test.ts lines 1107-1301 asserts legacy-ticket and worktreeWarnings and has no ticket-closed assertion."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Rejected findings S1 and S2 remain out of scope as accepted v1 trust-boundary and CI-model risks from the approved plan and ADR 0025, and the revision does not reopen them.",
+      "impact": "low",
+      "validation": "Plan decisions and ADR 0025; review round 1 judge rejections; spec lines 15 and 102."
+    },
+    {
+      "text": "The working tree contains uncommitted implementation and test edits matching much of the revision; this challenge judged the spec text against the accepted review findings, approved plan, prior spec, and current parser/code contracts, not the quality of those uncommitted edits.",
+      "impact": "medium",
+      "validation": "git diff shows modified sdlc core, route-sdlc source/bundle, release-change skill, and test files; spec file is untracked; findings cite current source contracts for exact strings."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-30-sdlc-stage-record.md remains active until this revision passes and becomes active, after which only its status metadata changes to superseded.",
+      "impact": "low",
+      "validation": "docs/SDLC.md line 218 and review-fix spec convention in earlier review revisions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against active plan docs/plans/2026-12-30-sdlc-stage-record.md and plan challenge round 8 report, gh issue 71 body and state block, prior spec docs/specs/2026-12-30-sdlc-stage-record.md, review round 1 report, docs/SDLC.md, ADR 0025, src/core/sdlc-gates.ts, src/core/sdlc-command.ts, src/core/sdlc-evidence.ts, src/core/sdlc-block.ts, src/core/sdlc-state.ts, src/core/worktree-config.ts, src/core/tracker/github.ts, src/skill-scripts/sdlc/route-sdlc/sdlc.ts, skills/sdlc/release-change/SKILL.md, and cited test files. Risks left open: F1 medium worktree root config failure strings contradict parser contract and current tests assert only substrings; F2 medium test touchpoints omit accepted review items T6 read error, T5 cleanup mapping and full CLI failures, and A4 untracked/unreadable waived evidence; F3 low status --all test asks for nonexistent ticket-closed warning. No required spec-checklist audit is missing. Confidence would rise after pinning exact worktree config failure messages and test assertions, restoring omitted accepted test cases, removing the impossible ticket-closed warning assertion, and running a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 remains for contradictory and unreachable worktree root config failure strings and non-exact test assertions",
+      "Medium-severity finding F2 remains for omitted accepted review test items T5, T6, and A4",
+      "Low-severity finding F3 remains for an impossible ticket-closed warning assertion in the status --all test touchpoint",
+      "Confidence 76 is below the repo threshold 80; mechanical spec fixes and a fresh check are needed before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}
