@@ -836,18 +836,7 @@ export function auditUi(
         escapeCount += classified.escape;
         const firstLine = (name: string) => parsed.lines.get(name) ?? 1;
         if (classified.override > 0) {
-          const firstProp = parsed.props.find(
-            (prop) =>
-              !(
-                prop.name === "className" ||
-                prop.name === "class" ||
-                prop.name === "style" ||
-                prop.name.endsWith("ClassName") ||
-                prop.name.endsWith("Style")
-              ) &&
-              (prop.name.endsWith("Props") ||
-                /^(?:render|show|hide)(?:$|[A-Z])/.test(prop.name)),
-          );
+          const firstProp = parsed.props.find((prop) => isOverridePropName(prop.name));
           const line = firstLine(firstProp?.name ?? "");
           rawFindings.push(
             makeFinding(
@@ -861,14 +850,7 @@ export function auditUi(
           );
         }
         if (classified.escape > 0) {
-          const firstProp = parsed.props.find(
-            (prop) =>
-              prop.name === "className" ||
-              prop.name === "class" ||
-              prop.name === "style" ||
-              prop.name.endsWith("ClassName") ||
-              prop.name.endsWith("Style"),
-          );
+          const firstProp = parsed.props.find((prop) => isClassEscapeHatch(prop.name));
           const line = firstLine(firstProp?.name ?? "");
           rawFindings.push(
             makeFinding(
@@ -1132,7 +1114,7 @@ function basenameOf(filePath: string): string {
   return index < 0 ? filePath : filePath.slice(index + 1);
 }
 
-function classifyProps(props: { boolean: boolean; name: string; }[]): {
+function classifyProps(props: { boolean: boolean; name: string }[]): {
   booleans: number;
   escape: number;
   override: number;
@@ -1142,20 +1124,8 @@ function classifyProps(props: { boolean: boolean; name: string; }[]): {
   let override = 0;
   for (const prop of props) {
     if (prop.boolean) booleans += 1;
-    const isEscape =
-      prop.name === "className" ||
-      prop.name === "class" ||
-      prop.name === "style" ||
-      prop.name.endsWith("ClassName") ||
-      prop.name.endsWith("Style");
-    if (isEscape) {
-      escape += 1;
-    } else if (
-      prop.name.endsWith("Props") ||
-      /^(?:render|show|hide)(?:$|[A-Z])/.test(prop.name)
-    ) {
-      override += 1;
-    }
+    if (isClassEscapeHatch(prop.name)) escape += 1;
+    else if (isOverridePropName(prop.name)) override += 1;
   }
   return { booleans, escape, override };
 }
@@ -1500,6 +1470,23 @@ function invalid(message: string): CliError {
   return new CliError({ message });
 }
 
+function isClassEscapeHatch(name: string): boolean {
+  return (
+    name === "className" ||
+    name === "class" ||
+    name === "style" ||
+    name.endsWith("ClassName") ||
+    name.endsWith("Style")
+  );
+}
+
+function isOverridePropName(name: string): boolean {
+  return (
+    !isClassEscapeHatch(name) &&
+    (name.endsWith("Props") || /^(?:render|show|hide)(?:$|[A-Z])/.test(name))
+  );
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -1656,12 +1643,24 @@ function maybeWrite(
       if (resolved.issue !== null || resolved.path !== expected) {
         return withReason("output-containment-failed");
       }
+      const made = yield* Effect.result(fs.makeDirectory(expected, { recursive: true }));
+      if (Result.isFailure(made)) return withReason("output-containment-failed");
     }
+    const reserveDestination = (absolute: string) =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const opened = yield* Effect.result(
+            fs.open(absolute, { flag: "wx", mode: 0o644, noFollow: true }),
+          );
+          return Result.isSuccess(opened);
+        }),
+      );
     let selected: undefined | { auditAbs: string; auditRel: string; reportAbs: string; reportRel: string };
     for (const suffix of ["", ...Array.from({ length: 99 }, (_, index) => `-${index + 2}`)]) {
       const auditRel = `docs/audits/${today}-ui-${slug}${suffix}.md`;
       const reportRel = `docs/reports/audit-ui-${today}-ui-${slug}${suffix}.report.json`;
-      let occupied = false;
+      const reserved: string[] = [];
+      let conflict = false;
       let unsafe = false;
       for (const rel of [auditRel, reportRel]) {
         const expected = path.resolve(rootReal, rel);
@@ -1680,14 +1679,25 @@ function maybeWrite(
             unsafe = true;
             break;
           }
-          occupied = true;
-        } else if (stat.failure.reason._tag !== "NotFound") {
+          conflict = true;
+          break;
+        }
+        if (stat.failure.reason._tag !== "NotFound") {
           unsafe = true;
           break;
         }
+        const claimed = yield* reserveDestination(expected);
+        if (!claimed) {
+          conflict = true;
+          break;
+        }
+        reserved.push(expected);
       }
-      if (unsafe) return withReason("output-containment-failed");
-      if (!occupied) {
+      if (unsafe) {
+        for (const file of reserved) yield* Effect.result(fs.remove(file));
+        return withReason("output-containment-failed");
+      }
+      if (!conflict) {
         selected = {
           auditAbs: path.resolve(rootReal, auditRel),
           auditRel,
@@ -1696,6 +1706,7 @@ function maybeWrite(
         };
         break;
       }
+      for (const file of reserved) yield* Effect.result(fs.remove(file));
     }
     if (selected === undefined) return withReason("artifact-suffix-exhausted");
     const writtenResult: AuditUiResult = {
@@ -1715,6 +1726,8 @@ function maybeWrite(
       writeTextFileSafely(fs, path, selected.auditAbs, markdown),
     );
     if (Result.isFailure(auditWrite)) {
+      yield* Effect.result(fs.remove(selected.auditAbs));
+      yield* Effect.result(fs.remove(selected.reportAbs));
       return withReason("artifact-write-failed");
     }
     const reportWrite = yield* Effect.result(
@@ -1726,6 +1739,7 @@ function maybeWrite(
       ),
     );
     if (Result.isFailure(reportWrite)) {
+      yield* Effect.result(fs.remove(selected.reportAbs));
       return {
         ...input,
         auditPath: selected.auditRel,
@@ -2058,18 +2072,18 @@ function renderAuditMarkdown(
     }
   }
   lines.push("", "## Assumptions and open questions", "");
-  if (result.assumptions.length === 0 && result.openQuestions.length === 0) {
-    lines.push("None");
+  if (result.assumptions.length === 0) {
+    lines.push("Assumptions: None");
   } else {
     for (const assumption of result.assumptions) {
       lines.push(`- ${assumption.text}`);
     }
-    if (result.openQuestions.length === 0) {
-      lines.push("Open questions: None");
-    } else {
-      for (const question of result.openQuestions) {
-        lines.push(`- Open question: ${question}`);
-      }
+  }
+  if (result.openQuestions.length === 0) {
+    lines.push("Open questions: None");
+  } else {
+    for (const question of result.openQuestions) {
+      lines.push(`- Open question: ${question}`);
     }
   }
   lines.push("");

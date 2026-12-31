@@ -2,6 +2,7 @@ import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -812,3 +813,179 @@ describe("audit-ui contract checks", () => {
     }),
   );
 });
+
+describe("audit-ui review regressions", () => {
+  it.effect("blocks unreadable root and reports unreadable nested directories", () =>
+    Effect.gen(function* () {
+      const unreadableRoot = tempRepo("unreadable-root");
+      writeConfig(unreadableRoot);
+      writeFile(unreadableRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      chmodSync(unreadableRoot, 0o000);
+      const blocked = yield* live(
+        auditUi({ root: unreadableRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      chmodSync(unreadableRoot, 0o755);
+      expect(blocked.outcome).toBe("blocked");
+      expect(blocked.blockedReason).toBe("root-missing-or-unreadable");
+
+      const nestedRoot = tempRepo("unreadable-nested");
+      writeConfig(nestedRoot);
+      writeFile(nestedRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      mkdir(nestedRoot, "src/locked");
+      writeFile(nestedRoot, "src/locked/Hidden.ts", "export const x = 1;\n");
+      chmodSync(join(nestedRoot, "src/locked"), 0o000);
+      const partial = yield* live(
+        auditUi({ root: nestedRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      chmodSync(join(nestedRoot, "src/locked"), 0o755);
+      expect(partial.outcome).toBe("partial");
+      expect(partial.metrics["ui.unreadable_files"]).toBeGreaterThan(0);
+      expect(findCheck(partial, "evidence")?.status).toBe("fail");
+    }),
+  );
+
+  it.effect("ignores strings for imports, props, styles, and assertions", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("strings");
+      writeConfig(root);
+      componentWithStory(root);
+      writeFile(
+        root,
+        "src/App.tsx",
+        [
+          "const fakeImport = 'import { X } from \"@app/ui\";';",
+          "const fakeProps = 'interface FakeProps { showThing?: boolean }';",
+          "const fakeStyle = 'className=\"bg-[#fff]\" style=\"color: #000\"';",
+          "const fakeCast = 'const x = y as Foo;';",
+          "export const App = () => <div>Don't</div>;",
+          "export const Clean = () => <div className=\"bg-[#fff]\" />;",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.primitive_imports"]).toBe(0);
+      expect(result.metrics["ui.type_assertions"]).toBe(0);
+      expect(result.metrics["ui.raw_color_literals"]).toBe(1);
+      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(1);
+      expect(result.metrics["ui.primitive_boolean_props"]).toBe(1);
+    }),
+  );
+
+  it.effect("handles multiline aliases and export star assertions", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("aliases");
+      writeConfig(root);
+      writeFile(
+        root,
+        "src/App.ts",
+        [
+          "import {",
+          "  a as b,",
+          "  c as d,",
+          "} from 'pkg';",
+          "export {",
+          "  e as f,",
+          "};",
+          "export * as ns from 'pkg';",
+          "const real = value as Foo;",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.type_assertions"]).toBe(1);
+    }),
+  );
+
+  it.effect("scans Vue directive bindings, nested templates, and script strings", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("vue-regressions");
+      writeConfig(
+        root,
+        configFrontmatter(
+          [
+            "schemaVersion: 1",
+            "sources: ['src/**/*.{ts,tsx,vue}']",
+            "primitives:",
+            "  paths: ['src/primitives/**/*.vue']",
+            "  imports: ['@app/ui']",
+            "stories: ['src/primitives/**/*.stories.ts']",
+          ].join("\n"),
+        ),
+      );
+      writeFile(
+        root,
+        "src/components/Panel.vue",
+        [
+          "<script setup lang='ts'>",
+          "const fake = 'defineProps({ fake: { type: Boolean } })';",
+          "const fakeType = 'interface Props { fake?: boolean }';",
+          "const real = value as Thing;",
+          "</script>",
+          "<script setup lang='ts'>",
+          "const second = 1;",
+          "</script>",
+          "<template>",
+          "  <div>",
+          "    <template v-if='second'>",
+          "      <button :class=\"active ? 'bg-[#fff]' : ''\" :style=\"'color: #000'\">Go</button>",
+          "    </template>",
+          "  </div>",
+          "</template>",
+        ].join("\n"),
+      );
+      writeFile(root, "src/components/Panel.stories.ts", "export const loading = {};\n");
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.raw_controls"]).toBe(1);
+      expect(result.metrics["ui.primitive_boolean_props"]).toBe(0);
+      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(1);
+      expect(result.metrics["ui.raw_color_literals"]).toBe(2);
+      expect(result.metrics["ui.inline_styles"]).toBe(1);
+      expect(result.metrics["ui.type_assertions"]).toBe(1);
+    }),
+  );
+
+  it.effect("allows dot-relative explicit config paths", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("dot-config");
+      writeFile(root, "config.md", defaultConfig());
+      writeFile(root, "src/App.ts", "export const App = () => <div />;\n");
+      const result = yield* live(
+        auditUi({
+          configPath: "./config.md",
+          root,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+        }),
+      );
+      expect(result.outcome).not.toBe("blocked");
+      expect(findCheck(result, "config")?.status).toBe("pass");
+    }),
+  );
+
+  it.effect("reserves distinct artifact suffixes for concurrent writes", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("concurrent");
+      writeConfig(root);
+      componentWithStory(root);
+      writeFile(root, "src/App.tsx", "import { Button } from '@app/ui';\nexport const App = () => <Button />;\n");
+      const results = yield* live(
+        Effect.all(
+          [
+            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
+            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
+          ],
+          { concurrency: "unbounded" },
+        ),
+      );
+      const paths = results.map((item) => item.auditPath);
+      expect(new Set(paths).size).toBe(2);
+      expect(paths).toContain("docs/audits/2026-12-31-ui-concurrent.md");
+      expect(paths).toContain("docs/audits/2026-12-31-ui-concurrent-2.md");
+    }),
+  );
+});
+
