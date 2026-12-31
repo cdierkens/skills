@@ -600,21 +600,45 @@ export function auditUi(
       for (const file of sourceFiles) {
         const rawCode = syntaxCode(file);
         const code = maskComments(rawCode);
-        const maskedCode = maskJs(rawCode, { maskStrings: true });
+        const masked = maskJs(rawCode, { maskStrings: true });
         let fileBindings = 0;
-        const regex = /\bimport\s+([^;]+?)\s+from\s+["']([^"']+)["']/g;
-        for (const match of code.matchAll(regex)) {
-          const matchIndex = match.index ?? 0;
-          if (maskedCode.slice(matchIndex, matchIndex + 6) !== "import") continue;
-          const clause = (match[1] ?? "").trim();
-          const spec = match[2] ?? "";
-          if (
-            !config.primitives.imports.some(
-              (entry) => spec === entry || spec.startsWith(`${entry}/`),
-            )
-          ) {
+        let cursor = 0;
+        while (cursor < masked.length) {
+          const importIndex = masked.indexOf("import", cursor);
+          if (importIndex < 0) break;
+          const beforeChar = masked[importIndex - 1] ?? " ";
+          const afterChar = masked[importIndex + 6] ?? "";
+          if (/[A-Za-z0-9_$]/.test(beforeChar) || /[A-Za-z0-9_$]/.test(afterChar)) {
+            cursor = importIndex + 6;
             continue;
           }
+          let fromIndex = importIndex + 6;
+          let validFrom = -1;
+          while (fromIndex < code.length) {
+            const found = code.indexOf("from", fromIndex);
+            if (found < 0) break;
+            const fBefore = code[found - 1] ?? " ";
+            const fAfter = code[found + 4] ?? "";
+            if (!/[A-Za-z0-9_$]/.test(fBefore) && !/[A-Za-z0-9_$]/.test(fAfter)) {
+              validFrom = found;
+              break;
+            }
+            fromIndex = found + 4;
+          }
+          if (validFrom < 0) break;
+          let quoteIndex = validFrom + 4;
+          while (quoteIndex < code.length && /\s/.test(code[quoteIndex] ?? "")) quoteIndex += 1;
+          const quote = code[quoteIndex];
+          if (quote !== '"' && quote !== "'") {
+            cursor = importIndex + 6;
+            continue;
+          }
+          const endQuote = code.indexOf(quote, quoteIndex + 1);
+          if (endQuote < 0) break;
+          const clause = code.slice(importIndex + 6, validFrom).trim();
+          const spec = code.slice(quoteIndex + 1, endQuote);
+          cursor = endQuote + 1;
+          if (!config.primitives.imports.some((entry) => spec === entry || spec.startsWith(`${entry}/`))) continue;
           if (clause.startsWith("type ")) continue;
           if (clause.startsWith("* as ")) {
             fileBindings += 1;
@@ -1153,21 +1177,26 @@ function countMatches(text: string, regex: RegExp): { count: number; firstLine: 
 function countTypeAssertions(text: string): { count: number; firstLine: number } {
   let count = 0;
   let firstLine = 1;
-  const matchRegex = /\bas\b/g;
-  for (const match of text.matchAll(matchRegex)) {
+  const specifierStack: boolean[] = [];
+  const tokenRegex = /([{}])|\bas\b/g;
+  for (const match of text.matchAll(tokenRegex)) {
+    const token = match[0];
     const start = match.index ?? 0;
+    if (token === "{") {
+      const before = text.slice(Math.max(0, start - 80), start);
+      specifierStack.push(/\b(?:import|export)\s*(?:type\s*)?$/.test(before));
+      continue;
+    }
+    if (token === "}") {
+      specifierStack.pop();
+      continue;
+    }
     const after = text.slice(start + 2);
     const nextWord = /^\s*([A-Za-z_$][\w$]*)/.exec(after)?.[1];
     if (nextWord === "const") continue;
     const linePrefix = text.slice(text.lastIndexOf("\n", start) + 1, start);
-    const segmentStart = Math.max(
-      text.lastIndexOf(";", start),
-      text.lastIndexOf("\n", start),
-    );
-    const prefix = text.slice(segmentStart + 1, start);
     if (/\bimport\b/.test(linePrefix) && !linePrefix.includes("=")) continue;
-    if (insideImportExportSpecifier(text, start)) continue;
-    if (/^\s*export\b/.test(prefix) && prefix.includes("{") && !prefix.includes("=")) continue;
+    if (specifierStack.some(Boolean)) continue;
     count += 1;
     if (count === 1) firstLine = lineAt(text, start);
   }
@@ -1249,7 +1278,7 @@ function extractStyleContexts(
   const styleValues: { line: number; value: string }[] = [];
   const classPatterns = [
     /(?<![:\w-])(?:className|class)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\}|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\})/g,
-    /\b(?::class|v-bind:class)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+    /(?<![\w-])(?::class|v-bind:class)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
   ];
   for (const pattern of classPatterns) {
     for (const match of source.matchAll(pattern)) {
@@ -1263,6 +1292,7 @@ function extractStyleContexts(
   }
   const stylePatterns = [
     /(?<![:\w-])style\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*\{([\s\S]*?)\}\s*\}|\{\s*([\s\S]*?)\})/g,
+    /(?<![\w-])(?::style|v-bind:style)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
   ];
   for (const pattern of stylePatterns) {
     for (const match of source.matchAll(pattern)) {
@@ -1445,21 +1475,6 @@ function globToRegExp(pattern: string): RegExp {
   return new RegExp(output);
 }
 
-function insideImportExportSpecifier(text: string, start: number): boolean {
-  const stack: number[] = [];
-  for (let index = 0; index < start; index += 1) {
-    const char = text[index];
-    if (char === "{") stack.push(index);
-    else if (char === "}") stack.pop();
-  }
-  for (let cursor = stack.length - 1; cursor >= 0; cursor -= 1) {
-    const open = stack[cursor] ?? 0;
-    const beforeBrace = text.slice(Math.max(0, open - 80), open);
-    if (/\b(?:import|export)\s*(?:type\s*)?$/.test(beforeBrace)) return true;
-  }
-  return false;
-}
-
 function invalid(message: string): CliError {
   return new CliError({ message });
 }
@@ -1532,10 +1547,10 @@ function maskJs(source: string, options: { maskStrings: boolean }): string {
         chars[index + 1] = " ";
         index += 1;
         state = "block";
-      } else if (char === "'") {
+      } else if (char === "'" && !/[A-Za-z0-9_]/.test(source[index - 1] ?? "")) {
         state = "single";
         if (options.maskStrings) chars[index] = " ";
-      } else if (char === '"') {
+      } else if (char === '"' && !/[A-Za-z0-9_]/.test(source[index - 1] ?? "")) {
         state = "double";
         if (options.maskStrings) chars[index] = " ";
       } else if (char === "`") {
@@ -1884,6 +1899,7 @@ function parseVueProps(
   const lines = new Map<string, number>();
   const assumptions: { impact: "low"; text: string }[] = [];
   const text = maskComments(script);
+  const maskedText = maskJs(script, { maskStrings: true });
   const addProp = (name: string, boolean: boolean) => {
     props.push({ boolean, name });
     if (!lines.has(name)) {
@@ -1905,7 +1921,7 @@ function parseVueProps(
     return undefined;
   };
   const defineRegex = /\bdefineProps\b/g;
-  for (const match of text.matchAll(defineRegex)) {
+  for (const match of maskedText.matchAll(defineRegex)) {
     let cursor = (match.index ?? 0) + match[0].length;
     while (cursor < text.length && /\s/.test(text[cursor] ?? "")) cursor += 1;
     if (text[cursor] === "<") {
