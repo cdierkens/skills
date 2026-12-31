@@ -986,8 +986,11 @@ export function auditUi(
     }
     let result = baseResult({
       assumptions: assumptions.sort((left, right) => {
-        const leftPath = left.text.slice(left.text.lastIndexOf(" in ") + 4);
-        const rightPath = right.text.slice(right.text.lastIndexOf(" in ") + 4);
+        const prefix = "Unresolved Vue prop type ";
+        const leftIndex = left.text.indexOf(" in ", prefix.length);
+        const rightIndex = right.text.indexOf(" in ", prefix.length);
+        const leftPath = leftIndex >= 0 ? left.text.slice(leftIndex + 4) : left.text;
+        const rightPath = rightIndex >= 0 ? right.text.slice(rightIndex + 4) : right.text;
         return leftPath.localeCompare(rightPath) || left.text.localeCompare(right.text);
       }),
       checks,
