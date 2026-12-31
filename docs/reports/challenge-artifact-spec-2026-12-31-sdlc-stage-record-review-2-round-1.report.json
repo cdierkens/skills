@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-sdlc-stage-record-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified the revised spec against active plan docs/plans/2026-12-30-sdlc-stage-record.md, plan challenge round 8 pass (confidence 85, findings 0), gh issue 71 body, labels, and hidden state, prior specs docs/specs/2026-12-31-sdlc-stage-record-review-1.md and docs/specs/2026-12-30-sdlc-stage-record.md, and review round 2 report docs/reports/review-change-71-sdlc-stage-record-round-2.report.json. The revision stays inside approved plan behavior and keeps the v1 trust boundary, CI model, ReportSchema v1, and rejected round 1 findings S1/S2 out of scope. Accepted round 2 findings A1-A5, S1, B1, B2, and T1-T3 map to lines 19-55: A1 line 34 and test line 44; A2 lines 26, 35, 45, 54, 59; A3 lines 27, 54, 61; A4 lines 29, 32, 36, 37; A5 line 19; S1 lines 28, 31, 60; B1 line 53; B2 lines 51-52; T1 lines 42 and 50; T2 line 49; T3 lines 46-48. The eval test assertion gap is recorded under spec-tests."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the revision with plan Decisions lines 158-183, ADR 0025, prior spec behavior, and current src/core/sdlc-{gates,command,evidence,block,state}.ts, src/skill-scripts/sdlc/route-sdlc/sdlc.ts, skills/sdlc/*/SKILL.md, and evals/*/scenarios.json. Fail-closed status --all on git worktree failure, typed gitCommonDir failure propagation, explicit unreadable lstat handling, decodeReportText reuse for hash-verified bytes, dead export removal, direct follow-up validator tests, branch lookup failure tests, and check command test additions match accepted review findings and approved fail-closed behavior. No new product, scope, or behavior decision or S1/S2 reopening found."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited touchpoints against current worktree code and tests: src/core/sdlc-evidence.ts exports gitCommonDir with rev-parse --git-common-dir and exact cannot resolve git common dir, git common dir is empty, and git command failed failures; lstatSegments returns none, symlink, or unreadable; validateRepoRelativePath returns could not read <relative> with check the file exists and is readable; validateWorktreePath returns worktree path is unreadable with use a directory under <root> without symlinks; decodeReportText decodes raw text and decodeReport delegates. src/core/sdlc-gates.ts loadReport hashes one read and calls decodeReportText, dead aliases are absent, and gateReportExpectations remains exported. src/core/sdlc-command.ts status --all fails closed with entries.message and entries.remediation, record creation calls gitCommonDir and propagates failure, and the end re-export block is absent. src/core/sdlc-block.ts has one errors import. All cited test and eval files exist; vitest.config.ts has testTimeout 60000."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Verified shapes match current code and prior spec: gitCommonDir<R = never>(ctx): Effect<EvidenceResult<string>, never, R> with platform failure git command failed: <message> and check git is installed and retry, nonzero cannot resolve git common dir and run git rev-parse --git-common-dir to inspect the repository, empty git common dir is empty and the same remediation, and trimmed success value at src/core/sdlc-evidence.ts lines 435-455; decodeReportText(raw, relative): Effect<EvidenceResult<Report>> returning invalid report <relative>: <first-line> at lines 491-503; new worktree path failure worktree path is unreadable with use a directory under <root> without symlinks at lines 219-221; new file path failure could not read <relative> with check the file exists and is readable at lines 137-139; status --all error default at src/core/sdlc-command.ts lines 825-831. All other shapes and failure strings remain as in prior spec and revision 1."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Most new test cases are listed and present in current worktree tests: direct validateFollowupReportEvidence pass and eleven fail cases in src/core/sdlc-gates.test.ts lines 1106-1265, status --all worktree failure and common-dir empty/platform/real-git cases in src/core/sdlc-command.test.ts lines 2248-2365, check --head override and invalid SHA, label mirror drift text and JSON messages, stale head, dirty and untracked evidence, missing pre-merge timestamp and cleanup head, open completed ticket, PR dirty/tampered/untracked readiness and generic release approval remediation, branch missing/platform failures with zero updates, invalid follow-up report transition and same-stage cases, cleanup mapping negative assertions, tracker invalid output, gitCommonDir and decode error tests, and locked-directory file path test. Two test touchpoint defects remain: F1, line 51 negative assertions omit evals/write-spec/scenarios.json despite line 52 naming it and omit negative assertion that release-change skill/eval lacks worktree --apply despite line 52 scoping it to production-follow-up; current write-spec eval still has stale prompt The ticket Worktree record is missing or stale and rubric Updates the ticket with stage:spec. F2, line 54 has no test for the new exact worktree path is unreadable failure defined in lines 27 and 61."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, check, test, and test:rules, vitest 5.1.2, and cited files. Line 70 pnpm vitest run lists exact existing src/core/sdlc-evidence.test.ts, src/core/sdlc-gates.test.ts, src/core/sdlc-command.test.ts, and src/core/tracker/github.test.ts. Line 71 pnpm check matches the repo check script. Line 72 pnpm dev build regenerates the committed route-sdlc bundle from src/skill-scripts/sdlc/route-sdlc/sdlc.ts with no other sdlc consumer bundle. Line 73 pnpm dev sdlc check --ticket 71 is the repo CLI command and requires re-recorded revision gates. Line 74 review round 3 report path docs/reports/review-change-71-sdlc-stage-record-round-3.report.json follows round numbering with rounds 1 and 2 existing."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates name prior active spec docs/specs/2026-12-31-sdlc-stage-record-review-1.md status becoming superseded after this revision passes, ticket #71 linking this revision, regenerated skills/sdlc/route-sdlc/scripts/sdlc.mjs, and eval scenario JSON updates with catalog unchanged. Catalog generation does not include evals, consistent with src/core/validate.ts reading evals separately. Rollback and stop points preserve prior specs and review reports as documentation and stop on approved-plan, v1 trust-boundary, PR workflow, ReportSchema, or rejected S1/S2 changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Line 19 keeps accepted review fixes inside approved plan and spec behavior with no scope change, preserves all prior spec behavior, and keeps rejected round 1 S1/S2 out of scope. The changes remove dead exports, merge duplicate imports, add internal gitCommonDir helper and decodeReportText helper, tighten unreadable lstat failure handling, fail closed on status --all worktree read failure, and expand tests and eval rubrics, all tracing to accepted round 2 findings and prior plan slice scope. No scope smuggling found."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and no hidden product, scope, or behavior decision requires routing to planning. Findings F1 and F2 are mechanical test assertion and test case gaps inside the existing Test touchpoints section; write-spec eval replacement wording follows the established stage-record pattern in the other eval files."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "New dated revision docs/specs/2026-12-31-sdlc-stage-record-review-2.md has frontmatter title, status draft, date 2026-12-31, and Supersedes pointing to docs/specs/2026-12-31-sdlc-stage-record-review-1.md. Git status shows only this new spec untracked plus uncommitted implementation fixes; no dated record was rewritten. No existing reports exist for artifact key 2026-12-31-sdlc-stage-record-review-2, so round 1 is the next path. realpath docs/reports resolves to the exact in-repo docs/reports directory, docs/reports is not a symlink, and the round 1 destination was absent and not a symlink before write; the report was written through a newly created exclusive no-follow temporary file in that directory before rename."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-sdlc-stage-record-review-2.md lines 51-52; evals/write-spec/scenarios.json lines 88-89 and 273; src/core/sdlc-command.test.ts lines 2203-2244",
+      "summary": "Location: tests and evals touchpoint lines 51-52. Trigger: implement the eval rubric and prompt cleanup listed in line 52. Line 52 names evals/write-spec/scenarios.json among the seven eval files whose stale manual stage-label, Worktree read/write, and reviewed-head cleanup wording must be replaced, and says keep worktree --apply scoped to production-follow-up. Line 51 only tells the cleanup mapping test to read write-plan and implement evals and negatively assert five phrases in release/follow-up skills and evals plus write-plan/implement evals, with no assertion for write-spec evals and no negative assertion that release-change skill or eval lacks worktree --apply. Current evals/write-spec/scenarios.json still contains stale wording: line 89 updates the ticket with stage:spec instead of recording through pnpm dev sdlc record, and line 273 prompt says The ticket Worktree record is missing or stale, and the current test passes without noticing. Consequence: implementation can omit the write-spec eval update and reintroduce manual stage-label or ticket Worktree behavior in eval expectations while all tests pass, causing fresh review round 3 rework. Fix direction: pin the exact write-spec eval rubric and prompt replacement wording in line 52, and extend line 51 negative assertions to read evals/write-spec/scenarios.json and reject ticket Worktree record and manual stage label update wording, plus reject worktree --apply in release-change skill and eval.",
+      "evidence": "Spec lines 51-52; evals/write-spec/scenarios.json line 89 description Updates the ticket with stage:spec, spec link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation, and line 273 prompt Write the spec. The ticket Worktree record is missing or stale.; evals/release-change/scenarios.json line 45 and skills/sdlc/release-change/SKILL.md contain no worktree --apply; src/core/sdlc-command.test.ts lines 2203-2244 reads only release-change and production-follow-up skills and evals plus write-plan and implement evals and asserts followupEval contains worktree --apply without asserting release eval or skill lacks it; rg for worktree --apply under skills and evals matches only production-follow-up skill and eval."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-sdlc-stage-record-review-2.md lines 27, 54, and 61; src/core/sdlc-evidence.ts lines 215-221; src/core/sdlc-evidence.test.ts lines 220-322",
+      "summary": "Location: code touchpoint line 27, evidence test touchpoint line 54, and shapes line 61. Trigger: implement and test the new unreadable lstat handling. Lines 27 and 61 add the exact worktree path is unreadable failure with use a directory under <root> without symlinks for validateWorktreePath, but line 54 only requires the unreadable locked-directory path test asserting could not read <path> and check the file exists and is readable for validateRepoRelativePath. Current src/core/sdlc-evidence.test.ts has locked-directory and unreadable AGENTS.md tests but no test for worktree path is unreadable, and rg finds that string only in src/core/sdlc-evidence.ts line 220. Consequence: the new exact worktree failure branch and remediation are unasserted and can regress or drift silently. Fix direction: add a locked-directory worktree path case to the sdlc-evidence test touchpoint that expects failure message worktree path is unreadable and the configured worktree remediation, restoring permissions before cleanup.",
+      "evidence": "Spec lines 27, 54, and 61; src/core/sdlc-evidence.ts lines 69-92 lstatSegments and lines 215-221 validateWorktreePath unreadable branch; src/core/sdlc-evidence.test.ts lines 187-204 locked file path test and lines 304-319 unreadable AGENTS.md test; rg worktree path is unreadable matches only src/core/sdlc-evidence.ts."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Rejected round 1 findings S1 and S2 remain out of scope as accepted v1 trust-boundary and CI-model risks from the approved plan and ADR 0025, and the revision does not reopen them.",
+      "impact": "low",
+      "validation": "Plan decisions and ADR 0025; review round 1 judge rejections; spec lines 15 and 85."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active with plan challenge round 8 pass and is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active and docs/reports/challenge-artifact-plan-2026-12-30-sdlc-stage-record-round-8.report.json."
+    },
+    {
+      "text": "The working tree contains uncommitted implementation and test edits matching much of revision 2; this challenge judged the spec text against accepted review findings, approved plan, prior specs, and current code and test contracts, not the quality of those uncommitted edits.",
+      "impact": "medium",
+      "validation": "git status shows modified sdlc core, route-sdlc bundle, evals, and test files; spec file review-2 is untracked; findings cite current source, eval, and test contracts."
+    },
+    {
+      "text": "The prior active spec docs/specs/2026-12-31-sdlc-stage-record-review-1.md remains active until this revision passes and becomes active, after which only its status metadata changes to superseded.",
+      "impact": "low",
+      "validation": "docs/SDLC.md immutable dated record rule and prior review-fix spec convention."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against active plan docs/plans/2026-12-30-sdlc-stage-record.md and plan challenge round 8 report, gh issue 71 body, labels, and hidden state, prior specs docs/specs/2026-12-30-sdlc-stage-record.md and docs/specs/2026-12-31-sdlc-stage-record-review-1.md, review round 2 report, review round 1 report, spec challenge reports for rounds 4 and 19, docs/SDLC.md, ADR 0025, package.json, vitest.config.ts, src/core/sdlc-evidence.ts, src/core/sdlc-gates.ts, src/core/sdlc-command.ts, src/core/sdlc-block.ts, src/core/sdlc-state.ts, src/core/tracker/github.ts, cited gates, command, evidence, and tracker tests, all seven stage eval scenario files, and relevant skills/sdlc SKILL.md files. Risks left open: F1 medium eval cleanup assertions omit write-spec eval and release worktree --apply exclusion, and current write-spec eval still has stale wording; F2 low missing test for new worktree path is unreadable failure. No required spec-checklist audit is missing. Confidence would rise after pinning and asserting the write-spec eval changes and adding the locked worktree path test, then running a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 remains for incomplete eval negative assertions covering write-spec eval stale wording and release-change worktree --apply scoping",
+      "Low-severity finding F2 remains for missing test of the new worktree path is unreadable failure path",
+      "Confidence 78 is below the repo threshold 80; mechanical spec test fixes and a fresh check are needed before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1
+  }
+}

@@ -1,6 +1,6 @@
 ---
 title: Ticket-hosted SDLC stage record review 1 fixes
-status: active
+status: superseded
 date: 2026-12-31
 Supersedes: docs/specs/2026-12-30-sdlc-stage-record.md
 ---
