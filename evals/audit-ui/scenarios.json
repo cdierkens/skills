@@ -52,7 +52,7 @@
       "id": "default-config-partial",
       "skill": "audit-ui",
       "title": "Missing or invalid default config yields partial with generic checks",
-      "prompt": "Run audit-ui on temporary copies of evals/audit-ui/fixtures/default-config-partial/missing and evals/audit-ui/fixtures/default-config-partial/invalid.",
+      "prompt": "Run audit-ui on temporary copies of evals/audit-ui/fixtures/default-config-partial/missing and invalid default config cases.",
       "fixture": "evals/audit-ui/fixtures/default-config-partial",
       "rubric": [
         { "id": "missing-config-statuses", "description": "Missing config yields config not_run with remediation evidence, primitive checks not_run, and inventory, tokens, and guardrails pass." },

@@ -1,6 +1,7 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
+import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -987,5 +988,33 @@ describe("audit-ui review regressions", () => {
       expect(paths).toContain("docs/audits/2026-12-31-ui-concurrent-2.md");
     }),
   );
-});
+  it.effect("renders config path, status, and open questions for partial audits", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("markdown-partial");
+      writeFile(root, "src/App.tsx", "export const App = () => <div />;\n");
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
+      );
+      const audit = readFileSync(join(root, result.auditPath ?? ""), "utf8");
+      expect(audit).toContain("Config: docs/agents/ui-audit.md (status: not_run)");
+      expect(audit).toContain("Assumptions: None");
+      expect(audit).toContain("Open questions: None");
+      expect(audit).toContain("Remediation: missing docs/agents/ui-audit.md");
+    }),
+  );
 
+  it.effect("runs the bundled CLI against a temp repo", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("cli-sample");
+      writeConfig(root);
+      componentWithStory(root);
+      writeFile(root, "src/App.tsx", "import { Button } from '@app/ui';\nexport const App = () => <Button />;\n");
+      const bundle = join(process.cwd(), "skills/sdlc/audit-ui/scripts/audit-ui.mjs");
+      const run = spawnSync(process.execPath, [bundle, "--root", root, "--write"], { encoding: "utf8" });
+      expect(run.status).toBe(0);
+      expect(run.stdout).toContain('"outcome": "pass"');
+      expect(run.stdout).toContain("docs/audits/2026-");
+    }),
+  );
+
+});

@@ -601,59 +601,52 @@ export function auditUi(
         const rawCode = syntaxCode(file);
         const code = maskComments(rawCode);
         const masked = maskJs(rawCode, { maskStrings: true });
+        const fromPositions: number[] = [];
+        for (const match of masked.matchAll(/\bfrom\b/g)) {
+          fromPositions.push(match.index ?? 0);
+        }
+        let fromCursor = 0;
         let fileBindings = 0;
-        let cursor = 0;
-        while (cursor < masked.length) {
-          const importIndex = masked.indexOf("import", cursor);
-          if (importIndex < 0) break;
-          const beforeChar = masked[importIndex - 1] ?? " ";
-          const afterChar = masked[importIndex + 6] ?? "";
-          if (/[A-Za-z0-9_$]/.test(beforeChar) || /[A-Za-z0-9_$]/.test(afterChar)) {
-            cursor = importIndex + 6;
-            continue;
-          }
-          let fromIndex = importIndex + 6;
-          let validFrom = -1;
-          while (fromIndex < code.length) {
-            const found = code.indexOf("from", fromIndex);
-            if (found < 0) break;
-            const fBefore = code[found - 1] ?? " ";
-            const fAfter = code[found + 4] ?? "";
-            if (!/[A-Za-z0-9_$]/.test(fBefore) && !/[A-Za-z0-9_$]/.test(fAfter)) {
-              validFrom = found;
-              break;
-            }
-            fromIndex = found + 4;
-          }
-          if (validFrom < 0) break;
-          let quoteIndex = validFrom + 4;
+        for (const match of masked.matchAll(/\bimport\b/g)) {
+          const importIndex = match.index ?? 0;
+          let after = importIndex + 6;
+          while (after < masked.length && /\s/.test(masked[after] ?? "")) after += 1;
+          if (masked[after] === "." || masked[after] === "(") continue;
+          // side-effect import: quote directly after import
+          if (code[after] === "'" || code[after] === '"') continue;
+          while (fromCursor < fromPositions.length && (fromPositions[fromCursor] ?? 0) < after) fromCursor += 1;
+          const fromIndex = fromPositions[fromCursor];
+          if (fromIndex === undefined) continue;
+          const between = code.slice(importIndex, fromIndex);
+          if (between.includes(";")) continue;
+          let quoteIndex = fromIndex + 4;
           while (quoteIndex < code.length && /\s/.test(code[quoteIndex] ?? "")) quoteIndex += 1;
           const quote = code[quoteIndex];
-          if (quote !== '"' && quote !== "'") {
-            cursor = importIndex + 6;
-            continue;
-          }
+          if (quote !== '"' && quote !== "'") continue;
           const endQuote = code.indexOf(quote, quoteIndex + 1);
           if (endQuote < 0) break;
-          const clause = code.slice(importIndex + 6, validFrom).trim();
+          fromCursor += 1;
+          const clause = code.slice(after, fromIndex).trim();
           const spec = code.slice(quoteIndex + 1, endQuote);
-          cursor = endQuote + 1;
           if (!config.primitives.imports.some((entry) => spec === entry || spec.startsWith(`${entry}/`))) continue;
           if (clause.startsWith("type ")) continue;
+          const braceStart = clause.indexOf("{");
+          const beforeBrace = braceStart >= 0 ? clause.slice(0, braceStart) : clause;
+          if (beforeBrace.includes("* as")) {
+            const defaultPart = beforeBrace.split(",")[0]?.trim() ?? "";
+            if (defaultPart !== "" && !defaultPart.startsWith("*")) fileBindings += 1;
+            fileBindings += 1;
+            continue;
+          }
           if (clause.startsWith("* as ")) {
             fileBindings += 1;
             continue;
           }
-          const braceStart = clause.indexOf("{");
-          const beforeBrace = braceStart >= 0 ? clause.slice(0, braceStart) : clause;
           const defaultPart = beforeBrace.replace(/,$/, "").trim();
           if (defaultPart !== "" && !defaultPart.startsWith("*")) fileBindings += 1;
           if (braceStart >= 0) {
             const braceEnd = clause.indexOf("}", braceStart);
-            const inside =
-              braceEnd >= 0
-                ? clause.slice(braceStart + 1, braceEnd)
-                : clause.slice(braceStart + 1);
+            const inside = braceEnd >= 0 ? clause.slice(braceStart + 1, braceEnd) : clause.slice(braceStart + 1);
             for (const item of inside.split(",")) {
               const trimmed = item.trim();
               if (trimmed === "" || trimmed.startsWith("type ")) continue;
@@ -1145,41 +1138,80 @@ function countMatches(text: string, regex: RegExp): { count: number; firstLine: 
 }
 
 function countTypeAssertions(text: string): { count: number; firstLine: number } {
+  const tokens: { index: number; value: string }[] = [];
+  const tokenRegex = /[A-Za-z_$][\w$]*|[{}()=;*\n]/g;
+  for (const match of text.matchAll(tokenRegex)) {
+    tokens.push({ index: match.index ?? 0, value: match[0] });
+  }
+  const newlines: number[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === "\n") newlines.push(index);
+  }
   let count = 0;
   let firstLine = 1;
   const specifierStack: boolean[] = [];
-  const tokenRegex = /([{}])|\bas\b/g;
-  for (const match of text.matchAll(tokenRegex)) {
-    const token = match[0];
-    const start = match.index ?? 0;
-    if (token === "{") {
-      let cursor = start - 1;
-      while (cursor >= 0 && /\s/.test(text[cursor] ?? "")) cursor -= 1;
-      const wordEnd = cursor + 1;
-      while (cursor >= 0 && /[A-Za-z0-9_$]/.test(text[cursor] ?? "")) cursor -= 1;
-      let word = text.slice(cursor + 1, wordEnd);
-      if (word === "type") {
-        while (cursor >= 0 && /\s/.test(text[cursor] ?? "")) cursor -= 1;
-        const typeWordEnd = cursor + 1;
-        while (cursor >= 0 && /[A-Za-z0-9_$]/.test(text[cursor] ?? "")) cursor -= 1;
-        word = text.slice(cursor + 1, typeWordEnd);
+  let sawImport = false;
+  let sawExport = false;
+  let sawStar = false;
+  let sawEquals = false;
+  let prev = "";
+  for (let cursor = 0; cursor < tokens.length; cursor += 1) {
+    const token = tokens[cursor];
+    if (token === undefined) continue;
+    const value = token.value;
+    if (value === "\n" || value === ";") {
+      sawImport = false;
+      sawExport = false;
+      sawStar = false;
+      sawEquals = false;
+      prev = value;
+      continue;
+    }
+    if (value === "{") {
+      let back = cursor - 1;
+      let word = "";
+      while (back >= 0 && /\s/.test(tokens[back]?.value ?? "")) back -= 1;
+      if (back >= 0) word = tokens[back]?.value ?? "";
+      if (word === "type" && back > 0) word = tokens[back - 1]?.value ?? "";
+      const multi = word;
+      if (multi === "import" || multi === "export") {
+        // keyword may be a previous token before type
       }
-      specifierStack.push(word === "import" || word === "export");
+      let sawKeyword = false;
+      let scan = cursor - 1;
+      let skippedType = false;
+      while (scan >= 0) {
+        const current = tokens[scan]?.value ?? "";
+        if (current === "\n" || current === ";") break;
+        if (current === "import" || current === "export") { sawKeyword = true; break; }
+        if (current === "type" && !skippedType) skippedType = true;
+        else if (current === "{" || current === "}" || current === "=") break;
+        scan -= 1;
+      }
+      specifierStack.push(sawKeyword);
+      prev = value;
       continue;
     }
-    if (token === "}") {
+    if (value === "}") {
       specifierStack.pop();
+      prev = value;
       continue;
     }
-    const after = text.slice(start + 2);
-    const nextWord = /^\s*([A-Za-z_$][\w$]*)/.exec(after)?.[1];
-    if (nextWord === "const") continue;
-    const linePrefix = text.slice(text.lastIndexOf("\n", start) + 1, start);
-    if (/\bimport\b/.test(linePrefix) && !linePrefix.includes("=")) continue;
-    if (/\bexport\s+\*/.test(linePrefix) && !linePrefix.includes("=")) continue;
-    if (specifierStack.some(Boolean)) continue;
-    count += 1;
-    if (count === 1) firstLine = lineAt(text, start);
+    if (value === "import") sawImport = true;
+    if (value === "export") sawExport = true;
+    if (value === "*") sawStar = true;
+    if (value === "=") sawEquals = true;
+    if (value === "as") {
+      const next = tokens[cursor + 1]?.value ?? "";
+      if (next === "const") { prev = value; continue; }
+      if (sawImport && !sawEquals) { prev = value; continue; }
+      if (sawExport && sawStar && !sawEquals) { prev = value; continue; }
+      if (specifierStack.some(Boolean)) { prev = value; continue; }
+      if (prev === "import" && !sawEquals) { prev = value; continue; }
+      count += 1;
+      if (count === 1) firstLine = lineIndexAt(newlines, token.index);
+    }
+    prev = value;
   }
   return { count, firstLine };
 }
@@ -1254,68 +1286,116 @@ function extractStyleContexts(
 ): { arbitrary: number; colors: number; firstArbitrary: number; firstColor: number; firstInline: number; inline: number; tokens: number } {
   const rawSource = file.extension === ".vue" ? extractVueParts(file.content).template : file.content;
   const source = file.extension === ".vue" ? rawSource : maskComments(rawSource);
-  const maskedSource = maskJs(rawSource, { maskStrings: true });
-  const classValues: { line: number; value: string }[] = [];
-  const styleValues: { line: number; value: string }[] = [];
-  const classPatterns = [
-    /(?<![:\w-])(?:className|class)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\}|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\})/g,
-    /(?<![\w-])(?::class|v-bind:class)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
-  ];
-  for (const pattern of classPatterns) {
-    for (const match of source.matchAll(pattern)) {
-      const matchIndex = match.index ?? 0;
-      if (maskedSource[matchIndex] === " " || maskedSource[matchIndex] === undefined) continue;
-      if (rawSource.lastIndexOf("<", matchIndex) < rawSource.lastIndexOf(">", matchIndex)) continue;
-      const value = match.slice(1).find((part) => part !== undefined);
-      if (value !== undefined) {
-        classValues.push({ line: lineAt(source, matchIndex), value });
-      }
-    }
+  const newlines: number[] = [];
+  for (let index = 0; index < source.length; index += 1) {
+    if (source[index] === "\n") newlines.push(index);
   }
-  const stylePatterns = [
-    /(?<![:\w-])style\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*\{([\s\S]*?)\}\s*\}|\{\s*([\s\S]*?)\})/g,
-    /(?<![\w-])(?::style|v-bind:style)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
-  ];
-  for (const pattern of stylePatterns) {
-    for (const match of source.matchAll(pattern)) {
-      const matchIndex = match.index ?? 0;
-      if (maskedSource[matchIndex] === " " || maskedSource[matchIndex] === undefined) continue;
-      if (rawSource.lastIndexOf("<", matchIndex) < rawSource.lastIndexOf(">", matchIndex)) continue;
-      const value = match.slice(1).find((part) => part !== undefined);
-      if (value !== undefined) {
-        styleValues.push({ line: lineAt(source, matchIndex), value });
-      }
+  const inTag = new Array<boolean>(source.length).fill(false);
+  let tag = false;
+  let tagQuote = "";
+  let tagBrace = 0;
+  for (let index = 0; index < source.length; index += 1) {
+    inTag[index] = tag;
+    const char = source[index] ?? "";
+    if (!tag) {
+      if (char === "<" && /[A-Za-z/]/.test(source[index + 1] ?? "")) tag = true;
+      continue;
     }
+    if (tagQuote !== "") {
+      if (char === "\\") index += 1;
+      else if (char === tagQuote) tagQuote = "";
+      continue;
+    }
+    if (tagBrace > 0) {
+      if (char === "{") tagBrace += 1;
+      else if (char === "}") tagBrace -= 1;
+      continue;
+    }
+    if (char === '"' || char === "'") tagQuote = char;
+    else if (char === "{") tagBrace = 1;
+    else if (char === ">" ) tag = false;
   }
   let arbitrary = 0;
   let colors = 0;
+  let inline = 0;
   let firstArbitrary = 1;
   let firstColor = 1;
-  let tokens = 0;
-  const colorRegex = /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|\b(?:rgba?|hsla?)\([^)]*\)/gi;
-  for (const item of classValues) {
-    const arb = countMatches(item.value, /\[[^\]]+\]/g);
-    if (arb.count > 0) {
-      if (arbitrary === 0) firstArbitrary = item.line;
-      arbitrary += arb.count;
-    }
-    const color = countMatches(item.value, colorRegex);
-    if (color.count > 0) {
-      if (colors === 0) firstColor = item.line;
-      colors += color.count;
-    }
-  }
   let firstInline = 1;
-  const inline = styleValues.length;
-  if (inline > 0) firstInline = styleValues[0]?.line ?? 1;
-  for (const item of styleValues) {
-    const color = countMatches(item.value, colorRegex);
-    if (color.count > 0) {
-      if (colors === 0) firstColor = item.line;
-      colors += color.count;
+  const colorRegex = /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|\b(?:rgba?|hsla?)\([^)]*\)/gi;
+  const attrRegex = /(?<![\w-])(?::class|v-bind:class|:style|v-bind:style|className|class|style)\s*=\s*/g;
+  for (const match of source.matchAll(attrRegex)) {
+    const matchIndex = match.index ?? 0;
+    if (inTag[matchIndex] !== true) continue;
+    const attrName = match[0].split("=")[0]?.trim() ?? "";
+    const isStyle = attrName.includes("style");
+    let cursor = matchIndex + match[0].length;
+    let value = "";
+    let staticValue = true;
+    if (source[cursor] === '"' || source[cursor] === "'") {
+      const quote = source[cursor] ?? "";
+      let end = cursor + 1;
+      while (end < source.length) {
+        if (source[end] === "\\") end += 2;
+        else if (source[end] === quote) break;
+        else end += 1;
+      }
+      if (end >= source.length) break;
+      value = source.slice(cursor + 1, end);
+      cursor = end + 1;
+    } else if (source[cursor] === "{") {
+      let depth = 0;
+      let end = cursor;
+      while (end < source.length) {
+        const char = source[end] ?? "";
+        if (char === "{") depth += 1;
+        else if (char === "}") {
+          depth -= 1;
+          if (depth === 0) break;
+        } else if (char === "'" || char === '"' || char === "`") {
+          const quote = char;
+          end += 1;
+          while (end < source.length && source[end] !== quote) {
+            if (source[end] === "\\") end += 1;
+            end += 1;
+          }
+        }
+        end += 1;
+      }
+      if (depth !== 0) break;
+      const inner = source.slice(cursor + 1, end).trim();
+      if (isStyle) {
+        staticValue = inner.startsWith("{");
+        value = inner;
+      } else {
+        value = inner;
+      }
+      cursor = end + 1;
+    } else {
+      staticValue = false;
     }
-    const token = /[A-Za-z-]+\s*:/.exec(item.value);
-    if (token !== null) tokens += 1;
+    const line = lineIndexAt(newlines, matchIndex);
+    if (isStyle) {
+      inline += 1;
+      if (inline === 1) firstInline = line;
+      if (staticValue) {
+        const foundColors = countMatches(value, colorRegex);
+        if (foundColors.count > 0) {
+          if (colors === 0) firstColor = line;
+          colors += foundColors.count;
+        }
+      }
+    } else {
+      const foundArb = countMatches(value, /\[[^\]]+\]/g);
+      if (foundArb.count > 0) {
+        if (arbitrary === 0) firstArbitrary = line;
+        arbitrary += foundArb.count;
+      }
+      const foundColors = countMatches(value, colorRegex);
+      if (foundColors.count > 0) {
+        if (colors === 0) firstColor = line;
+        colors += foundColors.count;
+      }
+    }
   }
   return {
     arbitrary,
@@ -1324,7 +1404,7 @@ function extractStyleContexts(
     firstColor,
     firstInline,
     inline,
-    tokens,
+    tokens: 0,
   };
 }
 
@@ -1428,17 +1508,20 @@ function globToRegExp(pattern: string): RegExp {
   while (index < pattern.length) {
     const char = pattern[index] ?? "";
     if (char === "*") {
-      if (pattern[index + 1] === "*") {
-        if (pattern[index + 2] === "/") {
+      let run = index;
+      while (pattern[run] === "*") run += 1;
+      const count = run - index;
+      if (count >= 2) {
+        if (pattern[run] === "/") {
           output += "(?:.*/)?";
-          index += 3;
+          index = run + 1;
         } else {
           output += ".*";
-          index += 2;
+          index = run;
         }
       } else {
         output += "[^/]*";
-        index += 1;
+        index = run;
       }
     } else if (char === "?") {
       output += "[^/]";
@@ -1507,6 +1590,17 @@ function lineAt(text: string, index: number): number {
   return line;
 }
 
+function lineIndexAt(newlines: readonly number[], index: number): number {
+  let low = 0;
+  let high = newlines.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if ((newlines[mid] ?? 0) < index) low = mid + 1;
+    else high = mid;
+  }
+  return low + 1;
+}
+
 function makeCheck(id: string, status: CheckStatus, evidence: string): AuditUiCheck {
   return { evidence, id, status };
 }
@@ -1555,12 +1649,19 @@ function maskJs(source: string, options: { maskStrings: boolean }): string {
         chars[index + 1] = " ";
         index += 1;
         state = "block";
-      } else if (char === "'" && !/[A-Za-z0-9_]/.test(source[index - 1] ?? "")) {
-        state = "single";
-        if (options.maskStrings) chars[index] = " ";
-      } else if (char === '"' && !/[A-Za-z0-9_]/.test(source[index - 1] ?? "")) {
-        state = "double";
-        if (options.maskStrings) chars[index] = " ";
+      } else if (char === "'" || char === '"') {
+        const quote = char;
+        let scan = index + 1;
+        let closed = false;
+        while (scan < source.length && source[scan] !== "\n") {
+          if (source[scan] === "\\") scan += 2;
+          else if (source[scan] === quote) { closed = true; break; }
+          else scan += 1;
+        }
+        if (closed) {
+          state = quote === "'" ? "single" : "double";
+          if (options.maskStrings) chars[index] = " ";
+        }
       } else if (char === "`") {
         state = "template";
         if (options.maskStrings) chars[index] = " ";
@@ -1652,7 +1753,9 @@ function maybeWrite(
           const opened = yield* Effect.result(
             fs.open(absolute, { flag: "wx", mode: 0o644, noFollow: true }),
           );
-          return Result.isSuccess(opened);
+          if (Result.isSuccess(opened)) return "ok" as const;
+          if (opened.failure.reason._tag === "AlreadyExists") return "exists" as const;
+          return "error" as const;
         }),
       );
     let selected: undefined | { auditAbs: string; auditRel: string; reportAbs: string; reportRel: string };
@@ -1687,7 +1790,11 @@ function maybeWrite(
           break;
         }
         const claimed = yield* reserveDestination(expected);
-        if (!claimed) {
+        if (claimed === "error") {
+          for (const file of reserved) yield* Effect.result(fs.remove(file));
+          return withReason("artifact-write-failed");
+        }
+        if (claimed === "exists") {
           conflict = true;
           break;
         }
@@ -1740,10 +1847,11 @@ function maybeWrite(
     );
     if (Result.isFailure(reportWrite)) {
       yield* Effect.result(fs.remove(selected.reportAbs));
+      const effectiveReason = input.blockedReason ?? "artifact-write-failed";
       return {
         ...input,
         auditPath: selected.auditRel,
-        blockedReason: "artifact-write-failed",
+        blockedReason: effectiveReason,
         humanReview: {
           reasons: [...new Set([...input.humanReview.reasons, "blocked-scan"])].sort(),
           required: true,
@@ -2209,6 +2317,7 @@ function uncertaintyFor(
 
 function validateEntryPath(entry: string, key: string): string | undefined {
   if (
+    entry.length > 256 ||
     entry.trim() === "" ||
     entry.includes("\u0000") ||
     entry.includes("\\") ||

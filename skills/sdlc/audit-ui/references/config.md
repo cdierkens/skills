@@ -52,3 +52,10 @@ guardrails:
 - Explicit `--config` path errors set `config` to `not_run` and block before reading. Explicit content errors set `config` to `fail` and add one `ui/config` medium finding. Both block before scanning, set all other checks `not_run` with evidence `blocked scan: <blockedReason>`, and set scan metrics to zero.
 - With `--write`, blocked explicit-config results write draft audit and blocked report only when output containment is safe. Without `--write`, no artifacts are written.
 - Blocked reason precedence: `root-missing-or-unreadable`, then `config-path-unsafe`, then `config-content-invalid`, then `output-containment-failed`, then `artifact-suffix-exhausted`, then `artifact-write-failed`.
+
+## Containment and error outcomes
+
+- Default config must resolve to `docs/agents/ui-audit.md` under the root with no symlink redirect; redirect, non-regular file, or read failure is invalid default config content and returns `partial` with one `ui/config` finding.
+- Explicit `--config` must be repo-relative inside the root with no absolute path, `..` segment, symlink redirect, or non-regular target; path errors set `config` to `not_run` and block, while readable content errors set `config` to `fail` and block.
+- Both explicit-config block cases write draft audit and blocked report only with `--write` and safe output containment; without `--write` no artifacts are written. All non-config checks are `not_run` with evidence `blocked scan: <blockedReason>` and scan metrics are zero.
+- Blocked reasons and precedence: `root-missing-or-unreadable`, `config-path-unsafe`, `config-content-invalid`, `output-containment-failed`, `artifact-suffix-exhausted`, `artifact-write-failed`.
