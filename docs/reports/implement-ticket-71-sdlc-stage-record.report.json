@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "skill": "implement-ticket",
-  "skillVersion": "sha256:a383edfaf00e2d2e50ad2fc4fc2be2a865513ecdb5e7f1c000e0b3fa5e239949",
+  "skillVersion": "sha256:3d8dabf59cdd89aa27ce396e7a4a6c6bf2ff5f4293eff78e0b63c4c238ddf95c",
   "subject": "ticket #71",
   "outcome": "pass",
   "recommendation": "proceed",
@@ -19,35 +19,35 @@
     {
       "id": "tests-first",
       "status": "pass",
-      "evidence": "Added report field bullets and calibration policy text to all eight report-emitting stage skills plus a validate.test.ts regression test that runs auditRepo over the repository."
+      "evidence": "Added a validate.test.ts regression test running auditRepo over the repository, plus report field bullets and calibration policy wording ending in one authoritative contract per skill. Review round 5 fixes addressed stale skillVersion, review-change calibration qualification, nested check and finding shapes, and duplicated field lists."
     },
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "pnpm test passed 39 test files and 443 tests plus the ESLint rule test on code head 41366665b2226e0f17205df6d54d1c59bce29384."
+      "evidence": "pnpm test passed 39 test files and 443 tests plus the ESLint rule test on code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71."
     },
     {
       "id": "repo-checks",
       "status": "pass",
-      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, 39 test files and 443 tests, build, validate 17 skills, catalog check, and generated freshness on code head 41366665b2226e0f17205df6d54d1c59bce29384. node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exited 0 with ok true, 272 checks, 0 findings."
+      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, 39 test files and 443 tests, build, validate 17 skills, catalog check, and generated freshness on code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71. node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exited 0 with ok true, 272 checks, 0 findings."
     },
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "Implemented code head 41366665b2226e0f17205df6d54d1c59bce29384; the implement report commit is an evidence-only docs/reports/ delta."
+      "evidence": "Implemented code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71; the implement report commit is an evidence-only docs/reports/ delta."
     },
     {
       "id": "scope",
       "status": "pass",
-      "evidence": "Human authorized widening #71 after validation blocked on the pre-existing audit-skills findings; fixed report contracts in discover, write-plan, write-spec, implement-ticket, review-change, verify-change, release-change, and production-follow-up without changing report semantics or fields."
+      "evidence": "Human authorized widening #71 after validation blocked on the pre-existing audit-skills findings; report contracts in all eight report-emitting skills now pass audit-skills with field bullets, complete nested shapes, exact calibration wording, and no duplicate full field lists, without changing report semantics or schema fields."
     }
   ],
   "findings": [],
   "assumptions": [
     {
-      "text": "The report contract edits add explicit field bullets and calibration policy wording for fields already required by ReportSchema and the skills; no field values or report semantics changed.",
+      "text": "The report contract edits document fields already required by ReportSchema and the skills; no report schema fields or gate semantics changed.",
       "impact": "low",
-      "validation": "audit-skills exits 0 and all traceability, validate, and full check suites pass."
+      "validation": "audit-skills exits 0, traceability and validate tests pass, and all 443 tests pass."
     },
     {
       "text": "Runtime GitHub pagination, PR reads, CI permissions, and branch protection are covered by tests and local status/check behavior but not by a live CI pull request run.",
@@ -58,7 +58,7 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "All 39 test files and 443 tests pass, audit-skills exits 0 with 272 checks and 0 findings, and pnpm check passes on code head 41366665b2226e0f17205df6d54d1c59bce29384. Fresh review round 5 remains next.",
+    "basis": "All 39 test files and 443 tests pass, audit-skills exits 0 with 272 checks and 0 findings, and pnpm check passes on code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71. Fresh review round 6 remains next.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -68,8 +68,8 @@
   "metrics": {
     "implement.tests_failed_before": 0,
     "implement.tests_passed": 443,
-    "implement.files_changed": 9,
-    "implement.fix_round": 4,
+    "implement.files_changed": 8,
+    "implement.fix_round": 5,
     "implement.confidence": 94,
     "implement.audits_missing": 0
   }
