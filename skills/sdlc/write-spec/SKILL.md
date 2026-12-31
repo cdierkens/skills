@@ -134,6 +134,20 @@ Add `--approve-spec --approved-by <human>` only for the initial spec approval. K
 
 Write `docs/reports/write-spec-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "write-spec"`, `subject` as the spec path, `outcome`, `recommendation`, `checks` covering `plan-prerequisites`, `plan-checker`, `repo-grounding`, `code-touchpoints`, `test-cases`, `verification-commands`, and `no-design-decisions`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `spec.test_cases`, `spec.touchpoints`, `spec.confidence`, `spec.audits_missing`, and `spec.gaps`. Set `humanReview.required` true for spec approval, routed gaps, low confidence, missing audits, blocked checks, or high or critical findings.
 
+- `schemaVersion`: `1`
+- `skill`: `"write-spec"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: the spec path
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `plan-prerequisites`, `plan-checker`, `repo-grounding`, `code-touchpoints`, `test-cases`, `verification-commands`, and `no-design-decisions`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for spec approval, routed gaps, low confidence, missing audits, blocked checks, or high or critical findings
+- `metrics`: `spec.test_cases`, `spec.touchpoints`, `spec.confidence`, `spec.audits_missing`, and `spec.gaps`
+
 ## Unattended runs
 
 Never ask questions. Use the approved plan and repo evidence to write the spec draft, or write a blocked report naming the missing plan approval or plan gaps. Never make behavior or scope decisions, mark the spec active, edit code, or run implementation. If the spec draft is written, hand off to a fresh `challenge-artifact` run with the `spec` checklist and stop for human approval.

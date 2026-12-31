@@ -182,6 +182,20 @@ Keep readable ticket gate record updates. For a polled evidence-only local commi
 
 Write `docs/reports/write-plan-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "write-plan"`, `subject` as the plan path, `outcome`, `recommendation`, `checks` covering `ticket-prerequisites`, `repo-research`, `frontier-resolved`, `plan-structure`, `approach-tradeoffs`, and `glossary-adr-writes`, `findings`, `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `plan.slices`, `plan.questions`, `plan.rounds`, `plan.confidence`, `plan.audits_missing`, `plan.glossary_terms`, and `plan.adrs_written`. Set `humanReview.required` true for plan approval, low confidence, missing audits, blocked checks, blocking open questions, or high or critical findings.
 
+- `schemaVersion`: `1`
+- `skill`: `"write-plan"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: the plan path
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `ticket-prerequisites`, `repo-research`, `frontier-resolved`, `plan-structure`, `approach-tradeoffs`, and `glossary-adr-writes`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for plan approval, low confidence, missing audits, blocked checks, blocking open questions, or high or critical findings
+- `metrics`: `plan.slices`, `plan.questions`, `plan.rounds`, `plan.confidence`, `plan.audits_missing`, `plan.glossary_terms`, and `plan.adrs_written`
+
 ## Unattended runs
 
 Never ask questions. Use repo evidence to write the best draft plan you can, record assumptions and open questions, mark status `draft`, and stop with a blocked report for grilling decisions that need a human. Unattended mode may write the draft plan with open questions; it stays `draft`. Never write unconfirmed glossary terms or ADRs, mark the plan active, write the spec, or edit code. On a prerequisite-blocked run with no plan, write the blocked report only.

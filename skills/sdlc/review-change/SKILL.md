@@ -100,13 +100,18 @@ Multi-lens review with the judge is the diff-boundary adversarial check. Do not 
 
 Write `docs/reports/review-change-<subject-slug>-round-<n>.report.json` as a `ReportSchema` version 1 JSON object. Round `n` starts at one more than the highest existing round for this subject and never overwrites an earlier round. Include:
 
+- `schemaVersion`: `1`
 - `skill`: `"review-change"`
+- `skillVersion`: skill git SHA or content hash
 - `subject`: PR reference, branch, or artifact name (the report subject remains its branch or PR subject)
 - `outcome`: `pass`, `fail`, `partial`, or `blocked`
 - `recommendation`: `proceed`, `revise`, or `escalate`
 - `checks`: `head-match`, `lenses-run`, `judge`, `judge-rejections` naming each rejected finding with location, reason, and evidence, and one check per required review concern, with evidence
 - `findings`: judge-adjudicated accepted findings with final severity (`low`, `medium`, `high`, or `critical`), disposition in the summary, evidence, and location
-- `assumptions`, `openQuestions`, `uncertainty` with uncalibrated state unless documented calibration exists and basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence, and `humanReview`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with uncalibrated state unless documented calibration exists and basis naming the evidence tested, residual risks, every missing audit, and what would raise confidence in `basis`; include `probability` only when `calibrated`
+- `humanReview`: `{ required, reasons }`
 - `metrics`: include `review.round`, `review.lenses`, `review.findings_reported`, `review.findings_accepted`, `review.findings_rejected`, `review.confidence`, `review.audits_missing`, and `review.escalations`
 
 Map a clean passing review to `outcome: "pass"` and `recommendation: "proceed"`; findings that need a fix to `partial` or `fail` with `revise`; blocked, low confidence, missing audits, or cap to `escalate`. Set `humanReview.required` true for critical findings, low confidence, missing audits, blocked review, cap, or unresolved questions. When a human decision is needed, lead with a human decision overview using the Human decision overview section.

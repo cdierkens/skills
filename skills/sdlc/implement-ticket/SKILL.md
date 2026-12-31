@@ -53,7 +53,23 @@ The stop test before sending:
 
 ## Report
 
-Write `docs/reports/implement-ticket-<ticket-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "implement-ticket"`, `subject` containing the ticket reference such as `ticket #<n>`, `outcome`, `recommendation`, `checks` covering `spec-prerequisites`, `plan-and-spec-checkers`, `tests-first`, `tests-pass`, `repo-checks`, `head-match`, and `scope`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `implement.tests_failed_before`, `implement.tests_passed`, `implement.files_changed`, `implement.fix_round`, `implement.confidence`, and `implement.audits_missing`. The `head-match` check evidence contains the full code head commit SHA. The `spec-prerequisites` check evidence contains the current active spec path and its recorded artifact hash from status `artifacts.spec`. Use `outcome: "pass"` when every spec test passes and required checks are green, `"partial"` when some checks remain unverified, and `"blocked"` on missing active plan/spec, missing or failing checker confidence, dirty tree, failing baseline, or a spec gap. Set `humanReview.required` true for blocked results, failed checks, missing audits, low confidence, or unresolved spec gaps. Commit code and tests first, capture that full code head SHA, add report checks with that head and spec path/hash, then commit the implement report as an evidence-only delta and record:
+Write `docs/reports/implement-ticket-<ticket-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "implement-ticket"`, `subject` containing the ticket reference such as `ticket #<n>`, `outcome`, `recommendation`, `checks` covering `spec-prerequisites`, `plan-and-spec-checkers`, `tests-first`, `tests-pass`, `repo-checks`, `head-match`, and `scope`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `implement.tests_failed_before`, `implement.tests_passed`, `implement.files_changed`, `implement.fix_round`, `implement.confidence`, and `implement.audits_missing`.
+
+- `schemaVersion`: `1`
+- `skill`: `"implement-ticket"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: the ticket reference such as `ticket #<n>`
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `spec-prerequisites`, `plan-and-spec-checkers`, `tests-first`, `tests-pass`, `repo-checks`, `head-match`, and `scope`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for blocked results, failed checks, missing audits, low confidence, or unresolved spec gaps
+- `metrics`: `implement.tests_failed_before`, `implement.tests_passed`, `implement.files_changed`, `implement.fix_round`, `implement.confidence`, and `implement.audits_missing`
+
+The `head-match` check evidence contains the full code head commit SHA. The `spec-prerequisites` check evidence contains the current active spec path and its recorded artifact hash from status `artifacts.spec`. Use `outcome: "pass"` when every spec test passes and required checks are green, `"partial"` when some checks remain unverified, and `"blocked"` on missing active plan/spec, missing or failing checker confidence, dirty tree, failing baseline, or a spec gap. Set `humanReview.required` true for blocked results, failed checks, missing audits, low confidence, or unresolved spec gaps. Commit code and tests first, capture that full code head SHA, add report checks with that head and spec path/hash, then commit the implement report as an evidence-only delta and record:
 
 ```bash
 pnpm dev sdlc record --ticket <n> --stage implement --implement-report docs/reports/implement-ticket-<slug>.report.json --head <code-head-sha>

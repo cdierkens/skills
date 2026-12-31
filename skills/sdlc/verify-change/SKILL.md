@@ -62,6 +62,20 @@ Read worktree and state through `pnpm dev sdlc status --ticket <n> --json` and v
 
 Write `docs/reports/verify-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "verify-change"`, `subject` exact `ticket #<n>`, `outcome`, `recommendation`, `checks` including `head-match`, one `command-<name>` per required command, one `criterion-<n>` per acceptance criterion, and `manual-qa`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `verify.checks_run`, `verify.checks_failed`, `verify.criteria_total`, `verify.criteria_verified`, `verify.manual_qa_required`, `verify.confidence`, and `verify.audits_missing`. `head-match` evidence contains the validated full commit SHA captured before the report commit. The verify report `manual-qa` check and `outcome: "pass"` are the authoritative gate source; the ticket `## Manual QA` checklist stays human-facing and is not machine-parsed. `verify.manual_qa_required` may be greater than zero because it counts completed required steps.
 
+- `schemaVersion`: `1`
+- `skill`: `"verify-change"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: exact `ticket #<n>`
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `head-match`, one `command-<name>` per required command, one `criterion-<n>` per acceptance criterion, and `manual-qa`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for failed checks, manual QA, partial or blocked validation, missing evidence, missing audits, low confidence, or high or critical findings
+- `metrics`: `verify.checks_run`, `verify.checks_failed`, `verify.criteria_total`, `verify.criteria_verified`, `verify.manual_qa_required`, `verify.confidence`, and `verify.audits_missing`
+
 Only when the report meets gate pass criteria (outcome pass, recommendation proceed, confidence at or above 80, zero missing audits, every check pass, manual-qa pass) commit the verify report as an evidence-only local commit and record:
 
 ```bash

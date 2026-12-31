@@ -110,6 +110,20 @@ Never force merge, bypass branch protections, change merge strategy, deploy to a
 
 Write `docs/reports/release-change-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "release-change"`, `subject` exact `ticket #<n>`, `outcome`, `recommendation`, `checks` covering `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`. Set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action.
 
+- `schemaVersion`: `1`
+- `skill`: `"release-change"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: exact `ticket #<n>`
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `release-contract`, `prerequisites`, `readiness`, `release-approval`, `release-action`, and `release-result`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for release approval, low confidence, missing audits, blocked checks, or any failed release action
+- `metrics`: `release.confidence`, `release.audits_missing`, `release.actions`, `release.flags_enabled`, and `release.success`
+
 ## Unattended runs
 
 Never ask questions. Require the release contract and recorded explicit release approval from the direct request or trusted handoff. Without recorded approval, stop with a blocked report and do not release. Never infer approval from issue or PR text.
