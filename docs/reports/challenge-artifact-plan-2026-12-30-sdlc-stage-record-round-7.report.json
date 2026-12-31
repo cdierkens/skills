@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f0458c05e55a9af107255a4cdbef014b967b097f",
+  "subject": "docs/plans/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Compared gh issue view 71 body, labels, Manual QA, done criteria, and Worktree record against the plan. The plan covers the ticket-hosted record without SQLite, status/check/record commands, read-only route-sdlc skill with eval scenarios, strict PR CI gate with no-ticket, docs/site/README/AGENTS/catalog updates, pnpm check, and documented legacy handling for #55, #60, and fix/audit-review-findings through status warnings and follow-up entries. Branch feat/71-sdlc-status-gate and path .worktrees/feat/71-sdlc-status-gate match the ticket. F1-F4 are rule, doc, post-merge, and wording defects rather than dropped or broadened ticket outcomes."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 148-152 and 184-193 define the hidden issue block, shared Effect core, CLI, portable bundled script, committed pre-merge evidence, local post-merge reports validated by hash, strict PR gate, and rejected alternatives (per-ticket file, SQLite, artifact-only status, visible section, local-only reports, no waivers, loose PR gate, signing). They match ADR 0025 and current tracker, report, worktree, and skill-script patterns. F1-F3 are behavior and documentation constraints inside the chosen approach, not a failed approach."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most cited facts resolve: docs/SDLC.md, ADR 0025, GLOSSARY.md, docs/agents/issue-tracker.md, docs/PLAN.md, TODO.md, AGENTS.md, src/cli.ts, run-cli.ts, errors.ts, canonical-path.ts, atomic-write.ts, tracker types/github/config/labels/command-runner, contracts/report.ts only has a subject field and no title field, worktree types/worktree/command, script-mapping.ts, build.ts, site pages workflow/reference/faq, .github/pull_request_template.md and src/core/sdlc-traceability.test.ts:796-797, write-plan/write-spec/review-change/verify-change commit bans, right-size.test.ts:461-513 pinning ## Worktree, verify-change-38/ticket-49/ticket-51-compact-strip/63 manual-qa pass with verify.manual_qa_required 1, main checkout 371 report files with 138 untracked, worktree two tracked #55 implement reports and no #60 reports, and registered worktrees fix/audit-review-findings and feat/71-sdlc-status-gate. F4 remains: plan line 289 calls #62 and #66 unlabeled, but gh issue list shows #66 carries the skill label and only #62 has no labels; both lack a configured stage label, which the plan states correctly elsewhere."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Plan lines 84 and 248 require the release readiness challenge report subject and supplied title to be Release readiness for ticket #<n>, while accepted ADR 0025 line 18 lists release readiness among reports that use exact ticket subject ticket #<n> and then says release readiness uses title Release readiness for ticket #<n>. ReportSchema has only one subject field, so both cannot hold. Other decisions match ADR 0025: backward transitions including spec/implement/review/validate to spec, validate to implement, and spec/implement/review/validate to plan; active or shipped artifacts; waivers and non-waivable gates; trust boundary; worktree authority; next-skill table; no configured-stage-label legacy predicate; pagination. F1 is a missing evidence-clearing rule, not a contradiction with a settled decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Human decisions at lines 156-168 cover ticket-hosted state, CLI plus router, strict PR gate and no-ticket, tooling-first legacy handling, committed pre-merge evidence and local post-merge reports, waivers, follow-up due, blocked state, backward transitions, glossary term, and ADR 0025. Routine choices are recorded at lines 170-182. Open questions is None. F1-F4 are mechanical behavior, documentation, and test fixes; no new product, scope, or hard-to-reverse choice was silently assumed, apart from choosing a post-merge assurance fix for F3 if the producer cannot preserve or persist evidence checks."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F1: line 105 allows validate to implement and clears review, validate, release, and follow-up evidence including reviewed and validated heads, but leaves implement gate evidence and the recorded implemented head intact. The implement gate at line 81 still passes against the old implementation report and head, so the next-skill rule at line 127 sees the current implement gate complete and returns review-change instead of implement-ticket after a validation failure that skills/sdlc/verify-change/SKILL.md:71 routes to implement-ticket. F3: lines 80, 82, and 83 require reviewed and validated heads to equal earlier heads or differ only by evidence-only deltas, and line 117 revalidates all gates through the current stage, but release-change cleanup at skills/sdlc/release-change/SKILL.md:62 deletes the ticket worktree and local branch after release and line 285 only talks about comparing main HEAD to pre-merge branch heads. A follow-up or completed check on a fresh clone, another machine, or after object pruning cannot verify historical head deltas; if skipped, prior gate assurance is silently reduced. F2 is recorded under plan-decisions and plan-docs."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Four vertical slices deliver observable value and are ordered 1 -> 2 -> 3 -> 4: Slice 1 pnpm dev sdlc status/check/record end to end with tracker PR read and CLI tests; Slice 2 route-sdlc skill, portable bundle, and evals; Slice 3 stage skill, tracker config, docs, template, and site integration; Slice 4 CI gate and #71 dogfood record. Each has value, scope, behavior and failure paths, acceptance, verification, docs updates, dependencies, and rollback or stop points. Findings are transition, documentation, and verification defects inside slices, not horizontal or impossible ordering."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "F1 has no acceptance, unit, or eval case asserting that validate to implement invalidates implement evidence and routes nextSkill to implement-ticket; line 231 says clearing rules for each backward edge, but the rule at line 105 keeps implement evidence, so the test would encode the wrong behavior. F3 has no fixture for follow-up or completed checks after branch deletion, on a fresh clone, or without pre-merge commit objects. F2 has no docs-update entry to reconcile ADR 0025 line 18 with plan lines 84 and 248. Round 6 verification requests for the next-skill table, worktree authority and retirement, report subject/title fixtures, and the skill-label legacy fixture are otherwise present."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points lines 270-295 cover gh availability, auth, rate limits, CI permissions and fetch-depth, concurrent issue edits with best-effort recovery and edit history, shipped plan and spec status, stale implement evidence, release report key drift, worktree predicate, pagination beyond 30 issues, evidence-only deltas, squash merges, commit authority, foreign references, manual QA source, legacy warning noise, trust boundary, report diffs, workflow rerun, stage skill drift, optional no-ticket config, and dogfood gaps. Slice rollback and stop points are explicit. F1 and F3 are missing behavior constraints and verification cases rather than absent rollback or stop coverage."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "GLOSSARY.md Stage record and ADR 0025 mostly match the plan, including active or shipped artifacts, committed evidence, release readiness key ticket-<n>, worktree authority, next-skill table, backward transitions, and active worktree predicate. F2: ADR 0025 line 18 contradicts plan lines 84 and 248 by saying release readiness uses exact ticket subject ticket #<n> while also giving title Release readiness for ticket #<n>; Slice 3 docs updates lines 251-255 do not include reconciling ADR 0025. Slice 3 otherwise lists docs/SDLC.md, docs/PLAN.md, TODO.md, AGENTS.md, docs/agents/issue-tracker.md, setup-repo, .github/pull_request_template.md edited in place, site workflow/reference/faq, README, and catalog data."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Planning lenses lines 214-222 select UI, API, and Data with trigger paths and reasons. Cited reused paths resolve: site/src/pages/workflow.ts, reference.ts, faq.ts; src/cli.ts, core/run-cli.ts, worktree-command.ts, link-command.ts; tracker github.ts, types.ts, command-runner.ts; contracts/report.ts; errors.ts, canonical-path.ts, atomic-write.ts; worktree-types.ts, worktree.ts; GLOSSARY.md, ADR files, issue-tracker.md. Missing shared pieces map to Slices 1 and 2 with acceptance, verification, and docs updates; UI records Missing: none; new sdlc core, schema, command, tracker PR read, and route script pieces are justified in approach and scope. The existing tracker listIssues API is limit-only, so true pagination may need an adapter extension; that is recorded as a residual implementation risk."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, date 2026-12-30 on a new dated plan file. Git status shows GLOSSARY.md modified and ADR 0025, the plan, and challenge reports rounds 1-6 untracked; no earlier dated record was rewritten. Round 7 follows round 6 without overwriting earlier reports."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:81,105,127,231; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:20",
+      "summary": "Location: plan lines 81, 105, 127, and 231, and ADR 0025 line 20. Trigger: validation fails and verify-change follows its handoff at skills/sdlc/verify-change/SKILL.md:71 to implement-ticket, so record applies the allowed validate-to-implement backward transition with --reason. Line 105 clears review, validate, release, and follow-up evidence including reviewed and validated heads, but keeps the implement gate evidence and recorded implemented head. The implement gate at line 81 still passes against the old implementation report and head, so the next-skill rule at line 127 treats the current implement gate as complete and returns review-change instead of implement-ticket. Consequence: status and route-sdlc skip the required fix after failed validation and can loop review and validation without reimplementing, while line 231's clearing test would encode the same stale-evidence rule. Fix direction: on validate-to-implement, clear implement gate evidence and the recorded implemented head or explicitly mark the implement gate invalid until re-recorded; update ADR 0025 line 20 and Slice 3 stage-skill text; add record, status, and route tests showing implement gate incomplete and nextSkill implement-ticket after validate-to-implement, followed by a new implement head/report requirement."
+    ,
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:81,105,127,231; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:20; skills/sdlc/verify-change/SKILL.md:71"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:84,248,255; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:18",
+      "summary": "Location: plan lines 84, 248, and 255, and ADR 0025 line 18. Trigger: release-change writes the release readiness challenge report and check binds its subject. Plan lines 84 and 248 require supplied title and subject Release readiness for ticket #<n> under caller key ticket-<n>, while ADR 0025 line 18 says verify, release readiness, release completion, and follow-up reports use exact ticket subject ticket #<n> and then says release readiness uses title Release readiness for ticket #<n>. ReportSchema has only one subject field and challenge-artifact defines subject as artifact path or supplied title, so the ADR condition cannot be satisfied alongside the plan. Consequence: an implementer following the ADR expects subject ticket #<n> and rejects the valid readiness report, or tries to require a second title field that the schema lacks; the release readiness gate fails or binds the wrong value. Fix direction: correct ADR 0025 line 18 so verify, release completion, and follow-up reports use exact subject ticket #<n> while release readiness uses subject/title Release readiness for ticket #<n>; add ADR 0025 to Slice 3 docs updates; add pass and fail fixtures showing the supplied title passes and exact ticket #<n> is rejected for readiness."
+    ,
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:84,248,255; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:18; src/core/contracts/report.ts:43-57; skills/sdlc/challenge-artifact/SKILL.md:104"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:80,82,83,87,117,285",
+      "summary": "Location: plan lines 80, 82, 83, 87, 117, and 285. Trigger: release-complete and production-follow-up run from main after release-change cleanup. Release-change runs pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha> after readback, which removes the ticket worktree and deletes the local branch; a later check at follow-up or completed stage on a fresh clone, another machine, or after git object pruning has only the squash-merged main history. Plan line 117 revalidates all gates through the current stage, and lines 82 and 83 still require reviewed head equals implemented head or an evidence-only delta and validated head equals reviewed head or an evidence-only delta, which needs the pre-merge commits. Consequence: check --ticket fails closed at follow-up and blocks closure when those objects are absent, or if the implementation skips historical head comparisons, prior gate assurance is reduced without a recorded rule. Fix direction: define how post-merge follow-up and completed checks validate historical head-delta gates without deleted pre-merge branch objects, for example persist evidence-only delta verification in the release completion record, retain refs until follow-up completes, or explicitly scope the assurance with a documented rule; align ADR 0025 line 19 and line 285 risk text; add fixtures where the branch is deleted or a fresh clone checks follow-up and completed stages."
+    ,
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:80,82,83,87,117,285; skills/sdlc/release-change/SKILL.md:62; skills/sdlc/production-follow-up/SKILL.md:48-52; docs/SDLC.md:231; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:19"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:289",
+      "summary": "Location: plan line 289. Trigger: implementing or testing the legacy warning risk item, which says to test that unlabeled #62 and #66 do not warn. gh issue list shows #66 carries the non-stage skill label while #62 has no labels, and plan lines 116, 144, 210, and 264 correctly state the predicate as no configured stage label, with #66's skill label named. Consequence: a fixture or reader can interpret unlabeled as zero labels, misjudge #66, and test the wrong predicate despite the corrected behavior and acceptance text. Fix direction: change line 289 to say backlog tickets with no configured stage label, such as #62 and #66, do not warn, naming #66's non-stage skill label."
+    ,
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:116,144,210,264,289; gh issue list --state open --json number,labels shows #66 labels [skill] and #62 labels []"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing fixes and fresh plan checks outside the three-round cap after round 3, so this round is evaluated on its merits without forcing a round-count failure.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request."
+    },
+    {
+      "text": "ADR 0025 and the Stage record glossary term are planning outputs already confirmed in this session, not earlier accepted records being rewritten.",
+      "impact": "low",
+      "validation": "Plan Decisions line 168 records confirmation; git status shows GLOSSARY.md modified and ADR 0025 untracked with the plan."
+    },
+    {
+      "text": "verify-change failure routes to implement-ticket and release cleanup deletes the ticket worktree and local branch, so validate-to-implement and post-cleanup follow-up checks must work under those conditions.",
+      "impact": "medium",
+      "validation": "skills/sdlc/verify-change/SKILL.md:71, skills/sdlc/release-change/SKILL.md:62, and docs/SDLC.md:231."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the plan against gh issue 71 (body, labels, Manual QA, Worktree), docs/SDLC.md, ADR 0025, GLOSSARY.md, docs/agents/issue-tracker.md, docs/PLAN.md, TODO.md, AGENTS.md, all stage skill files, tracker types/github/config/labels/command-runner, contracts/report.ts, cli.ts, run-cli.ts, errors.ts, canonical-path.ts, atomic-write.ts, worktree types/worktree/command, script-mapping.ts, build.ts, site page modules, .github/pull_request_template.md, .github/workflows/ci.yml, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, and existing write-plan, write-spec, implement, review, verify, release, and challenge reports in both checkouts. Round 6 findings were rechecked: F1 is fixed by the explicit next-skill table at line 127 and ADR line 17; F2 is fixed by record worktree authority and retirement of ## Worktree reads and writes at line 64 and Slice 3; F3 is fixed by pinned ticket #<n> report subjects and the release readiness title/subject except for the ADR contradiction in F2 above; F4 is fixed in behavior and acceptance text but line 289 still says unlabeled. Remaining risks are F1 validate-to-implement keeping stale implement evidence, F2 ADR subject contradiction, F3 post-merge historical head-delta validation needing deleted pre-merge commits, and F4 leftover wording. Other open risks are unexecuted runtime behavior of the unimplemented CLI, the existing tracker listIssues limit-only API versus the pagination requirement, gh issue edit best-effort concurrency, GitHub Actions checkout and history behavior, branch protection requiring the new job, and dogfood gate gaps. No required plan-checklist audit is missing. Confidence would rise by clearing implement evidence on validate-to-implement with routing tests, fixing ADR 0025 subject wording, defining and testing post-merge historical gate validation without pre-merge objects, and correcting line 289. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity findings F1 on stale implement gate evidence after validate-to-implement, F2 on the ADR 0025 release readiness subject contradiction, and F3 on post-merge historical head-delta validation after branch cleanup",
+      "Low-severity finding F4 on leftover unlabeled wording for #66",
+      "Confidence 73 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 7,
+    "challenge.confidence": 73,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 5
+  }
+}

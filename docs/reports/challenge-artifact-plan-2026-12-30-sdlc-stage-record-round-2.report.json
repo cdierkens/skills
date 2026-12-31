@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f0458c05e55a9af107255a4cdbef014b967b097f",
+  "subject": "docs/plans/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Compared gh issue view 71, its done criteria, and the plan. The plan covers the durable ticket-hosted record, status/check/record CLI, route-sdlc skill with eval scenarios, PR CI gate, docs, site, README catalog, AGENTS pointers, pnpm check, and legacy handling for #55, #60, and the stale worktree through status warnings, documented follow-up checklist entries, and the non-goal. No dropped, contradicted, or broadened ticket outcome found."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach and tradeoffs in plan lines 137-141 and rejected alternatives at lines 171-180 match ADR 0025 and repo constraints: issue-hosted block, shared Effect core, CLI, portable bundled script, committed report evidence, strict PR gate, and no-ticket escape. The gh network and permissions tradeoff, offline pnpm check, and issue-permission trust boundary are stated. No approach defect independent of the findings remains."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "F1: plan line 81 requires verify.manual_qa_required metric 0 on a passing validate gate, but skills/sdlc/verify-change/SKILL.md:61-63 defines pass as no manual QA remaining and docs/reports/verify-change-38.report.json, verify-change-ticket-49.report.json, verify-change-ticket-51-compact-strip.report.json, and verify-change-63.report.json all have outcome pass, recommendation proceed, manual-qa check pass, confidence 88-94, audits 0, and verify.manual_qa_required 1. The gate condition has no supporting citation and contradicts the report corpus. Previously flagged citations were corrected: .github/pull_request_template.md is inventoried, docs/PLAN.md and TODO.md updates are listed, #55/#60 worktree evidence matches, and cited source paths resolve."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "F1: the validate gate rule contradicts the existing verify-change report contract at skills/sdlc/verify-change/SKILL.md:61-63 and passing reports where completed manual QA records verify.manual_qa_required 1; accepting it rejects valid evidence or forces reports to falsify the metric, and ADR 0025:16 wording needs reconciliation. F2: the head-binding decision ties reviewed and validated heads and head-match evidence to committed report files and PR headRefOid, which is self-contradictory because committing the reports changes HEAD. Previously open decisions for waivers, trust boundary, #55/#60 non-goal, backward transitions, and initial record are now recorded and match ADR 0025."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The decision log at plan lines 145-158 records human decisions for the ticket-hosted block, CLI and router, strict PR gate with no-ticket, tooling-first legacy handling, committed reports, waiver policy and limits, follow-up due timestamp, PR check scope, blocked state, backward transitions, glossary term, and ADR 0025. Open questions is None. Previous unresolved waiver and trust-boundary product decisions are resolved; remaining findings are contract and feasibility defects fixable without a new product tradeoff."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F1 makes the validate and PR gates fail valid passing reports with completed manual QA. F2: line 63 requires reports tracked and clean, lines 80-81 require head-match evidence to contain recorded reviewed and validated heads, and line 109 requires those heads to equal PR headRefOid; committing review and verify reports advances HEAD beyond the head their own evidence names, so the PR gate is unsatisfiable for normal committed evidence. F3: line 108 defaults check --ticket expected head to current git HEAD for stages implement and later, but release cleanup and production follow-up run from main after squash merge (docs/SDLC.md:231, release-change/SKILL.md:50-62), so recorded branch heads differ from main HEAD and check fails at release and follow-up unless undocumented --head is passed. F4: line 132 and line 257 imply readback detects concurrent issue body edits, but gh issue edit overwrites the body with no conditional write (src/core/tracker/github.ts:290-312), so a concurrent human edit is lost and readback sees the CLI body."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Four slices are vertical and consistently ordered. Slice 1 now delivers end-to-end pnpm dev sdlc CLI outcomes with tracker PR read and CLI dispatch, resolving the prior horizontal core-only slice finding. Slice 2 delivers route-sdlc skill and script, Slice 3 integrates stage skills, tracker config, docs, and template, and Slice 4 adds CI gate and #71 dogfood record with dependencies 1 -> 2 -> 3 -> 4, rollback or stop points, and value statements. The F2 gate design is a rule defect, not a missing slice."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "F1, F2, F3, and F4 lack the test cases and fixtures that would prove their behavior: Slice 1 acceptance lists generic gate pass/fail and head mismatches but no passing verify report with verify.manual_qa_required 1, no committed review or verify report commit after code, no post-merge main HEAD at release or follow-up, and no concurrent body edit between read and write. F5: Slice 3 scope says the PR template prompts Ticket: #<number> while line 235 says preserve References # compatibility tests and line 169 says update the pinned test; Slice 3 verification only runs pnpm check without naming the exact template assertion change. Slice 4 verification names workflow YAML tests without a path or command. Coverage for #55/#60 legacy warnings and #71 recording is otherwise concrete."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "F4: risk line 257 says concurrent edits could lose human text and names readback as mitigation, but readback cannot detect or recover a write that already clobbered a concurrent edit; GitHub issue edit has no conditional update. F2: risk line 258 only names regenerating existing reports if rules do not fit, not the circularity that committed report commits change the head the gate requires. F3: post-merge main HEAD mismatch at release and follow-up is not listed as a risk, limitation, or stop point."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "The Stage record term in GLOSSARY.md matches ADR 0025. Slice 3 docs updates cover docs/SDLC.md, docs/PLAN.md command surface, TODO.md decision log, AGENTS.md, docs/agents/issue-tracker.md, setup-repo, site workflow/reference/faq copy, README catalog, and the existing .github/pull_request_template.md edited in place. No missing current-state doc or accepted-doc contradiction beyond the template and test wording tracked under plan-verification."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "The plan includes ## Planning lenses with UI, API, and Data triggers and reasons. Cited reused paths resolve in the repo: src/cli.ts, src/core/run-cli.ts, src/core/worktree-command.ts, src/core/tracker/github.ts, types.ts, command-runner.ts, src/core/contracts/report.ts, errors.ts, canonical-path.ts, atomic-write.ts, worktree-types.ts, and the three site pages. Missing shared pieces map to Slices 1-3 with acceptance, verification, and docs updates; UI records Missing: none; new schema, command, and script pieces are justified in approach, decisions, and rejected alternatives. No uncited reuse or unjustified new shared primitive found."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on a new dated plan file. git status shows only GLOSSARY.md modified with the Stage record term and ADR 0025 and the plan untracked; no earlier dated record was rewritten. This round 2 report follows the round 1 report without overwriting it."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:81,72",
+      "summary": "Location: docs/plans/2026-12-30-sdlc-stage-record.md:81 and common report rules at line 72. Trigger: a ticket has a passing verify-change report where manual QA was required and completed, as in verify-change-63, verify-change-38, verify-change-ticket-49, and verify-change-ticket-51-compact-strip, all with manual-qa check pass, outcome pass, recommendation proceed, confidence 88-94, zero missing audits, and verify.manual_qa_required 1. Consequence: the validate gate and strict PR gate require verify.manual_qa_required 0, so they reject valid passing validation evidence and block release for any ticket that required manual QA, or force the metric to be falsified. Fix direction: require the manual-qa check to be pass with no unresolved manual QA (verify outcome pass and recommendation proceed), treat verify.manual_qa_required as the count of required QA steps rather than a zero requirement, reconcile ADR 0025:16 wording, and add pass and fail tests using a report with metric 1 and a passing manual-qa check.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:72,81; skills/sdlc/verify-change/SKILL.md:61,63; docs/reports/verify-change-63.report.json:75-78,87,113-120; docs/reports/verify-change-38.report.json; docs/reports/verify-change-ticket-49.report.json; docs/reports/verify-change-ticket-51-compact-strip.report.json; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:16"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:63,80-81,108-109",
+      "summary": "Location: docs/plans/2026-12-30-sdlc-stage-record.md:63,80-81,108-109. Trigger: a compliant branch commits the review-change and verify-change report files at the tracked paths required by line 63; each report names the code head reviewed or validated in its head-match evidence, then the commit that adds the report advances git HEAD and therefore the PR headRefOid. Consequence: lines 80-81 require recorded reviewed and validated heads to appear in the report head-match evidence and agree with implemented and reviewed heads, while line 109 requires reviewed and validated heads equal PR headRefOid; the report commit necessarily differs from the head in its own head-match evidence, so the strict PR gate is unsatisfiable for normal committed evidence unless heads are recorded falsely or reports stay untracked, contradicting line 63. Fix direction: separate the code head from the evidence commit head, for example bind review and verify evidence to the code head and let check --pr accept a PR head whose diff from recorded heads touches only allowed evidence report paths, or record an explicit evidence head and define the allowed evidence-only delta; update ADR 0025:15,19 and add fixtures where a report commit follows the reviewed and validated code commit.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:63,80-81,108-109; docs/reports/verify-change-63.report.json:10-12 (validation HEAD eb7f3cf differs from reviewed code commit 0064b7b only by the review report); docs/reports/review-change-planning-lenses-round-1.report.json:9-12 stores the reviewed head in free-text head-match evidence; src/core/contracts/report.ts:43-57 has no separate code-head or evidence-head field; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:15,19"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:82-84,108",
+      "summary": "Location: docs/plans/2026-12-30-sdlc-stage-record.md:82-84,108. Trigger: release completion and production follow-up run from the main checkout after the PR is squash merged, per docs/SDLC.md:231 and release-change/SKILL.md:50-62; the merge creates a new main HEAD while recorded implemented, reviewed, and validated heads remain pre-merge branch commits. Consequence: check --ticket defaults expected head to current git HEAD and line 108 requires recorded heads present for implement and later stages to equal it, so check --ticket fails head equality during release completion and follow-up on main unless the operator knows to pass an undocumented --head value, producing false violations for the release and follow-up gates. Fix direction: define per-stage expected-head rules after merge, such as exempting recorded pre-merge heads at release completion and follow-up or comparing against a recorded release or merge SHA or requiring an explicit documented --head, and add tests where main HEAD is a squash merge commit at release and follow-up stages.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:82-84,108; docs/SDLC.md:227,231; skills/sdlc/release-change/SKILL.md:50-62; skills/sdlc/production-follow-up/SKILL.md:48-52; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:17"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:60,132,257",
+      "summary": "Location: docs/plans/2026-12-30-sdlc-stage-record.md:60,132,257. Trigger: a human edits the ticket body after the CLI reads the issue and before its gh issue edit write completes. Consequence: src/core/tracker/github.ts:290-312 sends gh issue edit --body-file and then getIssue with no conditional update or compare-and-swap, so the CLI overwrites the concurrent human edit and the post-write readback succeeds against the CLI body; the plan claim that readback detects a changed body when possible and its risk mitigation understate silent loss of human ticket text despite preserving bytes outside the block. Fix direction: state that concurrent edit detection is best effort and name GitHub issue edit history as recovery, re-read and compare immediately before write, avoid claiming readback detects a pre-write race, consider comparing issue updatedAt or stopping on a changed body, add a test with a changed body between read and write, and update the risk text.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:60,132,257; src/core/tracker/github.ts:290-312; docs/agents/issue-tracker.md:85"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:169,235-236",
+      "summary": "Location: docs/plans/2026-12-30-sdlc-stage-record.md:169,235-236. Trigger: Slice 3 updates .github/pull_request_template.md and its pinned traceability test. Consequence: line 169 says update the existing template to prompt Ticket: #<number> and update its pinned test, while line 235 says preserve References # compatibility tests and src/core/sdlc-traceability.test.ts:796-797 requires the template to contain References # and not Closes #; an implementer cannot both replace the placeholder and preserve an assertion that it exists, so the plan sends conflicting instructions for template and test. Fix direction: specify the exact template content and exact assertion change, for example keep a References # line while adding Ticket: #<number>, or replace References # and update the assertion to a ticket reference pattern while keeping the no-Closes check, and align Slice 3 scope, behavior, acceptance, and verification.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:169,235-236; .github/pull_request_template.md:9-11; src/core/sdlc-traceability.test.ts:796-797"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Existing passing verify-change reports with verify.manual_qa_required 1 represent completed manual QA and are valid gate evidence under verify-change SKILL.md:61-63.",
+      "impact": "high",
+      "validation": "Confirmed by verify-change-38, verify-change-ticket-49, verify-change-ticket-51-compact-strip, and verify-change-63 all having outcome pass with manual-qa check pass. If the plan intends metric 0 to mean unresolved QA, the metric contract and existing reports need an explicit migration."
+    },
+    {
+      "text": "Report files for a PR are committed to the same branch before the PR gate runs, so any report commit moves PR headRefOid; no external evidence store is assumed because line 63 requires tracked committed files.",
+      "impact": "high",
+      "validation": "Confirmed by tracked report history and the verify-change-63 head-match note. Resolve the head-binding model with a fixture that commits a report after the reviewed code commit."
+    },
+    {
+      "text": "Release completion and production follow-up run from main after squash merge, so current git HEAD differs from the pre-merge reviewed and validated branch SHAs.",
+      "impact": "medium",
+      "validation": "Confirmed by docs/SDLC.md:231 and the release-change and production-follow-up worktree cleanup sections. Define expected head behavior per post-merge stage."
+    },
+    {
+      "text": "Concurrent GitHub issue edits are possible for anyone with issue write permission and the CLI has no conditional update.",
+      "impact": "medium",
+      "validation": "Confirmed by src/core/tracker/github.ts updateIssue. Add a test with a body change between read and write and document recovery through edit history."
+    }
+  ],
+  "openQuestions": [
+    "How should committed report evidence bind to the code head and PR head: allow an evidence-only commit delta, or record separate code and evidence heads and update ADR 0025?",
+    "What head should check --ticket compare at release completion and follow-up after a squash merge on main: release or merge SHA, recorded validated head, or an explicit flag?",
+    "Should the validate gate require only manual-qa check pass with no unresolved QA and drop verify.manual_qa_required == 0, and how should ADR 0025:16 wording be updated?",
+    "Should the PR template keep References # alongside Ticket: #<number>, or replace it and update the pinned traceability test?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Tested the plan against gh issue 71, docs/SDLC.md, ADR 0025, GLOSSARY.md, docs/agents/issue-tracker.md, docs/PLAN.md, TODO.md, AGENTS.md, the write-plan, write-spec, implement-ticket, review-change, verify-change, release-change, and production-follow-up skills, tracker config, labels, and github adapter sources, contracts/report.ts, worktree sources, site pages, tests, CI workflow, PR template, and the report corpus in both checkouts. Previous round findings F2 waiver scope, F4 #55/#60 evidence, F5 initial record, F6 horizontal slice, F7 docs and template inventory, F8 --head semantics, and F9 trust boundary are resolved in this revision. Remaining high risks: the validate gate rejects existing passing verify reports with completed manual QA because verify.manual_qa_required is 1, and committed report commits make the PR head and head-match binding circular. Additional risks: post-merge main HEAD breaks check --ticket at release and follow-up, concurrent issue edit readback cannot detect a write clobbering, and PR template wording conflicts with its pinned test. No required plan-checklist audits are missing. Runtime behavior of the unimplemented CLI, GitHub concurrent edit behavior, and CI branch protection were not executed. Confidence would rise by fixing the manual QA rule and head model, defining post-merge head behavior, correcting concurrency recovery text, resolving the template test wording, and adding fixtures for each. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity findings F1 and F2",
+      "Unresolved head-binding and manual QA contract questions",
+      "Confidence 64 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 64,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 5
+  }
+}

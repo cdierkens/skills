@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f0458c05e55a9af107255a4cdbef014b967b097f",
+  "subject": "docs/plans/2026-12-30-sdlc-stage-record.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Compared the plan with gh issue view 71, its done criteria, and plan scope and Slice 4. The plan covers the durable ticket-hosted record, status/check/record CLI, read-only route-sdlc skill and evals, strict PR CI gate with no-ticket, docs/site/README/AGENTS updates, pnpm check, and documented legacy handling for #55, #60, and fix/audit-review-findings through status warnings and follow-up checklist entries. No dropped, contradicted, or broadened ticket outcome found."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 139-143 and 145-182 state the issue-hosted hidden block, shared Effect core, CLI, portable bundled script, committed report evidence, strict PR gate, and rejected alternatives (per-ticket file, SQLite, artifact-only status, visible section, local-only reports, no waivers, loose PR gate, signing). They match ADR 0025 and repo tracker, report, and worktree patterns. Remaining defects are execution constraints, not the chosen approach."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Prior citations fixed: .github/pull_request_template.md and src/core/sdlc-traceability.test.ts:796-797 match plan lines 169 and 237; docs/PLAN.md command surface and TODO.md decision log updates are listed; verify-change-38, verify-change-ticket-49, verify-change-ticket-51-compact-strip, and verify-change-63 are tracked and have manual-qa pass with verify.manual_qa_required 1; main has 371 report files with 138 untracked; worktree has two tracked #55 implement reports and no #60 reports. Unsupported claims remain: plan line 195 says 52 reports carry a round-cap reason, but main has 22 files matching round-cap, 19 matching challenge-round-cap, 18 matching fix-loop-cap, and 54 with cap in humanReview.reasons. Plan lines 126 and 171 say owner/repo#N references resolve to an issue, but TrackerAdapter.getIssue takes only an issue number in the current repo (src/core/tracker/types.ts:64-66) and plan line 40 forbids provider contract changes beyond PR read and no-ticket."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Settled decisions at lines 147-171 and ADR 0025 alignment otherwise hold. F4: the non-goal at line 40 keeps the issue tracker provider contract unchanged beyond PR read and no-ticket, while lines 126 and 171 require resolving owner/repo#N references that TrackerAdapter.getIssue cannot resolve (src/core/tracker/types.ts:47-75). F3: the plan requires tracked clean reports before recording but hides who commits them despite existing no-commit rules in review-change (line 8), write-spec (line 145), and verify-change (line 94)."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Waiver scope, trust boundary, #55/#60 scope, backward fix loops, follow-up due, blocked state, and PR gate policy are recorded as human decisions at lines 147-159 and match ADR 0025. Open questions is None. No new product, scope, behavior, or hard-to-reverse decision is hidden; remaining issues are mechanical constraints that need plan or spec fixes or confirmation."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F1: release completion gate at line 84 is validated at stage release, while line 86 sets expected head to current git HEAD for release and exempts only follow-up and completed stages; a squash merge changes main HEAD after the release action, so recording or checking release completion from main fails the head and delta rule. F2: line 125 adds the PR gate to a workflow whose actions/checkout@v7 has default fetch-depth 1, so headRefOid and recorded stage commits are absent locally and git evidence and delta checks cannot run. F3: lines 63 and 237 require tracked clean reports before recording, but review-change line 8, write-spec line 145, and verify-change line 94 forbid commits. F4: owner/repo#N resolution exceeds tracker getIssue. F5: line 82 conditions validate on no open manual QA item without defining whether check reads ticket Manual QA checkboxes or only report outcome. F6: legacy warning scope includes unlabeled backlog issues #62 and #66 which per docs/SDLC.md:37 and plan line 67 should have no record."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Four vertical slices deliver observable value and are ordered 1 -> 2 -> 3 -> 4: Slice 1 pnpm dev sdlc CLI end to end with tracker PR read and tests; Slice 2 route-sdlc skill and portable bundle; Slice 3 stage skill, tracker, docs, and template integration; Slice 4 CI gate and #71 dogfood record. Each has scope, failure paths, acceptance, verification, docs updates, dependencies, and rollback or stop. Missing checkout depth, commit authority, and head rules are rule and verification gaps, not horizontal or impossibly ordered slices."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 acceptance at line 216 covers many gate cases including post-merge follow-up ancestry and verify.manual_qa_required 1, but has no case for release completion recorded or checked from main after a squash merge (F1), no fixture for workflow checkout depth or PR head object availability (F2), no case where a stage skill must commit its report or artifact to satisfy tracked clean evidence (F3), and no cross-repo reference case (F4). Slice 3 and 4 verification names pnpm check and workflow YAML tests but no assertion for checkout fetch-depth or for a legacy warning predicate excluding backlog issues (F6). The manual QA open-item source has no test (F5)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risk section lines 255-267 acknowledges gh failures, branch protection, concurrent issue edits with corrected readback wording, report binding, evidence-only path rules, large report diffs, workflow rerun, stage skill drift, no-ticket config, and dogfood gaps. Missing or understated: release completion post-merge head mismatch and recovery (F1); CI checkout history or fetch-depth failure (F2); conflict between committed evidence and stage skill no-commit rules (F3); cross-repo reference rejection (F4); legacy warning noise for backlog tickets (F6). The section lacks stop points or mitigation for these, though slice rollbacks exist."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "GLOSSARY.md Stage record and ADR 0025 match the plan. Slice 3 docs updates cover docs/SDLC.md, docs/PLAN.md command surface, TODO.md decision log, AGENTS.md, docs/agents/issue-tracker.md, setup-repo, .github/pull_request_template.md edited in place, site workflow/reference/faq, README catalog, and site generated data. No missing current-state doc or accepted-doc contradiction beyond ADR alignment needed if F1 or F4 fixes change gate rules."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Planning lenses at lines 197-207 select UI, API, and Data with triggers and cited reused paths that resolve: site/src/pages/workflow.ts, reference.ts, faq.ts; src/cli.ts; src/core/run-cli.ts; worktree-command.ts; tracker github.ts, types.ts, command-runner.ts; contracts/report.ts; errors.ts; canonical-path.ts; atomic-write.ts; worktree-types.ts; GLOSSARY.md; ADR files; issue-tracker.md. Missing shared pieces map to Slices 1-3 with acceptance, verification, and docs updates; UI records Missing: none; new sdlc core, command, schema, and script pieces are justified in approach and scope. No uncited reuse or unjustified shared primitive."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status draft, and date 2026-12-30 on a new dated plan file. git status shows GLOSSARY.md modified, ADR 0025, the plan, and round 1 and 2 challenge reports untracked; no earlier dated record was rewritten. Round 3 report follows round 2 without overwriting earlier rounds."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:84,86,110",
+      "summary": "Location: lines 84, 86, and 110. Trigger: release-change merges the PR with squash, then records release completion or an operator runs check --ticket at stage release from the main checkout as required by docs/SDLC.md:231 and release-change/SKILL.md:58-62; line 86 sets expected head to current git HEAD for release and exempts only follow-up and completed stages. Consequence: the recorded validated head is a pre-merge branch commit while main HEAD is the squash merge commit, which does not descend from the branch head; the head and delta rule fails the release completion gate and blocks the transition to follow-up or forces an undocumented --head value, leaving round 2 F3 partly unresolved. Fix direction: define post-merge expected-head behavior for release completion explicitly, for example use release commit ancestry once the release commit is recorded or document an allowed pre-merge head override, update ADR 0025:16, and add a fixture where release completion is recorded and checked from main after a squash merge.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:84,86,99,110; docs/SDLC.md:227,231; skills/sdlc/release-change/SKILL.md:58-62,87-91; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:16"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:125,247-250",
+      "summary": "Location: line 125 and Slice 4 lines 247-250. Trigger: CI runs the new sdlc step on pull_request using the existing actions/checkout@v7 with default fetch-depth 1; checkout gets only the merge commit ref and does not fetch PR headRefOid or recorded stage commits. Consequence: check --pr cannot resolve recorded heads or headRefOid in local git to verify evidence tracked at PR head, hashes, or evidence-only deltas, so the gate fails closed on every PR or validates the wrong tree. Fix direction: specify checkout fetch-depth 0 or explicit fetch of the PR head and recorded stage commits before the gate step, add a workflow test asserting the checkout depth or fetch commands, and note the history requirement in Slice 4 verification and risks.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:125,247-250; .github/workflows/ci.yml:12-19; plan lines 63,79,110-111"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:63,112,236-237",
+      "summary": "Location: lines 63, 112, and 237, and Slice 3 scope line 236. Trigger: a review-change, verify-change, or write-spec session writes its report under docs/reports and then runs sdlc record; the CLI requires every evidence file tracked and clean, but those skills currently forbid creating commits. Consequence: the report is untracked or modified, record fails closed, and an implementer must either violate the skill instructions or invent an unplanned commit step, so normal stage handoffs cannot proceed. Fix direction: record who commits each stage artifact (allow the owning skill to commit only its docs/reports artifact, or add an explicit commit step before record) and update the no-commit rules in review-change, write-spec, and verify-change plus traceability tests and Slice 3 verification.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:63,112,236-237; skills/sdlc/review-change/SKILL.md:8,47,93; skills/sdlc/write-spec/SKILL.md:145; skills/sdlc/verify-change/SKILL.md:48,94; skills/sdlc/implement-ticket/SKILL.md:51,76"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:40,126,171",
+      "summary": "Location: lines 40, 126, and 171. Trigger: a PR body or title references another repo as owner/repo#N. Consequence: the plan says the parser resolves each reference to an issue, but TrackerAdapter.getIssue takes only an issue number in the current repo and the non-goal at line 40 forbids provider contract changes beyond the PR read and no-ticket, so the reference cannot be resolved or the implementation expands the adapter beyond scope; a foreign issue also cannot host this repo's stage record. Fix direction: state that only current-repo refs are accepted, or explicitly extend the adapter contract for qualified lookups, and make foreign repo refs fail with remediation; align docs/agents/issue-tracker.md:94 and add tests.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:40,126,171; src/core/tracker/types.ts:47-75; src/core/tracker/github.ts:202-228; docs/agents/issue-tracker.md:94"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:82,216",
+      "summary": "Location: lines 82 and 216. Trigger: a passing verify-change report has manual-qa status pass while the ticket Manual QA checklist still has unchecked items, as on issue #71, or check evaluates the validate gate without reading ticket checkboxes. Consequence: line 82 requires no open manual QA item but the plan never defines whether that means the report manual-qa check outcome or the ticket ## Manual QA checklist, so one implementation can accept release with unchecked QA while another rejects it, and no acceptance test covers the distinction. Fix direction: define the evidence source for open manual QA items, such as requiring both verify outcome pass and no unchecked ticket Manual QA boxes or explicitly relying on the report and documenting that choice, then add pass and fail tests with an unchecked item and with verify.manual_qa_required 1.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:82,72,193,216; skills/sdlc/verify-change/SKILL.md:56,63; skills/sdlc/release-change/SKILL.md:52; gh issue view 71 shows three unchecked Manual QA items; docs/reports/verify-change-63.report.json"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:32,67,109,249",
+      "summary": "Location: lines 32, 67, 109, and 249. Trigger: status --all scans all open issues without records, including open backlog issues #62 and #66 that have no stage label. Consequence: per docs/SDLC.md:37 and plan line 67 backlog tickets should have no record until pulled into planning, so warning on them conflicts with expected backlog state unless a legacy predicate is defined, while acceptance says to warn on other unrecorded tickets; output and tests can disagree. Fix direction: define legacy warning selection, for example open issues with a stage label or existing artifacts only, exclude unlabeled backlog issues, update acceptance, and add tests for backlog, stage-labeled legacy, and recorded tickets.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:32,67,109,249; docs/SDLC.md:37,217; gh issue list --state open shows #62 and #66 without stage labels and #55/#60 with stage:follow-up; gh issue view 71 shows stage:plan"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:195",
+      "summary": "Location: line 195. Trigger: verifying the repo fact that 52 reports carry a round-cap reason in the main checkout. Consequence: the stated count does not reproduce against the 371 report files, so the evidence basis for tooling-first and legacy handling is inaccurate and future readers cannot resolve the number. Fix direction: replace it with the exact reproducible query and count, or drop the unneeded figure.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:195; in main checkout find docs/reports -name '*.report.json' gives 371 and untracked gives 138; grep counts are round-cap 22, challenge-round-cap 19, fix-loop-cap 18, round cap 56, and humanReview reasons matching cap 54"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Release completion and release cleanup run from the main checkout after merge, as docs/SDLC.md:231 and release-change/SKILL.md:58-62 state. If the intended path records release completion from the pre-merge ticket worktree, the plan needs to say so explicitly.",
+      "impact": "high",
+      "validation": "Confirmed by docs/SDLC.md:227,231 and skills/sdlc/release-change/SKILL.md:58-62; reconcile with plan lines 84,86,99,110 and add a squash-merge release completion fixture."
+    },
+    {
+      "text": "The existing CI workflow keeps default actions/checkout behavior unless Slice 4 changes it; PR gate checks that need historical commits must fetch them.",
+      "impact": "high",
+      "validation": "Confirmed by .github/workflows/ci.yml:12-19 having actions/checkout@v7 with no fetch-depth; specify and test the fetch strategy for check --pr."
+    },
+    {
+      "text": "Stage skills other than implement-ticket do not commit today; Slice 3 must explicitly change or work around those instructions for report evidence to become tracked and clean.",
+      "impact": "medium",
+      "validation": "Confirmed by skills/sdlc/review-change/SKILL.md:8, write-spec/SKILL.md:145, verify-change/SKILL.md:94, and implement-ticket/SKILL.md:51,76; resolve commit authority in the plan or spec."
+    }
+  ],
+  "openQuestions": [
+    "After a squash merge, should release completion be validated with release commit ancestry like follow-up and completed stages, or should the operator record from the pre-merge branch checkout with an explicit --head? ADR 0025 must be updated to match.",
+    "Should check --pr accept owner/repo#N references to other repos, or accept only current-repo references and reject foreign repo refs with remediation?",
+    "Where does the validate gate read open manual QA items: the ticket ## Manual QA checklist, the verify report manual-qa check outcome, or both?",
+    "Should status --all warn on backlog issues without stage labels, or only open issues carrying a stage label or existing artifacts?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Tested the plan against gh issue 71, docs/SDLC.md, ADR 0025, GLOSSARY.md, docs/agents/issue-tracker.md, docs/PLAN.md, TODO.md, AGENTS.md, the SDLC stage skills, tracker config, labels, and github adapter sources, contracts/report.ts, cli.ts, run-cli.ts, worktree types and command sources, script mapping and build sources, site pages, traceability tests, CI workflow, PR template, package.json, and the report corpus in both checkouts. Re-checked prior round fixes: the manual QA metric rule now matches passing verify reports with verify.manual_qa_required 1; committed-report head circularity is resolved by evidence-only delta rules; follow-up and completed ancestry was added; concurrent edit text matches GitHub issue edit behavior; the PR template and traceability assertion change is specified. Remaining high risks: release completion still compares current main HEAD after squash merge; the CI checkout has fetch-depth 1 and lacks PR head and recorded stage commits; stage skills forbid committing required report evidence; qualified PR references exceed the tracker adapter contract; the manual QA source and legacy warning predicate are undefined. No required plan-checklist audit is missing. Runtime behavior of the unimplemented CLI, GitHub Actions checkout behavior, and branch protection were not executed. Confidence would rise by defining post-merge release expected head, checkout fetch strategy, report commit authority, ref scope, manual QA source, and legacy warning predicate, each with fixtures. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Third consecutive revise round hits the 3-round cap",
+      "challenge-round-cap",
+      "High-severity findings F1 and F2",
+      "Confidence 62 is below the repo threshold 80",
+      "Open release-completion head, CI checkout history, report commit authority, and ticket reference scope questions"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 62,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 5
+  }
+}

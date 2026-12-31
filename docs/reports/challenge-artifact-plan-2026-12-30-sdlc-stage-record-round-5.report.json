@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f0458c05e55a9af107255a4cdbef014b967b097f",
+  "subject": "docs/plans/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Compared gh issue view 71, its done criteria, and the plan. The plan covers the ticket-hosted record without SQLite, status/check/record commands, read-only route-sdlc skill and eval scenarios, strict PR CI gate with no-ticket, docs/site/README/AGENTS/catalog updates, pnpm check, and documented legacy paths for #55, #60, and fix/audit-review-findings through status warnings and follow-up checklist entries. Branch feat/71-sdlc-status-gate and .worktrees/feat/71-sdlc-status-gate match the ticket worktree. No dropped, contradicted, or broadened ticket outcome found."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 148-151 and 182-191 state the hidden issue block, shared Effect core, CLI, portable bundled script, committed pre-merge evidence, local post-merge reports, strict PR gate, and rejected alternatives (per-ticket file, SQLite, artifact-only status, visible section, local-only reports, no waivers, loose PR gate, signing). They match ADR 0025 and existing tracker, report, worktree, and skill-script patterns. The remaining gap is a transition and verification rule defect, not the chosen approach."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Tested cited repo claims: gh issue 71 body, labels, and worktree; docs/SDLC.md; ADR 0025; GLOSSARY.md Stage record; docs/agents/issue-tracker.md; .github/workflows/ci.yml actions/checkout@v7 with no fetch-depth or permissions block; src/cli.ts, run-cli.ts, errors.ts, canonical-path.ts, atomic-write.ts; tracker types, github, config, and labels; contracts/report.ts; worktree types, worktree.ts, and worktree-command.ts; script-mapping.ts and build.ts; site pages workflow.ts, reference.ts, faq.ts plus app.ts/styles.css; .github/pull_request_template.md and src/core/sdlc-traceability.test.ts:796-797; write-plan/write-spec/review-change/verify-change commit text; verify-change-38, verify-change-ticket-49, verify-change-ticket-51-compact-strip, and verify-change-63 manual-qa pass with verify.manual_qa_required 1; main checkout 371 report JSON files with 138 untracked; worktree two tracked #55 implement reports and no #60 reports; open #62 and #66 have no stage labels; worktrees fix/audit-review-findings and feat/71-sdlc-status-gate registered. All material cited facts resolve; prior unsupported 52 count claim remains gone."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "F1: plan line 104 and ADR 0025 line 18 reject all backward edges except review->spec, validate->spec, validate->implement, review->plan, and validate->plan, contradicting the documented gap routes in skills/sdlc/write-spec/SKILL.md:44,52 (spec to plan) and skills/sdlc/implement-ticket/SKILL.md:43,56 (implement to spec or plan), which set stage:plan, stage:spec, or stage:implement through the stage record. The plan does not record changing those skill routes to stop blocked instead."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The Decisions section lines 154-180 records human choices for ticket-hosted state, CLI and router, strict PR gate and no-ticket, tooling-first legacy handling, committed evidence, waiver scope and limits, future follow-up due, blocked state, backward transitions, glossary term, and ADR 0025. Open questions is None. F1 is a missing recovery path against existing skill instructions rather than a new hidden product choice; the fix may need a human call on allowed backward edges, recorded in open questions."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F1: line 104 and acceptance line 228 leave spec->plan, implement->spec, and implement->plan transitions rejected while write-spec:52, write-spec:44, implement-ticket:43, implement-ticket:56, and write-plan:63 require routing such gaps and changing stage labels. F2's active-record predicate is now defined at line 115, but the completed-record and closed-issue warning paths are untested under line 228. F3's no-ticket behavior says optional for old configs but created by setup-repo sync without defining the optional sync path."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Four vertical slices deliver observable value and are ordered 1 -> 2 -> 3 -> 4: Slice 1 pnpm dev sdlc end to end with tracker PR read and CLI tests; Slice 2 route-sdlc skill and portable bundle; Slice 3 stage skill, tracker, docs, and template integration; Slice 4 CI gate and #71 dogfood record. Each has value, scope, behavior and failure paths, acceptance, verification, docs updates, dependencies, and rollback or stop. The findings are transition and verification defects, not horizontal or impossible slices."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Round 4 findings for shipped status, stale implement reports, validate-to-spec ADR alignment, pagination, and worktree predicate are mostly fixed in acceptance, but F2 lacks completed-record and closed-issue worktree warning tests, F3 lacks default/old-config/setup-repo no-ticket tests and names no tracker or setup-repo test files in Slice 3 verification, and F4 lacks an explicit wrong-key release readiness report rejection fixture. F1 also requires updating line 228's rejected-other-edges assertion once new edges are allowed."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points lines 268-289 cover gh availability, auth, rate limits, CI permissions and fetch-depth, concurrent issue edits with best-effort recovery and edit history, shipped plan and spec status, stale implement evidence, release report key drift, worktree predicate, pagination beyond 30 issues, evidence-only commit deltas, squash merges, commit authority, foreign references, manual QA source, legacy warning noise, trust boundary, report diffs, workflow rerun, stage skill drift, optional no-ticket config, and dogfood gaps. Slice rollback and stop points are explicit. F1's missing recovery edges are a behavior-path defect not covered by rollback text."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "GLOSSARY.md Stage record and ADR 0025 match the plan's current rules, including active or shipped artifacts, committed evidence, release readiness key ticket-<n>, pagination, and active worktree predicate. Slice 3 docs updates cover docs/SDLC.md, docs/PLAN.md command surface, TODO.md decision log, AGENTS.md, docs/agents/issue-tracker.md, setup-repo, docs/agents/release.md if needed, .github/pull_request_template.md edited in place, site workflow/reference/faq, README catalog, and site generated data. F1 fix must also update ADR 0025 line 18 and the transition table."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Planning lenses lines 208-219 select UI, API, and Data with trigger paths and reasons. Cited reused paths resolve: site/src/pages/workflow.ts, reference.ts, faq.ts and shared page/table styling; src/cli.ts; src/core/run-cli.ts; worktree-command.ts; link-command.ts; tracker github.ts, types.ts, command-runner.ts; contracts/report.ts; errors.ts; canonical-path.ts; atomic-write.ts; worktree-types.ts; worktree.ts; GLOSSARY.md; ADR files; issue-tracker.md. Missing shared pieces map to Slices 1-3 with acceptance, verification, and docs updates; UI records Missing: none; new sdlc core, schema, command, tracker PR read, and route script pieces are justified in approach and scope."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on a new dated plan file. git status shows GLOSSARY.md modified and ADR 0025, the plan, and rounds 1-4 challenge reports untracked; no earlier dated record was rewritten. Round 5 follows round 4 without overwriting earlier reports."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:104,165,228; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:18",
+      "summary": "Location: plan line 104, Decisions line 165, acceptance line 228, and ADR 0025 line 18. Trigger: while at spec, write-spec finds a plan contradiction or missing behavior and follows skills/sdlc/write-spec/SKILL.md:52 and :44 to route back to write-plan and set stage:plan; while at implement, implement-ticket finds a spec conflict, baseline failure, or ambiguity and follows skills/sdlc/implement-ticket/SKILL.md:43 and :56 to route to write-spec or write-plan and set stage:spec or stage:implement. Consequence: line 104 lists only review and validate backward edges and rejects every other backward edge, and acceptance line 228 says rejected other edges are tested, so record rejects spec-to-plan, implement-to-spec, and implement-to-plan transitions; the documented gap routes cannot update the stage record and labels, leaving the ticket record and label mirror out of sync or blocked at the wrong stage. Fix direction: add spec-to-plan, implement-to-spec, and implement-to-plan as --reason backward transitions, state which approvals and evidence each keeps or clears (for implement-to-spec within approved plan behavior, keep plan approval and prior spec approval for a review-fix revision; implement-to-plan and spec-to-plan clear plan and downstream approvals and evidence), align ADR 0025 line 18 and Slice 3 stage-skill text, and update acceptance tests with pass and fail cases for these edges while keeping truly invalid edges rejected.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:104,165,228; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:18; skills/sdlc/write-spec/SKILL.md:44,52; skills/sdlc/implement-ticket/SKILL.md:43,56; skills/sdlc/write-plan/SKILL.md:63"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:115,228,261,276",
+      "summary": "Location: plan lines 115, 228, 261, and 276. Trigger: status --all evaluates worktree warnings when a worktree is referenced only by a completed record, or by a record whose issue is closed. Consequence: line 115 defines an active record as not completed with an open issue, but line 228 acceptance tests only an unreferenced stale worktree and an active record worktree, and line 261 checks only #71's active worktree and fix/audit-review-findings, so an implementation that treats any record as active or treats an open completed record as active can suppress a required warning without failing a slice test; round 4 F4 explicitly asked for a completed-record worktree test. Fix direction: add Slice 1 fake-adapter cases showing a worktree referenced by a completed record or a closed-issue record still warns, and add a Slice 4 assertion or fixture for that part of the predicate.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:115,228,261,276; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:19; docs/reports/challenge-artifact-plan-2026-12-30-sdlc-stage-record-round-4.report.json:96"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:30,178,248-251,288",
+      "summary": "Location: plan lines 30, 178, 248-251, and 288. Trigger: Slice 3 adds no-ticket to default tracker labels, label presets, setup-repo refresh guidance, and issue-tracker docs while keeping it optional for old configs, then runs Slice 3 verification. Consequence: acceptance and verification name no tracker config, labels, or setup-repo tests for default no-ticket, old-config optionality, or sync creation; current src/core/tracker/labels.ts requiredLabelsForConfig maps only config labels plus requiredLabelKinds and config.ts writeTrackerConfigFile update only inserts requiredLabelKinds, so without a pinned optional sync path and tests an old config either never receives no-ticket from setup-repo sync or no-ticket becomes required and blocks old configs. Fix direction: state how setup-repo sync includes no-ticket for old configs without missingRequiredLabelKinds flagging the missing config key, and add tests for default labels including no-ticket, old config remaining valid with no-ticket absent, and init-tracker or ensure-labels sync creating the label; list src/core/tracker/labels.test.ts, src/core/tracker/config.test.ts, and setup-repo tracker tests in Slice 3 verification.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:30,178,248-251,288; src/core/tracker/config.ts:18-47,394-410; src/core/tracker/labels.ts:39-104; src/core/tracker/labels.test.ts:13-128; src/skill-scripts/bootstrap/setup-repo/ensure-labels.ts:87; skills/bootstrap/setup-repo/SKILL.md:33-70"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:83,228,248,275",
+      "summary": "Location: plan lines 83, 228, 248, and 275. Trigger: release-change records a passing challenge-artifact release readiness report under an older dated key such as challenge-artifact-release-2026-12-21-... while the release readiness gate requires artifact key ticket-<n>. Consequence: line 83 requires key ticket-<n> and line 275 asks to test the expected release report path, but Slice 1 acceptance line 228 lists wrong subject and round and wrong hash without an explicit wrong-key or dated-key rejection fixture, so the key-specific fail case from round 4 F6 is not proven; a gate that accepts the latest release report by subject rather than key could pass old-path evidence. Fix direction: add an explicit Slice 1 fixture that a passing release challenge report under a wrong key or older convention path fails closed while challenge-artifact-release-ticket-<n>-round-<m>.report.json passes, and include the rule in Slice 3 release-change instructions and eval rubric.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:83,228,248,275; docs/reports/challenge-artifact-release-2026-12-21-direct-skills-install-round-3.report.json; docs/reports/challenge-artifact-release-ticket-49-round-3.report.json; skills/sdlc/challenge-artifact/SKILL.md:95; docs/reports/challenge-artifact-plan-2026-12-30-sdlc-stage-record-round-4.report.json:107-111"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing fixes and fresh plan checks outside the three-round cap after round 3, so this round is evaluated on the artifact's merits without forcing a round-cap failure.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request."
+    },
+    {
+      "text": "The write-plan, write-spec, and implement-ticket gap routing instructions represent current intended stage behavior that the new record must support rather than behavior the plan silently replaces.",
+      "impact": "medium",
+      "validation": "Confirmed in skills/sdlc/write-spec/SKILL.md:44,52, skills/sdlc/implement-ticket/SKILL.md:43,56, and skills/sdlc/write-plan/SKILL.md:63; if the human prefers stopping blocked instead, record that decision and update those skills."
+    },
+    {
+      "text": "ADR 0025 and the Stage record glossary term are planning outputs already confirmed in this planning session, not earlier accepted records being rewritten.",
+      "impact": "low",
+      "validation": "Plan Decisions line 166 records confirmation; git status shows them modified or untracked with the plan."
+    }
+  ],
+  "openQuestions": [
+    "Should spec-to-plan, implement-to-spec, and implement-to-plan be allowed backward transitions with --reason, or should stage skills stop blocked instead of routing to write-plan or write-spec when a gap appears?",
+    "How should setup-repo label sync create no-ticket for old configs while keeping the config key optional and non-blocking?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the plan against gh issue 71, docs/SDLC.md, ADR 0025, GLOSSARY.md, docs/agents/issue-tracker.md, docs/PLAN.md, TODO.md, AGENTS.md, all stage skills, tracker config, labels, and github adapter sources, contracts/report.ts, cli.ts, run-cli.ts, worktree types and command sources, script mapping and build sources, site page modules and shared app/styles, traceability and docs tests, CI workflow, PR template, package.json, and the report corpus in both checkouts. Prior round findings were rechecked: shipped plan and spec status now pass historical gates; implement gate binds head-match and spec-prerequisites evidence with stale-report tests; validate-to-spec keeps plan and prior spec approval and ADR 0025 matches; manual QA report source and positive metric are correct; release completion, follow-up, and completed stages use release commit ancestry from a squash-merged main checkout; CI fetch-depth 0, permissions, and PR read scope are specified; commit authority for report evidence is assigned; foreign repo references are rejected; pagination beyond 30 issues and active worktree predicate are defined. Remaining risks: F1 rejects documented spec-to-plan and implement-to-spec/plan recovery routes; F2 lacks completed-record and closed-issue worktree warning tests; F3 lacks no-ticket optional config and setup-repo sync tests; F4 lacks wrong-key release readiness fixture; plus unexecuted runtime behavior of the unimplemented CLI, gh issue edit concurrency, GitHub Actions checkout behavior, and branch protection. No required plan-checklist audit is missing. Confidence would rise by fixing F1 and aligning ADR 0025 and stage-skill text, adding the named verification fixtures and optional label sync path, then running a fresh plan check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 on missing spec-to-plan and implement-to-spec/plan backward transitions",
+      "Confidence 79 is below the repo threshold 80",
+      "Open questions on backward gap routes and no-ticket sync for old configs"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.confidence": 79,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 3
+  }
+}

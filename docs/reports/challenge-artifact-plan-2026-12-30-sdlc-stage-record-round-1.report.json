@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:f0458c05e55a9af107255a4cdbef014b967b097f",
+  "subject": "docs/plans/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Compared the plan with gh issue view 71, docs/SDLC.md, and the existing tracker and CLI sources. The plan covers the ticket outcomes: a ticket-hosted record without SQLite, status/check/record commands, a read-only route-sdlc skill, a PR CI gate with no-ticket, tests and evals, docs, README, site, catalog, and pnpm check. The #55/#60 evidence and acceptance gap is recorded under plan-behavior-paths and plan-verification rather than treated as a dropped ticket outcome."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 121-125 and 154-162 state the chosen GitHub issue JSON block, shared Effect core, CLI, bundled route script, committed report evidence, and strict PR gate; they also state the gh network and permissions tradeoff and reject a committed per-ticket file, SQLite, a visible stage section, local-only reports, no waivers, and a loose PR gate. The approach is grounded in existing tracker, worktree, report, and skill-script patterns; detailed gaps are covered by other checks."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "F4: the claim that Slice 5 can record #55 and #60 from existing reports conflicts with the committed-evidence decision and the no-cleanup non-goal. Main has 371 report files and 138 untracked reports; the worktree has 233 tracked reports and none of the required #55/#60 reports. F7: the plan says to add a PR body template although .github/pull_request_template.md already exists and is pinned by src/core/sdlc-traceability.test.ts:795-797; it also omits docs/PLAN.md and TODO.md current-state updates."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "F1: plan lines 76-77 weaken accepted ADR 0025 line 15 conditions. The ADR requires no open manual QA and an explicit future follow-up due timestamp; the plan requires only no open manual QA failure and any valid ISO-8601 timestamp. release-change/SKILL.md:52 and verify-change/SKILL.md:63 also require no unresolved manual QA item on a pass."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "fail",
+      "evidence": "F2: waiver scope is a gate-policy decision, but the plan neither records which gates may be waived nor whether a waiver can satisfy the PR merge gate, while Open questions says None (line 259). Plan lines 80 and 93 defer the decisive rule to an undefined gate rule."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "F2 leaves waiver behavior on PR checks undefined. F3 omits binding between report files and the active artifact, latest round, or reviewed/validated head. F4 leaves #55/#60 record creation and cleanup behavior inconsistent with committed evidence. F5 does not define how the first plan record or an in-progress stage record is created before its gate passes. F8 lists check --ticket [--head <sha>] without defining its behavior; the option appears only at plan line 93."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "F6: Slice 1 (plan lines 191-200) is explicitly a horizontal core-layer slice with no CLI or skill changes and only a tested domain model as its value. No user-observable status, record, or gate outcome can be verified from that slice alone; it should be merged or made a thin vertical path."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "F4: Slice 5 scope records #71, #60, and #55, but acceptance criteria (plan lines 240-241) verify only #71 and do not verify #55/#60 records, their readback, or the stale worktree warning/cleanup. F3/F5 also have no verification for stale report binding or the first plan record path beyond generic gate pass/fail cases."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "F9: the plan stores approvals and waivers in a plain ticket JSON block and treats status/check as authoritative, but it does not state that GitHub issue write permission is the trust boundary or address direct edits that bypass the CLI. F4's untracked-report conflict also lacks a specific risk or acceptance path beyond the generic stop at plan line 244."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "The Stage record glossary term and ADR 0025 are present and consistent. F7: docs/PLAN.md:163-181 documents the command surface but is not updated; TODO.md:5 and its decision log end at row 24 for ADR 0023 with no ADR 0025 row; and .github/pull_request_template.md:1-11 already exists with References # and is not inventoried in Slice 4."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "The plan includes ## Planning lenses with UI, API, and data triggers and cited reused paths. The cited tracker, CLI, report, error, canonical-path, atomic-write, worktree-types, and site page paths resolve in the repo. Missing shared pieces are mapped to Slices 1-3, UI records Missing: none, and new core/schema/command pieces are justified in the approach and slice scope."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, date 2026-12-30, and status draft, which is the correct pre-approval state. The plan is a new dated file; git status shows GLOSSARY.md modified and ADR 0025 and the plan untracked, with no earlier dated artifact rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:76-77",
+      "summary": "Trigger: a ticket has unchecked Manual QA items or a release record has an already-past follow-up due timestamp. Consequence: the gate table requires only no open manual QA failure and any valid ISO-8601 due timestamp, while ADR 0025 requires no open manual QA and an explicit future due timestamp, so pending QA or an expired follow-up can pass validation or release readiness. Fix: state both gates using the ADR conditions, treat any unchecked Manual QA item as blocking unless a named risk acceptance or waiver applies, require the due timestamp to be future at release readiness, and add tests for unchecked boxes and past due timestamps.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:76-77; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:15; skills/sdlc/release-change/SKILL.md:52; skills/sdlc/verify-change/SKILL.md:63; gh issue view 71 shows three unchecked Manual QA items."
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:80,93",
+      "summary": "Trigger: a record has an explicit waiver for plan, spec, implement, review, validate, or release readiness, and a PR is checked. Consequence: the plan says a waiver satisfies a gate and that PR check accepts waived-only evidence only when allowed by the gate rule, but no gate rule lists waivable gates, required approver authority, or whether a waiver can satisfy the strict PR merge gate. One implementation can let waivers bypass merge gates while another rejects valid recorded waivers. Fix: record the human-approved waiver policy that enumerates waivable and non-waivable gates, approver role, output requirements, and PR-gate treatment for each gate, then add pass and fail tests.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:80,93,136,259; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:17; no gate rule defines allowed waivers anywhere in the plan."
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:69-79,93",
+      "summary": "Trigger: a record path points to any passing report with the expected skill and metrics, even if it is from an older round, another plan or spec, or another commit; or the stored validated head is set equal to the reviewed head while the verify report was written for a different head. Consequence: the gate description decodes reports and checks outcome, confidence, audits, and checks, plus stored head values, but never verifies that the report belongs to the active artifact, is the latest round, or matches the head. ReportSchema has only a free-form subject and no artifact or head field, so stale or unrelated passing evidence can satisfy a gate. Fix: specify per-gate binding rules such as latest report round for the referenced artifact, subject-to-artifact matching or an explicit report inventory, and report or record evidence tied to the reviewed and validated head; add stale and wrong-subject tests.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:69-79,93; src/core/contracts/report.ts:43-57; docs/reports/review-change-planning-lenses-round-1.report.json stores the reviewed head only inside free-text checks[0].evidence."
+    },
+    {
+      "id": "F4",
+      "severity": "high",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:33-34,42,135,238-241",
+      "summary": "Trigger: Slice 5 tries to create records for #55 and #60 from existing artifacts and reports while referenced reports must be committed and cleaning the 138 pre-existing untracked reports is a non-goal. Consequence: the needed reports for #55 and #60 are among the untracked main-checkout files and are absent from the ticket worktree, and #55 has no production-follow-up report while #60 has only a partial follow-up report, so record validation can fail closed or require committing untracked evidence and reconstructing approvals. Slice 5 acceptance checks only #71 and never verifies #55/#60 records or the leftover worktree cleanup. Fix: explicitly choose whether #55/#60 stay legacy warnings or list the exact reports to copy and commit with their approval source; add acceptance and verification commands for both records, their readback, and the stale worktree warning or cleanup; align the non-goal.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:33-34,42,135,238-241; main checkout has 371 report files and 138 untracked docs/reports/*.report.json; worktree has 233 tracked report files and no untracked reports; review-change-planning-lenses-round-2, verify-change-55, release-change-ticket-55/60, challenge-artifact-release-ticket-55/60 and most #60 lifecycle reports are absent from worktree; docs/reports/production-follow-up-ticket-60.report.json is partial/escalate and no production-follow-up report exists for #55."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:67,72,85-87,94",
+      "summary": "Trigger: the first record is created when a human pulls a fresh ticket into planning, or the active stage is re-recorded while its gate is still incomplete. Consequence: write-plan sets stage:plan at the start before a plan artifact, challenge report, or human approval exists, but the plan gate requires all three and record validates relevant gate evidence without defining an initial-record exception. Implementations must either reject the normal planning start or weaken gate validation. Fix: define stage entry versus stage completion records, specify that first plan creation needs no predecessor gate but shows missing gate evidence, and require predecessor gate pass only for forward transitions; add fresh-ticket and in-progress tests.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:67,72,85-87,94; skills/sdlc/write-plan/SKILL.md:63 sets the stage at start; plan Open questions is None."
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:191-200",
+      "summary": "Trigger: Slice 1 is completed and reviewed on its own. Consequence: it adds only core modules and tests with no CLI or skill changes, so it has no user-observable outcome and cannot demonstrate a working record, status, or gate; the slice is horizontal rather than a vertical tracer. Fix: merge Slice 1 into Slice 2 or make the first slice include one thin end-to-end path such as recording and checking a plan gate through the CLI.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:191-200; checklist requirement that slices deliver observable value and are not horizontal layers."
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:152,227-231",
+      "summary": "Trigger: Slice 4 implements its docs and PR-template scope. Consequence: the plan says to add a PR body template even though .github/pull_request_template.md already exists and is pinned by traceability tests, risking a duplicate or conflicting template or requiring test rewrites; the docs-update list omits docs/PLAN.md's command surface and the TODO.md decision log row for accepted ADR 0025, leaving current-state docs stale. Fix: edit the existing PR template in place and update its traceability assertions; add docs/PLAN.md, TODO.md Last updated and decision-log row, and their verification to Slice 4.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:152,227-231; .github/pull_request_template.md:1-11; src/core/sdlc-traceability.test.ts:795-797; docs/PLAN.md:163-181; TODO.md:5,60-65."
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:93",
+      "summary": "Trigger: a user or skill invokes pnpm dev sdlc check --ticket <n> --head <sha>. Consequence: the plan lists --head as a check input but never says whether it compares the SHA with stored reviewed/validated heads, validates the current checkout, overrides a head, or only checks format, so local checks can disagree or silently ignore the flag. Fix: define the flag's accepted SHA shape, source of truth, comparison and error behavior, or remove it; add tests for matching, mismatched, malformed, and missing head values.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:93 is the only mention of --head in the plan; other head rules at lines 75-78 and 93 cover PR head only."
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-30-sdlc-stage-record.md:24,59-62,80,93-94,109",
+      "summary": "Trigger: someone with GitHub issue write permission edits the hidden JSON block directly, or the CLI records an approval, waiver, or head from unverified input. Consequence: the gate trusts JSON fields as human approvals and waivers, but a plain issue block has no integrity or provenance check, so the single CLI write path and the rule against inferring approval from tracker content are conventions rather than enforced properties. Fix: state the trust boundary in the plan and ADR, record the accepted risk that issue write access equals gate authority, and either add a verifiable approval provenance check or explicitly scope the threat model and add tests or documentation for direct-edit behavior.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md:24,59-62,80,93-94,109; docs/adr/0025-ticket-hosted-sdlc-stage-record.md:17; src/core/tracker/github.ts:290-312 updates issue body and labels without any authenticity check."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan's 371 report and 138 untracked counts describe the main checkout, not the ticket worktree, which has 233 tracked report files and no untracked reports.",
+      "impact": "medium",
+      "validation": "Verified by find and git ls-files in both checkouts; decide which checkout supplies evidence when recording #55/#60."
+    },
+    {
+      "text": "The existing untracked reports for #55 and #60 are not intended to become committed gate evidence; if they are, the no-cleanup non-goal and committed-evidence decision need an explicit amendment.",
+      "impact": "high",
+      "validation": "Reconcile plan lines 42, 135, and 238-241 with main-checkout git status and the required report inventory."
+    },
+    {
+      "text": "The ticket JSON block is written through the CLI by cooperative actors; direct GitHub issue edits are outside the intended threat model.",
+      "impact": "high",
+      "validation": "Confirm this trust boundary with the human or add an explicit provenance check; this assumption underlies F9."
+    }
+  ],
+  "openQuestions": [
+    "Which gates may carry an explicit recorded waiver, who may approve it, and can a waiver satisfy the strict PR merge gate?",
+    "What binds report evidence to the active artifact, latest round, and reviewed or validated head: report content, naming conventions, or record fields and checks?",
+    "Should #55 and #60 receive records in this ticket, or remain legacy warnings until their evidence reports and human approvals are committed?",
+    "Is GitHub issue write permission the intended trust boundary for approvals and waivers, or does the gate need verifiable human provenance?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Tested the plan against gh issue 71, docs/SDLC.md, ADR 0025, GLOSSARY.md, docs/agents/issue-tracker.md, docs/PLAN.md, AGENTS.md, src/cli.ts, run-cli.ts, tracker sources, contracts/report.ts, worktree sources, site pages, tests, CI workflow, PR template, TODO.md, and the report corpus in both checkouts. The main open risks are the weakened manual QA and future-due gates, undefined waiver scope, unbound report evidence, unresolved #55/#60 evidence and acceptance, missing initial-record semantics, and the unstated approval provenance boundary. No required plan-checklist audit is missing; runtime behavior of the unimplemented CLI, gh pagination and auth, and CI branch protection was not executed. Confidence would rise by resolving the waiver and manual QA policy, defining report-to-artifact and head binding and the stage-start record path, reconciling #55/#60 evidence and acceptance, and fixing the slice and docs gaps. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity findings F1-F4",
+      "Unresolved waiver, evidence-binding, and #55/#60 scope questions",
+      "Confidence 68 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 68,
+    "challenge.findings_total": 9,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 8
+  }
+}
