@@ -45,6 +45,7 @@ guardrails:
 
 ## Behavior
 
+- Default ignore globs skip node_modules, .git, .worktrees, dist, build, coverage, .next, .nuxt, .output, and site/dist.
 - Missing default config sets `config` to `not_run` with remediation `missing docs/agents/ui-audit.md. Add docs/agents/ui-audit.md to enable primitive, story, and override checks.`, runs generic checks, marks primitive-dependent checks `not_run`, and returns `partial`.
 - Invalid default config sets `config` to `fail`, records one `ui/config` medium finding, runs generic checks, marks primitive-dependent checks `not_run`, and returns `partial`.
 - Missing-field evidence uses `<field> missing: <reason>. Add or fix docs/agents/ui-audit.md.` with reason `not configured`, `missing config file`, or `invalid config file`.

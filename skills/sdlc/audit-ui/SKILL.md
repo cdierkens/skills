@@ -56,6 +56,12 @@ Write `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json` as a ReportSchema
 
 Calibration stays `uncalibrated` unless documented calibration records exist for this exact skill version, model, and harness; `probability` is allowed only when `calibrated` and a calibration method is recorded, and `humanReview.required` is true for partial or blocked scans, missing evidence, config or evidence failures, or open questions and false for a complete scan with only low or medium findings.
 
+## Metrics and checks
+
+Check ids: `inventory`, `config`, `primitives`, `primitive-imports`, `stories`, `tokens`, `overrides`, `guardrails`, `evidence`.
+
+Metric names: `ui.files_scanned`, `ui.source_files`, `ui.primitive_files`, `ui.stories`, `ui.unreadable_files`, `ui.symlinks_skipped`, `ui.components`, `ui.duplicate_component_names`, `ui.story_components`, `ui.ambiguous_story_components`, `ui.unmatched_stories`, `ui.story_coverage`, `ui.state_coverage`, `ui.raw_controls`, `ui.primitive_imports`, `ui.primitive_import_files`, `ui.raw_color_literals`, `ui.arbitrary_value_classes`, `ui.inline_styles`, `ui.style_drift_total`, `ui.primitive_boolean_props`, `ui.primitive_override_props`, `ui.primitive_class_escape_hatches`, `ui.type_assertions`, `ui.try_catch_blocks`, `ui.guardrail_violations_total`, `ui.checks_total`, `ui.checks_failed`, `ui.checks_not_run`, `ui.findings_total`, `ui.findings_high_critical`, `ui.findings_medium`, `ui.findings_low`.
+
 ## Outcomes and human review
 
 - `pass` and `proceed`: all required checks ran, even with low or medium drift findings.
