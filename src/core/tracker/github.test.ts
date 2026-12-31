@@ -528,6 +528,16 @@ describe("makeGitHubTracker pull request and repository reads", () => {
         }).getRepoNameWithOwner(),
       );
       expect(repoError.code).toBe("auth_failed");
+      const invalidRepo = fakeRunner((call) =>
+        call.args[0] === "repo" ? ok("{}") : ok("{}"),
+      );
+      const invalidRepoError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: invalidRepo.run,
+        }).getRepoNameWithOwner(),
+      );
+      expect(invalidRepoError.code).toBe("invalid_output");
 
       const apiFailure = fakeRunner((call) => {
         if (call.args[0] === "repo") {

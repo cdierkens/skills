@@ -20,11 +20,14 @@ import type {
 
 import {
   artifactSha256,
+  decodeReport,
+  decodeReportText,
   evidenceGitState,
   evidenceOnlyDelta,
   findReportRounds,
   gitChangedPaths,
   gitCommitExists,
+  gitCommonDir,
   gitIsAncestor,
   gitRevParseHead,
   gitWorktreeEntries,
@@ -181,6 +184,24 @@ describe("sdlc evidence path validation", () => {
         });
         expect(symlinkDir.ok).toBe(false);
         if (!symlinkDir.ok) expect(symlinkDir.message).toBe("path resolves through a symlink");
+        mkdirSync(join(root, "docs/reports/locked"), { recursive: true });
+        write(root, "docs/reports/locked/file.report.json", "{}\n");
+        chmodSync(join(root, "docs/reports/locked"), 0o000);
+        const unreadable = yield* validateRepoRelativePath({
+          kind: "report",
+          relative: "docs/reports/locked/file.report.json",
+          root,
+        });
+        chmodSync(join(root, "docs/reports/locked"), 0o755);
+        expect(unreadable.ok).toBe(false);
+        if (!unreadable.ok) {
+          expect(unreadable.message).toBe(
+            "could not read docs/reports/locked/file.report.json",
+          );
+          expect(unreadable.remediation).toBe(
+            "check the file exists and is readable",
+          );
+        }
         mkdirSync(join(root, "docs/plans/2026-12-31-dir.md"), { recursive: true });
         const directory = yield* validateRepoRelativePath({
           kind: "plan",
@@ -279,6 +300,23 @@ describe("sdlc evidence path validation", () => {
               "set one 'Worktree root: <repo-relative-path>' line in AGENTS.md",
             );
           }
+        }
+        const lockedWorktreeRoot = tempRoot();
+        mkdirSync(join(lockedWorktreeRoot, ".worktrees/locked/feat/71"), {
+          recursive: true,
+        });
+        chmodSync(join(lockedWorktreeRoot, ".worktrees/locked"), 0o000);
+        const lockedWorktree = yield* validateWorktreePath({
+          relative: ".worktrees/locked/feat/71",
+          root: lockedWorktreeRoot,
+        });
+        chmodSync(join(lockedWorktreeRoot, ".worktrees/locked"), 0o755);
+        expect(lockedWorktree.ok).toBe(false);
+        if (!lockedWorktree.ok) {
+          expect(lockedWorktree.message).toBe("worktree path is unreadable");
+          expect(lockedWorktree.remediation).toBe(
+            "use a directory under .worktrees without symlinks",
+          );
         }
         const unreadableRoot = tempRoot();
         const unreadableAgents = write(unreadableRoot, "AGENTS.md", "Worktree root: worktrees\n");
@@ -563,6 +601,80 @@ describe("git evidence helpers", () => {
         }
       }
     }),
+  );
+});
+
+describe("git common dir and report decode helpers", () => {
+  it.effect("returns typed common-dir successes and failures", () =>
+    Effect.gen(function* () {
+      const root = "/repo";
+      const commonRun = fakeRunner(() => ok("/repo/.git\n"));
+      const success = yield* gitCommonDir({ root, run: commonRun.run });
+      expect(success).toEqual({ ok: true, value: "/repo/.git" });
+      expect(commonRun.calls[0]?.args).toEqual(["rev-parse", "--git-common-dir"]);
+      const failed = fakeRunner(() => ({
+        exitCode: 128,
+        stderr: "not a repo",
+        stdout: "",
+      }));
+      const failedResult = yield* gitCommonDir({ root, run: failed.run });
+      expect(failedResult.ok).toBe(false);
+      if (!failedResult.ok) {
+        expect(failedResult.message).toBe("cannot resolve git common dir");
+        expect(failedResult.remediation).toBe(
+          "run git rev-parse --git-common-dir to inspect the repository",
+        );
+      }
+      const empty = fakeRunner(() => ok(""));
+      const emptyResult = yield* gitCommonDir({ root, run: empty.run });
+      expect(emptyResult.ok).toBe(false);
+      if (!emptyResult.ok) expect(emptyResult.message).toBe("git common dir is empty");
+      const platformFail: CommandRunner = () =>
+        Effect.fail(
+          PlatformError.systemError({
+            _tag: "Unknown",
+            description: "spawn git ENOENT",
+            method: "spawn",
+            module: "ChildProcess",
+          }),
+        );
+      const platformResult = yield* gitCommonDir({ root, run: platformFail });
+      expect(platformResult.ok).toBe(false);
+      if (!platformResult.ok) {
+        expect(platformResult.message).toContain("git command failed:");
+        expect(platformResult.remediation).toBe("check git is installed and retry");
+      }
+    }),
+  );
+
+  it.effect("reports decode read and invalid report errors", () =>
+    live(
+      Effect.gen(function* () {
+        const root = tempRoot();
+        write(root, "docs/reports/bad.report.json", "{ not json\n");
+        const missing = yield* decodeReport({
+          relative: "docs/reports/missing.report.json",
+          root,
+        });
+        expect(missing.ok).toBe(false);
+        if (!missing.ok) {
+          expect(missing.message).toBe(
+            "could not read docs/reports/missing.report.json",
+          );
+          expect(missing.remediation).toBe("check the file exists and is readable");
+        }
+        const invalid = yield* decodeReportText(
+          "{ not json",
+          "docs/reports/bad.report.json",
+        );
+        expect(invalid.ok).toBe(false);
+        if (!invalid.ok) {
+          expect(invalid.message).toContain(
+            "invalid report docs/reports/bad.report.json:",
+          );
+        }
+      }),
+    ),
   );
 });
 

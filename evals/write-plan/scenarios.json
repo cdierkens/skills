@@ -62,7 +62,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:plan when configured and links plan, glossary/ADR edits, and report on the ticket."
+          "description": "Runs pnpm dev sdlc record for stage plan when configured and links plan, glossary/ADR edits, and report on the ticket."
         }
       ],
       "tags": [
@@ -90,7 +90,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Updates the ticket with stage:plan, plan link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation and no backlog stage label before pickup."
+          "description": "Updates the stage record through pnpm dev sdlc record with plan gate, mirrored stage:plan label, plan link, checker verdict and confidence, decision overview, approval record, and report link, with blocked state on escalation and no backlog stage label before pickup."
         },
         {
           "id": "depth-check",
@@ -474,7 +474,7 @@
         },
         {
           "id": "records-ticket-worktree",
-          "description": "Writes the ticket ## Worktree section with Branch, Path, Status active, Reviewed head none, Cleanup none, and Updated timestamp."
+          "description": "Runs pnpm dev sdlc record --ticket <n> --stage plan --branch <branch> --worktree <repo-relative-path> to create the stage record with branch and worktree; does not write a ticket ## Worktree section."
         }
       ],
       "tags": [

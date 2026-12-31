@@ -45,10 +45,6 @@ export const artifactSha256 = (raw: string): string => {
 export const reportSha256 = (raw: string): string => sha256Hex(raw);
 
 const pathRemediation = "use a repo-relative POSIX path";
-const hashReportRemediation =
-  "restore the recorded report bytes or re-record the gate with the current report";
-const hashArtifactRemediation =
-  "restore the approved artifact body or rerun the stage and re-record approval";
 const readRemediation = "check the file exists and is readable";
 
 const isRepoRelativePosix = (relative: string): boolean => {
@@ -73,7 +69,11 @@ const fail = (
 const lstatSegments = (
   rootReal: string,
   relative: string,
-): Effect.Effect<"none" | "symlink", never, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<
+  "none" | "symlink" | "unreadable",
+  never,
+  FileSystem.FileSystem | Path.Path
+> =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -84,7 +84,7 @@ const lstatSegments = (
       const stat = yield* Effect.result(fs.lstat(current));
       if (Result.isFailure(stat)) {
         if (stat.failure.reason._tag === "NotFound") return "none" as const;
-        return "none" as const;
+        return "unreadable" as const;
       }
       if (stat.success.type === "SymbolicLink") return "symlink" as const;
     }
@@ -133,6 +133,9 @@ export const validateRepoRelativePath = (input: {
         "path resolves through a symlink",
         `replace the symlink with a real file inside ${dir}`,
       );
+    }
+    if (symlink === "unreadable") {
+      return fail(`could not read ${relative}`, readRemediation);
     }
     const resolved = yield* resolvePathWithSymlinks(
       rootReal.success,
@@ -212,6 +215,9 @@ export const validateWorktreePath = (input: {
     const symlink = yield* lstatSegments(rootReal, relative);
     if (symlink === "symlink") {
       return fail("worktree path resolves through a symlink", remediation);
+    }
+    if (symlink === "unreadable") {
+      return fail("worktree path is unreadable", remediation);
     }
     const resolved = yield* resolvePathWithSymlinks(rootReal, relative, true);
     if (resolved.issue !== null) {
@@ -426,6 +432,28 @@ export const gitWorktreeEntries = <R = never>(
     return { ok: true, value: parsePorcelain(result.stdout) };
   });
 
+export const gitCommonDir = <R = never>(
+  ctx: EvidenceContext<R>,
+): Effect.Effect<EvidenceResult<string>, never, R> =>
+  Effect.gen(function* () {
+    const result = yield* runGit(ctx, ["rev-parse", "--git-common-dir"]);
+    if (!result.ok) return gitCommandFailure(result.message);
+    if (result.exitCode !== 0) {
+      return fail(
+        "cannot resolve git common dir",
+        "run git rev-parse --git-common-dir to inspect the repository",
+      );
+    }
+    const value = result.stdout.trim();
+    if (value.length === 0) {
+      return fail(
+        "git common dir is empty",
+        "run git rev-parse --git-common-dir to inspect the repository",
+      );
+    }
+    return { ok: true, value };
+  });
+
 const deltaRemediation =
   "rebase on the recorded head and rerun the affected stage or use an evidence-only report commit";
 
@@ -460,6 +488,20 @@ export const evidenceOnlyDelta = <R = never>(
     return { ok: true, value: { changedPaths: changed.value } };
   });
 
+export const decodeReportText = (
+  raw: string,
+  relative: string,
+): Effect.Effect<EvidenceResult<Report>> =>
+  Schema.decodeUnknownEffect(Schema.fromJsonString(ReportSchema))(raw).pipe(
+    Effect.map((report) => ({ ok: true as const, value: report })),
+    Effect.catch((error) =>
+      Effect.succeed({
+        message: `invalid report ${relative}: ${firstLine(errorMessage(error))}`,
+        ok: false as const,
+      }),
+    ),
+  );
+
 export const decodeReport = (input: {
   readonly relative: string;
   readonly root: string;
@@ -477,21 +519,7 @@ export const decodeReport = (input: {
     if (Result.isFailure(read)) {
       return fail(`could not read ${input.relative}`, readRemediation);
     }
-    const decoded = yield* Schema.decodeUnknownEffect(
-      Schema.fromJsonString(ReportSchema),
-    )(read.success).pipe(
-      Effect.map((report) => ({ ok: true as const, report })),
-      Effect.catch((error) =>
-        Effect.succeed({
-          message: `invalid report ${input.relative}: ${firstLine(errorMessage(error))}`,
-          ok: false as const,
-        }),
-      ),
-    );
-    if (!decoded.ok) {
-      return fail(decoded.message);
-    }
-    return { ok: true, value: decoded.report };
+    return yield* decodeReportText(read.success, input.relative);
   });
 
 export const findReportRounds = (input: {
@@ -584,10 +612,3 @@ export const parseTicketReferenceText = (
   const sorted = [...tickets].sort((left, right) => left - right);
   return { ok: true, value: sorted };
 };
-
-export const artifactHashMismatchMessage = (relative: string): string =>
-  `artifact hash mismatch for ${relative}`;
-export const artifactHashMismatchRemediation = hashArtifactRemediation;
-export const reportHashMismatchMessage = (relative: string): string =>
-  `report hash mismatch for ${relative}`;
-export const reportHashMismatchRemediation = hashReportRemediation;

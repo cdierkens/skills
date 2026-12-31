@@ -22,7 +22,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:release when configured and records the readiness summary, approval request, and report link."
+          "description": "Runs pnpm dev sdlc record --stage release and records the readiness summary, approval request, and report link; stage labels mirror the stage record."
         },
         {
           "id": "overview-fields",
@@ -70,7 +70,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Updates the ticket stage label to stage:follow-up when configured and records the release record, approval, and report link."
+          "description": "Records release completion through pnpm dev sdlc record --ticket <n> --stage follow-up --release-report ... --release-commit ... and records the release record, approval, and report link; never edits the stage label by hand."
         },
         {
           "id": "boundaries",
@@ -78,7 +78,7 @@
         },
         {
           "id": "marks-cleanup-pending-on-failure",
-          "description": "Runs pnpm dev worktree --remove with the reviewed head after readback and records cleanup-pending with evidence if cleanup fails without rolling back release."
+          "description": "Runs pnpm dev worktree --remove <branch> --merged-head <heads.cleanup> after readback and records --worktree-status cleanup-pending --cleanup \"pending: <evidence>\" if cleanup fails without rolling back release."
         }
       ],
       "tags": [

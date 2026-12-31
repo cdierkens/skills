@@ -1,6 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { Effect, Schema } from "effect";
+import { Effect, PlatformError, Schema } from "effect";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -23,11 +23,16 @@ import type {
   TrackerPullRequest,
 } from "./tracker/types";
 
-import { renderSdlcBlock } from "./sdlc-block";
+import {
+  parseSdlcBlock,
+  renderSdlcBlock,
+  replaceSdlcBlock,
+} from "./sdlc-block";
 import { runSdlcCommand, type SdlcCommandResult } from "./sdlc-command";
 import { artifactSha256 } from "./sdlc-evidence";
 import {
   SdlcCheckJsonSchema,
+  type SdlcRecord,
   SdlcRecordSchema,
   SdlcStatusJsonSchema,
 } from "./sdlc-state";
@@ -944,6 +949,30 @@ describe("sdlc command", () => {
         "--head",
         codeHead,
       ], now)).exitCode).toBe(0);
+      const implementCheckHead = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--head",
+        codeHead,
+        "--json",
+      ], now);
+      expect(implementCheckHead.exitCode).toBe(0);
+      const implementCheckJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(implementCheckHead.stdout);
+      expect(implementCheckJson.ok).toBe(true);
+      const invalidHeadUsage = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--head",
+        "not-a-sha",
+      ], now);
+      expect(invalidHeadUsage.exitCode).toBe(1);
+      expect(invalidHeadUsage.stderr).toContain(
+        "error: --head must be a 40-character lowercase hex SHA",
+      );
       writeFile(root, reviewPath, makeReport(
         "review-change",
         "feat/71 full flow",
@@ -1023,10 +1052,254 @@ describe("sdlc command", () => {
         Schema.fromJsonString(SdlcCheckJsonSchema),
       )(prPass.stdout);
       expect(prPassJson.ok).toBe(true);
+      const readinessOriginal = readFileSync(join(root, readinessPath), "utf8");
+      writeFile(root, readinessPath, `${readinessOriginal} `);
+      const prDirtyEvidence = yield* run(
+        root,
+        harness,
+        ["check", "--pr", "12", "--json"],
+        now,
+      );
+      expect(prDirtyEvidence.exitCode).toBe(1);
+      const prDirtyJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(prDirtyEvidence.stdout);
+      expect(prDirtyJson.failures).toContainEqual({
+        gate: "release-readiness",
+        message: `evidence ${readinessPath} has uncommitted changes`,
+        remediation: `commit or restore ${readinessPath} before recording or checking`,
+      });
+      writeFile(root, readinessPath, readinessOriginal);
+      writeFile(root, readinessPath, `${readinessOriginal} `);
+      commitAll(root, "tampered readiness report");
+      const prTampered = yield* run(
+        root,
+        harness,
+        ["check", "--pr", "12", "--json"],
+        now,
+      );
+      expect(prTampered.exitCode).toBe(1);
+      const prTamperedJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(prTampered.stdout);
+      expect(prTamperedJson.failures).toContainEqual({
+        gate: "release-readiness",
+        message: `report hash mismatch for ${readinessPath}`,
+        remediation:
+          "restore the recorded report bytes or re-record the gate with the current report",
+      });
+      git(root, ["reset", "--hard", releaseHead]);
+      git(root, ["rm", "--cached", "--quiet", readinessPath]);
+      const prUntracked = yield* run(
+        root,
+        harness,
+        ["check", "--pr", "12", "--json"],
+        now,
+      );
+      expect(prUntracked.exitCode).toBe(1);
+      const prUntrackedJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(prUntracked.stdout);
+      expect(prUntrackedJson.failures).toContainEqual({
+        gate: "release-readiness",
+        message: `evidence ${readinessPath} is not tracked`,
+        remediation: `commit or restore ${readinessPath} before recording or checking`,
+      });
+      rmSync(join(root, readinessPath), { force: true });
+      git(root, ["reset", "--hard", releaseHead]);
+      const issueWithRecord = yield* harness.tracker.getIssue(71);
+      const parsedReleaseRecord = yield* parseSdlcBlock(issueWithRecord.body, 71);
+      expect(parsedReleaseRecord.kind).toBe("ok");
+      if (parsedReleaseRecord.kind === "ok") {
+        const { release: _release, ...approvalsWithoutRelease } =
+          parsedReleaseRecord.record.approvals;
+        const noApprovalRecord: SdlcRecord = {
+          ...parsedReleaseRecord.record,
+          approvals: approvalsWithoutRelease,
+        };
+        const noApprovalBody = yield* replaceSdlcBlock(
+          issueWithRecord.body,
+          noApprovalRecord,
+          "update",
+        ).pipe(Effect.orDie);
+        harness.setIssue({ ...issueWithRecord, body: noApprovalBody });
+        const prNoApproval = yield* run(
+          root,
+          harness,
+          ["check", "--pr", "12", "--json"],
+          now,
+        );
+        expect(prNoApproval.exitCode).toBe(1);
+        const prNoApprovalJson = yield* Schema.decodeUnknownEffect(
+          Schema.fromJsonString(SdlcCheckJsonSchema),
+        )(prNoApproval.stdout);
+        expect(prNoApprovalJson.failures).toContainEqual({
+          gate: "release-readiness",
+          message: "missing release approval",
+          remediation:
+            "fix evidence for release-readiness, waive release-readiness if allowed, or escalate",
+        });
+        const prNoApprovalText = yield* run(
+          root,
+          harness,
+          ["check", "--pr", "12"],
+          now,
+        );
+        expect(prNoApprovalText.stdout).toContain(
+          "fail release-readiness: missing release approval",
+        );
+        expect(prNoApprovalText.stdout).toContain(
+          "remediation: fix evidence for release-readiness, waive release-readiness if allowed, or escalate",
+        );
+        harness.setIssue(issueWithRecord);
+      }
+      writeFile(root, releasePath, makeReport(
+        "release-change",
+        "ticket #71",
+        "release.confidence",
+        "release.audits_missing",
+        [{ evidence: "deployed", id: "release-result", status: "pass" }],
+      ));
+      const invalidFollowupExisting =
+        "docs/reports/production-follow-up-71-invalid.report.json";
+      writeFile(root, invalidFollowupExisting, makeReport(
+        "production-follow-up",
+        "ticket #999",
+        "followup.confidence",
+        "followup.audits_missing",
+        [{ evidence: "closed", id: "ticket-closed", status: "pass" }],
+      ));
+      const updatesBeforeBranchFailure = harness.calls.updateIssue;
+      const missingBranch = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "follow-up",
+        "--release-report",
+        releasePath,
+        "--release-commit",
+        codeHead,
+      ], now);
+      expect(missingBranch.exitCode).toBe(1);
+      expect(missingBranch.stderr).toContain(
+        "error: missing worktree branch head feat/71",
+      );
+      expect(missingBranch.stderr).toContain(
+        "remediation: record release completion before worktree cleanup",
+      );
+      expect(harness.calls.updateIssue).toBe(updatesBeforeBranchFailure);
       git(root, ["branch", "feat/71", codeHead]);
+      const platformBranchFailure: CommandRunner = (command, args, options) => {
+        if (
+          command === "git" &&
+          args[0] === "rev-parse" &&
+          args[1] === "refs/heads/feat/71"
+        ) {
+          return Effect.fail(
+            PlatformError.systemError({
+              _tag: "Unknown",
+              description: "boom",
+              method: "spawn",
+              module: "ChildProcess",
+            }),
+          );
+        }
+        return gitRunner(command, args, options);
+      };
+      const platformBranch = yield* run(
+        root,
+        harness,
+        [
+          "record",
+          "--ticket",
+          "71",
+          "--stage",
+          "follow-up",
+          "--release-report",
+          releasePath,
+          "--release-commit",
+          codeHead,
+        ],
+        now,
+        platformBranchFailure,
+      );
+      expect(platformBranch.exitCode).toBe(1);
+      expect(platformBranch.stderr).toContain(
+        "error: git command failed:",
+      );
+      expect(platformBranch.stderr).toContain("boom");
+      expect(platformBranch.stderr).toContain(
+        "remediation: check git is installed and retry",
+      );
+      expect(harness.calls.updateIssue).toBe(updatesBeforeBranchFailure);
       // Main advances with a squash merge commit after the branch head.
       writeFile(root, "src/b.ts", "export const b = 2;\n");
       const mainHead = commitAll(root, "squash merge");
+      const staleHeadCheck = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--json",
+      ], now);
+      expect(staleHeadCheck.exitCode).toBe(1);
+      const staleHeadJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(staleHeadCheck.stdout);
+      expect(
+        staleHeadJson.failures.some(
+          (failure) =>
+            failure.gate === "head" &&
+            failure.message.includes("changes outside docs/reports") &&
+            failure.message.includes("src/b.ts"),
+        ),
+      ).toBe(true);
+      const planReportOriginal = readFileSync(join(root, planReportPath), "utf8");
+      writeFile(root, planReportPath, `${planReportOriginal} `);
+      const dirtyCheck = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--head",
+        codeHead,
+        "--json",
+      ], now);
+      expect(dirtyCheck.exitCode).toBe(1);
+      const dirtyCheckJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(dirtyCheck.stdout);
+      expect(dirtyCheckJson.failures).toContainEqual({
+        gate: "plan",
+        message: `evidence ${planReportPath} has uncommitted changes`,
+        remediation: `commit or restore ${planReportPath} before recording or checking`,
+      });
+      writeFile(root, planReportPath, planReportOriginal);
+      const untrackedPlanRunner: CommandRunner = (command, args, options) => {
+        if (
+          command === "git" &&
+          args[0] === "ls-files" &&
+          args.includes(planReportPath)
+        ) {
+          return Effect.succeed({ exitCode: 1, stderr: "", stdout: "" });
+        }
+        return gitRunner(command, args, options);
+      };
+      const untrackedCheck = yield* run(
+        root,
+        harness,
+        ["check", "--ticket", "71", "--head", codeHead, "--json"],
+        now,
+        untrackedPlanRunner,
+      );
+      expect(untrackedCheck.exitCode).toBe(1);
+      const untrackedCheckJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(untrackedCheck.stdout);
+      expect(untrackedCheckJson.failures).toContainEqual({
+        gate: "plan",
+        message: `evidence ${planReportPath} is not tracked`,
+        remediation: `commit or restore ${planReportPath} before recording or checking`,
+      });
       harness.setPullRequest({
         body: "Ticket: #71",
         headRefOid: mainHead,
@@ -1055,13 +1328,6 @@ describe("sdlc command", () => {
             failure.message.includes("src/b.ts"),
         ),
       ).toBe(true);
-      writeFile(root, releasePath, makeReport(
-        "release-change",
-        "ticket #71",
-        "release.confidence",
-        "release.audits_missing",
-        [{ evidence: "deployed", id: "release-result", status: "pass" }],
-      ));
       const updatesBeforeInvalidCompletion = harness.calls.updateIssue;
       const invalidFollowupTransition = yield* run(root, harness, [
         "record",
@@ -1077,6 +1343,27 @@ describe("sdlc command", () => {
         "docs/reports/production-follow-up-missing.report.json",
       ], now);
       expect(invalidFollowupTransition.exitCode).toBe(1);
+      expect(invalidFollowupTransition.stderr).toContain(
+        "error: path is missing",
+      );
+      expect(harness.calls.updateIssue).toBe(updatesBeforeInvalidCompletion);
+      const invalidExistingTransition = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "follow-up",
+        "--release-report",
+        releasePath,
+        "--release-commit",
+        codeHead,
+        "--followup-report",
+        invalidFollowupExisting,
+      ], now);
+      expect(invalidExistingTransition.exitCode).toBe(1);
+      expect(invalidExistingTransition.stderr).toContain(
+        `error: subject mismatch for ${invalidFollowupExisting}: expected ticket #71 got ticket #999`,
+      );
       expect(harness.calls.updateIssue).toBe(updatesBeforeInvalidCompletion);
       const completion = yield* run(root, harness, [
         "record",
@@ -1147,6 +1434,20 @@ describe("sdlc command", () => {
       expect(removedStatus.worktree?.status).toBe("removed");
       expect(removedStatus.worktree?.cleanup).toBe("removed");
       const updatesBeforeInvalidFollowup = harness.calls.updateIssue;
+      const invalidExistingSameStage = yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "follow-up",
+        "--followup-report",
+        invalidFollowupExisting,
+      ], now);
+      expect(invalidExistingSameStage.exitCode).toBe(1);
+      expect(invalidExistingSameStage.stderr).toContain(
+        `error: subject mismatch for ${invalidFollowupExisting}: expected ticket #71 got ticket #999`,
+      );
+      expect(harness.calls.updateIssue).toBe(updatesBeforeInvalidFollowup);
       const invalidFollowup = yield* run(root, harness, [
         "record",
         "--ticket",
@@ -1259,6 +1560,106 @@ describe("sdlc command", () => {
       expect(shallowText.stdout).toContain(
         "remediation: fetch full history with git fetch --unshallow or checkout fetch-depth: 0",
       );
+      const checkOriginalIssue = yield* harness.tracker.getIssue(71);
+      const checkParsed = yield* parseSdlcBlock(checkOriginalIssue.body, 71);
+      expect(checkParsed.kind).toBe("ok");
+      if (checkParsed.kind === "ok") {
+        const completedRecord = checkParsed.record;
+        const releaseGate = completedRecord.gates.releaseCompletion;
+        if (releaseGate !== undefined) {
+          const { preMergeVerifiedAt: _preMerge, ...withoutPreMerge } = releaseGate;
+          const withoutPreMergeRecord: SdlcRecord = {
+            ...completedRecord,
+            gates: {
+              ...completedRecord.gates,
+              releaseCompletion: withoutPreMerge,
+            },
+          };
+          const withoutPreMergeBody = yield* replaceSdlcBlock(
+            checkOriginalIssue.body,
+            withoutPreMergeRecord,
+            "update",
+          ).pipe(Effect.orDie);
+          harness.setIssue({
+            ...checkOriginalIssue,
+            body: withoutPreMergeBody,
+          });
+          const withoutPreMergeResult = yield* run(root, harness, [
+            "check",
+            "--ticket",
+            "71",
+            "--json",
+          ], now);
+          expect(withoutPreMergeResult.exitCode).toBe(1);
+          const withoutPreMergeJson = yield* Schema.decodeUnknownEffect(
+            Schema.fromJsonString(SdlcCheckJsonSchema),
+          )(withoutPreMergeResult.stdout);
+          expect(
+            withoutPreMergeJson.failures.some(
+              (failure) =>
+                failure.gate === "release-completion" &&
+                failure.message === "missing pre-merge verification timestamp",
+            ),
+          ).toBe(true);
+          expect(
+            withoutPreMergeJson.failures.some(
+              (failure) =>
+                failure.gate === "follow-up" &&
+                failure.message === "missing pre-merge verification timestamp",
+            ),
+          ).toBe(true);
+          const { cleanup: _cleanup, ...withoutCleanup } = completedRecord.heads;
+          const withoutCleanupRecord: SdlcRecord = {
+            ...completedRecord,
+            heads: withoutCleanup,
+          };
+          const withoutCleanupBody = yield* replaceSdlcBlock(
+            checkOriginalIssue.body,
+            withoutCleanupRecord,
+            "update",
+          ).pipe(Effect.orDie);
+          harness.setIssue({
+            ...checkOriginalIssue,
+            body: withoutCleanupBody,
+          });
+          const withoutCleanupResult = yield* run(root, harness, [
+            "check",
+            "--ticket",
+            "71",
+            "--json",
+          ], now);
+          expect(withoutCleanupResult.exitCode).toBe(1);
+          const withoutCleanupJson = yield* Schema.decodeUnknownEffect(
+            Schema.fromJsonString(SdlcCheckJsonSchema),
+          )(withoutCleanupResult.stdout);
+          expect(
+            withoutCleanupJson.failures.some(
+              (failure) =>
+                failure.gate === "release-completion" &&
+                failure.message === "missing cleanup head",
+            ),
+          ).toBe(true);
+          harness.setIssue({ ...checkOriginalIssue, state: "open" });
+          const openCompleted = yield* run(root, harness, [
+            "check",
+            "--ticket",
+            "71",
+            "--json",
+          ], now);
+          expect(openCompleted.exitCode).toBe(1);
+          const openCompletedJson = yield* Schema.decodeUnknownEffect(
+            Schema.fromJsonString(SdlcCheckJsonSchema),
+          )(openCompleted.stdout);
+          expect(
+            openCompletedJson.failures.some(
+              (failure) =>
+                failure.gate === "follow-up" &&
+                failure.message === "issue is not closed",
+            ),
+          ).toBe(true);
+          harness.setIssue(checkOriginalIssue);
+        }
+      }
     }),
   );
 
@@ -1809,6 +2210,18 @@ describe("sdlc command", () => {
         join(process.cwd(), "evals/production-follow-up/scenarios.json"),
         "utf8",
       );
+      const writePlanEval = readFileSync(
+        join(process.cwd(), "evals/write-plan/scenarios.json"),
+        "utf8",
+      );
+      const writeSpecEval = readFileSync(
+        join(process.cwd(), "evals/write-spec/scenarios.json"),
+        "utf8",
+      );
+      const implementEval = readFileSync(
+        join(process.cwd(), "evals/implement-ticket/scenarios.json"),
+        "utf8",
+      );
       for (const content of [releaseSkill, followupSkill]) {
         expect(content).toContain("pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>");
         expect(content).toContain("--worktree-status removed --cleanup removed");
@@ -1824,6 +2237,249 @@ describe("sdlc command", () => {
         expect(content).toContain("worktree --remove");
       }
       expect(followupEval).toContain("worktree --apply");
+      for (const content of [releaseSkill, releaseEval, followupEval]) {
+        expect(content).not.toContain("with the reviewed head");
+        expect(content).not.toContain("stage label to");
+        expect(content).not.toContain("reviewed head");
+      }
+      expect(writePlanEval).not.toContain("Writes the ticket ## Worktree section");
+      expect(writeSpecEval).not.toContain("Updates the ticket with stage:spec");
+      expect(writeSpecEval).not.toContain("ticket Worktree record");
+      expect(implementEval).not.toContain("Verifies the ticket Worktree record");
+      expect(writePlanEval).not.toContain("stage label to");
+      expect(writeSpecEval).not.toContain("stage label to");
+      expect(implementEval).not.toContain("stage label to");
+      expect(releaseSkill).not.toContain("pnpm dev worktree --apply");
+      expect(releaseEval).not.toContain("worktree --apply");
+    }),
+  );
+
+  it.effect("fails status --all on worktree failure and maps common-dir failures", () =>
+    Effect.gen(function* () {
+      const root = setupRepo();
+      const statusHarness = makeHarness({
+        body: issueBody,
+        labels: [],
+        number: 71,
+        state: "open",
+        title: "Status",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const failingWorktreeRunner: CommandRunner = (command, args) =>
+        Effect.sync(() => {
+          if (
+            command === "git" &&
+            args[0] === "worktree" &&
+            args[1] === "list"
+          ) {
+            return { exitCode: 1, stderr: "git error", stdout: "" };
+          }
+          return { exitCode: 1, stderr: "unexpected", stdout: "" };
+        });
+      const worktreeFailure = yield* run(
+        root,
+        statusHarness,
+        ["status", "--all", "--json"],
+        "2026-12-31T00:00:00.000Z",
+        failingWorktreeRunner,
+      );
+      expect(worktreeFailure.exitCode).toBe(1);
+      expect(worktreeFailure.stderr).toContain(
+        "error: could not read git worktree list",
+      );
+      expect(worktreeFailure.stderr).toContain(
+        "remediation: run git worktree list --porcelain to inspect worktrees",
+      );
+
+      const sub = join(root, "nested-dir");
+      mkdirSync(sub, { recursive: true });
+      const createArgs = [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--branch",
+        "feat/71",
+        "--worktree",
+        ".worktrees/feat/71",
+      ];
+      const emptyHarness = makeHarness({
+        body: issueBody,
+        labels: [],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const emptyRunner: CommandRunner = () =>
+        Effect.succeed({ exitCode: 0, stderr: "", stdout: "" });
+      const emptyCommon = yield* run(
+        sub,
+        emptyHarness,
+        createArgs,
+        "2026-12-31T00:00:00.000Z",
+        emptyRunner,
+      );
+      expect(emptyCommon.exitCode).toBe(1);
+      expect(emptyCommon.stderr).toContain("error: git common dir is empty");
+      expect(emptyCommon.stderr).toContain(
+        "remediation: run git rev-parse --git-common-dir to inspect the repository",
+      );
+      expect(emptyHarness.calls.updateIssue).toBe(0);
+      const platformHarness = makeHarness({
+        body: issueBody,
+        labels: [],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const platformRunner: CommandRunner = () =>
+        Effect.fail(
+          PlatformError.systemError({
+            _tag: "Unknown",
+            description: "boom",
+            method: "spawn",
+            module: "ChildProcess",
+          }),
+        );
+      const platformCommon = yield* run(
+        sub,
+        platformHarness,
+        createArgs,
+        "2026-12-31T00:00:00.000Z",
+        platformRunner,
+      );
+      expect(platformCommon.exitCode).toBe(1);
+      expect(platformCommon.stderr).toContain("error: git command failed:");
+      expect(platformCommon.stderr).toContain(
+        "remediation: check git is installed and retry",
+      );
+      expect(platformHarness.calls.updateIssue).toBe(0);
+      const successHarness = makeHarness({
+        body: issueBody,
+        labels: [],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const fallbackSuccess = yield* run(
+        sub,
+        successHarness,
+        createArgs,
+        "2026-12-31T00:00:00.000Z",
+      );
+      expect(fallbackSuccess.exitCode).toBe(0);
+      expect(successHarness.calls.updateIssue).toBe(1);
+    }),
+  );
+
+  it.effect("reports check label mirror drift with exact failures", () =>
+    Effect.gen(function* () {
+      const root = setupRepo();
+      const harness = makeHarness({
+        body: issueBody,
+        labels: ["skill"],
+        number: 71,
+        state: "open",
+        title: "Ticket",
+        url: "https://github.com/owner/repo/issues/71",
+      });
+      const now = "2026-12-31T00:00:00.000Z";
+      yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--stage",
+        "plan",
+        "--branch",
+        "feat/71",
+        "--worktree",
+        ".worktrees/feat/71",
+      ], now);
+      const current = yield* harness.tracker.getIssue(71);
+      harness.setIssue({
+        ...current,
+        labels: ["skill", "stage:spec", "blocked"],
+      });
+      const drifted = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--json",
+      ], now);
+      expect(drifted.exitCode).toBe(1);
+      const driftedJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(drifted.stdout);
+      const labelFailures = driftedJson.failures.filter(
+        (failure) => failure.gate === "labels",
+      );
+      expect(labelFailures.map((failure) => failure.message)).toEqual([
+        "missing stage label stage:plan",
+        "unexpected stage label stage:spec",
+        "unexpected blocked label blocked",
+      ]);
+      expect(
+        labelFailures.every(
+          (failure) =>
+            failure.remediation ===
+            "run pnpm dev sdlc record to rewrite labels from the state block",
+        ),
+      ).toBe(true);
+      const driftText = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+      ], now);
+      expect(driftText.stdout).toContain(
+        "fail labels: missing stage label stage:plan",
+      );
+      expect(driftText.stdout).toContain(
+        "fail labels: unexpected stage label stage:spec",
+      );
+      expect(driftText.stdout).toContain(
+        "fail labels: unexpected blocked label blocked",
+      );
+      harness.setIssue(current);
+      yield* run(root, harness, [
+        "record",
+        "--ticket",
+        "71",
+        "--blocked",
+        "waiting",
+      ], now);
+      const blockedIssue = yield* harness.tracker.getIssue(71);
+      harness.setIssue({
+        ...blockedIssue,
+        labels: ["skill", "stage:plan"],
+      });
+      const missingBlocked = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--json",
+      ], now);
+      expect(missingBlocked.exitCode).toBe(1);
+      const missingBlockedJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(missingBlocked.stdout);
+      expect(missingBlockedJson.failures).toContainEqual({
+        gate: "labels",
+        message: "missing blocked label blocked",
+        remediation:
+          "run pnpm dev sdlc record to rewrite labels from the state block",
+      });
+      const missingBlockedText = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+      ], now);
+      expect(missingBlockedText.stdout).toContain(
+        "fail labels: missing blocked label blocked",
+      );
     }),
   );
 

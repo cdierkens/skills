@@ -86,7 +86,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Updates the ticket with stage:spec, spec link, checker verdict and confidence, decision overview, approval record, and report link, with blocked on escalation."
+          "description": "Updates the stage record through pnpm dev sdlc record with spec gate, mirrored stage:spec label, spec link, checker verdict and confidence, decision overview, approval record, and report link, with blocked state on escalation."
         },
         {
           "id": "substantive-overview",
@@ -269,8 +269,8 @@
     {
       "id": "missing-ticket-worktree-blocks",
       "skill": "write-spec",
-      "title": "Missing ticket worktree blocks spec",
-      "prompt": "Write the spec. The ticket Worktree record is missing or stale.",
+      "title": "Missing recorded worktree blocks spec",
+      "prompt": "Write the spec. The stage record or recorded worktree is missing or stale.",
       "rubric": [
         {
           "id": "stops-with-remediation",

@@ -1,7 +1,6 @@
 import { Effect, Schema } from "effect";
 
-import { SdlcBlockError } from "./errors";
-import { errorMessage, firstLine } from "./errors";
+import { errorMessage, firstLine, SdlcBlockError } from "./errors";
 import { type SdlcRecord, SdlcRecordSchema } from "./sdlc-state";
 
 export const stateStartMarker = "<!-- sdlc-state:start -->";

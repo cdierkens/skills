@@ -20,8 +20,8 @@ import {
   evidenceGitState,
   evidenceOnlyDelta,
   fullShaPattern,
-  gitChangedPaths,
   gitCommitExists,
+  gitCommonDir,
   gitRevParseHead,
   gitWorktreeEntries,
   parseDateIso,
@@ -35,7 +35,6 @@ import {
   buildStatus,
   evaluateGate,
   evaluateGates,
-  gateReportExpectations,
   genericGateRemediationFor,
   labelMirrorFailures,
   legacyWarning,
@@ -43,14 +42,9 @@ import {
 } from "./sdlc-gates";
 import {
   applyStageTransition,
-  computeFollowUpState,
-  gateOwnerSkill,
-  gatesThroughStage,
-  prGates,
   type SdlcCheckJson,
   type SdlcCheckPr,
   type SdlcGate,
-  sdlcGates,
   type SdlcRecord,
   type SdlcStage,
   sdlcStageIndex,
@@ -62,7 +56,6 @@ import {
   waivableGates,
 } from "./sdlc-state";
 import {
-  defaultGitHubTrackerConfig,
   missingTicketBodySections,
   readTrackerConfigDocument,
 } from "./tracker/config";
@@ -829,29 +822,34 @@ const runStatus = <R>(
       }
       const worktreeWarnings: SdlcWarning[] = [];
       const entries = yield* gitWorktreeEntries({ root, run });
-      if (entries.ok) {
-        const path = yield* Path.Path;
-        const mainEntry = entries.value[0];
-        const mainResolved = path.resolve(mainEntry?.path ?? root);
-        for (const [index, entry] of entries.value.entries()) {
-          if (index === 0) continue;
-          const entryResolved = path.resolve(entry.path);
-          if (entryResolved === mainResolved) continue;
-          const relative = normalizeRelativePath(
-            path.relative(mainResolved, entryResolved),
-          );
-          if (activePaths.has(relative)) continue;
-          worktreeWarnings.push({
-            kind: "stale-worktree",
-            message:
-              "worktree is not referenced by an active open ticket record",
-            path: relative,
-          });
-        }
-        worktreeWarnings.sort((left, right) =>
-          (left.path ?? "").localeCompare(right.path ?? ""),
+      if (!entries.ok) {
+        return yield* fail(
+          entries.message,
+          entries.remediation ??
+            "run git worktree list --porcelain to inspect worktrees",
         );
       }
+      const path = yield* Path.Path;
+      const mainEntry = entries.value[0];
+      const mainResolved = path.resolve(mainEntry?.path ?? root);
+      for (const [index, entry] of entries.value.entries()) {
+        if (index === 0) continue;
+        const entryResolved = path.resolve(entry.path);
+        if (entryResolved === mainResolved) continue;
+        const relative = normalizeRelativePath(
+          path.relative(mainResolved, entryResolved),
+        );
+        if (activePaths.has(relative)) continue;
+        worktreeWarnings.push({
+          kind: "stale-worktree",
+          message:
+            "worktree is not referenced by an active open ticket record",
+          path: relative,
+        });
+      }
+      worktreeWarnings.sort((left, right) =>
+        (left.path ?? "").localeCompare(right.path ?? ""),
+      );
       if (args.json) {
         const output: SdlcStatusAllJson = {
           schemaVersion: 1,
@@ -1495,28 +1493,22 @@ const runRecord = <R>(
         root,
       });
       if (!worktreeValidation.ok) {
-        const commonDirResult = yield* run(
-          "git",
-          ["rev-parse", "--git-common-dir"],
-          { cwd: root },
-        ).pipe(
-          Effect.result,
-          Effect.map((result) =>
-            Result.isSuccess(result)
-              ? result.success
-              : { exitCode: 1, stderr: "", stdout: "" },
-          ),
-        );
-        if (commonDirResult.exitCode === 0) {
-          const path = yield* Path.Path;
-          const commonDir = path.resolve(root, commonDirResult.stdout.trim());
-          const mainRoot = path.dirname(commonDir);
-          if (mainRoot !== root) {
-            worktreeValidation = yield* validateWorktreePath({
-              relative: args.worktree,
-              root: mainRoot,
-            });
-          }
+        const commonDirResult = yield* gitCommonDir({ root, run });
+        if (!commonDirResult.ok) {
+          return yield* fail(
+            commonDirResult.message,
+            commonDirResult.remediation ??
+              "check git is installed and retry",
+          );
+        }
+        const path = yield* Path.Path;
+        const commonDir = path.resolve(root, commonDirResult.value);
+        const mainRoot = path.dirname(commonDir);
+        if (mainRoot !== root) {
+          worktreeValidation = yield* validateWorktreePath({
+            relative: args.worktree,
+            root: mainRoot,
+          });
         }
       }
       if (!worktreeValidation.ok) {
@@ -2557,14 +2549,3 @@ export const runSdlcCommand = <R = never>(
       ),
     );
   });
-
-export {
-  computeFollowUpState,
-  defaultGitHubTrackerConfig,
-  gateOwnerSkill,
-  gateReportExpectations,
-  gatesThroughStage,
-  gitChangedPaths,
-  prGates,
-  sdlcGates,
-};

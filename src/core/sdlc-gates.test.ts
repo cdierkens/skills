@@ -30,6 +30,7 @@ import {
   evaluateGates,
   labelMirrorFailures,
   legacyWarning,
+  validateFollowupReportEvidence,
 } from "./sdlc-gates";
 import {
   type SdlcRecord,
@@ -1098,6 +1099,166 @@ describe("sdlc gate evaluation", () => {
           stageLabels: ["stage:plan"],
         });
         expect(mixedCase?.kind).toBe("legacy-ticket");
+      }),
+    ),
+  );
+
+  it.effect("validates follow-up report evidence directly", () =>
+    live(
+      Effect.gen(function* () {
+        const fixture = setupRepo();
+        const validRaw = reportJson(
+          "production-follow-up",
+          "ticket #71",
+          "followup.confidence",
+          "followup.audits_missing",
+          [{ evidence: "closed", id: "ticket-closed", status: "pass" }],
+        );
+        writeFile(fixture.root, followupReportPath, validRaw);
+        const validRecord = yield* decodeRecord(fixture, "follow-up");
+        const valid = yield* validateFollowupReportEvidence({
+          record: validRecord,
+          root: fixture.root,
+          run: gitRunner,
+        });
+        expect(valid).toMatchObject({
+          detail: "follow-up gate complete",
+          status: "pass",
+        });
+        const checkPath = "docs/reports/production-follow-up-71-check.report.json";
+        const cases: readonly (readonly [string, string, string?])[] = [
+          [
+            "wrong skill",
+            reportJson("other-skill", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ]),
+            `report skill mismatch: expected production-follow-up got other-skill`,
+          ],
+          [
+            "outcome partial",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ], { outcome: "partial" }),
+            "report outcome not pass: partial",
+          ],
+          [
+            "recommendation revise",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ], { recommendation: "revise" }),
+            "report recommendation not proceed: revise",
+          ],
+          [
+            "confidence 79",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ], { metrics: { "followup.audits_missing": 0, "followup.confidence": 79 } }),
+            "report confidence below 80",
+          ],
+          [
+            "audits 1",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ], { metrics: { "followup.audits_missing": 1, "followup.confidence": 90 } }),
+            "report missing audits",
+          ],
+          [
+            "empty checks",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", []),
+            "report checks missing",
+          ],
+          [
+            "failed ticket-closed",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "open", id: "ticket-closed", status: "fail" },
+            ]),
+            "report check failed: ticket-closed",
+          ],
+          [
+            "missing ticket-closed",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "ok", id: "other", status: "pass" },
+            ]),
+            "missing check ticket-closed",
+          ],
+          [
+            "wrong subject",
+            reportJson("production-follow-up", "ticket #999", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ]),
+            `subject mismatch for ${checkPath}: expected ticket #71 got ticket #999`,
+          ],
+          [
+            "wrong path slug",
+            reportJson("production-follow-up", "ticket #71", "followup.confidence", "followup.audits_missing", [
+              { evidence: "closed", id: "ticket-closed", status: "pass" },
+            ]),
+            "report path mismatch: docs/reports/other-followup.report.json",
+          ],
+        ];
+        for (const [name, raw, expected] of cases) {
+          const pathName = name === "wrong path slug"
+            ? "docs/reports/other-followup.report.json"
+            : checkPath;
+          writeFile(fixture.root, pathName, raw);
+          const gates = gatesOf(fixture, "follow-up");
+          const record = yield* decodeRecord(fixture, "follow-up", {
+            gates: {
+              ...gates,
+              followUp: {
+                reportPath: pathName,
+                reportSha256: reportSha256(raw),
+              },
+            },
+          });
+          const result = yield* validateFollowupReportEvidence({
+            record,
+            root: fixture.root,
+            run: gitRunner,
+          });
+          expect(result.status).toBe("fail");
+          expect(result.detail).toBe(expected);
+        }
+        const tamperedRecord = yield* decodeRecord(fixture, "follow-up", {
+          gates: {
+            ...gatesOf(fixture, "follow-up"),
+            followUp: {
+              reportPath: followupReportPath,
+              reportSha256: "a".repeat(64),
+            },
+          },
+        });
+        const tampered = yield* validateFollowupReportEvidence({
+          record: tamperedRecord,
+          root: fixture.root,
+          run: gitRunner,
+        });
+        expect(tampered.detail).toBe(`report hash mismatch for ${followupReportPath}`);
+        expect(tampered.remediation).toBe(
+          "restore the recorded report bytes or re-record the gate with the current report",
+        );
+        const dirtyPath = "docs/reports/production-follow-up-71-dirty.report.json";
+        writeFile(fixture.root, dirtyPath, validRaw);
+        commitAll(fixture.root, "dirty followup fixture");
+        writeFile(fixture.root, dirtyPath, `${validRaw} `);
+        const dirtyRecord = yield* decodeRecord(fixture, "follow-up", {
+          gates: {
+            ...gatesOf(fixture, "follow-up"),
+            followUp: {
+              reportPath: dirtyPath,
+              reportSha256: reportSha256(validRaw),
+            },
+          },
+        });
+        const dirty = yield* validateFollowupReportEvidence({
+          record: dirtyRecord,
+          root: fixture.root,
+          run: gitRunner,
+        });
+        expect(dirty.detail).toBe(`evidence ${dirtyPath} has uncommitted changes`);
+        expect(dirty.remediation).toBe(
+          `commit or restore ${dirtyPath} before recording or checking`,
+        );
       }),
     ),
   );

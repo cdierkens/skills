@@ -5,7 +5,7 @@ import type { CommandRunner, TrackerIssue } from "./tracker/types";
 
 import {
   artifactSha256,
-  decodeReport,
+  decodeReportText,
   type EvidenceContext,
   evidenceGitState,
   evidenceOnlyDelta,
@@ -35,9 +35,7 @@ import {
   type SdlcGateStatus,
   type SdlcGateStatusJson,
   type SdlcRecord,
-  type SdlcStage,
   sdlcStageIndex,
-  sdlcStages,
   type SdlcStatusJson,
   type SdlcWaiver,
   type SdlcWarning,
@@ -49,10 +47,6 @@ const reportHashRemediation =
   "restore the recorded report bytes or re-record the gate with the current report";
 const artifactHashRemediation =
   "restore the approved artifact body or rerun the stage and re-record approval";
-const gitHistoryRemediation =
-  "fetch full history with git fetch --unshallow or checkout fetch-depth: 0";
-const deltaRemediation =
-  "rebase on the recorded head and rerun the affected stage or use an evidence-only report commit";
 const genericGateRemediation = (gate: SdlcGate): string =>
   `fix evidence for ${gate}, waive ${gate} if allowed, or escalate`;
 
@@ -307,7 +301,7 @@ const loadReport = <R = never>(input: {
         ),
       };
     }
-    const decoded = yield* decodeReport({ relative, root });
+    const decoded = yield* decodeReportText(raw, relative);
     if (!decoded.ok) {
       return {
         ok: false as const,
@@ -1469,7 +1463,3 @@ export const buildCheckResult = (
 };
 
 export const genericGateRemediationFor = genericGateRemediation;
-export const deltaRemediationText = deltaRemediation;
-export const gitHistoryRemediationText = gitHistoryRemediation;
-export const sdlcStageOrder = sdlcStages;
-export type StageString = SdlcStage;

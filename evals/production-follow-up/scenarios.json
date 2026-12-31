@@ -26,7 +26,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:follow-up when configured and updates the ticket with follow-up overview, signals evidence, and report link before closing."
+          "description": "Runs pnpm dev sdlc record for stage follow-up state and updates the ticket with follow-up overview, signals evidence, and report link before closing; never edits the stage label by hand."
         },
         {
           "id": "report-fields",

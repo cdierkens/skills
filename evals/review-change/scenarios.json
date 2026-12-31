@@ -26,7 +26,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:review when configured and records the review overview, verdict, confidence, and report link on the ticket."
+          "description": "Runs pnpm dev sdlc record for stage review when configured and records the review overview, verdict, confidence, and report link on the ticket."
         },
         {
           "id": "severity-disposition",
@@ -222,7 +222,7 @@
       "id": "wrong-ticket-worktree-blocks",
       "skill": "review-change",
       "title": "Wrong checkout blocks review",
-      "prompt": "Review the diff. The current checkout does not match the ticket Worktree record.",
+      "prompt": "Review the diff. The current checkout does not match the recorded worktree and branch.",
       "rubric": [
         {
           "id": "stops-with-remediation",
