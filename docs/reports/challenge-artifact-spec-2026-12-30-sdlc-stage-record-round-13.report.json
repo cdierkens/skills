@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md status active at commit a5b56f4, plan challenge round 8 pass/proceed confidence 85 findings 0 openQuestions empty, and gh issue 71 open with skill and stage:spec labels. Round 12 findings F1-F3 are resolved in the spec: line 34 escapes < and > as \\u003c/\\u003e with round-trip cases at line 162; line 109 pins IsoTimestampSchema for every stored timestamp including approval, waiver, blocked, worktree updatedAt, and preMergeVerifiedAt with tests at line 154; line 129 and line 156 both clear heads.cleanup on validate-to-implement. Remaining plan-fit failure: plan lines 105, 253, and 254 require backward fix-loop calls with --reason, allowed transitions including spec/implement gaps to plan and implement to spec, and stage skills naming exact commands and backward gap routing, while spec line 92 stops blocked whenever a record exists at another stage and lines 93-96 omit allowed backward commands for replanning, implement gaps, validation failure, and non-pass review/verify flow; test line 206 omits the plan-required backward gap routing assertions."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current core, tracker, worktree, CLI, script, docs, site, template, workflow, and test files. Ticket-hosted block, escaped deterministic JSON, strict ISO timestamps, artifact and report hashing, commit authority, waiver limits and ordering, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, backward transition clearing, release completion timestamp, next-skill table, legacy/worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match approved plan decisions. Findings F1-F3 are mechanical alignment of stage skill flows and tests with the approved plan and existing record validation, not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Checked existing cited touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; tracker types/github/config/labels lack PR, repo name, paginated issue reads, no-ticket label, and current-repo-only render guidance; contracts/report.ts has ReportSchema version 1; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts removeWorktree enforces exact branch head equality and worktree-command.ts parses --merged-head; all seven stage skills, site pages, template, and existing tests exist with the old phrases the spec lists. Round 12 F1-F3 fixes are concrete. Failures: lines 92-96 stage skill touchpoints omit or contradict command flows for allowed backward transitions and non-pass report recording; line 92 says write-plan stops blocked for a record at another stage instead of specifying the allowed spec/implement/review/validate to plan transition with --reason; line 94 implement-ticket gives record --stage implement with no --reason for the allowed validate-to-implement fix loop or implement-to-spec/plan gaps; line 93 write-spec covers --reason only for review-fix revisions from review; lines 95-96 instruct unconditional commit and record of review and verify reports that line 144 rejects when non-pass; line 206 test touchpoints omit backward gap routing clauses."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most data and interface shapes are concrete: SdlcRecord fields, non-empty provenance fields, IsoTimestampSchema pattern for all stored timestamps, gate evidence shapes, waiver and approval limits, pinned path/hash/read and git helper errors, gate detail strings, status/status-all/check/warning/failure/follow-up JSON shapes, PR no-ticket and unresolved-reference defaults, record flags, transitions, blocked rules, readback, and release completion transition. Round 12 F1 escaping, F2 timestamp validation, and F3 validate-to-implement heads.cleanup are fixed and covered by tests. Remaining validation/behavior contradiction: line 144 says record rejects a supplied report failing gate criteria with no write, and line 122 requires outcome pass, recommendation proceed, confidence >=80, audits 0, and every check pass, while lines 95-96 tell review-change and verify-change to commit the report then record it with --review-report or --verify-report without conditioning on a passing outcome (review reports can be partial/fail/blocked with revise/escalate). The non-pass flow and whether the report is committed without recording or not committed is left unpinned."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode including invalid timestamps, transitions and both clearing lists, next-skill rows, follow-up states, block codec escaping and marker round trips, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass/fail including evidence-state and round 10 cases, waivers, legacy/worktree predicates, PR gate, command usage, record, concurrency, worktree cleanup, check ticket/PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubrics. Round 12 F1-F3 required tests are present. Failures: line 206 test clauses do not require stage skill backward gap routing commands or --reason assertions despite plan line 254; lines 95-96 stage skill flows have no test for non-pass review or verify recording/handoff; line 178 requires missing implemented head failure and says every gate status test asserts exact pinned detail strings, but line 114 pins no exact fail detail for a missing implemented head or for implement/review/validate evidence content mismatches such as wrong head-match or spec-prerequisites evidence."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, vitest 5.1.2, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping. Verification lines 215-226 list exact repo commands with expected outcomes for targeted core/tracker/script/traceability tests, build, catalog write/check, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow/reference/faq/getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow; GLOSSARY.md Stage record and ADR 0025 are present. No missing docs update found for the remaining mechanical fixes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules and typed errors, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill/script/bundle/evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55/#60 cleanup code. Findings F1-F3 are mechanical corrections inside plan scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Findings F1-F3 are mechanical alignment of stage skill command flows, validation behavior, and tests with the approved plan, existing record rejection rules, and pinned detail table; no new product, scope, or behavior decision needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 12 reports untracked on plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 12, so round 13 is the next path and does not overwrite an earlier round; realpath docs/reports resolves inside the repo at the exact docs/reports path with no symlink redirect, and the round 13 destination was absent and not a symlink before write."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 92-96, 129, and 206 against docs/plans/2026-12-30-sdlc-stage-record.md lines 105, 253, and 254",
+      "summary": "Location: stage skill updates lines 92-96, transition rule line 129, and test updates line 206 against plan lines 105, 253, and 254. Trigger: a fix loop or gap needs an allowed backward record transition: write-plan is invoked to replan after a spec, implement, review, or validate gap; write-spec creates a review-fix revision from implement or validate or routes a spec gap to plan; implement-ticket routes a spec gap to write-spec or a plan gap to write-plan or resumes after failed validation via validate to implement; review-change routes accepted findings to write-spec. Line 92 says write-plan stops blocked whenever a record exists at another stage, lines 93-96 name backward --reason only for review-to-spec and no reason transition for write-plan, implement-ticket, or validation-failure rework, and line 129/145 require non-empty --reason for every backward edge with 13 allowed and rejected pairs. Consequence: stage skills following the spec either fail with reason is required or stop blocked on an allowed transition, or the implementer invents unspecified commands and gap routing; plan acceptance requires stage skills to name exact commands and backward gap routing and tests to pin them. Fix direction: specify the exact stage-skill command for every allowed backward edge and gap handoff, including write-plan record --ticket <n> --stage plan --reason <gap> when replanning from spec/implement/review/validate, write-spec --stage spec --reason for implement/review/validate fix revisions and --stage plan --reason for spec gaps, implement-ticket --stage implement --reason for validate failure and --stage spec/plan --reason for spec/plan gaps, and review-change handoff to write-spec, while keeping rejected edges rejected; add traceability and eval assertions for these exact commands and reasons.",
+      "evidence": "Spec lines 92-96, 129, 145, 156, and 206; plan lines 105, 253, and 254; ADR 0025 Backward transitions line 20."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 95-96, 122, 144, and 146",
+      "summary": "Location: review-change line 95, verify-change line 96, common report validation line 122, record flag validation line 144, and record write line 146. Trigger: review-change returns a partial/fail/blocked review report with revise/escalate recommendation or verify-change returns fail/partial (for example a failing check or manual QA not_run), then the stage skill follows the literal instruction to commit the report and run record --stage review --review-report <path> or record --stage validate --verify-report <path>. Line 122 requires gate reports to have outcome pass, recommendation proceed, confidence >=80, audits 0, and every check pass, and line 144 says record rejects a supplied report that fails gate criteria immediately with no write. Consequence: the non-pass paths fail at record with no write instead of handing off, or the implementer silently invents whether failing reports are committed or skipped and whether record is called; release-change readiness failure has the same unstated conditional pattern at line 97. Fix direction: state that report evidence is committed and recorded only when the gate passes, and specify the failure path for non-pass review and verify reports: commit the report if allowed by commit authority or leave it local per an explicit rule, do not pass it to record, and hand off using the backward transition command with reason from F1; add tests covering review revise and verify fail/partial handoff plus release readiness failure.",
+      "evidence": "Spec lines 95-97, 122, 144, 146; plan lines 91 and 253; docs/SDLC.md review and validation rules; current review-change and verify-change report contracts allow partial/fail/blocked outcomes."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 114, 124, and 178-179",
+      "summary": "Location: gate detail table line 114, implement/review/validate gate rules line 124, and implement gate tests lines 178-179. Trigger: evaluate an implement gate with a passing implement report whose head-match or spec-prerequisites evidence is missing or has the wrong head/path/hash, or with heads.implemented absent; test line 178 requires failing missing head-match, wrong head, wrong spec path or hash, wrong spec revision report, and missing implemented head, and line 179 says every gate status test asserts exact pinned detail strings from the detail table. Line 114 pins report check failed: <check-id>, missing head evidence <check-id> for <head>, and head mismatch labels, but does not state which exact string applies to a missing implemented head or to failing head-match/spec-prerequisites evidence content checks. Consequence: the implementer must invent failure detail strings or weaken the exact detail assertion, letting gate text and JSON drift. Fix direction: pin exact fail detail strings for missing implemented/reviewed/validated heads and for head-match and spec-prerequisites evidence content mismatches, reference them from line 124, and assert each in lines 178-179.",
+      "evidence": "Spec lines 114, 123, 124, 178, and 179; plan lines 81 and 232 implement gate evidence binding."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and running fresh spec checks outside the three-round cap after round 3, so round 13 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 12 are present and round 13 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect 4.2.1 Schema API including isPattern and isMinLength, audit-skills bundle, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Round 12 findings F1-F3 are resolved by the current spec text and test requirements, and findings F1-F3 are the remaining supported defects.",
+      "impact": "medium",
+      "validation": "Compared spec lines 34, 92-97, 109, 114, 122, 124, 129, 144, 154, 156, 162, 178-179, and 206 against round 12 findings and plan lines 91, 105, 253, and 254; escaping, timestamp schema, and heads.cleanup fixes are present, while stage skill backward/non-pass flows and two detail/test gaps remain."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/tracker/{types,github,config,labels,index,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals ScenarioFileSchema and scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, and git status. Round 12 F1-F3 are resolved: marker escaping and tests, complete IsoTimestampSchema fields and tests, and heads.cleanup clearing are present. Risks left open: F1 stage skill flows omit or contradict allowed backward transition commands with --reason and their tests despite plan requirement; F2 non-pass review/verify report recording contradicts record rejection rules; F3 missing exact gate detail strings for stage head presence and evidence content mismatches. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F3 with exact stage skill commands and tests for backward/non-pass flows and pinned detail assertions, followed by a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity finding F1 remains for missing and contradictory stage skill backward gap routing and --reason commands required by the approved plan",
+      "Medium-severity finding F2 remains for unconditional recording of non-pass review and verify reports that record validation rejects",
+      "Low-severity finding F3 remains for unpinned gate failure details for stage head presence and evidence content checks",
+      "Confidence 72 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 13,
+    "challenge.confidence": 72,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 4
+  }
+}

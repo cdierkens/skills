@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active at commit a5b56f4, round 8 plan challenge report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels plus approved plan gate text. Spec traces plan Slices 1-4: sdlc-state/block/evidence/gates/command core, tracker PR, repo name, and paginated open issue reads, no-ticket default and fallback, CLI dispatch, route-sdlc skill with bundle and evals, seven stage skill updates, docs/site/template/workflow updates, tests, and #71 dogfood. Round 15 F1 and F2 are resolved: line 42 pins `git diff --name-only --no-renames <earlier> <later>`, lines 170-171 require rename and move fixtures where src/a.ts moves into docs/reports producing both paths and failing evidenceOnlyDelta, and line 206 scopes eval rubric assertions per skill and excludes readiness, cleanup, and exact ticket subject assertions from write-plan, write-spec, review-change, and implement-ticket rubrics. Remaining findings are mechanical gate-set and date validation defects, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current core, tracker, worktree, CLI, script, docs, site, template, workflow, and test files. Ticket-hosted block, escaped deterministic JSON, artifact and report hashing, commit authority including pass-only and non-pass stage skill flows, waiver ordering and spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, backward transition clearing, release completion timestamp, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match approved plan decisions. No new product, scope, or behavior decision appears in the spec; the findings are mechanical PR-mode gate evaluation and timestamp validation precision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked existing cited touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; tracker types, github, config, and labels lack PR reads, paginated open issue reads, no-ticket label, and current-repo-only render guidance; contracts/report.ts has ReportSchema version 1; contracts/evals.ts has ScenarioFileSchema with optional fixture; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts and worktree-command.ts enforce exact merged-head equality and parse --merged-head; script-mapping.ts maps src/skill-scripts/sdlc/route-sdlc/sdlc.ts to skills/sdlc/route-sdlc/scripts/sdlc.mjs; all seven stage skills, evals, site pages, PR template, workflow, docs, and existing tests exist with the old phrases the spec lists. New sdlc modules, route-sdlc skill, bundle, evals, and sdlc-workflow test are expected new files; sdlc-evidence.ts is a mechanical module split within the plan shared core scope."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete and round 15 fixes are correct: SdlcRecord fields and constraints, IsoTimestampSchema wiring, gate evidence shapes, waiver and approval limits, pinned path/hash/read/readback and git helper errors including --no-renames, status/status-all/check/warning/failure/follow-up JSON shapes, PR no-ticket and unresolved-reference defaults, record flags, transitions, blocked rules, release completion transition, and scoped eval requirements. Two shape defects remain. First, line 50 defines evaluateGates ok as true only when every gate in gatesThroughStage[record.stage] is pass or waived for all modes including pr, while line 137 makes stage follow-up records structurally eligible for check --pr using only plan through release-readiness gates, and line 124 and 131 make the follow-up gate fail completion not recorded whenever completedAt is absent (outside record --complete completing pre-validation). Line 53 also feeds failing gates in sdlcGates order into check failures, and line 182 says stage follow-up records pass only when PR head matches head delta. A stage follow-up record without completedAt therefore cannot have evaluateGates pr ok true and emits a follow-up gate failure even though the PR gate requirements do not require completion. Second, line 109 claims pattern plus finite Date.parse rejects invalid calendar timestamps, but Date.parse normalizes invalid dates such as 2026-02-30T00:00:00Z and 2026-04-31T00:00:00Z; only the line 154 fixture 2026-13-40T00:00:00Z is rejected."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode and invalid stored timestamp examples, transitions and clearing lists, next-skill rows, follow-up states, block codec escaping and markers, evidence hashing and paths, git evidence including --no-renames and rename/move fixtures, rounds, ticket parser, gates pass and fail including exact details and evidence states, waivers, legacy and worktree predicates, PR gate, command usage, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubrics. Round 15 F1 and F2 test requirements are present. Failures: line 182 and 196 test that stage follow-up and completed PRs fail closed on head delta mismatch but never test that a stage follow-up record without completedAt passes check --pr when required gates and head deltas are valid, leaving the line 50 evaluateGates ok and follow-up gate-failure contradiction uncaught; line 154 tests only 2026-13-40T00:00:00Z as invalid calendar date and omits a normalized-date case such as 2026-02-30T00:00:00Z for parseDateIso and stored timestamps."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, test, and test:rules, vitest 5.1.2, TypeScript 6.0.3, Effect 4.2.1, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping conventions. Verification lines 215-226 list exact repo commands with expected outcomes for targeted core, tracker, and script tests, build, catalog write and check, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 after existing rows 23 and 24 and date update, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow. GLOSSARY.md Stage record and ADR 0025 are present and match plan decisions. No missing docs update found for the remaining mechanical fixes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: typed errors and five sdlc core modules, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill, script, bundle, and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. Findings are mechanical corrections inside plan scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. The two findings are mechanical corrections to PR-mode gate evaluation/eligibility for stage follow-up records and timestamp calendar validation/tests. Neither requires a new product, scope, or behavior decision or routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 15 reports untracked on plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 15, so round 16 is the next path and does not overwrite an earlier round. realpath docs/reports resolves to the exact docs/reports path inside the repo, docs is not a symlink, the round 16 destination was absent and not a symlink before write, and the report was written through a newly created exclusive no-follow temporary file in that directory before rename."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 50, 53, 124, 131, 137, 182, and 196 against plan line 118",
+      "summary": "Location: evaluateGates contract line 50, buildCheckResult failure list line 53, follow-up gate rule lines 124 and 131, PR gate rule line 137, and PR tests lines 182 and 196. Trigger: run check --pr on a PR whose resolved ticket record is at stage follow-up without completedAt, with plan, spec, implement, review, validate, and release-readiness gates pass or validly waived, release approval present, and reviewed and validated heads equal to PR head or differing only by evidence-only report commits. Line 137 lists stage follow-up as structurally eligible for the PR gate and requires only the gates through release readiness plus release approval and head deltas, plan line 118 agrees, and line 182 says stage follow-up records pass when PR head matches the delta. But line 124 and line 131 make the follow-up gate fail with completion not recorded whenever completedAt is absent outside record --complete pre-validation, and line 50 says evaluateGates ok is true only when every gate in gatesThroughStage[record.stage] is pass or waived, which for stage follow-up includes the failing follow-up gate. Line 53 then includes failing gates in check failures. Consequence: a literal implementation returns evaluateGates ok false and emits a follow-up completion failure for an otherwise eligible stage follow-up PR, so the PR check fails contrary to line 137 and the passing side of line 182; alternatively the implementer invents an unspecified PR-mode gate filter and tests cannot be written mechanically. Fix direction: define the PR-mode gate set explicitly, for example evaluateGates in mode pr checks and reports only gates through release-readiness for PR eligibility and ok (or check --pr builds its own PR gate statuses), keep status and check --ticket reporting the follow-up gate fail completion not recorded, and add tests asserting a stage follow-up record without completedAt passes check --pr when required gates and head deltas hold and emits no completion not recorded failure.",
+      "evidence": "Spec lines 50, 53, 124, 131, 137, 182, and 196; plan line 118; ADR 0025 line 25. Stage follow-up without completedAt necessarily yields follow-up gate detail completion not recorded per line 124, and gatesThroughStage.follow-up per line 29 includes follow-up."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 45, 109, and 154",
+      "summary": "Location: parseDateIso line 45, IsoTimestampSchema claim line 109, and schema tests line 154. Trigger: a manual issue edit or fixture stores an invalid calendar date that still matches the ISO pattern and is normalized by JavaScript Date.parse, for example 2026-02-30T00:00:00Z or 2026-04-31T00:00:00Z. Line 109 says the pattern plus finite Date.parse means schema decoding rejects invalid calendar timestamps from manual edits, but Node Date.parse accepts and normalizes those strings to March 2 and May 1. The only invalid-date fixture at line 154 is 2026-13-40T00:00:00Z, which Date.parse rejects, so the stated guarantee is untested. Consequence: schema-valid records can carry normalized impossible dates and release readiness or follow-up due comparisons proceed on a date the human did not write; an implementer following line 109 can believe invalid calendar dates are rejected when they are not. Fix direction: either validate calendar components explicitly after applying the offset (round-trip year, month, day, hour, minute, second) and require a rejected Feb 30 fixture in parseDateIso and SdlcRecord schema tests, or narrow line 109 to date-only, missing-zone, and out-of-range component rejection and keep the line 154 fixture.",
+      "evidence": "Spec lines 45, 109, and 154. Verified locally with Node: Date.parse(\"2026-02-30T00:00:00Z\") returned 1772409600000 and Date.parse(\"2026-04-31T00:00:00Z\") returned 1777593600000, while Date.parse(\"2026-13-40T00:00:00Z\") returned NaN."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and running fresh spec checks outside the three-round cap after round 3, so round 16 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 15 are present and round 16 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error; sdlc-evidence.ts is a mechanical module split within the plan shared core scope.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect 4.2.1 Schema API, audit-skills source rules, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Round 15 findings F1 and F2 are resolved by the current spec text; the two findings in this round are distinct mechanical defects in PR-mode gate evaluation for stage follow-up records and timestamp calendar validation.",
+      "impact": "medium",
+      "validation": "Compared spec lines 42, 170-171, 206, and 211 against round 15 findings and plan lines 254 and 285, and probed Date.parse behavior in Node."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, eslint.config.js, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals scenarios and ScenarioFileSchema, challenge-artifact release reference, site/src/pages/*.ts, README.md, docs/MEASUREMENT.md, existing reports and metrics, git status, and Node Date.parse behavior. Round 15 F1 is resolved by --no-renames plus rename/move fixtures, and F2 is resolved by per-skill rubric scoping in line 206. Risks left open: F1 medium, PR-mode evaluateGates ok and failure reporting conflict with stage follow-up PR eligibility because the follow-up gate fails completion not recorded without completedAt; F2 low, Date.parse finite accepts normalized invalid calendar dates such as Feb 30 contrary to line 109. No required spec-checklist audit is missing. Confidence would rise after defining the PR-mode gate set and ok behavior for stage follow-up records, adding stage follow-up PR pass tests, fixing or narrowing calendar timestamp validation with a Feb 30 fixture, and running a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 remains for PR-mode evaluateGates ok and failure reporting contradicting stage follow-up PR eligibility when completedAt is absent",
+      "Low-severity finding F2 remains for the false invalid-calendar-timestamp guarantee under Date.parse finite",
+      "Confidence 78 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 16,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

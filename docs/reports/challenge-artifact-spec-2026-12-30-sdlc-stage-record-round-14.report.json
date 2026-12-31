@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md status active, round 8 plan challenge report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels. Round 13 F1 is resolved: spec lines 92-96 now name backward --reason commands for write-plan replanning, write-spec spec revisions, validate-to-implement failure rework, review handoff to write-spec, and verify handoff to implement-ticket, and line 206 requires traceability clauses and assertions for them. Round 13 F3 is resolved: line 114 now pins missing implemented, reviewed, and validated heads, missing check <check-id>, head-match evidence does not contain <head>, and spec-prerequisites evidence does not contain <spec-path> <spec-sha256>, and lines 178-179 assert them. Remaining plan-fit failure: plan line 254 requires implement-ticket and release-change instructions and eval rubrics plus verify, release-change, and follow-up eval rubrics to pin ticket #<n> subjects, the readiness title and subject, and key ticket-<n>, while spec line 206 requires stage eval rubric assertions only for write-plan, write-spec, implement-ticket, review-change, and verify-change and omits release-change and production-follow-up rubric assertions; current release-change and production-follow-up eval rubrics still describe old stage-record and reviewed-head behavior."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current core, tracker, worktree, CLI, script, docs, site, template, workflow, and test files. Ticket-hosted block, escaped deterministic JSON, strict ISO timestamps, artifact and report hashing, commit authority, waiver limits and ordering, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, backward transition clearing, release completion timestamp, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match approved plan decisions. The round 13 fixes and remaining findings are mechanical alignment of stage skill non-pass flows, gate detail strings, and eval rubric test coverage, not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Checked existing cited touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; tracker types, github, config, and labels lack PR reads, paginated open issue reads, no-ticket label, and current-repo-only render guidance; contracts/report.ts has ReportSchema version 1; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts and worktree-command.ts enforce exact merged-head equality and parse --merged-head; all seven stage skills, evals, site pages, template, and existing tests exist with the old phrases the spec lists. Round 13 F1 stage skill command touchpoints at lines 92-96, 129, 145, and 206 are materially fixed. Failures: lines 95-96 say a non-pass review or verify report is committed \"for the ticket record when appropriate\" without a mechanical rule for when it is committed, and line 97 still instructs release-change to commit the readiness report and record --stage release --readiness-report --approve-release without conditioning on a passing readiness report, while line 122 requires pass/proceed/confidence 80/zero audits/all checks pass and line 144 rejects any supplied report that fails gate criteria. Round 13 F2 is only partially resolved."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most data and interface shapes are concrete: SdlcRecord fields, non-empty provenance strings, IsoTimestampSchema pattern for every stored timestamp including approval, waiver, blocked, worktree, and preMergeVerifiedAt, gate evidence shapes, waiver and approval limits, pinned path/hash/read and git helper errors, status/status-all/check/warning/failure/follow-up JSON shapes, PR no-ticket and unresolved-reference defaults, record flags, transitions, blocked rules, readback, and release completion transition. Round 13 F1 escaping, F2 timestamp validation, and F3 validate-to-implement heads.cleanup are fixed and covered by tests. Remaining shape contradiction: line 122 requires checks non-empty, line 176 requires an empty-checks failure test, and line 179 says every gate status test asserts exact pinned pass, missing, fail, and waived detail strings from the detail table, but line 114 pins no fail detail string for an empty checks array. The implementer must invent a gate detail string or weaken the exact detail assertion, and status/check JSON/text can drift."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode including invalid timestamps, transitions and both clearing lists, next-skill rows, follow-up states, block codec escaping and marker round trips, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass and fail including evidence-state and round 13 detail cases, waivers, legacy and worktree predicates, PR gate, command usage, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubrics. Round 13 F1 command tests and F3 detail assertions are present. Failures: line 206 omits test assertions for release-change and production-follow-up eval rubric updates required by plan line 254, including ticket #<n> subjects, readiness title and subject, key ticket-<n>, and cleanup-pending and release-before-cleanup behavior; current evals/release-change/scenarios.json and evals/production-follow-up/scenarios.json still carry old stage-record and reviewed-head wording. No test pins the non-pass release-change readiness flow or the commit policy for non-pass review and verify reports, and the empty-checks test at line 176 has no pinned detail string to assert."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, vitest 5.1.2, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping. Verification lines 215-226 list exact repo commands with expected outcomes for targeted core, tracker, and script tests, build, catalog write and check, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow. GLOSSARY.md Stage record and ADR 0025 are present. No missing docs update found for the remaining mechanical fixes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: typed errors and five sdlc core modules, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill, script, bundle, and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. Findings are mechanical corrections inside plan scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Findings are mechanical alignment of non-pass report commit and record flow, empty-checks gate detail text, and eval rubric test coverage with the approved plan, record rejection rules, and pinned detail table; no new product, scope, or behavior decision needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 13 reports untracked on plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 13, so round 14 is the next path and does not overwrite an earlier round; realpath docs/reports resolves inside the repo at the exact docs/reports path with no symlink redirect, and the round 14 destination was absent and not a symlink before write."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 95-97, 122, and 144",
+      "summary": "Location: review-change line 95, verify-change line 96, release-change line 97, common report validation line 122, and record flag validation line 144. Trigger: a non-pass review or verify report is produced (partial, fail, blocked, or not pass), or the release-change readiness challenge returns revise, fail, blocked, or low confidence. Lines 95-96 say to commit the report \"for the ticket record when appropriate\", leaving whether any non-pass report is committed to implementer choice, and line 97 tells release-change to commit the readiness report and record --stage release --readiness-report --approve-release without saying the flow is pass-only. Line 122 requires outcome pass, recommendation proceed, confidence at or above 80, zero missing audits, and every check pass, and line 144 says record rejects a supplied report failing gate criteria with no write. Consequence: stage skills can commit failing evidence then fail at record, or leave non-pass reports untracked inconsistently, and tests cannot pin the non-pass handoff or release readiness failure path. Fix direction: state one explicit rule for committing non-pass review and verify reports (for example always commit only the report file locally for the ticket record, or only when handing off to the next stage and never on blocked), state that release-change commits and records the readiness report only after the readiness challenge passes, prescribe the non-pass readiness revise, recheck, and escalate flow without a record call, and add assertions for these paths in line 206 and the stage eval rubrics.",
+      "evidence": "Spec lines 95-97, 122, 144, and 206; plan lines 91 and 253; skills/sdlc/release-change/SKILL.md release-readiness failure text; skills/sdlc/review-change/SKILL.md and skills/sdlc/verify-change/SKILL.md non-pass report contracts; round 13 F2 fix direction."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 114, 122, 176, and 179",
+      "summary": "Location: gate detail table line 114, common report validation line 122, common failure test line 176, and exact-detail test rule line 179. Trigger: evaluate a gate report whose checks array is empty. Line 122 requires checks non-empty, line 176 requires an empty-checks failure case, and line 179 requires every gate status test to assert exact pinned pass, missing, fail, and waived details from the detail table. Line 114 pins report check failed: <check-id>, missing check <check-id>, confidence, audits, skill, outcome, recommendation, and hash details, but no fail detail for an empty checks array. Consequence: the implementer invents a detail string or drops the exact-detail assertion, so gate text and JSON can drift from the pinned table. Fix direction: add a pinned fail detail string for empty report checks (for example report has no checks) to line 114, reference it from line 122, and assert it explicitly in line 176.",
+      "evidence": "Spec lines 114, 122, 176, and 179; src/core/contracts/report.ts ReportSchema allows an empty checks array."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 91, 206, and 211 against docs/plans/2026-12-30-sdlc-stage-record.md line 254",
+      "summary": "Location: stage eval updates line 91, traceability and rubric test line 206, eval rubric line 211, and existing evals/release-change/scenarios.json and evals/production-follow-up/scenarios.json against plan line 254. Trigger: update release-change and production-follow-up skills and run validation. Plan line 254 requires implement-ticket and release-change instructions and eval rubrics plus verify, release-change, and follow-up eval rubrics to pin ticket #<n> subjects, readiness title and subject Release readiness for ticket #<n>, key ticket-<n>, and release-before-cleanup and heads.cleanup cleanup behavior. Spec line 206 requires eval rubric assertions only for write-plan, write-spec, implement-ticket, review-change, and verify-change, and line 211 only says stage eval scenarios updated rubric wording tests pass. Consequence: release-change and production-follow-up eval rubrics can stay on old reviewed-head and generic stage-record wording and validation still passes, dropping a plan acceptance requirement and letting eval guidance drift from the updated skills. Fix direction: extend line 206 and the rubric tests to require release-change and production-follow-up eval rubric updates for exact ticket #<n> subjects, Release readiness for ticket #<n> title and subject, key ticket-<n>, stage record CLI commands, heads.cleanup cleanup, and release completion before cleanup, naming the scenario and rubric ids or exact phrases to assert.",
+      "evidence": "Plan line 254 and line 91 scope; spec lines 91, 206, and 211; evals/release-change/scenarios.json scenarios release-readiness-and-approval and approved-release-performs-actions; evals/production-follow-up/scenarios.json scenario verify-health-and-close; src/core/sdlc-traceability.test.ts eval rubric clauses."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and running fresh spec checks outside the three-round cap after round 3, so round 14 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 13 are present and round 14 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect 4.2.1 Schema API including isPattern and isMinLength, audit-skills bundle, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Round 13 findings F1 and F3 are resolved by the current spec text and test requirements; F2 is only partially resolved for review-change and verify-change and remains open for release-change readiness and non-pass commit policy.",
+      "impact": "medium",
+      "validation": "Compared spec lines 92-97, 114, 122, 144, 178-179, 206, and 211 against round 13 findings and plan lines 91, 253, and 254; backward command flows and gate detail strings are present, while non-pass commit and release readiness flow wording and eval rubric test coverage remain incomplete."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/tracker/{types,github,config,labels,index,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals ScenarioFileSchema and release-change and production-follow-up scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, and git status. Round 13 F1 is resolved and F3 is resolved; F2 is partially resolved because line 97 and the \"when appropriate\" non-pass commit wording still leave the non-pass readiness and commit flow ambiguous against record rejection, line 114 still omits an empty-checks detail, and line 206 omits plan-required release-change and follow-up eval rubric assertions. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F3 with explicit non-pass commit and release readiness rules, a pinned empty-checks detail, and traceability assertions for the release-change and follow-up eval rubrics, followed by a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 remains for ambiguous non-pass report commit rules and unconditional release-change readiness commit and record wording that conflicts with record rejection of non-pass reports",
+      "Medium-severity finding F3 remains for missing test assertions required by plan line 254 for release-change and production-follow-up eval rubric updates",
+      "Low-severity finding F2 remains for an unpinned gate fail detail string for empty report checks",
+      "Confidence 77 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 14,
+    "challenge.confidence": 77,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5
+  }
+}

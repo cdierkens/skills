@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Verified the plan is active (frontmatter status: active), its round 8 challenge report is pass with recommendation proceed and confidence 85 with zero findings, ticket #71 is open with stage:spec and a stage record body, and the plan has no open questions. Spec lines 86-97 trace the plan scope well, but finding F1 drops the plan-required update to src/core/idea-handoff.test.ts (plan line 252) and line 198 falsely says that test continues to pass after the review-change and verify-change commit bans are edited (src/core/idea-handoff.test.ts lines 16-44 pins those exact sentences). Finding F2 inverts the plan's commit-before-record order (plan lines 91 and 253) and conflicts with the plan gate rules."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared spec decisions against plan Decisions lines 158-183, ADR 0025, and docs/agents/issue-tracker.md. Ticket-hosted block, active/shipped status hashing, commit authority, waiver limits, subjects/titles, release readiness key ticket-<n>, next-skill table, legacy and worktree predicates, no-ticket fallback, PR template change, and CI fetch-depth match the plan. Remaining choices are mechanical implementation details: inner HTML comment wrapper needed to keep JSON hidden between markers, no-ticket preset color/description, strict ISO date parser, code-span stripping in PR reference parsing, and CLI flag validation. No new product, scope, or behavior decision is made."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Checked cited existing touchpoints: src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/tracker/{types,github,config,labels,command-runner,index}.ts, src/core/contracts/report.ts, src/core/canonical-path.ts, src/core/atomic-write.ts, src/core/worktree{,-types,-command}.ts, src/core/{sdlc-traceability,right-size,docs-site,readme,idea-handoff}.test.ts, src/skill-scripts/sdlc/idea-inbox, evals/*, all seven stage SKILL.md files, site/src/pages/{workflow,reference,faq,getting-started}.ts, .github/pull_request_template.md (References # at line 11), .github/workflows/ci.yml (no permissions or fetch-depth), and write-plan heading ## Start the ticket worktree. Existing paths are correct and new files map to script-mapping and build conventions. Failures remain: F2 write-plan pre-approval record ordering, F3 status lacks heads while line 88 says read worktree/heads from status, and F6 cleanup-pending worktree state has no record mapping."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields, eight gate shapes, status/check/all JSON shapes, waiver and approval limits, report expectations matching existing report metric keys (plan.confidence, spec.confidence, implement.confidence, review.confidence, verify.confidence, release.confidence, followup.confidence) and challenge report metrics, follow-up due states, PR reference rules, CLI flags, and record readback. Gaps remain: F4 deriveNextSkill signature and gateOwnerSkill/through-current-stage boundaries are not pinned; F5 record.ticket is never compared with issue.number; path validation kind report-prefix is listed without defining its semantics (line 37)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test files and case lists cover schema decode, transitions, next-skill rows, follow-up states, block round trip and errors, evidence hashing/paths/git/rounds/ticket parser, gates pass/fail/waivers/legacy/worktree/PR, command usage/status/record/concurrency/check/PR/spawn smoke, tracker/labels/ensure-labels/init-tracker/route script/docs-site/readme/traceability/right-size/validate/workflow/eval cases. Existing tests confirm the pinned strings that need updating (idea-handoff.test.ts, right-size.test.ts, traceability line 796-797). Failures: F8 backward-edge list at line 145 lists review to implement twice with a question mark and lines 126/134 retain unresolved '?' placeholders; F1 falsely says idea-handoff.test.ts continues to pass; F4 leaves the all-eight-gates owning-skill test expectation undefined."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Verified commands exist in package.json and AGENTS.md: pnpm vitest run, pnpm dev build, pnpm dev catalog --write/--check, pnpm dev validate, pnpm docs:build, pnpm check. Test file paths match existing and new modules. Finding F7: pnpm dev sdlc --help (line 210) is specified as a verification command but sdlc help handling, expected exit code, and exact output are not defined in parseSdlcArgs or tests (line 185 only tests sdlc --bad), and the dogfood command at line 211 has no stated expected outcome."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover the plan: docs/SDLC.md (current Last updated 2026-12-25), docs/PLAN.md, TODO.md (last decision row 24, so adding row 25 matches), AGENTS.md, docs/agents/issue-tracker.md (frontmatter and Labels section currently lack no-ticket), README.md and site/src/generated/skills.json via catalog, site pages workflow/reference/faq/getting-started, skills/bootstrap/setup-repo/SKILL.md, route-sdlc skill and committed scripts/sdlc.mjs, evals/route-sdlc, seven stage skills and evals, .github/pull_request_template.md, and .github/workflows/ci.yml. GLOSSARY.md already has Stage record and ADR 0025 is accepted. Rollback and stop points are concrete."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules plus error classes, tracker PR/repo/paginated issue reads, no-ticket config default with fallback, CLI dispatch, route-sdlc skill/script/evals, seven stage skill updates, docs/site/template/workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema v1 change, no ExperimentSchema or ScenarioFileSchema change, no cross-repo resolution, no SQLite, no auto-merge/close/notify, no backfill or #55/#60 cleanup code. Adding getting-started copy is within plan site copy and existing command pins."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. The findings in this report are mechanical spec defects traceable to the approved plan, ADR 0025, and existing repo tests and contracts: they require pinning signatures, mappings, validation, ordering, and test text, not a new product, scope, or behavior decision. No hidden plan gap needs routing back to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching write-spec initial draft rules. Git status shows only this spec untracked; no earlier dated spec or plan record was rewritten. docs/reports has no earlier challenge-artifact-spec-2026-12-30-sdlc-stage-record report, so this report is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md Stage skill updates line 97 and test line 198",
+      "summary": "The spec drops the plan-required update to src/core/idea-handoff.test.ts and claims that test continues to pass after the review-change and verify-change commit bans change. Trigger: implementing lines 89-90 to allow report commits edits the exact pinned sentences in review-change and verify-change, while idea-handoff.test.ts asserts 'Do not edit code, create branches, commit, push, post PR comments, approve, or merge. Ticket record updates below are allowed and required.' for review-change and 'No code, tests, docs, config, branch, commit, or unrelated tracker state changed.' for verify-change. Consequence: pnpm check and pnpm test fail, and the implementer must either make an unplanned test update or leave contradictory ban text, dropping required plan scope. Fix direction: add src/core/idea-handoff.test.ts to the test update touchpoints, specify the replacement preserved rules for review-change and verify-change matching the new report-commit authority, change line 198 to say the updated test passes, and align the review-change Done-when 'No code, git state' and verify-change Done-when lines with the allowed report commit.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md line 252 explicitly lists idea-handoff among tests to update; src/core/idea-handoff.test.ts lines 16-44 pins the exact banned-commit strings; skills/sdlc/review-change/SKILL.md lines 8 and 127-128; skills/sdlc/verify-change/SKILL.md line 94; docs/specs/2026-12-30-sdlc-stage-record.md lines 89-90, 97, 198."
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md Code touchpoints line 86",
+      "summary": "The write-plan touchpoint instructs recording plan evidence before approval and before committing the plan and reports, which the spec's own gate rules reject. Trigger: running the line 86 command record --stage plan --plan ... --plan-report ... --plan-check ... before approval while the plan frontmatter is still draft and plan, report, and checker files are untracked; record rejects supplied evidence that fails gate criteria immediately (line 133), the plan gate requires active or shipped status (line 115), and pre-merge evidence must be tracked and clean in git (lines 38 and 113). Consequence: every initial plan record fails closed, or an implementer weakens gate validation in conflict with the plan's commit-before-record rule. Fix direction: replace the pre-approval record step with one ordered flow: run the checker, stop for human approval, set plan status active, commit plan, GLOSSARY/ADR, plan report, and checker report locally, then run one record call with --plan, --plan-report, --plan-check, --approve-plan, and --approved-by; keep plan lines 91 and 253 commit-before-record ordering.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 38, 86, 113, 115, 133; docs/plans/2026-12-30-sdlc-stage-record.md lines 91 and 253; skills/sdlc/write-plan/SKILL.md lines 168-178 keep status draft until explicit human approval."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md Skill touchpoints line 88 and Status JSON shape line 106",
+      "summary": "implement-ticket is told to read 'worktree/heads from status', but the specified status JSON has no heads field. Trigger: an implementer follows line 88 for implement gate recording; SdlcStatusJson in line 106 has ticket, title, issueState, hasRecord, stage, blocked, worktree, approvals, waivers, gates, nextSkill, nextReason, followUp, and warnings, with no implemented/reviewed/validated heads, and buildStatus line 48 adds none. Consequence: the implementer must add an unspecified schema field or cannot follow the skill text, and status schema tests and consumers will diverge. Fix direction: add heads: { implemented, reviewed, validated } (SHA or null) to SdlcStatusJson and buildStatus with decode tests, or change line 88 to read heads from git or recorded gate output instead of status.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 48, 88, 103, 106; stats schema line 106 omits heads while line 103 defines heads in SdlcRecord."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md Core modules line 26, line 28, line 47, next-skill table line 120, test line 146",
+      "summary": "Next-skill interfaces are under-specified: deriveNextSkill(record, gateStatuses) has no issue, label, or null-record input although absent-record rows need legacy-missing-record versus backlog, gateOwnerSkill has no mapping for the eight gates, and the spec never defines which gates count 'through current stage'. Trigger: implementing nextSkill at stage release and follow-up; gate releaseCompletion is unset at stage release, yet line 120 says stage release routes release-change with reason release-action, while the first-non-pass rule could return gate:release-completion or gate:release-readiness, and the all-eight-gates owner test cannot be written without the map. Consequence: wrong nextSkill/nextReason and check ok results, failing table tests, or renderer/helper drift. Fix direction: pin deriveNextSkill's input signature including issue state, labels, and null record; list the explicit gate owner for all eight gates; and specify each stage's gate boundary set (for example release includes through releaseReadiness only, follow-up includes releaseCompletion and followUp) with exact expected nextSkill/nextReason and ok assertions.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 26, 28, 47, 120, 146; docs/plans/2026-12-30-sdlc-stage-record.md lines 68 and 127; docs/adr/0025-ticket-hosted-sdlc-stage-record.md next-skill decision bullet."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md Block parser line 31, ticket parser shape line 43, record fields line 103, gate rules lines 113-115, record rules line 135",
+      "summary": "No rule requires record.ticket to equal the issue number hosting the block. Trigger: a schema-valid block copied or edited onto issue #71 with ticket: 72; parseSdlcBlock decodes SdlcRecordSchema with only positive integer validation and status/check/record/gate rules never compare record.ticket to issue.number. Consequence: status, check --ticket, PR gate, and record evaluate another ticket's gates, approvals, heads, and labels against the current issue and can rewrite the mismatched block without failing. Fix direction: validate record.ticket === issue.number during block parse or record draft validation and gate evaluation, fail closed with remediation to re-record or repair the block, and add mismatch tests for record, status, check --ticket, and check --pr.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 31, 43, 103, 113-115, 133-135; docs/plans/2026-12-30-sdlc-stage-record.md lines 16 and 61 define one per-ticket stage record on the GitHub issue."
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md Skill touchpoints lines 91-92 and Worktree flags line 132",
+      "summary": "Pending cleanup and cleanup-failure worktree state has no mapping to the new record worktree fields. Trigger: worktree --remove fails or cleanup is skipped in release-change or production-follow-up; current skills record Status cleanup-pending and Cleanup pending: <evidence> and retry using Reviewed head, but SdlcRecord.worktree.status is only active|removed (line 103), line 91 gives only the success --worktree-status removed update, and line 92 says update cleanup fields 'if needed'. Consequence: stage skill instructions lose the pinned cleanup-pending failure path, and the implementer must invent whether pending is active with pending cleanup text or a new status. Fix direction: pin the failure/skip mapping (for example --worktree-status active --cleanup 'pending: <one-line evidence>') and the production-follow-up retry rule reading status worktree status and cleanup, with tests updating the pinned cleanup behavior.",
+      "evidence": "skills/sdlc/release-change/SKILL.md line 62; skills/sdlc/production-follow-up/SKILL.md line 52; src/core/right-size.test.ts lines 495-515 pins cleanup-pending and Reviewed head cleanup text; docs/specs/2026-12-30-sdlc-stage-record.md lines 91-92, 103, 132."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md CLI line 51, line 68, test line 185, verification line 210",
+      "summary": "pnpm dev sdlc --help is listed as verification but help behavior, exact output, and expected exit code are unspecified and untested. Trigger: running pnpm dev sdlc --help; line 51 defines parsing for status, check, and record only, line 68 says add sdlc to help text with five usage forms, and line 185 tests only sdlc --bad. Consequence: --help can exit 1 as an unknown option or print drifting usage, and the verification command at line 210 has no expected outcome; line 211 dogfood status also lacks an expected outcome. Fix direction: define sdlc --help/-h handling, its exact usage lines or checks, and exit 0, add a test assertion for it, and state expected outcomes beside each verification command.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 51, 68, 185, 210-211; src/cli.ts currently routes only top-level --help/-h and unknown commands to CliError."
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md PR gate line 126, CLI flags line 134, backward tests line 145",
+      "summary": "Several test expectations retain unresolved question marks and a garbled backward-edge list. Trigger: line 145 says 'release to plan, follow-up to plan, review to implement, implement to plan? plan allowed, review to implement rejected, validate to review rejected', listing review to implement twice with a question mark; line 126 says 'not completed? stage release or follow-up allowed'; line 134 says 'rejected when not backward? Allow only...'. Consequence: implementer can write contradictory transition tests and unclear PR behavior for completed follow-up records. Fix direction: replace line 145 with explicit allowed edges (implement/review/validate to spec; validate to implement; spec/implement/review/validate to plan) and rejected edges (release or follow-up to plan; review to implement; validate to review; every other unlisted backward edge), state explicitly whether a completed follow-up record passes check --pr, and delete the question-mark placeholders.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 126, 134, 145; docs/plans/2026-12-30-sdlc-stage-record.md line 105; docs/adr/0025-ticket-hosted-sdlc-stage-record.md backward transitions bullet."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved plan at docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active, challenge report round 8 outcome pass recommendation proceed confidence 85, and gh issue 71 body and stage:spec label verified in this worktree."
+    },
+    {
+      "text": "New sdlc core modules, tests, route script, and bundle listed in the spec are expected to be created during implementation, so their absence now is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files and script-mapping/build conventions for src/skill-scripts/<bucket>/<id>/<name>.ts and skills/<bucket>/<id>/scripts/<name>.mjs."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the spec against the active plan and round 8 passing plan challenge report, gh issue 71 body, labels, and Manual QA, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, docs/agents/issue-tracker.md, TODO.md, AGENTS.md, package.json, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/tracker/{types,github,config,labels,command-runner,index}.ts and tests, src/core/contracts/{report,evals}.ts, src/core/canonical-path.ts, src/core/atomic-write.ts, src/core/worktree{,-types,-command}.ts, src/core/script-mapping.ts, src/core/build.ts, src/core/{sdlc-traceability,right-size,docs-site,readme,idea-handoff,validate,docs-deploy,workflow-strip}.test.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts, src/skill-scripts/bootstrap/setup-repo/*.ts, all seven stage SKILL.md files and report contracts, existing write-plan/write-spec/implement/review/verify/release/challenge reports and their metric keys, evals/* scenario schemas, skills/sdlc/README.md, site/src/pages/*.ts, README.md, .github/pull_request_template.md, and .github/workflows/ci.yml. Risks left open: two high and four medium findings mean the spec is not yet mechanical, and the new CLI, tracker pagination, PR gate, and CI behavior are not executed until implementation. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F8, especially the idea-handoff test conflict, write-plan record ordering, status heads shape, next-skill mapping, ticket-number validation, cleanup mapping, help behavior, and ambiguous transition tests. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity findings F1 and F2",
+      "Medium-severity shape and touchpoint findings F3-F6",
+      "Confidence 70 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 70,
+    "challenge.findings_total": 8,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5
+  }
+}

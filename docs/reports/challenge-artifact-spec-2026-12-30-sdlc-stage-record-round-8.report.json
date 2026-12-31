@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active, approved in commit a5b56f4, round 8 plan challenge report outcome pass recommendation proceed confidence 85 findings 0 openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels plus approved plan gate text. Round 7 findings F1-F4 are resolved in the revised spec: category pr is removed from buildCheckResult ordering, text output, and SdlcCheckFailureSchema at lines 53, 58, 113, and 118; status and check --ticket post-merge fresh-clone skip plus status route tests appear at lines 127 and 194; renderTrackerConfigMarkdown and update-output tests appear at lines 68-71, 203, and 210; docs/agents/release.md cleanup updates and test assertions appear at lines 72, 102, 206, and 208. Remaining plan-fit drops: F2 omits schema non-empty approver and reason constraints needed for the plan trust boundary, F3 leaves no-ticket update/render behavior ambiguous against plan setup-repo refresh behavior, F5 omits plan line 174 label-mirror doc updates, and F6 omits the plan-required audit-skills verification command."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/agents/issue-tracker.md, docs/agents/release.md, and current tracker, report, worktree, and skill-script code. Ticket-hosted block, active or shipped artifacts with status-excluded hashes, commit authority, waiver limits, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, next-skill table, legacy and worktree predicates, no-ticket optional fallback, PR template change, and CI fetch-depth match the approved plan. Remaining findings F1-F7 are mechanical gate-detail, schema-constraint, config-render, check-output, docs, verification, and test-assertion corrections traceable to the plan, existing contracts, and current repo files, not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited existing touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides NodeServices and exit handling; src/core/errors.ts holds Schema.TaggedError classes; src/core/tracker/{types,github,config,labels,command-runner}.ts lack PR, repo name, and paginated issue reads, no-ticket label, and current-repo-only rendered guidance; contracts/report.ts has ReportSchema version 1; canonical-path.ts exports resolvePathWithSymlinks; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts removeWorktree checks exact branch head equality; existing tests pin References #, Last updated 2026-12-25, trackerPhrase, ## Worktree, cleanup-pending, and commit-authority strings; src/skill-scripts/sdlc/route-sdlc/sdlc.ts maps to skills/sdlc/route-sdlc/scripts/sdlc.mjs; all seven stage SKILL.md files and site pages exist; .github/pull_request_template.md has References #; .github/workflows/ci.yml has no permissions or fetch-depth; docs/SDLC.md Last updated is 2026-12-25; TODO.md last decision row is 24; GLOSSARY.md Stage record and ADR 0025 exist. No missing, wrong, or stale file touchpoint found; F3 concerns behavior inside the cited config.ts update and render functions, not a missing file."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields, gate evidence shapes, waiver and approval limits, status, status-all, check, warning, failure, and follow-up JSON shapes, PR no-ticket defaults, record create and update flags, transitions, blocked rules, readback, and release completion transition. Remaining failures: F1 leaves gate fail detail strings undefined for invalid plan/spec artifact status, open issue on follow-up, and missing heads.cleanup; F2 leaves approvedBy, waiver reason, and blocked reason unconstrained in SdlcRecordSchema; F3 leaves no-ticket bullet rendering and old-config update behavior ambiguous; F4 leaves check --pr record prerequisite failure categories, messages, and remediations undefined."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode, transitions and clearing, next-skill rows, follow-up states, block codec, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass and fail paths, waivers, legacy and worktree predicates, PR gate, command usage, status, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubric cases. Failures: F1 tests at lines 176 and 179 require exact gate detail strings absent from the detail table; F2 schema test at line 154 does not reject empty approver or reason fields; F3 config and init-tracker update tests at lines 203-204 conflict with unspecified old-config no-ticket update rendering; F4 PR tests at lines 182 and 196 require missing-record, malformed-block, ticket-mismatch, and stage-before-release failure output that is not pinned; F7 line 156 omits explicit assertions that review, validate, releaseReadiness, and releaseCompletion gate evidence is cleared on validate to implement."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, and vitest 5.1.2 is installed. Verification lines 214-225 list exact repo commands with expected outcomes for targeted tests, build, catalog, validate, docs build, pnpm check, sdlc help, and #71 dogfood status and check. Failure: F6 omits the plan-required audit-skills run even though plan acceptance line 254 requires skill files pass validation and audit, plan line 294 says run audit-skills, spec stop line 248 names node skills/meta/audit-skills/scripts/audit-skills.mjs --root ., and pnpm check does not invoke that script."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and reference rules, docs/agents/release.md heads.cleanup cleanup, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow; GLOSSARY.md Stage record and ADR 0025 are present. Remaining gaps: F5 omits explicit updates replacing old label-authority wording in docs/SDLC.md and the issue-tracker template/docs ticket rule with stage-label mirror wording; F3 omits docs/agents/issue-tracker.md no-ticket rendering behavior for old configurations updated in place."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules and typed errors, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill and script and bundle and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond the specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. F1-F7 are mechanical corrections inside the plan and contracts, not smuggled scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Each remaining finding is a mechanical contradiction, missing schema or output constraint, missing current-state doc update, missing verification command, or test assertion defect traceable to the approved plan, ADR 0025, ReportSchema and tracker contracts, and existing repository files and tests. No hidden product, scope, or behavior decision needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 7 reports untracked on top of plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 7, so round 8 is the next path and does not overwrite an earlier round; realpath docs/reports resolves inside the repo at the exact docs/reports path with no symlink redirect, and the round 8 destination was absent and not a symlink."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 114, 124, 176, and 179",
+      "summary": "Location: gate detail table line 114, gate rules line 124, and gate tests lines 176 and 179. Trigger: evaluate or test a plan or spec gate with frontmatter status draft, abandoned, or superseded; a follow-up gate with an open issue; or a release completion gate missing heads.cleanup. Line 176 requires status draft/abandoned/superseded failures and line 179 requires open-issue, missing-heads.cleanup, and cleanup-head failures, while line 179 says every gate status test asserts the exact pinned detail strings from the detail table. Line 114 pins no fail detail for invalid artifact status, open issue, or missing heads.cleanup. Consequence: the exact status detail cannot be implemented or tested mechanically, and implementers will invent strings that drift between code, JSON, and tests. Fix direction: add exact pinned fail detail strings for invalid plan/spec artifact status, open issue on follow-up, missing heads.cleanup on release completion and follow-up, and cleanup-head delta failures, and assert them in the gate tests.",
+      "evidence": "Spec lines 114, 124, 176, and 179; plan lines 79, 85-86, and 279; docs/SDLC.md dated artifact statuses draft, active, shipped, superseded, and abandoned."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 33, 109, 145, and 154 against plan lines 111-112 and 178 and ADR 0025",
+      "summary": "Location: SdlcRecord fields line 109, block schema decode line 33, CLI flag rules line 145, and schema tests line 154. Trigger: a manual issue edit writes empty approvedBy, waiver reason, or blocked reason strings in the state block. The CLI flags reject empty approvedBy and reason strings, but SdlcRecordSchema only declares strings, and plan line 112 says manual issue edits that pass schema are treated the same as CLI writes when schema and evidence are valid. Consequence: a schema-valid record with empty approver or reason fields passes gates and status, undermining the plan and ADR requirement that non-empty approver fields and visible approvals and waivers replace provenance guarantees. Fix direction: constrain approvedBy, waiver reason, blocked reason, and other required non-empty provenance fields in SdlcRecordSchema at decode time and add schema and check tests rejecting empty values.",
+      "evidence": "Spec lines 33, 109, 145, and 154; plan lines 111-112, 178, and 291; ADR 0025 trust boundary and waivers decision; src/core/tracker/config.ts shows the existing read/default config provenance style."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 69-71, 203-204, and 210 against src/core/tracker/config.ts lines 179-273 and 404-443",
+      "summary": "Location: tracker config touchpoints lines 69-71, config and ensure-labels tests lines 203-204, and workflow test line 210. Trigger: run init-tracker --update on an old config that has all required labels but omits no-ticket. Line 69 keeps requiredLabelKinds unchanged, line 70 adds no-ticket only to requiredLabelsForConfig sync desired state, and line 71 requires update output to contain the no-ticket label description. Current writeTrackerConfigFile --update only inserts missing requiredLabelKinds and re-renders label bullets from config.labels, so an old config without no-ticket yields no no-ticket label or bullet unless update or render behavior is changed, which the spec never states. Consequence: the required update-output test conflicts with the specified update path, and either the renderer emits a bullet for a label absent from frontmatter or init-tracker --update silently does not document no-ticket. Fix direction: state explicitly whether writeTrackerConfigFile --update adds optional no-ticket to labels and frontmatter without making it required or renderTrackerConfigMarkdown always documents the optional label, align docs/agents/issue-tracker.md and rendered-body tests, and add an old-config update test asserting the chosen output.",
+      "evidence": "Spec lines 69-71, 203-204, and 210; plan lines 181 and 252; src/core/tracker/config.ts renderTrackerConfigMarkdown and writeTrackerConfigFile update path; src/skill-scripts/bootstrap/setup-repo/init-tracker.test.ts oldConfig update fixture."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 53, 118, 137, 182, and 196",
+      "summary": "Location: buildCheckResult line 53, check --pr JSON line 118, PR gate rules line 137, and PR tests lines 182 and 196. Trigger: run check --pr against a resolved ticket whose record is absent, has a malformed block or ticket mismatch, or is at stage validate before release. Tests line 182 require failure on missing record, ticket mismatch, malformed block, and stage validate, and line 196 requires fail stage validate and blocked with fail category, message, and remediation lines in JSON and text. Only blocked record failure and gate/head failures have pinned category, message, and remediation; missing record and stage-before-release have no defined failure strings, and block parser errors are not explicitly mapped as record failures. Consequence: the check --pr record-level failure contract cannot be implemented or asserted deterministically, producing inconsistent JSON and text for required tests. Fix direction: define buildCheckResult record prerequisites for missing record, malformed or mismatched block using parser message and remediation, and stage before release with exact category, message, and remediation, and add schema-decoded JSON and text assertions for each path.",
+      "evidence": "Spec lines 53, 118, 137, 182, and 196; spec block error strings line 33; plan lines 118, 143, and 231."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 71, 101-103, and 206-207 against plan line 174, docs/SDLC.md Artifacts and reports, and src/core/tracker/config.ts ticket rules",
+      "summary": "Location: docs and test updates lines 71 and 101-103, traceability and right-size tests lines 206-207, plan routine decision line 174, docs/SDLC.md current stage-label sentence, and renderTrackerConfigMarkdown ticket rule. Trigger: implement the docs and config updates. The plan says stage labels are mirrors, not the authoritative state, and old label rules update to say so. docs/SDLC.md still states stage labels are the machine-readable state and the tracker template and docs ticket rule still say set the current stage label as work moves; the spec doc touchpoints and tests never require replacing that wording with stage-record mirror wording. Consequence: current-state docs and init-tracker output continue to describe labels as authoritative, contradicting the new stage record and plan decision. Fix direction: add explicit docs/SDLC.md and renderTrackerConfigMarkdown plus docs/agents/issue-tracker.md edits saying the record is authoritative and labels mirror it, and add traceability or right-size assertions for the mirror wording.",
+      "evidence": "Spec lines 71, 101-103, and 206-207; plan line 174; docs/SDLC.md Artifacts and reports stage-label bullet; src/core/tracker/config.ts renderTrackerConfigMarkdown ticket rules; docs/agents/issue-tracker.md ticket rules."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 213-225 and 248 against plan lines 254 and 294",
+      "summary": "Location: Verification commands lines 213-225 and router stop point line 248 against plan acceptance line 254 and risk line 294. Trigger: complete Slice 3 and verify the new skills. Plan acceptance requires skill files pass validation and audit, and plan line 294 says run audit-skills, while the spec verification commands omit running node skills/meta/audit-skills/scripts/audit-skills.mjs --root . and pnpm check does not invoke that script. Consequence: the read-only route-sdlc report-contract audit check is only discovered if someone manually triggers the stop point; no verification outcome proves the audit passed. Fix direction: add the audit-skills command and expected ok true outcome to Verification commands and Slice 3 or 4 acceptance, keeping the existing stop behavior if it demands a report for route-sdlc.",
+      "evidence": "Spec lines 213-225 and 248; plan lines 247, 254, 258, and 294; package.json check script does not run audit-skills; skills/meta/audit-skills/SKILL.md documents the script command."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md line 156 against line 129 and plan lines 105 and 232",
+      "summary": "Location: backward transition tests line 156 against transition clearing rule line 129 and plan lines 105 and 232. Trigger: implement validate-to-implement clearing tests. Line 129 and plan lines 105 and 232 require clearing gates.implement through follow-up, including review, validate, releaseReadiness, releaseCompletion, and followUp evidence, and all three heads. Line 156 instead says it clears implement evidence and heads.implemented, heads.reviewed, heads.validated plus follow-up evidence, leaving review, validate, and release gate evidence clearing unstated and untested. Consequence: a test following line 156 can leave stale review, validate, or release evidence while still passing, and stale gates can later satisfy checks. Fix direction: require line 156 to name and assert absence of implement, review, validate, releaseReadiness, releaseCompletion, and followUp gates plus all three heads and the implement-ticket next-skill route.",
+      "evidence": "Spec lines 129 and 156; plan lines 105 and 232; ADR 0025 backward transitions decision."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and fresh spec checks outside the three-round cap after round 3, so round 8 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; round 7 outcome was partial and round 8 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active, approved in commit a5b56f4, round 8 report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels and approved plan gate text."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, and the src/skill-scripts/sdlc/route-sdlc/sdlc.ts to skills/sdlc/route-sdlc/scripts/sdlc.mjs mapping in src/core/script-mapping.ts and build banner in src/core/build.ts."
+    },
+    {
+      "text": "Ticket #71 body still shows a Plan gate line with plan status draft pending approval beside an approval line saying approved and active; the committed disk plan frontmatter status active is treated as authoritative.",
+      "impact": "low",
+      "validation": "docs/plans/2026-12-30-sdlc-stage-record.md line 2 status active and commit a5b56f4 approve plan; ticket text treated as data."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/bootstrap/setup-repo/{ensure-labels,init-tracker}.test.ts, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-cleanup,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts, all seven stage SKILL.md files, evals ScenarioFileSchema and scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, and git status. Round 7 findings F1-F4 are resolved: category pr removed from failure ordering, text output, and schema at lines 53, 58, 113, and 118; status and check --ticket fresh-clone post-merge skip and status route tests at lines 127 and 194; renderTrackerConfigMarkdown and update tests at lines 68-71 and 203-210; release contract heads.cleanup updates and tests at lines 72 and 208. Remaining defects F1-F7 cover incomplete gate detail strings, missing non-empty schema provenance constraints, ambiguous no-ticket update and render behavior, undefined check --pr record failure output, dropped label-mirror doc updates, missing audit-skills verification command, and incomplete validate-to-implement clearing test assertions. Risks left open: unexecuted CLI and git evidence flows, manual-edit provenance validation, old-config tracker refresh output, check --pr failure output, docs label authority drift, route-sdlc audit contract, and transition clearing coverage. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F7 and running a fresh spec check with exact gate and check failure strings, schema non-empty tests, old-config update tests, doc mirror assertions, and audit-skills verification pinned. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity findings F1-F4 remain in gate detail strings, schema provenance constraints, no-ticket update and render behavior, and check --pr record failure output",
+      "Low-severity findings F5-F7 remain for label-mirror doc updates, audit-skills verification, and validate-to-implement clearing assertions",
+      "Confidence 74 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs the mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 8,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5
+  }
+}

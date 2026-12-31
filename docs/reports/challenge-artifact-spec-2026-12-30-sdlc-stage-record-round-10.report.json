@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active at commit a5b56f4, plan round 8 challenge report outcome pass recommendation proceed confidence 85 findings 0 openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels. Mapped plan Slices 1-4, acceptance criteria, and Decisions to the spec: shared sdlc state, block, evidence, gates, command, tracker PR and paginated issue reads, no-ticket optional default, route-sdlc skill and bundle, seven stage skills, docs and site updates, CI gate, dogfood, tests, and verification all appear. Round 9 plan-fit gaps now have rule text: common report tracked-clean validation at line 122, release readiness validate prerequisite at line 124, and no-ticket and release cleanup coverage at lines 69-72 and 203-208. Remaining findings are mechanical shape, exact-string, remediation, and test completeness defects inside approved plan scope, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current tracker, report, worktree, CLI, script, and test files. Ticket-hosted block, active or shipped artifacts with status-excluded hashes, commit authority, waiver limits, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match the approved plan. Findings F1-F6 are mechanical correction choices traceable to the approved plan, ADR 0025, existing contracts, and repo files, not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited existing touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; src/core/tracker/{types,github,config,labels,command-runner}.ts lack PR, repo name, and paginated issue reads, no-ticket label, and current-repo-only rendered guidance; contracts/report.ts has ReportSchema version 1 with OutcomeSchema pass/fail/partial/blocked; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts remove checks exact branch head equality and worktree-command.ts parses --merged-head; existing tests pin References #, Last updated 2026-12-25, trackerPhrase, ## Worktree, reviewed-full-sha, cleanup-pending, and commit-authority strings; src/skill-scripts structure maps to skills/<bucket>/<id>/scripts/<name>.mjs; all seven stage SKILL.md files and site pages exist; .github/pull_request_template.md has References #; .github/workflows/ci.yml has no permissions or fetch-depth; docs/SDLC.md Last updated is 2026-12-25; TODO.md last decision row is 24; GLOSSARY.md Stage record and ADR 0025 exist; Effect 4.2.1 exposes Schema.String.check(Schema.isMinLength(1)). No missing, wrong, or stale file touchpoint found."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields and non-empty provenance constraints, gate evidence shapes, waiver and approval limits, status, status-all, check, warning, failure, and follow-up JSON shapes, PR no-ticket defaults, record create and update flags, transitions, blocked rules, readback, and release completion transition. Remaining failures: F1 line 49 waiver-first evaluation conflicts with line 124 release readiness prerequisite and non-waivable release approval and due rules and line 180 exact waiver failures; F2 release completion requires release readiness valid/waived at line 124 but no pinned fail detail at line 114 and no release commit failure detail; F3 line 122 evidence remediation conflicts with line 118 fixed gate remediation and line 53 head-only evidence mapping; F4 missing <gate> approval detail at line 114 is ambiguous against exact missing release approval at line 180."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode, transitions and clearing, next-skill rows, follow-up states, block codec, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass and fail paths, waivers, legacy and worktree predicates, PR gate, command usage, status, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubric cases. Remaining failures: F2 line 179 omits release completion failure on invalid release readiness and release commit or release-result cases; F3 gate tests lines 176-182 omit untracked, modified, and staged pre-merge evidence and tracked dirty post-merge evidence cases, and line 195 remediation expectation conflicts with line 118; F5 line 179 omits non-waived release readiness failing on invalid validate; F6 line 179 omits release completion wrong subject, release-result fail, and missing approval failures required by plan acceptance line 232."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, vitest 5.1.2, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping. Verification lines 215-226 list exact repo commands with expected outcomes for targeted tests, build, catalog, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check. Line 221 keeps the audit-skills run added after round 8."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow; GLOSSARY.md Stage record and ADR 0025 are present. Round 9 F5 label failure message text is now pinned at line 53 and asserted at line 195."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules and typed errors, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill and script and bundle and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond the specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. Findings F1-F6 are mechanical corrections inside the plan and contracts, not smuggled scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Each remaining finding is a mechanical gate rule wording, exact detail or remediation string, or test assertion correction traceable to the approved plan, ADR 0025, ReportSchema and tracker contracts, and existing repository files and tests. No hidden product, scope, or behavior decision needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 9 reports untracked on top of plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 9, so round 10 is the next path and does not overwrite an earlier round; realpath docs/reports resolves inside the repo at the exact docs/reports path with no symlink redirect, and the round 10 destination was absent and not a symlink before write."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 49, 124, 145, and 180 against plan lines 84, 97-98 and ADR 0025",
+      "summary": "Location: evaluateGate waiver rule line 49, release readiness rule line 124, record flag rule line 145, and waiver test line 180. Trigger: record a release-readiness waiver at stage release with an invalid validate gate, missing release approval, or missing future follow-up due; line 49 says the waiver check runs first for waivable gates and returns waived, while line 124 says release readiness fails with `previous gate validate is not complete` even when readiness evidence is waived and that a release-readiness waiver never bypasses release approval or follow-up due checks, and line 180 requires those failures. Line 145 also says follow-up due is required for release approval and release readiness gate pass, not for a waiver. Consequence: a literal waiver-first implementation reports release-readiness waived and evaluateGates ok true despite non-waivable release approval and due requirements or an invalid validate prerequisite, and it fails the required line 180 test; the implementer cannot satisfy both rule statements. Fix direction: reorder or qualify line 49 so gate prerequisites and non-waivable requirements are checked before a waiver replaces only the gate evidence and report checks, state that the waived status is returned only when those checks pass, update line 145 to require follow-up due for a waived release readiness gate, and keep the line 180 failure cases aligned.",
+      "evidence": "Spec lines 49, 112, 124, 145, and 180; plan lines 84 and 97-98; ADR 0025 waiver and gate rule paragraphs; round 9 F2."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 114, 123, 124, and 179 against plan line 85 and acceptance line 232",
+      "summary": "Location: gate detail table line 114, report bindings line 123, gate rules line 124, and gate tests line 179. Trigger: evaluate a release completion gate with valid release report, release approval, release commit, preMergeVerifiedAt, and heads.cleanup but release readiness invalid or absent, or with a missing or non-40-hex release commit. Line 124 requires release readiness valid or waived and a release commit 40-hex, but line 114 pins fail details only for required prerequisite gates plan and validate (`previous gate plan is not complete`, `previous gate validate is not complete`) and pins no release completion prerequisite or invalid release commit detail; test line 179 lists no invalid-release-readiness or invalid-release-commit failure case. Consequence: the implementer must invent unpinned failure details or omit the release readiness prerequisite and release commit checks, and line 179's exact pinned detail assertion cannot be written mechanically. Fix direction: pin exact fail details for release completion prerequisite release readiness and invalid or missing release commit, add release completion gate tests for both, and keep line 179's exact-detail assertion consistent with the detail table.",
+      "evidence": "Spec lines 114, 123, 124, and 179; plan lines 84-85 and 232; round 8 F1 and round 9 F4."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 53, 118, 122, 176-182, and 195 against plan line 72",
+      "summary": "Location: buildCheckResult line 53, check JSON line 118, common report validation line 122, gate tests lines 176-182, and check --ticket test line 195. Trigger: evaluate a plan, spec, implement, review, validate, or release readiness gate whose pre-merge artifact, report, or challenge report is untracked, modified, or staged, or a tracked post-merge release completion or follow-up report with uncommitted changes. Line 122 requires gate fail detail equal to the exact evidence message `with evidence remediation`, but line 118 says gate failures inside a resolved PR use the fixed remediation `fix evidence for <gate>, waive <gate> if allowed, or escalate` and assigns evidence helper remediation only to the head category, while line 53 assigns head to missing git history failures only. Test line 195 expects exact evidence detail and remediation in status and check, and gate tests lines 176-182 do not list these evidence-state failure cases. Consequence: check JSON and text cannot satisfy both the fixed gate remediation and the evidence remediation expectation, and gate evaluation can omit tracked-clean checks without a listed gate test failing. Fix direction: pin one consistent category, message, and remediation contract for evidenceGitState failures across lines 53, 118, and 122, align line 195 with it, and add explicit gate tests for untracked, modified, and staged pre-merge evidence and tracked dirty post-merge reports.",
+      "evidence": "Spec lines 41, 53, 118, 122, 176-182, and 195; plan lines 72 and 232; round 9 F3."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 112, 114, 124, 179, and 180",
+      "summary": "Location: approval gate list line 112, gate detail table line 114, release readiness and release completion rules line 124, and tests lines 179-180. Trigger: evaluate release readiness or release completion with `approvals.release` absent. Line 180 requires the exact detail `missing release approval` for release readiness, while line 114 pins the pattern `missing <gate> approval`; if `<gate>` expands to the gate value `release-readiness` or `release-completion`, the detail becomes `missing release-readiness approval` or `missing release-completion approval`, and the spec never states that approval failure uses the approval key `release`. Consequence: the exact detail asserted by line 180 and the detail table cannot both be implemented for release gates, and the release completion missing-approval detail is unpinned. Fix direction: define the approval failure detail as `missing <approval> approval` with approval keys `plan`, `spec`, and `release`, or list the exact strings, and align the release readiness and release completion tests.",
+      "evidence": "Spec lines 112, 114, 124, 179, and 180; plan lines 85 and 98; round 9 F2 context."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 124, 179, and 180 against plan line 84",
+      "summary": "Location: release readiness rule line 124 and release readiness tests lines 179-180. Trigger: test release readiness with a passing readiness report, release approval, future due timestamp, and valid hash while the validate gate is invalid or absent. Line 124 requires fail detail `previous gate validate is not complete`, but line 179's release readiness failure list omits this case and line 180 only states the failure for a release-readiness waiver. Consequence: the non-waived release readiness path can omit the validate prerequisite check and still pass every listed test, leaving the plan-required validated-head gate prerequisite untested. Fix direction: add an explicit non-waived release readiness invalid-validate failure assertion to the line 179 gate test list, keeping the existing line 180 waiver case.",
+      "evidence": "Spec lines 124, 179, and 180; plan line 84; round 9 F1."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 123, 124, and 179 against plan line 232",
+      "summary": "Location: release completion report bindings line 123, gate rule line 124, and gate test line 179. Trigger: implement the release completion gate tests from line 179, which lists a pass case and only modified report hash, missing preMergeVerifiedAt, missing heads.cleanup, and cleanup-head non-report-change failures. Plan acceptance line 232 explicitly requires non-exact release completion subjects rejected, and rules lines 123-124 require exact subject `ticket #<n>`, passing release-result check, release approval, and release commit 40-hex. Consequence: an implementation can skip subject, release-result, approval, or release-commit validation for release completion and still satisfy every listed test. Fix direction: add release completion failure cases for a non-exact subject such as `ticket #999` or readiness title, release-result not pass, missing release approval, and missing or non-40-hex release commit to line 179.",
+      "evidence": "Spec lines 114, 123, 124, and 179; plan lines 85 and 232; round 8 F1."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and fresh spec checks outside the three-round cap after round 3, so round 10 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 9 are present and round 10 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect Schema API, audit-skills bundle, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Ticket #71 body still says Plan gate status draft pending approval beside an approval line saying approved and active; the committed disk plan frontmatter status active is treated as authoritative.",
+      "impact": "low",
+      "validation": "docs/plans/2026-12-30-sdlc-stage-record.md line 2 status active and commit a5b56f4 approve plan; ticket text treated as data."
+    },
+    {
+      "text": "Round 9 findings F1-F5 are only partially resolved: F1 has the rule but no non-waived test, F2 has the rule statement but line 49 ordering still conflicts, F3 has the tracked-clean rule but the remediation contract conflicts and gate tests are missing, F4 has plan and validate details but release completion prerequisite detail and tests remain missing, and F5 is resolved.",
+      "impact": "medium",
+      "validation": "Compared spec lines 49, 53, 113-114, 118, 122, 124, 145, 176-182, 195, and 203-210 against round 9 report findings and fix directions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts and evals.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/bootstrap/setup-repo/{ensure-labels,init-tracker}.test.ts, src/skill-scripts/meta/audit-skills, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-cleanup,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals ScenarioFileSchema and scenarios, site/src/pages/*.ts, site/src/generated/skills.json, README.md, existing reports and metrics, and git status. Round 9 F5 is resolved by pinned label failure messages at line 53 and assertions at line 195. Round 9 F1-F4 remain partially resolved through F1, F2, F3, F5, and F6 above. Risks left open: waiver-first release readiness bypass of non-waivable release approval or due, release completion prerequisite and release commit detail drift, evidence-state remediation inconsistency between status and check, approval failure string mismatch for release gates, non-waived release readiness validate test omission, and release completion subject and release-result test omission. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F6 and running a fresh spec check with consistent waiver ordering, pinned release completion and approval detail strings, one evidence-state remediation contract, and the added gate tests. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity findings F1-F3 remain for waiver-first evaluation ordering against non-waivable release approval and due, missing release completion prerequisite and release commit details and tests, and evidence-state remediation and gate test gaps",
+      "Low-severity findings F4-F6 remain for approval detail placeholder mismatch, non-waived release readiness validate test omission, and release completion subject and release-result test omissions",
+      "Confidence 78 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs the mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 10,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}
