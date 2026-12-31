@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:91044f8746ef50b64580d135729df642d2acffcfe818c8d214ac0546b0c2e060",
+  "subject": "feat/71-sdlc-status-gate",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit 0bb81e355f4e0a7d690f56af6b23d4a2b355b449 with clean working tree; report commit is evidence-only."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against the diff from f0458c0: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "A separate fresh judge merged duplicate findings, evaluated 26 unique findings, accepted 24 with severity and disposition, rejected 2 as plan-accepted risks, and returned blocked confidence 93 because B1 is high-confidence high-impact block."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected S1 forged approvals by issue author editing own issue body: approved v1 trust boundary uses GitHub issue write permissions and edit history, schema-valid manual edits count, and changing it requires re-planning. Rejected S2 PR gate executes PR-controlled code and workspace: approved CI design places check --pr after pnpm check in the PR checkout with read-only GH_TOKEN; hardening is a separate security change."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Found waiver head-chain bypass, missing spec artifact binding, malformed status --all handling, unvalidated follow-up evidence, manual label instruction, and marker error classification."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Found spec waiver transition bugs, symlinked entrypoint failure, command failure flattening, zero-hash fallback, invalid worktree-root fallback, legacy label case mismatch, and duplicate helpers."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Found several tests passing for the wrong reason and missing spec-mandated command, gate, evidence, tracker, and state coverage; also parser edge cases and placeholder assertions."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Accepted S3 evidence-only leading-space path bypass; rejected S1 and S2 as approved v1 trust-boundary and CI-model risks."
+    }
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "location": "src/core/sdlc-gates.ts:711-851; src/core/sdlc-command.ts:1012-1035",
+      "summary": "Disposition: block. Review and validate waivers return before checking non-waivable implemented/reviewed head presence and head-chain relations, and check --pr only checks reviewed and validated against PR head, so a PR can pass without a verified implemented to reviewed to validated chain.",
+      "evidence": "evaluateGate returns waived at lines 716-717 and 791-792 before implemented/reviewed checks at 718-721 and 793-796 and relation checks at 775-783 and 842-850; check --pr loop at 1015-1035 only checks reviewed and validated vs pr.headRefOid."
+    },
+    {
+      "id": "B2",
+      "severity": "medium",
+      "location": "src/core/sdlc-gates.ts:471-478,693-708",
+      "summary": "Disposition: fix. A spec waiver passes without requiring recorded gates.spec artifact path and hash, and implement spec-prerequisites falls back to empty strings so includes('') succeeds.",
+      "evidence": "Spec gate returns waived before checking gates.spec; implement gate computes specPath and specSha as empty when gates.spec is absent and checks includes on them."
+    },
+    {
+      "id": "B3",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.ts:797-799",
+      "summary": "Disposition: fix. status --all maps malformed, duplicate, partial, or mismatched state blocks to a null record instead of failing closed with the pinned parse error and remediation.",
+      "evidence": "runStatus --all uses block.kind === 'ok' ? block.record : null; status --ticket fails closed for errors."
+    },
+    {
+      "id": "B4",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.ts:2151-2167,2360-2388",
+      "summary": "Disposition: fix. record skips follow-up report validation during release-to-follow-up transition, and outside that transition uses completing:true with a synthetic closed issue even when --complete was not passed.",
+      "evidence": "Follow-up report gate result is not included in the release transition validation loop; follow-up precheck is guarded by !releaseCompletionTransition and rewrites issue state to closed."
+    },
+    {
+      "id": "B5",
+      "severity": "low",
+      "location": "skills/sdlc/release-change/SKILL.md:104",
+      "summary": "Disposition: fix. release-change still instructs a manual ticket stage-label update to stage:follow-up instead of recording release completion through the sdlc command.",
+      "evidence": "Perform the release step 4 says update the ticket stage label after release completes; Worktree cleanup gives the record command later."
+    },
+    {
+      "id": "B6",
+      "severity": "low",
+      "location": "src/core/sdlc-block.ts:39-45",
+      "summary": "Disposition: advisory. Duplicate start markers without any end marker report expected exactly one sdlc state block instead of the pinned incomplete or out-of-order marker error.",
+      "evidence": "locateMarkers checks starts.length >= 2 || ends.length >= 2 before verifying one start and one end in order."
+    },
+    {
+      "id": "A1",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.ts:1943-1974,1725-1746",
+      "summary": "Disposition: fix. Spec waiver with partial --spec artifact is rejected after backward-to-spec transitions and at plan stage because specPartialWaiver checks existing.gates.spec and owner checks run before waiver handling.",
+      "evidence": "applyStageTransition clears gates.spec in draft; evidenceOwners rejects --spec outside spec target before waiver handling; specPartialWaiver reads existing.gates.spec."
+    },
+    {
+      "id": "A2",
+      "severity": "medium",
+      "location": "src/skill-scripts/sdlc/route-sdlc/sdlc.ts:78-82",
+      "summary": "Disposition: fix. route-sdlc entrypoint compares process.argv[1] directly with fileURLToPath(import.meta.url), so symlinked skill installs exit 0 with empty output.",
+      "evidence": "Strict equality fails for symlink path vs real path; setup-repo ensure-labels already uses entrypointMatches realpath comparison and a symlink test."
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "location": "src/core/sdlc-evidence.ts:246-256,325-347; src/core/sdlc-command.ts:2245-2263",
+      "summary": "Disposition: fix. Command runner platform failures are flattened to exit code 1, which gitIsAncestor treats as ancestor false and branch lookup reports as missing worktree branch head with cleanup remediation.",
+      "evidence": "runGit maps PlatformError to exitCode 1; gitIsAncestor treats exit 1 as ancestor false; branch lookup catch returns missing branch head."
+    },
+    {
+      "id": "A4",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.ts:1233-1250; src/core/sdlc-gates.ts:475-476,650-651,716-717,791-792,876-879; src/core/sdlc-evidence.ts:154-158",
+      "summary": "Disposition: fix. readIfReadable fabricates an all-zero SHA when validation or read fails, and waiver short-circuits allow invalid, untracked, or unreadable evidence paths to be recorded; validateRepoRelativePath checks exists but not regular-file status.",
+      "evidence": "readIfReadable returns '0'.repeat(64) on validation/read failure; gate waiver returns before evidence validation; validateRepoRelativePath only calls fs.exists."
+    },
+    {
+      "id": "A7",
+      "severity": "low",
+      "location": "src/core/sdlc-evidence.ts:179-193",
+      "summary": "Disposition: fix. validateWorktreePath silently falls back to .worktrees when AGENTS.md has duplicate or empty Worktree root config instead of surfacing the parser error.",
+      "evidence": "parseWorktreeRootConfig failure leaves configuredRoot at .worktrees; worktree.ts resolveRoot reports invalid config."
+    },
+    {
+      "id": "A8",
+      "severity": "low",
+      "location": "src/core/sdlc-gates.ts:1304-1306; src/core/sdlc-state.ts:570-573",
+      "summary": "Disposition: fix. legacyWarning matches stage labels case-sensitively while deriveNextSkill matches case-insensitively, so mixed-case stage labels produce legacy-missing-record without a legacy warning.",
+      "evidence": "legacyWarning uses stageLabels.includes(candidate); deriveNextSkill lowercases both sides."
+    },
+    {
+      "id": "A9",
+      "severity": "low",
+      "location": "src/core/sdlc-gates.ts:200-213,1437-1443; src/core/sdlc-evidence.ts:29-43,421-453; src/core/sdlc-command.ts:646-650,1252-1256",
+      "summary": "Disposition: fix. Duplicated frontmatter stripping, report decoding, dead exports stripStatusLine and decodeReport, and duplicate issue lookup helpers create drift risk.",
+      "evidence": "stripFrontmatterStatus only re-exported as unused stripStatusLine; decodeReport has no call sites; two identical getIssue helpers exist."
+    },
+    {
+      "id": "T4",
+      "severity": "medium",
+      "location": "src/core/sdlc-gates.test.ts:536-558,571-600,661-665",
+      "summary": "Disposition: fix. Gates tests pass for the wrong reason: badSubject, noQa, and wrongSubject trip hash mismatch before target criteria, and nonAncestor trips missing git history instead of release commit not ancestor.",
+      "evidence": "Overridden hashes are never matched to written report bytes; nonAncestor passes f-repeat expectedHead causing merge-base exit 128; assertions check only failure status."
+    },
+    {
+      "id": "T5",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.test.ts:620-656 and file",
+      "summary": "Disposition: fix. Command tests omit status --all worktree warning and pagination assertions plus most spec command cases for concurrency, readback, CLI failures, PR gate success/failure, head delta, and cleanup mapping.",
+      "evidence": "Existing status --all test asserts only legacy warning and nextReason; seven command tests cover limited record/status/check paths."
+    },
+    {
+      "id": "T6",
+      "severity": "medium",
+      "location": "src/core/sdlc-gates.test.ts:405-797",
+      "summary": "Disposition: fix. Gate tests miss required failure-table assertions for wrong skill, recommendation, confidence, audits, empty checks, failed/not_run checks, report path mismatch, tampered challenges, artifact hash mismatch, read errors, all six waivers, and completed/closed warning predicates.",
+      "evidence": "No tests exercise these pinned details and remediations in validateReportCriteria or warning helpers."
+    },
+    {
+      "id": "T7",
+      "severity": "medium",
+      "location": "src/core/sdlc-gates.test.ts:667-702",
+      "summary": "Disposition: fix. PR/fresh-clone test hand-builds buildCheckResult without headFailures and lacks command-level PR head-delta and fresh-clone cases.",
+      "evidence": "buildCheckResult is called directly with no headFailures; no command test covers check --pr gate pass/fail or fresh clone against check."
+    },
+    {
+      "id": "T8",
+      "severity": "medium",
+      "location": "src/core/sdlc-evidence.test.ts:247-412,451-486",
+      "summary": "Disposition: fix. Evidence tests omit required git helper and parser failure cases including invalid HEAD length, commit existence success/exact command, ancestor exit 1 and other nonzero, worktree/changed-path failures, single-file delta rejection, report traversal, post-merge tracked dirty, and exact ticket parsing.",
+      "evidence": "Fake runner successes cover only parts of gitRevParseHead, gitIsAncestor exit 0, and selected parser cases."
+    },
+    {
+      "id": "T9",
+      "severity": "low",
+      "location": "src/core/sdlc-state.test.ts:165-176,294,325-343,404-410",
+      "summary": "Disposition: fix. State tests include a vacuous forward lastTransitionReason clearing assertion, omit releaseReadiness/followUpDueAt clearing checks for validate-to-implement, do not test positive custom stage label matching, and do not test empty waiver approvedBy.",
+      "evidence": "recordAt seeds lastTransitionReason undefined; validate-to-implement assertions omit those fields; custom label fixture expects backlog only."
+    },
+    {
+      "id": "T10",
+      "severity": "low",
+      "location": "src/core/sdlc-evidence.ts:497-501,518-520",
+      "summary": "Disposition: fix. parseTicketReferenceText treats double-backtick inline code as references and accepts malformed URL suffixes like /issues/71abc as ticket 71.",
+      "evidence": "stripCode only removes single-backtick spans; URL regex has no trailing boundary."
+    },
+    {
+      "id": "T11",
+      "severity": "low",
+      "location": "src/skill-scripts/sdlc/route-sdlc/sdlc.ts:41-46",
+      "summary": "Disposition: fix. route-sdlc --root followed by another option such as --json consumes it as root value instead of returning the pinned --root requires a path error.",
+      "evidence": "Root parser accepts any next argv token; tests cover trailing missing root and duplicate only."
+    },
+    {
+      "id": "T12",
+      "severity": "low",
+      "location": "src/core/right-size.test.ts:569-573",
+      "summary": "Disposition: fix. right-size test contains a placeholder legacy probe string skipped with continue, so the docs legacy predicate assertion is effectively absent.",
+      "evidence": "Loop includes legacy probe and if text === 'legacy probe' continue."
+    },
+    {
+      "id": "T13",
+      "severity": "low",
+      "location": "src/core/tracker/github.test.ts:437-493",
+      "summary": "Disposition: fix. Tracker tests omit failure and invalid-output assertions for getRepoNameWithOwner and listOpenIssuesAll pagination.",
+      "evidence": "Those methods are tested only on happy paths; failure mapping tests cover only getPullRequest."
+    },
+    {
+      "id": "S3",
+      "severity": "low",
+      "location": "src/core/sdlc-evidence.ts:365-368,409-411",
+      "summary": "Disposition: fix. gitChangedPaths trims output lines, so a changed path with a leading-space repository-root name such as ' docs/reports/evil.ts' is normalized into docs/reports/ and accepted as evidence-only.",
+      "evidence": "gitChangedPaths calls line.trim(); evidenceOnlyDelta checks startsWith('docs/reports/')."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Rejected findings S1 and S2 are accepted v1 trust-boundary and CI-model risks from the approved plan and ADR 0025, not implementation defects for this review.",
+      "impact": "high",
+      "validation": "Re-plan or open a separate security ticket to change issue-author provenance checks or trusted CI execution."
+    },
+    {
+      "text": "The accepted findings are mechanical implementation and test fixes within approved plan and spec behavior, so they route through a review-fix spec revision rather than a behavior or scope change to planning.",
+      "impact": "medium",
+      "validation": "Spec revision and fresh review round after fixes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and a separate judge reviewed the full diff and code paths; pnpm check passed on the reviewed head and lenses ran targeted tests. Runtime regression reproductions for each accepted finding will be added in the review-fix revision; independent CI threat-model work for rejected S2 remains out of scope.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 31,
+    "review.findings_accepted": 24,
+    "review.findings_rejected": 2,
+    "review.findings_merged_duplicates": 5,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
