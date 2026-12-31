@@ -367,6 +367,32 @@ export const gitCommitExists = <R = never>(
     return { ok: true, value: true };
   });
 
+export type BranchHeadResult =
+  | { readonly message: string; readonly ok: false; readonly reason: "git"; readonly remediation: string }
+  | { readonly ok: false; readonly reason: "missing" }
+  | { readonly ok: true; readonly value: string };
+
+export const gitResolveBranchHead = <R = never>(
+  ctx: EvidenceContext<R>,
+  branch: string,
+): Effect.Effect<BranchHeadResult, never, R> =>
+  Effect.gen(function* () {
+    const result = yield* runGit(ctx, ["rev-parse", `refs/heads/${branch}`]);
+    if (!result.ok) {
+      return {
+        message: `git command failed: ${result.message}`,
+        ok: false as const,
+        reason: "git" as const,
+        remediation: "check git is installed and retry",
+      };
+    }
+    const value = result.stdout.trim();
+    if (result.exitCode !== 0 || !fullShaPattern.test(value)) {
+      return { ok: false as const, reason: "missing" as const };
+    }
+    return { ok: true as const, value };
+  });
+
 export const gitIsAncestor = <R = never>(
   ctx: EvidenceContext<R>,
   earlier: string,

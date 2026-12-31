@@ -1254,6 +1254,20 @@ describe("sdlc command", () => {
             failure.message.includes("src/b.ts"),
         ),
       ).toBe(true);
+      const overridePass = yield* run(root, harness, [
+        "check",
+        "--ticket",
+        "71",
+        "--head",
+        codeHead,
+        "--json",
+      ], now);
+      expect(overridePass.exitCode).toBe(0);
+      const overridePassJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(SdlcCheckJsonSchema),
+      )(overridePass.stdout);
+      expect(overridePassJson.ok).toBe(true);
+      expect(overridePassJson.failures).toEqual([]);
       const planReportOriginal = readFileSync(join(root, planReportPath), "utf8");
       writeFile(root, planReportPath, `${planReportOriginal} `);
       const dirtyCheck = yield* run(root, harness, [
@@ -1273,6 +1287,9 @@ describe("sdlc command", () => {
         message: `evidence ${planReportPath} has uncommitted changes`,
         remediation: `commit or restore ${planReportPath} before recording or checking`,
       });
+      expect(
+        dirtyCheckJson.failures.some((failure) => failure.gate === "head"),
+      ).toBe(false);
       writeFile(root, planReportPath, planReportOriginal);
       const untrackedPlanRunner: CommandRunner = (command, args, options) => {
         if (
@@ -1300,6 +1317,9 @@ describe("sdlc command", () => {
         message: `evidence ${planReportPath} is not tracked`,
         remediation: `commit or restore ${planReportPath} before recording or checking`,
       });
+      expect(
+        untrackedCheckJson.failures.some((failure) => failure.gate === "head"),
+      ).toBe(false);
       harness.setPullRequest({
         body: "Ticket: #71",
         headRefOid: mainHead,

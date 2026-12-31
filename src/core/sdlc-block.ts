@@ -14,6 +14,17 @@ export type SdlcBlockParseResult =
   | { kind: "error"; message: string; remediation: string }
   | { kind: "ok"; rawBlock: string; record: SdlcRecord };
 
+type ParsedBlockWithSpan =
+  | {
+      endIndex: number;
+      kind: "ok";
+      rawBlock: string;
+      record: SdlcRecord;
+      startIndex: number;
+    }
+  | { kind: "absent" }
+  | { kind: "error"; message: string; remediation: string };
+
 const findAllIndices = (haystack: string, needle: string): number[] => {
   const indices: number[] = [];
   let from = 0;
@@ -74,10 +85,10 @@ const decodeRecord = (
     ),
   );
 
-export const parseSdlcBlock = (
+const parseBlockWithSpan = (
   issueBody: string,
   expectedTicket: number,
-): Effect.Effect<SdlcBlockParseResult> =>
+): Effect.Effect<ParsedBlockWithSpan> =>
   Effect.gen(function* () {
     const span = locateMarkers(issueBody);
     if (span.kind === "absent") return { kind: "absent" as const };
@@ -123,8 +134,29 @@ export const parseSdlcBlock = (
           "repair or remove the state block for the hosting issue",
       };
     }
-    return { kind: "ok" as const, rawBlock, record: decoded };
+    return {
+      endIndex: span.endIndex,
+      kind: "ok" as const,
+      rawBlock,
+      record: decoded,
+      startIndex: span.startIndex,
+    };
   });
+
+export const parseSdlcBlock = (
+  issueBody: string,
+  expectedTicket: number,
+): Effect.Effect<SdlcBlockParseResult> =>
+  parseBlockWithSpan(issueBody, expectedTicket).pipe(
+    Effect.map((parsed) => {
+      if (parsed.kind !== "ok") return parsed;
+      return {
+        kind: "ok" as const,
+        rawBlock: parsed.rawBlock,
+        record: parsed.record,
+      };
+    }),
+  );
 
 const sortValue = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sortValue);
@@ -160,7 +192,7 @@ export const replaceSdlcBlock = (
   mode: "create" | "update",
 ): Effect.Effect<string, SdlcBlockError> =>
   Effect.gen(function* () {
-    const parsed = yield* parseSdlcBlock(issueBody, record.ticket);
+    const parsed = yield* parseBlockWithSpan(issueBody, record.ticket);
     if (mode === "create") {
       if (parsed.kind === "ok") {
         return yield* Effect.fail(
@@ -197,19 +229,10 @@ export const replaceSdlcBlock = (
         }),
       );
     }
-    const span = locateMarkers(issueBody);
-    if (span.kind !== "ok") {
-      return yield* Effect.fail(
-        new SdlcBlockError({
-          message: "expected exactly one sdlc state block",
-          remediation: markerRemediation,
-        }),
-      );
-    }
     const block = renderSdlcBlock(record).replace(/\n$/, "");
     return (
-      issueBody.slice(0, span.startIndex) +
+      issueBody.slice(0, parsed.startIndex) +
       block +
-      issueBody.slice(span.endIndex + stateEndMarker.length)
+      issueBody.slice(parsed.endIndex + stateEndMarker.length)
     );
   });

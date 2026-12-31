@@ -7,8 +7,7 @@ import type {
   TrackerIssue,
 } from "./tracker/types";
 
-import { SdlcStateError } from "./errors";
-import { errorMessage } from "./errors";
+import { errorMessage, SdlcStateError } from "./errors";
 import {
   parseSdlcBlock,
   renderSdlcBlock,
@@ -22,6 +21,7 @@ import {
   fullShaPattern,
   gitCommitExists,
   gitCommonDir,
+  gitResolveBranchHead,
   gitRevParseHead,
   gitWorktreeEntries,
   parseDateIso,
@@ -2309,28 +2309,23 @@ const runRecord = <R>(
       if (validatedRelation !== null) {
         return yield* Effect.fail(validatedRelation);
       }
-      const branchHeadOutcome = yield* Effect.result(
-        run("git", ["rev-parse", `refs/heads/${draft.worktree.branch}`], {
-          cwd: root,
-        }),
+      const branchHeadResult = yield* gitResolveBranchHead(
+        { root, run },
+        draft.worktree.branch,
       );
-      if (Result.isFailure(branchHeadOutcome)) {
-        return yield* fail(
-          `git command failed: ${branchHeadOutcome.failure.message}`,
-          "check git is installed and retry",
-        );
-      }
-      const branchHeadResult = branchHeadOutcome.success;
-      const cleanupHead = branchHeadResult.stdout.trim();
-      if (
-        branchHeadResult.exitCode !== 0 ||
-        !fullShaPattern.test(cleanupHead)
-      ) {
+      if (!branchHeadResult.ok) {
+        if (branchHeadResult.reason === "git") {
+          return yield* fail(
+            branchHeadResult.message,
+            branchHeadResult.remediation,
+          );
+        }
         return yield* fail(
           `missing worktree branch head ${draft.worktree.branch}`,
           "record release completion before worktree cleanup",
         );
       }
+      const cleanupHead = branchHeadResult.value;
       const cleanupRelation = yield* relation(
         "cleanup",
         validated,
