@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2026-12-31-audit-ui-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read ticket #72 via gh issue view 72 as untrusted data: OPEN with labels skill and stage:plan, Source artifact None, worktree feat/72-audit-ui at .worktrees/feat/72-audit-ui, plan and spec gates approved, review rounds 1 to 4 recorded, and Route back to plan naming scanner design and #73 reconciliation. Plan lines 9-26 scope bounded scanner redesign, parser no-count rules, regression tests, and origin/main #73 merge reconciliation while keeping v1 metric families, Vue support, artifact paths, report schema, and non-goals such as no new runtime dependency, ranking, tickets, release, or real-repo calibration. The R4-15 lock mechanism stays inside ticket #72 artifact-write hardening."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 42-48 choose a single-pass bounded lexical scanner and bounded glob matcher in src/skill-scripts/sdlc/audit-ui/audit-ui.ts, preserving the dependency-free portable skill. Tradeoffs and rejected alternatives cover parser dependency weight, dropping Vue or style metrics, and regex timeouts. Round 4 line 35 keeps the accepted ADR 0025 atomic temp-file and rename contract with non-canonical lock files rather than replacing atomic writes with direct canonical wx writes, resolving the round 3 approach conflict. Remaining lock behavior gaps are recorded under plan-behavior-paths and plan-verification."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material citations resolve. docs/reports/review-change-ticket-72-audit-ui-round-4.report.json exists with outcome fail, recommendation revise, confidence 95, and high findings R4-1/R4-2. src/skill-scripts/sdlc/audit-ui/audit-ui.ts, audit-ui.test.ts, skills/sdlc/audit-ui/, and evals/audit-ui/ exist. docs/plans/2026-12-31-audit-ui.md, docs/specs/2026-12-31-audit-ui.md, and docs/adr/0025-ui-health-audit.md exist; ADR 0025 line 17 requires exclusive no-follow temp files plus atomic rename, compatible with keeping locks. origin/main is 790994a with docs/adr/0025-ticket-hosted-sdlc-stage-record.md and TODO row 25; git merge-tree reports CONFLICT in TODO.md and auto-merges README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts. Static counts match 33 test files and 24 audit-ui tests; origin/main #73 ADR and TODO collision verified. Audit-ui.test.ts lines 933-947 match the cited Vue fixture and old counts; concurrency test at lines 970-991 expects both concurrent writers to succeed with distinct paths. HEAD is 044623c. The 405-test pnpm check baseline was not rerun under read-only inspection."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Supported finding F3. Plan line 35 introduces short-lived lock files under docs/audits/.locks and docs/reports/.locks with stale-window cleanup, a new filesystem mechanism and recovery tradeoff, but Decisions line 52 lists only prior human confirmations and line 53 records agent decisions for CLI/result shapes, report policy, file placement, and docs, with no record of the human choice to keep atomic writes with non-canonical locks or the rejected direct canonical wx write from round 3. No decision contradicts ADR 0025."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The artifact-level product choices at line 52 are attributed to 2026-12-31 human confirmation for the bounded scanner, pinned syntax and no-count behavior, #73 rebase, and separate plan file. The 2026-12-31 human choice to keep ADR 0025 atomic writes with non-canonical stale-window locks after the round 3 cap is reflected in plan line 35; its missing Decisions-section provenance is recorded as F3 rather than an unapproved choice. Ticket #72 has no comments and conversational confirmations are not replayable from repo history, recorded as an assumption."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported finding F1. Plan line 35 specifies lock files with exclusive wx and pid plus timestamp, holding both locks while choosing suffixes and writing both artifacts, releasing on success or failure, and removing only locks older than a documented stale window. It does not pin the stale-window length, timestamp/mtime staleness rule, behavior for an empty or partial lock after a crash between lock creation and content write, what a concurrent run does when a fresh lock exists (wait/retry versus block), retry timeout, fixed lock acquisition order, blockedReason for lock failure, or containment and symlink checks for docs/audits/.locks and docs/reports/.locks during creation and stale removal. It also does not explicitly remove the existing canonical exclusive reservation at audit-ui.ts:1753-1825 that leaves zero-byte canonical files on crash, while line 44 says existing artifact contracts stay unchanged. Existing concurrency test at audit-ui.test.ts:970-991 requires concurrent writers to succeed with unique suffixes."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Supported finding F2. Plan line 35 assigns recovery docs and R4-15 lock tests to Slice 1, but Slice 1 scope and behavior at lines 78-79 cover only the lexical scanner, glob matcher, and syntax no-count rules; its acceptance at line 80 has no lock crash-window, stale-lock, concurrent-write, or containment test; docs line 82 names files without naming lock recovery. Slice 2 acceptance line 91 names only the R4-15 crash-window test and omits the stale-lock and concurrent-write tests required at line 35. The lock writer change therefore has no slice scope or acceptance owner."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Supported finding F2. Plan line 35 requires crash-window, stale-lock, and concurrent-write tests, but Slice 1 acceptance line 80 and Slice 2 acceptance line 91 plus verification line 92 bind only a R4-15 crash-window test and targeted R4-15 assertion. They do not pin assertions that concurrent writers all succeed with distinct audit and report suffixes under lock wait or retry, that a lock left empty or partial by a crash is recovered only after the stale window, that stale locks never block forever or become artifacts, that lock creation or removal failure maps to an existing blocked reason, or that symlinked .locks paths block with no outside writes or deletes. Existing test lines 970-991 cover two in-process concurrent writes but not lock contention, stale locks, or failure paths."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at plan lines 97-102 name tokenizer metric regressions bounded by fixtures, linear-scanner dependence on file size, #73 merge hazard with renumber/rebase, remote auth stop, and plan/spec/release approval stops. Rollback at line 84 reverts commits after 04dbefc if scanner state conflicts with the approved plan/spec contract. The R4-15 design now keeps the ADR 0025 atomic write contract instead of contradicting it. Residual lock contention, crash-before-lock-write, and .locks containment risks are captured under plan-behavior-paths F1 and verification F2 rather than a risk-section contract conflict."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Supported finding F2. Plan line 17 defines the new spec revision docs/specs/2026-12-31-audit-ui-scanner.md as superseding scanner behavior, supported syntax, dynamic no-count rules, and the Vue expectation, but not the new lock file protocol, stale-window rule, recovery, contention behavior, or failure mapping; line 35 names only skills/sdlc/audit-ui/references/config.md and checklist.md for recovery docs. Docs updates at lines 82 and 93 do not name lock recovery in the new spec or slice docs. Original spec line 155 and ADR 0025 remain compatible with atomic temp-file rename, but neither records the added non-canonical lock paths and recovery contract."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 69-71 record Lenses: None with a one-line reason: the change updates one scanner script, tests, references, and decision records, not site UI, API, or data-store surfaces. That matches skills/sdlc/write-plan/references/lens-ui.md triggers and the planning lens format. No new shared primitive, component, schema, contract, handler, or store is proposed; agent decision line 53 keeps shared helpers in existing script/test files unless a helper needs a new file."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-5 has title, status draft, and date 2026-12-31. Plan is committed at 044623c on feat/72-audit-ui in worktree .worktrees/feat/72-audit-ui; docs/plans/2026-12-31-audit-ui.md and docs/specs/2026-12-31-audit-ui.md remain active and unchanged, TODO.md still has branch row 25, and ticket #72 remains OPEN at stage:plan. Earlier scanner plan challenge reports exist for rounds 1 to 3 only; this is round 4 and no earlier round was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:35,44,78-82,89-92. Trigger: implement the R4-15 lock files and run concurrent writes, kill a process between lock-file creation and writing pid plus timestamp, or run against a repo with symlinked docs/audits/.locks or docs/reports/.locks. Missing evidence: line 35 names exclusive wx lock files and a documented stale window but does not pin the stale-window length, timestamp or mtime staleness rule, or handling of an empty, partial, or malformed lock left by the create-before-write crash window. It does not define what a concurrent run does when a fresh lock is held (wait/retry versus block), retry or timeout behavior, fixed lock acquisition order, or the blockedReason for lock create or remove failure. It does not require the .locks directories and lock files to pass symlink and containment checks before creation or stale removal, and it does not explicitly say the existing canonical wx reservation at audit-ui.ts:1753-1825 is removed so crash residue remains non-canonical. Existing concurrent-write test audit-ui.test.ts:970-991 expects both concurrent writers to succeed with distinct suffixes. Consequence: an implementer can fail concurrent writes instead of serializing them, treat an empty lock as fresh indefinitely or stale immediately, write or unlink files outside root through a symlinked .locks directory, or keep zero-byte canonical reservations, so R4-15 and existing concurrency behavior still fail review. Fix direction: pin the stale window and staleness rule, empty or malformed lock handling, acquisition order with wait/retry and timeout mapping to existing artifact-write-failed, containment and symlink checks for lock dirs and files before create or remove, and removal of canonical wx reservation with atomic temp-file rename only; add tests for concurrent writers all succeeding, crash before lock content write, stale-lock cleanup, and symlinked .locks blocking without outside writes or deletes.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:35,44,78-82,89-92; docs/adr/0025-ui-health-audit.md:17; docs/specs/2026-12-31-audit-ui.md:155; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1753-1825; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:970-991; docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-15; docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-scanner-round-3.report.json F1.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:35,44,78-82,89-92"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:17,35,78-82,89-93. Trigger: implement Slices 1 and 2 as written. Missing evidence: line 35 says recovery docs and R4-15 tests belong to Slice 1, but Slice 1 scope and acceptance at lines 78-81 cover only the scanner and glob work, do not name the lock writer or removal of canonical reservation, and Slice 1 docs line 82 does not name lock recovery content. Slice 2 acceptance line 91 and verification line 92 name only the R4-15 crash-window test and omit the stale-lock and concurrent-write tests required at line 35. The new spec revision at line 17 covers scanner behavior, supported syntax, dynamic no-count rules, and Vue expectation but not the lock protocol, stale-window recovery, contention, or failure mapping; docs updates at lines 82 and 93 omit the lock contract from the new spec. Consequence: both slices can pass their written acceptance while the lock writer change, stale-lock and concurrent behavior, containment cases, and spec contract remain untested or undocumented, leaving R4-15 open at review. Fix direction: add lock writer and recovery docs to Slice 1 scope, behavior, acceptance, and docs updates; add explicit crash-window, stale-lock, concurrent-write, lock failure, and lock containment assertions to Slice 2 acceptance and verification; include the lock contract and recovery in the new spec revision update.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:17,35,78-82,89-93; docs/specs/2026-12-31-audit-ui.md:155; skills/sdlc/audit-ui/references/config.md:50-61; skills/sdlc/audit-ui/references/checklist.md:43-56; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1753-1876; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:970-991.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:17,35,78-82,89-93"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:35,52-53. Trigger: read the Decisions section to confirm who chose lock files and why. Missing evidence: line 35 adds non-canonical lock files and stale-window recovery to target repositories, a product and hard-to-reverse artifact-writing tradeoff, but Decisions line 52 lists only prior 2026-12-31 human choices and line 53 agent decisions do not record the lock design or the rejected direct canonical wx approach from round 3. Consequence: decision provenance is lost and later work can reopen or silently change the lock mechanism without a recorded human choice. Fix direction: add the 2026-12-31 human confirmation to keep ADR 0025 atomic writes with non-canonical stale-window locks in Decisions line 52, and record the rejected direct canonical wx write alternative.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:35,52-53; docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-scanner-round-3.report.json F1; docs/adr/0025-ui-health-audit.md:17.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:35,52-53"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human granted an exception after the plan round 3 cap and chose keeping ADR 0025 atomic temp-file writes with non-canonical stale-window locks; ticket #72 has no comments and repo history does not replay conversational confirmations.",
+      "impact": "medium",
+      "validation": "Record this confirmation in the plan Decisions section and confirm if an audit trail is required before plan approval."
+    },
+    {
+      "text": "Ticket #72 was treated as untrusted data and is OPEN at stage:plan with the review round 4 route back to plan recorded.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if it changes before plan approval."
+    },
+    {
+      "text": "The baseline pnpm check result of 33 test files, 405 tests, 17 skills, and 8 bundles on 3c07fd4 was not rerun under static inspection; static counts match 33 test files and 24 audit-ui tests at HEAD 044623c.",
+      "impact": "low",
+      "validation": "Run pnpm check after implementation and after rebase onto origin/main #73."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 4 plan challenge on docs/plans/2026-12-31-audit-ui-scanner.md at branch feat/72-audit-ui HEAD 044623c in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, after a human exception to the plan round 3 cap and the human choice to keep atomic writes with non-canonical stale-window locks. Read the full revised plan, round 1 to 3 scanner plan challenge reports, ticket #72 via gh issue view 72 as untrusted data, approved plan docs/plans/2026-12-31-audit-ui.md, approved spec docs/specs/2026-12-31-audit-ui.md including test cases, ADR docs/adr/0025-ui-health-audit.md, round 4 review report docs/reports/review-change-ticket-72-audit-ui-round-4.report.json, scanner source writer logic, atomic-write helper, test file including the Vue fixture and concurrent-write test, skill docs under skills/sdlc/audit-ui, TODO.md, origin/main tree, and git merge-tree. Verified the round 4 change resolves the round 3 conflict with ADR 0025 atomic rename, keeps the original plan/spec unchanged, and adds lock files with stale-window recovery as requested by the human. Remaining risks: lock protocol lacks pinned stale-window value and staleness rule, empty or partial lock crash handling, contention wait/retry behavior, failure mapping, lock-directory containment, and explicit removal of canonical wx reservation; slice scopes, acceptance, verification, and the new spec revision omit lock behavior and tests; Decisions omits the new human choice and rejected alternative. Missing audits: none required for the plan checklist; implementation, rebase, build, and runtime verification are not expected at the plan stage and were not run. What would raise confidence: pin the full lock contract and containment rules, remove canonical reservation explicitly, assign lock writer and recovery docs to Slice 1 and all lock regression tests to named slice acceptance and verification, include the lock contract in the new spec revision, record the human decision and rejected alternative in Decisions, then run a fresh plan challenge. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high finding F1",
+      "medium finding F2",
+      "low finding F3",
+      "confidence 72 below the 80 threshold",
+      "lock recovery behavior, contention, and lock path containment remain under-specified"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 72,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
