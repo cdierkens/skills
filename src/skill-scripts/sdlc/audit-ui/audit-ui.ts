@@ -289,7 +289,7 @@ export function auditUi(
       states: defaultStates,
       stories: defaultStories,
     };
-    let configDisplay = "none";
+    let configDisplay = defaultConfigRel;
     let configStatus: CheckStatus = "not_run";
     let configEvidence = "";
     let configReason: "invalid config file" | "missing config file" | "not configured" = "not configured";
@@ -1183,8 +1183,18 @@ function countTypeAssertions(text: string): { count: number; firstLine: number }
     const token = match[0];
     const start = match.index ?? 0;
     if (token === "{") {
-      const before = text.slice(Math.max(0, start - 80), start);
-      specifierStack.push(/\b(?:import|export)\s*(?:type\s*)?$/.test(before));
+      let cursor = start - 1;
+      while (cursor >= 0 && /\s/.test(text[cursor] ?? "")) cursor -= 1;
+      const wordEnd = cursor + 1;
+      while (cursor >= 0 && /[A-Za-z0-9_$]/.test(text[cursor] ?? "")) cursor -= 1;
+      let word = text.slice(cursor + 1, wordEnd);
+      if (word === "type") {
+        while (cursor >= 0 && /\s/.test(text[cursor] ?? "")) cursor -= 1;
+        const typeWordEnd = cursor + 1;
+        while (cursor >= 0 && /[A-Za-z0-9_$]/.test(text[cursor] ?? "")) cursor -= 1;
+        word = text.slice(cursor + 1, typeWordEnd);
+      }
+      specifierStack.push(word === "import" || word === "export");
       continue;
     }
     if (token === "}") {
@@ -1196,6 +1206,7 @@ function countTypeAssertions(text: string): { count: number; firstLine: number }
     if (nextWord === "const") continue;
     const linePrefix = text.slice(text.lastIndexOf("\n", start) + 1, start);
     if (/\bimport\b/.test(linePrefix) && !linePrefix.includes("=")) continue;
+    if (/\bexport\s+\*/.test(linePrefix) && !linePrefix.includes("=")) continue;
     if (specifierStack.some(Boolean)) continue;
     count += 1;
     if (count === 1) firstLine = lineAt(text, start);
@@ -1284,6 +1295,7 @@ function extractStyleContexts(
     for (const match of source.matchAll(pattern)) {
       const matchIndex = match.index ?? 0;
       if (maskedSource[matchIndex] === " " || maskedSource[matchIndex] === undefined) continue;
+      if (rawSource.lastIndexOf("<", matchIndex) < rawSource.lastIndexOf(">", matchIndex)) continue;
       const value = match.slice(1).find((part) => part !== undefined);
       if (value !== undefined) {
         classValues.push({ line: lineAt(source, matchIndex), value });
@@ -1298,6 +1310,7 @@ function extractStyleContexts(
     for (const match of source.matchAll(pattern)) {
       const matchIndex = match.index ?? 0;
       if (maskedSource[matchIndex] === " " || maskedSource[matchIndex] === undefined) continue;
+      if (rawSource.lastIndexOf("<", matchIndex) < rawSource.lastIndexOf(">", matchIndex)) continue;
       const value = match.slice(1).find((part) => part !== undefined);
       if (value !== undefined) {
         styleValues.push({ line: lineAt(source, matchIndex), value });
@@ -1347,18 +1360,26 @@ function extractStyleContexts(
 
 function extractVueParts(source: string): { script: string; template: string } {
   const scripts: string[] = [];
+  let currentLine = 1;
   const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
   for (const match of source.matchAll(scriptRegex)) {
-    const start = match.index ?? 0;
-    const prefix = "\n".repeat(Math.max(0, lineAt(source, start) - 1));
-    scripts.push(prefix + (match[1] ?? ""));
+    const matchIndex = match.index ?? 0;
+    const openEnd = match[0].indexOf(">") + 1;
+    const body = match[1] ?? "";
+    const desiredLine = lineAt(source, matchIndex + openEnd);
+    const prefix = "\n".repeat(Math.max(0, desiredLine - currentLine));
+    scripts.push(prefix + body);
+    currentLine = desiredLine + (body.match(/\n/g)?.length ?? 0);
   }
+  const cleaned = source
+    .replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, " "))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (block) => block.replace(/[^\n]/g, " "));
   let template = "";
   const tagRegex = /<\/?template\b[^>]*>/gi;
   let depth = 0;
   let contentStart = -1;
   let contentEnd = -1;
-  for (const match of source.matchAll(tagRegex)) {
+  for (const match of cleaned.matchAll(tagRegex)) {
     const tag = match[0];
     const start = match.index ?? 0;
     const closing = /^<\/template/i.test(tag);
@@ -1374,8 +1395,8 @@ function extractVueParts(source: string): { script: string; template: string } {
     }
   }
   if (contentStart >= 0 && contentEnd >= contentStart) {
-    const prefix = "\n".repeat(Math.max(0, lineAt(source, contentStart) - 1));
-    template = prefix + source.slice(contentStart, contentEnd).replace(/<!--[\s\S]*?-->/g, " ");
+    const prefix = "\n".repeat(Math.max(0, lineAt(cleaned, contentStart) - 1));
+    template = prefix + cleaned.slice(contentStart, contentEnd);
   }
   return { script: scripts.join("\n"), template };
 }
@@ -1909,14 +1930,15 @@ function parseVueProps(
   };
   const localTypeBody = (name: string): string | undefined => {
     const escaped = escapeRegex(name);
-    const iface = new RegExp(`\\binterface\\s+${escaped}\\s*`).exec(text);
+    const iface = new RegExp(`\\binterface\\s+${escaped}\\s*`).exec(maskedText);
     if (iface !== null) {
-      const body = findBlockBody(text, (iface.index ?? 0) + iface[0].length);
+      const body = findBlockBody(maskedText, (iface.index ?? 0) + iface[0].length);
       if (body !== undefined) return body;
     }
-    const typeMatch = new RegExp(`\\btype\\s+${escaped}\\s*=\\s*`).exec(text);
+    const typeMatch = new RegExp(`\\btype\\s+${escaped}\\s*=\\s*`).exec(maskedText);
     if (typeMatch !== null) {
-      return findBlockBody(text, (typeMatch.index ?? 0) + typeMatch[0].length);
+      const body = findBlockBody(maskedText, (typeMatch.index ?? 0) + typeMatch[0].length);
+      if (body !== undefined) return body;
     }
     return undefined;
   };
@@ -2036,11 +2058,18 @@ function renderAuditMarkdown(
     }
   }
   lines.push("", "## Assumptions and open questions", "");
-  if (result.assumptions.length === 0) {
+  if (result.assumptions.length === 0 && result.openQuestions.length === 0) {
     lines.push("None");
   } else {
     for (const assumption of result.assumptions) {
       lines.push(`- ${assumption.text}`);
+    }
+    if (result.openQuestions.length === 0) {
+      lines.push("Open questions: None");
+    } else {
+      for (const question of result.openQuestions) {
+        lines.push(`- Open question: ${question}`);
+      }
     }
   }
   lines.push("");
