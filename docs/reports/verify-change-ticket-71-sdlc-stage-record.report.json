@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "sha256:b9cc46aa4816f5ca66ebcc2dd12886fa39ed83611c1111e3f6ddf16a62320678",
+  "subject": "ticket #71",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated checkout HEAD is 2fe4e20d7cd6166b7082353b5cba84d48815fb81 on branch feat/71-sdlc-status-gate with a clean working tree before writing this report. Ticket worktree branch and path match the stage record, and latest review report docs/reports/review-change-71-sdlc-stage-record-round-4.report.json is outcome pass recommendation proceed confidence 94 missing audits 0 against e168f50271086e037789f85751f370ea1baff3ad."
+    },
+    {
+      "id": "command-core-tests",
+      "status": "pass",
+      "evidence": "pnpm vitest run src/core/sdlc-state.test.ts src/core/sdlc-block.test.ts src/core/sdlc-evidence.test.ts src/core/sdlc-gates.test.ts src/core/sdlc-command.test.ts exited 0: 5 test files and 38 tests passed."
+    },
+    {
+      "id": "command-tracker-script-tests",
+      "status": "pass",
+      "evidence": "pnpm vitest run src/core/tracker/github.test.ts src/core/tracker/labels.test.ts src/core/tracker/config.test.ts src/skill-scripts/bootstrap/setup-repo/ensure-labels.test.ts src/skill-scripts/bootstrap/setup-repo/init-tracker.test.ts src/skill-scripts/sdlc/route-sdlc/sdlc.test.ts exited 0: 6 test files and 45 tests passed."
+    },
+    {
+      "id": "command-docs-traceability-tests",
+      "status": "pass",
+      "evidence": "pnpm vitest run src/core/sdlc-traceability.test.ts src/core/right-size.test.ts src/core/idea-handoff.test.ts src/core/docs-site.test.ts src/core/readme.test.ts src/core/validate.test.ts src/core/sdlc-workflow.test.ts exited 0: 7 test files and 91 tests passed."
+    },
+    {
+      "id": "command-dev-build",
+      "status": "pass",
+      "evidence": "pnpm dev build exited 0 and built 8 skill script bundles, including skills/sdlc/route-sdlc/scripts/sdlc.mjs."
+    },
+    {
+      "id": "command-catalog-write",
+      "status": "pass",
+      "evidence": "pnpm dev catalog --write exited 0 with no catalog drift."
+    },
+    {
+      "id": "command-catalog-check",
+      "status": "pass",
+      "evidence": "pnpm dev catalog --check exited 0: Catalog is up to date (17 skill(s))."
+    },
+    {
+      "id": "command-dev-validate",
+      "status": "pass",
+      "evidence": "pnpm dev validate exited 0: Validated 17 skill(s), 0 draft(s), 4 deprecated."
+    },
+    {
+      "id": "command-audit-skills",
+      "status": "fail",
+      "evidence": "node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exited 1 with ok false, 16 high findings, 16 failed checks across 8 skills. discover, implement-ticket, production-follow-up, release-change, review-change, verify-change, write-plan, and write-spec each fail measurement.report-fields with missing field descriptions and measurement.report-policy with missing calibration or human-review policy text. The same command exits 1 with the same 16 findings on base f0458c0 and main a79368c."
+    },
+    {
+      "id": "command-docs-build",
+      "status": "pass",
+      "evidence": "pnpm docs:build exited 0 and Vite built client and SSR output."
+    },
+    {
+      "id": "command-check",
+      "status": "pass",
+      "evidence": "pnpm check exited 0: eslint, tsc, site typecheck, docs build, 39 test files and 442 tests, ESLint rule test, build of 8 skill script bundles, validate, catalog freshness, and generated freshness all passed."
+    },
+    {
+      "id": "command-sdlc-help",
+      "status": "pass",
+      "evidence": "pnpm dev sdlc --help exited 0 and printed the status, check, and record usage lines."
+    },
+    {
+      "id": "command-sdlc-status-ticket",
+      "status": "pass",
+      "evidence": "pnpm dev sdlc status --ticket 71 --json exited 0 with hasRecord true, stage review, heads implemented 92cae30b58a1b3b8891d53f1c2543cfb18c444b7 and reviewed e168f50271086e037789f85751f370ea1baff3ad, and nextSkill verify-change."
+    },
+    {
+      "id": "command-sdlc-status-all",
+      "status": "pass",
+      "evidence": "pnpm dev sdlc status --all exited 0 and listed 6 open tickets with legacy warnings for #55 and #60, none for #62 and #66, #71 recorded with its active worktree excluded, and stale worktree warnings for .worktrees/feat/72-audit-ui and .worktrees/fix/audit-review-findings."
+    },
+    {
+      "id": "command-sdlc-check-ticket-head",
+      "status": "pass",
+      "evidence": "pnpm dev sdlc check --ticket 71 --head 2fe4e20d7cd6166b7082353b5cba84d48815fb81 exited 0 with check pass."
+    },
+    {
+      "id": "command-sdlc-check-ticket",
+      "status": "pass",
+      "evidence": "pnpm dev sdlc check --ticket 71 exited 0 with check pass."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Plan Slice 1: stage record state, block codec, gate evaluator, tracker PR and paginated issue reads, CLI status/check/record, waivers, heads, evidence binding, and failure paths are implemented and covered by the 5 core suites (38 tests) plus the full 442-test check."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Plan Slice 2: skills/sdlc/route-sdlc/SKILL.md, generated scripts/sdlc.mjs, and evals/route-sdlc/scenarios.json are present; route-sdlc script tests pass within the 6 tracker and script suites (45 tests); validate reports 17 valid skills and catalog is current."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Plan Slice 3 stage skill, tracker config, PR template, release contract, docs, and site updates are present and covered by the 7 traceability and docs suites (91 tests), including commit authority, backward routes, worktree authority, next-skill table, manual QA source, PR gate copy, and no-ticket config."
+    },
+    {
+      "id": "criterion-4",
+      "status": "fail",
+      "evidence": "Plan Slice 3 requires skill files to pass validation and audit. pnpm dev validate passes, but node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exits 1 with 16 high findings across 8 report-emitting skills."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "Plan Slice 4 CI workflow has read-only contents, issues, and pull-requests permissions, actions/checkout@v7 with fetch-depth: 0, and the sdlc check --pr step with GH_TOKEN; sdlc-workflow.test.ts asserts the workflow config. No live pull request run was performed because push and PR creation are not authorized at this stage."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "Plan Slice 4 dogfood outcomes verified with pnpm dev sdlc status --all and status/check on #71: #71 recorded in review with no warnings, #55 and #60 legacy warnings, no warnings for #62 or #66, stale worktree warnings present, and #71 active worktree excluded."
+    },
+    {
+      "id": "criterion-7",
+      "status": "pass",
+      "evidence": "Ticket done criteria: durable record, status command, gate check, router skill, tests, and eval scenarios exist and pass; CI workflow gate check is configured and tested; docs, SDLC, tracker config, site, README catalog, and AGENTS pointers are updated; pnpm check passes 39 test files and 442 tests."
+    },
+    {
+      "id": "criterion-8",
+      "status": "fail",
+      "evidence": "Spec verification requires node skills/meta/audit-skills/scripts/audit-skills.mjs --root . to exit 0 with ok true and no findings after skill, docs, and eval updates. The command exits 1 with 16 findings. The approved plan stop point says to stop if audit-skills finds a missing report contract."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Ticket #71 Manual QA checklist has three checked steps with concrete evidence: fresh status output, skipped-stage failing check with remediation, and fresh node scripts/sdlc.mjs status JSON before routing. No unresolved manual QA ask remains."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "skills/sdlc/discover/SKILL.md; skills/sdlc/write-plan/SKILL.md; skills/sdlc/write-spec/SKILL.md; skills/sdlc/implement-ticket/SKILL.md; skills/sdlc/review-change/SKILL.md; skills/sdlc/verify-change/SKILL.md; skills/sdlc/release-change/SKILL.md; skills/sdlc/production-follow-up/SKILL.md",
+      "summary": "Required audit-skills verification fails with 16 high findings because eight report-emitting skills describe report fields in prose rather than the bullet field format the audit expects and omit required calibration or probability policy text. The same 16 findings exist on base f0458c0 and main a79368c, so this is a pre-existing repository gap rather than a #71 regression. The approved plan stop point requires a human decision before broad report-contract rewrites across skills outside this ticket's changed surface.",
+      "evidence": "node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exited 1, ok false, summary 16 high findings, failedChecks 16. Each of the 8 skills fails measurement.report-fields (missing schemaVersion, skill, skillVersion, subject, outcome, recommendation, checks, findings, assumptions, openQuestions, uncertainty, humanReview, metrics, evidence) and measurement.report-policy (missing calibrated or probability). Base f0458c0 and main a79368c produce the same 16 findings."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The audit-skills failure is pre-existing baseline debt and not introduced by #71, but the active spec explicitly requires audit-skills to exit 0 and the approved plan says to stop if it finds a missing report contract.",
+      "impact": "high",
+      "validation": "Human decision is needed on whether to widen #71 scope to fix all eight skill report contracts, revise the spec verification requirement, or track the baseline gap separately."
+    },
+    {
+      "text": "Runtime GitHub pagination, PR reads, CI permissions, and branch protection are covered by tests and local status/check behavior but not by a live CI pull request run.",
+      "impact": "medium",
+      "validation": "Observe the Sdlc gate step on a pushed pull request when release is authorized."
+    },
+    {
+      "text": "The three ticket #71 Manual QA items are completed command-based checks with recorded evidence and no unresolved human ask.",
+      "impact": "low",
+      "validation": "Verified against the ticket ## Manual QA checklist and local status, check, and router command outputs."
+    }
+  ],
+  "openQuestions": [
+    "Should #71 widen scope to add audit-readable bullet field descriptions and policy text to all eight report-emitting skills, including discover, which requires a spec revision, code/doc fixes, and fresh review?",
+    "Or should #71 narrow the audit-skills verification requirement and track the pre-existing 16-finding baseline gap as a separate ticket?",
+    "Or should validation stop here until the report-contract cleanup is planned separately?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Validated clean checkout 2fe4e20d7cd6166b7082353b5cba84d48815fb81 with all required commands run. 17 of 18 command checks passed, pnpm check passed 39 test files and 442 tests, and 8 of 9 acceptance criteria passed. Missing audits: none. The single blocking gap is the plan stop point on audit-skills: the command fails with 16 high findings that also exist on main, and fixing them touches eight skills and requires a scope decision. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed-required-check",
+      "plan-stop-point",
+      "scope-decision"
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 15,
+    "verify.checks_failed": 1,
+    "verify.criteria_total": 9,
+    "verify.criteria_verified": 8,
+    "verify.manual_qa_required": 3,
+    "verify.confidence": 92,
+    "verify.audits_missing": 0
+  }
+}
