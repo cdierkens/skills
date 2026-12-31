@@ -271,8 +271,9 @@ export function auditUi(
       return blockedNoScan("root-missing-or-unreadable");
     }
     const rootReal = rootRealResult.success;
-    if (!isInside(rootReal, rootReal, path) && rootReal !== requestedRoot) {
-      // realPath may equal root; no containment check failure expected here
+    const rootProbe = yield* Effect.result(fs.readDirectoryEntries(rootReal));
+    if (Result.isFailure(rootProbe)) {
+      return blockedNoScan("root-missing-or-unreadable");
     }
 
     const defaultConfigFindings: RawFinding[] = [];
@@ -311,7 +312,7 @@ export function auditUi(
         pathError("config path is invalid");
       } else {
         const segments = rawPath.split("/");
-        if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+        if (segments.some((segment) => segment === "" || segment === "..")) {
           pathError("config path contains an invalid segment");
         } else {
           const resolved = yield* resolveConfigFile(rawPath);
@@ -396,7 +397,9 @@ export function auditUi(
         return firstError;
       };
       let defaultError: string | undefined;
-      if (resolvedDefault.issue !== null || resolvedDefault.path !== defaultConfigAbs) {
+      if (resolvedDefault.issue === "unreadable") {
+        defaultError = "config read failed: unreadable path";
+      } else if (resolvedDefault.issue !== null || resolvedDefault.path !== defaultConfigAbs) {
         defaultError = "config path is a symlink redirect";
       } else {
         const stat = yield* Effect.result(fs.lstat(defaultConfigAbs));
@@ -462,7 +465,10 @@ export function auditUi(
     ): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
       Effect.gen(function* () {
         const entriesResult = yield* Effect.result(fs.readDirectoryEntries(absoluteDir));
-        if (Result.isFailure(entriesResult)) return;
+        if (Result.isFailure(entriesResult)) {
+          if (relativeDir !== "") unreadableFiles.push(relativeDir);
+          return;
+        }
         const entries = [...entriesResult.success].sort((left, right) =>
           left.name.localeCompare(right.name),
         );
@@ -592,10 +598,14 @@ export function auditUi(
       let importBindings = 0;
       let importFiles = 0;
       for (const file of sourceFiles) {
-        const code = maskComments(syntaxCode(file));
+        const rawCode = syntaxCode(file);
+        const code = maskComments(rawCode);
+        const maskedCode = maskJs(rawCode, { maskStrings: true });
         let fileBindings = 0;
-        const regex = /\bimport\s+((?:[^"';]|\n)*?)\s+from\s+["']([^"']+)["']/g;
+        const regex = /\bimport\s+([^;]+?)\s+from\s+["']([^"']+)["']/g;
         for (const match of code.matchAll(regex)) {
+          const matchIndex = match.index ?? 0;
+          if (maskedCode.slice(matchIndex, matchIndex + 6) !== "import") continue;
           const clause = (match[1] ?? "").trim();
           const spec = match[2] ?? "";
           if (
@@ -976,7 +986,11 @@ export function auditUi(
       recommendation = "revise";
     }
     let result = baseResult({
-      assumptions: assumptions.sort((left, right) => left.text.localeCompare(right.text)),
+      assumptions: assumptions.sort((left, right) => {
+        const leftPath = left.text.slice(left.text.lastIndexOf(" in ") + 4);
+        const rightPath = right.text.slice(right.text.lastIndexOf(" in ") + 4);
+        return leftPath.localeCompare(rightPath) || left.text.localeCompare(right.text);
+      }),
       checks,
       findings: finalFindings,
       metrics,
@@ -1139,42 +1153,20 @@ function countMatches(text: string, regex: RegExp): { count: number; firstLine: 
 function countTypeAssertions(text: string): { count: number; firstLine: number } {
   let count = 0;
   let firstLine = 1;
-  const braceStarts: number[] = [];
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    if (char === "{") {
-      braceStarts.push(index);
-    } else if (char === "}") {
-      braceStarts.pop();
-    }
-  }
   const matchRegex = /\bas\b/g;
   for (const match of text.matchAll(matchRegex)) {
     const start = match.index ?? 0;
     const after = text.slice(start + 2);
     const nextWord = /^\s*([A-Za-z_$][\w$]*)/.exec(after)?.[1];
     if (nextWord === "const") continue;
+    const linePrefix = text.slice(text.lastIndexOf("\n", start) + 1, start);
     const segmentStart = Math.max(
       text.lastIndexOf(";", start),
       text.lastIndexOf("\n", start),
     );
     const prefix = text.slice(segmentStart + 1, start);
-    const linePrefix = text.slice(text.lastIndexOf("\n", start) + 1, start);
     if (/\bimport\b/.test(linePrefix) && !linePrefix.includes("=")) continue;
-    let insideSpecifierBrace = false;
-    for (let cursor = braceStarts.length - 1; cursor >= 0; cursor -= 1) {
-      const open = braceStarts[cursor] ?? 0;
-      if (open < start) {
-        const beforeBrace = text.slice(Math.max(0, open - 40), open);
-        if (/\b(?:import|export)\s*(?:type\s*)?$/.test(beforeBrace)) {
-          insideSpecifierBrace = /\b(?:import|export)\b/.test(
-            text.slice(Math.max(0, text.lastIndexOf(";", open) + 1, open - 80), open),
-          );
-        }
-        break;
-      }
-    }
-    if (insideSpecifierBrace) continue;
+    if (insideImportExportSpecifier(text, start)) continue;
     if (/^\s*export\b/.test(prefix) && prefix.includes("{") && !prefix.includes("=")) continue;
     count += 1;
     if (count === 1) firstLine = lineAt(text, start);
@@ -1207,7 +1199,6 @@ function emptyMetrics(): Record<string, number> {
     "ui.checks_failed": 0,
     "ui.checks_not_run": 0,
     "ui.checks_total": 9,
-    "ui.class_escape_hatches": 0,
     "ui.components": 0,
     "ui.duplicate_component_names": 0,
     "ui.files_scanned": 0,
@@ -1251,29 +1242,35 @@ function extensionOf(filePath: string): string {
 function extractStyleContexts(
   file: ScannedFile,
 ): { arbitrary: number; colors: number; firstArbitrary: number; firstColor: number; firstInline: number; inline: number; tokens: number } {
-  const source = file.extension === ".vue" ? extractVueParts(file.content).template : maskComments(file.content);
-  const classValues: { line: number; value: string; }[] = [];
-  const styleValues: { line: number; value: string; }[] = [];
+  const rawSource = file.extension === ".vue" ? extractVueParts(file.content).template : file.content;
+  const source = file.extension === ".vue" ? rawSource : maskComments(rawSource);
+  const maskedSource = maskJs(rawSource, { maskStrings: true });
+  const classValues: { line: number; value: string }[] = [];
+  const styleValues: { line: number; value: string }[] = [];
   const classPatterns = [
-    /\b(?:className|class)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\}|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\})/g,
+    /(?<![:\w-])(?:className|class)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\}|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\})/g,
     /\b(?::class|v-bind:class)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
   ];
   for (const pattern of classPatterns) {
     for (const match of source.matchAll(pattern)) {
+      const matchIndex = match.index ?? 0;
+      if (maskedSource[matchIndex] === " " || maskedSource[matchIndex] === undefined) continue;
       const value = match.slice(1).find((part) => part !== undefined);
       if (value !== undefined) {
-        classValues.push({ line: lineAt(source, match.index ?? 0), value });
+        classValues.push({ line: lineAt(source, matchIndex), value });
       }
     }
   }
   const stylePatterns = [
-    /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*\{([\s\S]*?)\}\s*\}|\{\s*([\s\S]*?)\})/g,
+    /(?<![:\w-])style\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*\{([\s\S]*?)\}\s*\}|\{\s*([\s\S]*?)\})/g,
   ];
   for (const pattern of stylePatterns) {
     for (const match of source.matchAll(pattern)) {
+      const matchIndex = match.index ?? 0;
+      if (maskedSource[matchIndex] === " " || maskedSource[matchIndex] === undefined) continue;
       const value = match.slice(1).find((part) => part !== undefined);
       if (value !== undefined) {
-        styleValues.push({ line: lineAt(source, match.index ?? 0), value });
+        styleValues.push({ line: lineAt(source, matchIndex), value });
       }
     }
   }
@@ -1322,10 +1319,34 @@ function extractVueParts(source: string): { script: string; template: string } {
   const scripts: string[] = [];
   const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
   for (const match of source.matchAll(scriptRegex)) {
-    scripts.push(match[1] ?? "");
+    const start = match.index ?? 0;
+    const prefix = "\n".repeat(Math.max(0, lineAt(source, start) - 1));
+    scripts.push(prefix + (match[1] ?? ""));
   }
-  const templateMatch = /<template\b[^>]*>([\s\S]*?)<\/template>/i.exec(source);
-  const template = (templateMatch?.[1] ?? "").replace(/<!--[\s\S]*?-->/g, " ");
+  let template = "";
+  const tagRegex = /<\/?template\b[^>]*>/gi;
+  let depth = 0;
+  let contentStart = -1;
+  let contentEnd = -1;
+  for (const match of source.matchAll(tagRegex)) {
+    const tag = match[0];
+    const start = match.index ?? 0;
+    const closing = /^<\/template/i.test(tag);
+    if (!closing) {
+      if (depth === 0) contentStart = start + tag.length;
+      depth += 1;
+    } else if (depth > 0) {
+      depth -= 1;
+      if (depth === 0) {
+        contentEnd = start;
+        break;
+      }
+    }
+  }
+  if (contentStart >= 0 && contentEnd >= contentStart) {
+    const prefix = "\n".repeat(Math.max(0, lineAt(source, contentStart) - 1));
+    template = prefix + source.slice(contentStart, contentEnd).replace(/<!--[\s\S]*?-->/g, " ");
+  }
   return { script: scripts.join("\n"), template };
 }
 
@@ -1422,6 +1443,21 @@ function globToRegExp(pattern: string): RegExp {
   }
   output += "$";
   return new RegExp(output);
+}
+
+function insideImportExportSpecifier(text: string, start: number): boolean {
+  const stack: number[] = [];
+  for (let index = 0; index < start; index += 1) {
+    const char = text[index];
+    if (char === "{") stack.push(index);
+    else if (char === "}") stack.pop();
+  }
+  for (let cursor = stack.length - 1; cursor >= 0; cursor -= 1) {
+    const open = stack[cursor] ?? 0;
+    const beforeBrace = text.slice(Math.max(0, open - 80), open);
+    if (/\b(?:import|export)\s*(?:type\s*)?$/.test(beforeBrace)) return true;
+  }
+  return false;
 }
 
 function invalid(message: string): CliError {
@@ -1808,7 +1844,7 @@ function parseTsProps(
   const props: { boolean: boolean; name: string; }[] = [];
   const lines = new Map<string, number>();
   const assumptions: { impact: "low"; text: string }[] = [];
-  const text = maskComments(source);
+  const text = maskJs(source, { maskStrings: true });
   const declarationRegex = /\b(?:interface|type)\s+([A-Za-z_$][\w$]*)\s*(?:=\s*)?/g;
   for (const match of text.matchAll(declarationRegex)) {
     const name = match[1] ?? "";
@@ -1947,7 +1983,7 @@ function renderAuditMarkdown(
     "## Scope",
     "",
     `- Target: ${slug}`,
-    `- Config: ${configDisplay}`,
+    `- Config: ${configDisplay} (status: ${configCheck?.status ?? "not_run"})`,
     `- Files scanned: ${result.metrics["ui.files_scanned"]} (sources ${result.metrics["ui.source_files"]}, stories ${result.metrics["ui.stories"]})`,
     "",
     "## Summary",
@@ -2028,7 +2064,7 @@ function skillVersionFor(fs: FileSystem.FileSystem): Effect.Effect<string, never
       .update(script.success)
       .digest("hex");
     return `sha256:${hash}`;
-  }).pipe(Effect.catch(() => Effect.succeed("sha256:unavailable")));
+  });
 }
 
 function slugify(value: string): string {

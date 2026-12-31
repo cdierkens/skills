@@ -46,3 +46,12 @@ The scanner uses lightweight text scanning, not a full TypeScript or Vue AST. Co
 - `blocked`/`escalate`: missing or unreadable root, explicit config path or content error, unsafe output containment, suffix exhaustion, or write failure.
 
 `uncertainty.calibration` is always `uncalibrated`; levels are low for pass, medium for partial, high for blocked. `humanReview.required` is true for partial or blocked results and false for complete pass results with only low or medium findings. Calibration stays uncalibrated until documented outcome records exist.
+
+## Formulas, exclusions, and report defaults
+
+- `ui.story_coverage = Math.round(story_components / components * 100)` and `ui.state_coverage = Math.round(present_state_pairs / (components * states.length) * 100)`; both are 0 when the denominator is 0.
+- Component names are case-insensitive; `index` files use their parent directory name; duplicate names collapse to one component and increment `ui.duplicate_component_names`.
+- Type assertion counting excludes `as const`, alias tokens in import and export specifier lists, and namespace imports; exported initializer assertions count. Try blocks match `try` followed by a block.
+- Default sources: `**/*.{ts,tsx,js,jsx,vue}`. Default stories: `.stories.` and `.story.` with `.ts`, `.tsx`, `.js`, or `.jsx`. Default states: `loading`, `empty`, `error`, `disabled`, `pending`. Default guardrails: `type-assertions` and `try-catch`.
+- Blocked reasons: `root-missing-or-unreadable`, `config-path-unsafe`, `config-content-invalid`, `output-containment-failed`, `artifact-suffix-exhausted`, `artifact-write-failed`, in that precedence order. Blocked no-scan check evidence is `blocked scan: <blockedReason>`.
+- Report path: `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json`; audit path: `docs/audits/YYYY-MM-DD-ui-<slug>.md`. Report fields: `schemaVersion`, `skill`, `skillVersion`, `subject`, `outcome`, `recommendation`, `checks`, `findings`, `assumptions`, `openQuestions`, `uncertainty`, `humanReview`, `metrics`.

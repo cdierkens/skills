@@ -1,14 +1,14 @@
 ---
 schemaVersion: 1
 sources:
-  - "src/**/*.{ts,{tsx,vue},js,jsx}"
+  - "src/**/*.{ts,tsx,vue}"
 primitives:
   paths:
-    - "src/components/**/*.{tsx,vue}"
+    - "src/components/**/*.vue"
   imports:
     - "@app/ui"
 stories:
-  - "src/components/**/*.stories.{tsx,vue}"
+  - "src/components/**/*.stories.ts"
 ignore:
   - "**/*.test.*"
 ---

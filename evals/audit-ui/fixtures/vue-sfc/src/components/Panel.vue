@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { Panel as LocalPanel } from "@app/ui";
 import { ref as stateRef } from "vue";
-const props = defineProps<{ open?: boolean; footerProps?: unknown }>();
-const other = value as Thing;
+interface Props { open?: boolean; footerProps?: unknown }
+const props = withDefaults(defineProps<Props>(), { open: false });
+const runtime = defineProps({ loading: { type: Boolean }, title: String });
+const arr = defineProps(["className", "headerProps"]);
+export const thing = value as Thing;
+export { a as b };
+const ok = value as const;
 </script>
 <template>
   <div>Panel</div>

@@ -508,7 +508,7 @@ describe("audit-ui scan metrics and findings", () => {
       expect(missingState?.evidence).toContain("src/components/b/Button.tsx");
       expect(missingState?.evidence).toContain("missing states: error, disabled, pending");
       const sortedIds = result.findings.map((f) => f.id);
-      expect(sortedIds).toEqual(result.findings.map((_, index) => `F${index + 1}`));
+      expect(sortedIds).toEqual(["F1", "F2", "F3"]);
       yield* decodeReport(result);
     }),
   );
