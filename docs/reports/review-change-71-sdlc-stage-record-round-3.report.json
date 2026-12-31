@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:91044f8746ef50b64580d135729df642d2acffcfe818c8d214ac0546b0c2e060",
+  "subject": "feat/71-sdlc-status-gate",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit 694d8773269c93fb59b6f26f5028e471ca0a3760 with clean working tree; report commit is evidence-only."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against diff f0458c0..694d8773269c93fb59b6f26f5028e471ca0a3760."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Separate fresh judge accepted one low-severity fix finding (T1 head override test gap) and four low advisories, rejected weak scenario wording and out-of-scope S1/S2, and escalated at confidence 92 because the third failed fix-and-check round hit fix-loop-cap."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected implement-ticket scenarios.json line 45 wording as a scope boundary already backed by record rubric; round 1 S1/S2 remain out of scope; round 2 A5 duplication remains documented technical debt."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens verified all round 2 accepted fixes A1-A5, S1, B1, B2, T1-T3 and found no behavior or plan-conformance defects; only stale unreferenced fixture wording advisory."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens found no blocking or medium defects; advisory notes cover typed branch-ref helper, redundant marker scan in replaceSdlcBlock, duplicate errors import, and documented A5 duplication."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens found the round 2 check --ticket --head override test does not prove override behavior because default HEAD also passes by report-only delta, and dirty/untracked checks only assert plan failure presence; no test asserts absence of head failure with --head supplied."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens verified loadReport reads once and decodes hash-verified bytes, path/symlink/injection/failure-closed behavior sound, CI read-only permissions intact, no new defects."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "Judge ran sdlc-evidence, sdlc-gates, sdlc-command, and tracker/github suites: 4 files, 43 tests passed."
+    },
+    {
+      "id": "full-check",
+      "status": "pass",
+      "evidence": "pnpm check passed: 39 files, 442 tests, ESLint rule test, lint, typecheck, site typecheck, docs build, build, validate 17 skills, catalog current, generated clean."
+    }
+  ],
+  "findings": [
+    {
+      "id": "T1",
+      "severity": "low",
+      "location": "src/core/sdlc-command.test.ts:952-975,1239-1302",
+      "summary": "Disposition: fix. Tests would not catch runCheck ignoring --head at check --ticket: the first --head test passes under default HEAD report-only delta, and dirty/untracked checks do not assert absence of a head failure when --head is supplied.",
+      "evidence": "At line 952 HEAD is implement-report commit differing from codeHead only under docs/reports; lines 1259/1287 expect exit 1 and only toContainEqual plan failure."
+    },
+    {
+      "id": "B1",
+      "severity": "low",
+      "location": "evals/implement-ticket/fixtures/declared-worktree-preference.md:6; evals/implement-ticket/fixtures/default-branch-auto-branch.md:6; evals/implement-ticket/fixtures/simple-bugfix.md:7",
+      "summary": "Disposition: advisory. Three unreferenced implement-ticket fixtures still describe Ticket Worktree record and Reviewed head wording.",
+      "evidence": "No scenario references these fixtures; wording contradicts stage-record worktree authority but has no current scenario behavior impact."
+    },
+    {
+      "id": "A1",
+      "severity": "low",
+      "location": "src/core/sdlc-command.ts:2312-2333",
+      "summary": "Disposition: advisory. Release-completion branch ref lookup uses raw git invocation and inline platform failure mapping instead of a typed evidence helper.",
+      "evidence": "Effect.result(run('git', ['rev-parse', ref])) duplicates gitCommandFailure pattern; behavior tested and correct."
+    },
+    {
+      "id": "A2",
+      "severity": "low",
+      "location": "src/core/sdlc-block.ts:200-208",
+      "summary": "Disposition: advisory. replaceSdlcBlock rescans markers after parseSdlcBlock already validated them, leaving an unreachable error branch.",
+      "evidence": "parseSdlcBlock returns ok only after locateMarkers okay; update path calls locateMarkers again."
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "location": "src/core/sdlc-command.ts:10-11",
+      "summary": "Disposition: advisory. Duplicate ./errors import statements remain; accepted round 2 A5 duplication remains as documented technical debt.",
+      "evidence": "SdlcStateError and errorMessage imported from ./errors in two consecutive imports."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The third failed review round triggers the documented fix-loop-cap human stop.",
+      "impact": "medium",
+      "validation": "Human decision to authorize one more fix round or accept remaining low/advisory risk."
+    },
+    {
+      "text": "Round 1 rejected S1/S2 remain approved plan/ADR risks and active spec revision 2 retains A5 duplication as documented technical debt.",
+      "impact": "high",
+      "validation": "Separate security or cleanup change if desired."
+    }
+  ],
+  "openQuestions": [
+    "Authorize one more review-fix round for the T1 --head override regression test, or accept the current low test gap and advisory cleanup and proceed to validation?",
+    "Refresh the three unreferenced implement-ticket fixtures and advisory cleanup items in this round or defer to follow-up?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses, separate judge, targeted suites (4 files, 43 tests), and full pnpm check (39 files, 442 tests) all ran. No missing audits; remaining risk is the low-impact --head test gap and advisory cleanup.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["fix-loop-cap"]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 6,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 1,
+    "review.findings_merged_duplicates": 0,
+    "review.confidence": 92,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}
