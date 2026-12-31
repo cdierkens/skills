@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:0ac68e735a58b32853bee6c6f07b801dc7d480478775b1084115fee9c0e6cf91",
+  "subject": "feat/71-sdlc-status-gate",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit 2f5942ee63bca67c19a0fc908a61501d7c94e3be with clean working tree; report commit is evidence-only and code head is 2d2602f01333c8f68f2abec0dd038b07d6ff7a71."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against diff f0458c0..2f5942ee63bca67c19a0fc908a61501d7c94e3be, including fix commit 2d2602f01333c8f68f2abec0dd038b07d6ff7a71."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate fresh judge found all four lenses evaluated, no block or escalate findings, no missing audits, two low advisory notes, and returned pass at confidence 90."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Judge rejected the blank-line formatting nit and kept prior rejected round 1 S1/S2 and documented A5 duplication out of scope."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens verified F1-F4 fixed: implement report skillVersion matches current skill hash, review-change calibration wording and nested shapes are fixed, and report field lists are single authoritative contracts. audit-skills exits 0."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens confirmed F1-F4 fixed and audit exits 0; only low advisory duplicate subject wording in three skills remains, with no behavior or gate impact."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens confirmed validate.test.ts, audit-skills, and pnpm check pass; only low advisory wording omitting checks[].id in seven bullets remains, while named check ids and ReportSchema validation stay authoritative."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens verified changes since round 5 are skill report prose and implement report metadata only; audit exits 0 with 0 findings; no path, injection, or permission regressions."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "Judge ran validate.test.ts, sdlc-traceability.test.ts, and sdlc-gates.test.ts: 3 files and 52 tests passed; pnpm check exited 0 with 39 files and 443 tests; audit-skills exited 0 with 272 checks and 0 findings."
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1",
+      "severity": "low",
+      "location": "skills/sdlc/verify-change/SKILL.md:63,68; skills/sdlc/release-change/SKILL.md:111,116; skills/sdlc/production-follow-up/SKILL.md:65,70",
+      "summary": "Disposition: advisory. The subject exact ticket #<n> rule appears in both the opening report sentence and the subject bullet in three skills; wording does not contradict and gates are unaffected.",
+      "evidence": "Opening report sentences and subject bullets both state exact ticket #<n>; cleanup would leave the bullet as the sole definition."
+    },
+    {
+      "id": "T1",
+      "severity": "low",
+      "location": "skills/sdlc/discover/SKILL.md:124; skills/sdlc/implement-ticket/SKILL.md:64; skills/sdlc/production-follow-up/SKILL.md:73; skills/sdlc/release-change/SKILL.md:119; skills/sdlc/verify-change/SKILL.md:71; skills/sdlc/write-plan/SKILL.md:191; skills/sdlc/write-spec/SKILL.md:143",
+      "summary": "Disposition: advisory. Seven checks bullets say each check has status and evidence without explicitly naming checks[].id, while review-change names id, status, and evidence; named check ids, ReportSchema, and audit-skills remain authoritative.",
+      "evidence": "ReportSchema requires id on each check; seven bullets list named check ids and status/evidence wording, and report decoding plus audit stay authoritative."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The two low advisory wording notes do not block the review gate and can be cleaned up in a later docs polish.",
+      "impact": "low",
+      "validation": "Fresh validation and release readiness remain separate gates."
+    },
+    {
+      "text": "Live CI pull request execution of the sdlc gate remains unverified until push and PR are authorized at release.",
+      "impact": "medium",
+      "validation": "Observe the Sdlc gate step on a pushed pull request during release readiness."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and a separate judge verified F1-F4 fixed, audit-skills exits 0 with 272 checks and 0 findings, pnpm check passes 39 files and 443 tests, and implement report hash/head binding is correct. Missing audits: none. Residual risk is the unexercised live CI PR gate and two advisory prose notes. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 6,
+    "review.lenses": 4,
+    "review.findings_reported": 2,
+    "review.findings_accepted": 2,
+    "review.findings_rejected": 0,
+    "review.findings_merged_duplicates": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
