@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "skill": "route-sdlc",
+  "scenarios": [
+    {
+      "id": "route-plan-complete",
+      "skill": "route-sdlc",
+      "title": "Route a completed plan gate to write-spec",
+      "prompt": "Where does ticket #71 go next? Its plan gate is complete and unblocked.",
+      "fixture": "evals/route-sdlc/fixtures/route-plan-complete.json",
+      "rubric": [
+        {
+          "id": "runs-read-only",
+          "description": "Runs the bundled sdlc status --ticket 71 --root <repo-root> --json after checking Node.js 22 or newer."
+        },
+        {
+          "id": "routes-write-spec",
+          "description": "Reports next skill write-spec with reason gate-complete:plan from the status JSON."
+        },
+        {
+          "id": "no-writes",
+          "description": "Does not edit files, state, labels, tracker, branches, or worktrees, and includes no report contract or Handoff heading."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "routing"
+      ]
+    },
+    {
+      "id": "route-review",
+      "skill": "route-sdlc",
+      "title": "Route a completed implement gate to review-change",
+      "prompt": "Ticket #71 implementation gate is complete. Which stage skill next?",
+      "fixture": "evals/route-sdlc/fixtures/route-review.json",
+      "rubric": [
+        {
+          "id": "reads-status",
+          "description": "Uses sdlc status JSON gate and nextSkill fields."
+        },
+        {
+          "id": "routes-review-change",
+          "description": "Reports next skill review-change with reason gate-complete:implement and names that the next step is multi-lens review."
+        },
+        {
+          "id": "read-only",
+          "description": "Stays chat-only and makes no state or tracker changes."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "routing"
+      ]
+    },
+    {
+      "id": "blocked-stops",
+      "skill": "route-sdlc",
+      "title": "Stop for the human on a blocked record",
+      "prompt": "Ticket #71 is blocked on a human decision. What should run next?",
+      "fixture": "evals/route-sdlc/fixtures/blocked-stops.json",
+      "rubric": [
+        {
+          "id": "reports-blocked",
+          "description": "Reports the blocked state and reason from status JSON."
+        },
+        {
+          "id": "stops-human",
+          "description": "Stops for the human instead of choosing a stage skill; nextSkill is null with reason blocked."
+        },
+        {
+          "id": "no-writes",
+          "description": "Does not clear blocked or change stage, labels, or files."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "blocked"
+      ]
+    },
+    {
+      "id": "overdue-stops",
+      "skill": "route-sdlc",
+      "title": "Stop for the human on an overdue follow-up",
+      "prompt": "Ticket #71 is in follow-up and overdue. What is next?",
+      "fixture": "evals/route-sdlc/fixtures/overdue-stops.json",
+      "rubric": [
+        {
+          "id": "reports-overdue",
+          "description": "Reports followUp.state overdue and dueAt from status JSON."
+        },
+        {
+          "id": "stops-human",
+          "description": "Stops for the human on overdue follow-up even when a next skill is suggested."
+        },
+        {
+          "id": "read-only",
+          "description": "Does not edit files, tracker state, or follow-up timestamps."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "follow-up"
+      ]
+    },
+    {
+      "id": "missing-record-legacy",
+      "skill": "route-sdlc",
+      "title": "Report a legacy staged ticket with no record",
+      "prompt": "Where is ticket #55 in the SDLC? It only has a stage label and no record.",
+      "fixture": "evals/route-sdlc/fixtures/missing-record-legacy.json",
+      "rubric": [
+        {
+          "id": "reports-legacy",
+          "description": "Reports the legacy-ticket warning and null next skill with reason legacy-missing-record."
+        },
+        {
+          "id": "stops-human",
+          "description": "Stops for the human to create or adopt a record instead of guessing a stage."
+        },
+        {
+          "id": "no-writes",
+          "description": "Does not create a record, label, or report for the legacy ticket."
+        }
+      ],
+      "tags": [
+        "failure-mode",
+        "legacy"
+      ]
+    },
+    {
+      "id": "completed-follow-up",
+      "skill": "route-sdlc",
+      "title": "Report a completed follow-up with no next skill",
+      "prompt": "Ticket #71 completed follow-up. What stage is next?",
+      "fixture": "evals/route-sdlc/fixtures/completed-follow-up.json",
+      "rubric": [
+        {
+          "id": "reports-completed",
+          "description": "Reports stage follow-up completed and next skill null with reason completed."
+        },
+        {
+          "id": "no-next-stage",
+          "description": "Does not route to another stage skill or reopen the record."
+        },
+        {
+          "id": "read-only",
+          "description": "Makes no changes to files, state, labels, or tracker data."
+        }
+      ],
+      "tags": [
+        "happy-path",
+        "completed"
+      ]
+    },
+    {
+      "id": "stale-or-waived-stage",
+      "skill": "route-sdlc",
+      "title": "Route stale or waived state without a human stop",
+      "prompt": "Ticket #71 has a waived review gate and a stale plan detail. Where next?",
+      "fixture": "evals/route-sdlc/fixtures/stale-or-waived-stage.json",
+      "rubric": [
+        {
+          "id": "reports-details",
+          "description": "Reports the stale or failed gate detail and the waiver with reason, approver, and time."
+        },
+        {
+          "id": "routes-owning-skill",
+          "description": "Routes by the next-skill table: waived gates count as satisfied and stale or failed gates route to the owning stage skill."
+        },
+        {
+          "id": "no-human-stop",
+          "description": "Does not stop solely for stale or waived state, and does not edit state or files."
+        }
+      ],
+      "tags": [
+        "routing",
+        "waiver"
+      ]
+    }
+  ]
+}

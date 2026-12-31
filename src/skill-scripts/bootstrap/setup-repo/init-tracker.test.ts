@@ -38,8 +38,28 @@ describe("init-tracker CLI", () => {
     const content = readFileSync(configPath, "utf8");
     expect(content).toContain("bug: custom-bug");
     expect(content).toContain("stage-plan: stage:plan");
+    expect(content).toContain("no-ticket: no-ticket");
+    expect(content).not.toContain("-R owner/repo");
+    expect(content).not.toContain("owner/repo#number");
+    expect(content).toContain("Commands use the current repository only.");
+    expect(content).toContain("Stage labels mirror the stage record");
+    expect(content).toContain("no-ticket` marks a pull request with no SDLC ticket");
     expect(content).toContain("## Ticket body");
     expect(content).toContain("## Source artifact");
+  });
+
+  it("writes default config with no-ticket label and current-repo guidance", () => {
+    const root = tempRepo();
+    const result = spawnSync(
+      process.execPath,
+      [join(process.cwd(), "skills", "bootstrap", "setup-repo", "scripts", "init-tracker.mjs"), "--root", root],
+      { encoding: "utf8" },
+    );
+    expect(result.status).toBe(0);
+    const content = readFileSync(join(root, "docs", "agents", "issue-tracker.md"), "utf8");
+    expect(content).toContain("no-ticket: no-ticket");
+    expect(content).toContain("- no-ticket: `no-ticket` marks a pull request with no SDLC ticket.");
+    expect(content).not.toContain("-R owner/repo");
   });
 
   it("rejects combining --force and --update without writing", () => {

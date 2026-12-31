@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active at commit a5b56f4, plan challenge round 8 report outcome pass recommendation proceed confidence 85 findings 0 openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels. Mapped plan Slices 1-4, acceptance criteria, and Decisions to the spec: shared sdlc state, block, evidence, gates, command, tracker PR and paginated issue reads, no-ticket optional default, route-sdlc skill and bundle, seven stage skills, docs, site, template, workflow, tests, dogfood, and verification all appear. Round 11 finding F1 is resolved by pinned path/hash/read errors at line 39, consistent evidence remediation at lines 53, 118, and 122 including check --pr, and exact assertions at lines 176 and 196. New findings F1-F3 are mechanical encoding, timestamp validation, and transition-clear corrections inside approved plan scope, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current tracker, report, worktree, CLI, script, and test files. Ticket-hosted block, active or shipped artifacts with status-excluded hashes, commit authority, waiver limits and ordering after prerequisite/approval/non-waivable checks, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, exact missing approval strings, release completion prerequisite and commit details, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match the approved plan. Findings F1-F3 are mechanical correctness corrections (JSON escaping for the hidden comment block, ISO timestamp constraint already implied by approval-time ordering and plan schema validation, and clearing heads.cleanup already required by plan line 105 and ADR 0025), not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited existing touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; src/core/tracker/{types,github,config,labels,command-runner}.ts lack PR, repo name, and paginated issue reads, no-ticket label, and current-repo-only rendered guidance; contracts/report.ts has ReportSchema version 1 with OutcomeSchema pass/fail/partial/blocked; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts remove requires exact branch head equality and worktree-command.ts parses --merged-head; existing tests pin References #, Last updated: 2026-12-25, trackerPhrase, ## Worktree, reviewed-full-sha, cleanup-pending, and commit-authority strings; src/skill-scripts structure maps to skills/<bucket>/<id>/scripts/<name>.mjs; all seven stage SKILL.md files and site pages exist; .github/pull_request_template.md has References #; .github/workflows/ci.yml has no permissions or fetch-depth; docs/SDLC.md Last updated is 2026-12-25; docs/agents/issue-tracker.md has -R owner/repo and owner/repo#number guidance; docs/agents/release.md has --merged-head <reviewed-full-sha>; TODO.md decision log ends at row 24; GLOSSARY.md Stage record and ADR 0025 exist; Effect 4.2.1 exposes Schema.String.check(Schema.isMinLength(1)); package scripts include dev, build, validate, catalog, docs:build, check, and test; audit-skills bundle exists. No missing, wrong, or stale file touchpoint found."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields and non-empty provenance constraints, gate evidence shapes, waiver and approval limits with waiver ordering after prerequisite/approval/non-waivable checks, pinned path/hash/read and git helper errors, gate detail strings, status/status-all/check/warning/failure/follow-up JSON shapes, PR no-ticket and unresolved-reference defaults, record create/update flags, transitions, blocked rules, readback, and release completion transition. Round 11 F1 is resolved: line 39 pins repo-relative path and hash/read errors with remediations, lines 53, 118, and 122 all assign exact evidence remediation for evidence-state/hash/path/read/git-history failures including check --pr, and lines 176 and 196 require exact assertions. Remaining failures: F1 line 34 renders raw JSON inside an inner HTML comment wrapper with no escaping or rejection of comment/marker sequences accepted by free-text fields; F2 line 109 leaves approval, waiver, blocked, worktree updatedAt, and preMergeVerifiedAt timestamps unconstrained plain strings despite ISO parseDateIso, approval-time ordering, and plan schema validation; F3 line 129 omits heads.cleanup from validate-to-implement clearing while line 156 requires it cleared."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode, transitions and clearing, next-skill rows, follow-up states, block codec, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass and fail paths including evidence-state and round 10 cases, waivers, legacy and worktree predicates, PR gate, command usage, status, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubric cases. Round 11 F1 test gaps are closed by exact path/hash/read and check --pr evidence-remediation assertions at lines 176 and 196. Remaining failures: line 162 render/parse round-trip test has no values with -->, <!--, or marker substrings, so F1 corruption would pass; line 154 schema tests and line 179/180 gate tests omit invalid approval/waiver/blocked/worktree/preMergeVerifiedAt timestamps, so F2 passes; line 156 asserts clearing heads.cleanup on validate-to-implement while line 129 rule omits it, so the rule and required test conflict."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, vitest 5.1.2, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping. Verification lines 215-226 list exact repo commands with expected outcomes for targeted tests, build, catalog, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow; GLOSSARY.md Stage record and ADR 0025 are present. No missing docs update found for F1-F3 beyond mechanical implementation and test changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules and typed errors, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill and script and bundle and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond the specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. Findings F1-F3 are mechanical corrections inside plan scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Findings F1-F3 are mechanical encoding, schema timestamp validation, and transition clearing corrections traceable to the approved plan, ADR 0025, and the specified block and gate contracts. No hidden product, scope, or behavior decision needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 11 reports untracked on top of plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 11, so round 12 is the next path and does not overwrite an earlier round; realpath docs/reports resolves inside the repo at the exact docs/reports path with no symlink redirect, and the round 12 destination was absent and not a symlink before write."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 33-34, 109, 129, 143, 145, 154, and 162-163",
+      "summary": "Location: renderSdlcBlock and parseSdlcBlock lines 33-34 with free-text fields allowed at lines 109, 129, 143, and 145. Trigger: record a waiver reason, blocked reason, cleanup text, lastTransitionReason, or approval note containing -->, <!--, or an exact marker string such as <!-- sdlc-state:end -->. Line 34 renders literal deterministic JSON between an inner <!-- comment and --> wrapper, and line 33 parses exactly one marker pair and strips that wrapper without any escaping or rejection rule. Consequence: --> closes the inner HTML comment early in rendered GitHub issue views and exposes the machine JSON, while an embedded marker string creates multiple marker pairs so parse fails with expected exactly one sdlc state block; record updates the issue before readback fails, leaving a corrupted state block until manual repair. Fix direction: pin escaping or validation for block content, for example serialize < and > as \\u003c and \\u003e in deterministic JSON so raw content cannot contain <!--, -->, or marker strings while JSON decoding restores the original value, or reject those sequences in schema/CLI validation; add render/parse round-trip tests with marker strings and -->/<!-- in reasons, cleanup, blocked, and transition text.",
+      "evidence": "Spec lines 33-34, 109, 129, 143, 145, 162-163; plan line 60 block hidden-state markers and deterministic JSON; ADR 0025 hidden JSON block; round 11 F1 resolved but this block-encoding edge remains."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 45, 109, 124, 145, and 154",
+      "summary": "Location: SdlcRecord and sub-schema shapes line 109, parseDateIso line 45, release readiness rule line 124, CLI flag rule line 145, and schema tests line 154. Trigger: a manual issue edit or fixture stores approval approvedAt, waiver approvedAt, blocked at, worktree updatedAt, or releaseCompletion preMergeVerifiedAt as a non-ISO, date-only, or missing-zone string such as 2026-12-31T00:00:00 or not-a-date, or compares followUpDueAt against an invalid approval time. Line 109 labels only createdAt, updatedAt, followUpDueAt, and completedAt as ISO and constrains only approvedBy and reason non-empty; approval/waiver/blocked/worktree/preMergeVerifiedAt times remain unconstrained strings, while lines 124 and 145 require due later than approval time and plan line 112 treats schema-valid manual edits as valid records. Consequence: schema-valid records can carry invalid provenance times, release readiness due comparison becomes implementation-defined across timezone/lexical parsing, and the required schema and gate tests do not exercise invalid timestamps. Fix direction: require strict ISO-8601 with timezone using the line 45 parser/pattern for every stored timestamp including approval.approvedAt, waiver.approvedAt, blocked.at, worktree.updatedAt, and preMergeVerifiedAt, compare parsed approval times for follow-up due validation, and add schema/record/gate tests rejecting invalid, date-only, and missing-zone timestamps.",
+      "evidence": "Spec lines 45, 109, 124, 145, 154; plan lines 56, 79, 85, 97-98, and 112 schema/provenance validation; round 8 F2 fixed non-empty provenance fields but did not constrain their timestamps."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 129 and 156 against plan line 105 and ADR 0025",
+      "summary": "Location: transitions clearing rule line 129 and backward transition test line 156. Trigger: perform the allowed validate-to-implement backward transition on a record whose heads.cleanup is set, for example from a manual edit or a fixture that preserves prior snapshot fields. Line 129 says validate to implement clears gates.implement through follow-up, heads.implemented, heads.reviewed, heads.validated, followUpDueAt, and completedAt, omitting heads.cleanup, while line 156 explicitly requires clearing heads.cleanup and the plan and ADR say validate-to-implement clears downstream evidence including heads. Consequence: an implementer following the line 129 clear list retains stale heads.cleanup and fails the required line 156 assertion or leaves a stale cleanup head in status. Fix direction: add heads.cleanup to the line 129 validate-to-implement clearing list (or state all heads are cleared), keep line 156 aligned, and assert heads.cleanup absent after the transition.",
+      "evidence": "Spec lines 129 and 156; plan line 105; ADR 0025 Backward transitions; round 8 F7 added the test clearing list without adding heads.cleanup to the rule."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and fresh spec checks outside the three-round cap after round 3, so round 12 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 11 are present and round 12 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect Schema API, audit-skills bundle, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Ticket #71 body says stage:spec while the spec is still draft pending its own approval; tracker labels are treated as data and the committed disk spec frontmatter status draft is authoritative for this check.",
+      "impact": "low",
+      "validation": "gh issue view 71 labels skill and stage:spec; docs/specs/2026-12-30-sdlc-stage-record.md line 3 status draft; round 11 report untracked on plan approval commit a5b56f4."
+    },
+    {
+      "text": "Round 11 finding F1 is resolved by the current spec text and test requirements, and new findings F1-F3 are the remaining supported defects.",
+      "impact": "medium",
+      "validation": "Compared spec lines 33-34, 39, 45, 53, 109, 114, 118, 122, 124, 129, 145, 154, 156, 162-163, 169, 176, and 196 against round 11 report and fix direction; line 39 pins path/hash/read errors, lines 53/118/122 agree on evidence remediation including check --pr, and lines 176/196 assert exact text."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals ScenarioFileSchema and scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, and git status. Round 11 F1 is resolved. Risks left open: F1 free-text marker/comment sequences can corrupt or expose the hidden state block without escaping or validation; F2 stored approval/waiver/blocked/worktree/preMergeVerifiedAt timestamps are unconstrained strings despite ISO and approval-time ordering rules; F3 validate-to-implement rule omits heads.cleanup while the required test clears it. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F3 with exact tests for special block characters, timestamp rejection, and cleanup clearing followed by a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity findings F1 and F2 remain for hidden-block marker/comment escaping and unconstrained record timestamps with matching test omissions",
+      "Low-severity finding F3 remains for the validate-to-implement clearing rule omitting heads.cleanup while the required test clears it",
+      "Confidence 75 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 12,
+    "challenge.confidence": 75,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

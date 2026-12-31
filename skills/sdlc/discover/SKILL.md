@@ -113,7 +113,24 @@ Use the candidate outcome and evidence to fill the ticket. Leave done criteria e
 
 ## Report
 
-Write `docs/reports/discover-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object. Include `skill: "discover"`, `subject` as the discovery path, `outcome`, `recommendation`, `checks` (`repo-context`, `issue-scan`, `pattern-matching`, `evidence`, `ranking`, `artifact`), `findings`, `assumptions`, `openQuestions`, `uncertainty` with `calibration: "uncalibrated"` unless documented calibration exists and basis naming any missing audits, `humanReview`, and `metrics` including `discovery.candidates`, `discovery.comparables`, `discovery.tickets_created`, `discovery.confidence`, and `discovery.audits_missing`. Use `outcome: "pass"` only when the discovery and selected ticket capture are complete, required checks passed, confidence is at or above the repo threshold (default 80), and no audits are missing; `"blocked"` when human selection or ticket creation is pending, required evidence or access is missing, low confidence or missing audits block progress, or the challenge is blocked/capped; `"partial"` only for a complete discovery with non-gating unverified detail and no pending human decision. Map pending human selection and ticket creation to `outcome: "blocked"`, `recommendation: "escalate"`, and `humanReview.required: true`. Set `humanReview.required` true when human selection or ticket creation is pending, checks are blocked, audits are missing, or confidence is low.
+Write `docs/reports/discover-YYYY-MM-DD-<slug>.report.json` as a `ReportSchema` version 1 JSON object.
+
+- `schemaVersion`: `1`
+- `skill`: `"discover"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: the discovery path
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `repo-context`, `issue-scan`, `pattern-matching`, `evidence`, `ranking`, and `artifact`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, basis naming any missing audits, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for pending human selection or ticket creation, blocked checks, missing audits, or low confidence
+- `metrics`: `discovery.candidates`, `discovery.comparables`, `discovery.tickets_created`, `discovery.confidence`, and `discovery.audits_missing`
+
+Use `outcome: "pass"` only when the discovery and selected ticket capture are complete, required checks passed, confidence is at or above the repo threshold (default 80), and no audits are missing; `"blocked"` when human selection or ticket creation is pending, required evidence or access is missing, low confidence or missing audits block progress, or the challenge is blocked/capped; `"partial"` only for a complete discovery with non-gating unverified detail and no pending human decision. Map pending human selection and ticket creation to `outcome: "blocked"`, `recommendation: "escalate"`, and `humanReview.required: true`.
+
 
 ## Unattended runs
 

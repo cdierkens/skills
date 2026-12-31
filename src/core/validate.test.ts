@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
+import { auditRepo } from "../skill-scripts/meta/audit-skills/audit-skills";
 import { validateRepo } from "./validate";
 
 const tempRoots: string[] = [];
@@ -226,6 +227,20 @@ describe("validateRepo", () => {
       writeFixtureScenarios("../outside.md");
       result = yield* live(validateRepo(root));
       expect(result.issues.some((issue) => issue.message.includes("must stay inside"))).toBe(true);
+    }),
+  );
+
+  it.effect("keeps shipped skills passing the audit-skills report checks", () =>
+    Effect.gen(function* () {
+      const result = yield* live(auditRepo({ root: process.cwd() }));
+      expect(result.repositoryFindings).toEqual([]);
+      expect(result.skills.filter((skill) => skill.findings.length > 0)).toEqual([]);
+      expect(
+        result.skills.every((skill) =>
+          skill.checks.every((check) => check.status === "pass"),
+        ),
+      ).toBe(true);
+      expect(result.ok).toBe(true);
     }),
   );
 });

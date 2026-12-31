@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ticket": 71,
+  "title": "Route ticket",
+  "issueState": "open",
+  "hasRecord": true,
+  "stage": "implement",
+  "blocked": null,
+  "worktree": {
+    "branch": "feat/71",
+    "path": ".worktrees/feat/71",
+    "status": "active",
+    "cleanup": "none"
+  },
+  "heads": {
+    "implemented": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewed": null,
+    "validated": null,
+    "cleanup": null
+  },
+  "artifacts": {
+    "plan": {
+      "path": "docs/plans/2026-12-30-x.md",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "spec": {
+      "path": "docs/specs/2026-12-30-x.md",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "approvals": {
+    "plan": {
+      "approvedAt": "2026-12-30T12:00:00Z",
+      "approvedBy": "Chris"
+    },
+    "spec": {
+      "approvedAt": "2026-12-30T12:00:00Z",
+      "approvedBy": "Chris"
+    },
+    "release": null
+  },
+  "waivers": [],
+  "gates": [
+    {
+      "gate": "implement",
+      "status": "pass",
+      "detail": "implement gate complete"
+    }
+  ],
+  "nextSkill": "review-change",
+  "nextReason": "gate-complete:implement",
+  "followUp": {
+    "dueAt": null,
+    "state": "none"
+  },
+  "warnings": []
+}

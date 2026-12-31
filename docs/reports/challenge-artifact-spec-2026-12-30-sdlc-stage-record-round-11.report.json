@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active at commit a5b56f4, plan round 8 challenge report outcome pass recommendation proceed confidence 85 findings 0 openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels. Mapped plan Slices 1-4, acceptance criteria, and Decisions to the spec: shared sdlc state, block, evidence, gates, command, tracker PR and paginated issue reads, no-ticket optional default, route-sdlc skill and bundle, seven stage skills, docs, site, template, workflow, tests, dogfood, and verification all appear. Round 10 findings F1, F2, F4, F5, and F6 are resolved by rule and test text. Remaining finding F1 is a mechanical evidence-remediation contract contradiction inside approved plan scope, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current tracker, report, worktree, CLI, script, and test files. Ticket-hosted block, active or shipped artifacts with status-excluded hashes, commit authority, waiver limits and ordering after non-waivable checks, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, exact missing approval strings, release completion prerequisite and commit details, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match the approved plan. Finding F1 is a mechanical pinned-output correction traceable to the approved plan and sdlc-evidence contract, not a new product, scope, or behavior decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited existing touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; src/core/tracker/{types,github,config,labels,command-runner}.ts lack PR, repo name, and paginated issue reads, no-ticket label, and current-repo-only rendered guidance; contracts/report.ts has ReportSchema version 1 with OutcomeSchema pass/fail/partial/blocked; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts remove requires exact branch head equality and worktree-command.ts parses --merged-head; existing tests pin References #, Last updated 2026-12-25, trackerPhrase, ## Worktree, reviewed-full-sha, cleanup-pending, and commit-authority strings; src/skill-scripts structure maps to skills/<bucket>/<id>/scripts/<name>.mjs; all seven stage SKILL.md files and site pages exist; .github/pull_request_template.md has References #; .github/workflows/ci.yml has no permissions or fetch-depth; docs/SDLC.md Last updated is 2026-12-25; docs/agents/issue-tracker.md has -R owner/repo and owner/repo#number guidance; docs/agents/release.md has --merged-head <reviewed-full-sha>; TODO.md decision log ends at row 24; GLOSSARY.md Stage record and ADR 0025 exist; Effect 4.2.1 exposes Schema.String.check(Schema.isMinLength(1)). No missing, wrong, or stale file touchpoint found."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields and non-empty provenance constraints, gate evidence shapes, waiver and approval limits with waiver ordering after prerequisite, approval, and non-waivable checks, gate detail strings including missing plan/spec/release approval, invalid release commit, and previous gate release-readiness is not complete, status, status-all, check, warning, failure, and follow-up JSON shapes, PR no-ticket and unresolved-reference defaults, record create and update flags, transitions, blocked rules, readback, and release completion transition. Remaining failure F1: line 118 assigns fixed remediation `fix evidence for <gate>, waive <gate> if allowed, or escalate` to gate failures inside a resolved PR, while line 53 assigns exact sdlc-evidence remediation to gate evidence-state, hash, path, and git-history failures and line 122 assigns evidence remediation to evidence-state gate failures; line 53 and line 114 also reference exact typed sdlc-evidence message/remediation for hash and path failures that line 39 and lines 43-45 do not pin."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode, transitions and clearing, next-skill rows, follow-up states, block codec, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass and fail paths including the round 10 evidence-state gate cases, waivers, legacy and worktree predicates, PR gate, command usage, status, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubric cases. Round 10 F2, F5, and F6 test gaps are now filled at lines 176 and 179-180. Remaining failure F1: line 196 does not require an exact check --pr evidence-state failure remediation assertion, and line 169 does not assert exact error strings or remediation for rejected repo-relative paths or hash mismatches, so the conflicting line 118 behavior would not be caught and invented path/hash message text would pass the listed tests."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, vitest 5.1.2, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping. Verification lines 215-226 list exact repo commands with expected outcomes for targeted tests, build, catalog, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow; GLOSSARY.md Stage record and ADR 0025 are present. Round 10 F4 approval detail text and F2 release completion detail text are now pinned and reflected in docs/tests coverage."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules and typed errors, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill and script and bundle and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond the specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. Finding F1 is a mechanical correction inside the plan and contracts, not smuggled scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Finding F1 is a mechanical output-contract inconsistency and missing pinned path/hash error text traceable to the approved plan, ADR 0025, ReportSchema and tracker contracts, and existing repository files and tests. No hidden product, scope, or behavior decision needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 10 reports untracked on top of plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 10, so round 11 is the next path and does not overwrite an earlier round; realpath docs/reports resolves inside the repo at the exact docs/reports path with no symlink redirect, and the round 11 destination was absent and not a symlink before write."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 39, 53, 114, 118, 122, 169, 176, 195, and 196 against plan line 72 and sdlc-evidence touchpoints",
+      "summary": "Location: sdlc-evidence path/hash touchpoints line 39 and lines 43-45, buildCheckResult line 53, gate detail table line 114, check --pr JSON line 118, common report validation line 122, and tests lines 169 and 195-196. Trigger: a resolved PR check fails a gate because a recorded pre-merge report is untracked, modified, or staged, or a repo-relative artifact path or recorded hash is invalid. Line 53 says gate failure remediation is the exact sdlc-evidence remediation for evidence-state, hash, path, and git-history failures, and line 122 says evidence-state failures use evidence remediation, while line 118 says gate failures inside a resolved PR always use `fix evidence for <gate>, waive <gate> if allowed, or escalate` and reserves evidence helper remediation for the head category. Lines 53 and 114 also promise exact typed sdlc-evidence message/remediation for hash and path failures, but the sdlc-evidence section pins no hash error/remediation and no repo-relative path error text/remediation. Consequence: check --pr evidence-state output cannot satisfy both pinned remediation contracts, path and hash failure text must be invented by the implementer, and the listed tests would not catch the conflict because line 196 does not assert exact PR evidence remediation and line 169 asserts rejection without exact messages. Fix direction: make line 118 defer to the line 53 evidence-remediation exception for evidence-state, hash, path, and git-history gate failures (or pin the PR-specific contract identically), pin exact sdlc-evidence errors and remediation for validateRepoRelativePath and hash mismatch checks or narrow lines 53 and 114 to the failures sdlc-evidence defines, and add exact assertions for check --pr evidence-state remediation and rejected path/hash failure messages in lines 169 and 196.",
+      "evidence": "Spec lines 39, 41-45, 53, 114, 118, 122, 169, 176, 195, 196; plan line 72; round 10 F3."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and fresh spec checks outside the three-round cap after round 3, so round 11 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 10 are present and round 11 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect Schema API, audit-skills bundle, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Ticket #71 body says stage:spec while the spec is still draft pending its own approval; tracker labels are treated as data and the committed disk spec frontmatter status draft is authoritative for this check.",
+      "impact": "low",
+      "validation": "gh issue view 71 labels skill and stage:spec; docs/specs/2026-12-30-sdlc-stage-record.md line 3 status draft; round 10 report untracked on plan approval commit a5b56f4."
+    },
+    {
+      "text": "Round 10 findings F1, F2, F4, F5, and F6 are resolved, and F3 is partially resolved with only the line 118 PR remediation conflict and undefined path/hash evidence remediation remaining.",
+      "impact": "medium",
+      "validation": "Compared spec lines 39, 49, 53, 109-114, 118, 122-127, 145, 169, 176-182, 195-196 against round 10 report findings and fix directions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals ScenarioFileSchema and scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, and git status. Round 10 F1, F2, F4, F5, and F6 are resolved. Round 10 F3 remains partially open as F1: check --pr gate evidence remediation conflicts with the buildCheckResult evidence-remediation exception, and exact sdlc-evidence path/hash error messages and remediation are unpinned and untested. Risks left open: two incompatible exact remediation contracts for PR evidence-state gate failures and invented path/hash failure strings. No required spec-checklist audit is missing. Confidence would rise after reconciling lines 53, 118, and 122, pinning or narrowing the path/hash error contract, and adding the matching assertions in lines 169 and 196, followed by a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 remains for conflicting check --pr gate evidence remediation against buildCheckResult and unpinned sdlc-evidence path/hash error and remediation strings with matching test omissions",
+      "Confidence 79 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs the mechanical fix and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 11,
+    "challenge.confidence": 79,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 1,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

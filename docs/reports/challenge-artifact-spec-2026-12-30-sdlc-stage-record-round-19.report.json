@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active at commit a5b56f4, round 8 plan challenge report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels plus approved plan gate text. The spec traces plan Slices 1-4 and Decisions: typed errors and sdlc-state, sdlc-block, sdlc-evidence, sdlc-gates, sdlc-command; tracker PR, repository identity, and paginated open issue reads; no-ticket default and fallback; CLI dispatch; route-sdlc skill, source, bundle, and evals; seven stage skill updates; docs, site, template, workflow, and tests; and #71 dogfood. Round 18 F1 is resolved: line 124 scopes cleanup-head evidence-only delta validation to the record transition, line 126 keeps transition validation while branch objects exist, line 127 skips pre-merge head-delta git checks in post-merge status and check --ticket, line 179 states the gate test does not revalidate cleanup-head delta and relies on command test 4, and line 191 covers transition cleanup code-change failure. Round 18 F2 is resolved: line 17 now allows the paginated open-issue read alongside the PR read, repository identity read, and no-ticket default label. Round 18 F3 is resolved: line 207 explicitly replaces the right-size reviewed-full-sha assertion with --merged-head <heads.cleanup> and asserts release completion before cleanup."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, docs/MEASUREMENT.md, and current core, tracker, worktree, CLI, script, docs, site, template, workflow, and test files. Ticket-hosted block, escaped deterministic JSON, artifact and report hashing, --no-renames evidence delta, commit authority including pass-only and non-pass stage skill flows, waiver ordering and spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, backward transition clearing, release completion timestamp, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match approved plan decisions. No new product, scope, or behavior decision was found."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited touchpoints against current code: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes with message fields; src/core/tracker/{types,github,config,labels,command-runner}.ts lacks PR reads, repository identity read, paginated open issue reads, no-ticket label, and current-repo-only render guidance; contracts/report.ts has ReportSchema version 1; contracts/evals.ts has ScenarioFileSchema with optional fixture; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts and worktree-command.ts enforce exact merged-head equality and parse --merged-head; script-mapping.ts maps src/skill-scripts/<bucket>/<id>/<name>.ts to skills/<bucket>/<id>/scripts/<name>.mjs and build.ts writes the generated banner; all seven stage SKILL.md files, evals scenarios, site pages, PR template with References #, workflow without permissions or fetch-depth, docs/agents/issue-tracker.md without no-ticket and with old -R guidance, and docs/agents/release.md with --merged-head <reviewed-full-sha> exist. New sdlc modules, route-sdlc skill, bundle, evals, and sdlc-workflow test are expected new files; sdlc-evidence.ts is within the plan's shared core scope. Node crypto import and Effect patterns match eslint.config.js."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Verified shapes are concrete and consistent: line 45 parseDateIso reuses IsoTimestampSchema explicit calendar validation; line 49 evaluateGate waiver ordering covers prerequisite, approval, and non-waivable checks; line 50 prGates defines PR-mode ok; line 53 limits failures to blocking gates and pins label, blocked-record, and evidence remediation rules; line 58 omits informational gate failure lines; lines 109 and 154 pin stored timestamp validation and impossible date fixtures; line 118 pins no-ticket, unresolved reference, and stage follow-up PR pass shapes; line 124 release completion gate requires presence and transition-recorded preMergeVerifiedAt while leaving cleanup-head git delta to line 126 transition; line 127 keeps post-merge fresh-clone skips; lines 133-137 pin PR references, PR gate prerequisites, and no-ticket; lines 141-146 pin record flags, readback, and behavior. Verified Effect 4.2.1 records, Schema.String.check(Schema.isMinLength(1)), tagged errors, and existing tracker and worktree contracts match the shapes."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test lists cover schema decode and invalid calendar timestamps, transitions and clearing lists, next-skill rows, follow-up states, block codec escaping and markers, evidence hashing and paths, git evidence including --no-renames and rename/move fixtures, rounds, ticket parser, gates pass and fail including exact details and evidence states, waivers, legacy and worktree predicates, PR gate, command usage, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubrics. Round 18 findings are resolved: line 179 gate test no longer requires cleanup-head delta and references command test 4 at line 191; line 195 fresh-clone check passes; line 207 names the stale right-size reviewed-full-sha assertion and release-before-cleanup assertion; line 206 scopes stage eval rubric updates per owning skill and names traceability assertions. Verified existing right-size, traceability, idea-handoff, docs-site, readme, validate, tracker, and eval files contain the cited stale assertions and required anchor phrases."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, test, and test:rules; vitest 5.1.2, tsx 4.23.16, TypeScript 6.0.3, Effect 4.2.1; audit-skills bundle exists at skills/meta/audit-skills/scripts/audit-skills.mjs and runs; plan report and round 8 plan challenge report are tracked. Verification lines 215-226 list exact repo commands and expected outcomes for targeted core, tracker, and script tests, traceability/docs/workflow tests, build, catalog write and check, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check. The round 18 right-size stale pin is now explicitly covered by test line 207, so listed commands have no known contradiction."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and label-mirror rule, docs/PLAN.md, TODO.md decision row 25 after existing rows 23 and 24 and date update, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow. GLOSSARY.md Stage record and ADR 0025 are present and match plan decisions. docs/MEASUREMENT.md already allows chat-only skills to skip reports."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Line 17 non-goal now forbids tracker provider contract changes beyond the PR read, repository identity read, paginated open-issue read, and no-ticket default label, matching TrackerAdapter additions at lines 63-67 and plan lines 116 and 232. Scope covers the five core modules, tracker and CLI touchpoints, route-sdlc skill and bundle, evals, seven stage skills, docs, site, template, workflow, and tests. No work beyond the plan or scope smuggling found."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. All checklist findings from round 18 are resolved mechanically without needing a product, scope, or behavior decision. No hidden gap requires routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status at commit a5b56f4 shows only this spec and rounds 1 through 18 untracked; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 18, so round 19 is the next path and does not overwrite an earlier round. realpath docs/reports resolves to the exact docs/reports path inside the repo, docs and docs/reports are not symlinks, and the round 19 destination was absent and not a symlink before write; the report was written through a newly created exclusive no-follow temporary file in that directory before rename."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and running fresh spec checks outside the three-round cap after round 3, so round 19 is evaluated on its merits as a normal pass, revise, or blocked outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 18 are present and round 19 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, evals, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error; sdlc-evidence.ts is a mechanical module split within the plan shared core scope.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect 4.2.1 Schema API, eslint restricted imports, script-mapping source to bundle conventions, and plan slices and acceptance criteria."
+    },
+    {
+      "text": "Round 18 findings F1, F2, and F3 are resolved by the current spec text and no new findings replaced them.",
+      "impact": "medium",
+      "validation": "Compared spec lines 17, 124, 126, 127, 179, 191, 195, 206, and 207 and current src/core/right-size.test.ts line 502 against round 18 reports and plan lines 85-87."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, docs/MEASUREMENT.md, package.json, eslint.config.js, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/{report,evals}.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals scenarios and ScenarioFileSchema, challenge-artifact references, site/src/pages/*.ts, README.md, existing reports and metrics, plan/write-plan report tracking, and git status. Round 18 F1 is resolved by transition-only cleanup-head validation, post-merge skip, and corrected gate test line 179; F2 is resolved by line 17 naming the paginated open-issue read; F3 is resolved by line 207 naming the right-size reviewed-full-sha assertion update. Residual implementation risks are normal for an unexecuted spec: new Effect modules and CLI behavior, tracker pagination and gh calls, CI workflow permissions and fetch-depth, repo-specific skill and docs edits, and the #71 dogfood record. No required spec-checklist audit is missing. Confidence would rise after implementation and verification commands pass. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 19,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 0,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

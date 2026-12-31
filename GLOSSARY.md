@@ -8,6 +8,10 @@ A self-contained, plain-language brief at a human gate or escalation that states
 
 A task-surface planning view used when a change touches UI, API, or data, so the plan inventories existing pieces and turns missing shared ones into early slices.
 
+## Stage record
+
+The ticket-hosted state block managed by the sdlc command that tracks one ticket's current stage, gate evidence, approvals, waivers, blocked state, and follow-up due date.
+
 ## Worktree root
 
 The directory that holds ticket worktrees for a repository. It defaults to `.worktrees/` at the main checkout root and may be overridden by one literal `Worktree root: <relative-path>` line in `AGENTS.md`.

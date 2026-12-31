@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:91044f8746ef50b64580d135729df642d2acffcfe818c8d214ac0546b0c2e060",
+  "subject": "feat/71-sdlc-status-gate",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit 296e384221817f9342887f716b67d7cf7d737fa9 with clean working tree; report commit is evidence-only."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against diff f0458c0..296e384221817f9342887f716b67d7cf7d737fa9, focusing on the audit-skills report contract fix commit 41366665b2226e0f17205df6d54d1c59bce29384."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Separate fresh judge accepted four low-severity fix findings, rejected no lens findings on the merits, noted one unsupported sub-claim in F3, and returned revise at confidence 90 with no block or escalate."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Judge rejected the unsupported claim that docs/PLAN.md mandates inline nested shapes; prior rejected round 1 S1/S2 and documented A5 duplication remain out of scope."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior lens confirmed audit-skills exits 0 with 0 findings and the regression test catches missing report fields, but found the updated implement report still carried the pre-fix skillVersion."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture lens found review-change calibration wording weaker than MEASUREMENT.md and siblings, review-change bullets missing nested checks[].status and findings[].id, and duplicate field lists in seven skills."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens found no defects; mutation removing the discover schemaVersion bullet made audit-skills exit 1 and the new validate.test.ts regression catches it. pnpm check passed 39 files and 443 tests."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens found no defects; fix commit changed only report contract prose in eight skills and one read-only auditRepo test, with audit-skills at 0 findings."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "validate.test.ts passed 10/10; audit-skills exited 0 with 272 checks and 0 findings; pnpm check exited 0 with 39 test files and 443 tests."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "location": "docs/reports/implement-ticket-71-sdlc-stage-record.report.json:4",
+      "summary": "Disposition: fix. Updated implement report retained the pre-fix implement-ticket skillVersion hash instead of the current skill content hash.",
+      "evidence": "The report had sha256:a383edf... matching git show 4136666^:skills/sdlc/implement-ticket/SKILL.md, not the current file hash at reviewed head 296e384."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "skills/sdlc/review-change/SKILL.md:113",
+      "summary": "Disposition: fix. review-change calibration wording allowed documented calibration without the exact skill version, model, and harness qualification used by MEASUREMENT.md and sibling skills.",
+      "evidence": "Line 113 said unless documented calibration exists and probability only when calibrated; docs/MEASUREMENT.md:37 requires outcome data for that exact skill version, model, and harness."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "skills/sdlc/review-change/SKILL.md:109-110",
+      "summary": "Disposition: fix. review-change report bullets omitted required nested shapes: checks[].status and findings[].id from ReportSchema.",
+      "evidence": "Checks bullet listed evidence without status; findings bullet lacked id and explicit nested shape compared with the other seven fixed skills."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "skills/sdlc/discover/SKILL.md; skills/sdlc/write-plan/SKILL.md; skills/sdlc/write-spec/SKILL.md; skills/sdlc/implement-ticket/SKILL.md; skills/sdlc/verify-change/SKILL.md; skills/sdlc/release-change/SKILL.md; skills/sdlc/production-follow-up/SKILL.md",
+      "summary": "Disposition: fix. Seven skills duplicated the full report field contract in opening prose and a new bullet list, risking drift and already differing on calibration qualification.",
+      "evidence": "Each listed skill enumerated all fields in the opening paragraph and again in bullets, with prose saying documented calibration exists while bullets required exact skill version, model, and harness."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The four round 5 findings are mechanical report contract and metadata fixes within the human-authorized scope of fixing audit-skills report contracts.",
+      "impact": "low",
+      "validation": "Fix commit 2d2602f and fresh review round 6."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and a separate judge verified audit-skills exits 0 with 272 checks and 0 findings and pnpm check passes 39 files and 443 tests. Missing audits: none. Residual risk is no live CI pull request run and the four low-severity fix findings now addressed in fix commit 2d2602f. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.lenses": 4,
+    "review.findings_reported": 4,
+    "review.findings_accepted": 4,
+    "review.findings_rejected": 0,
+    "review.findings_merged_duplicates": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

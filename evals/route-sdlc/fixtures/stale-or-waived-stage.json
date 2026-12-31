@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "ticket": 71,
+  "title": "Stale or waived",
+  "issueState": "open",
+  "hasRecord": true,
+  "stage": "review",
+  "blocked": null,
+  "worktree": {
+    "branch": "feat/71",
+    "path": ".worktrees/feat/71",
+    "status": "active",
+    "cleanup": "none"
+  },
+  "heads": {
+    "implemented": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "validated": null,
+    "cleanup": null
+  },
+  "artifacts": {
+    "plan": null,
+    "spec": null
+  },
+  "approvals": {
+    "plan": null,
+    "spec": null,
+    "release": null
+  },
+  "waivers": [
+    {
+      "approvedAt": "2026-12-30T12:00:00Z",
+      "approvedBy": "Chris",
+      "gate": "review",
+      "reason": "manual review accepted"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "review",
+      "status": "waived",
+      "detail": "waived: manual review accepted (approved by Chris at 2026-12-30T12:00:00Z)"
+    }
+  ],
+  "nextSkill": "verify-change",
+  "nextReason": "gate-complete:review",
+  "followUp": {
+    "dueAt": null,
+    "state": "none"
+  },
+  "warnings": []
+}

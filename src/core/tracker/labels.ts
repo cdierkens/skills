@@ -21,6 +21,7 @@ export const defaultLabelPresets: Readonly<
   blocked: { color: "b60205", description: "Blocked or escalated for a human decision" },
   bug: { color: "d73a4a", description: "Something isn't working" },
   idea: { color: "1d76db", description: "New idea or improvement" },
+  "no-ticket": { color: "1d76db", description: "Pull request has no SDLC ticket" },
   skill: { color: "5319e7", description: "New or updated skill" },
   "stage-follow-up": { color: "0e8a16", description: "Production follow-up stage" },
   "stage-implement": { color: "1d76db", description: "Implementation stage" },
@@ -100,6 +101,10 @@ export function requiredLabelsForConfig(
       const fallback = defaultGitHubTrackerConfig.labels[kind];
       if (fallback !== undefined) labels[kind] = fallback;
     }
+  }
+  if ((labels["no-ticket"]?.trim() ?? "") === "") {
+    const fallback = defaultGitHubTrackerConfig.labels["no-ticket"];
+    if (fallback !== undefined) labels["no-ticket"] = fallback;
   }
   return labelsForConfig({ ...config, labels });
 }

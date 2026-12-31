@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "ticket": 71,
+  "title": "Blocked ticket",
+  "issueState": "open",
+  "hasRecord": true,
+  "stage": "review",
+  "blocked": {
+    "at": "2026-12-30T12:00:00Z",
+    "reason": "needs human decision"
+  },
+  "worktree": {
+    "branch": "feat/71",
+    "path": ".worktrees/feat/71",
+    "status": "active",
+    "cleanup": "none"
+  },
+  "heads": {
+    "implemented": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewed": null,
+    "validated": null,
+    "cleanup": null
+  },
+  "artifacts": {
+    "plan": null,
+    "spec": null
+  },
+  "approvals": {
+    "plan": null,
+    "spec": null,
+    "release": null
+  },
+  "waivers": [],
+  "gates": [
+    {
+      "gate": "review",
+      "status": "missing",
+      "detail": "missing gate evidence"
+    }
+  ],
+  "nextSkill": null,
+  "nextReason": "blocked",
+  "followUp": {
+    "dueAt": null,
+    "state": "none"
+  },
+  "warnings": []
+}

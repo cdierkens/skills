@@ -121,3 +121,5 @@ Do not commit, push, or create issues unless the user asks.
 - `docs/agents/release.md` exists with the repo release path and follow-up window, or clearly marked unknowns are reported.
 - All configured stage labels and `blocked` exist, or missing labels are reported as blocking remediation requiring approval to create.
 - The user has the check result and any remediation still needed.
+
+The optional `no-ticket` label is optional for old configs and sync creates it from defaults when absent.

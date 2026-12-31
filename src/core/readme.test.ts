@@ -130,6 +130,11 @@ describe("README", () => {
     );
   });
 
+  it("lists route-sdlc as user-invoked in the catalog", () => {
+    expect(readme).toContain("`route-sdlc`");
+    expect(readme).toContain("user-invoked");
+  });
+
   it("includes target flags, development commands, and catalog regeneration", () => {
     for (const value of [
       "claude",
@@ -155,6 +160,8 @@ describe("README", () => {
       "pnpm dev worktree --create <branch>",
       "pnpm dev worktree --apply",
       "pnpm dev worktree --remove <branch> --merged-head <sha>",
+      "pnpm dev sdlc status --ticket <n>",
+      "pnpm dev sdlc check --pr <number>",
       "pnpm dev catalog --write",
       "pnpm dev catalog --check",
     ]) {

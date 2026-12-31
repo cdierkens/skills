@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "sha256:f02407686f8320048ed3a247e4105aed18742b3bca5e5bea3e799c914a39157e",
+  "subject": "docs/plans/2026-12-30-sdlc-stage-record.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Direct ticket #71 was created with Problem, Intended outcome, Evidence or reproduction, Constraints and done criteria, Source artifact None, Manual QA, and Follow-up checklists. Stage label was set to stage:plan, branch feat/71-sdlc-status-gate was created at .worktrees/feat/71-sdlc-status-gate, and the ticket records the worktree and gate history."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, docs/agents/issue-tracker.md, docs/PLAN.md, TODO.md, GLOSSARY.md, ADRs 0019 through 0025, src/cli.ts, src/core/run-cli.ts, src/core/tracker/*, src/core/contracts/report.ts, src/core/worktree.ts, src/core/worktree-command.ts, src/core/worktree-types.ts, src/core/sdlc-traceability.test.ts, src/core/right-size.test.ts, stage skills, site pages, CI workflow, PR template, and tracked report examples in the ticket worktree on 2026-12-30."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Three human grilling rounds resolved 11 questions: ticket-hosted hidden state and label mirror, route-sdlc command surface, strict PR gate with no-ticket, tooling-first legacy warnings, committed pre-merge evidence and local post-merge reports, recorded waivers, explicit follow-up due timestamp, report subject and head binding, blocked state, backward transitions, and glossary and ADR confirmation. The frontier is empty and Open questions is None. The human approved the plan on 2026-12-31; the plan is active and the approval is recorded on ticket #71."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "The plan has title and date 2026-12-30 with status active after approval, and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses for UI, API, and data, four vertical slices with value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop, Risks and stop points, and Open questions set to None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "The plan adds a ticket-hosted hidden stage record managed by pnpm dev sdlc status, check, and record, a portable route-sdlc skill, stage skill integration, and a strict pull request gate. It records evidence binding, commit authority, post-merge verification timestamp and local reports, worktree authority, next-skill rules, waiver limits, trust boundary, and rejected alternatives including SQLite, committed per-ticket JSON files, derive-only status, visible state sections, local-only pre-merge reports, no waivers, and loose PR gates."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "The human confirmed the Stage record glossary term and ADR 0025 scope during planning on 2026-12-30. GLOSSARY.md has the Stage record term and docs/adr/0025-ticket-hosted-sdlc-stage-record.md records the accepted decision and consequences."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing plan fixes and fresh checks outside the three-round challenge cap after round 3.",
+      "impact": "low",
+      "validation": "Recorded in ticket #71 gate history and the round 8 passing challenge report."
+    },
+    {
+      "text": "Runtime behavior of the new CLI, GitHub mutations, and CI workflow is not executed until implementation and verification.",
+      "impact": "medium",
+      "validation": "Implementation tests and the #71 dogfood record in verification."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh plan challenge rounds 1 through 8 evaluated the plan and ADR against the repository and ticket. Rounds 1 through 7 returned findings and were fixed; round 8 returned pass with recommendation proceed, confidence 85, no findings, and zero missing audits. Residual risks are unimplemented CLI, tracker pagination, issue edit concurrency best effort, CI checkout and token permissions, branch protection, and #71 dogfood discovery. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 4,
+    "plan.questions": 11,
+    "plan.rounds": 3,
+    "plan.confidence": 85,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 1,
+    "plan.adrs_written": 1
+  }
+}

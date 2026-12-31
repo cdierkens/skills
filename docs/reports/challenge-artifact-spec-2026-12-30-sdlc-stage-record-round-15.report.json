@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md status active, round 8 plan challenge report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels. Spec traces every plan slice: new sdlc core modules, tracker PR/repo/pagination reads, CLI dispatch, route-sdlc skill with script and evals, seven stage skill updates, docs/site/template/workflow updates, tests, and #71 dogfood. Round 14 F1 and F3 are resolved: lines 95-97 now give explicit pass-only commit and record rules and non-pass review, verify, and release readiness flows, and line 206 now requires release-change and production-follow-up eval rubric strings with traceability assertions. Remaining findings are gaps in the exact git delta command and eval rubric test scoping, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current core, tracker, worktree, CLI, script, docs, site, template, workflow, and test files. Ticket-hosted block, escaped deterministic JSON, strict ISO timestamps, artifact and report hashing, commit authority, waiver limits and ordering, spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, backward transition clearing, release completion timestamp, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match approved plan decisions. No new product, scope, or behavior decision appears in the spec; the two findings are mechanical command precision and rubric-test scoping."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked existing cited touchpoints: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes; tracker types, github, config, and labels lack PR reads, paginated open issue reads, no-ticket label, and current-repo-only render guidance; contracts/report.ts has ReportSchema version 1; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts and worktree-command.ts enforce exact merged-head equality and parse --merged-head; script-mapping.ts maps src/skill-scripts/sdlc/route-sdlc/sdlc.ts to skills/sdlc/route-sdlc/scripts/sdlc.mjs; all seven stage skills, evals, site pages, PR template, workflow, docs, and existing tests exist with the old phrases the spec lists. New sdlc modules and route skill are expected new files. The gitChangedPaths command defect is assessed under spec-shapes."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields, non-empty provenance strings, IsoTimestampSchema pattern for every stored timestamp, gate evidence shapes, waiver and approval limits, pinned path/hash/read and git helper errors, status/status-all/check/warning/failure/follow-up JSON shapes, PR no-ticket and unresolved-reference defaults, record flags, transitions, blocked rules, readback, and release completion transition. Round 14 F1/F2/F3 are resolved: lines 95-97 pin pass-only commit and record rules and non-pass flows, line 114 pins `report checks missing` with line 176 asserting it, and line 206 includes release-change and production-follow-up rubric strings. Failure: line 42 pins gitChangedPaths as `git diff --name-only <earlier> <later>` and evidenceOnlyDelta accepts every changed path matching `^docs/reports/`. Git default rename detection makes that command report only the destination path when a file is moved into docs/reports, so evidenceOnlyDelta accepts a code or config deletion hidden in a move into docs/reports. This breaks the evidence-only delta validation shape claimed by lines 42 and 127."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode including invalid timestamps, transitions and clearing lists, next-skill rows, follow-up states, block codec escaping and markers, evidence hashing and paths, git evidence, rounds, ticket parser, gates pass and fail including exact details, waivers, legacy and worktree predicates, PR gate, command usage, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubrics. Round 14 F1, F2, and F3 assertions are present. Failures: lines 170-171 pin the wrong rename-sensitive command and omit a rename/move into docs/reports case for evidenceOnlyDelta; line 206 requires stage eval rubrics for all seven skills to assert exact report subjects ticket #<n>, release readiness title and key ticket-<n>, and cleanup behavior using heads.cleanup, cleanup-pending, and removed, contradicting line 122 report subjects for write-plan, write-spec, review-change, and implement-ticket and adding irrelevant readiness and cleanup assertions to skills that do not own them."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, vitest 5.1.2, audit-skills bundle at skills/meta/audit-skills/scripts/audit-skills.mjs, and skill script mapping. Verification lines 215-226 list exact repo commands with expected outcomes for targeted core, tracker, and script tests, build, catalog write and check, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and the label-mirror rule, docs/PLAN.md, TODO.md decision row 25 and date, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow. GLOSSARY.md Stage record and ADR 0025 are present. No missing docs update found for the remaining mechanical fixes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: typed errors and five sdlc core modules, tracker PR, repo name, and paginated open issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill, script, bundle, and evals, seven stage skill updates, docs, site, template, workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema version 1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55 and #60 cleanup code. Findings are mechanical corrections inside plan scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. The two findings are mechanical corrections to the git changed-path command and rename edge tests and to the scope of eval rubric assertions. Neither requires a new product, scope, or behavior decision or routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and round 1 through 14 reports untracked on plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 14, so round 15 is the next path and does not overwrite an earlier round; realpath docs/reports resolves to the exact docs/reports path inside the repo with docs and docs/reports both not symlinks, and the round 15 destination was absent and not a symlink before write."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 42, 127, 170, and 171",
+      "summary": "Location: gitChangedPaths command line 42, evidenceOnlyDelta rule line 42, expected-head delta rule line 127, and git evidence tests lines 170-171. Trigger: an evidence-only commit between two recorded heads renames or moves a source, config, or test file into docs/reports, for example `git mv src/a.ts docs/reports/a.report.json`. The pinned command `git diff --name-only <earlier> <later>` uses default rename detection, so Git prints only the destination path docs/reports/a.report.json. That path matches `^docs/reports/`, so evidenceOnlyDelta returns ok even though src/a.ts was deleted, and implement, review, validate, status, and PR head checks accept a hidden code deletion as an evidence-only delta. The test list covers src/a.ts, docs/plans/a.md, and mixed paths but has no rename or move case, and line 170 would pin the default command. Consequence: the gate integrity rule that stage heads may differ only by report evidence can be bypassed by renaming code into docs/reports, accepting a material and wrong gate claim. Fix direction: change gitChangedPaths to run `git diff --name-only --no-renames <earlier> <later>` (or an equivalent name-status or tree comparison that lists both old and new paths), pin that exact command in line 42 and line 170, and add evidenceOnlyDelta tests that moving src/a.ts or docs/plans/a.md into docs/reports fails with changes outside docs/reports listing the removed old path.",
+      "evidence": "Spec lines 42, 127, 170, and 171; plan line 285 requires rejecting any path outside docs/reports and testing source, config, test, and docs changes. Tested locally with Git on a temporary repository: `git diff --name-only HEAD~1 HEAD` after `git mv src/a.ts docs/reports/a.report.json` printed only `docs/reports/a.report.json`, while `git diff --name-only --no-renames HEAD~1 HEAD` printed both `docs/reports/a.report.json` and `src/a.ts`."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 122, 206, and 211 against docs/plans/2026-12-30-sdlc-stage-record.md line 254",
+      "summary": "Location: stage eval rubric requirement line 206, traceability test line 206, and eval rubric test line 211. Trigger: implementer applies line 206 literally to every listed stage eval file. The sentence says stage eval rubrics for write-plan, write-spec, implement-ticket, review-change, verify-change, release-change, and production-follow-up assert exact backward commands and non-pass handoff plus exact report subjects `ticket #<n>`, release readiness title and key `ticket-<n>`, and cleanup behavior using `heads.cleanup`, cleanup-pending `pending: <evidence>`, and removed `removed`. Line 122 and line 113 instead bind plan and spec report subjects to their artifact paths, review-change subject to branch or PR subject, and implement-ticket subject to any containing ticket reference, while readiness title and cleanup behavior apply only to release-change and production-follow-up. Consequence: rubric assertions added to write-plan, write-spec, implement-ticket, or review-change evals would contradict their report contracts and gate validation, unrelated readiness and cleanup assertions would clutter other evals, and traceability tests could lock in the contradiction. Fix direction: scope the rubric assertions per plan line 254: exact backward `--reason` commands and non-pass handoff wording for the relevant stage skills, exact `ticket #<n>` subjects for verify-change, release-change, and production-follow-up, readiness title and key `ticket-<n>` for release-change, and `heads.cleanup`, cleanup-pending, removed, and release-before-cleanup for release-change and production-follow-up, with traceability assertions naming scenario and rubric ids or exact phrases in those eval files.",
+      "evidence": "Spec lines 113, 122, 206, and 211; plan line 254; current evals/release-change/scenarios.json and evals/production-follow-up/scenarios.json carry old stage-record and reviewed-head wording; src/core/sdlc-traceability.test.ts has per-skill evalRubric clause assertions."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and running fresh spec checks outside the three-round cap after round 3, so round 15 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 14 are present and round 15 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect 4.2.1 Schema API, audit-skills bundle, and script-mapping source to bundle conventions."
+    },
+    {
+      "text": "Round 14 findings F1, F2, and F3 are resolved by the current spec text; the two findings in this round are new or previously unaddressed mechanical defects in the pinned git delta command and eval rubric assertion scope.",
+      "impact": "medium",
+      "validation": "Compared spec lines 95-97, 114, 122, 176, and 206 against round 14 findings and plan lines 253-254, and tested the line 42 git command against Git rename behavior in a temporary repository."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/bootstrap/setup-repo tests, src/skill-scripts/meta/audit-skills source, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, git status, and a temporary git repository for rename behavior. Round 14 F1, F2, and F3 are resolved: non-pass review, verify, and release readiness commit and record flows are explicit, `report checks missing` is pinned, and release-change and production-follow-up rubric strings are required. Risks left open: F1 high, `git diff --name-only` default rename detection lets a move into docs/reports hide a code deletion from evidence-only delta checks; F2 medium, line 206 overbroadly requires exact ticket subjects, readiness title, and cleanup behavior in all seven stage eval rubrics, contradicting report subject rules and plan scope. No required spec-checklist audit is missing. Confidence would rise after adding --no-renames and rename tests, scoping the eval rubric assertions per stage skill, and running a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity finding F1 remains for a rename-detection bypass in gitChangedPaths and evidenceOnlyDelta that can hide code deletions inside docs/reports evidence-only deltas",
+      "Medium-severity finding F2 remains for overbroad eval rubric assertions at line 206 that contradict per-skill report subjects and cleanup ownership",
+      "Confidence 71 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 15,
+    "challenge.confidence": 71,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 2,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2
+  }
+}

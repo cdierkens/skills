@@ -291,6 +291,7 @@ describe("makeGitHubTracker label operations", () => {
         created: [
           "blocked",
           "idea",
+          "no-ticket",
           "skill",
           "stage:follow-up",
           "stage:implement",
@@ -339,6 +340,15 @@ describe("makeGitHubTracker label operations", () => {
       expect(calls[4]?.args).toEqual([
         "label",
         "create",
+        "no-ticket",
+        "--description",
+        "Pull request has no SDLC ticket",
+        "--color",
+        "1d76db",
+      ]);
+      expect(calls[5]?.args).toEqual([
+        "label",
+        "create",
         "skill",
         "--description",
         "New or updated skill",
@@ -379,4 +389,184 @@ describe("compareSemver", () => {
     expect(compareSemver("1.9.9", "2.0.0")).toBe(-1);
     expect(compareSemver("2.10.0", "2.9.9")).toBe(1);
   });
+});
+
+describe("makeGitHubTracker pull request and repository reads", () => {
+  it.effect("reads a pull request with exact fields and maps labels", () =>
+    Effect.gen(function* () {
+      const { calls, run } = fakeRunner((call) => {
+        if (call.args[1] === "view") {
+          return ok(
+            JSON.stringify({
+              body: "Ticket: #71",
+              headRefOid: "a".repeat(40),
+              labels: [{ name: "no-ticket" }, { name: "skill" }],
+              number: 12,
+              state: "OPEN",
+              title: "PR title",
+              url: "https://github.com/owner/repo/pull/12",
+            }),
+          );
+        }
+        return { exitCode: 1, stderr: "unexpected", stdout: "" };
+      });
+      const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
+      const pr = yield* tracker.getPullRequest(12);
+      expect(pr).toEqual({
+        body: "Ticket: #71",
+        headRefOid: "a".repeat(40),
+        labels: ["no-ticket", "skill"],
+        number: 12,
+        state: "open",
+        title: "PR title",
+        url: "https://github.com/owner/repo/pull/12",
+      });
+      expect(calls[0]).toMatchObject({
+        args: [
+          "pr",
+          "view",
+          "12",
+          "--json",
+          "number,title,body,labels,headRefOid,state,url",
+        ],
+        command: "gh",
+      });
+    }),
+  );
+
+  it.effect("reads repository identity and paginates all open issues", () =>
+    Effect.gen(function* () {
+      const { calls, run } = fakeRunner((call) => {
+        if (call.args[0] === "repo" && call.args[1] === "view") {
+          return ok(JSON.stringify({ nameWithOwner: "owner/repo" }));
+        }
+        if (call.args[0] === "api") {
+          const firstPage: unknown[] = Array.from({ length: 31 }, (_, index) => ({
+            body: "Body",
+            html_url: `https://github.com/owner/repo/issues/${index + 1}`,
+            labels: [{ name: "skill" }],
+            number: index + 1,
+            state: "open",
+            title: `Issue ${index + 1}`,
+          }));
+          firstPage.push({
+            body: "PR body",
+            html_url: "https://github.com/owner/repo/pull/99",
+            labels: [],
+            number: 99,
+            pull_request: {},
+            state: "open",
+            title: "A PR",
+          });
+          return ok(JSON.stringify([firstPage, [
+            {
+              body: "Body 2",
+              html_url: "https://github.com/owner/repo/issues/32",
+              labels: [],
+              number: 32,
+              state: "OPEN",
+              title: "Issue 32",
+            },
+          ]]));
+        }
+        return { exitCode: 1, stderr: "unexpected", stdout: "" };
+      });
+      const tracker = makeGitHubTracker({ config: defaultGitHubTrackerConfig, run });
+      expect(yield* tracker.getRepoNameWithOwner()).toBe("owner/repo");
+      const issues = yield* tracker.listOpenIssuesAll();
+      expect(issues).toHaveLength(32);
+      expect(issues.some((issue) => issue.number === 99)).toBe(false);
+      expect(issues.find((issue) => issue.number === 32)?.state).toBe("open");
+      expect(calls[1]?.args).toEqual([
+        "repo",
+        "view",
+        "--json",
+        "nameWithOwner",
+      ]);
+      expect(calls[2]?.args).toEqual([
+        "api",
+        "--paginate",
+        "--slurp",
+        "repos/owner/repo/issues?state=open&per_page=100",
+      ]);
+    }),
+  );
+
+  it.effect("maps pull request read failures and invalid output to typed errors", () =>
+    Effect.gen(function* () {
+      const failed = fakeRunner(() => ({
+        exitCode: 1,
+        stderr: "HTTP 401: Bad credentials",
+        stdout: "",
+      }));
+      const tracker = makeGitHubTracker({
+        config: defaultGitHubTrackerConfig,
+        run: failed.run,
+      });
+      const error = yield* Effect.flip(tracker.getPullRequest(12));
+      expect(error.code).toBe("auth_failed");
+      const invalid = fakeRunner(() => ok("not json"));
+      const invalidTracker = makeGitHubTracker({
+        config: defaultGitHubTrackerConfig,
+        run: invalid.run,
+      });
+      const invalidError = yield* Effect.flip(invalidTracker.getPullRequest(12));
+      expect(invalidError.code).toBe("invalid_output");
+    }),
+  );
+  it.effect("maps repo identity and pagination failures and invalid output", () =>
+    Effect.gen(function* () {
+      const repoFailure = fakeRunner((call) =>
+        call.args[0] === "repo"
+          ? { exitCode: 1, stderr: "HTTP 401: Bad credentials", stdout: "" }
+          : ok("{}"),
+      );
+      const repoError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: repoFailure.run,
+        }).getRepoNameWithOwner(),
+      );
+      expect(repoError.code).toBe("auth_failed");
+      const invalidRepo = fakeRunner((call) =>
+        call.args[0] === "repo" ? ok("{}") : ok("{}"),
+      );
+      const invalidRepoError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: invalidRepo.run,
+        }).getRepoNameWithOwner(),
+      );
+      expect(invalidRepoError.code).toBe("invalid_output");
+
+      const apiFailure = fakeRunner((call) => {
+        if (call.args[0] === "repo") {
+          return ok(JSON.stringify({ nameWithOwner: "owner/repo" }));
+        }
+        return { exitCode: 1, stderr: "HTTP 403: rate limit", stdout: "" };
+      });
+      const apiError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: apiFailure.run,
+        }).listOpenIssuesAll(),
+      );
+      expect(apiError.code).toBe("rate_limited");
+
+      const invalidPages = fakeRunner((call) => {
+        if (call.args[0] === "repo") {
+          return ok(JSON.stringify({ nameWithOwner: "owner/repo" }));
+        }
+        return ok(JSON.stringify({ not: "pages" }));
+      });
+      const invalidError = yield* Effect.flip(
+        makeGitHubTracker({
+          config: defaultGitHubTrackerConfig,
+          run: invalidPages.run,
+        }).listOpenIssuesAll(),
+      );
+      expect(invalidError.code).toBe("invalid_output");
+    }),
+  );
+
 });

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ticket": 55,
+  "title": "Legacy ticket",
+  "issueState": "open",
+  "hasRecord": false,
+  "stage": null,
+  "blocked": null,
+  "worktree": null,
+  "heads": {
+    "implemented": null,
+    "reviewed": null,
+    "validated": null,
+    "cleanup": null
+  },
+  "artifacts": {
+    "plan": null,
+    "spec": null
+  },
+  "approvals": {
+    "plan": null,
+    "spec": null,
+    "release": null
+  },
+  "waivers": [],
+  "gates": [],
+  "nextSkill": null,
+  "nextReason": "legacy-missing-record",
+  "followUp": {
+    "dueAt": null,
+    "state": "none"
+  },
+  "warnings": [
+    {
+      "kind": "legacy-ticket",
+      "ticket": 55,
+      "message": "open ticket carries stage label stage:spec without a stage record"
+    }
+  ]
+}

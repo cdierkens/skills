@@ -24,10 +24,10 @@ const preservedRules: Readonly<Record<(typeof skillFiles)[number], readonly stri
     "Never force merge, bypass branch protections, change merge strategy, deploy to an unapproved environment, or run destructive cleanup outside the approved contract.",
   ],
   "skills/sdlc/review-change/SKILL.md": [
-    "Do not edit code, create branches, commit, push, post PR comments, approve, or merge. Ticket record updates below are allowed and required.",
+    "Do not edit code, create branches, push, post PR comments, approve, or merge. Ticket record updates and local commits containing only the review report required below are allowed and required.",
   ],
   "skills/sdlc/verify-change/SKILL.md": [
-    "No code, tests, docs, config, branch, commit, or unrelated tracker state changed.",
+    "No code, tests, docs, config, branch, or unrelated tracker state changed; only the verify report file may be committed locally.",
   ],
   "skills/sdlc/write-plan/SKILL.md": [
     "Never write unconfirmed glossary terms or ADRs",

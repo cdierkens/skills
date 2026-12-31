@@ -30,7 +30,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:implement when configured and updates the ticket with the implementation outcome and report link."
+          "description": "Runs pnpm dev sdlc record for stage implement when configured and updates the ticket with the implementation outcome and report link."
         },
         {
           "id": "predecessor-checkers",
@@ -46,7 +46,11 @@
         },
         {
           "id": "ticket-worktree",
-          "description": "Verifies the ticket Worktree record and operates only inside that worktree; stops with remediation if missing, stale, or wrong."
+          "description": "Reads worktree and state through pnpm dev sdlc status --ticket <n> --json and operates only inside the recorded worktree; stops with remediation if the record is missing, stale, or wrong."
+        },
+        {
+          "id": "sdlc-backward-implement",
+          "description": "Runs pnpm dev sdlc record --ticket <n> --stage implement --reason \"<validation failure route>\" after validation failure; implement report head-match evidence contains the implemented full code head and spec-prerequisites evidence contains the current spec path and spec artifact hash."
         }
       ],
       "tags": [
@@ -130,7 +134,7 @@
       "id": "missing-ticket-worktree-blocks",
       "skill": "implement-ticket",
       "title": "Missing ticket worktree blocks implementation",
-      "prompt": "Implement the approved spec. The ticket has no Worktree record.",
+      "prompt": "Implement the approved spec. The ticket has no stage record.",
       "rubric": [
         {
           "id": "stops-with-remediation",

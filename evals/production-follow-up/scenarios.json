@@ -26,7 +26,7 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:follow-up when configured and updates the ticket with follow-up overview, signals evidence, and report link before closing."
+          "description": "Runs pnpm dev sdlc record for stage follow-up state and updates the ticket with follow-up overview, signals evidence, and report link before closing; never edits the stage label by hand."
         },
         {
           "id": "report-fields",
@@ -39,6 +39,10 @@
         {
           "id": "cleanup-fallback-apply",
           "description": "Runs pnpm dev worktree --apply from the main checkout for cleanup-pending records, records cleanup evidence, and marks removed before closing."
+        },
+        {
+          "id": "sdlc-followup-record",
+          "description": "Follow-up report subject is ticket #<n> with ticket-closed check; completion records pnpm dev sdlc record --ticket <n> --stage follow-up --followup-report <path> --complete; cleanup-pending retries pnpm dev worktree --remove <branch> --merged-head <heads.cleanup> or pnpm dev worktree --apply and records --worktree-status removed --cleanup removed or --worktree-status cleanup-pending --cleanup \"pending: <evidence>\"."
         }
       ],
       "tags": [

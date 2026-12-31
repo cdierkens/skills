@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "sha256:3d8dabf59cdd89aa27ce396e7a4a6c6bf2ff5f4293eff78e0b63c4c238ddf95c",
+  "subject": "ticket #71",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "docs/specs/2026-12-31-sdlc-stage-record-review-2.md 73e005e35f7094b21930b7534f6e26f36f09ab79f7c459c2f9e3083a13067f52"
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 8 pass confidence 85 and review-fix spec revision 2 challenge round 2 pass confidence 88 with zero missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added a validate.test.ts regression test running auditRepo over the repository, plus report field bullets and calibration policy wording ending in one authoritative contract per skill. Review round 5 fixes addressed stale skillVersion, review-change calibration qualification, nested check and finding shapes, and duplicated field lists."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test passed 39 test files and 443 tests plus the ESLint rule test on code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm check passed lint, typecheck, site typecheck, docs build, 39 test files and 443 tests, build, validate 17 skills, catalog check, and generated freshness on code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71. node skills/meta/audit-skills/scripts/audit-skills.mjs --root . exited 0 with ok true, 272 checks, 0 findings."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implemented code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71; the implement report commit is an evidence-only docs/reports/ delta."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Human authorized widening #71 after validation blocked on the pre-existing audit-skills findings; report contracts in all eight report-emitting skills now pass audit-skills with field bullets, complete nested shapes, exact calibration wording, and no duplicate full field lists, without changing report semantics or schema fields."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The report contract edits document fields already required by ReportSchema and the skills; no report schema fields or gate semantics changed.",
+      "impact": "low",
+      "validation": "audit-skills exits 0, traceability and validate tests pass, and all 443 tests pass."
+    },
+    {
+      "text": "Runtime GitHub pagination, PR reads, CI permissions, and branch protection are covered by tests and local status/check behavior but not by a live CI pull request run.",
+      "impact": "medium",
+      "validation": "Observe the Sdlc gate step on a pushed pull request when release is authorized."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All 39 test files and 443 tests pass, audit-skills exits 0 with 272 checks and 0 findings, and pnpm check passes on code head 2d2602f01333c8f68f2abec0dd038b07d6ff7a71. Fresh review round 6 remains next.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 443,
+    "implement.files_changed": 8,
+    "implement.fix_round": 5,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

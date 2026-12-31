@@ -26,11 +26,15 @@
         },
         {
           "id": "stage-record",
-          "description": "Sets the ticket stage label to stage:validate when configured and updates the ticket with validation overview, verdict, confidence, and report link."
+          "description": "Runs pnpm dev sdlc record for stage validate when configured and updates the ticket with validation overview, verdict, confidence, and report link."
         },
         {
           "id": "report-fields",
           "description": "Report records checks, criteria evidence, confidence, missing audits, humanReview, and verify.* metrics."
+        },
+        {
+          "id": "sdlc-validate-record",
+          "description": "Uses report subject ticket #<n>; records pass with pnpm dev sdlc record --ticket <n> --stage validate --verify-report <path> --head <validated-sha>; on non-pass commits the report without calling record --stage validate --verify-report and routes failure to implement-ticket to record pnpm dev sdlc record --ticket <n> --stage implement --reason \"<validation failure route>\"."
         }
       ],
       "tags": [
@@ -170,7 +174,7 @@
       "id": "wrong-ticket-worktree-blocks",
       "skill": "verify-change",
       "title": "Wrong checkout blocks validation",
-      "prompt": "Validate the change. The current checkout does not match the ticket Worktree record.",
+      "prompt": "Validate the change. The current checkout does not match the recorded worktree and branch.",
       "rubric": [
         {
           "id": "stops-with-remediation",

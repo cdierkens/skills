@@ -37,7 +37,7 @@ The stop test before sending:
 
 ## Ticket and stage record
 
-When tracker config provides stage labels, set the ticket stage label to `stage:follow-up` at start, replacing the previous stage label. Update the ticket Follow-up checklist, follow-up overview, signals evidence, linked issues, and report link. Add `blocked` when escalating and remove it once the human resolves the decision. Close the ticket only on pass or explicit human risk acceptance.
+Stage labels mirror the stage record; the stage record is authoritative state. At stage follow-up the record mirrors `stage:follow-up`. Read state and worktree from `pnpm dev sdlc status --ticket <n> --json`. Never read or write a `## Worktree` section. Update the readable ticket Follow-up checklist, follow-up overview, signals evidence, linked issues, and report link. Use `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` when escalating and `--clear-blocked` once resolved. Close the ticket only on pass or explicit human risk acceptance. Do not commit to main.
 
 ## Before follow-up
 
@@ -47,9 +47,9 @@ When tracker config provides stage labels, set the ticket stage label to `stage:
 
 ## Worktree cleanup
 
-Production follow-up runs from the main checkout. Read the ticket through configured tracker operations (docs/agents/issue-tracker.md) and read its Worktree section. Parse the ticket `## Worktree` record with Branch, Path, Status, Reviewed head, Cleanup, and Updated fields. Skip cleanup with an info line when the record is missing or already `removed`; a malformed record stops with remediation.
+Production follow-up runs from the main checkout. Read state and worktree status from `pnpm dev sdlc status --ticket <n> --json`; skip cleanup with an info line when the record worktree is missing or already `removed`; a malformed record stops with remediation.
 
-If Status is `cleanup-pending`, retry cleanup with `pnpm dev worktree --remove <branch> --merged-head <Reviewed head>` only when `Reviewed head` matches `/^[0-9a-f]{40}$/` and the branch and path are valid; otherwise run `pnpm dev worktree --apply`. On success, update the ticket record with Status `removed`, Cleanup `removed`, and a fresh Updated timestamp, and record the cleanup result in the follow-up report. On failure, keep `cleanup-pending`, update Cleanup with `pending: <one-line evidence>`, record the cleanup failure evidence in the follow-up report, and do not claim cleanup complete.
+If worktree status is `cleanup-pending`, retry cleanup with `pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>` when the branch and path are valid and `heads.cleanup` is a full 40-hex SHA; otherwise run `pnpm dev worktree --apply`. On success, record `pnpm dev sdlc record --ticket <n> --stage follow-up --worktree-status removed --cleanup removed`. On failure, keep `cleanup-pending` and update cleanup with `pending: <one-line evidence>` through `pnpm dev sdlc record --ticket <n> --stage follow-up --worktree-status cleanup-pending --cleanup "pending: <one-line evidence>"`, record the cleanup failure evidence in the follow-up report, and do not claim cleanup complete.
 
 ## Verify follow-up
 
@@ -62,7 +62,24 @@ If Status is `cleanup-pending`, retry cleanup with `pnpm dev worktree --remove <
 
 ## Report
 
-Write `docs/reports/production-follow-up-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `skill: "production-follow-up"`, `subject`, `outcome`, `recommendation`, `checks` covering `release-evidence`, `post-release-checks`, `success-signals`, `health-signals`, `rollout`, `flag-cleanup`, `linked-issues`, and `ticket-closed`, `findings`, `assumptions`, `openQuestions`, `uncertainty` uncalibrated unless documented calibration exists and basis naming every missing audit, `humanReview`, and `metrics` including `followup.window_hours`, `followup.signals_checked`, `followup.linked_issues`, `followup.flags_cleaned`, `followup.confidence`, and `followup.audits_missing`. After writing the report, update any linked ticket created earlier so its `## Source artifact` links this existing follow-up report. Use `outcome: "pass"` when follow-up verified, confidence is at or above the repo threshold (default 80), no audits are missing, and the ticket readback is `CLOSED`. Use `"partial"` while waiting for a window or when closure readback is unverified, `"blocked"` on missing release evidence, missing follow-up window, low confidence, missing audits, or failed follow-up, and `"fail"` when production signals fail. Low confidence or any missing audit forbids `pass`, maps to `blocked`/`escalate`, and blocks closure even when signals pass. Map `pass` to `recommendation: "proceed"`, `fail` to `"revise"`, and `partial` or `blocked` to `"escalate"`; never use custom values such as `close`. Set `humanReview.required` true for risk acceptance, rollback decisions, failed production signals, missing evidence, missing audits, low confidence, or open follow-up items that block closure.
+Write `docs/reports/production-follow-up-<subject-slug>.report.json` as a `ReportSchema` version 1 JSON object with `subject` exact `ticket #<n>`.
+
+- `schemaVersion`: `1`
+- `skill`: `"production-follow-up"`
+- `skillVersion`: skill git SHA or content hash
+- `subject`: exact `ticket #<n>`
+- `outcome`: `pass`, `fail`, `partial`, or `blocked`
+- `recommendation`: `proceed`, `revise`, or `escalate`
+- `checks`: `release-evidence`, `post-release-checks`, `success-signals`, `health-signals`, `rollout`, `flag-cleanup`, `linked-issues`, and `ticket-closed`, each with `status` and `evidence`
+- `findings`: each with `id`, `severity`, `summary`, `evidence`, and optional `location`
+- `assumptions`: `{ text, impact, validation? }`
+- `openQuestions`: string array
+- `uncertainty`: `{ level, basis, calibration, probability? }` with `calibration` set to `"uncalibrated"` unless documented calibration exists for this exact skill version, model, and harness, basis naming every missing audit, and `probability` allowed only when `calibrated`
+- `humanReview`: `{ required, reasons }`; set `humanReview.required` true for risk acceptance, rollback decisions, failed production signals, missing evidence, missing audits, low confidence, or open follow-up items that block closure
+- `metrics`: `followup.window_hours`, `followup.signals_checked`, `followup.linked_issues`, `followup.flags_cleaned`, `followup.confidence`, and `followup.audits_missing`
+
+After writing the report, update any linked ticket created earlier so its `## Source artifact` links this existing follow-up report. The local report stays under `docs/reports/`; do not commit to main. After ticket closure readback run `pnpm dev sdlc record --ticket <n> --stage follow-up --followup-report docs/reports/production-follow-up-<slug>.report.json --complete`; update worktree cleanup fields through the record as needed. Use `outcome: "pass"` when follow-up verified, confidence is at or above the repo threshold (default 80), no audits are missing, and the ticket readback is `CLOSED`. Use `"partial"` while waiting for a window or when closure readback is unverified, `"blocked"` on missing release evidence, missing follow-up window, low confidence, missing audits, or failed follow-up, and `"fail"` when production signals fail. Low confidence or any missing audit forbids `pass`, maps to `blocked`/`escalate`, and blocks closure even when signals pass. Map `pass` to `recommendation: "proceed"`, `fail` to `"revise"`, and `partial` or `blocked` to `"escalate"`; never use custom values such as `close`.
+
 
 ## Unattended runs
 
@@ -83,7 +100,7 @@ Report the report path, released version or commit, follow-up window, signals ob
 ## Done when
 
 - The human decision overview passed the stop test, including the read-depth line.
-- The ticket stage label, Follow-up checklist, signals evidence, linked issues, and report link were updated, and `blocked` was managed on escalation.
+- The stage record was updated through `pnpm dev sdlc record` (or `--blocked` on escalation) with stage, Follow-up checklist, signals evidence, linked issues, report link, cleanup state, and completion after closure readback.
 - Release evidence and the repo release contract were read.
 - Post-release checks or non-deployed behavior verification ran and evidence was recorded.
 - Success and health signals were checked for the stated window, or the missing window is named.

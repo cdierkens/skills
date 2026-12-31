@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active, approved in commit a5b56f4, round 8 challenge report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with stage:spec and an approved plan gate record. Spec scope and touchpoints trace plan slices 1-4, and round 2 failures are mostly fixed: route-sdlc stop conditions at spec line 84 match plan lines 126 and 242; cleanup-pending is allowed at line 135; warning predicates at lines 173 and 186 match; write-plan resume at line 88; status heads and artifacts at line 108; completion ordering at lines 48, 117, 137, and 183; release completion validation at line 118; CLI and script entries at lines 53, 54, 79, and 180; date assertions at lines 197 and 198; helper shapes at lines 39 and 45; outcome not_run removed. Failures remain: F1 drops the plan-required forward transition gate prerequisite from spec rules and tests; F5 leaves implement subject ticket-reference forms unpinned against plan line 81; F8 leaves exact test strings unpinned."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared spec lines 17-138 with plan Decisions lines 158-183, ADR 0025, docs/agents/issue-tracker.md, and current code. Ticket-hosted block, active or shipped statuses with status-excluded hashes, commit authority, waiver limits, report subjects and titles, release readiness key ticket-<n>, next-skill table, legacy and worktree predicates, no-ticket fallback, PR template, and CI fetch-depth match the approved plan and ADR. Remaining findings are mechanical contradictions and missing constraints traceable to the plan and existing tests, not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited existing touchpoints: src/cli.ts routes help and commands and dispatches only validate, build, list, catalog, link, and worktree; src/core/run-cli.ts provides NodeServices and exit handling; src/core/errors.ts holds Schema.TaggedError classes; src/core/tracker/types.ts lacks PR, repo, and paginated issue methods; src/core/tracker/github.ts uses the exact gh fields and failure mapping; config.ts and labels.ts lack no-ticket; contracts/report.ts has ReportSchema version 1 with OutcomeSchema pass/fail/partial/blocked; canonical-path.ts and atomic-write.ts provide containment and safe writes; worktree-types.ts parses porcelain; src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts exist with pinned References #, Last updated 2026-12-25, trackerPhrase, ## Worktree, cleanup-pending, and commit-authority strings; src/skill-scripts/sdlc/route-sdlc/sdlc.ts maps to skills/sdlc/route-sdlc/scripts/sdlc.mjs by script-mapping.ts and build.ts; all seven stage SKILL.md files exist; evals ScenarioFileSchema and fixture confinement match line 86; site pages workflow, reference, faq, and getting-started exist; .github/pull_request_template.md line 11 has References #; .github/workflows/ci.yml has no permissions or fetch-depth; docs/SDLC.md Last updated 2026-12-25; TODO.md last decision row 24; docs/agents/issue-tracker.md lacks no-ticket; GLOSSARY.md Stage record and ADR 0025 exist. New module and bundle paths follow current conventions; no missing existing touchpoint found."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete: SdlcRecord fields, gate evidence shapes, status/check/all JSON shapes, warning and follow-up states, report expectations matching existing metric keys plan.confidence, spec.confidence, implement.confidence, review.confidence, verify.confidence, release.confidence, followup.confidence and challenge.confidence, waiver and approval limits, PR reference rules, CLI flags, readback, and release completion transition. Remaining failures: F2 --reason is required for waivers and rejected on same or forward stage; F3 next-skill follow-up reason gap:follow-up conflicts with follow-up-pending; F4 check --pr no-ticket sets ok true while line 111 says unresolved check --pr is ok false; F5 implement subject forms unpinned; F6 buildStatus lacks the now input needed for due and overdue states and two named gate status schemas have no defined shapes; F9 worktree path validation rule is undefined."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode, transitions, next-skill rows, follow-up states, block codec, evidence hashing/path/git/rounds/ticket parser, gates pass/fail/waivers/legacy/worktree/PR, command usage/status/record/concurrency/worktree/check/PR/spawn smoke, tracker/labels/ensure-labels/init-tracker/route script/docs/site/traceability/right-size/validate/workflow/eval cases. Existing tests confirm the pinned strings that need updating. Failures: F1 no forward transition gate-prerequisite rejection test; F2 line 183 waiver test conflicts with line 137 --reason rule; F3 line 186 expects follow-up-pending against first-non-pass rule; F5 implement subject mismatch tests missing; F7 rejected-edge list includes forward review to validate; F8 exact-string assertions lack pinned strings; F11 check --ticket labels-mirror failure test missing."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, and test, and pnpm vitest 5.1.2 resolves. Verification commands at spec lines 206-216 are exact repo commands with expected exit and output outcomes: targeted new core tests, tracker/label/script tests, docs and site tests, pnpm dev build with route-sdlc bundle banner, catalog write and check with no drift, validate with route-sdlc and at least 3 scenarios, docs:build, pnpm check, sdlc --help exit 0 without tracker or git, and #71 dogfood status and check outcomes. No missing or invalid verification command found."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover the plan: docs/SDLC.md (currently Last updated 2026-12-25), docs/PLAN.md, TODO.md (last decision row 24 so adding row 25 matches ADR 0025), AGENTS.md, docs/agents/issue-tracker.md (currently lacks no-ticket), README.md and site/src/generated/skills.json via catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and committed scripts/sdlc.mjs, evals/route-sdlc and stage evals, all seven stage skills, PR template, and CI workflow. GLOSSARY.md has Stage record and ADR 0025 is accepted. Rollback and stop points at lines 230-236 are concrete."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-4: five new sdlc core modules plus typed errors, tracker PR/repo/paginated issue reads, no-ticket default with fallback, CLI dispatch, route-sdlc skill, script, bundle, evals, seven stage skill updates, docs/site/template/workflow, tests, and #71 dogfood. Non-goals hold: no ReportSchema v1, ExperimentSchema, ScenarioFileSchema, skill frontmatter, or tracker provider contract changes beyond the specified reads and label; no SQLite, cross-repo resolution, auto-merge, auto-close, deploy, notification, backfill, or #55/#60 cleanup code. Sdlc-evidence is an implementation split of plan's existing evidence binding scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Findings F1-F11 are mechanical spec defects traceable to the approved plan, ADR 0025, ReportSchema, and existing repo tests and conventions: state forward gate prerequisite and its test, resolve CLI flag and output contradictions, pin subject/validation/error strings, and define status and path shapes. No hidden product, scope, or behavior gap needs routing back to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching write-spec draft rules. Git status shows only this spec and round 1 and round 2 reports untracked on top of plan approval commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing reports are rounds 1 and 2 only, so round 3 is the next path and does not overwrite an earlier round; destination docs/reports resolves inside the repo with no symlink redirect and the round 3 file is absent."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 121, 138, and 182 (Transitions and sdlc-command test 3)",
+      "summary": "Location: Transitions line 121, record write line 138, and command test line 182. Trigger: implement record stage changes from line 121, which lists forward edges and clearing rules but never states that a forward transition requires the previous stage gate to pass or be waived, and test line 182 checks only skip, labels, and preserving the plan gate. Plan lines 104 and 253 require forward transitions to advance one stage and require the previous gate to pass or be validly waived, and forbid advancing forward without prior gate pass. Consequence: a literal implementation can advance plan to spec with no approved plan evidence, skipping a human gate, and no test fails. Fix direction: state the forward gate prerequisite in the transition and record validation rules and add record tests that reject plan to spec while the plan gate fails and accept it when the plan gate passes or is waived.",
+      "evidence": "docs/plans/2026-12-30-sdlc-stage-record.md lines 104 and 253; docs/specs/2026-12-30-sdlc-stage-record.md lines 121, 138, and 182; docs/adr/0025-ticket-hosted-sdlc-stage-record.md forward transition bullet."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 137 and 183 (record flags and waiver test)",
+      "summary": "Location: CLI flags line 137 and command test line 183. Trigger: run record --waive <gate> --reason <text> --approved-by <human> at the current stage, as the waiver flag rule and test line 183 require; the same line says --reason is allowed only when target stage index is lower than current and rejected for same or forward stages with reason is only allowed for backward stage transitions. Consequence: every waiver at the current stage is rejected by the transition-reason rule, or the implementer invents an unstated exception while the required waiver test fails. Fix direction: scope --reason as a transition reason only when --waive is absent (or give waiver its own validation branch) and add tests for waiver at the same stage plus reason rejection on same and forward stage without --waive.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 137 and 183; docs/plans/2026-12-30-sdlc-stage-record.md line 97 waiver rules."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 30, 48, 117, 123, 149, and 186 (next-skill helper and follow-up reason)",
+      "summary": "Location: deriveNextSkill line 30, evaluateGate line 48, follow-up rules line 117, next-skill table line 123, and status test line 186. Trigger: evaluate a stage follow-up record with completedAt absent; line 117 makes the follow-up gate fail with completion not recorded, so the line 30 and line 123 first-non-pass-gate rule returns production-follow-up with reason gate:follow-up, but line 123 places follow-up-pending under all gates through current pass or waived (impossible before --complete) and test line 186 expects reason follow-up-pending. Consequence: helper and tests cannot both be satisfied, and status or route-sdlc shows a reason that depends on an unstated precedence rule. Fix direction: define follow-up precedence explicitly (for example, stage follow-up with completedAt absent returns production-follow-up and follow-up-pending before the gate loop), update line 123 and line 149, and assert the exact reason in line 186.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 30, 48, 117, 123, 149, and 186; docs/plans/2026-12-30-sdlc-stage-record.md line 127 next-skill table."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 111, 127, and 188 (check JSON and no-ticket skip)",
+      "summary": "Location: check JSON shape line 111, PR check line 127, and command test line 188. Trigger: run check --pr on a PR carrying the configured no-ticket label; line 127 requires exit 0 with ok true and pr.noTicket true while ticket fields are unresolved, but line 111 says check --pr top-level fields otherwise have ticket fields null with pr populated and ok false. Consequence: the JSON contract cannot satisfy both statements for the no-ticket skip path, and tests may assert the wrong ok value. Fix direction: carve out the no-ticket skip in line 111 as ok true with pr.noTicket true, keep ok false only for unresolved reference or ticket errors, and add the exact JSON assertion to test line 188.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 111, 127, and 188; docs/plans/2026-12-30-sdlc-stage-record.md line 134 no-ticket skip."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 45, 116, and 170 (ticket parser and implement gate subject)",
+      "summary": "Location: ticket reference parser line 45, implement gate expectations line 116, and gates test line 170. Trigger: validate an implement report whose subject uses a plan-supported ticket reference such as cdierkens/skills#71 or an issue URL ending /issues/71; plan line 81 accepts #<n>, owner/repo#<n>, and issue URLs ending /issues/<n>, existing reports use qualified subjects, but spec line 116 only says subject contains ticket reference and the spec's only parser rejects qualified and non-current-repo references. Test line 170 also omits implement subject acceptance and mismatch cases. Consequence: parser reuse rejects plan-supported subjects, or a loose check accepts a different ticket number, and the gate binding is untested. Fix direction: pin the implement subject rule to the current ticket number in the plan's accepted forms, state that it is separate from the PR current-repo parser, and add accepted and wrong-ticket subject tests.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 45, 116, and 170; docs/plans/2026-12-30-sdlc-stage-record.md line 81; docs/reports/implement-ticket-14.report.json subject cdierkens/skills#14 Initialize, capture, and validate an idea inbox."
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 25, 50, 109, and 150 (status shapes and buildStatus)",
+      "summary": "Location: sdlc-state exports line 25, buildStatus line 50, status shapes line 109, and follow-up state test line 150. Trigger: compute status followUp.state (due and overdue depend on now) through buildStatus with a fixed test now; the buildStatus signature { issue, record, gates, extraWarnings } has no now or follow-up clock input even though runSdlcCommand owns now and test line 150 requires fixed now. Line 25 also names both SdlcGateStatusSchema and SdlcGateStatusJsonSchema without defining either shape or their difference. Consequence: implementer either reads the wall clock inside buildStatus, causing flaky tests and non-deterministic status, or invents an uncontracted signature and schema split. Fix direction: add now (or a precomputed follow-up state) to buildStatus and the status read path, define the two gate status schema shapes or collapse them to one, and test due, overdue, and completed states with injected now.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 25, 50, 54, 109, and 150; src/core/worktree-command.ts lines 35-40 current command result and injection pattern."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md line 148 (sdlc-state backward tests)",
+      "summary": "Location: sdlc-state backward tests line 148. Trigger: write the rejected-edge tests exactly as listed; the list includes review to validate, which is a forward one-stage edge from review to validate that line 147 requires applyStageTransition to allow. Consequence: tests demand cannot move backward from review to validate for a valid forward transition, contradicting line 147 and the stage order. Fix direction: remove review to validate from the rejected list (validate to review is already listed as rejected) and assert review to validate advances in the forward tests.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 121, 147, and 148; docs/plans/2026-12-30-sdlc-stage-record.md line 105 backward transitions."
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 33, 35, 45, 53, 128, 155, 164, 188, and 189 (exact error strings)",
+      "summary": "Location: block parser lines 33-35, reference parser lines 45 and 128, CLI help lines 53 and 55, and exact-string tests lines 155, 164, 188, and 189. Trigger: write the required exact assertions; lines 155 and 189 demand exact absent or extra marker errors and exact stderr for tsx src/cli.ts sdlc --bad, but line 33 pins only five block errors and line 53 gives only the error line plus remediation with entry usage lines; lines 164 and 188 expect exact remediation use #N for this repo while line 45 says use #<n> for this repo and line 128 gives ambiguous ticket references #... with an ellipsis. Consequence: exact test strings cannot be produced mechanically and may drift or be weakened. Fix direction: pin literal remediation and error lines for unknown or missing subcommand, block update on absent or extra markers, and reference errors including whether ticket numbers are substituted and the exact ambiguous list format, or change those assertions to structural checks.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 33, 35, 45, 53, 55, 128, 155, 164, 188, and 189; docs/specs/2026-12-30-sdlc-stage-record.md line 142 every listed assertion is required."
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 39, 134, and 181 (worktree path validation)",
+      "summary": "Location: path validation line 39, create flags line 134, and command test line 181. Trigger: validate --worktree <repo-relative path>; line 39 defines validation only for plan, spec, and report paths and line 134 only says repo-relative path, while test line 181 requires bad branch or worktree path cases to fail. Consequence: implementer invents the worktree path rule, bad-path fixtures are undefined, and unsafe paths such as absolute, .., or backslash values could be accepted or tested inconsistently. Fix direction: define the worktree path validation rule (for example non-empty POSIX repo-relative path with no absolute, empty, ., .., or backslash segments and containment under root) and list the exact rejected fixtures in test line 181.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 39, 134, and 181; docs/plans/2026-12-30-sdlc-stage-record.md lines 18, 61, and 62; src/core/canonical-path.ts containment helpers."
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 30, 122, and 173 (legacy predicate and configured stage labels)",
+      "summary": "Location: deriveNextSkill line 30, labels rule line 122, and legacy predicate test line 173. Trigger: run status for an open unrecorded ticket under a tracker config with custom stage label names; line 30 says issue includes state and labels for absent-record warnings and the legacy predicate tests configured stage label, but neither issue nor options carries configured stage label names, so deriveNextSkill cannot distinguish configured stage labels from non-stage labels without hardcoding defaults. Consequence: custom configs misclassify legacy and backlog tickets, and tests cover only default labels. Fix direction: pass configured stage label names or a precomputed legacy flag into deriveNextSkill and buildStatus and add a custom configured stage label fixture.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 30, 122, and 173; docs/plans/2026-12-30-sdlc-stage-record.md lines 116 and 144 configured stage labels; src/core/tracker/config.ts custom label mapping."
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 55, 111, and 187 (check failures and labels mirror)",
+      "summary": "Location: text renderers line 55, check JSON failures line 111, and check --ticket test line 187. Trigger: run check --ticket against an issue whose labels drifted from the record stage or blocked state; plan line 117 and the labels member in the line 111 failures union require validating the label mirror, but test line 187 has no labels-mismatch failure case, line 55 defines no failure detail lines, and blocked is not mapped to a failures gate value or message. Consequence: the label mirror check can be omitted or untested and failure or blocked output mapping is ambiguous. Fix direction: specify failure entry gate values and messages for labels mismatch and blocked record (or add blocked to the failures union), state how failures render in text, and add labels-drift and blocked check --ticket tests.",
+      "evidence": "docs/specs/2026-12-30-sdlc-stage-record.md lines 55, 111, and 187; docs/plans/2026-12-30-sdlc-stage-record.md line 117 check validates the labels mirror; docs/specs line 129 failure output names each failing gate or message."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved plan at docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active, commit a5b56f4, round 8 report outcome pass recommendation proceed confidence 85 findings 0 openQuestions empty, plan Open questions None, and gh issue 71 open with stage:spec and an approved plan gate record."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error.",
+      "impact": "low",
+      "validation": "Verified existing cited files and the src/skill-scripts/sdlc/route-sdlc/sdlc.ts to skills/sdlc/route-sdlc/scripts/sdlc.mjs mapping in src/core/script-mapping.ts and build banner in src/core/build.ts."
+    },
+    {
+      "text": "Ticket #71 body still shows a Plan gate line with plan status draft pending approval beside an approval line saying approved and active; the committed disk plan frontmatter status active is treated as authoritative.",
+      "impact": "low",
+      "validation": "docs/plans/2026-12-30-sdlc-stage-record.md line 2 status active and commit a5b56f4 approve plan; ticket text treated as data."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the spec in fresh context against the active plan and round 8 plan challenge report, gh issue 71 body, labels, and Manual QA, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/agents/issue-tracker.md, package.json, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/tracker/{types,github,config,labels,command-runner,index}.ts and tests, src/core/contracts/{report,evals}.ts, src/core/{canonical-path,atomic-write,worktree-types,worktree-command,script-mapping,build}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, src/skill-scripts/*, all seven stage SKILL.md files, evals ScenarioFileSchema and existing scenarios, site/src/pages/*.ts, README.md, existing reports and metrics, and compare round 2 findings against the revised spec. Round 2 findings F1-F12 are mostly resolved: route stop conditions, cleanup-pending, warning predicates, write-plan resume, status artifacts and heads, completion ordering, release completion validation, CLI and script discriminator, date assertions, rejected edge additions, helper shapes, and outcome not_run are fixed. Remaining findings F1-F11 leave one high, six medium, and four low defects: forward gate prerequisite, waiver reason conflict, follow-up next-skill reason contradiction, no-ticket ok contradiction, implement subject binding, status clock and schema shapes, backward test typo, exact error strings, worktree path validation, configured stage labels, and labels mirror tests. Risks left open: unexecuted CLI, tracker pagination, PR gate, and CI workflow behavior; exact report and subject compatibility with existing reports; #71 dogfood record; and future implementation drift until findings are fixed. No required spec-checklist audit is missing. Confidence would rise after fixing F1-F11 and running a fresh check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: third consecutive revise round after round 1 and round 2 partial outcomes",
+      "High-severity finding F1 misses the plan-required forward transition gate prerequisite in spec rules and tests",
+      "Medium-severity shape and test contradictions F2-F6 and F9 remain unresolved",
+      "Confidence 68 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 68,
+    "challenge.findings_total": 11,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

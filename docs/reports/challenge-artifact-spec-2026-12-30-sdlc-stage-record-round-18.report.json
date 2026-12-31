@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-30-sdlc-stage-record.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Verified plan docs/plans/2026-12-30-sdlc-stage-record.md frontmatter status active at commit a5b56f4, round 8 plan challenge report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels plus approved plan gate text. The spec traces plan Slices 1-4: typed errors and sdlc-state, sdlc-block, sdlc-evidence, sdlc-gates, sdlc-command; tracker PR, repository name, and paginated open issue reads; no-ticket default and fallback; CLI dispatch; route-sdlc skill, script, bundle, and evals; seven stage skill updates; docs, site, template, workflow, and tests; and #71 dogfood. Round 17 F1 is resolved: line 53 scopes check failures to blocking gates (gatesThroughStage for status/check-ticket, prGates for pr), line 58 omits informational gate failure lines, and line 196 requires ok true, failures [], and no completion-failure line for stage follow-up PR check. Round 17 F2 is resolved: line 45 reuses IsoTimestampSchema explicit calendar validation for parseDateIso, and line 171 requires rejecting 2027-02-30 and 2026-04-31 with the pinned error and remediation. Remaining findings are one contradictory test assertion for release completion cleanup-head delta and two low traceability defects, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Compared the spec with plan Decisions lines 158-183, ADR 0025, GLOSSARY.md Stage record, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current core, tracker, worktree, CLI, script, docs, site, template, workflow, and test files. Ticket-hosted block, escaped deterministic JSON, artifact and report hashing, --no-renames evidence delta, commit authority including pass-only and non-pass stage skill flows, waiver ordering and spec waiver artifact rule, report subjects and titles, release readiness key ticket-<n>, backward transition clearing, release completion timestamp, next-skill table, legacy and worktree warnings, no-ticket fallback, PR template, and CI fetch-depth match approved plan decisions. The remaining findings are mechanical scope wording and test-rule precision, not new product, scope, or behavior decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Checked cited touchpoints against current code: src/cli.ts dispatches validate, build, list, catalog, link, and worktree only; src/core/run-cli.ts provides runCli and NodeServices; src/core/errors.ts holds Schema.TaggedError classes with message fields; tracker types, github, config, and labels lack PR reads, paginated open issue reads, no-ticket label, and current-repo-only render guidance; contracts/report.ts has ReportSchema version 1; contracts/evals.ts has ScenarioFileSchema with optional fixture; canonical-path.ts exports resolvePathWithSymlinks; atomic-write.ts exists; worktree-config.ts exports parseWorktreeRootConfig; worktree-types.ts exports parsePorcelain; worktree.ts and worktree-command.ts enforce exact merged-head equality and parse --merged-head; script-mapping.ts maps src/skill-scripts/<bucket>/<id>/<name>.ts to skills/<bucket>/<id>/scripts/<name>.mjs and build.ts writes the generated banner; all seven stage SKILL.md files, evals scenarios, site pages, PR template with References #, workflow without permissions or fetch-depth, docs/agents/issue-tracker.md without no-ticket and with old -R guidance, and docs/agents/release.md with --merged-head <reviewed-full-sha> exist. New sdlc modules, route-sdlc skill, bundle, evals, and sdlc-workflow test are expected new files; sdlc-evidence.ts is a mechanical module split in plan scope. Node crypto import is not restricted by eslint.config.js."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are concrete and round 17 fixes hold: line 50 prGates defines PR-mode ok; line 53 limits failures to blocking gates; line 45 aligns parseDateIso with IsoTimestampSchema calendar validation; line 109 and line 154 pin stored timestamp validation and impossible date fixtures; lines 118 and 196 pin no-ticket, unresolved reference, and stage follow-up PR pass shapes. One shape contradiction remains in the release completion rules: line 124 release completion gate requires only heads.cleanup present, line 126 says the record transition validates cleanup head equals validated head or differs only by an evidence-only delta while branch objects exist, and line 127 says follow-up and completed status and check --ticket with preMergeVerifiedAt present skip pre-merge commit existence, ancestry, and head-delta git checks entirely. Test line 179 under sdlc-gates.test requires a release completion gate failure for cleanup head with non-report changes, but evaluateGate has no stated rule for that failure and cannot enforce it after transition without violating the line 127 fresh-clone skip and line 195 fresh-clone pass."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test lists cover schema decode and invalid calendar timestamps, transitions and clearing lists, next-skill rows, follow-up states, block codec escaping and markers, evidence hashing and paths, git evidence including --no-renames and rename/move fixtures, rounds, ticket parser, gates pass and fail including exact details and evidence states, waivers, legacy and worktree predicates, PR gate, command usage, record, concurrency, worktree cleanup, check ticket and PR, spawn smoke, tracker, labels, ensure-labels, init-tracker, route script, traceability, right-size, idea-handoff, docs-site, readme, validate, workflow, and eval rubrics. Round 17 test additions are present. Failures: line 179 requires a sdlc-gates test that release completion fails cleanup head with non-report changes, but no gate rule at line 124 defines that failure, transition validation lives at line 126, line 127 skips head-delta git checks for post-merge status/check, and line 191 already tests transition cleanup code-change failure; line 206-207 update right-size.test.ts phrases but do not name the stale reviewed-full-sha assertion at right-size line 502 for the release skill, which line 97 changes to heads.cleanup."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verified package.json scripts dev, build, validate, catalog, docs:build, check, test, and test:rules; vitest 5.1.2, tsx 4.23.16, TypeScript 6.0.3, Effect 4.2.1; audit-skills bundle exists at skills/meta/audit-skills/scripts/audit-skills.mjs and runs; plan report and round 8 plan challenge report are tracked. Verification lines 215-226 list exact repo commands and expected outcomes for targeted core, tracker, and script tests, build, catalog write and check, validate, audit-skills, docs build, pnpm check, sdlc help, and #71 dogfood status and check. The right-size stale pin affects whether the listed command passes but is recorded as a test-update omission, not a wrong command."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover docs/SDLC.md with Last updated 2026-12-31 and label-mirror rule, docs/PLAN.md, TODO.md decision row 25 after existing rows 23 and 24 and date update, AGENTS.md, docs/agents/issue-tracker.md no-ticket and current-repo reference rules, docs/agents/release.md heads.cleanup cleanup and release completion ordering, README.md and catalog, site pages workflow, reference, faq, and getting-started, setup-repo skill, route-sdlc skill and bundle, evals, all seven stage skills, PR template, and CI workflow. GLOSSARY.md Stage record and ADR 0025 are present and match plan decisions. docs/MEASUREMENT.md already allows chat-only skills to skip reports."
+    },
+    {
+      "id": "spec-scope",
+      "status": "fail",
+      "evidence": "Line 17 non-goal says do not change the tracker provider contract beyond the PR and repository identity reads and the no-ticket default label, but line 63 extends TrackerAdapter with listOpenIssuesAll and line 67 adds the paginated gh api open issue read, and plan lines 116 and 232 require pagination beyond 30 open issues. The behavior is within plan scope, but the non-goal statement contradicts the required provider change and omits the paginated issue read from the allowed contract change. No other scope smuggling found."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. The remaining findings are mechanical corrections: move or remove the contradictory release completion cleanup-head gate test assertion, include the paginated open issue read in the line 17 non-goal, and name the right-size reviewed-full-sha assertion update. None requires a new product, scope, or behavior decision or routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status: draft, and date 2026-12-30 on the new file docs/specs/2026-12-30-sdlc-stage-record.md, matching initial write-spec draft rules. Git status shows only this spec and rounds 1 through 17 untracked on commit a5b56f4; no earlier dated spec or plan record was rewritten. Existing spec reports are rounds 1 through 17, so round 18 is the next path and does not overwrite an earlier round. realpath docs/reports resolves to the exact docs/reports path inside the repo, docs and docs/reports are not symlinks, and the round 18 destination was absent and not a symlink before write; the report was written through a newly created exclusive no-follow temporary file in that directory before rename."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 124, 126, 127, 179, and 191",
+      "summary": "Location: release completion gate rule line 124, release completion transition line 126, post-merge fresh-clone skip line 127, sdlc-gates test line 179, and command transition test line 191. Trigger: implement the required line 179 sdlc-gates.test assertion that release completion fails when the cleanup head has non-report changes. Line 124 requires only heads.cleanup present; line 126 places the evidence-only delta check on the record transition while branch objects exist; line 127 says follow-up and completed status and check --ticket with preMergeVerifiedAt present skip pre-merge commit existence, ancestry, and head-delta git checks entirely; line 195 requires fresh-clone follow-up checks to pass with old commits absent. A release completion gate cannot enforce cleanup-head delta after transition without breaking the fresh-clone skip, and before transition the gate is not reached for stage release, so the line 179 gate assertion has no consistent input or failure detail. Consequence: the implementer either cannot write the listed gate test, adds an unstated git check to evaluateGate that breaks fresh-clone status/check, or duplicates transition behavior in the wrong module. Fix direction: scope cleanup-head delta validation explicitly to the record transition (line 126 and line 191), remove the cleanup-head non-report-change case from the line 179 release completion gate failure list or state that it is tested through the transition and that status/check release-completion gate evaluation only checks presence and trusts preMergeVerifiedAt; keep the pinned evidenceOnlyDelta failure detail if transition assertions need it.",
+      "evidence": "Spec lines 124, 126, 127, 179, 191, and 195; plan line 87 post-merge validation; ADR 0025 post-merge validation paragraph."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 17, 63, 65-67, 130, and 194",
+      "summary": "Location: non-goal line 17 and tracker touchpoints lines 63, 65-67, label rule line 130, and status --all test line 194. Trigger: read the non-goal literally while implementing line 63 TrackerAdapter.listOpenIssuesAll and line 67 gh api pagination. Line 17 forbids tracker provider contract changes beyond the PR and repository identity reads and the no-ticket default label, but listOpenIssuesAll is a new paginated open-issue read on TrackerAdapter required by plan lines 116 and 232 and test line 194. Consequence: scope review or implementation sees an internal contradiction between a forbidden contract change and the required paginated read. Fix direction: include the paginated open-issue read in line 17 (for example beyond the PR, repository identity, and paginated open-issue reads and the no-ticket default label) or replace the enumeration with the specified tracker reads and label.",
+      "evidence": "Spec lines 17, 63, 67, and 194; plan lines 40, 116, 201, and 232; ADR 0025 decision paragraph on PR gate and legacy warnings."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-30-sdlc-stage-record.md lines 97, 206, and 207 against src/core/right-size.test.ts line 502",
+      "summary": "Location: release-change line 97, test updates lines 206-207, and current src/core/right-size.test.ts lines 498-503. Trigger: update release-change SKILL.md to run worktree cleanup with --merged-head <heads.cleanup> as line 97 requires and run the listed right-size test. The existing right-size release loop still asserts pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha>, which the updated skill no longer contains, but lines 206-207 only say to replace trackerPhrase and ## Worktree assertions and do not name this stale reviewed-full-sha assertion. Consequence: the listed verification command pnpm vitest run src/core/right-size.test.ts fails until an unplanned assertion update, causing rework or an implementer preserving the stale command. Fix direction: state that the right-size release assertion changes from --merged-head <reviewed-full-sha> to --merged-head <heads.cleanup> and asserts release-before-cleanup ordering as part of the line 206-207 test updates.",
+      "evidence": "Spec lines 97, 206, and 207; src/core/right-size.test.ts line 502; current skills/sdlc/release-change/SKILL.md line 62; docs/agents/release.md lines 11 and 16; plan lines 254 and 281."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human explicitly approved continuing spec fixes and running fresh spec checks outside the three-round cap after round 3, so round 18 is evaluated on its merits as a normal revise outcome and is not forced to fail from round count.",
+      "impact": "low",
+      "validation": "Direct instruction in the challenge request; rounds 1 through 17 are present and round 18 is the next report path without overwriting earlier rounds."
+    },
+    {
+      "text": "The approved plan docs/plans/2026-12-30-sdlc-stage-record.md is active and its round 8 challenge report pass is final for plan approval.",
+      "impact": "low",
+      "validation": "Plan frontmatter status active at commit a5b56f4, round 8 plan report outcome pass, recommendation proceed, confidence 85, findings 0, openQuestions empty, plan Open questions None, and gh issue 71 open with skill and stage:spec labels."
+    },
+    {
+      "text": "New sdlc core modules, route skill, script source, bundle, evals, and tests listed in the spec are expected to be created during implementation, so their current absence is not a touchpoint error; sdlc-evidence.ts is a mechanical module split within the plan shared core scope and listOpenIssuesAll is within required status --all pagination behavior.",
+      "impact": "low",
+      "validation": "Verified existing cited files, current tracker and worktree contracts, Effect 4.2.1 Schema API, eslint restricted imports, script-mapping source to bundle conventions, and plan pagination acceptance criteria."
+    },
+    {
+      "text": "Round 17 findings F1 and F2 are resolved by the current spec text; the findings in this round are distinct mechanical rule and test-update precision defects.",
+      "impact": "medium",
+      "validation": "Compared current spec lines 45, 50, 53, 58, 124-127, 171, 179, 191, 195, 196, 206-207, and 218 against round 17 findings and current tests."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested the revised spec in a fresh context against the active plan and round 8 plan challenge report, gh issue 71 body and labels, docs/SDLC.md, docs/adr/0025-ticket-hosted-sdlc-stage-record.md, GLOSSARY.md, TODO.md, docs/PLAN.md, docs/agents/issue-tracker.md, docs/agents/release.md, docs/MEASUREMENT.md, package.json, eslint.config.js, .github/pull_request_template.md, .github/workflows/ci.yml, src/cli.ts, src/core/run-cli.ts, src/core/errors.ts, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/tracker/{types,github,config,labels,command-runner}.ts and tests, src/skill-scripts/{bootstrap/setup-repo,sdlc/idea-inbox,meta/audit-skills} sources and tests, src/core/{canonical-path,atomic-write,worktree-config,worktree-types,worktree,worktree-command,script-mapping,build,validate}.ts, src/core/{sdlc-traceability,right-size,idea-handoff,docs-site,readme,validate}.test.ts, all seven stage SKILL.md files, evals scenarios and ScenarioFileSchema, challenge-artifact references, site/src/pages/*.ts, README.md, existing reports and metrics, plan/write-plan report tracking, and git status. Round 17 F1 is resolved by blocking-gate failure scoping and stage follow-up PR pass assertions; F2 is resolved by IsoTimestampSchema calendar validation and Feb 30/Apr 31 parser tests. Risks left open: F1 medium, release completion cleanup-head delta gate test contradiction with transition-only validation and post-merge skip; F2 low, line 17 non-goal contradicts added listOpenIssuesAll pagination read; F3 low, right-size reviewed-full-sha assertion update omitted. No required spec-checklist audit is missing. Confidence would rise after aligning the release completion cleanup-head rule and test placement, updating line 17 scope wording, naming the right-size assertion update, and running a fresh spec check. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium-severity finding F1 remains for release completion cleanup-head delta gate test contradicting transition-only validation and the post-merge fresh-clone skip",
+      "Low-severity findings F2 and F3 remain for line 17 scope wording and the omitted right-size reviewed-full-sha assertion update",
+      "Confidence 78 is below the repo threshold 80",
+      "Human approved continuation outside the three-round cap after round 3; the spec needs mechanical fixes and a fresh check before approval"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 18,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

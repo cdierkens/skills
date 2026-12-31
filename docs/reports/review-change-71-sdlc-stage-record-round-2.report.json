@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "sha256:91044f8746ef50b64580d135729df642d2acffcfe818c8d214ac0546b0c2e060",
+  "subject": "feat/71-sdlc-status-gate",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit 97f97c2a5f11a4446dceec477da323b1943ab8d6 with clean working tree; report commit is evidence-only."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against diff f0458c0..97f97c2a5f11a4446dceec477da323b1943ab8d6: behavior and plan conformance, architecture and maintainability, tests and edge cases, and security and data safety."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Separate fresh judge accepted 11 unique findings (5 medium fix, 6 low fix/advisory, no block or escalate), merged one duplicate, and returned revise at confidence 90."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected on the merits; T4 merged into B2 as the same stale-eval-rubric defect. Round 1 rejected findings S1/S2 remain approved plan and ADR risks out of scope."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior lens verified B1-B6, A1-A4, A7-A9, T4-T12, and S3 fixed; found missing getRepoNameWithOwner invalid-output test and stale eval rubric wording contradicting record and worktree authority."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture lens verified A1/A2/A4/A7/A8/A9 fixes; found status --all silently drops worktree list failure, record creation common-dir call flattens platform failure and accepts empty output, lstatSegments unreadable ambiguity, dead exports, and duplicated head/followup validators."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens found validateFollowupReportEvidence untested, branch lookup failure paths untested, missing prior-spec check --ticket/--pr command cases, and positive-only cleanup rubric assertions."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Security lens verified S3 fixed and S1/S2 out of scope; found a low-impact loadReport double-read TOCTOU because decodeReport re-reads after hash check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.ts:831-854",
+      "summary": "Disposition: fix. status --all silently drops worktree warnings when gitWorktreeEntries returns failure, exiting 0 with empty worktreeWarnings.",
+      "evidence": "runStatus --all only enters the warning computation when entries.ok is true and has no failure branch; spec requires fail-closed git failures with remediation."
+    },
+    {
+      "id": "A2",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.ts:1497-1521",
+      "summary": "Disposition: fix. Record creation common-dir fallback flattens platform failure into exit 1 and validates parent of root when exit 0 output is empty.",
+      "evidence": "Effect.result maps failure to exitCode 1 with empty stdout; path.resolve(root, '') becomes root and dirname becomes parent directory before validateWorktreePath."
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "location": "src/core/sdlc-evidence.ts:73-92",
+      "summary": "Disposition: advisory. lstatSegments returns 'none' for both NotFound and non-NotFound errors, skipping remaining segment checks and misreporting unreadable paths.",
+      "evidence": "Both failure branches return 'none'; later path validation reports path is missing instead of unreadable."
+    },
+    {
+      "id": "A4",
+      "severity": "low",
+      "location": "src/core/sdlc-gates.ts:46-142,1471-1474; src/core/sdlc-evidence.ts:588-593; src/core/sdlc-command.ts:76-77,2561-2570; src/core/sdlc-block.ts",
+      "summary": "Disposition: advisory. Dead exports, duplicated remediation constants and repeated gate criteria remain, and sdlc-block imports errors twice.",
+      "evidence": "gateReportExpectations never read; artifact/report hash message/remediation exports, delta/git history text exports, sdlcStageOrder, and command re-export block have no call sites."
+    },
+    {
+      "id": "A5",
+      "severity": "low",
+      "location": "src/core/sdlc-gates.ts:576-594,1049-1127; src/core/sdlc-command.ts:1020-1059,1148-1232,2292-2319",
+      "summary": "Disposition: advisory. Head-delta failure mapping and follow-up report validation are duplicated across gates and command, with string-prefix classification and repeated follow-up criteria.",
+      "evidence": "Five startsWith('commit ') checks construct head mismatch messages; followup validateReportCriteria and ticket-closed blocks repeat."
+    },
+    {
+      "id": "S1",
+      "severity": "low",
+      "location": "src/core/sdlc-gates.ts:292-310; src/core/sdlc-evidence.ts:463-495",
+      "summary": "Disposition: fix. loadReport hashes the first read then decodeReport re-reads the path, so decoded bytes can differ from hash-verified bytes.",
+      "evidence": "loadReport computes reportSha256(raw) then calls decodeReport({root, relative}), which calls readFileString again through path.join."
+    },
+    {
+      "id": "B1",
+      "severity": "low",
+      "location": "src/core/tracker/github.test.ts:515-559",
+      "summary": "Disposition: fix. getRepoNameWithOwner invalid-output mapping is untested; only auth failure is exercised.",
+      "evidence": "getRepoNameWithOwner invalid schema mapping exists in github.ts but tests call it only with HTTP 401; invalid-output assertions cover only listOpenIssuesAll."
+    },
+    {
+      "id": "B2",
+      "severity": "low",
+      "location": "evals/write-plan/scenarios.json:477; evals/implement-ticket/scenarios.json:50; evals/release-change/scenarios.json:73,81; evals/production-follow-up/scenarios.json:29",
+      "summary": "Disposition: fix. Stale eval rubrics still require ## Worktree writes or reads, manual stage labels, and reviewed-head cleanup instead of stage record, status/record commands, and heads.cleanup.",
+      "evidence": "Old rubric descriptions contradict updated skills and new sdlc-* rubrics; cleanup mapping test asserted only positive substrings and did not reject stale text."
+    },
+    {
+      "id": "T1",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.test.ts:1066-1080,1149-1160; src/core/sdlc-gates.ts:1085-1127",
+      "summary": "Disposition: fix. validateFollowupReportEvidence has no direct tests and command invalid followup tests fail earlier in requireEvidenceHash on a missing path.",
+      "evidence": "No test imports validateFollowupReportEvidence; command tests use a missing report path and never reach subject/skill/confidence/audits/checks/ticket-closed checks."
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "location": "src/core/sdlc-command.ts:2319-2348; src/core/sdlc-command.test.ts:995-1092",
+      "summary": "Disposition: fix. Release completion branch lookup platform failure and missing-ref failure paths are untested.",
+      "evidence": "Lifecycle test always creates feat/71 and uses real git; no test asserts git command failed: with git remediation or missing worktree branch head with cleanup remediation."
+    },
+    {
+      "id": "T3",
+      "severity": "medium",
+      "location": "src/core/sdlc-command.test.ts; prior spec lines 195-196; revision line 83",
+      "summary": "Disposition: fix. Command tests omit prior-spec check --ticket and check --pr cases for head override, label drift, stale/untracked/dirty evidence, post-merge timestamp/cleanup failures, open completed ticket, and generic PR gate failures.",
+      "evidence": "No tests exercise check --ticket --head, fail labels messages, missing timestamp/cleanup in check, or PR gate failure remediation/evidence state."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Rejected round 1 findings S1/S2 remain approved plan and ADR risks and are not reopened.",
+      "impact": "high",
+      "validation": "Separate security change or re-plan if desired."
+    },
+    {
+      "text": "All round 2 findings are fixable within approved plan scope through a second review-fix spec revision and implement pass, staying within the 3-round fix cap.",
+      "impact": "medium",
+      "validation": "Review-fix spec revision 2, fresh spec check, implementation fixes, and review round 3."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and a separate judge evaluated the full diff; judge ran targeted suites (8 files, 95 tests pass) and accepted 11 unique findings with no block or escalate. Missing runtime reproduction for new cases will be added as tests in the fix pass.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 12,
+    "review.findings_accepted": 11,
+    "review.findings_rejected": 0,
+    "review.findings_merged_duplicates": 1,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
