@@ -26,6 +26,8 @@ Human decision recorded on ticket #72 on 2027-01-01: after review round 9 and th
 
 Ticket #72 had no hidden stage record (legacy missing-record case). A new stage record starts at `plan` with branch `feat/72-audit-ui` and worktree `.worktrees/feat/72-audit-ui`; the readable ticket sections preserve prior gate evidence as history and no prior gate evidence is copied into the new record. After this plan passes its fresh check and is approved active, only the frontmatter status of `docs/plans/2027-01-01-audit-ui-scanner-simplification.md` changes to `superseded`; its body stays unchanged. The original plan `docs/plans/2026-12-31-audit-ui.md` stays active and immutable for its non-scanner behavior.
 
+Continuation authorization: plan challenge rounds 1 through 3 returned revise and hit the three-round cap at round 3 (confidence 76, findings F1 through F5). The human authorized one additional fresh plan challenge round 4 on 2027-01-01 after those round 3 findings were fixed in this draft plan. Round 4 verifies absolute Vue template line mapping, exact Vue script `lang` to `ScriptKind` mapping, per-file unsupported evidence-gap aggregation, src-bearing block classification and duplicate structural-error suppression, and ten fixture cases across eight scenarios. If round 4 passes at confidence at or above 80 with no findings and no missing audits, stop for human plan approval. Plan activation, spec writing, and implementation remain gated. The same authorization is recorded on ticket #72 under `## Parser-backed plan fourth plan check authorization (2027-01-01)`.
+
 ## Scope and non-goals
 
 In scope:
