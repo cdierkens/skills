@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:a1c9f2e",
+  "subject": "ticket #72",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md status active, recorded artifact sha256 f103ce30ffe1356f4557a4cff1096c12cc634d5cf73a0b8a51959877f6309855; prior parser spec docs/specs/2027-01-01-audit-ui-parser-scanner.md status superseded frontmatter only and body unchanged. Active plan docs/plans/2027-01-01-audit-ui-parser-scanner.md status active, plan approval by Chris 2027-01-01. Ticket #72 stage implement, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui. Fresh spec challenge round 5 passed at confidence 88 with findings 0 and missing audits 0 after human-authorized rounds 4 and 5."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-5.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-1-round-5.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Spec review-fix rounds 1 through 4 findings were resolved before round 5 pass."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated audit-ui.test.ts from the active review-1 spec before source edits and ran `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot`: 11 failed | 65 passed (76) in 18.53s. Failures matched the pinned review findings: style cssVars unclosed v-bind took 4404ms over 1000ms, assumption dedupe parse took 3488ms over 1000ms, intersection TSX and Vue props returned 0/0/0, non-primitive unresolved assumption leaked, duplicate template raw controls returned 0, plus dense/deep glob, deep AST/template, computed style keys, docs/status, and removed-name assertions."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementing R10-1 through R10-14 and rebuilding the bundle, `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` passed 76 of 76 tests in 8.65s. Full `VITEST_MAX_WORKERS=2 pnpm check` test run passed 40 test files and 519 tests plus the eslint rule test."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "At code head cf131e035009d75b46b84ccce5657743d10540eb: `VITEST_MAX_WORKERS=2 pnpm check` exited 0 (eslint, tsc --noEmit, site typecheck, docs build, 40 test files and 519 tests, eslint rule test, build of 9 skill script bundles, validate 18 skills, catalog check 18 current, generated freshness). `node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with 16 checks, 0 failed checks, 0 findings. `pnpm dev build` regenerated 9 bundles including audit-ui with only expected optional @vue/compiler-sfc template preprocessor warnings. Isolated copied skill without node_modules imported scripts/audit-ui.mjs with parseAuditSource, compileUiGlob, matchUiGlobTokens exports, generated banner, no bare parser imports, and passed CLI on healthy-tsx. All ten fixture cases across eight eval scenarios passed in temporary copies with expected exits, outcomes, blocked reasons, decoded reports, redaction, and unchanged source; temporary directories removed. `git merge-tree --write-tree HEAD origin/main` exited 0. Working tree clean before this evidence-only report commit."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implementation code head cf131e035009d75b46b84ccce5657743d10540eb on branch feat/72-audit-ui contains the review round 10 fixes in source, tests, docs, and regenerated bundle. Spec activation and supersession were committed in a1c9f2e before code commit cf131e0; this implement report is an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, skills/sdlc/audit-ui/SKILL.md, references/config.md, references/checklist.md, and regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs. Implemented R10-1 style innerLoc truncation in compiler parse wrapper, R10-2 globstarSlash collapse and slash-position jumps, R10-3 iterative AST/template walkers and contains helpers, R10-4 Set-based assumption dedupe, R10-5 unsupported firstLine via addCount, R10-6 first accepted template block children walk once, R10-7 restored 1200/2000/1200/1200 timing bounds, R10-8 iterative intersection prop aliases, R10-9 test/docs/bundle assertions, R10-10 primitive-file assumption scoping, R10-11 computed style key ignore, R10-12 exact docs text, R10-13 blocked-write cases A-D, and R10-14 pnpm-workspace touchpoints/rollback already present in repo. No public CLI, result, report, metric key, finding, artifact, outcome, or blocked-reason contract changes; no dependency, package.json, lockfile, workspace, catalog, TODO, site, merge, push, or PR change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Test 24 uses primitives.paths ['src/primitives/**/*.vue'] while fixtures remain under src/components/ so ui.raw_controls counts template raw controls outside the primitive layer, matching the existing raw_controls metric semantics; this is test fixture setup only and changes no scanner contract.",
+      "impact": "low",
+      "validation": "Review round 11 can confirm Test 24 assertions match the existing raw_controls outside-primitives rule."
+    },
+    {
+      "text": "The bundle build emits tsdown warnings for optional @vue/compiler-sfc template preprocessor engines that are not installed. Parse-only execution never invokes them, and the isolated copied bundle runs without node_modules.",
+      "impact": "low",
+      "validation": "Keep preprocessors out of scope; rerun isolated bundle check on future parser updates."
+    },
+    {
+      "text": "VITEST_MAX_WORKERS=2 pnpm check was used to bound test concurrency on this host; all stages passed with that exact command. Real-repository calibration on PokeDojo and Basement and exhaustive fuzzing remain unrun follow-ups.",
+      "impact": "medium",
+      "validation": "Rerun plain pnpm check on a quiet host if needed; run baseline audit-ui scans after release for ticket #72 follow-up."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: active review-1 spec passed fresh challenge round 5 at confidence 88 with findings 0 and missing audits 0; tests-first red run failed 11 of 76 for the specified reasons; implementation passed 76 of 76 targeted tests, VITEST_MAX_WORKERS=2 pnpm check exited 0 with 40 files and 519 tests plus lint, typecheck, site typecheck, docs build, build of 9 bundles, validate 18 skills, catalog current, and generated freshness; audit-skills self-audit ok true with 16 checks and 0 findings; isolated copied bundle without node_modules imported and ran; all ten fixture cases across eight scenarios passed in temporary copies; merge-tree exited 0. Real-repository calibration and exhaustive fuzz remain unrun. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 11,
+    "implement.tests_passed": 76,
+    "implement.files_changed": 6,
+    "implement.fix_round": 10,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}
