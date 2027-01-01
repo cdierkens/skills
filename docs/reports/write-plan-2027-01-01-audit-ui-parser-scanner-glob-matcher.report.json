@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "skill": "write-plan",
-  "skillVersion": "git:30faad9",
+  "skillVersion": "git:83df042",
   "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md",
   "outcome": "blocked",
   "recommendation": "escalate",
@@ -9,76 +9,55 @@
     {
       "id": "ticket-prerequisites",
       "status": "pass",
-      "evidence": "Ticket #72 is open with labels skill and stage:plan after clearing the prior blocker. Source artifact is None. Ticket records the 2027-01-01 human decision to use minimatch 11.0.18, the plan amendment authorization, the round 3 plan challenge cap block, and the stricter cap authorization with one extra fresh plan challenge round 4. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match."
+      "evidence": "Ticket #72 is open with labels skill and stage:plan after clearing the round 4 blocker. Source artifact is None. Ticket records the minimatch 11.0.18 dependency decision, plan amendment and stricter cap authorizations, round 4 block, and the smaller hard caps authorization with fresh plan challenge round 5 and the activation/spec/implementation/verification route. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match."
     },
     {
       "id": "repo-research",
       "status": "pass",
-      "evidence": "Read AGENTS.md, docs/SDLC.md, ticket #72, active parser plan docs/plans/2027-01-01-audit-ui-parser-scanner.md and checker round 5, original audit-ui plan, review round 11 report, spec challenge round 3 report, pending review-2 spec, active review-1 spec, ADR 0026, ADR 0027, draft ADR 0028, ADR 0003, partial-supersession examples, source and tests at code head cf131e0, skill docs and bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, installed minimatch 11.0.18 and transitive packages, brace-expansion 5.1.6, @isaacs/nonrecursive-glob-match 1.1.9, picomatch 4.0.7, TODO.md, pinned tests, and scenarios. Baseline code head cf131e0 has 76 passing targeted audit-ui tests."
+      "evidence": "Read AGENTS.md, docs/SDLC.md, ticket #72, active parser plan docs/plans/2027-01-01-audit-ui-parser-scanner.md and checker round 5, original audit-ui plan, review round 11 report, spec challenge round 3 report, pending review-2 spec, active review-1 spec, ADR 0026, ADR 0027, draft ADR 0028, ADR 0003, partial-supersession examples, source and tests at code head cf131e0, skill docs and bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, installed minimatch 11.0.18 and transitive packages, brace-expansion 5.1.6, picomatch 4.0.7, TODO.md, pinned tests, and scenarios. Baseline code head cf131e0 has 76 passing targeted audit-ui tests."
     },
     {
       "id": "frontier-resolved",
       "status": "fail",
-      "evidence": "The human stricter cap decision settled supported syntax, literal unsupported extensions, 64-alternative brace cap, 65536 length caps, and maxGlobstarRecursion 1000. Human-authorized plan challenge round 4 returned partial/revise at confidence 64 with F1 high, F2 high, F3 medium, F4 medium, and F5 low, 0 missing audits, humanReview required. Blocked per instruction instead of running more rounds."
+      "evidence": "The smaller hard caps decision settled pattern length 1024, path length 4096, normalized length 2048, brace alternatives 64, expanded chars 65536, literal unsupported syntax, and exact brace rules. Human-authorized plan challenge round 5 returned partial/revise at confidence 73 with two findings (F1 high, F2 medium), 0 missing audits, and humanReview required. Blocked per instruction instead of running more rounds."
     },
     {
       "id": "plan-structure",
       "status": "pass",
-      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md is a compact superseding plan with frontmatter title, status draft, date 2027-01-01, scalar Supersedes to docs/plans/2027-01-01-audit-ui-parser-scanner.md, and all required sections: Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, Slices, Risks and stop points, and Open questions None. Slices 1 through 4 of the active parser plan are carried forward unchanged and Slice 5 covers the glob matcher amendment."
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md is a compact superseding plan with frontmatter title, status draft, date 2027-01-01, scalar Supersedes to docs/plans/2027-01-01-audit-ui-parser-scanner.md, and all required sections including Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, Slices, Risks and stop points, Open questions None. Slices 1 through 4 are carried forward unchanged and Slice 5 covers the glob matcher amendment."
     },
     {
       "id": "approach-tradeoffs",
       "status": "fail",
-      "evidence": "The minimatch 11.0.18 choice over picomatch 4.0.7, normalizer approach, locked supported syntax, literal unsupported extensions, and deterministic caps are grounded and resolve round 3 original bracket and brace stall triggers. Round 4 findings show boundedness and semantics still need fixes. F1 high: allowed 64-variant patterns near 65536 chars exceed brace-expansion 5.1.6 internal 4,000,000-character maxLength; `{a,b}` repeated 6 plus 65500 stars drops 3 of 64 variants and takes 400-529ms with 251-472MB heap delta. F2 high: valid long literal-run pattern `*` + `a` repeated 32700 + `*b` stalls matchesUiGlob 3.7-7.4s on long paths because testLinear is quadratic and there is no path or matching work cap. F3 medium: brace alternative ASCII/non-control rule and nested/unmatched invalid brace region boundaries are contradictory or ambiguous. F4 medium: noext true does not make `?(` or `*(` extglobs literal. F5 low: globstar false boundary is off by one, with 1001 non-adjacent globstars true and 1002 false at maxGlobstarRecursion 1000."
+      "evidence": "The minimatch 11.0.18 choice, normalizer, literal unsupported syntax, brace normalization rules, and hard caps are grounded and resolve round 4 issues including brace-expansion truncation, long-literal path cap, brace ambiguity, extglob escaping, and pattern boundary checks in probes. Round 5 F1 high remains: maxGlobstarRecursion 1000 boundary is incompatible with the 1024-character pattern cap because the pinned `**/a/` shape at 1000/1001 globstars is 5004/5009 chars and returns false from the pattern cap, so required true assertions at 1000/1001 are unreachable through public matching; max accepted pinned depth is 204 at 1024 chars and 205 is 1029. F2 medium remains: plan line 44 has createUiGlobMatcher return matcher.match directly while matchesUiGlob owns the 4096 path guard, so precompiled scan matchers can bypass the promised over-4096 no-match behavior."
     },
     {
       "id": "glossary-adr-writes",
       "status": "pass",
-      "evidence": "No glossary term is needed. Draft ADR 0028 and the ADR 0027 status-line change were prepared with partial-supersession convention, then reverted before this blocked record because plan challenge round 4 did not pass. ADR 0027 remains Status: accepted, no docs/adr/0028 file is left, and no accepted ADR body changed. ADR partial supersession will apply once the plan passes."
+      "evidence": "No glossary term is needed. Draft ADR 0028 and ADR 0027 status-line change were prepared with partial-supersession convention, then reverted before this blocked record because plan challenge round 5 did not pass. ADR 0027 remains Status: accepted, no docs/adr/0028 file remains, and no accepted ADR body changed. ADR partial supersession applies once the plan passes."
     }
   ],
   "findings": [
     {
       "id": "F1",
       "severity": "high",
-      "summary": "Allowed 64-variant brace patterns near the 65536 length cap exceed brace-expansion 5.1.6 EXPANSION_MAX_LENGTH 4,000,000 and drop variants. `{a,b}` repeated 6 plus 65500 stars constructs 61 variants, omits bbbbba/bbbbab/bbbbbb, takes about 400-529ms, and retains 251-472MB heap. Add a deterministic total expansion-length cap below 4M, document it, and test all 64 variants and over-cap behavior.",
-      "evidence": "Round 4 report docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-4.report.json F1; plan lines 29-35,64,70,72,87-88,131-138,147; draft ADR 0028 lines 17-19,24-26.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:29-35,64,70,72,87-88,131-138,147"
+      "summary": "The 1024-character pattern cap makes the 1000/1001 globstar true assertions infeasible because pinned `**/a/` repeated patterns at 1000, 1001, and 1002 are 5004, 5009, and 5014 characters and all return false from the pattern cap. Max accepted pinned depth under cap is 204 at 1024 characters; 205 is 1029. Reconcile the recursion boundary with the pattern cap by pinning reachable boundary tests and option assertion or separating raw Minimatch tests, and update plan, ADR, risks, acceptance, and spec wording.",
+      "evidence": "Round 5 report docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-5.report.json F1 high; plan lines 31,35,44,46,75,89,92,122,140,148; draft ADR 0028 lines 19,26.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:31,35,44,46,75,89,92,122,140,148"
     },
     {
       "id": "F2",
-      "severity": "high",
-      "summary": "Valid long literal-run patterns still stall matchesUiGlob because testLinear is quadratic and there is no path or matching work bound. `*` + 32700 `a` + `*b` took 3.7s on a 32701-char path and 7.4s on a 65401-char path. Add a deterministic matching or path-length cap, test long literal runs and near-limit paths, and correct bounded/millisecond claims.",
-      "evidence": "Round 4 F2; plan lines 22,35,64,76,81,87-89,135,137-138; draft ADR 0028 lines 24,26.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:22,35,64,76,81,87-89,135,137-138"
-    },
-    {
-      "id": "F3",
       "severity": "medium",
-      "summary": "Brace alternative character rules are contradictory about ASCII/non-control literals, and nested or unmatched brace region boundaries are underspecified. Define one alternative-character rule and one linear balanced-region algorithm with exact outputs and tests.",
-      "evidence": "Round 4 F3; plan lines 30-33,55-61,70; draft ADR 0028 line 17.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:30-33,55-61,70"
-    },
-    {
-      "id": "F4",
-      "severity": "medium",
-      "summary": "noext true does not make `?(` or `*(` extglob-like forms literal; they act as wildcard plus literal parens. Either escape those forms or document precise wildcard-plus-literal behavior and test all five prefixes.",
-      "evidence": "Round 4 F4; plan lines 34,46,64,71,135-138,146; draft ADR 0028 lines 18,25.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:34,46,64,71,135-138,146"
-    },
-    {
-      "id": "F5",
-      "severity": "low",
-      "summary": "Globstar recursion false boundary is off by one: at maxGlobstarRecursion 1000, 1001 non-adjacent globstars match true and 1002 return false. State the exact boundary and pin 1000/1001/1002 assertions.",
-      "evidence": "Round 4 F5; plan lines 35,72,87,137,147; draft ADR 0028 lines 19,26.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:35,72,87,137,147"
+      "summary": "Path length guard is placed only in matchesUiGlob while createUiGlobMatcher returns matcher.match directly and auditUi precompiled matcher calls bypass matchesUiGlob. A scan candidate path longer than 4096 would not return deterministic no-match as promised. Put the path check inside the returned matcher function or shared wrapper, name the single guard location, and add scan-path guard tests or source assertions.",
+      "evidence": "Round 5 F2 medium; plan lines 29,32,44,62,73,139,140.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:29,32,44,62,73,139,140"
     }
   ],
   "assumptions": [
     {
-      "text": "The human authorized the stricter cap route and one extra fresh plan challenge round 4. Round 4 failed with five findings, so implementation did not start and no additional challenge round was run without human authorization.",
+      "text": "The human authorized the smaller hard caps route and fresh plan challenge round 5. Round 5 returned revise with two findings, so implementation did not start and no farther challenge round ran without human authorization.",
       "impact": "high",
-      "validation": "Human decides whether to authorize another plan revision/check after addressing F1-F5, or choose a different matcher route."
+      "validation": "Human decides whether to authorize another plan check after fixing F1 and F2, or choose a different glob matcher route."
     },
     {
       "text": "Plan challenges were static read-only checks. pnpm install, targeted tests, bundle rebuild, full checks, self-audit, fixture dry runs, and calibration remain unrun.",
@@ -92,11 +71,11 @@
     }
   ],
   "openQuestions": [
-    "How should ticket #72 address round 4 findings F1-F5: add a total brace-expansion length cap below 4M, a matching/path-length work cap, one exact linear brace normalization algorithm and literal extglob rule, and exact globstar boundary, then authorize another fresh plan check, or change the glob matcher approach?"
+    "How should ticket #72 reconcile the globstar boundary with the 1024-character pattern cap and place the 4096-character path guard inside shared precompiled matchers: authorize another fresh plan check after those two fixes, or adjust the caps/approach?"
   ],
   "uncertainty": {
     "level": "high",
-    "basis": "Basis: fresh-context human-authorized plan challenge round 4 on docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md returned partial/revise at confidence 64 with F1 high, F2 high, F3 medium, F4 medium, F5 low, 0 missing audits, and humanReview required. Rounds 1 through 3 had previously returned revise at confidence 74, 76, and 70. Round 4 verified prior trigger resolution, picomatch size correction, ADR partial supersession mechanics, slices, planning lenses, and R11-2 through R11-5 preservation, but found brace-expansion total-length truncation, quadratic matching on long literal runs, ambiguous brace region rules, extglob literal wording inaccuracy, and an off-by-one globstar boundary. Missing audits: 0 for the plan checklist; all implementation verification, calibration, and fuzzing remain unrun. What would raise confidence: explicit deterministic caps and algorithm definitions for F1-F5, fresh-process regressions with time and memory bounds, corrected plan/ADR wording, then a human-authorized fresh plan check, spec revision and check, and full implementation verification.",
+    "basis": "Basis: fresh-context human-authorized plan challenge round 5 on docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md returned partial/revise at confidence 73 with F1 high, F2 medium, 0 missing audits, and humanReview required. Rounds 1 through 4 previously returned revise at confidence 74, 76, 70, and 64. Round 5 verified most hard cap and normalization behaviors including 1024/1025 pattern, 64/128 alternatives, 65536 product, 2048 normalized, 4096 path, 1026/1043 cases, literal syntax, Unicode braces, and bounded matching, but found the 1000/1001 globstar boundary unreachable under the pattern cap and scan path guard placement contradictory. Missing audits: 0 for plan checklist; implementation, install, bundle, isolated execution, full checks, self-audit, fixture dry runs, calibration, and fuzzing remain unrun. What would raise confidence: fix F1 and F2 with coherent plan/ADR/tests, run a fresh plan check, then revise/pass review-2 spec and implement with full verification.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -110,8 +89,8 @@
   "metrics": {
     "plan.slices": 5,
     "plan.questions": 1,
-    "plan.rounds": 4,
-    "plan.confidence": 64,
+    "plan.rounds": 5,
+    "plan.confidence": 73,
     "plan.audits_missing": 0,
     "plan.glossary_terms": 0,
     "plan.adrs_written": 0
