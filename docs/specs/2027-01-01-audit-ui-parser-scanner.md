@@ -1,6 +1,6 @@
 ---
 title: Parser-backed scanner for audit-ui
-status: draft
+status: active
 date: 2027-01-01
 Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-4.md
 ---

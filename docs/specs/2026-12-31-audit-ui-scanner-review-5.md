@@ -1,6 +1,6 @@
 ---
 title: Bounded scanner review round 9 fixes for audit-ui
-status: draft
+status: abandoned
 date: 2026-12-31
 Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-4.md
 ---
