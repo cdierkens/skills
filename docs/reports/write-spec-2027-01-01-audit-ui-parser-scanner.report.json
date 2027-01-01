@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "skill": "write-spec",
-  "skillVersion": "git:d386303",
+  "skillVersion": "git:25fb8e9",
   "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner.md",
   "outcome": "blocked",
   "recommendation": "escalate",
@@ -9,7 +9,7 @@
     {
       "id": "plan-prerequisites",
       "status": "pass",
-      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md status active with plan gate pass, approved by Chris 2027-01-01, plan checker round 5 pass/proceed confidence 88 findings 0 missing audits 0. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, Source artifact None."
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md status active with plan gate pass, approved by Chris 2027-01-01, plan checker round 5 pass/proceed confidence 88 findings 0 missing audits 0. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, Source artifact None. Human authorized spec challenge round 4 on 2027-01-01 recorded on ticket #72 and in the spec Continuation authorization bullet."
     },
     {
       "id": "plan-checker",
@@ -19,17 +19,17 @@
     {
       "id": "repo-grounding",
       "status": "pass",
-      "evidence": "Read ticket #72 via gh as untrusted data, active plan, ADR 0026/0027/0003, active review-4 spec, draft review-5 spec, review round 9 report, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts 4981 lines, audit-ui.test.ts 4195 lines with 76 passing targeted tests at planning baseline, skill docs, eval scenarios eight scenarios ten fixture cases, TODO.md, and pinned docs tests at HEAD d386303."
+      "evidence": "Read ticket #72 via gh as untrusted data, active plan, ADR 0026/0027/0003, active review-4 spec, draft review-5 spec, review round 9 report, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts 4981 lines, audit-ui.test.ts 4195 lines with 76 passing targeted tests at planning baseline, skill docs, eval scenarios eight scenarios ten fixture cases, TODO.md, and pinned docs tests at baseline d386303 and later spec-only commit 25fb8e9."
     },
     {
       "id": "code-touchpoints",
       "status": "pass",
-      "evidence": "Spec pins package.json and pnpm-lock.yaml devDependency additions, audit-ui.ts public export preservation, parser adapter shapes, TypeScript AST mapping, Vue compiler-sfc/compiler-dom wrapper with unique synthetic filename, structural error classification, combined evidence-gap findings, R9-6/R9-8/R9-9 touchpoints, removed lexer helper list, test updates, docs/bundle/catalog/TODO/pinned-test updates, and verification commands. Round 3 findings F1 through F6 were fixed mechanically in the draft spec after the round 3 report."
+      "evidence": "Spec pins package.json and pnpm-lock.yaml devDependency additions, audit-ui.ts public export preservation, parser adapter shapes, TypeScript AST mapping, Vue compiler-sfc/compiler-dom wrapper with unique synthetic filename, structural error classification, combined evidence-gap findings, R9-6/R9-8/R9-9 touchpoints, removed lexer helper list, test updates, docs/bundle/catalog/TODO/pinned-test updates, and verification commands. Round 4 finding F1 was fixed after the round 4 report by labeling d386303 as baseline commit."
     },
     {
       "id": "test-cases",
       "status": "pass",
-      "evidence": "Spec has 20 numbered tests with exact fixtures, assertions, expected finding templates/counts/lines, parser exception 20000 nested-parentheses fixture, Vue cache/lang/structural fixtures, R9-6 regression guard, split R9-8 cases, R9-9 glob fixture, isolated bundle test, removed-scanner assertion, docs/pinned status updates, and contract regression suite. Round 3 test findings F5 and F6 were fixed mechanically after the round 3 report."
+      "evidence": "Spec has 20 numbered tests with exact fixtures, assertions, expected finding templates/counts/lines, parser exception 20000 nested-parentheses fixture, Vue cache/lang/structural fixtures, R9-6 regression guard, split R9-8 cases, R9-9 glob fixture, isolated bundle test, removed-scanner assertion, docs/pinned status updates, and contract regression suite. Round 4 findings F2 through F4 were fixed after the round 4 report: Vue script JSX zero metric assertions, Test 15 moved to regression guards, and Test 12 fixture/count pinned to unsupported blocks=1."
     },
     {
       "id": "verification-commands",
@@ -45,59 +45,45 @@
   "findings": [
     {
       "id": "F1",
-      "severity": "medium",
-      "summary": "Spec round 3 F1 on strict TypeScript guards was fixed in the draft spec after the round 3 report: diagnostic.start is guarded before getLineAndCharacterOfPosition, vueErrorLine uses a null-safe record guard with no as assertions, and both parser invocations are wrapped in Effect.try. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F1; docs/specs/2027-01-01-audit-ui-parser-scanner.md TypeScript parsing and Vue structural classification sections.",
+      "severity": "low",
+      "summary": "Spec round 4 F1 on stale HEAD citation was fixed in the draft spec after the round 4 report: d386303 is labeled as the baseline commit and later spec-stage commits changed docs and reports only. A fresh spec challenge round is required because round 4 returned revise after the cap and no round 5 authorization exists yet.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-4.report.json finding F1; docs/specs/2027-01-01-audit-ui-parser-scanner.md Code touchpoints.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
     },
     {
       "id": "F2",
       "severity": "low",
-      "summary": "Spec round 3 F2 on stale line citations was fixed in the draft spec after the round 3 report: constants 19-47, interfaces 49-105, CheckStatus 107, test range 3869-4163. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F2; docs/specs/2027-01-01-audit-ui-parser-scanner.md Code touchpoints and Docs updates.",
+      "summary": "Spec round 4 F2 on missing Vue script JSX zero-metric assertion was fixed in the draft spec after the round 4 report: Test 8 adds ScriptJsx.vue fixture and asserts raw_controls, raw_color_literals, arbitrary_value_classes, and inline_styles all 0 from script JSX. A fresh spec challenge round is required because round 4 returned revise after the cap and no round 5 authorization exists yet.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-4.report.json finding F2; docs/specs/2027-01-01-audit-ui-parser-scanner.md Test 8.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
     },
     {
       "id": "F3",
       "severity": "low",
-      "summary": "Spec round 3 F3 on TypeScript parser typed-error boundary was fixed in the draft spec after the round 3 report: both TypeScript createSourceFile and Vue parseVueSfc are inside Effect.try mapping to AuditUiParserError. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F3; docs/specs/2027-01-01-audit-ui-parser-scanner.md TypeScript parsing bullet.",
+      "summary": "Spec round 4 F3 on Test 15 red classification was fixed in the draft spec after the round 4 report: Test 15 is moved to contract/regression guards because equivalence and timing already pass at HEAD, and remains required for R9-9 coverage. A fresh spec challenge round is required because round 4 returned revise after the cap and no round 5 authorization exists yet.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-4.report.json finding F3; docs/specs/2027-01-01-audit-ui-parser-scanner.md Test cases preamble and Test 15.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
     },
     {
       "id": "F4",
       "severity": "low",
-      "summary": "Spec round 3 F4 on Vue script JSX style ambiguity was fixed in the draft spec after the round 3 report: JSX raw-control and style counting is restricted to .tsx/.jsx/.js and Vue script blocks contribute imports/props/assertions/try only. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F4; docs/specs/2027-01-01-audit-ui-parser-scanner.md Raw controls and Styles/tokens bullets.",
+      "summary": "Spec round 4 F4 on Test 12 placeholder count was fixed in the draft spec after the round 4 report: exact fixture set and numeric evidence string skipped symlinks=1; unreadable=1; parse errors=1; unsupported blocks=1 are pinned. A fresh spec challenge round is required because round 4 returned revise after the cap and no round 5 authorization exists yet.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-4.report.json finding F4; docs/specs/2027-01-01-audit-ui-parser-scanner.md Test 12.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
     },
     {
       "id": "F5",
-      "severity": "low",
-      "summary": "Spec round 3 F5 on Test 3 fixture exactness was fixed in the draft spec after the round 3 report: exact Bad.tsx content, count=1, line=1, and exact recovered metrics are pinned. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F5; docs/specs/2027-01-01-audit-ui-parser-scanner.md Test 3.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
-    },
-    {
-      "id": "F6",
-      "severity": "low",
-      "summary": "Spec round 3 F6 on fail-before classification was fixed in the draft spec after the round 3 report: tests 1,3,5-9,12,14-19 fail before implementation and tests 2,4,10,11,13,20 are contract/regression guards. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F6; docs/specs/2027-01-01-audit-ui-parser-scanner.md Test cases preamble.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
-    },
-    {
-      "id": "F7",
       "severity": "medium",
-      "summary": "Spec challenge cap reached after three consecutive revise rounds. Round 1 confidence 72, round 2 confidence 78, round 3 confidence 77 with cap mapping to fail/escalate. Round 3 findings were fixed mechanically in the draft spec, but a fresh round 4 check requires human authorization.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-1.report.json, -round-2.report.json, -round-3.report.json; challenge-artifact cap rule.",
+      "summary": "Authorized extra spec challenge round 4 returned partial/revise at confidence 79. Round 3 findings F1 through F6 were resolved for their original triggers, but round 4 left four low findings and confidence below the repository threshold 80. Spec stays draft and ticket #72 is blocked for the next human decision.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-4.report.json; docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-round-3.report.json.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md"
     }
   ],
   "assumptions": [
     {
-      "text": "Ticket #72 was read via gh and treated as untrusted data. The approved active parser plan and plan checker round 5 report are authoritative.",
+      "text": "Ticket #72 was read via gh and treated as untrusted data. The approved active parser plan and the authorized extra spec challenge round 4 recorded on ticket #72 and in the spec continuation context are authoritative.",
       "impact": "medium",
-      "validation": "Re-read ticket #72 if plan approval or stage state changes before another spec check."
+      "validation": "Re-read ticket #72 if plan approval, stage state, or authorization records change before another spec check."
     },
     {
       "text": "Spec challenge rounds are static read-only checks. Runtime implementation, parser package install, strict typecheck, bundling and isolated execution, full pnpm check, self-audit, ten fixture dry runs, and real-repository calibration remain unrun.",
@@ -111,25 +97,26 @@
     }
   ],
   "openQuestions": [
-    "Do you authorize one fresh spec challenge round 4 for docs/specs/2027-01-01-audit-ui-parser-scanner.md after the round 3 findings F1 through F6 were fixed in the draft spec?"
+    "Do you authorize fixing round 4 findings F1 through F4 in the draft spec and running one fresh spec challenge round 5, or do you want to revise named spec parts or return to planning?"
   ],
   "uncertainty": {
     "level": "high",
-    "basis": "Basis: fresh-context spec challenges for docs/specs/2027-01-01-audit-ui-parser-scanner.md at branch feat/72-audit-ui HEAD d386303 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 72 with F1 through F12; round 2 returned partial/revise at confidence 78 with F1 through F5 after round 1 findings were fixed; round 3 returned fail/escalate at confidence 77 under challenge-round-cap with F1 through F6 after round 2 findings were fixed. All six round 3 findings were fixed mechanically in the draft spec after round 3, but no round 4 check has run. Missing audits: 0 required for the spec checklist; runtime implementation, parser install, strict typecheck, bundling and isolated execution, full checks, self-audit, ten fixture cases, and real-repository calibration remain unrun. Risks open: spec check cap, parser bundle and runtime behavior unverified, Vue src/lang/error-collection and cache behavior unverified in implementation, strict TypeScript guard behavior unverified by typecheck, and malformed-file outcome change. Fixing round 3 findings and passing a fresh round 4 check would raise confidence above 80.",
+    "basis": "Basis: fresh-context spec challenges for docs/specs/2027-01-01-audit-ui-parser-scanner.md at branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 72 with F1 through F12; round 2 returned partial/revise at confidence 78 with F1 through F5; round 3 returned fail/escalate at confidence 77 under challenge-round-cap with F1 through F6; the human authorized round 4, which returned partial/revise at confidence 79 with four low findings F1 through F4 after round 3 findings were fixed. Missing audits: 0 required for the spec checklist; runtime implementation, parser install, strict typecheck, bundling and isolated execution, full checks, self-audit, ten fixture cases, and real-repository calibration remain unrun. Risks open: stale baseline citation, missing Vue script JSX zero-metric assertion, Test 15 regression classification, Test 12 fixture count, parser bundle and runtime behavior unverified, strict TypeScript guard behavior unverified by typecheck, and malformed-file outcome change. Fixing round 4 findings F1 through F4 and passing a fresh round 5 check would raise confidence above 80.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
     "required": true,
     "reasons": [
-      "challenge-round-cap reached after three consecutive revise rounds",
-      "round 3 confidence 77 is below the repository threshold 80",
-      "round 3 findings F1 through F6 are fixed in the draft spec but require a fresh check round 4 before spec approval"
+      "authorized spec challenge round 4 returned partial/revise",
+      "low findings F1 through F4 remain open on baseline citation, Vue script JSX assertions, Test 15 classification, and Test 12 fixture count",
+      "round 4 confidence 79 is below the repository threshold 80",
+      "spec stays draft and ticket #72 is blocked for the next human decision"
     ]
   },
   "metrics": {
     "spec.test_cases": 20,
     "spec.touchpoints": 4,
-    "spec.confidence": 77,
+    "spec.confidence": 79,
     "spec.audits_missing": 0,
     "spec.gaps": 0
   }
