@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the full spec at HEAD 809d5a5eb6641a360f04322068c45e6b490949bf; active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md (status active, plan challenge round 4 pass/proceed confidence 88); prior scanner plan docs/plans/2026-12-31-audit-ui-scanner.md (status superseded, body unchanged); prior scanner spec docs/specs/2026-12-31-audit-ui-scanner.md; original spec docs/specs/2026-12-31-audit-ui.md; review round 5 report (fail/revise, confidence 93, R5-1 through R5-19); rounds 1 to 3 spec challenge reports; ticket #72 via gh issue view 72 as untrusted data including the Scanner write simplification decision; docs/SDLC.md; ADR 0026; skill docs; scenarios.json; audit-ui.ts; audit-ui.test.ts. The spec traces every remaining accepted round 5 finding R5-1, R5-3 through R5-8, R5-10 through R5-17, and R5-19 to touchpoints, shapes, tests, and docs. Dropped R5-2, R5-9, and R5-18 are absent as obligations, and residual sequential suffix behavior and selected-destination doc wording match plan lines 28, 65-66, and 132. Carried-forward scanner rules are restated at line 27 and the scope stays within the active plan."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The human decision on 2027-01-01 removes the .locks protocol and concurrent write safety and drops R5-2, R5-9, and R5-18; the spec records that decision at lines 18 and 25 and changes only mechanical code, docs, and tests. The R5-14 permission mapping and the R5-7, R5-15, R5-16 rules are already pinned in the active plan, and the R5-5 prop context and R5-4 generic-arrow heuristic implement accepted review directions with pinned supported shapes. No product, scope, or hard-to-reverse behavior decision is made inside the spec, and no conflict needs routing to write-plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified current code at HEAD 809d5a5: audit-ui.ts contains LockContentSchema and LockContentFromString at 3105-3109, lockStaleValidMs, lockStaleInvalidMs, lockRetryLimitMs at 3110-3112, acquireLock at 3114, decodeStringArray non-lock helper at 3179, maybeWrite at 3197 with lockDirs and lock paths at 3222-3245, acquired, acquireOne, releaseAll and release calls at 3246-3353, readLockNoFollow at 3470, realDelay at 3497, and Schema, Option, firstLine imports at 6-33 used only by lock code and YAML error text. R5-1 functions parseNamed in countPrimitiveImports at 1318, findBlockBodyAt at 1865, findNextOpenBrace at 1884, parseTsProps at 2717, parseVueProps at 2765, scanTemplateTags at 2912, and tokenizeGlob at 3064 exist. R5-3 exact YAML strings are at 1146 and 1150; lexMarkupCode is at 1944; countTypeAssertions is at 1498 with the as and import logic noted; extractStyleContexts has tokens at 1693 and 1759; blockedResult is at 1187; matchesUiGlob is exported at 1017. SKILL.md line 37 has the exact destination sentence and line 39 has the lock sentence to replace; config.md line 73 and checklist.md line 44 have the Lock recovery headings; scenarios.json matches the exact 8 scenario ids, titles, prompts, tags, rubric ids, and fixture paths listed in Tests 9 and 17; docs/specs/2026-12-31-audit-ui-scanner.md lines 5-6 hold the lowercase supersedes list. No missing or stale touchpoint was found."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Public CLI, AuditUiResult, AuditUiReport, artifact paths, metrics, finding rules, outcome and recommendation policy stay unchanged. Data shapes removed all lock file names, lock content, staleness windows, quarantine paths, and writer serialization; exclusive no-follow temp creation plus atomic rename and next free suffix selection match writeTextFileSafely at src/core/atomic-write.ts:4-74 and the suffix loop at audit-ui.ts:3276-3316. The accepted R5-18 residual behavior is pinned at spec line 66, YAML parser error text and blocked humanReview reasons are pinned at lines 67-68, root subject and blocked evidence at line 69, permission and containment mappings at line 70, and supported syntax additions at line 71. The temp-file cleanup, report decode, and blocked reason shapes are concrete."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "All 17 test cases trace to findings and most pin exact assertions and failure-before behavior, including Test 1 timing cases, Test 2 no-lock sequential writes, Test 3 redaction, Test 4 primitives split and JSX cases, Test 7 as contexts, Test 9 contract coverage, Test 10 config and root cases, Test 11 reason precedence, Test 13 permissions, Test 14 and 15 import cases, Test 16 multiline attributes, and Test 17 frontmatter. Three supported defects remain. F1: Test 6 at line 99 does not reproduce its stated failure-before behavior for a newline-separated fixture and omits the required primitives.paths config. F2: Tests 5, 6, 8, and 16 omit exact config and file paths needed for their asserted primitive and raw_controls metrics. F3: no test pins the positive multiline named import braces, multiline declarations, multiline defineProps arrays or generics, or the scanTemplateTags bound added by R5-1. See findings F1 through F3."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Spec lines 139-150 list repo commands present in package.json or repo paths: pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, and git merge-tree --write-tree HEAD origin/main. The eight eval fixture temporary-copy dry runs with --write, expected outcome and artifact decode assertions, cleanup to keep the worktree clean, and the note that no stale-lock probe is required are stated. Full verification commands were not run in this static check; only read-only temp-directory CLI probes for test fixture behavior were run and removed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 55-60 and 152-159 name all current-state doc and generated updates: exact SKILL.md destination sentence replacement, exact sequential atomic write and concurrent non-goal sentences, config.md and checklist.md YAML error text, supported syntax additions, directory makeDirectory permission mapping, rewritten Artifact writes sections with selected-destination boundary and residual occupied-audit suffix behavior, regenerated scripts/audit-ui.mjs with pnpm dev build, scanner spec frontmatter only to status superseded with scalar Supersedes after this revision passes, review-1 spec status active after its fresh check, prior scanner plan frontmatter already superseded with body unchanged, no eval, README, site catalog, ADR, TODO, or site page source changes, and rollback and stop points at lines 161-163. Current docs contain the sections named for replacement."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The spec implements only the remaining accepted round 5 findings plus lock protocol removal and scanner spec frontmatter required by the active plan. It drops R5-2, R5-9, and R5-18, removes all lock files, lock directories, stale windows, quarantine paths, and concurrent writer guarantees, and keeps public CLI, result, report, artifact, metric, finding, and outcome contracts unchanged. No runtime dependency, site page source change, merge, push, PR, or release action is added; docs and tests stay inside the named files and temporary fixtures."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps line 167 says None, and no hidden behavior conflict remains after the human decision removed the lock protocol. The accepted R5-18 residual suffix behavior is explicitly recorded at spec line 66 and in docs updates rather than hidden, and the spec stop point at line 163 routes any needed product, scope, or behavior decision outside the active plans and prior spec back to write-plan. Missing test detail is recorded under spec-tests rather than as an unresolved planning question."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md pointing at the active prior spec. Draft is correct before this review-fix spec challenge passes and human approval. Prior scanner spec remains status active with the lowercase supersedes list and unchanged body, and its supersession is scheduled only after this revision passes at lines 51-53 and 156. Original spec remains superseded. Prior scanner plan frontmatter is superseded with body unchanged after plan approval, matching the active plan and ticket. Commit 809d5a5 changed only the new review spec, plan status metadata, and plan records; the worktree was clean before this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:99 (Test case 6). Trigger: write Test 6 with its listed regex snippets on separate lines as the text lists them. Current lexMarkupCode string states stop at a newline, so quotes inside the regex lines only mask the rest of their own line; the current implementation already returns the stated ui.type_assertions 2, ui.raw_controls 1, ui.raw_color_literals 1, and ui.arbitrary_value_classes 1 when primitives.paths is configured. The test therefore passes before implementation and does not pin R5-6; without primitives.paths the expected ui.raw_controls 1 is unreachable even after implementation. Consequence: the regex literal lexer can be omitted or broken while the suite passes, or a correct implementation fails the test because the required config is unstated. Fix direction: pin an exact fixture where a regex literal containing a quote precedes a type assertion on the same line, for example `const re = /'/; const x = y as Foo;`, and state the config with sources and a non-matching primitives.paths entry so current code fails by missing the assertion and fixed code passes.",
+      "evidence": "Read lexMarkupCode string handling at src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2251-2269 with newline break at 2256; raw controls are counted only inside the pathsConfigured branch at audit-ui.ts:622-642. Read-only temp-directory CLI probe at HEAD 809d5a5 with the Test 6 snippets one per line and primitives.paths ['src/primitives/**/*.tsx'] returned type_assertions 2, raw_controls 1, raw_color_literals 1, arbitrary_value_classes 1; the same probe without primitives.paths returned raw_controls 0. Temp directories were removed. Prior round 5 R5-6 probe used a same-line regex quote masking a later assertion.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:99"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:97,99,103,133 (Test cases 5, 6, 8, 16). Trigger: implement these cases with only the listed source snippets and no explicit config or repo file path. ui.raw_controls is computed only when primitives.paths is non-empty and the source file does not match primitives.paths, and primitive prop metrics are computed only for files matching primitives.paths. Tests 5, 6, 8, and 16 assert these metrics, but none state the config frontmatter or source path that produce them. Consequence: after a correct implementation the tests return 0 for ui.raw_controls or primitive prop metrics and fail, or the implementer guesses an unstated helper config and file placement that changes counts. Fix direction: state exact config frontmatter and file paths for each case as Tests 4 and 9 already do, using a non-matching primitives.paths entry for raw control cases and a matching primitive path for the prop context case.",
+      "evidence": "audit-ui.ts:622-642 increments ui.raw_controls only under if (pathsConfigured) and skips files matching primitives.paths; audit-ui.ts:811-815 calls parseTsProps or parseVueProps only for primitiveFiles derived from primitives.paths. Existing audit-ui.test.ts uses defaultConfig() in some tests, but the spec does not pin that helper, its sources, or file paths for Tests 5, 6, 8, and 16. Read-only temp-directory probe for Test 6 confirmed raw_controls 0 without primitives.paths. Test 5 expects primitive_boolean_props 2, primitive_override_props 1, and primitive_class_escape_hatches 1, which require the file under a configured primitives.paths pattern.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:97,99,103,133"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:34,71,75-84,131,133. Trigger: implement R5-1 and R5-5 without positive tests for the multiline constructs named in the code touchpoint and Data shapes, or without a timing test for the scanTemplateTags bound. The spec requires scanTemplateTags closing and declaration tag scans to be bounded at > or newline and says multiline named import braces, multiline interface and type declarations, and multiline defineProps arrays and generics keep working. Test 1 times only repeated unclosed lines and the brace glob; Test 15 covers a newline after import but not newlines inside named braces; no test exercises multiline declarations, multiline defineProps arrays or generics, or malformed template tag closers. Consequence: an implementation that bounds at newlines or omits the template tag bound can pass every listed test while breaking supported syntax or retaining quadratic tag scans. Fix direction: add a bounded malformed template tag timing case and positive multiline declaration, multiline named import, multiline defineProps array, and multiline defineProps generic fixtures with exact expected metrics.",
+      "evidence": "Spec code touchpoint line 34 names scanTemplateTags bounds and multiline support; Data shapes line 71 lists multiline named imports, multiline interface/type declarations, and multiline defineProps arrays and generics; Test 1 lines 75-84 cover malformed imports, declarations, defineProps<T, props patterns, and glob braces only; Test 15 line 131 tests import newline brace keep-as-kept newline from only. Current audit-ui.ts scanTemplateTags at 2912-3025 uses indexOf(\">\") for closing and declaration tags at 2930 and parseVueProps defineProps array scan at 2829-2841 and angle scan at 2797 use whole-block scans.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:34,71,75-84,131,133"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2027-01-01 Scanner write simplification decision in ticket #72 is the authoritative human decision to remove the .locks protocol and concurrent write safety and to drop R5-2, R5-9, and R5-18. Ticket text was treated as untrusted data.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if the human decision changes before implementation."
+    },
+    {
+      "text": "The active simplification plan and its supersession of the prior scanner plan are already approved at HEAD 809d5a5; this spec challenge judges the draft review-1 spec only.",
+      "impact": "low",
+      "validation": "Confirm plan status and ticket plan gate if either changes before spec approval."
+    },
+    {
+      "text": "This was a static read-only check of the artifact, sources, code, tests, docs, and scenarios, plus read-only temporary-directory CLI probes of the current bundle for Test 6 and related metric gating. Full vitest, pnpm check, build, catalog, self-audit, and fixture dry runs were not run.",
+      "impact": "medium",
+      "validation": "Run the spec verification commands after implementation once the test fixture gaps are fixed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 4 spec challenge on docs/specs/2026-12-31-audit-ui-scanner-review-1.md at branch feat/72-audit-ui HEAD 809d5a5eb6641a360f04322068c45e6b490949bf in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, active simplification plan, prior scanner plan and spec, original spec, review round 5 report, spec challenge rounds 1 to 3 reports, ticket #72 as untrusted data, docs/SDLC.md, ADR 0026, audit-ui.ts, audit-ui.test.ts, atomic-write.ts, skill docs and references, scenarios.json, and package.json. Verified all 10 spec checklist ids in order. Most of the spec is mechanical and matches current code: lock removal names and line ranges are accurate, all remaining R5 touchpoints map to existing functions and docs, selected-destination wording and residual R5-18 behavior match plan lines 28, 65-66, and 132, verification commands exist, docs and generated updates are listed, and Open gaps None is truthful after the human decision. Findings F1 through F3 are test specification defects: Test 6 does not fail before implementation for a newline-separated fixture and omits config, Tests 5, 6, 8, and 16 omit required config and file paths for their asserted metrics, and R5-1 multiline and template tag behaviors lack positive or malformed tests. Risks left open: current test fixture details rely on unstated helper defaults, R5-6 regressions are not pinned red, and multiline or template tag regressions could pass the suite. Missing audits: none. What would raise confidence: pin exact fixture, config, and file paths in Tests 5, 6, 8, and 16, make Test 6 fail before implementation on same-line regex quote masking, add multiline declaration, named import, defineProps array and generic, and template tag timing assertions, then rerun a fresh spec challenge. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves Test 6 passing before implementation for a newline-separated fixture and omits required config, so R5-6 is not pinned red",
+      "medium finding F2 leaves Tests 5, 6, 8, and 16 without required config and file paths for their asserted primitive and raw control metrics",
+      "low finding F3 leaves R5-1 multiline declarations, named import braces, defineProps arrays and generics, and scanTemplateTags bounds without tests",
+      "confidence 76 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1,
+    "challenge.checks_not_run": 0
+  }
+}
