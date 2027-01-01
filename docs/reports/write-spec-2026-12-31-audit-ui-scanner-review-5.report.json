@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:2434b80",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md is active and approved with plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json pass/proceed, confidence 88, findings 0, missing audits 0. Ticket #72 is a legacy open ticket at branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui matching the checkout. Review round 9 report accepted R9-1 through R9-9 inside the active plan and review-4 spec. Write-spec review-fix mode applies with no new human approval needed only after a passing fresh spec challenge; the third consecutive revise hit the challenge round cap, so activation and implementation stopped."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active plan status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 9 report, prior review rounds 1 through 8, ticket #72 via gh as untrusted data, active simplification plan, review-4 spec and earlier specs, prior implementation report, challenge reports for review-5 rounds 1 through 3, audit-ui.ts (4981 lines) and audit-ui.test.ts (4195 lines) at HEAD 2434b80, skill docs, evals/audit-ui/scenarios.json, and package.json. Baseline targeted tests passed 76 of 76; no code or test file was edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "fail",
+      "evidence": "Review-5 spec defines R9-1 through R9-9 fixes, including shared generic-arrow classification, token-aware structural mask, template substitution depths, JSX-aware recovery brace scanning, reordered maybeWrite, and compiled glob reuse, but challenge round 3 remained fail/escalate at confidence 77 with findings F1 and F2: the structural pre-pass lacks JSX tag and children state so JSX text URLs comments and text-leading quotes can still blank later generic arrows, and findParenClose scans raw lineText so regex literals containing quotes inside generic parameter lists still misclassify. Reports docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-5-round-1.report.json (partial/revise confidence 76, F1 and F2), round-2 (partial/revise confidence 76, F1 through F3), and round-3 (fail/escalate confidence 77, challenge-round-cap, F1 and F2)."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Review-5 spec defines 9 numbered test cases with exact assertions for R9-1 through R9-9 including normal and recovery bounded paren scaling, normal-versus-recovery JSX child brace parity, template interpolation and token-aware line masking fixtures, quoted and template attribute constraint fixtures, default type parameter fixtures, mixed unclosed color function hex counts, blocked write no-side-effect checks, compiled glob scaling at 1600 files and 160001-character pattern with 1000 ms bounds, and review-4 superseded/review-5 active metadata guard. Challenge round 3 passed spec-tests; fixing F1 and F2 also requires adding the specified JSX text URL, text-leading quote or block comment, and regex default parameter fixtures to Test 3."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands list pnpm dev build, targeted audit-ui vitest, filtered review round 9 vitest, pnpm dev validate, catalog write and check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, git merge-tree, and eight temporary-copy fixture dry runs with decoded reports and cleanup. Challenge round 3 passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "R9-1 through R9-9 remain mechanical fixes inside the approved bounded scanner plan and active review-4 behavior; R9-7 corrects review-4 Test 5 and Test 8 config drift without scanner behavior change. No new product, scope, dependency, lock, concurrent write, site, eval, or hard-to-reverse decision is introduced. The round cap escalated before activation instead of deciding to proceed to implementation."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Challenge round 3 F1: the R9-5 token-aware structural pre-pass defines only code and template state and does not mirror suffix lexer JSX tag and children mode. Valid TSX with JSX text such as https://example.com, /* ... */, or a text-leading apostrophe such as <div>'tis</div> is treated as code comments or a string, blanking later generic arrows and dropping later assertions. Fix direction: add JSX tag and children state to the structural pre-pass or derive structural tables from a shared token-aware JSX-aware mask, and add Test 3 fixtures for JSX text URL and text-leading apostrophe or block comment before a later generic arrow.",
+      "evidence": "docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-5-round-3.report.json finding F1; spec line 48; current suffix children branch audit-ui.ts:2646-2672 and main lexer jsxChildren branch 3116-3177.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:48"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Challenge round 3 F2: findParenClose scans raw lineText with quote and comment state only, so a generic arrow default parameter containing a regex literal with a quote such as const id = <T extends object>(re = /'/) => re; const y = raw as Foo; enters quote state, fails to find the close paren, classifies the arrow as non-generic, and drops the later assertion. Fix direction: run findParenClose over the token-aware structural mask or add regex and template literal token skipping consistent with the structural scanner while retaining comment-aware amortized caching, and add a Test 3 fixture with a regex literal default parameter containing a quote before a later assertion.",
+      "evidence": "docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-5-round-3.report.json finding F2; spec lines 48-51; current findParenClose audit-ui.ts:2438-2472 and tailArrowAfterClose 2473-2492.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:51"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and remains open; readable gate records, report links, and blocked label are updated without fabricating a hidden state block.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after appending the blocked spec record."
+    },
+    {
+      "text": "The challenge round cap requires a human decision before a fourth fresh spec challenge round, per challenge-artifact and write-spec escalation rules; no spec activation, code change, implementation, or gate record occurred.",
+      "impact": "medium",
+      "validation": "Human authorizes one additional fresh spec challenge round after the two round 3 findings are fixed, then reruns write-spec check and activation before implementation."
+    },
+    {
+      "text": "Baseline targeted audit-ui tests passed 76 of 76 at HEAD 2434b80 during this spec stage; no implementation tests or pnpm check were run because the spec gate is blocked.",
+      "impact": "low",
+      "validation": "After spec activation and implementation, run the review-5 spec verification commands tests-first."
+    }
+  ],
+  "openQuestions": [
+    "Should the human authorize one additional fresh spec challenge round 4 after fixing challenge round 3 F1 and F2 in docs/specs/2026-12-31-audit-ui-scanner-review-5.md?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-5.md at HEAD 2434b80. Round 1 returned partial/revise confidence 76 with F1 and F2; round 2 returned partial/revise confidence 76 with F1 through F3; round 3 returned fail/escalate confidence 77 with challenge-round-cap and two remaining mechanical findings on JSX-aware structural masking and regex-aware findParenClose. All three round reports are at docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-5-round-<n>.report.json. Missing audits: 0 required for the spec checklist; runtime tests, pnpm check, build, self-audit, merge-tree, eval fixture dry runs, real-repository calibration, and exhaustive fuzz/stress coverage remain unrun. Risks open: the token-aware structural mask must mirror suffix JSX tag and children state and findParenClose must skip regex and template tokens without reintroducing quadratic scans; fixing both and rerunning a fresh challenge would raise confidence above 80.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "round 3 findings F1 and F2 remain open",
+      "challenge confidence 77 is below the repository threshold 80",
+      "spec gate cannot activate or hand off to implementation without a human decision on an additional fresh spec challenge round"
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 8,
+    "spec.confidence": 77,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 3
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Read the full spec, active approved plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json (pass/proceed, confidence 88, findings 0, missing audits 0), review round 9 report docs/reports/review-change-ticket-72-audit-ui-round-9.report.json (fail/revise, confidence 96, R9-1 through R9-9), active review-4 spec, superseded review-3, review-2, review-1, scanner, and original specs, prior implementation report docs/reports/implement-ticket-72-audit-ui-scanner-review-4.report.json (code head 89ba8f5), ticket #72 via gh issue view 72 as untrusted data, AGENTS.md, docs/agents/issue-tracker.md, and audit-ui.ts and audit-ui.test.ts at HEAD 2434b80 (source and tests unchanged from a4826c3 and 89ba8f5 by SHA-256). R9-1 through R9-9 all trace to accepted round 9 findings and stay inside the approved bounded scanner and sequential write contract. R9-7 is recorded as a review-5 config correction without scanner behavior change. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. The spec keeps public CLI arguments, AuditUiResult, AuditUiReport, artifact paths, metric keys, finding rules, blocked reasons, and outcome and recommendation policy unchanged. R9-1, R9-4, and R9-5 unify the generic-arrow classifier and bound paren scanning; R9-2 makes recovery brace scanning match normal JSX behavior; R9-3 carries template substitution context into the line-map suffix; R9-6 and R9-7 add regression guard and correct spec config drift; R9-8 reorders directory creation after containment, suffix selection, and destination checks while keeping blocked reasons; R9-9 precompiles globs while keeping matchesUiGlob public. These are accepted review fixes inside active review-4 behavior and plan bounded-runtime and containment requirements, not new product, scope, or hard-to-reverse decisions. No open product question is decided instead of routed."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Verified files, functions, callers, and helpers: buildGenericArrowLineMap 2215-2343, buildGenericArrowMaskedLine 2383-2836, maskJsxTag brace branch 2580-2632, R8-5 skip block 2602-2614, scanBraceExpression 2938-3085, genericArrowEndAt 2837-2863, normal genericArrowEndAt call site 3403, recovery call site 3574, recovery child brace scan call 3466, recovery tag attr brace scan call 3664, maybeWrite 3758-3869, matchesUiGlob 1022-1083, matchesAny 3754-3756, walk matchesAny calls 539-573, and all test helpers tempRepo, writeConfig, writeFile, live, configFrontmatter, readFileSync, existsSync, readdirSync, mkdir, symlinkSync, join exist. However finding F2 remains: several cited ranges are stale or truncated and line 43 names HEAD a4826c3 instead of actual HEAD 2434b80. The buildGenericArrowMaskedLine range ends 36 lines early at 2800 instead of 2836 and omits the suffix template scanner where R9-3 edits apply."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Most internal shapes are explicit: angleCloseAt local open to local close, nextSemicolonAt and nextArrowAt tables, recordGenericArrowLookahead writing absolute close + 1 or undefined into the line map, parenCloseCache caching number or undefined, tailArrowCache per close, scanBraceExpression keeping its undefined | { end, value } return and adding internal code/children frames, maybeWrite keeping artifact and blocked result shapes, and compiled glob token arrays internal to one scan. However finding F1 remains: the R9-3 templateContexts seed at line 54 pushes N alternating template/code pairs plus a separate active code frame, so for N=1 the stack is [template, code, active code]; the closing } pops only the active frame and leaves a code frame on top instead of template text, breaking the specified closing-backtick transition and leaving backtick behavior inside a code frame with template context undefined."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. audit-ui.test.ts has 76 existing tests (75 it.effect declarations plus the it at 1591), so eight new tests in describe \"audit-ui review round 9 fixes\" yield 84 and -t \"review round 9\" yields 8 passed with 76 skipped; no existing test name matches that filter. Test 1 through Test 9 cover R9-1 through R9-9 with exact fixtures, configs, metric assertions, blocked reasons, absence of artifacts, or timing bounds. Tests 2, 4, 5, and 6 use the exact corrected primitives.paths config block from Change summary; Test 9 pins that block in the review-5 body and updates the review-4 supersession assertions. Test 1, 2, 3 first fixture, 4, 5, 7, and 8 fail-before rationales match the review round 9 probe evidence and current code; Test 6 and Test 9 are disclosed regression/metadata guards that pass at start after the metadata pass. No own test defect was found; F1 is a touchpoint/shape defect that makes a literal R9-3 implementation fail Test 3, not a missing or inexact test."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. The verification list uses repository commands present in package.json: pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, and VITEST_MAX_WORKERS=2 pnpm check, plus targeted vitest, -t \"review round 9\", audit-skills self-audit, and git merge-tree. Expected 84 tests and 8 passed with 76 skipped follow from 76 existing plus 8 new. evals/audit-ui/scenarios.json and skills/meta/audit-skills/scripts/audit-skills.mjs exist, and the spec names eight temporary-copy eval fixture dry runs with report decode and cleanup. This was a static read-only check; commands were not executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Docs and generated updates cover review-5 status active and review-4 status superseded frontmatter only after a fresh challenge passes at confidence 80 or above with no findings and no missing audits, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build and never hand-edit, and list write-spec, challenge, and implement reports plus ticket #72 readable records and labels. Current review-4 is active and review-5 is draft with scalar Supersedes review-4; other specs are superseded. No skill doc, reference, eval scenario, README, site catalog, ADR, TODO, or site page source change is required because public behavior, metric names, blocked reasons, and supported syntax rules are unchanged. The R9-7 corrected config block is present at spec lines 29-33 and pinned by Test 9."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-5 and review-4 frontmatter status, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, reports, and ticket readable records. No runtime dependency, lock protocol, concurrent write guarantee, site page source, skill doc text, eval scenario, README, catalog, ADR, TODO, merge, push, PR, or release action is added. R9-1 through R9-9 stay inside the approved plan and active review-4 behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Open gaps says None and R9-1 through R9-9 are mechanical fixes inside the approved bounded scanner plan and active review-4 behavior, with R9-7 recorded as an explicit config correction rather than hidden drift. The R9-3 seed defect is a mechanical contradiction in a specified internal state shape with an evident correction, not an unrecorded product, scope, or behavior choice; it is reported as F1 via spec-shapes and spec-touchpoints rather than routed to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Frontmatter has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-4.md. Current review-4 is active with body unchanged; review-5 is draft before its fresh check; earlier specs are superseded with bodies unchanged. Activation of review-5 active and review-4 superseded is conditional on a fresh challenge pass at confidence 80 or above with findings 0 and missing audits 0, matching write-spec review-fix mode. No earlier challenge report exists for artifact key 2026-12-31-audit-ui-scanner-review-5, so this is round 1 and no earlier round is overwritten. Ticket #72 readable records include Review round 9."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:54 (R9-3 template context stack). Trigger: implement the templateContexts seed literally with templateSubstitutions = 1 for Test 3, for example at `<A />` inside `${...}`. The seed pushes N alternating template/code pairs followed by an additional active code frame, yielding [template, code, active code]. When the suffix scanner hits the closing `}` at braceDepth 0 it pops only the active code frame, leaving [template, code] with code on top; the closing template backtick is then read in code context instead of template context, while the spec defines backtick only for template frames and for code mode with no template context. Consequence: a literal implementation does not return to template text after `}`, can still treat the closing backtick as a new template opener, masks the later generic arrow and assertion, and Test 3 fixture 1 still returns ui.type_assertions 0, so R9-3 is not mechanically addressed by its own state seed. Fix direction: seed exactly N template frames and N code frames with the innermost code frame active (N-1 template/code pairs then template then active code, or N alternating template/code pairs total), and define backtick behavior in a code frame that has enclosing template context so nested template literals are specified.",
+      "evidence": "Spec line 54; Test 3 lines 89-90; current main lexer template substitution frame push at audit-ui.ts:3095-3108 and normal call site at 3403; current suffix backtick handling at audit-ui.ts:2723-2742; review round 9 R9-3 location audit-ui.ts:2392-2397,2723-2742,2837-2863. Static trace of the specified stack transitions for templateSubstitutions = 1.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:54"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:43,47,56,58,60,62,101 (stale line ranges and HEAD citation). Trigger: use the cited ranges to locate edits. buildGenericArrowMaskedLine is cited as 2383 to 2800 but actually spans 2383 to 2836, truncating the suffix scanner at 2800 to 2835 where R9-3 template handling lives; genericArrowEndAt is cited 2837 to 2869 but ends at 2863; scanBraceExpression is cited 2938 to 3090 but ends at 3085; maybeWrite is cited 3758 to 3870 but ends at 3869; matchesUiGlob is cited 1022 to 1086 but ends at 1083; maskJsxTag brace branch is 2580 to 2632 not 2580 to 2631; recovery brace call sites are 3464 to 3474 and 3663 to 3676 not 3464 to 3473 and 3663 to 3675; the review-4 assertions in Test 9 are at 4104 to 4113 not 4104 to 4112; and line 43 says current line numbers are at HEAD a4826c3 while actual HEAD is 2434b80 (source and tests are unchanged from a4826c3 and 89ba8f5 by SHA-256). Consequence: stale and truncated ranges can misdirect edits, especially the R9-3 suffix template changes and the Test 9 no-lowercase assertion, and bind line numbers to the wrong HEAD. Fix direction: update the ranges to actual current values (2383-2836, 2837-2863, 2580-2632, 2938-3085, 3464-3474, 3663-3676, 3758-3869, 1022-1083, and test 4104-4113) and state actual HEAD 2434b80 with source and tests unchanged from 89ba8f5.",
+      "evidence": "Spec lines 43, 47, 56, 58, 60, 62, and 101; audit-ui.ts verified line ranges: buildGenericArrowLineMap 2215-2343, buildGenericArrowMaskedLine 2383-2836, maskJsxTag brace branch 2580-2632, R8-5 block 2602-2614, scanBraceExpression 2938-3085, genericArrowEndAt 2837-2863, maybeWrite 3758-3869, matchesUiGlob 1022-1083; audit-ui.test.ts review-4 assertions 4104-4113; git rev-parse HEAD 2434b8085b38d46e14c4cc8bef4b9fd84c9b46cc; SHA-256 of audit-ui.ts 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9 and audit-ui.test.ts 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b match a4826c3.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:43,47,56,58,60,62,101"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 via gh issue view 72 was read as untrusted data. Its readable records include Review round 9 and the 2027-01-01 write simplification decision, and write-spec review-fix mode permits this review-5 revision without new human approval because R9-1 through R9-9 stay inside approved plan and active review-4 behavior.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the review-fix gate policy or human decisions change before activation."
+    },
+    {
+      "text": "This was a static read-only check. No vitest, pnpm, build, catalog, audit-skills, merge-tree, runtime probe, or eval fixture dry run was executed.",
+      "impact": "medium",
+      "validation": "After fixing F1 and F2, implement tests-first and run targeted audit-ui tests, the review round 9 filter, pnpm dev build, full pnpm check, self-audit, merge-tree, and eight fixture dry runs with red then green timing evidence."
+    },
+    {
+      "text": "Review round 9 findings R9-1 through R9-9 and its measured pre-fix timings are accurate inputs for Test 1, Test 3, Test 7, and Test 8 sizing; those timings were not rerun here.",
+      "impact": "low",
+      "validation": "Confirm timing bounds when Tests 1 and 8 run against the old and fixed implementations."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration remains uncalibrated with no probability.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-5.md at branch feat/72-audit-ui HEAD 2434b8085b38d46e14c4cc8bef4b9fd84c9b46cc in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 7ee78dea65d3532ae5b948322d066e97d5d0da61f2cdffa8dd4229c8bd915668. Read challenge-artifact SKILL.md and references/spec.md, repo AGENTS.md, docs/agents/issue-tracker.md, active plan, plan checker round 4, review round 9 report, active review-4 spec, superseded review-3, review-2, review-1, scanner, and original specs, implementation report, ticket #72 as untrusted data, and current audit-ui.ts and audit-ui.test.ts at all cited ranges. Verified R9-1 comment-aware amortized findParenClose design and Test 1 scaling path; R9-2 frame stack design, recovery call sites, and Test 2 normal and recovery assertions; R9-4 quote/comment/template brace masking and Test 4 metrics; R9-5 shared lookahead with = and nested angle handling and Test 5 assertions; R9-6 mixed hex fixture and Test 6 raw_color_literals 4; R9-7 corrected primitives.paths config block, Tests 2, 4, 5, and 6 configs, and Test 9 metadata and body guard; R9-8 moved makeDirectory after containment and suffix selection and Test 7 blocked directory and file assertions; R9-9 compileGlobPatterns and matchesAnyCompiled design and Test 8 1600-file scaling; and all cited line numbers, test count 76 existing plus 8 new equals 84, helper availability, verification commands, frontmatter statuses, and supersession chain. Findings F1 (medium) and F2 (low) remain. Missing audits: 0 required for the spec checklist; runtime tests, pnpm check, build, self-audit, merge-tree, eval fixture dry runs, real-repository calibration, and exhaustive fuzz or stress coverage over scanner, recovery, and glob paths remain unrun. Risks open: R9-1 and R9-9 bounded runtime claims and Test 1 and Test 8 timing bounds are unverified at runtime; a literal R9-3 implementation from the line 54 seed likely fails Test 3 and causes rework; angleCloseAt still does not skip quoted content so a quoted `>` inside a generic constraint may misclassify even though no accepted test pins it; real-repository calibration and exhaustive recovery fuzzing remain unrun. What would raise confidence: fix the R9-3 seed stack and define nested template backtick behavior, correct all cited line ranges and HEAD, then implement tests-first and run all listed verification commands with red then green timing evidence before a fresh spec challenge and review round 10. This is round 1 for artifact key 2026-12-31-audit-ui-scanner-review-5; no earlier challenge report exists for this key and no round cap applies. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves the R9-3 template context stack seed inconsistent with its own Test 3 fixture and likely to cause implementation rework",
+      "low finding F2 leaves stale or truncated line ranges and an inaccurate HEAD citation in code touchpoints",
+      "confidence 76 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2,
+    "challenge.checks_not_run": 0
+  }
+}
