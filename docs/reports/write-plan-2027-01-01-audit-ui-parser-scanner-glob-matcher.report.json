@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "skill": "write-plan",
-  "skillVersion": "git:83df042",
+  "skillVersion": "git:7d23295",
   "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md",
   "outcome": "blocked",
   "recommendation": "escalate",
@@ -9,7 +9,7 @@
     {
       "id": "ticket-prerequisites",
       "status": "pass",
-      "evidence": "Ticket #72 is open with labels skill and stage:plan after clearing the round 4 blocker. Source artifact is None. Ticket records the minimatch 11.0.18 dependency decision, plan amendment and stricter cap authorizations, round 4 block, and the smaller hard caps authorization with fresh plan challenge round 5 and the activation/spec/implementation/verification route. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match."
+      "evidence": "Ticket #72 is open with labels skill and stage:plan after clearing the round 5 blocker. Source artifact is None. Ticket records the minimatch 11.0.18 dependency decision, plan amendment and cap authorizations, blocked records, and the round 5 fixes authorization for fresh plan challenge round 6 and the activation/spec/implementation/verification route. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match."
     },
     {
       "id": "repo-research",
@@ -19,7 +19,7 @@
     {
       "id": "frontier-resolved",
       "status": "fail",
-      "evidence": "The smaller hard caps decision settled pattern length 1024, path length 4096, normalized length 2048, brace alternatives 64, expanded chars 65536, literal unsupported syntax, and exact brace rules. Human-authorized plan challenge round 5 returned partial/revise at confidence 73 with two findings (F1 high, F2 medium), 0 missing audits, and humanReview required. Blocked per instruction instead of running more rounds."
+      "evidence": "Round 5 fixes resolved the two substantive findings: maxGlobstarRecursion 200 gives reachable boundary 200/201 true and 202 through 204 false under the 1024-character cap, with 205 length-cap rejection; path guard moved inside the matcher function returned by createUiGlobMatcher. Human-authorized plan challenge round 6 returned fail/escalate at confidence 84 mapped by the three-round plan challenge cap after rounds 4, 5, and 6 with three low findings (F1 stale HEAD citation, F2 stale round 5 stop point, F3 plan/ADR wording inconsistency on brace alternative rule and expansion location). 0 missing audits; humanReview required challenge-round-cap. Blocked per instruction instead of running more rounds."
     },
     {
       "id": "plan-structure",
@@ -28,36 +28,43 @@
     },
     {
       "id": "approach-tradeoffs",
-      "status": "fail",
-      "evidence": "The minimatch 11.0.18 choice, normalizer, literal unsupported syntax, brace normalization rules, and hard caps are grounded and resolve round 4 issues including brace-expansion truncation, long-literal path cap, brace ambiguity, extglob escaping, and pattern boundary checks in probes. Round 5 F1 high remains: maxGlobstarRecursion 1000 boundary is incompatible with the 1024-character pattern cap because the pinned `**/a/` shape at 1000/1001 globstars is 5004/5009 chars and returns false from the pattern cap, so required true assertions at 1000/1001 are unreachable through public matching; max accepted pinned depth is 204 at 1024 chars and 205 is 1029. F2 medium remains: plan line 44 has createUiGlobMatcher return matcher.match directly while matchesUiGlob owns the 4096 path guard, so precompiled scan matchers can bypass the promised over-4096 no-match behavior."
+      "status": "pass",
+      "evidence": "Round 6 probes verified the hard caps, normalization rules, literal syntax handling, Unicode brace alternatives, all five extglob prefixes, exact brace-region behavior, 1024/1025 pattern boundary, 4096 direct path boundary, 2048 normalized cap, 64/128 alternatives, 65536 product boundary, all 64 variants without truncation, 1026/1043 prompt false behavior, pinned globstar 200/201 true and 202..204 false, and shared path guard inside returned matcher. Remaining findings are low citation and wording consistency issues, no substantive approach defect."
     },
     {
       "id": "glossary-adr-writes",
       "status": "pass",
-      "evidence": "No glossary term is needed. Draft ADR 0028 and ADR 0027 status-line change were prepared with partial-supersession convention, then reverted before this blocked record because plan challenge round 5 did not pass. ADR 0027 remains Status: accepted, no docs/adr/0028 file remains, and no accepted ADR body changed. ADR partial supersession applies once the plan passes."
+      "evidence": "No glossary term needed. Draft ADR 0028 and ADR 0027 status-line change were prepared with partial-supersession convention, then reverted before this blocked record because round 6 did not pass. ADR 0027 remains Status: accepted, no docs/adr/0028 file remains, and no accepted ADR body changed. ADR partial supersession applies after a passing plan check."
     }
   ],
   "findings": [
     {
       "id": "F1",
-      "severity": "high",
-      "summary": "The 1024-character pattern cap makes the 1000/1001 globstar true assertions infeasible because pinned `**/a/` repeated patterns at 1000, 1001, and 1002 are 5004, 5009, and 5014 characters and all return false from the pattern cap. Max accepted pinned depth under cap is 204 at 1024 characters; 205 is 1029. Reconcile the recursion boundary with the pattern cap by pinning reachable boundary tests and option assertion or separating raw Minimatch tests, and update plan, ADR, risks, acceptance, and spec wording.",
-      "evidence": "Round 5 report docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-5.report.json F1 high; plan lines 31,35,44,46,75,89,92,122,140,148; draft ADR 0028 lines 19,26.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:31,35,44,46,75,89,92,122,140,148"
+      "severity": "low",
+      "summary": "Plan repo fact cites stale HEAD 83df042; current HEAD is 7d23295. Update citation to avoid moving HEAD or cite docs-only commits after code head cf131e0.",
+      "evidence": "Round 6 report docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-6.report.json F1; plan line 119.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:119"
     },
     {
       "id": "F2",
-      "severity": "medium",
-      "summary": "Path length guard is placed only in matchesUiGlob while createUiGlobMatcher returns matcher.match directly and auditUi precompiled matcher calls bypass matchesUiGlob. A scan candidate path longer than 4096 would not return deterministic no-match as promised. Put the path check inside the returned matcher function or shared wrapper, name the single guard location, and add scan-path guard tests or source assertions.",
-      "evidence": "Round 5 F2 medium; plan lines 29,32,44,62,73,139,140.",
-      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:29,32,44,62,73,139,140"
+      "severity": "low",
+      "summary": "Stop points still say fresh plan challenge round 5 instead of round 6. Update ordinal or remove ordinal.",
+      "evidence": "Round 6 F2; plan line 155.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:155"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Brace alternative rule says any non-C0/DEL Unicode in plan line 39 but printable Unicode in plan line 64 and ADR 0028 line 17; ADR also says main pass expands braces while plan says valid groups stay in normalized text for Minimatch expansion. Align wording.",
+      "evidence": "Round 6 F3; plan lines 39 and 64; draft ADR 0028 line 17.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:64; docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md:17"
     }
   ],
   "assumptions": [
     {
-      "text": "The human authorized the smaller hard caps route and fresh plan challenge round 5. Round 5 returned revise with two findings, so implementation did not start and no farther challenge round ran without human authorization.",
+      "text": "The human authorized the smaller hard caps route and then one extra fresh plan challenge round 6 after fixing round 5 F1/F2. Round 6 hit the challenge cap with three low findings and fail/escalate, so implementation did not start and no additional challenge round ran without human authorization.",
       "impact": "high",
-      "validation": "Human decides whether to authorize another plan check after fixing F1 and F2, or choose a different glob matcher route."
+      "validation": "Human decides whether to authorize one extra fresh plan check after fixing the three low findings, or change approach."
     },
     {
       "text": "Plan challenges were static read-only checks. pnpm install, targeted tests, bundle rebuild, full checks, self-audit, fixture dry runs, and calibration remain unrun.",
@@ -71,26 +78,24 @@
     }
   ],
   "openQuestions": [
-    "How should ticket #72 reconcile the globstar boundary with the 1024-character pattern cap and place the 4096-character path guard inside shared precompiled matchers: authorize another fresh plan check after those two fixes, or adjust the caps/approach?"
+    "Should ticket #72 authorize one extra fresh plan challenge round 7 after applying the three low round 6 citation/wording fixes, or change approach?"
   ],
   "uncertainty": {
-    "level": "high",
-    "basis": "Basis: fresh-context human-authorized plan challenge round 5 on docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md returned partial/revise at confidence 73 with F1 high, F2 medium, 0 missing audits, and humanReview required. Rounds 1 through 4 previously returned revise at confidence 74, 76, 70, and 64. Round 5 verified most hard cap and normalization behaviors including 1024/1025 pattern, 64/128 alternatives, 65536 product, 2048 normalized, 4096 path, 1026/1043 cases, literal syntax, Unicode braces, and bounded matching, but found the 1000/1001 globstar boundary unreachable under the pattern cap and scan path guard placement contradictory. Missing audits: 0 for plan checklist; implementation, install, bundle, isolated execution, full checks, self-audit, fixture dry runs, calibration, and fuzzing remain unrun. What would raise confidence: fix F1 and F2 with coherent plan/ADR/tests, run a fresh plan check, then revise/pass review-2 spec and implement with full verification.",
+    "level": "medium",
+    "basis": "Basis: fresh-context human-authorized plan challenge round 6 on docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md returned fail/escalate at confidence 84 mapped by challenge-round-cap after three consecutive revise rounds (rounds 4, 5, 6), with three low findings F1 stale HEAD citation, F2 stale round 5 stop point, F3 brace alternative/expansion wording inconsistency, 0 missing audits, and humanReview required challenge-round-cap. Rounds 1 through 5 returned revise at confidence 74, 76, 70, 64, and 73. Round 6 probes verified all round 5 F1/F2 fixes and hard cap/normalization boundary behavior. Missing audits: 0 for plan checklist; implementation, install, bundle, isolated execution, full checks, self-audit, fixture dry runs, calibration, and fuzzing remain unrun. What would raise confidence: apply the three low citation/wording fixes, obtain human authorization for one extra fresh plan check round 7 because of the cap, pass at 80 or above, then activate plan/ADR and revise/pass review-2 spec and implement with full verification.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
     "required": true,
     "reasons": [
-      "high-findings",
-      "confidence-below-threshold",
-      "open-questions"
+      "challenge-round-cap"
     ]
   },
   "metrics": {
     "plan.slices": 5,
     "plan.questions": 1,
-    "plan.rounds": 5,
-    "plan.confidence": 73,
+    "plan.rounds": 6,
+    "plan.confidence": 84,
     "plan.audits_missing": 0,
     "plan.glossary_terms": 0,
     "plan.adrs_written": 0
