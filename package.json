@@ -46,6 +46,7 @@
     "alchemy": "2.0.0-beta.88",
     "eslint": "^10.17.0",
     "eslint-plugin-perfectionist": "^5.14.0",
+    "minimatch": "11.0.18",
     "tsdown": "^0.23.11",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

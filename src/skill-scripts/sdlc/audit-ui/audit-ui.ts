@@ -10,6 +10,7 @@ import {
   Result,
   Schema,
 } from "effect";
+import { Minimatch, type MinimatchOptions } from "minimatch";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as ts from "typescript";
@@ -214,13 +215,24 @@ interface FileAnalysis {
   };
 }
 
-type GlobToken =
-  | { alternatives: readonly string[]; kind: "group" }
-  | { kind: "doubleStar" }
-  | { kind: "globstarSlash" }
-  | { kind: "literal"; value: string }
-  | { kind: "qmark" }
-  | { kind: "star" };
+const uiGlobMaxPatternLength = 1024;
+const uiGlobMaxPathLength = 4096;
+const uiGlobMaxNormalizedPatternLength = 2048;
+const uiGlobMaxBraceAlternatives = 64;
+const uiGlobMaxBraceExpandedChars = 65536;
+const uiGlobMaxGlobstarRecursion = 200;
+
+type UiGlobMatcher = (relativePosixPath: string) => boolean;
+
+const uiGlobOptions: MinimatchOptions = {
+  braceExpandMax: uiGlobMaxBraceAlternatives,
+  dot: true,
+  maxGlobstarRecursion: uiGlobMaxGlobstarRecursion,
+  nocomment: true,
+  noext: true,
+  nonegate: true,
+  preserveMultipleSlashes: true,
+};
 
 export class AuditUiParserError extends Schema.TaggedError<AuditUiParserError>()(
   "AuditUiParserError",
@@ -495,10 +507,10 @@ export function auditUi(
       }
     }
 
-    const compiledSources = config.sources.map(compileUiGlob);
-    const compiledStories = config.stories.map(compileUiGlob);
-    const compiledIgnore = config.ignore.map(compileUiGlob);
-    const compiledPrimitivePaths = config.primitives.paths.map(compileUiGlob);
+    const compiledSources = config.sources.map(createUiGlobMatcher);
+    const compiledStories = config.stories.map(createUiGlobMatcher);
+    const compiledIgnore = config.ignore.map(createUiGlobMatcher);
+    const compiledPrimitivePaths = config.primitives.paths.map(createUiGlobMatcher);
 
     const rawFindings: RawFinding[] = [...defaultConfigFindings];
     const assumptions: { impact: "low"; text: string }[] = [];
@@ -1089,7 +1101,7 @@ export function entrypointMatches(
 
 
 export function matchesUiGlob(relativePosixPath: string, pattern: string): boolean {
-  return matchUiGlobTokens(relativePosixPath, compileUiGlob(pattern));
+  return createUiGlobMatcher(pattern)(relativePosixPath);
 }
 
 
@@ -1455,8 +1467,8 @@ function makeFinding(
 }
 
 
-function matchesAny(relativePath: string, patterns: readonly (readonly GlobToken[])[]): boolean {
-  return patterns.some((tokens) => matchUiGlobTokens(relativePath, tokens));
+function matchesAny(relativePath: string, matchers: readonly UiGlobMatcher[]): boolean {
+  return matchers.some((matcher) => matcher(relativePath));
 }
 
 
@@ -1909,6 +1921,7 @@ function uncertaintyFor(
 function validateEntryPath(entry: string, key: string): string | undefined {
   if (
     entry.trim() === "" ||
+    entry.length > uiGlobMaxPatternLength ||
     entry.includes("\u0000") ||
     entry.includes("\\") ||
     entry.startsWith("/") ||
@@ -2022,127 +2035,17 @@ interface VueBlockInfo {
   tag: string;
 }
 
-export function compileUiGlob(pattern: string): readonly GlobToken[] {
-  const tokens: GlobToken[] = [];
-  const nextClose = Array<number>(pattern.length + 1).fill(-1);
-  let closing = -1;
-  for (let index = pattern.length - 1; index >= 0; index -= 1) {
-    if (pattern[index] === "}") closing = index;
-    nextClose[index] = closing;
-  }
-  let index = 0;
-  while (index < pattern.length) {
-    const char = pattern[index] ?? "";
-    if (char === "*") {
-      let end = index;
-      while (pattern[end] === "*") end += 1;
-      if (end - index >= 2) {
-        if (pattern[end] === "/") {
-          const last = tokens[tokens.length - 1];
-          if (last?.kind !== "globstarSlash") {
-            tokens.push({ kind: "globstarSlash" });
-          }
-          index = end + 1;
-        } else {
-          tokens.push({ kind: "doubleStar" });
-          index = end;
-        }
-      } else {
-        tokens.push({ kind: "star" });
-        index = end;
-      }
-    } else if (char === "?") {
-      tokens.push({ kind: "qmark" });
-      index += 1;
-    } else if (char === "{") {
-      const close = nextClose[index + 1] ?? -1;
-      if (close > index + 1) {
-        const alternatives = pattern.slice(index + 1, close).split(",");
-        tokens.push({ alternatives, kind: "group" });
-        index = close + 1;
-      } else {
-        tokens.push({ kind: "literal", value: "{" });
-        index += 1;
-      }
-    } else {
-      tokens.push({ kind: "literal", value: char });
-      index += 1;
-    }
-  }
-  return tokens;
-}
-
-export function matchUiGlobTokens(
-  relativePosixPath: string,
-  tokens: readonly GlobToken[],
-): boolean {
-  let current = new Set<number>();
-  current.add(0);
-  const pathLength = relativePosixPath.length;
-  const slashPositions: number[] = [];
-  for (let index = 0; index < pathLength; index += 1) {
-    if (relativePosixPath[index] === "/") slashPositions.push(index + 1);
-  }
-  for (const token of tokens) {
-    if (current.size === 0) return false;
-    const next = new Set<number>();
-    if (token.kind === "literal") {
-      for (const position of current) {
-        if (relativePosixPath[position] === token.value) next.add(position + 1);
-      }
-    } else if (token.kind === "qmark") {
-      for (const position of current) {
-        if (position < pathLength && relativePosixPath[position] !== "/") {
-          next.add(position + 1);
-        }
-      }
-    } else if (token.kind === "group") {
-      for (const position of current) {
-        for (const alternative of token.alternatives) {
-          if (relativePosixPath.startsWith(alternative, position)) {
-            next.add(position + alternative.length);
-          }
-        }
-      }
-    } else if (token.kind === "star") {
-      let active = false;
-      for (let position = 0; position <= pathLength; position += 1) {
-        const reachable = current.has(position);
-        if (position === 0) {
-          active = reachable;
-          if (reachable) next.add(0);
-        } else {
-          const can: boolean = reachable || (active && relativePosixPath[position - 1] !== "/");
-          if (can) next.add(position);
-          active = can;
-        }
-      }
-    } else if (token.kind === "doubleStar") {
-      let minimum = pathLength + 1;
-      for (const position of current) minimum = Math.min(minimum, position);
-      for (let position = minimum; position <= pathLength; position += 1) next.add(position);
-    } else {
-      let minimum = pathLength + 1;
-      for (const position of current) {
-        minimum = Math.min(minimum, position);
-        next.add(position);
-      }
-      let low = 0;
-      let high = slashPositions.length;
-      while (low < high) {
-        const middle = (low + high) >> 1;
-        if ((slashPositions[middle] ?? 0) <= minimum) low = middle + 1;
-        else high = middle;
-      }
-      for (let index = low; index < slashPositions.length; index += 1) {
-        const position = slashPositions[index];
-        if (position !== undefined) next.add(position);
-      }
-    }
-    current = next;
-  }
-  return current.has(pathLength);
-}
+const uiGlobBraceForbiddenChars = new Set([
+  "*",
+  ",",
+  "/",
+  "?",
+  "[",
+  "\\",
+  "]",
+  "{",
+  "}",
+]);
 
 export function parseAuditSource(
   source: string,
@@ -2597,6 +2500,17 @@ function containsIdentifier(node: ts.Node, text: string): boolean {
   return false;
 }
 
+function createUiGlobMatcher(pattern: string): UiGlobMatcher {
+  if (pattern.length > uiGlobMaxPatternLength) return () => false;
+  const normalized = normalizeUiGlobPattern(pattern);
+  if (normalized === undefined) return () => false;
+  const matcher = new Minimatch(normalized, uiGlobOptions);
+  return (relativePosixPath) => {
+    if (relativePosixPath.length > uiGlobMaxPathLength) return false;
+    return matcher.match(relativePosixPath);
+  };
+}
+
 function diagnosticLine(
   sourceFile: ts.SourceFile,
   diagnostic: ts.Diagnostic,
@@ -2608,6 +2522,23 @@ function diagnosticLine(
       ? sourceFile.getLineAndCharacterOfPosition(start).line
       : undefined;
   return zeroBasedLine === undefined ? undefined : baseLine + zeroBasedLine;
+}
+
+function escapeUiGlobLiteral(region: string): string {
+  let output = "";
+  for (const char of region) {
+    output +=
+      char === "*" ||
+      char === "?" ||
+      char === "[" ||
+      char === "]" ||
+      char === "{" ||
+      char === "}" ||
+      char === "\\"
+        ? `\\${char}`
+        : char;
+  }
+  return output;
 }
 
 function jsxStaticString(initializer: ts.JsxAttributeValue | undefined): string | undefined {
@@ -2652,6 +2583,105 @@ function jsxStaticStyleValues(initializer: ts.JsxAttributeValue | undefined): st
 
 function nodeLine(sourceFile: ts.SourceFile, node: ts.Node, baseLine: number): number {
   return baseLine + sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line;
+}
+
+function normalizeUiGlobPattern(pattern: string): string | undefined {
+  const braceMatches = new Map<number, number>();
+  const nestedBraceOpens = new Set<number>();
+  const stack: { index: number; nested: boolean }[] = [];
+  for (let index = 0; index < pattern.length; index += 1) {
+    const char = pattern[index];
+    if (char === "{") {
+      const parent = stack[stack.length - 1];
+      if (parent !== undefined) parent.nested = true;
+      stack.push({ index, nested: false });
+    } else if (char === "}") {
+      const frame = stack.pop();
+      if (frame !== undefined) {
+        braceMatches.set(frame.index, index);
+        if (frame.nested) nestedBraceOpens.add(frame.index);
+      }
+    }
+  }
+
+  let normalized = "";
+  let braceAlternatives = 1;
+  let index = 0;
+  while (index < pattern.length) {
+    const char = pattern[index] ?? "";
+    const next = pattern[index + 1];
+    if (
+      (char === "@" || char === "+" || char === "!" || char === "?" || char === "*") &&
+      next === "("
+    ) {
+      normalized += `\\${char}`;
+      index += 1;
+      continue;
+    }
+    if (char === "{") {
+      const close = braceMatches.get(index);
+      if (close === undefined) {
+        normalized += "\\{";
+        index += 1;
+        continue;
+      }
+      const region = pattern.slice(index, close + 1);
+      if (!nestedBraceOpens.has(index)) {
+        const alternatives = pattern.slice(index + 1, close).split(",");
+        const valid =
+          alternatives.length >= 2 &&
+          alternatives.every((alternative) => {
+            if (alternative.length === 0 || alternative.includes("..")) return false;
+            for (const alternativeChar of alternative) {
+              const codePoint = alternativeChar.codePointAt(0) ?? 0;
+              if (
+                codePoint <= 0x1f ||
+                codePoint === 0x7f ||
+                uiGlobBraceForbiddenChars.has(alternativeChar)
+              ) {
+                return false;
+              }
+            }
+            return true;
+          });
+        if (valid) {
+          braceAlternatives *= alternatives.length;
+          if (braceAlternatives > uiGlobMaxBraceAlternatives) return undefined;
+          normalized += region;
+          index = close + 1;
+          continue;
+        }
+      }
+      normalized += escapeUiGlobLiteral(region);
+      index = close + 1;
+      continue;
+    }
+    if (char === "}") {
+      normalized += "\\}";
+      index += 1;
+      continue;
+    }
+    if (char === "[") {
+      normalized += "\\[";
+      index += 1;
+      continue;
+    }
+    if (char === "]") {
+      normalized += "\\]";
+      index += 1;
+      continue;
+    }
+    if (char === "\\") {
+      normalized += "\\\\";
+      index += 1;
+      continue;
+    }
+    normalized += char;
+    index += 1;
+  }
+  if (normalized.length > uiGlobMaxNormalizedPatternLength) return undefined;
+  if (normalized.length * braceAlternatives > uiGlobMaxBraceExpandedChars) return undefined;
+  return normalized;
 }
 
 function scriptKindForExtension(extension: string): ts.ScriptKind {
@@ -2736,8 +2766,20 @@ function typeMembersFromTypeNode(
   while (stack.length > 0) {
     const current = stack.pop();
     if (current === undefined) continue;
-    if (ts.isTypeLiteralNode(current)) {
-      members.push(...typeLiteralMembers(current, sourceFile, baseLine));
+    if (ts.isParenthesizedTypeNode(current)) {
+      stack.push(current.type);
+    } else if (
+      ts.isTypeReferenceNode(current) &&
+      ts.isIdentifier(current.typeName) &&
+      (current.typeName.text === "Readonly" || current.typeName.text === "Partial") &&
+      current.typeArguments?.length === 1
+    ) {
+      const typeArgument = current.typeArguments[0];
+      if (typeArgument !== undefined) stack.push(typeArgument);
+    } else if (ts.isTypeLiteralNode(current)) {
+      for (const member of typeLiteralMembers(current, sourceFile, baseLine)) {
+        members.push(member);
+      }
     } else if (ts.isIntersectionTypeNode(current)) {
       for (let index = current.types.length - 1; index >= 0; index -= 1) {
         const branch = current.types[index];

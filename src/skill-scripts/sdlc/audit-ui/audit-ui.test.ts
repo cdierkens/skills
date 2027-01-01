@@ -1,6 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { Effect, FileSystem, PlatformError, Schema } from "effect";
+import { ByteSize, Effect, FileSystem, Option, PlatformError, Schema } from "effect";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -29,9 +29,7 @@ import {
   auditUiCheckIds,
   auditUiFindingRuleIds,
   type AuditUiResult,
-  compileUiGlob,
   matchesUiGlob,
-  matchUiGlobTokens,
   parseAuditSource,
   parseAuditUiArgs,
   parseUiAuditConfig,
@@ -2869,6 +2867,14 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(configDocs).toContain("## Artifact writes");
       expect(configDocs).toContain("invalid config YAML: malformed frontmatter");
       expect(configDocs).toContain("artifact-write-failed");
+      const configEntryParagraph =
+        "Path and glob entries (`sources`, `stories`, `ignore`, `primitives.paths`) must be non-empty trimmed strings with no NUL. They reject absolute paths, dot segments (`.` or `..`), backslashes, empty segments, and entries longer than 1024 characters, so valid paths and glob patterns longer than 256 characters are accepted up to that 1024-character limit.";
+      expect(configDocs).toContain(configEntryParagraph);
+      expect(configDocs).not.toContain("there is no length cap");
+      expect(configDocs).not.toContain("longer than 256 characters is accepted");
+      const configGlobSentence =
+        "Glob patterns support `**/`, `**`, `*`, `?`, and non-nested simple `{a,b}` alternatives through bundled `minimatch` 11.0.18 with `dot: true`, `noext: true`, `nonegate: true`, `nocomment: true`, `preserveMultipleSlashes: true`, `braceExpandMax: 64`, and `maxGlobstarRecursion: 200`; bracket characters, brace ranges, nested/single/empty braces, all five extglob prefixes including `?(` and `*(`, backslashes, leading `!`, and leading `#` match literally; patterns are capped at 1024 characters (longer config glob entries are invalid entries and direct calls return false), paths at 4096 characters, normalized patterns at 2048 characters, simple brace alternatives at 64, and normalized length times alternatives at 65536, with over-cap patterns returning no match; on the pinned `**/a/` repeated shape, 200 and 201 non-adjacent globstars match while 202 through 204 return no match and 205 exceeds the pattern cap; configured patterns construct one `Minimatch` per configured pattern per scan and reuse it across files, while `matchesUiGlob` compiles on demand.";
+      expect(configDocs).toContain(configGlobSentence);
       expect(skill).toContain("Style block content is not scanned for CSS variables.");
       expect(configDocs).toContain(
         "Vue style and custom blocks are out of scope; style block content is not scanned for CSS variables.",
@@ -2883,9 +2889,41 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(checklistDocs).toContain("## Artifact writes");
       expect(checklistDocs).toContain("artifact-write-failed");
       expect(checklistDocs).toContain("Style block content is not scanned for CSS variables.");
+      const checklistGlobSentence =
+        "Glob matching supports `**/`, `**`, `*`, `?`, and non-nested simple `{a,b}` alternatives through bundled `minimatch` 11.0.18 with literal brackets, brace ranges, nested/single/empty braces, all five extglob prefixes including `?(` and `*(`, backslashes, leading `!`, and leading `#`, dotfile matching, preserved multiple slashes, `braceExpandMax: 64`, and `maxGlobstarRecursion: 200`; pattern length 1024, path length 4096, normalized length 2048, brace alternatives 64, and normalized-times-alternatives 65536 are hard caps with deterministic config-invalid or no-match behavior, the pinned `**/a/` shape matches 200 and 201 non-adjacent globstars while 202 through 204 return no match and 205 exceeds the pattern cap, one `Minimatch` per configured pattern per scan, and on-demand `matchesUiGlob` compilation.";
+      expect(checklistDocs).toContain(checklistGlobSentence);
+      for (const doc of [configDocs, checklistDocs]) {
+        expect(doc).not.toContain("bounded linear-time matching");
+        expect(doc).not.toContain("bit-parallel");
+        expect(doc).not.toContain("reuse their tokens");
+      }
       expect(checklistDocs).toContain(
         "9. `evidence`: fail when a supported source or story file is unreadable, an escaping symlink would have entered the scan, a source or story file has parser parse errors or a parser exception, or a Vue file has unsupported-language or skipped-src blocks.",
       );
+      const packageText = readFileSync(join(process.cwd(), "package.json"), "utf8");
+      const runtimeDependenciesBlock = packageText.slice(
+        packageText.indexOf('"dependencies": {'),
+        packageText.indexOf('"devDependencies": {'),
+      );
+      expect(packageText).toContain('"minimatch": "11.0.18"');
+      expect(runtimeDependenciesBlock).not.toContain('"minimatch"');
+      expect(runtimeDependenciesBlock).not.toContain('"picomatch"');
+      const lockfile = readFileSync(join(process.cwd(), "pnpm-lock.yaml"), "utf8");
+      const importerBlock = lockfile.slice(
+        lockfile.indexOf("importers:"),
+        lockfile.indexOf("\npackages:"),
+      );
+      expect(importerBlock).toContain(
+        "      minimatch:\n        specifier: 11.0.18\n        version: 11.0.18\n",
+      );
+      for (const entry of [
+        "\n  minimatch@11.0.18:\n",
+        "\n  '@isaacs/nonrecursive-glob-match@1.1.9':\n",
+        "\n  brace-expansion@5.1.6:\n",
+        "\n  balanced-match@4.0.4:\n",
+      ]) {
+        expect(lockfile).toContain(entry);
+      }
       for (const doc of [skill, configDocs, checklistDocs]) {
         expect(doc).not.toContain("Lock recovery");
         expect(doc).not.toContain("Live contention");
@@ -2957,7 +2995,16 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         join(process.cwd(), "docs/plans/2027-01-01-audit-ui-parser-scanner.md"),
         "utf8",
       );
-      expect(parserPlan.split("---")[1] ?? "").toContain("status: active");
+      expect(parserPlan.split("---")[1] ?? "").toContain("status: superseded");
+      const globMatcherPlan = readFileSync(
+        join(process.cwd(), "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md"),
+        "utf8",
+      );
+      const globMatcherPlanFrontmatter = globMatcherPlan.split("---")[1] ?? "";
+      expect(globMatcherPlanFrontmatter).toContain("status: active");
+      expect(globMatcherPlanFrontmatter).toContain(
+        "Supersedes: docs/plans/2027-01-01-audit-ui-parser-scanner.md",
+      );
       const review5Spec = readFileSync(
         join(process.cwd(), "docs/specs/2026-12-31-audit-ui-scanner-review-5.md"),
         "utf8",
@@ -2976,9 +3023,31 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "utf8",
       );
       const review1Frontmatter = review1Spec.split("---")[1] ?? "";
-      expect(review1Frontmatter).toContain("status: active");
+      expect(review1Frontmatter).toContain("status: superseded");
       expect(review1Frontmatter).toContain(
         "Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner.md",
+      );
+      const parserReview2Spec = readFileSync(
+        join(process.cwd(), "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md"),
+        "utf8",
+      );
+      const parserReview2Frontmatter = parserReview2Spec.split("---")[1] ?? "";
+      expect(parserReview2Frontmatter).toContain("status: active");
+      expect(parserReview2Frontmatter).toContain(
+        "Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md",
+      );
+      const adr0028 = readFileSync(
+        join(process.cwd(), "docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md"),
+        "utf8",
+      );
+      expect(adr0028).toContain("Status: accepted");
+      expect(adr0028).toContain("Supersedes in part: [0027](0027-parser-backed-ui-audit-scanner.md)");
+      const adr0027 = readFileSync(
+        join(process.cwd(), "docs/adr/0027-parser-backed-ui-audit-scanner.md"),
+        "utf8",
+      );
+      expect(adr0027).toContain(
+        "Status: superseded in part by [0028](0028-ui-audit-scanner-glob-matcher-dependency.md)",
       );
 
       const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
@@ -3013,6 +3082,18 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(existsSync(join(process.cwd(), "docs/adr/0025-ticket-hosted-sdlc-stage-record.md"))).toBe(true);
       expect(existsSync(join(process.cwd(), "docs/adr/0025-ui-health-audit.md"))).toBe(false);
       const workspace = readFileSync(join(process.cwd(), "pnpm-workspace.yaml"), "utf8");
+      const workspaceLines = workspace.split("\n");
+      const excludeStart = workspaceLines.findIndex((line) =>
+        line.startsWith("minimumReleaseAgeExclude:"),
+      );
+      expect(excludeStart).toBeGreaterThanOrEqual(0);
+      const excludeLines: string[] = [];
+      for (let index = excludeStart + 1; index < workspaceLines.length; index += 1) {
+        const line = workspaceLines[index] ?? "";
+        if (line !== "" && !line.startsWith(" ")) break;
+        excludeLines.push(line);
+      }
+      const excludeBlock = excludeLines.join("\n");
       for (const entry of [
         "'@vue/compiler-core@3.5.49'",
         "'@vue/compiler-dom@3.5.49'",
@@ -3020,8 +3101,10 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "'@vue/compiler-ssr@3.5.49'",
         "'@vue/shared@3.5.49'",
       ]) {
-        expect(workspace).toContain(entry);
+        expect(excludeBlock).toContain(entry);
       }
+      expect(excludeBlock).not.toContain("minimatch");
+      expect(excludeBlock).not.toContain("@isaacs");
       const rightSize = readFileSync(join(process.cwd(), "src/core/right-size.test.ts"), "utf8");
       expect(rightSize).toContain('"Last updated: 2027-01-01"');
       const traceability = readFileSync(
@@ -3083,7 +3166,21 @@ describe("audit-ui parser scanner", () => {
         expect(result.parseErrors.count, ext).toBe(0);
         expect(result.rawControls.count, ext).toBe(ext === ".ts" ? 0 : 1);
         expect(result.style.arbitrary, ext).toBe(ext === ".ts" ? 0 : 1);
+        expect(result.style.colors, ext).toBe(ext === ".ts" ? 0 : 1);
       }
+      const tsButton = yield* live(
+        parseAuditSource(
+          "export const App = () => <button className=\"bg-[#fff]\">Go</button>;\n",
+          ".ts",
+          "src/App.ts",
+        ),
+      );
+      expect(tsButton.parseErrors.count).toBe(4);
+      expect(tsButton.parseErrors.firstLine).toBe(1);
+      expect(tsButton.rawControls.count).toBe(0);
+      expect(tsButton.style.arbitrary).toBe(0);
+      expect(tsButton.style.colors).toBe(0);
+      expect(tsButton.style.inline).toBe(0);
       const bad = yield* live(parseAuditSource("const x = ;\n", ".tsx", "src/Bad.tsx"));
       expect(bad.parseErrors.count).toBe(1);
       expect(bad.parseErrors.firstLine).toBe(1);
@@ -3380,8 +3477,24 @@ describe("audit-ui parser scanner", () => {
         auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       const secondGaps = second.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:"));
-      expect(secondGaps).toHaveLength(2);
-      expect(secondGaps.map((f) => f.location)).toEqual(["src/A.vue", "src/B.vue"]);
+      expect(secondGaps).toEqual([
+        {
+          evidence: "path=src/A.vue; kind=unsupported; count=2; line=1",
+          id: "F1",
+          location: "src/A.vue",
+          severity: "medium",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/A.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          evidence: "path=src/B.vue; kind=unsupported; count=2; line=1",
+          id: "F2",
+          location: "src/B.vue",
+          severity: "medium",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/B.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+      ]);
 
       const srcRoot = tempRepo("parser-vue-cache-src");
       writeConfig(srcRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"));
@@ -3432,23 +3545,49 @@ describe("audit-ui parser scanner", () => {
     }),
   );
 
-  it.effect("precompiles globs and matches equivalently", () =>
+  it.effect("glob equivalence and source contract", () =>
     Effect.gen(function* () {
-      const tokens = compileUiGlob("src/**/*.ts");
-      expect(matchUiGlobTokens("src/a/b.ts", tokens)).toBe(true);
-      expect(matchUiGlobTokens("src/a/b.vue", tokens)).toBe(false);
+      expect(typeof matchesUiGlob).toBe("function");
+      expect(matchesUiGlob("src/App.tsx", "**/*.tsx")).toBe(true);
+      expect(matchesUiGlob("App.tsx", "**/*.tsx")).toBe(true);
+      expect(matchesUiGlob("src/App.vue", "**/*.tsx")).toBe(false);
+      expect(matchesUiGlob("src/a/b.ts", "src/**")).toBe(true);
+      expect(matchesUiGlob("src/a.ts", "src/**")).toBe(true);
       expect(matchesUiGlob("src/a.ts", "src/*.ts")).toBe(true);
+      expect(matchesUiGlob("src/a/b.ts", "src/*.ts")).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "src/?.ts")).toBe(true);
+      expect(matchesUiGlob("src/ab.ts", "src/?.ts")).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "src/{a,b}.ts")).toBe(true);
+      expect(matchesUiGlob("src/b.ts", "src/{a,b}.ts")).toBe(true);
+      expect(matchesUiGlob("src/c.ts", "src/{a,b}.ts")).toBe(false);
+      expect(matchesUiGlob("a/b/c.ts", "**/**/c.ts")).toBe(true);
       const source = readFileSync(
         join(process.cwd(), "src/skill-scripts/sdlc/audit-ui/audit-ui.ts"),
         "utf8",
       );
-      expect(source).toContain("config.sources.map(compileUiGlob)");
-      expect(source).toContain("config.stories.map(compileUiGlob)");
-      expect(source).toContain("config.ignore.map(compileUiGlob)");
-      expect(source).toContain("config.primitives.paths.map(compileUiGlob)");
-      const matchesAnyBody = source.slice(source.indexOf("function matchesAny"), source.indexOf("function maybeWrite"));
-      expect(matchesAnyBody).toContain("matchUiGlobTokens");
+      expect(source).toContain("config.sources.map(createUiGlobMatcher)");
+      expect(source).toContain("config.stories.map(createUiGlobMatcher)");
+      expect(source).toContain("config.ignore.map(createUiGlobMatcher)");
+      expect(source).toContain("config.primitives.paths.map(createUiGlobMatcher)");
+      expect(source).toContain("new Minimatch(normalized, uiGlobOptions)");
+      expect(source).toContain("maxGlobstarRecursion: uiGlobMaxGlobstarRecursion");
+      expect(source).toContain("if (relativePosixPath.length > uiGlobMaxPathLength) return false;");
+      expect(source).toContain("if (normalized.length > uiGlobMaxNormalizedPatternLength) return undefined;");
+      expect(source).not.toContain("compileUiGlob");
+      expect(source).not.toContain("matchUiGlobTokens");
+      expect(source).not.toContain("GlobToken");
+      const matchesAnyBody = source.slice(
+        source.indexOf("function matchesAny"),
+        source.indexOf("function maybeWrite"),
+      );
+      expect(matchesAnyBody).toContain("matchers.some((matcher) => matcher(relativePath))");
       expect(matchesAnyBody).not.toContain("matchesUiGlob");
+      const matchesUiGlobBody = source.slice(
+        source.indexOf("export function matchesUiGlob"),
+        source.indexOf("export function parseAuditUiArgs"),
+      );
+      expect(matchesUiGlobBody).toContain("createUiGlobMatcher(pattern)(relativePosixPath)");
+      expect(matchesUiGlobBody).not.toContain("uiGlobMaxPathLength");
     }),
   );
 
@@ -3597,8 +3736,20 @@ describe("audit-ui parser scanner", () => {
         "utf8",
       );
       expect(typeof parseAuditSource).toBe("function");
-      expect(typeof compileUiGlob).toBe("function");
-      expect(typeof matchUiGlobTokens).toBe("function");
+      expect(typeof matchesUiGlob).toBe("function");
+      expect(source).not.toContain("compileUiGlob");
+      expect(source).not.toContain("matchUiGlobTokens");
+      expect(source).not.toContain("GlobToken");
+      expect(source).not.toContain("globstarSlash");
+      expect(source).not.toContain("token.kind ===");
+      expect(source).toContain('from "minimatch"');
+      expect(source).toContain("const uiGlobMaxPatternLength = 1024;");
+      expect(source).toContain("const uiGlobMaxPathLength = 4096;");
+      expect(source).toContain("const uiGlobMaxNormalizedPatternLength = 2048;");
+      expect(source).toContain("const uiGlobMaxBraceAlternatives = 64;");
+      expect(source).toContain("const uiGlobMaxBraceExpandedChars = 65536;");
+      expect(source).toContain("const uiGlobMaxGlobstarRecursion = 200;");
+      expect(source).toContain("function createUiGlobMatcher");
       for (const removed of [
         "function lexMarkupCode",
         "function buildDelimiterIndex",
@@ -3658,6 +3809,7 @@ describe("audit-ui parser scanner", () => {
       expect(gaps[0]?.location).toBe("src/Deep.ts");
       expect(result.metrics["ui.type_assertions"]).toBe(1);
       expect(result.metrics["ui.try_catch_blocks"]).toBe(0);
+      expect(result.metrics["ui.raw_controls"]).toBe(0);
       expect(findCheck(result, "evidence")?.evidence).toBe(
         "skipped symlinks=0; unreadable=0; parse errors=1; unsupported blocks=0",
       );
@@ -3724,23 +3876,25 @@ describe("audit-ui parser scanner", () => {
     Effect.gen(function* () {
       for (const lang of ["js", "jsx", "ts", "tsx"] as const) {
         const source =
-          lang === "ts"
-            ? `<script lang="ts">const x = value as Foo; try { y(); } catch { z(); }</script><template><div /></template>`
-            : lang === "tsx" || lang === "jsx"
-              ? `<script lang="${lang}">const x = <button className="bg-[#fff]" style={{ color: "#000" }}>Go</button>;</script><template><div /></template>`
-              : `<script lang="${lang}">import { x } from "@app/ui";</script><template><div /></template>`;
+          `<script lang="${lang}">\n` +
+          'import { Button } from "@app/ui";\n' +
+          "const cast = value as Foo;\n" +
+          "try { work(); } catch { recover(); }\n" +
+          "defineProps({ disabled: { type: Boolean } });\n" +
+          (lang === "jsx" || lang === "tsx"
+            ? 'const jsx = <button className="bg-[#fff]" style={{ color: "#000" }}>Go</button>;\n'
+            : "") +
+          "</script>\n<template><div /></template>\n";
         const analysis = yield* live(parseAuditSource(source, ".vue", "src/App.vue"));
         expect(analysis.parseErrors.count, lang).toBe(0);
-        if (lang === "ts") {
-          expect(analysis.typeAssertions.count).toBe(1);
-          expect(analysis.tryBlocks.count).toBe(1);
-        }
-        if (lang === "jsx" || lang === "tsx") {
-          expect(analysis.rawControls.count).toBe(0);
-          expect(analysis.style.colors).toBe(0);
-          expect(analysis.style.inline).toBe(0);
-        }
-        if (lang === "js") expect(analysis.imports.length).toBe(1);
+        expect(analysis.imports, lang).toEqual([{ bindings: 1, specifier: "@app/ui" }]);
+        expect(analysis.typeAssertions.count, lang).toBe(1);
+        expect(analysis.tryBlocks.count, lang).toBe(1);
+        expect(analysis.props.props, lang).toEqual([{ boolean: true, name: "disabled" }]);
+        expect(analysis.rawControls.count, lang).toBe(0);
+        expect(analysis.style.arbitrary, lang).toBe(0);
+        expect(analysis.style.colors, lang).toBe(0);
+        expect(analysis.style.inline, lang).toBe(0);
       }
       const unsupportedRoot = tempRepo("parser-vue-unsupported-single");
       writeConfig(
@@ -3791,6 +3945,43 @@ describe("audit-ui parser scanner", () => {
       expect(findCheck(result, "evidence")?.evidence).toBe(
         "skipped symlinks=1; unreadable=1; parse errors=1; unsupported blocks=1",
       );
+      const gaps = result.findings.filter((finding) =>
+        finding.summary.startsWith("ui/evidence-gap:"),
+      );
+      expect(gaps).toEqual([
+        {
+          evidence: "path=src/App.vue; kind=unsupported; count=1; line=1",
+          id: "F1",
+          location: "src/App.vue",
+          severity: "medium",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          evidence: "path=src/Bad.tsx; kind=parse; count=1; line=1",
+          id: "F2",
+          location: "src/Bad.tsx",
+          severity: "medium",
+          summary:
+            "ui/evidence-gap: Unparseable source at src/Bad.tsx; evidence is incomplete. Fix the syntax and rerun.",
+        },
+        {
+          evidence: "path=src/Link.tsx; kind=symlink; count=1",
+          id: "F3",
+          location: "src/Link.tsx",
+          severity: "medium",
+          summary:
+            "ui/evidence-gap: Skipped symlink at src/Link.tsx; evidence is incomplete. Remove the symlink or make the file readable and rerun.",
+        },
+        {
+          evidence: "path=src/Unreadable.tsx; kind=unreadable; count=1",
+          id: "F4",
+          location: "src/Unreadable.tsx",
+          severity: "medium",
+          summary:
+            "ui/evidence-gap: Skipped unreadable at src/Unreadable.tsx; evidence is incomplete. Remove the symlink or make the file readable and rerun.",
+        },
+      ]);
       chmodSync(join(root, "src/Unreadable.tsx"), 0o644);
     }),
   );
@@ -3805,6 +3996,7 @@ describe("audit-ui parser scanner", () => {
         ),
       );
       expect(mixed.style.colors).toBe(1);
+      expect(mixed.style.inline).toBe(1);
       const start = Date.now();
       const scaled = yield* live(
         parseAuditSource(
@@ -3839,46 +4031,7 @@ describe("audit-ui parser scanner", () => {
     }),
   );
 
-  it.effect("scales dense and deep precompiled glob patterns in bounded time", () =>
-    Effect.gen(function* () {
-      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("**/*.tsx"))).toBe(false);
-      expect(matchUiGlobTokens("src/App.tsx", compileUiGlob("**/*.tsx"))).toBe(true);
-      expect(matchUiGlobTokens("src/App.vue", compileUiGlob("**/*.tsx"))).toBe(false);
-      expect(matchUiGlobTokens("src/a/b.ts", compileUiGlob("src/**"))).toBe(true);
-      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("src/*.ts"))).toBe(true);
-      expect(matchUiGlobTokens("src/a/b.ts", compileUiGlob("src/*.ts"))).toBe(false);
-      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("src/?.ts"))).toBe(true);
-      expect(matchUiGlobTokens("src/ab.ts", compileUiGlob("src/?.ts"))).toBe(false);
-      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("src/{a,b}.ts"))).toBe(true);
-      expect(matchUiGlobTokens("src/b.ts", compileUiGlob("src/{a,b}.ts"))).toBe(true);
-      expect(matchUiGlobTokens("src/c.ts", compileUiGlob("src/{a,b}.ts"))).toBe(false);
-      expect(matchUiGlobTokens("a/b/c.ts", compileUiGlob("**/**/c.ts"))).toBe(true);
 
-      const root = tempRepo("parser-glob-scaling");
-      const densePattern = `${"**/".repeat(13334)}*.ts`;
-      expect(densePattern.length).toBe(40006);
-      writeConfig(root, configFrontmatter(`schemaVersion: 1\nsources: ['${densePattern}']`));
-      for (let index = 0; index < 400; index += 1) {
-        writeFile(root, `src/${"d".repeat(120)}/f${index}.ts`, "export const x = 1;\n");
-      }
-      const densePath = `src/${"d".repeat(120)}/f0.ts`;
-      expect(matchUiGlobTokens(densePath, compileUiGlob(densePattern))).toBe(true);
-      const start = Date.now();
-      const result = yield* live(
-        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
-      );
-      expect(result.metrics["ui.files_scanned"]).toBe(400);
-      expect(Date.now() - start).toBeLessThan(1000);
-
-      const deepPath =
-        `${Array.from({ length: 2000 }, (_, index) => `d${index}`).join("/")}/target.ts`;
-      const deepStart = Date.now();
-      expect(
-        matchUiGlobTokens(deepPath, compileUiGlob(`${"**/".repeat(10000)}target.ts`)),
-      ).toBe(true);
-      expect(Date.now() - deepStart).toBeLessThan(500);
-    }),
-  );
 
   it.effect("runs copied bundle without node_modules on TSX and Vue fixtures", () =>
     Effect.gen(function* () {
@@ -3896,10 +4049,18 @@ describe("audit-ui parser scanner", () => {
       expect(bundleText).not.toContain('from"typescript"');
       expect(bundleText).not.toContain('from"@vue/compiler-sfc"');
       expect(bundleText).not.toContain('from"@vue/compiler-dom"');
+      expect(bundleText).not.toContain('from"minimatch"');
+      expect(bundleText).not.toContain('from"@isaacs/nonrecursive-glob-match"');
+      expect(bundleText).not.toContain('from"brace-expansion"');
+      expect(bundleText).not.toContain('from"balanced-match"');
       const imported: typeof import("./audit-ui") = yield* Effect.tryPromise({
         catch: () => new CliError({ message: "bundle import failed" }),
         try: () => import(pathToFileURL(bundle).href),
       });
+      expect(imported.matchesUiGlob("src/App.tsx", "**/*.{ts,tsx}")).toBe(true);
+      expect(imported.matchesUiGlob("src/App.vue", "**/*.{ts,tsx}")).toBe(false);
+      expect("compileUiGlob" in imported).toBe(false);
+      expect("matchUiGlobTokens" in imported).toBe(false);
       const tsxAnalysis = yield* live(
         imported.parseAuditSource(
           'export const App = () => <button className="bg-[#fff]">Go</button>;\n',
@@ -4362,6 +4523,383 @@ describe("audit-ui parser scanner", () => {
             assumption.text === "Unresolved Vue prop type MissingType15999 in src/App.vue",
         ),
       ).toBe(true);
+    }),
+  );
+
+  it.effect("matches supported minimatch syntax with literal extensions and brace regions", () =>
+    Effect.gen(function* () {
+      expect(matchesUiGlob("src/App.tsx", "**/*.tsx")).toBe(true);
+      expect(matchesUiGlob("src/App.vue", "**/*.tsx")).toBe(false);
+      expect(matchesUiGlob("src/a/b.ts", "src/**")).toBe(true);
+      expect(matchesUiGlob("src/.hidden.ts", "src/*.ts")).toBe(true);
+      expect(matchesUiGlob("src/a/b.ts", "src/*.ts")).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "src/?.ts")).toBe(true);
+      expect(matchesUiGlob("src/ab.ts", "src/?.ts")).toBe(false);
+      expect(matchesUiGlob("a/b.ts", "**/a/**/b.ts")).toBe(true);
+      expect(matchesUiGlob("x/a/y/b.ts", "**/a/**/b.ts")).toBe(true);
+      expect(matchesUiGlob("x/a/y/c.ts", "**/a/**/b.ts")).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "src/**.ts")).toBe(true);
+      expect(matchesUiGlob("src/a/b.ts", "src/**.ts")).toBe(false);
+      expect(matchesUiGlob("axb", "a**b")).toBe(true);
+      expect(matchesUiGlob("a/x/b", "a**b")).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "src/a.ts")).toBe(true);
+      expect(matchesUiGlob("src//a.ts", "src/a.ts")).toBe(false);
+
+      expect(matchesUiGlob("src/a.ts", "src/{a,b}.ts")).toBe(true);
+      expect(matchesUiGlob("src/b.ts", "src/{a,b}.ts")).toBe(true);
+      expect(matchesUiGlob("src/c.ts", "src/{a,b}.ts")).toBe(false);
+      expect(matchesUiGlob("src/a.tsx", "src/**/*.{ts,tsx}")).toBe(true);
+      expect(matchesUiGlob("src/a.vue", "src/**/*.{ts,tsx}")).toBe(false);
+      expect(matchesUiGlob("src/vue", "src/{ts,tsx,js,jsx,vue}")).toBe(true);
+      expect(matchesUiGlob("src/é.ts", "src/{é,ü}.ts")).toBe(true);
+      expect(matchesUiGlob("src/ü.ts", "src/{é,ü}.ts")).toBe(true);
+      expect(matchesUiGlob("src/{é,ü}.ts", "src/{é,ü}.ts")).toBe(false);
+
+      expect(matchesUiGlob("src/{a}.ts", "src/{a}.ts")).toBe(true);
+      expect(matchesUiGlob("src/a.ts", "src/{a}.ts")).toBe(false);
+      expect(matchesUiGlob("src/{1..3}.ts", "src/{1..3}.ts")).toBe(true);
+      expect(matchesUiGlob("src/1.ts", "src/{1..3}.ts")).toBe(false);
+      expect(matchesUiGlob("src/2.ts", "src/{1..3}.ts")).toBe(false);
+      expect(matchesUiGlob("src/{a,{b,c}}.ts", "src/{a,{b,c}}.ts")).toBe(true);
+      expect(matchesUiGlob("src/a.ts", "src/{a,{b,c}}.ts")).toBe(false);
+      expect(matchesUiGlob("src/b.ts", "src/{a,{b,c}}.ts")).toBe(false);
+      expect(matchesUiGlob("src/{a,}.ts", "src/{a,}.ts")).toBe(true);
+      expect(matchesUiGlob("src/a.ts", "src/{a,}.ts")).toBe(false);
+      expect(matchesUiGlob("src/.ts", "src/{a,}.ts")).toBe(false);
+      expect(matchesUiGlob("src/[ab].ts", "src/[ab].ts")).toBe(true);
+      expect(matchesUiGlob("src/a.ts", "src/[ab].ts")).toBe(false);
+      expect(matchesUiGlob("src/[id].tsx", "src/[id].tsx")).toBe(true);
+      expect(matchesUiGlob("!foo", "!foo")).toBe(true);
+      expect(matchesUiGlob("foo", "!foo")).toBe(false);
+      expect(matchesUiGlob("#foo", "#foo")).toBe(true);
+      expect(matchesUiGlob("foo", "#foo")).toBe(false);
+      for (const prefix of ["@", "+", "!", "?", "*"]) {
+        const literal = `src/${prefix}(a).ts`;
+        expect(matchesUiGlob(literal, literal), prefix).toBe(true);
+        expect(matchesUiGlob("src/a.ts", literal), prefix).toBe(false);
+        expect(matchesUiGlob("src/x(a).ts", literal), prefix).toBe(false);
+      }
+      expect(matchesUiGlob("a\\b", "a\\b")).toBe(true);
+      expect(matchesUiGlob("ab", "a\\b")).toBe(false);
+
+      expect(matchesUiGlob("{ab", "{a{b,c}")).toBe(true);
+      expect(matchesUiGlob("{ac", "{a{b,c}")).toBe(true);
+      expect(matchesUiGlob("{a{b,c}", "{a{b,c}")).toBe(false);
+      expect(matchesUiGlob("a}b", "a}b")).toBe(true);
+      expect(matchesUiGlob("ab", "a}b")).toBe(false);
+      expect(matchesUiGlob("pre{a,{b,c}*}post", "pre{a,{b,c}*}post")).toBe(true);
+      expect(matchesUiGlob("pre{a,{b,c}XYZ}post", "pre{a,{b,c}*}post")).toBe(false);
+      expect(matchesUiGlob("{a,*}", "{a,*}")).toBe(true);
+      expect(matchesUiGlob("ab", "{a,*}")).toBe(false);
+    }),
+  );
+
+  it.effect("collects parenthesized and Readonly/Partial prop aliases for TSX and Vue", () =>
+    Effect.gen(function* () {
+      const cases = [
+        {
+          config: "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+          content: [
+            "type Base = { id?: string };",
+            "export type ButtonProps = ((Base & { disabled?: boolean; headerProps?: string; className?: string }));",
+            "export const Button = () => <button>Go</button>;",
+          ].join("\n") + "\n",
+          ext: ".tsx",
+          file: "src/components/Button.tsx",
+          line: 2,
+        },
+        {
+          config: "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+          content: [
+            "type Base = { id?: string };",
+            "export type CardProps = Readonly<Partial<Base & { disabled?: boolean; headerProps?: string; className?: string }>>;",
+            "export const Card = () => <div />;",
+          ].join("\n") + "\n",
+          ext: ".tsx",
+          file: "src/components/Card.tsx",
+          line: 2,
+        },
+        {
+          config: "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+          content: [
+            '<script setup lang="ts">',
+            "type Base = { id?: string };",
+            "type Props = ((Base & { disabled?: boolean; headerProps?: string; className?: string }));",
+            "defineProps<Props>();",
+            "</script>",
+            "<template><button>Go</button></template>",
+          ].join("\n") + "\n",
+          ext: ".vue",
+          file: "src/components/Button.vue",
+          line: 3,
+        },
+        {
+          config: "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+          content: [
+            '<script setup lang="ts">',
+            "type Base = { id?: string };",
+            "type Props = Readonly<Partial<Base & { disabled?: boolean; headerProps?: string; className?: string }>>;",
+            "defineProps<Props>();",
+            "</script>",
+            "<template><div /></template>",
+          ].join("\n") + "\n",
+          ext: ".vue",
+          file: "src/components/Card.vue",
+          line: 3,
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo("parser-wrapped-props");
+        writeConfig(root, configFrontmatter(item.config));
+        writeFile(root, item.file, item.content);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.metrics["ui.primitive_boolean_props"], item.file).toBe(1);
+        expect(result.metrics["ui.primitive_override_props"], item.file).toBe(1);
+        expect(result.metrics["ui.primitive_class_escape_hatches"], item.file).toBe(1);
+        expect(hasRule(result, "ui/override-prop"), item.file).toBe(true);
+        expect(hasRule(result, "ui/class-escape-hatch"), item.file).toBe(true);
+        const override = result.findings.find((finding) =>
+          finding.summary.startsWith("ui/override-prop:"),
+        );
+        expect(override?.evidence, item.file).toBe(`${item.file}:${item.line}; count=1`);
+        const escape = result.findings.find((finding) =>
+          finding.summary.startsWith("ui/class-escape-hatch:"),
+        );
+        expect(escape?.evidence, item.file).toBe(`${item.file}:${item.line}; count=1`);
+        expect(
+          result.assumptions.filter((assumption) =>
+            assumption.text.includes("Unresolved Vue prop type"),
+          ),
+          item.file,
+        ).toEqual([]);
+        const analysis = yield* live(parseAuditSource(item.content, item.ext, item.file));
+        expect(analysis.parseErrors.count, item.file).toBe(0);
+      }
+    }),
+  );
+
+  it.effect("handles large flat props alias without spread overflow", () =>
+    Effect.gen(function* () {
+      const source =
+        "type BigProps = {\n" +
+        Array.from({ length: 125000 }, (_, index) => `  p${index}?: boolean;`).join("\n") +
+        "\n};\nexport const Big = () => null;\n";
+      const parseStart = Date.now();
+      const analysis = yield* live(
+        parseAuditSource(source, ".tsx", "src/components/Big.tsx"),
+      );
+      expect(Date.now() - parseStart).toBeLessThan(2000);
+      expect(analysis.parseErrors.count).toBe(0);
+      expect(analysis.props.props).toHaveLength(125000);
+      expect(analysis.props.props[0]).toEqual({ boolean: true, name: "p0" });
+      expect(analysis.props.props[124999]).toEqual({ boolean: true, name: "p124999" });
+      expect(analysis.props.lines.get("p0")).toBe(2);
+      expect(analysis.props.lines.get("p124999")).toBe(125001);
+
+      const root = tempRepo("parser-large-props");
+      writeConfig(root, defaultConfig());
+      writeFile(root, "src/components/Big.tsx", source);
+      const scanStart = Date.now();
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(Date.now() - scanStart).toBeLessThan(2000);
+      expect(result.outcome).toBe("pass");
+      expect(findCheck(result, "evidence")?.status).toBe("pass");
+      expect(
+        result.findings.filter((finding) => finding.summary.startsWith("ui/evidence-gap:")),
+      ).toHaveLength(0);
+      expect(result.metrics["ui.files_scanned"]).toBe(1);
+      expect(result.metrics["ui.primitive_boolean_props"]).toBe(125000);
+    }),
+  );
+
+  it.effect("enforces hard glob caps, boundaries, and dense/deep scaling", () =>
+    Effect.gen(function* () {
+      const source = readFileSync(
+        join(process.cwd(), "src/skill-scripts/sdlc/audit-ui/audit-ui.ts"),
+        "utf8",
+      );
+      expect(source).toContain("config.sources.map(createUiGlobMatcher)");
+      expect(source).toContain("config.stories.map(createUiGlobMatcher)");
+      expect(source).toContain("config.ignore.map(createUiGlobMatcher)");
+      expect(source).toContain("config.primitives.paths.map(createUiGlobMatcher)");
+      expect(source).toContain("if (relativePosixPath.length > uiGlobMaxPathLength) return false;");
+      expect(source).toContain("maxGlobstarRecursion: uiGlobMaxGlobstarRecursion");
+
+      const p1024 = "a".repeat(1024);
+      expect(matchesUiGlob(p1024, p1024)).toBe(true);
+      expect(matchesUiGlob(p1024, "a".repeat(1025))).toBe(false);
+      const overPattern = "a".repeat(1025);
+      const configs: { key: string; yaml: string }[] = [
+        { key: "sources", yaml: `sources:\n  - '${overPattern}'` },
+        { key: "stories", yaml: `stories:\n  - '${overPattern}'` },
+        { key: "ignore", yaml: `ignore:\n  - '${overPattern}'` },
+        {
+          key: "primitives.paths",
+          yaml: `primitives:\n  paths:\n    - '${overPattern}'`,
+        },
+      ];
+      for (const item of configs) {
+        const failure = yield* Effect.flip(
+          parseUiAuditConfig(configFrontmatter(`schemaVersion: 1\n${item.yaml}`)),
+        );
+        expect(failure.message, item.key).toBe(`${item.key} contains an invalid entry`);
+      }
+      const overRoot = tempRepo("parser-overcap-config");
+      writeFile(
+        overRoot,
+        "bad.md",
+        configFrontmatter(`schemaVersion: 1\nsources: ['${overPattern}']`),
+      );
+      const blocked = yield* live(
+        auditUi({
+          configPath: "bad.md",
+          root: overRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+        }),
+      );
+      expect(blocked.outcome).toBe("blocked");
+      expect(blocked.blockedReason).toBe("config-content-invalid");
+
+      const pathStart = Date.now();
+      expect(matchesUiGlob("a".repeat(4096), "*")).toBe(true);
+      expect(matchesUiGlob("a".repeat(4097), "*")).toBe(false);
+      expect(Date.now() - pathStart).toBeLessThan(500);
+
+      expect(matchesUiGlob("\\".repeat(1024), "\\".repeat(1024))).toBe(true);
+      expect(source).toContain("const uiGlobMaxNormalizedPatternLength = 2048;");
+      expect(source).toContain("if (normalized.length > uiGlobMaxNormalizedPatternLength) return undefined;");
+
+      expect(matchesUiGlob("b".repeat(6), "{a,b}".repeat(6))).toBe(true);
+      const nearCap = "{a,b}".repeat(6) + "a".repeat(994);
+      expect(nearCap.length).toBe(1024);
+      expect(matchesUiGlob("b".repeat(6) + "a".repeat(994), nearCap)).toBe(true);
+      expect(matchesUiGlob("b".repeat(7), "{a,b}".repeat(7))).toBe(false);
+      expect(
+        matchesUiGlob("b".repeat(6), "{a,b}".repeat(6) + "[".repeat(994)),
+      ).toBe(false);
+
+      const globstarStart = Date.now();
+      for (const item of [
+        { expected: true, n: 200 },
+        { expected: true, n: 201 },
+        { expected: false, n: 202 },
+        { expected: false, n: 204 },
+      ]) {
+        const pattern = `${"**/a/".repeat(item.n)}*.ts`;
+        const path = `${"a/".repeat(item.n)}x.ts`;
+        expect(pattern.length, String(item.n)).toBe(5 * item.n + 4);
+        expect(matchesUiGlob(path, pattern), String(item.n)).toBe(item.expected);
+      }
+      const capPattern = `${"**/a/".repeat(205)}*.ts`;
+      expect(capPattern.length).toBe(1029);
+      expect(matchesUiGlob(`${"a/".repeat(205)}x.ts`, capPattern)).toBe(false);
+      expect(Date.now() - globstarStart).toBeLessThan(500);
+
+      const pathologicalStart = Date.now();
+      expect(matchesUiGlob("src/a.ts", "*[".repeat(500))).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "*[".repeat(5000))).toBe(false);
+      expect(matchesUiGlob("src/a.ts", "{a,}**".repeat(100))).toBe(false);
+      const bypass1026 = `${"*[".repeat(8)}${"x".repeat(950)}${"{a,b}".repeat(12)}`;
+      expect(bypass1026.length).toBe(1026);
+      expect(matchesUiGlob("src/a.ts", bypass1026)).toBe(false);
+      const bypass1043 = `${bypass1026}${"y".repeat(17)}`;
+      expect(bypass1043.length).toBe(1043);
+      expect(matchesUiGlob("src/a.ts", bypass1043)).toBe(false);
+      expect(Date.now() - pathologicalStart).toBeLessThan(500);
+
+      const longPattern = `*${"a".repeat(1000)}*b`;
+      const longPath = `${"a".repeat(4092)}xb`;
+      const longStart = Date.now();
+      expect(longPattern.length).toBe(1003);
+      expect(longPath.length).toBe(4094);
+      expect(matchesUiGlob(longPath, longPattern)).toBe(true);
+      expect(matchesUiGlob(`${"a".repeat(4096)}b`, longPattern)).toBe(false);
+      expect(Date.now() - longStart).toBeLessThan(1000);
+
+      const altPattern = `${"**/a/".repeat(200)}*.ts`;
+      const altPath = `${"a/".repeat(200)}x.ts`;
+      expect(altPattern.length).toBe(1004);
+      expect(altPath.length).toBe(404);
+      expect(matchesUiGlob(altPath, altPattern)).toBe(true);
+      expect(matchesUiGlob(altPath.replace(/\.ts$/, ".vue"), altPattern)).toBe(false);
+      const denseStart = Date.now();
+      for (let index = 0; index < 400; index += 1) {
+        expect(matchesUiGlob(altPath, altPattern)).toBe(true);
+      }
+      expect(Date.now() - denseStart).toBeLessThan(500);
+
+      const starPattern = `${"*a".repeat(500)}b`;
+      expect(starPattern.length).toBe(1001);
+      const starStart = Date.now();
+      expect(matchesUiGlob("a".repeat(1000), starPattern)).toBe(false);
+      expect(Date.now() - starStart).toBeLessThan(500);
+
+      const deepPattern = `${"**/a".repeat(200)}b`;
+      const deepPath = `${Array.from({ length: 200 }, () => "a").join("/")}b`;
+      expect(deepPattern.length).toBe(801);
+      expect(deepPath.length).toBe(400);
+      const deepStart = Date.now();
+      expect(matchesUiGlob(deepPath, deepPattern)).toBe(true);
+      expect(Date.now() - deepStart).toBeLessThan(500);
+
+      const scanRoot = tempRepo("parser-glob-cap-scan");
+      const scanPattern = `${"**/a/".repeat(200)}*.ts`;
+      writeConfig(
+        scanRoot,
+        configFrontmatter(
+          `schemaVersion: 1\nsources: ['${scanPattern}']\nprimitives:\n  paths: ['src/components/**/*.tsx']`,
+        ),
+      );
+      for (let index = 0; index < 400; index += 1) {
+        writeFile(
+          scanRoot,
+          `src/${"a/".repeat(200)}f${index}.ts`,
+          "export const x = 1;\n",
+        );
+      }
+      expect(`src/${"a/".repeat(200)}f0.ts`.length).toBe(409);
+      expect(`src/${"a/".repeat(200)}f399.ts`.length).toBe(411);
+      const scanStart = Date.now();
+      const scan = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          lstat: (target) => {
+            const stat = lstatSync(target, { throwIfNoEntry: false });
+            if (stat === undefined || (!stat.isFile() && !stat.isDirectory() && !stat.isSymbolicLink())) {
+              return fs.lstat(target);
+            }
+            const type = stat.isFile()
+              ? "File"
+              : stat.isDirectory()
+                ? "Directory"
+                : "SymbolicLink";
+            return Effect.succeed({
+              atime: Option.none(),
+              birthtime: Option.none(),
+              blksize: Option.some(ByteSize.bytes(stat.blksize)),
+              blocks: Option.some(BigInt(stat.blocks)),
+              dev: BigInt(stat.dev),
+              gid: Option.some(stat.gid),
+              ino: Option.some(BigInt(stat.ino)),
+              mode: stat.mode,
+              mtime: Option.none(),
+              nlink: Option.some(BigInt(stat.nlink)),
+              rdev: Option.some(BigInt(stat.rdev)),
+              size: ByteSize.bytes(stat.size),
+              type,
+              uid: Option.some(stat.uid),
+            });
+          },
+        }),
+        auditUi({ root: scanRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(scan.metrics["ui.files_scanned"]).toBe(400);
+      expect(Date.now() - scanStart).toBeLessThan(1500);
     }),
   );
 
