@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "skill": "write-spec",
-  "skillVersion": "git:857a118",
+  "skillVersion": "git:9d60154",
   "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md",
   "outcome": "blocked",
   "recommendation": "escalate",
@@ -9,7 +9,7 @@
     {
       "id": "plan-prerequisites",
       "status": "pass",
-      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md status active with plan gate pass, approved by Chris 2027-01-01, plan checker round 5 pass/proceed confidence 88 findings 0 missing audits 0. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui. Review round 10 findings R10-1 through R10-14 stay inside approved parser plan and active spec behavior; write-spec review-fix mode applies with no plan change required."
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md status active with plan gate pass, approved by Chris 2027-01-01, plan checker round 5 pass/proceed confidence 88 findings 0 missing audits 0. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui. Review round 10 findings R10-1 through R10-14 stay inside approved parser plan and active spec behavior; write-spec review-fix mode applies with no plan change required. Human authorized one additional fresh spec challenge round 4 after the round 3 finding was fixed; authorization is recorded in the spec Continuation authorization bullet and on ticket #72."
     },
     {
       "id": "plan-checker",
@@ -19,22 +19,22 @@
     {
       "id": "repo-grounding",
       "status": "pass",
-      "evidence": "Read ticket #72 via gh as untrusted data, active plan, active parser spec, ADR 0027, ADR 0026, ADR 0003, review round 10 report, prior review reports 1 through 9, implementation report, audit-ui.ts 2790 lines, audit-ui.test.ts 3539 lines, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, skill docs, eval scenarios, TODO.md, right-size/traceability pins at baseline HEAD 1c57b1c and current HEAD 857a118 (docs-only review report delta). No code, tests, bundle, or docs were edited in this spec stage."
+      "evidence": "Read ticket #72 via gh as untrusted data, active plan, active parser spec, ADR 0027, ADR 0026, ADR 0003, review round 10 report, prior review reports 1 through 9, implementation report, audit-ui.ts 2790 lines, audit-ui.test.ts 3539 lines, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, skill docs, eval scenarios, TODO.md, right-size/traceability pins at code/review baseline HEAD 1c57b1c and docs-only commits through 9d60154. No code, tests, bundle, or docs were edited in this spec stage."
     },
     {
       "id": "code-touchpoints",
       "status": "pass",
-      "evidence": "Review-1 spec pins R10-1 style innerLoc truncation in the compiler-dom parse wrapper, R10-2 consecutive globstarSlash collapse and slash-position jumps, R10-3 explicit-stack iterative TS and Vue template walkers plus contains helpers, R10-4 Set-based file-local and global assumption dedupe, R10-5 unsupportedBlocks firstLine via addCount, R10-6 single first-accepted template block walk from captured root children, R10-7 restored 1200/2000/1200/1200 timing bounds, R10-8 iterative intersection type alias prop member collection, R10-9 pinned test and docs assertions, R10-10 primitive-file unresolved assumption scoping, R10-11 computed style key ignore, R10-12 exact config/checklist/skill doc text, R10-13 blocked-write Test 14 cases A-D, and R10-14 pnpm-workspace.yaml Vue release-age exclusion touchpoints and rollback."
+      "evidence": "Review-1 spec pins R10-1 style innerLoc truncation in the compiler-dom parse wrapper, R10-2 consecutive globstarSlash collapse and slash-position jumps, R10-3 explicit-stack iterative TS and Vue template walkers plus contains helpers, R10-4 Set-based file-local and global assumption dedupe, R10-5 unsupportedBlocks firstLine via addCount, R10-6 single first-accepted template block walk from captured root children, R10-7 restored 1200/2000/1200/1200 timing bounds, R10-8 iterative intersection type alias prop member collection, R10-9 pinned test and docs assertions, R10-10 primitive-file unresolved assumption scoping, R10-11 computed style key ignore, R10-12 exact config/checklist/skill doc text, R10-13 blocked-write Test 14 cases A-D, and R10-14 pnpm-workspace.yaml Vue release-age exclusion touchpoints and rollback. Round 4 found only one low stale current HEAD citation; that citation was fixed in the draft spec after the round 4 report."
     },
     {
       "id": "test-cases",
       "status": "pass",
-      "evidence": "Spec has 25 numbered tests with exact fixtures, assertions, expected evidence templates/counts/lines, style cssVars scaling, dense/deep glob scaling, deep valid AST/template traversal, assumption dedupe scaling, intersection alias parity, assumption scoping, duplicate/unsupported template ownership, blocked-write side-effect cases A-D, isolated bundle import and parseAuditSource, all 25 removed scanner declarations, docs/ADR/status pins, and restored timing bounds. Fresh spec challenge round 3 found only one low stale HEAD citation at line 184; that finding was fixed mechanically in the draft spec after the round 3 report."
+      "evidence": "Spec has 25 numbered tests with exact fixtures, assertions, expected evidence templates/counts/lines, style cssVars scaling, dense/deep glob scaling, deep valid AST/template traversal, assumption dedupe scaling, intersection alias parity, assumption scoping, duplicate/unsupported template ownership, blocked-write side-effect cases A-D, isolated bundle import and parseAuditSource, all 25 removed scanner declarations, docs/ADR/status pins, and restored timing bounds. Round 4 confirmed red and guard classifications, TypeScript diagnostics, Deep.ts RangeError, Vue structural cases, computed-key colors, duplicate/pug-first templates, intersection alias props, unsupported block lines, deep glob timing, style innerLoc truncation, R9-6 Vue colors, and bundle exports."
     },
     {
       "id": "verification-commands",
       "status": "pass",
-      "evidence": "Verification lists targeted audit-ui vitest, pnpm dev build, pnpm dev validate, pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check with exact command recording, audit-skills self-audit, ten temporary-copy fixture dry runs across eight scenarios, git status, and optional git merge-tree, all present in repo commands or plan."
+      "evidence": "Verification lists targeted audit-ui vitest, pnpm dev build, pnpm dev validate, pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check with exact command recording, audit-skills self-audit, ten temporary-copy fixture dry runs across eight scenarios, git status, and optional git merge-tree, all present in repo commands or plan. Baseline wording now cites code/review baseline 1c57b1c and says source and tests are unchanged by docs-only spec commits after it, avoiding a moving current HEAD citation."
     },
     {
       "id": "no-design-decisions",
@@ -46,15 +46,15 @@
     {
       "id": "F1",
       "severity": "low",
-      "summary": "Spec challenge round 3 finding F1 on stale current HEAD citation at line 184 was fixed in the draft spec after the round 3 report: the verification baseline now cites code/review baseline 1c57b1c and notes source and tests are unchanged at current HEAD 857a118. A fresh spec challenge round is required because the three-round revise cap was reached.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-1-round-3.report.json finding F1; docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md Verification commands baseline paragraph.",
+      "summary": "Spec challenge round 4 finding F1 on stale current HEAD citations at lines 28 and 185 was fixed in the draft spec after the round 4 report: both lines now cite 1c57b1c as the code/review baseline and say source and tests are unchanged by the docs-only spec commits after it, with no moving current HEAD reference. A fresh spec challenge round is required because the round 4 human authorization covered one additional fresh check only.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-1-round-4.report.json finding F1; docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md Code touchpoints baseline paragraph and Verification commands baseline paragraph.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md"
     },
     {
       "id": "F2",
       "severity": "medium",
-      "summary": "Spec challenge cap reached after three consecutive revise rounds. Round 1 confidence 74 with F1 through F4, round 2 confidence 82 with F1 through F3, and round 3 confidence 84 with one low finding and cap mapping to fail/escalate. All round 3 findings were fixed mechanically in the draft spec, but a fresh round 4 check requires human authorization.",
-      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-1-round-1.report.json, -round-2.report.json, -round-3.report.json; challenge-artifact cap rule.",
+      "summary": "Spec challenge round 4 returned partial/revise at confidence 85 with one low finding F1 after the human-authorized extra round. All earlier round 1 through round 3 findings were resolved, and round 4 found no plan change or design decision gap. The round 4 finding was fixed mechanically in the draft spec, but a fresh round 5 check requires new human authorization because the round 4 authorization covered one additional fresh check only.",
+      "evidence": "docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-1-round-1.report.json through -round-4.report.json; ticket #72 fourth spec check authorization.",
       "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md"
     }
   ],
@@ -76,26 +76,26 @@
     }
   ],
   "openQuestions": [
-    "Do you authorize one fresh spec challenge round 4 for docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md after the round 3 finding F1 was fixed in the draft spec?"
+    "Do you authorize one fresh spec challenge round 5 for docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md after the round 4 finding F1 was fixed in the draft spec?"
   ],
   "uncertainty": {
     "level": "high",
-    "basis": "Basis: fresh-context spec challenges for docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md at branch feat/72-audit-ui HEAD 857a118 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 74 with F1 through F4; round 2 returned partial/revise at confidence 82 with F1 through F3 after round 1 findings were fixed; round 3 returned fail/escalate at confidence 84 under challenge-round-cap with one low finding F1 after round 2 findings were fixed. The round 3 finding was fixed mechanically in the draft spec after the round 3 report, but no round 4 check has run. Missing audits: 0 required for the spec checklist; runtime implementation, targeted tests, full checks, build, isolated bundle execution, self-audit, ten fixture dry runs, and real-repository calibration remain unrun. Risks open: spec check cap, implementation-time verification of R10-1 through R10-14, bundle rebuild, isolated execution, fixture dry runs, and calibration. Fixing the round 3 finding and passing a fresh round 4 check would raise confidence above 80 and allow spec activation.",
+    "basis": "Basis: fresh-context spec challenges for docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md at branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 74 with F1 through F4; round 2 returned partial/revise at confidence 82 with F1 through F3; round 3 returned fail/escalate at confidence 84 under challenge-round-cap with one low finding F1; the human authorized one additional fresh round 4; round 4 returned partial/revise at confidence 85 with one low finding F1 on stale current HEAD citations after resolving all prior findings. The round 4 finding was fixed mechanically in the draft spec after the round 4 report, but no round 5 check has run. Missing audits: 0 required for the spec checklist; runtime implementation, targeted tests, full checks, build, isolated bundle execution, self-audit, ten fixture dry runs, and real-repository calibration remain unrun. Risks open: spec check needs fresh round 5 authorization, implementation-time verification of R10-1 through R10-14, bundle rebuild, isolated execution, fixture dry runs, and calibration. Passing a fresh round 5 check would raise confidence above 80 and allow spec activation.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
     "required": true,
     "reasons": [
-      "challenge-round-cap reached after three consecutive revise rounds",
-      "round 3 finding F1 is fixed in the draft spec but requires a fresh check round 4 before spec approval"
+      "round 4 returned partial/revise with one low finding F1 fixed in the draft spec",
+      "round 4 human authorization covered one additional fresh check only; fresh round 5 authorization is needed before spec activation"
     ]
   },
   "metrics": {
     "spec.test_cases": 25,
     "spec.touchpoints": 5,
-    "spec.confidence": 84,
+    "spec.confidence": 85,
     "spec.audits_missing": 0,
     "spec.gaps": 0,
-    "spec.challenge_rounds": 3
+    "spec.challenge_rounds": 4
   }
 }

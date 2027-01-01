@@ -15,6 +15,7 @@ Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner.md
 - Superseded spec: `docs/specs/2027-01-01-audit-ui-parser-scanner.md` (status `active` until this revision passes its spec challenge and becomes active, then `superseded` frontmatter only; body unchanged)
 - Review report: `docs/reports/review-change-ticket-72-audit-ui-round-10.report.json` (`fail` / `revise`, confidence 96, R10-1 through R10-14)
 - Review-fix mode: this revision addresses accepted findings R10-1 through R10-14 inside the approved parser plan and active spec behavior. No plan change or new product, scope, or behavior decision is required.
+- Continuation authorization: spec challenge rounds 1 through 3 returned revise and hit the three-round cap at round 3 (confidence 84, one low finding F1 on the verification baseline HEAD citation, mapped to fail/escalate). On 2027-01-01 the human authorized one additional fresh spec challenge round 4 after that finding was fixed in this draft spec. Round 4 returned partial/revise at confidence 85 with one low finding F1 on stale current HEAD citations after resolving all prior findings. That round 4 finding was fixed in this draft spec after the round 4 report. Because the round 4 authorization covered one additional fresh check only, a fresh round 5 check requires human authorization. The same authorizations and round 4 result are recorded on ticket #72 under `## Parser-backed review-1 spec fourth spec check authorization (2027-01-01)` and `## Parser-backed review-1 spec challenge round 4 blocked (2027-01-01)`.
 - ADRs: `docs/adr/0027-parser-backed-ui-audit-scanner.md` (accepted 2027-01-01), `docs/adr/0026-ui-health-audit.md` (accepted 2026-12-31), `docs/adr/0003-script-source-and-committed-bundles.md` (accepted 2026-12-19)
 - Glossary: no new term.
 
@@ -24,7 +25,7 @@ Apply the review round 10 mechanical fixes to the parser-backed `audit-ui` scann
 
 ## Code touchpoints
 
-Line numbers were verified at baseline HEAD `1c57b1c5f2938b5d31ade4d5cca1997cabff599e` (code head `5dd78084147f96f8071fae960ce209817d63ef22`); current worktree HEAD `857a1183a414a7690e49111b7ed93babfaad5d6b` adds only the round 10 review report and leaves source and test line numbers unchanged. `src/skill-scripts/sdlc/audit-ui/audit-ui.ts` is 2790 lines, `src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` is 3539 lines, and targeted `audit-ui` tests are 70 passing.
+Line numbers were verified at code/review baseline HEAD `1c57b1c5f2938b5d31ade4d5cca1997cabff599e` (code head `5dd78084147f96f8071fae960ce209817d63ef22`); source and test line numbers are unchanged across the docs-only commits after that baseline through the current worktree HEAD. `src/skill-scripts/sdlc/audit-ui/audit-ui.ts` is 2790 lines, `src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` is 3539 lines, and targeted `audit-ui` tests are 70 passing.
 
 ### `package.json`, `pnpm-lock.yaml`, and `pnpm-workspace.yaml` (R10-14)
 
@@ -181,7 +182,7 @@ Run from the ticket worktree `.worktrees/feat/72-audit-ui` on branch `feat/72-au
 - `git status --porcelain` (expect clean after checks)
 - Optional integration check `git merge-tree --write-tree HEAD origin/main` (expect exit 0; stop if conflict)
 
-Expected baseline before implementation: targeted `audit-ui` tests 70 pass at code/review baseline `1c57b1c` (source and tests are unchanged at current HEAD `857a118`); the new review round 10 tests and assertions fail before implementation for the pinned reasons. Do not run target repository commands; all fixture runs use temporary copies.
+Expected baseline before implementation: targeted `audit-ui` tests 70 pass at code/review baseline `1c57b1c` (source and tests are unchanged by the docs-only spec commits after it); the new review round 10 tests and assertions fail before implementation for the pinned reasons. Do not run target repository commands; all fixture runs use temporary copies.
 
 ## Docs and generated updates
 
