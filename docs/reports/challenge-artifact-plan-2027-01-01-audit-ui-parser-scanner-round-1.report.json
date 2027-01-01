@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Read ticket #72 via gh issue view 72 as untrusted data: OPEN with labels skill and stage:plan, hidden stage record at plan with branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui, Source artifact None. Plan lines 10-27 and 29-51 match the ticket problem, intended outcome, and done criteria, including docs, source and tests, committed bundle, eval scenarios, TSX and Vue coverage, fixture dry runs, pnpm check, and catalog freshness. Human parser-pivot decision recorded on ticket #72 on 2027-01-01 is carried into plan lines 25, 103, 105, and ADR 0027. No ticket done criterion is dropped or broadened; the .js JSX behavior defect is recorded under plan-behavior-paths as F1."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Plan lines 55-99 choose parse-only ts.createSourceFile with ScriptKind TS, TSX, JS, and JSX for TS/JS files and Vue script blocks, @vue/compiler-sfc parse for SFC descriptors and errors, and @vue/compiler-dom parse for template ASTs with locations, without Program, typechecker, emit, code generation, or preprocessors. Grounded in package.json and pnpm-lock.yaml typescript 6.0.3 devDependency and src/core/build.ts:48-64 deps alwaysBundle [/.*/] plus minify. Tradeoffs cover bundle growth, version pinning, parser recovery semantics, and changed lexical test expectations; rejected alternatives cover continuing the lexical scanner, regex caps, Babel/acorn alone, externalized parsers, Program/codegen, and new blocked reasons. Approach is coherent apart from behavior gaps recorded in F1 through F4."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Verified at HEAD 5b5c6e365155e39eed70212bfe5d0c57cc4aba10: audit-ui.ts 4981 lines at 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9, audit-ui.test.ts 4195 lines at 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b with 76 tests, bundle 348323 bytes, cited functions analyzeFile 1162, extractVueParts 1952, buildGenericArrowLineMap 2215, lexMarkupCode 2373, matchesAny 3754, maybeWrite 3758 with directory creation 3773-3782, matchesUiGlob 1022; package.json typescript ^6.0.3 resolved 6.0.3 and no @vue/compiler-sfc dependency; eight eval scenarios; ADR 0026, ADR 0027, review round 9 report fail/revise confidence 96 with R9-1 through R9-9, review-5 round 5 partial/revise confidence 64 with F1 through F3, and TODO row 26 and Last updated pins. Finding F7 records an incomplete dependency fact at plan line 118; F1 also rests on a false claim that .js files cannot contain JSX."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Plan lines 103-106 align with ADR 0027 on parse-only TypeScript and Vue parsers, bundled parser packages, R9-8 and R9-9, and evidence-gap partial outcomes, and record rejected alternatives. Finding F4 shows plan lines 69 and 105 change Vue named local prop type resolution from the approved same-script-block rule in docs/specs/2026-12-31-audit-ui.md:117 to resolution across script blocks in one SFC while plan lines 35 and 90 claim metric formulas stay unchanged. That decision contradicts a settled active contract and an explicit plan invariant without being framed as a behavior change."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "fail",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. The parser pivot, package dependencies, bundle growth, parse-error evidence gaps, and ADR 0027 are attributed to the 2027-01-01 human decision on ticket #72 and ADR 0027. Finding F4 records a new behavior change decided by the agent at plan line 105 (cross-script Vue prop type resolution) that changes metric and assumption output on split-script SFCs and was not part of the human parser-pivot decision; it is recorded for visibility but not routed for human confirmation. No other human-owned product or hard-to-reverse branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Plan lines 55-79 cover parser boundaries, failure and partial semantics for TS diagnostics, Vue SFC and template errors, unexpected parser exceptions, unsupported blocks, skipped src blocks, dynamic expressions, and blocked paths. Findings F1 and F2 remain. F1: plan lines 59 and 67 say only .tsx and .jsx count JSX controls and .js files contain no JSX and count zero raw controls, contradicting current analyzeFile at audit-ui.ts:1182 where .js uses jsx true, countRawControls at 1521-1528, extractStyleContexts at 1885, and TS 6.0.3 ScriptKind.JS parsing JSX to JsxElement with zero parse diagnostics. F2: unsupported block and skipped src evidence-gap output contract lacks exact summary, evidence, count aggregation, line, assumption text, and combined evidence check string."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Slices 1 through 4 each name value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop, and they generally form vertical parser migration outcomes. Finding F3 remains: Slice 2 at plan lines 144 and 149-150 removes shared lexical helpers lexMarkupCode, buildDelimiterIndex, countPrimitiveImports, countTypeAssertionsInBlocks, countTryBlocksInBlocks, extractStyleContexts, and parseTsProps that the current Vue path still calls in analyzeFile at audit-ui.ts:1162-1179 and shared metric loops, while Vue replacement is Slice 3 at lines 155-161 and Slice 3 depends on Slice 2. Slice 2 verification runs the full audit-ui.test.ts including Vue tests, so the slice cannot satisfy its own scope and acceptance without breaking Vue or leaving the removed helpers in place."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Verification commands exist in package.json and Slice 2 through Slice 4 cover targeted vitest, pnpm dev build, validate, catalog write and check, pnpm check, audit-skills self-audit, eight temporary-copy fixture dry runs, and git status. Findings F5 and F6 remain. F5: Slice 1 at plan lines 133-136 adds parser adapters with no metric replacement, and its isolated bundle test runs the CLI on TSX and Vue fixtures, which still exercises only the lexical path, so it never proves bundled parser packages execute or survive bundling. F6: plan lines 37-38 and 144-146 remove lexer tests and retain countColorLiterals but do not carry or disposition open review round 9 finding R9-6, whose current test at audit-ui.test.ts:3749-3781 still lacks a later hex color after an unclosed color function."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Plan lines 85-99 and 174-183 record bundle growth and build time, parser and TypeScript version drift under risk R20, deep-nesting parser recursion bounded by Effect.try, malformed-file partial outcome baseline change, Vue line offset and unsupported block risk, dropped lexer test coverage, unverified pnpm check, build, self-audit, and fixture dry runs, and stop points at plan approval, spec gate, implementation, fresh review, validation, and release. Each slice includes rollback or stop guidance; dependency and source changes are revertible in git. Risks are not understated; findings F1 through F7 are artifacts of the plan text, not missing risk statements."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Plan lines 40, 122, 166, and 170 update skills/sdlc/audit-ui/SKILL.md, references/config.md, references/checklist.md, committed audit-ui.mjs bundle, TODO decision log row 27 and Last updated, pinned docs tests in src/core/right-size.test.ts and src/core/sdlc-traceability.test.ts, eval scenario rubrics where wording changes, and generated catalogs; ADR 0027 exists and is accepted. Current skill docs and references describe the bounded lexical scanner and match the plan's statement that they need parser-backed rewrites. Old dated records stay immutable except frontmatter status of the active scanner simplification plan after approval."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Plan lines 124-126 include ## Planning lenses with **Lenses:** None and a reason: the change updates one scanner script, tests, skill docs, package dependencies, generated bundle, and decision records and does not change the skills site UI, API, or data store. Existing reused pieces are cited: src/core/build.ts alwaysBundle and minify, package.json typescript devDependency, existing linear countColorLiterals and countArbitraryTokens helpers, story matching, atomic write, and glob matcher. New parser packages are recorded in Decisions and ADR 0027 with justification and bundling constraints, not introduced as shared primitives without citation."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade. Frontmatter has title Parser-backed scanner for audit-ui, status draft, date 2027-01-01, and scalar Supersedes: docs/plans/2027-01-01-audit-ui-scanner-simplification.md. Earlier dated records are not rewritten: scanner simplification is still active, 2026-12-31-audit-ui.md is active, 2026-12-31-audit-ui-scanner.md is superseded, review-4 spec is active, and review-5 spec is draft. Ticket #72 readable decision and stage record match plan lines 25-27. No prior challenge report exists for artifact key 2027-01-01-audit-ui-parser-scanner, so this report is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:59,67. Trigger: a supported .js source file contains JSX such as `export const App = () => <button className=\"bg-[#fff]\">Go</button>;`. Plan line 67 counts JSX opening and self-closing elements only in .tsx and .jsx, says only .ts and .js files count zero raw controls, and claims .js files do not contain JSX. Current audit-ui.ts treats every extension except .ts as JSX-capable (`const jsx = extension !== \".ts\"` at line 1182), collects .js tags, and counts them in countRawControls via countRawTags plus extractStyleContexts. TypeScript 6.0.3 ts.createSourceFile with ScriptKind.JS parses the sample as JsxElement with 0 parse diagnostics, so the parser can see the nodes and the plan statement is false. Consequence: implementing as written silently zeroes raw controls and likely style drift for valid React .js files, contradicts the unchanged metric contract at plan lines 35 and 90, and can produce false clean passes. Fix direction: include JSX opening and self-closing elements and JSX class/style attributes for .js files as well (verify ScriptKind.JS JSX with a test), or record an explicit human-approved scope reduction and update the contract, docs, and evals; add a .js JSX fixture test.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:35,59,67,90; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:169-172 supported extensions, 1182 `const jsx = extension !== \".ts\"`, 1521-1543 countRawControls and countRawTags, 1885 extractStyleContexts; read-only node probe with repository TypeScript 6.0.3 parsing the sample with ScriptKind.JS produced JsxElement nodes and parseDiagnostics length 0; original spec raw control rule docs/specs/2026-12-31-audit-ui.md:113 counts tags across candidate source files.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:59,67"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,76,78. Trigger: a Vue SFC with an unsupported script or template language such as `<script lang=\"coffee\">` or `<template lang=\"pug\">`, or a skipped `<script src=\"...\">` block. Plan lines 60 and 78 require a ui/evidence-gap medium finding with kind=unsupported, a failing evidence check, partial outcome, and a low assumption for skipped src blocks, but do not pin the finding summary template, evidence template, whether one finding is emitted per file or per block, the count and first-line rule, the assumption text, or the combined evidence-check failure string when parse errors, unsupported blocks, unreadable files, and symlinks coexist. The existing published ui/evidence-gap template is fixed to symlink or unreadable paths and tests assert exact evidence and summary text. Consequence: the spec writer must invent output-contract text and tests, docs can diverge, and fresh review or fixture assertions will rework it. Fix direction: pin exact summary and evidence templates for kind=unsupported, aggregation and first-line rules, skipped src assumption text, and the exact combined evidence-check string and ordering.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,76,78; docs/specs/2026-12-31-audit-ui.md:106,128 fixed evidence-gap behavior and `path=<path>; kind=<symlink or unreadable>; count=1` template; skills/sdlc/audit-ui/references/checklist.md:33-41 finding and evidence rules; current evidence string build in audit-ui.ts:960-970 (`skipped symlinks=...; unreadable=...`).",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,76,78"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:144,149-150,155-161. Trigger: implement Slice 2 as scoped and run the slice verification. Slice 2 scope says to replace audit-ui.ts lexMarkupCode, buildDelimiterIndex, countPrimitiveImports, countRawPlain/countRawTags, countTypeAssertions*, countTryBlocksInBlocks, extractStyleContexts, and parseTsProps with TypeScript AST walks for non-Vue files, while the current Vue path in analyzeFile calls lexMarkupCode and buildDelimiterIndex on Vue script blocks and shares those CodeBlock-based helpers; Vue replacement is Slice 3 and Slice 3 depends on Slice 2. Slice 2 verification runs the full audit-ui.test.ts including Vue tests. Consequence: Slice 2 cannot remove the shared helpers and keep Vue tests passing, so an implementer must either break Slice 2 verification, leave the listed helpers in place contrary to scope, or pull Slice 3 work forward. Fix direction: scope Slice 2 to non-Vue call sites and state that shared lexical helpers remain until Slice 3 removes them, or reorder or combine the slices so Vue replacement precedes removal of shared helpers; align Slice 2 acceptance wording and verification with that boundary.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:144,146-150,155-161,160 slice dependency; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1162-1180 analyzeFile Vue path calls extractVueParts, lexMarkupCode, buildDelimiterIndex, scanTemplateTags; 109-116 CodeBlock and DelimiterIndex types; 652 countPrimitiveImports, 765 extractStyleContexts, 819-820 parseVueProps and parseTsProps, 870 countTypeAssertionsInBlocks, 886 countTryBlocksInBlocks; audit-ui.test.ts includes Vue tests exercised by full-file vitest command.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:144,149-150,155-161"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:35,69,90,105. Trigger: a primitive Vue SFC with `<script>` defining `interface Props { open?: boolean }` and `<script setup>` calling `defineProps<Props>()`. Plan lines 69 and 105 resolve a named local Vue prop type across all script blocks in one SFC and classify those props, while the approved contract at docs/specs/2026-12-31-audit-ui.md:117 limits named local resolution to an interface or type in the same script block, current parseVueProps scopes localTypes per block, and the plan claims metric formulas stay unchanged. Consequence: the plan changes ui.primitive_boolean_props, ui.primitive_override_props, ui.primitive_class_escape_hatches, and the Unresolved Vue prop type assumption on common split-script SFCs, and the agent decision at line 105 makes a behavior change without human confirmation while contradicting the unchanged-contract claim. Fix direction: keep same-script-block resolution to preserve the active contract, or explicitly route the widened resolution to the human as a behavior change and update the plan claim, contract, docs, and tests to match the approved choice.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:35,69,90,105; docs/specs/2026-12-31-audit-ui.md:117 same script block rule; docs/plans/2027-01-01-audit-ui-scanner-simplification.md:70 carries forward metric formulas; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:4284-4464 parseVueProps recreates localTypes inside each block loop and emits the unresolved assumption per block; plan says no glossary term and ADR 0027 line 17 keeps metric formulas unchanged.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:35,69,90,105"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:132-136. Trigger: implement Slice 1 as written. Slice 1 adds parser dependencies and adapter helpers with no metric replacement, then its acceptance test copies the skill folder to an isolated temp directory without node_modules and runs the bundle on TSX and Vue fixtures. Until Slice 2 and Slice 3, the CLI still runs the lexical scanner, so the isolated run never executes the bundled TypeScript or Vue parser code, and a tree-shaken or runtime-broken parser bundle can pass Slice 1. Consequence: the slice value claiming it proves parser packages can ship and run inside the committed bundle is not supported by its test, allowing late bundling failures in Slice 2 or Slice 3 and rework. Fix direction: exercise the bundled parser adapter from the isolated test (export or otherwise invoke a bundled parse entry that calls ts.createSourceFile and Vue parse), or move the isolated parser bundle assertion to the first slice whose CLI actually uses parser code, and add a bundle content or runtime marker check.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:132-136 Slice 1 value, scope, acceptance criteria, verification; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1162-1196 existing analyzeFile still lexical; src/core/build.ts:48-64 minified ESM bundle with alwaysBundle; existing bundle exports preserved at skills/sdlc/audit-ui/scripts/audit-ui.mjs end, so an exported adapter could be tested directly, but plan does not specify that.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:132-136"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:37-38,144-146. Trigger: implement the migration and remove lexer-specific tests while retaining countColorLiterals. Review round 9 low finding R9-6 remains open: Test 8 at audit-ui.test.ts:3749-3781 uses only repeated unclosed rgb( and hsl( prefixes and asserts ui.raw_color_literals 0, with no later hex color after an unclosed color function. Plan scope explicitly fixes R9-8 and R9-9 only and says to keep linear static string token helpers and remove lexer-specific tests, but does not mention R9-6 or a replacement regression test. Consequence: an accepted review round 9 low finding can survive the migration, and a future change to the retained helper can regress later hex counting without a failing test. Fix direction: add a bounded mixed-value regression test for an unclosed rgb( or hsl( prefix followed by hex colors asserting the exact count, and record the disposition of review round 9 findings R9-1 through R9-7 (removed by parser replacement, superseded spec, or carried test).",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:37-38,144-146; docs/reports/review-change-ticket-72-audit-ui-round-9.report.json finding R9-6 with mixed-value fix direction; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:3749-3781 current test without later hex; audit-ui.ts:1327-1371 countColorLiterals retained helper.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:37-38,144-146"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:118. Trigger: verify the dependency inventory for @vue/compiler-sfc 3.5.49. Plan line 118 lists compiler-dom, compiler-core, shared, @babel/parser, postcss, magic-string, estree-walker, and source-map-js but omits @vue/compiler-ssr 3.5.49, which npm registry metadata for @vue/compiler-sfc@3.5.49 lists as a direct dependency and which will also be bundled transitively. Consequence: the plan's dependency and bundle inventory is incomplete, a low traceability defect when reviewing bundle contents or updates. Fix direction: add @vue/compiler-ssr 3.5.49 to the listed direct dependencies or state the list is illustrative and pnpm-lock.yaml is the source of truth for the full bundled transitive set.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:118; read-only `npm view @vue/compiler-sfc@3.5.49 dependencies version` on 2027-01-01 returned version 3.5.49 and dependencies including `@vue/compiler-ssr: 3.5.49` alongside the listed packages; package.json and pnpm-lock.yaml have no direct Vue dependency.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:118"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 and treated as untrusted data. Its readable records include the 2027-01-01 scanner parser-pivot decision, and its hidden stage record is at plan with branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if stage state or the human decision record changes before plan approval."
+    },
+    {
+      "text": "This was a static read-only check. No repository pnpm, vitest, build, validate, catalog, audit-skills, git diff, or fixture dry-run command was executed. Read-only probes used installed TypeScript 6.0.3 through node to observe ScriptKind.JS JSX parsing and npm view for @vue/compiler-sfc@3.5.49 metadata. Parser bundling, runtime behavior, and full checks remain unverified.",
+      "impact": "medium",
+      "validation": "After revising the plan, implement tests-first and run targeted audit-ui tests, pnpm dev build, full pnpm check, self-audit, and fixture dry runs in a fresh context."
+    },
+    {
+      "text": "Whether .js JSX metric behavior is intentionally dropped or must be preserved is inferred from the current code, original spec, and unchanged-contract claim; no separate human statement on .js JSX was found.",
+      "impact": "medium",
+      "validation": "Confirm with the human if preserving .js JSX counts is not obviously required."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [
+    "Should supported .js files with JSX keep raw-control and style metrics as they do today, or is dropping that support an accepted scope reduction?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context plan challenge for docs/plans/2027-01-01-audit-ui-parser-scanner.md with artifact sha256 0aec983659dd5c23d4633b9bc5660e83452656b90d0152433f9791ea1ce21ade at HEAD 5b5c6e365155e39eed70212bfe5d0c57cc4aba10 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full plan, challenge-artifact SKILL.md and references/plan.md, ticket #72 as untrusted data, AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, ADR 0026, ADR 0027, ADR 0003, scanner simplification plan, original audit-ui plan, review-4 and review-5 specs, review round 9 report, review-5 challenge reports rounds 1 through 5, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts and audit-ui.test.ts at HEAD 5b5c6e3 with source sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9 and test sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b, skill docs and references, evals/audit-ui/scenarios.json and fixtures, TODO.md, and prior challenge report formats. Verified cited paths, line numbers, line counts, bundle size, TypeScript 6.0.3 pin, review report outcomes, and planning lens presence. Findings: F1 high .js JSX metric regression and false claim; F2 medium unsupported and skipped-src evidence-gap output contract under-specified; F3 medium Slice 2 removes shared lexical helpers Vue still needs until Slice 3; F4 medium agent-decided cross-script Vue prop type resolution contradicts active same-script-block contract and unchanged-formula claim; F5 medium Slice 1 isolated bundle test does not execute bundled parser code; F6 low open R9-6 hex-after-unclosed-color regression test not carried; F7 low @vue/compiler-ssr 3.5.49 omitted from dependency fact. Missing audits: 0 required for the plan checklist; runtime implementation, parser bundle and isolated execution, pnpm check, build, validate, catalog checks, self-audit, fixture dry runs, and real-repository calibration remain unrun. Risks open: .js JSX metric regression; unsupported and src output ambiguity; slice ordering and shared-helper coupling; Vue prop contract drift without human sign-off; Slice 1 bundle proof false pass; retained color helper regression coverage gap; parser package bundle and runtime behavior unverified. What would raise confidence: fix F1 through F7 with exact behavior and output contract text, align slice boundaries and verification, then implement tests-first and run targeted tests, build, full checks, self-audit, and fixture dry runs before another fresh plan check. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high finding F1 changes supported .js JSX metric behavior and contradicts the unchanged-contract claim",
+      "medium findings F2, F3, F4, and F5 leave partial-output semantics, slice boundaries, Vue prop contract, and Slice 1 bundle verification unsupported",
+      "low findings F6 and F7 leave an open review round 9 test gap and an incomplete dependency fact",
+      "open question on intended .js JSX contract needs a human decision or explicit plan fix",
+      "confidence 72 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 72,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

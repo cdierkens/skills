@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a at HEAD 5b5c6e365155e39eed70212bfe5d0c57cc4aba10. Read ticket #72 via gh issue view 72 as untrusted data: OPEN, labels skill and stage:plan, stage record at plan with branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui, Source artifact None. Plan lines 10-27 and 29-51 match the ticket problem, intended outcome, and done criteria, including skill docs, source/tests, committed bundle, eval scenarios, TSX and Vue coverage, fixture dry runs, pnpm check, and catalog freshness. Human parser-pivot decision on ticket #72 is carried into plan lines 25, 41, 104-107 and ADR 0027. Prior round 1 F1 (.js JSX), F2 (unsupported/skipped-src output contract), F3 (Slice 2 shared-helper boundary), F4 (same-script-block Vue prop types), F5 (Slice 1 isolated parser adapter test), F6 (R9-6 regression test), and F7 (compiler-ssr dependency) are all resolved in the revised text."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Plan lines 57-100 choose parse-only ts.createSourceFile with ScriptKind TS/TSX/JS/JSX, setParentNodes false, @vue/compiler-sfc parse for descriptors and SFC errors, and @vue/compiler-dom parse for template ASTs with locations and no Program, typechecker, emit, codegen, or preprocessors. Grounded in package.json typescript ^6.0.3 (resolved 6.0.3), pnpm-lock.yaml, and src/core/build.ts:48-64 alwaysBundle [/.*/] plus minify. Tradeoffs cover bundle growth/build time, version pinning, parser recovery semantics, and changed lexical test expectations; rejected alternatives cover keeping the lexical scanner, regex caps, Babel/acorn alone, externalized parsers, Program/codegen, and new blocked reasons or check ids. Missing Vue template error-collection detail is recorded under plan-behavior-paths F1."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Verified at HEAD 5b5c6e365155e39eed70212bfe5d0c57cc4aba10: audit-ui.ts 4981 lines sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9, audit-ui.test.ts 4195 lines sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b with 76 tests, bundle 348323 bytes, cited functions analyzeFile 1162, extractVueParts 1952, lexMarkupCode 2373, buildGenericArrowLineMap 2215, maybeWrite 3758, matchesAny 3754, matchesUiGlob 1022; package.json typescript ^6.0.3 resolved 6.0.3 and no Vue dependency; @vue/compiler-sfc@3.5.49 direct deps verified including @vue/compiler-ssr 3.5.49; eight eval scenarios and 8 fixture directories; ADR 0026, ADR 0027, review round 9 fail/revise confidence 96 with R9-1 through R9-9, review-5 round 5 partial/revise confidence 64 with F1 through F3, and plan/spec statuses. Findings F2, F4, F5, and F6 record remaining evidence or contract mismatches: summary templates missing the ui/evidence-gap prefix, false Vue script JSX rule claim, wrong maybeWrite directory line range, and wrong TODO pin/row facts."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Plan lines 103-107 align with ADR 0027 on parse-only TypeScript and Vue parsers, bundled parser packages, R9-8 and R9-9, R9-6 carried test, evidence-gap partial outcomes, and same-script-block Vue local prop type resolution. Prior round 1 F4 is resolved: plan lines 69 and 106 now keep local Vue prop type resolution within the same script block, matching docs/specs/2026-12-31-audit-ui.md:117 and current parseVueProps per-block localTypes. Rejected alternatives are recorded and no routine choice is hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. The parser pivot, parser package dependencies, bundle growth, and ADR 0027 remain attributed to the 2027-01-01 human decision recorded on ticket #72 and ADR 0027. Prior round 1 F4 cross-script Vue prop behavior change is removed from the plan. No other human-owned product, scope, or hard-to-reverse branch is silently changed; remaining findings F1-F6 are spec-level contract, behavior-detail, and traceability defects inside the approved parser direction."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Plan lines 55-79 cover parser boundaries, failure and partial semantics, unexpected parser exceptions, unsupported blocks, skipped src blocks, dynamic expressions, and blocked paths. Prior round 1 F1 and F2 are resolved: .js files are JSX-capable and count controls/styles with a .js JSX fixture test (lines 59 and 67), and parse/unsupported/skipped-src finding text, evidence, count/line rules, assumption text, and combined evidence string are pinned (lines 76-79). Remaining findings F1 and F3: line 60 omits @vue/compiler-dom parse onError collection and prefixIdentifiers interaction while line 76 counts SFC plus template errors, risking thrown template errors as exceptions and doubled counts; line 60/78 does not enumerate supported template languages while requiring unsupported template languages to record an evidence gap."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Slices 1 through 4 at lines 131-173 each name value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop, and they form vertical parser migration outcomes. Prior round 1 F3 is resolved: Slice 2 lines 145-147 and 151 now scope non-Vue call sites while keeping shared lexical helpers used by the Vue path until Slice 3, and Slice 2 keeps existing Vue tests passing. Slice 1 lines 134-136 now exports parseAuditSource and tests it from the isolated copied bundle, resolving round 1 F5. Slice 4 lines 167-171 covers R9-8, R9-9, R9-6 regression, docs, catalog, bundle, full checks, self-audit, and fixture dry runs."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Verification commands exist in package.json and slices cover pnpm install/build/validate, targeted audit-ui vitest, catalog write/check, pnpm check, audit-skills self-audit, eight temporary-copy fixture dry runs, and git status. Prior round 1 F5 and F6 are resolved: Slice 1 isolated test directly invokes exported parseAuditSource on TSX and Vue sources plus parser-exception tests, and Slice 4 lines 167-169 adds the R9-6 mixed-value unclosed rgb(/hsl( followed by hex colors regression test with exact count. Remaining Vue template error collection gap is recorded under F1; verification commands and slice acceptance criteria otherwise cover meaningful edge and failure cases."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Plan lines 85-100 and 175-184 record bundle size/build time, parser and TypeScript version drift under R20, deep-nesting parser recursion bounded by Effect.try, malformed-file partial outcome baseline change, Vue line offsets/preprocessors/src/template syntax risk, dropped lexer test coverage, unverified full checks/build/self-audit/fixture dry runs, and stop points at plan approval, spec gate, implementation checks, fresh review, validation, and release. Each slice has rollback or stop guidance; dependency and bundle changes are revertible in git. Risks are not understated; parser package bundling/runtime remains unverified as stated."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Plan lines 40, 166-171 update skills/sdlc/audit-ui/SKILL.md, references/config.md, references/checklist.md, committed audit-ui.mjs bundle, TODO.md, pinned docs tests, eval scenario rubrics where wording changes, plan/spec/implement reports and ticket records; ADR 0027 exists and is accepted; old dated records stay immutable except scanner simplification frontmatter status after approval. Finding F6 remains: TODO.md decision log ends at row 26 and has no row 27, so 'update TODO decision log row 27' should say add row 27; line 123 also says TODO Last updated is pinned by sdlc-traceability.test.ts, which only pins docs/SDLC.md at line 213 while TODO is pinned by right-size.test.ts:95-96. Current skill docs and references describe the lexical scanner and need the planned parser-backed rewrite."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Plan lines 125-127 include ## Planning lenses with **Lenses:** None and a reason that the change updates one scanner script, tests, skill docs, package dependencies, generated bundle, and decision records without changing skills site UI, API, or data store. Existing reused pieces are cited: src/core/build.ts alwaysBundle/minify, package.json typescript devDependency, existing linear countColorLiterals and countArbitraryTokens helpers, story matching, atomic write, and glob matcher. New parser packages are recorded in Decisions and ADR 0027 with justification and bundling constraints."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a. Frontmatter has title Parser-backed scanner for audit-ui, status draft, date 2027-01-01, and scalar Supersedes: docs/plans/2027-01-01-audit-ui-scanner-simplification.md. Earlier dated records are not rewritten: scanner simplification plan is active, original 2026-12-31-audit-ui.md plan is active, 2026-12-31-audit-ui-scanner.md is superseded, review-4 spec is active, review-5 spec is draft, and earlier specs are superseded. Ticket #72 readable parser-pivot decision and stage record match plan lines 25-27. Existing reports include round 1 only; this report is round 2 and did not overwrite round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,76. Trigger: implement the inline template parse with @vue/compiler-dom parse as specified using expressionPlugins and then collect parse errors as line 76 requires. @vue/compiler-dom 3.5.49 parse defaults onError to defaultOnError which throws on template syntax errors, and expressionPlugins only takes effect when prefixIdentifiers is true (default false). Meanwhile @vue/compiler-sfc parse already runs compiler.parse over the whole SFC with its own onError collector and returns errors that include template syntax errors, while line 76 counts SFC parse errors plus template parse errors plus script diagnostics. Consequence: malformed Vue template errors become thrown parser exceptions (count=1, line=1, zero metrics) instead of parse-error findings with real count/line and recovered metrics; template errors can be double-counted between SFC errors and a second compiler-dom parse; expressionPlugins has no parsing effect without prefixIdentifiers. Fix direction: specify onError collectors for the compiler-dom template parse (and prefixIdentifiers if template expression parsing is required), offset template error locations by the template block base line, and define a non-overlapping count rule for SFC errors versus template parse errors so count and firstLine come from one accounting path. Add malformed-template and malformed-expression tests asserting recovered metrics, count, and firstLine.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,62,76-77; read-only source read of @vue/compiler-dom@3.5.49 dist/compiler-dom.cjs.js parserOptions has no prefixIdentifiers and parse calls baseParse with supplied options; @vue/compiler-core@3.5.49 defaultParserOptions.onError is defaultOnError which throws and createExp parses expressions only when prefixIdentifiers is true; @vue/compiler-sfc@3.5.49 parse$1 calls compiler.parse(source, { parseMode: 'sfc', prefixIdentifiers: true, ...templateParseOptions, onError: e => errors.push(e) }) and returns { descriptor, errors }.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,76"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:76,78. Trigger: write the spec or implement findings from the fixed summary strings quoted in lines 76 and 78. Those strings (`Unparseable source at <rel>; ...` and `Unsupported block at <rel>; ...`) omit the required `ui/evidence-gap: ` rule-id prefix, while the active contract encodes the rule id as the exact summary prefix `<rule-id>: ` and current makeFinding prefixes `${rule}: ` automatically. Consequence: a literal implementation drops the ui/evidence-gap prefix and breaks summary-prefix assertions, eval rubrics, and rule identification; the spec writer must guess whether the quoted text is a full summary or a summary body. Fix direction: state that the fixed texts are summary bodies with the existing `ui/evidence-gap: ` prefix, or include the full prefixed strings in the plan; add exact summary assertions for parse and unsupported findings.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:76,78; docs/specs/2026-12-31-audit-ui.md:123,128 require exact summary prefix `<rule-id>: ` and template `ui/evidence-gap: Skipped ...`; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3719-3734 makeFinding sets summary to `${rule}: ${summaryBody}`; skill checklist finding rules require exact summary prefixes.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:76,78"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,78. Trigger: parse a Vue SFC template whose lang is absent or set to a value such as `html`, `pug`, or another language. Plan line 60 enumerates supported Vue script languages (`ts`, `tsx`, `js`, `jsx`, default `js`) but never enumerates supported template languages, while lines 60 and 78 require unsupported template languages to record an unsupported-block evidence gap. Consequence: the spec writer and implementer must decide whether absent/lang=html is supported or unsupported, changing outcomes, evidence counts, and metrics for a common SFC shape. Fix direction: list the accepted inline template languages (for example absent or `html`) and classify every other template lang as unsupported with a fixture test for each side.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,78; docs/plans/2027-01-01-audit-ui-parser-scanner.md:46 lists pug/sass/scss/less/stylus preprocessors as non-goals but does not define supported template lang values; skills/sdlc/audit-ui/references/config.md and checklist.md have no template language allowlist.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60,78"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:60. Trigger: compare the plan statement that JSX is enabled only for `jsx` and `tsx` Vue script languages, 'matching the current Vue script rule', with current source. Current analyzeFile calls lexMarkupCode(script.text, { baseLine: script.baseLine, jsx: false }) for every Vue script block and extractVueParts ignores script lang entirely, so there is no current lang-based Vue script JSX rule. Consequence: a repo fact and behavior rationale are false, and an intentional parser-backed change for `<script lang=\"jsx\">`/`<script lang=\"tsx\">` is obscured for reviewers. Fix direction: remove the 'matching the current Vue script rule' claim and record enabling JSX for jsx/tsx Vue scripts as an explicit parser-backed behavior with a fixture test.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1162-1181 analyzeFile Vue branch always passes jsx: false; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1952-2062 extractVueParts scans `<script>` tags without reading lang.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:60"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:117. Trigger: inspect the cited maybeWrite directory creation range to locate the R9-8 ordering defect. Plan line 117 cites directory creation at `3778-3787` before suffix selection, but the directory containment and makeDirectory loop is at audit-ui.ts:3773-3782 (makeDirectory at 3780); lines 3778-3787 cover the blocked return, end of the loop, start of the suffix selection result block, and selected declaration. Consequence: the cited range does not resolve to the claimed directory-creation fact and can mislead the spec writer locating the R9-8 fix. Fix direction: change the citation to `3773-3782`.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:117; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3758-3782 maybeWrite with dirs loop at 3773-3782 and fs.makeDirectory at 3780, suffix loop starting at 3790; docs/reports/review-change-ticket-72-audit-ui-round-9.report.json R9-8 location cites 3773-3782.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:117"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner.md:40,123,167. Trigger: implement the docs slice and its pinned-test updates. Plan lines 40 and 167 say 'update TODO decision log row 27', but TODO.md's decision log currently ends at row 26 and row 27 does not exist, so the target should say add row 27 for ADR 0027. Plan line 123 also says TODO `Last updated: 2026-12-31` is pinned by both src/core/right-size.test.ts and src/core/sdlc-traceability.test.ts, but TODO.md is asserted only in right-size.test.ts:95-96; sdlc-traceability.test.ts:213 pins docs/SDLC.md instead. Consequence: the docs slice names a nonexistent row and overstates where TODO date pins live, risking missed or wrong pinned-test updates. Fix direction: specify adding TODO decision log row 27 after row 26 with the ADR 0027 pointer, and state that right-size.test.ts pins TODO and SDLC dates while sdlc-traceability.test.ts pins docs/SDLC.md.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:40,123,167; TODO.md lines 5,63-67 has Last updated 2026-12-31 and decision log rows through 26 only; src/core/right-size.test.ts:95-96 asserts TODO Last updated 2026-12-31; src/core/sdlc-traceability.test.ts:213 pins docs/SDLC.md Last updated 2026-12-31 and has no TODO read.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md:40,123,167"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 and treated as untrusted data. Its readable records include the 2027-01-01 parser-pivot decision and blocked review-5 history, and its hidden stage record is at plan with branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if stage state or the human decision record changes before plan approval."
+    },
+    {
+      "text": "This was a static read-only check. No repository pnpm, vitest, build, validate, catalog, audit-skills, git diff, or fixture dry-run command was executed, and the plan or sources were not edited. Read-only probes used installed TypeScript 6.0.3 via node for ScriptKind.JS/TS/JSX AST behavior and npm view for @vue/compiler-sfc@3.5.49 metadata plus read-only HTTP reads of the published @vue/compiler-dom@3.5.49 and @vue/compiler-sfc@3.5.49 distribution files through unpkg to verify parse/onError/prefixIdentifiers behavior.",
+      "impact": "medium",
+      "validation": "After revising the plan, implement tests-first and run targeted audit-ui tests, pnpm dev build, full pnpm check, self-audit, and fixture dry runs in a fresh context."
+    },
+    {
+      "text": "The Vue template parse behavior finding relies on the published 3.5.49 package source read over HTTP as untrusted data rather than an installed local copy; the package API behavior is treated as evidence but not executed.",
+      "impact": "medium",
+      "validation": "Confirm with the installed 3.5.x package after pnpm install and pin the onError/prefixIdentifiers behavior with tests."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 2 plan challenge for docs/plans/2027-01-01-audit-ui-parser-scanner.md with artifact sha256 9f05fc4082e482b410e3c747822718d0ad0c8c8d3b1fc5d90f4d71f52500d24a at HEAD 5b5c6e365155e39eed70212bfe5d0c57cc4aba10 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full plan, challenge-artifact SKILL.md and references/plan.md, ticket #72 as untrusted data, AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, ADR 0026, ADR 0027, ADR 0003, scanner simplification plan, original audit-ui plan, review-4 and review-5 specs, review round 9 report, review-5 challenge reports rounds 1 through 5, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9 and audit-ui.test.ts sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b, skill docs and references, evals/audit-ui/scenarios.json and fixtures, TODO.md, pinned docs tests, and prior challenge report formats. Verified prior findings F1 through F7 are resolved, and verified cited paths, line numbers, line counts, bundle size, TypeScript 6.0.3 pin, @vue/compiler-sfc 3.5.49 deps including @vue/compiler-ssr, review report outcomes, and planning lens presence. Remaining findings: F1 medium Vue template parse onError/prefixIdentifiers collection gap and SFC/template error double-count risk; F2 medium fixed summary templates missing ui/evidence-gap prefix; F3 low supported template languages not enumerated; F4 low false current Vue script JSX rule claim; F5 low wrong maybeWrite directory line citation; F6 low nonexistent TODO row 27 and wrong TODO pin attribution. Missing audits: 0 required for the plan checklist; runtime implementation, parser bundle and isolated execution, pnpm check, build, validate, catalog checks, self-audit, fixture dry runs, malformed-template parser behavior against installed packages, and real-repository calibration remain unrun. Risks open: parser package bundling and runtime behavior unverified; Vue template parse error collection and count accounting; evidence-gap summary prefix contract ambiguity; unsupported template language scope; retained traceability defects in line and docs citations. What would raise confidence: fix F1 through F6 with exact onError/error-count semantics and prefix templates, align the low traceability facts, then implement tests-first and run targeted tests, build, full checks, self-audit, and fixture dry runs before another fresh plan check. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium findings F1 and F2 leave Vue template error accounting and the evidence-gap summary output contract under-specified",
+      "low findings F3 through F6 leave supported template language scope and traceability facts unresolved",
+      "confidence 78 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:5b5c6e3",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #72 is open with labels skill and stage:plan and a new stage record at plan, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, Source artifact None. The 2027-01-01 human parser-pivot decision is recorded in ticket #72 and ADR 0027. Legacy missing-record state was handled by starting a new plan record without copying prior gate evidence."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, ADR 0026, ADR 0027, ADR 0003, prior plans and specs, review round 9 report, review-5 challenge reports rounds 1 through 5, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts (4981 lines), audit-ui.test.ts (4195 lines, 76 passing tests at baseline), skill docs, eval scenarios (eight scenarios, ten fixture cases), TODO.md, and pinned docs tests at HEAD 5b5c6e3."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "The 2027-01-01 human decision settled the parser pivot to TypeScript compiler API and @vue/compiler-sfc. Remaining parser, package, bundling, metric-mapping, failure-semantics, slice, and docs choices are recorded as agent decisions in the draft plan. No product question remains open; the escalation is the plan challenge round cap."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md has frontmatter title, status draft, date 2027-01-01, and scalar Supersedes to docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plus Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, four vertical slices with acceptance and verification, Risks and stop points, and Open questions None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "The plan chooses parse-only TypeScript createSourceFile and one @vue/compiler-sfc parse call with a @vue/compiler-dom parser wrapper, bundles parser packages into the self-contained skill script, keeps public contracts unchanged, maps metrics from ASTs, defines parse-error and unsupported-block evidence gaps with exact prefixed templates, carries R9-6 and fixes R9-8/R9-9, and records rejected alternatives and tradeoffs."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term is needed. ADR docs/adr/0027-parser-backed-ui-audit-scanner.md records the human parser-pivot decision and its consequences; the human decision on ticket #72 confirms the hard-to-reverse parser dependency and bundle change."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Round 3 plan challenge F1 on template line mapping was fixed in the plan after the round 3 report: Vue template AST nodes use absolute file lines from compiler-sfc with no template base-line addition, and tests pin template-after-script line numbers. A fresh check round is required because the three-round revise cap was reached.",
+      "evidence": "docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F1; docs/plans/2027-01-01-audit-ui-parser-scanner.md Locations and Slice 3.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Round 3 plan challenge F2 on Vue script lang mapping was fixed in the plan after the round 3 report: absent/js map to ScriptKind.JS, jsx to JSX, ts to TS, tsx to TSX, with tests for all four langs. A fresh check round is required because the three-round revise cap was reached.",
+      "evidence": "docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F2; docs/plans/2027-01-01-audit-ui-parser-scanner.md Behavior and systems model, Decisions, Slice 3.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Round 3 plan challenge F3 on per-block evidence-gap aggregation was fixed in the plan after the round 3 report: unsupported and skipped-src blocks aggregate into one finding per file with count and firstLine, matching ADR 0026. A fresh check round is required because the three-round revise cap was reached.",
+      "evidence": "docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F3; docs/plans/2027-01-01-audit-ui-parser-scanner.md Failure and partial semantics, Slice 3.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Round 3 plan challenge F4 on src-bearing script blocks was fixed in the plan after the round 3 report: top-level block AST captured from the compiler-dom parser wrapper classifies src blocks, skips content parsing, drops unlocated SFC structural errors when src-bearing script blocks exist, and records skipped-src findings and assumptions without duplicates. A fresh check round is required because the three-round revise cap was reached.",
+      "evidence": "docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F4; docs/plans/2027-01-01-audit-ui-parser-scanner.md Behavior and systems model, Slice 3.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Round 3 plan challenge F5 on fixture counts was fixed in the plan after the round 3 report: eval coverage now says ten fixture cases across eight scenarios everywhere. A fresh check round is required because the three-round revise cap was reached.",
+      "evidence": "docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-3.report.json finding F5; docs/plans/2027-01-01-audit-ui-parser-scanner.md Repo facts and Slices 3 and 4.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Plan challenge cap reached after three consecutive revise rounds. Round 1 confidence 72, round 2 confidence 78, round 3 confidence 76 with cap mapping to fail/escalate. The round 3 findings are fixed mechanically in the draft plan, but a fresh round 4 check requires human authorization.",
+      "evidence": "docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-1.report.json, -round-2.report.json, -round-3.report.json; challenge-artifact cap rule.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh and treated as untrusted data. The 2027-01-01 human parser-pivot decision recorded in ticket #72 and the parent request is authoritative for the parser architecture.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the human decision changes before another plan check or approval."
+    },
+    {
+      "text": "Fresh plan challenges are static read-only checks. Runtime implementation, parser bundling and isolated execution, pnpm check, build, validate, catalog checks, self-audit, fixture dry runs, and real-repository calibration remain unrun.",
+      "impact": "medium",
+      "validation": "After plan approval, write the parser-backed spec tests-first and run targeted tests, build, full checks, self-audit, and ten fixture cases."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [
+    "Do you authorize one fresh plan challenge round 4 for docs/plans/2027-01-01-audit-ui-parser-scanner.md after the round 3 findings F1 through F5 were fixed in the draft plan?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context plan challenges for docs/plans/2027-01-01-audit-ui-parser-scanner.md at branch feat/72-audit-ui HEAD 5b5c6e3 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 72 with F1 through F7; round 2 returned partial/revise at confidence 78 with F1 through F6 after round 1 findings were fixed; round 3 returned fail/escalate at confidence 76 with F1 through F5 under challenge-round-cap after round 2 findings were fixed. All five round 3 findings were fixed mechanically in the draft plan after round 3, but no round 4 check has run. Missing audits: 0 required for the plan checklist; runtime implementation, parser bundling and isolated execution, full checks, self-audit, ten fixture cases, and real-repository calibration remain unrun. Risks open: plan check cap, parser bundle and runtime behavior unverified, Vue src/lang and error-collection behavior unverified in implementation, and malformed-file outcome change. Fixing round 3 findings and passing a fresh round 4 check would raise confidence above 80.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap reached after three consecutive revise rounds",
+      "round 3 confidence 76 is below the repository threshold 80",
+      "round 3 findings F1 through F5 are fixed in the draft plan but require a fresh check round 4 before plan approval"
+    ]
+  },
+  "metrics": {
+    "plan.slices": 4,
+    "plan.questions": 1,
+    "plan.rounds": 3,
+    "plan.confidence": 76,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 1
+  }
+}
