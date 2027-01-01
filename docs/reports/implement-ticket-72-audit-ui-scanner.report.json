@@ -1,0 +1,76 @@
+{
+  "assumptions": [
+    {
+      "impact": "medium",
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and the scanner plan and spec do not have write-plan and write-spec stage reports, so pnpm dev sdlc record --ticket 72 --stage implement cannot create a record without fabricating prior gate evidence. The Implement gate was updated in the readable ticket body and labels were aligned to stage:implement.",
+      "validation": "Run stage-record migration separately if the project wants #72 represented in the hidden stage record before review."
+    },
+    {
+      "impact": "low",
+      "text": "SSH access to origin failed in this environment, but local origin/main already contained #73 at 790994a and the branch was rebased onto it successfully before final checks.",
+      "validation": "No remote fetch was needed; verify remote ref only if release requires fetching."
+    }
+  ],
+  "checks": [
+    {
+      "evidence": "Active scanner plan docs/plans/2026-12-31-audit-ui-scanner.md and active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md (sha256:aa32b28332185f6eb8aa4c8d6afd44c90c4bacd8da14de8ab463fe540254f1b3) approved by the human on 2026-12-31; original spec docs/specs/2026-12-31-audit-ui.md is status superseded; ADR renamed to docs/adr/0026-ui-health-audit.md and TODO row renumbered to row 26 with #73 ADR 0025 and row 25 preserved. Legacy ticket #72 has no stage record (status artifacts.spec null), so the readable ticket Implement gate and stage label were updated without writing unrelated stage state.",
+      "id": "spec-prerequisites",
+      "status": "pass"
+    },
+    {
+      "evidence": "Plan challenge round 7 at docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-scanner-round-7.report.json passed with recommendation proceed, confidence 88, findings 0, missing audits 0. Spec challenge round 3 at docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-round-3.report.json passed with recommendation proceed, confidence 88, findings 0, missing audits 0.",
+      "id": "plan-and-spec-checkers",
+      "status": "pass"
+    },
+    {
+      "evidence": "Added failing tests before implementation for R4-3 through R4-16 and the lock protocol: Vue dynamic expectation 0/1/1, static and substituted class/style templates, JSX text apostrophes and unclosed backtick, malformed syntax recovery, multiline aliases and property/object-key as, from import bindings, Vue multi-script line offsets, unknown config key redaction, bounded glob and large-input timing, long config paths, stale/malformed/symlink/error-mapping locks, report-write blocked reason and basis, suffix exhaustion, CLI output, docs, scenarios, and self-audit. First targeted run failed 16 tests with expected assertion, timing, lock, Vue line, config key echo, and scenario prompt failures.",
+      "id": "tests-first",
+      "status": "pass"
+    },
+    {
+      "evidence": "pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts passed 46 of 46 tests. Full pnpm test passed 40 test files and 489 tests plus the eslint rule test; bounded probes cover 80k as tokens, 200k imports, 40k escaped quotes, 8k props, alternating-star globs, long paths, malformed recovery, and lock contention.",
+      "id": "tests-pass",
+      "status": "pass"
+    },
+    {
+      "evidence": "pnpm dev build built 9 bundles; pnpm dev validate validated 18 skills; pnpm dev catalog --write and --check reported 18 skills up to date; pnpm check passed lint, typecheck, site typecheck, docs build, 40 test files and 489 tests, build, validate, catalog check, and generated freshness; node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui exited 0 with ok true, 16 checks, and 0 findings; all eight eval fixtures passed temporary-copy dry runs; git rebase origin/main onto #73 790994a completed and merge-tree with origin/main is clean.",
+      "id": "repo-checks",
+      "status": "pass"
+    },
+    {
+      "evidence": "Implemented code head d8aec083adc4cacb153fa32a57c0c184bd8e9921; the implement report commit is an evidence-only docs/reports/ delta.",
+      "id": "head-match",
+      "status": "pass"
+    },
+    {
+      "evidence": "Implemented the approved scanner redesign: bounded single-pass lexical scanner and glob matcher, .locks protocol, exact config and report templates, eval prompt fix, SKILL/config/checklist updates, rebuilt bundle, ADR 0026 and TODO row 26 renumbering, #73 reconciliation, and scanner regression tests. No new runtime dependency, site page source edit, push, PR, or unrelated tracker change.",
+      "id": "scope",
+      "status": "pass"
+    }
+  ],
+  "findings": [],
+  "humanReview": {
+    "reasons": [],
+    "required": false
+  },
+  "metrics": {
+    "implement.audits_missing": 0,
+    "implement.confidence": 92,
+    "implement.files_changed": 9,
+    "implement.fix_round": 5,
+    "implement.tests_failed_before": 16,
+    "implement.tests_passed": 489
+  },
+  "openQuestions": [],
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "sha256:3d8dabf59cdd89aa27ce396e7a4a6c6bf2ff5f4293eff78e0b63c4c238ddf95c",
+  "subject": "ticket #72",
+  "uncertainty": {
+    "basis": "Approved active scanner plan and spec, passing plan and spec challenges at confidence 88, tests-first failures shown, 489 tests passing, pnpm check green, audit-skills self-audit green, all eight temporary-copy fixture dry runs passed, and branch rebased onto origin/main #73 with clean merge-tree. No stage record existed for legacy ticket #72 so the implement gate was recorded in the readable ticket body. No documented calibration exists for this skill version, model, and harness; missing audits: 0.",
+    "calibration": "uncalibrated",
+    "level": "low"
+  }
+}
