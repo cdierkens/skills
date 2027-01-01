@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:89ba8f5",
+  "subject": "ticket #72",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active spec docs/specs/2026-12-31-audit-ui-scanner-review-4.md status active, sha256 950468335295b5e1dd3de2d8148dbd37c604a937d8349924159fadefd8a571a8, Supersedes docs/specs/2026-12-31-audit-ui-scanner-review-3.md; review-3 status superseded frontmatter only and body unchanged; scanner spec status superseded with scalar Supersedes docs/specs/2026-12-31-audit-ui.md; original spec superseded. Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md status active. Ticket #72 is a legacy ticket without a hidden stage record; pnpm dev sdlc status reports hasRecord false and artifacts null; worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui matches the checkout. Write-spec review-fix mode applied with no new human approval needed."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-4-round-3.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Spec challenge rounds 1 and 2 were partial/revise and their findings were resolved before round 3 pass."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "At active spec commit a8746eb with the updated 76-test suite and old source and bundle, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts failed all 8 new tests and passed 68 of 76 in 11.81s. Failures were nested JSX expression generic arrow metric 0, template delimiter generic arrow assertions and props 0, JSX division assertion 0, recovery JSX child assertion 0, JSX attribute generic arrow raw controls 0, normal generic arrow lookahead nested-openers 3684 ms over 1000 ms, recovery generic arrow lookahead nested-openers 3669 ms over 1000 ms, and unclosed color function test setup exposed that raw controls require primitives.paths configuration. The updated Test 9 metadata guard passed as specified."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementation and bundle regeneration, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts passed 76 of 76 tests in 3.54s; filtered -t \"review round 8\" passed 8 tests with 68 skipped in 1.21s. Full VITEST_MAX_WORKERS=2 pnpm check test run passed 40 test files and 519 tests plus the eslint rule test."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "VITEST_MAX_WORKERS=2 pnpm check passed lint, typecheck, site typecheck, docs build, 40 test files and 519 tests, eslint rule test, tsdown and bundle build of 9 skill scripts, validate of 18 skills, catalog check current, and generated cleanliness. audit-skills --root . --skill audit-ui returned ok true with 16 checks, 0 failed checks, 0 not-run checks, and 0 findings. pnpm dev catalog --check reports 18 skills current. All ten fixture cases across eight eval scenarios passed in temporary copies with expected exits, outcomes, blocked reasons, redaction, and decoded reports, and temporary directories were removed. git merge-tree --write-tree HEAD origin/main exited 0. Working tree was clean before the evidence-only report commit."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implementation code head 89ba8f5b02a7cba41171b6167f2e3ea73b911de7 on branch feat/72-audit-ui; docs/specs/2026-12-31-audit-ui-scanner-review-4.md and review-3 metadata activated in commit a8746eb. This implement report is an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, and regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs. Implemented R8-6 line-local precomputed comma, extends, next greater, next semicolon, and next arrow tables with lazy amortized paren close cache and tail arrow cache writing -1 on every miss; R8-5 generic arrow span preservation in JSX attribute brace expressions; R8-1 jsxReturnModes stack with closing tags not touching expression frames; R8-3 currentToken jsx after maskJsxTag; R8-2 prefix template backtick substitution; R8-4 recovery brace expression scan using scanBraceExpression with EOF bound and no longer masking child assertions; and R8-7 noClosingParen flag in countColorLiterals. Tests 5 and 8 configure primitives.paths so the existing pathsConfigured gate computes ui.raw_controls; no implementation behavior changed. No public CLI, result, report, metric key, finding, artifact, or outcome contract changes, no new dependency, no skill doc, eval, catalog, ADR, TODO, site, merge, push, or PR change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record; readable ticket records and labels are updated without fabricating a hidden state block.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after implementation records are appended."
+    },
+    {
+      "text": "Write-spec review-fix mode authorized activation of review-4 after the round 3 spec pass without a new human approval because R8-1 through R8-7 stay inside approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "Confirm the round 3 spec checker report and review-3 superseded frontmatter if audit evidence is required."
+    },
+    {
+      "text": "VITEST_MAX_WORKERS=2 pnpm check was used to bound concurrency on this host; all stages passed with that exact command. Real-repository calibration on PokeDojo and Basement and exhaustive fuzzing remain post-release follow-ups.",
+      "impact": "medium",
+      "validation": "Rerun plain pnpm check on a quiet host if needed; run baseline audit-ui scans after release for ticket #72 follow-up."
+    },
+    {
+      "text": "Tests 5 and 8 specify primitives.paths in addition to the sources field because ui.raw_controls is computed only when pathsConfigured is true in existing behavior; this is test setup only and changes no scanner contract.",
+      "impact": "low",
+      "validation": "Confirm review round 9 accepts the test config as consistent with the active review-4 Test 5 and Test 8 assertions."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: active review-4 spec passed fresh challenge round 3 at confidence 88 with findings 0 and missing audits 0; tests-first red run failed 8 of 76 for the specified reasons; implementation passed 76 of 76 targeted tests, VITEST_MAX_WORKERS=2 pnpm check passed 40 files and 519 tests plus build, validate, catalog, and generated checks, audit-skills self-audit ok true with 0 findings, all ten fixture cases passed in temporary copies, and merge-tree is clean. Real-repository calibration and exhaustive fuzz remain unrun. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 8,
+    "implement.tests_passed": 519,
+    "implement.files_changed": 3,
+    "implement.fix_round": 8,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}
