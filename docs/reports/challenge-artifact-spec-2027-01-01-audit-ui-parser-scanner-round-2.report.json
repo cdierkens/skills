@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca at HEAD d38630309de0fa142984849f016ba86fe2d984eb on branch feat/72-audit-ui. Read the full revised spec, ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, stage record stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui), active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md (status active, Supersedes docs/plans/2027-01-01-audit-ui-scanner-simplification.md), plan checker round 5 report (pass/proceed, confidence 88, findings 0, missing audits 0), ADR 0027, ADR 0026, ADR 0003, active review-4 spec, draft review-5 spec, prior scanner specs, review round 9 report, AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts (4981 lines, sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9), audit-ui.test.ts (4195 lines, sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b, 76 tests), skill docs, eval scenarios and fixtures, TODO.md, and pinned docs tests. Spec traces every plan slice: parser devDependencies and self-contained bundle, parse-only TS/JS/JSX/TSX mapping, Vue SFC parse with compiler-dom wrapper and unique per-call filename, cause-based structural classification and combined per-file evidence-gap finding, R9-6 regression guard, R9-8 write ordering, R9-9 precompiled globs, docs and bundle updates, and immutable dated records. No required plan scope is dropped. Prior round 1 findings F1 through F12 are resolved for their original triggers except residual low test-exactness issues recorded below as F2 through F4."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. The spec implements the approved parser pivot and ADR 0027 decisions: parse-only TypeScript compiler API and @vue/compiler-sfc with compiler-dom wrapper, parse errors and unsupported Vue blocks mapped to ui/evidence-gap medium and partial outcome, public CLI/config/report/metric/finding/artifact/blocked-reason contracts unchanged, and no type checking, target execution, preprocessors, Vue style block analysis, ranking, tickets, or release. Review-5 draft disposition is recorded as abandoned frontmatter only, matching spec ownership. No new product, scope, or hard-to-reverse decision is made instead of stopping for planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Verified at HEAD d386303: audit-ui.ts and audit-ui.test.ts unchanged from 5b5c6e3; 76 tests; package.json typescript ^6.0.3 and no Vue parser dependency; build.ts:48-64 alwaysBundle/minify/esm/node22 matches spec line 33; audit-ui.ts line ranges verified for interfaces 19-105, analyzeFile 1162, entrypointMatches 1010, matchesUiGlob 1022, parseAuditUiArgs 1085, parseUiAuditConfig 1134, parseConfigObject 3900-3981, finalizeFindings 2064-2085, makeFinding 3719-3735, maybeWrite 3758-3869 with makeDirectory loop 3773-3782, metricsForChecks 3871-3885, renderAuditMarkdown 4494-4566, reportFromResult 4568-4584, sortKeysDeep 4742-4752, slugify 4732-4740, countArbitraryTokens 1309-1325, countColorLiterals 1327-1371, uncertaintyFor 4877-4910, stripComments 4785-4828, tokenizeGlob 4830-4875, assumption sort 983-990, CLI entrypoint 4950-4981; removal targets present at cited lines; checklist.md header line 38 with body 40-44; review-5 draft; TODO row 26 and date pins; 8 scenarios, 10 fixture cases; 18 skills. F1 shows the prescribed parseDiagnostics assignment and compiler-sfc error.loc access do not typecheck under strict TypeScript 6.0.3 without a narrowing guard, and F5 shows imprecise export and test line citations."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Public CLI/config/check/metric/finding/blocked-reason shapes are unchanged, FileAnalysis and parseAuditSource are specified as internal shapes, AuditUiParserError matches Schema.TaggedError patterns in src/core/errors.ts, and the Vue parse call index is no longer exposed (F5 resolved). F1 shows the parseDiagnostics structural type cannot be assigned directly from SourceFile under strict TypeScript 6.0.3 (TS2559) and the compiler-sfc errors union needs a loc guard before error.loc.start.line. Other shape details match current code and published @vue/compiler-sfc 3.5.49 types."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Prior round 1 test findings are resolved for their triggers: F1 Test 7 no longer combines script coffee with script src and gives count=3, single style-src assumption, unsupported blocks=3; F3 pins the deterministic Deep.ts nested-parenthesis parser exception; F6 specifies zero metrics for unsupported-language/src/missing template blocks; F8 marks Test 13 as a regression guard with exact fixture and bounds; F9 splits Test 14 cases A-D; F10 lists TODO and rightSize pin updates. Test 3 Deep.ts fixture verified locally: TypeScript 6.0.3 createSourceFile throws RangeError Maximum call stack size exceeded in 2ms. Remaining: F2 Test 14 Case C destination-symlink assertion is impossible as written; F3 Test 7 file B lacks an exact nonempty fixture under compiler-sfc ignoreEmpty and omits the explicit zero-metric assertion for unsupported template blocks; F4 Tests 5, 15, and 17 leave fixtures and expected values or bounds unpinned."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Verification commands exist in package.json and AGENTS.md: pnpm install, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts (baseline 76 tests verified by count), pnpm dev build, pnpm dev validate (18 skills verified), pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills script path exists, ten temporary-copy fixture dry runs across eight scenarios with matching existing outcomes, git status --porcelain, and optional git merge-tree HEAD origin/main. Eval fixtures verified clean and consistent with parser-strict outcomes. This was a static read-only check; no pnpm, vitest, build, audit, or fixture command was executed, and the typecheck concern is captured in F1."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Docs and generated updates name skills/sdlc/audit-ui/SKILL.md line 39 recovery sentence, references/config.md Supported syntax lines 68-74, references/checklist.md Static limits and recovery, regenerated bundle with banner, TODO row 27 and Last updated 2027-01-01, right-size.test.ts:95-96 pin, conditional sdlc-traceability.test.ts:213, eval rubric wording only with fixtures unchanged, catalog write/check, and pinned docs test updates including TODO/rightSize assertions and parser plan active, simplification plan superseded, parser spec active, review-4 superseded, review-5 abandoned. ADR 0027 exists and is accepted; old dated bodies stay immutable. F5 notes imprecise line citations only."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Scope stays within the approved plan and ADR 0027: one scanner source and test file, two direct devDependencies and lockfile, regenerated committed bundle, three skill docs, TODO row 27 and date pins, conditional SDLC traceability pin, eval rubric wording only, catalogs, and report/ticket records. No new metric family, check id, finding rule, blocked reason, report field, runtime dependency, lock protocol, concurrency guarantee, site page source, release, merge, or push is added."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Open gaps says None. All findings below are mechanical typing, test-fixture, or citation defects inside the approved plan without a product, scope, or behavior decision; each has an evident correction, and no plan gap needs routing to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca. Frontmatter title Parser-backed scanner for audit-ui, status draft, date 2027-01-01, scalar Supersedes docs/specs/2026-12-31-audit-ui-scanner-review-4.md; matches 2027-01-01 parser plan date rule and earlier review-4 active. Dated record bodies are not rewritten; review-4 stays active until approval, review-5 draft is recorded for abandoned frontmatter after activation. Prior spec challenge report round 1 exists for this key, so this is round 2 and round 1 is not overwritten. Ticket #72 stage record matches spec, branch, and worktree."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner.md:76 and 94-95. Trigger: line 76 requires reading parseDiagnostics by assigning the SourceFile to an all-optional local structural type `{ readonly parseDiagnostics?: readonly ts.Diagnostic[] }` without `as` assertions, and lines 94-95 read `error.loc.start.line` from compiler-sfc errors typed `(CompilerError | SyntaxError)[]`. Under TypeScript 6.0.3 strict checking the direct SourceFile assignment fails TS2559 because SourceFile public typings have no property in common with the weak all-optional type, and the errors union needs a loc guard because plain SyntaxError has no loc and CompilerError.loc is optional. Consequence: an implementation following this touchpoint verbatim fails `pnpm typecheck` and must invent an unspecified narrowing pattern while obeying the no-`as` guardrail. Fix direction: pin the assertion-free narrowing pattern, for example a predicate `hasParseDiagnostics(sf): sf is ts.SourceFile & { readonly parseDiagnostics?: readonly ts.Diagnostic[] }` checking `\"parseDiagnostics\" in sf`, and a located-error type guard returning `loc?.start.line` from a structural loc type; verify with TypeScript 6.0.3 `pnpm typecheck`.",
+      "evidence": "Spec lines 76, 94-96. Local read-only TypeScript 6.0.3 probe with tsc --strict: direct assignment produced `error TS2559: Type 'SourceFile' has no properties in common with type '{ readonly parseDiagnostics?: readonly Diagnostic[] | undefined; }'`; the predicate guard version compiled clean. Published @vue/compiler-sfc 3.5.49 compiler-sfc.d.ts declares `errors: (CompilerError | SyntaxError)[]`; @vue/compiler-core 3.5.49 compiler-core.d.ts declares `CompilerError extends SyntaxError { code: number | string; loc?: SourceLocation; }`.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md:76"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner.md:174 (Test 14 Case C). Trigger: Case C requires a destination-symlink blocked write `with no existing dirs` and asserts `output-containment-failed` and `no directories created`. A destination symlink for the candidate `docs/audits/YYYY-MM-DD-ui-<slug>.md` or `docs/reports/...` path can exist only inside a pre-created docs/audits or docs/reports directory, so at least one output directory necessarily pre-exists and cannot be asserted not created. Consequence: the test is impossible as written for the destination-symlink branch and will force a test workaround or weaken the no-side-effects assertion. Fix direction: state the exact Case C fixture with one pre-created output directory and destination symlink as existing test `handles report-only collisions, destination symlinks, suffix exhaustion, and slugs` does, assert `output-containment-failed`, assert the other output directory and the `-2` candidate are not created, and keep the no-directory-created assertion for Case A.",
+      "evidence": "Spec lines 113 and 174; audit-ui.test.ts:1963-1980 pre-creates docs/audits then symlinks docs/audits/2026-12-31-ui-destination-symlink.md; audit-ui.ts:3799-3836 suffix selection only tests paths under docs/audits and docs/reports.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md:174"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner.md:167 (Test 7) and line 97. Trigger: file B is given only as `with only <script lang=\"coffee\">`, not an exact block body. If the block is empty, @vue/compiler-sfc 3.5.49 defaults ignoreEmpty true and drops the empty script from the descriptor, then emits an unlocated missing-block SyntaxError; the spec classifies presence from the captured AST, sees the script element, counts zero known structural causes, keeps the unlocated error as an extra parse error at line 1, and produces kind=parse+unsupported count=2 instead of the expected kind=unsupported count=1. Test 7 also does not assert the zero raw-control and style metrics required by line 97 for file A's unsupported pug template block, leaving the F6 behavior untested. Consequence: a literal empty fixture contradicts the expected finding, and unsupported-template metric behavior is not pinned. Fix direction: give file B an exact nonempty fixture such as `<script lang=\"coffee\">x = 1</script>` with kind=unsupported count=1 line=1 and no assumption, or pass ignoreEmpty false or define empty-block presence consistently; add an explicit assertion in Test 7 that file A's unsupported template and style blocks contribute zero raw controls, colors, arbitrary tokens, and inline styles.",
+      "evidence": "Spec lines 97 and 167. Published @vue/compiler-sfc 3.5.49 parse$1 skips empty non-template blocks via `if (ignoreEmpty && node.tag !== \"template\" && isEmpty(node) && !hasSrc(node)) return;` and then emits the unlocated missing-block error when descriptor.template, descriptor.script, and descriptor.scriptSetup are all null; spec lines 93-95 classify missing-block from captured AST and keep extra unlocated errors at line 1.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md:167"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner.md:165, 175, and 177 (Tests 5, 15, and 17). Trigger: Test 5 asks for `exact count/line from SFC errors` without pinning the malformed fixture or its numeric count and line; Test 15 specifies pattern and file counts only as `for example 40000-char **/ /literal pattern` and `for example 800 files`, while a repeated 40000-character `**/` pattern still costs tokens times path length per file in the retained matcher; Test 17 requires repeated comparison `<` and malformed one-line TSX to `complete linearly` without sizes, iteration counts, or timing assertions beyond the large-file bound. Consequence: implementers choose their own fixtures and expected values, so tests-first failure and regression coverage are not mechanically fixed and an infeasible glob fixture can force rework. Fix direction: pin exact fixture strings, sizes, expected counts and lines, and timing bounds for Tests 5, 15, and 17, and pick a long literal glob pattern for the 40000-character scaling case or a bound the repeated globstar case satisfies.",
+      "evidence": "Spec lines 165, 175, 177; audit-ui.ts:1022-1083 matcher iterates tokens per path and audit-ui.ts:4830-4875 tokenizer; existing bounded fixtures at audit-ui.test.ts:1591-1727 and 2501-2527.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md:165"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner.md:37 (also 138 and 145). Trigger: line 37 groups `auditUi` (line 241), `entrypointMatches` (1010), `matchesUiGlob` (1022), `parseAuditUiArgs` (1085), and `parseUiAuditConfig` (1134) under the phrase `public exports and shapes at lines 19-107`, while lines 19-107 contain only id arrays, types, and interfaces. Line 138 cites checklist.md lines 40-44 for `## Static limits and recovery`, whose heading is line 38, and line 145 cites TODO assertions at 4135-4155 and rightSize at 4151-4152 when the TODO, rightSize, and traceability assertions span 4144-4157. Consequence: implementers following the ranges land in the wrong regions and can miss the TODO or rightSize assertions that must change. Fix direction: cite function lines separately or narrow line 37 to the type and id block at 19-105, cite checklist.md heading at 38 with content 40-44, and cite audit-ui.test.ts:4144-4157 for the pinned TODO, rightSize, and traceability assertions.",
+      "evidence": "Spec lines 37, 138, 145. Verified at HEAD d386303: audit-ui.ts exports auditUi 241, entrypointMatches 1010, matchesUiGlob 1022, parseAuditUiArgs 1085, parseUiAuditConfig 1134; checklist.md heading line 38 and body 40-44; audit-ui.test.ts:4144-4157 holds TODO, rightSize, and traceability assertions; right-size.test.ts:95-96 pin confirmed.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md:37"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It records stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, parser plan approval, and plan checker round 5 pass.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if stage state or gate records change before spec approval."
+    },
+    {
+      "text": "This was a static read-only check. No pnpm, vitest, build, validate, catalog, audit-skills, or fixture command was executed, and no spec, code, docs, or tracker file was edited. Local read-only probes used installed TypeScript 6.0.3 for parseDiagnostics assignability, as const AST shape, and nested-parenthesis RangeError behavior; published @vue/compiler-sfc, @vue/compiler-core, and @vue/compiler-dom 3.5.49 source and typings were read over HTTP as untrusted data because the repo has no installed @vue packages.",
+      "impact": "medium",
+      "validation": "After revising the spec, implement tests-first and run pnpm install, targeted vitest, pnpm dev build, full pnpm check, self-audit, and ten fixture dry runs against installed 3.5.49 packages."
+    },
+    {
+      "text": "This is round 2 for artifact key 2027-01-01-audit-ui-parser-scanner after round 1 partial/revise, so a revise result is the second consecutive revise and not the three-round cap.",
+      "impact": "low",
+      "validation": "Count the streak again on the next round report."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 2 spec challenge for docs/specs/2027-01-01-audit-ui-parser-scanner.md with artifact sha256 ba0649772f80d4b2899681369a3d8e72728ff5eb17e8f7a582f4f3ce302cbdca at HEAD d38630309de0fa142984849f016ba86fe2d984eb on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data, active approved plan, plan checker round 5 report, ADR 0027, ADR 0026, ADR 0003, active review-4 spec, draft review-5 spec, prior scanner specs, review round 9 report, AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts and audit-ui.test.ts at verified hashes, skill docs and references, evals/audit-ui/scenarios.json and fixtures, TODO.md, pinned docs tests, and published @vue/compiler-sfc, @vue/compiler-core, and @vue/compiler-dom 3.5.49 source and typings plus local TypeScript 6.0.3 probes. Verified round 1 findings F1 through F12 resolved for original triggers: Test 7 duplicate-block fixture removed, duplicate script block enumeration from captured AST with innerLoc line mapping, deterministic Deep.ts parser exception fixture verified locally as RangeError mapped to typed error, as const TypeReferenceNode wording corrected, optional parse index removed with module-level counter, unsupported template zero metrics specified, Vue prop dedup rules exact, Test 13 marked regression guard with exact fixture and bounds, Test 14 split cases A-D except Case C residual, pinned TODO and rightSize updates listed, review-5 abandoned disposition recorded, and build.ts plus assumption-sort line citations corrected. Remaining supported findings: F1 medium type-shape contradiction where the parseDiagnostics assignment fails TS2559 under strict TypeScript 6.0.3 and compiler-sfc error.loc needs a guard under the no-as rule; F2 low impossible Test 14 Case C no-existing-dirs assertion for a destination symlink; F3 low Test 7 file B unspecified body under compiler-sfc ignoreEmpty plus missing zero-metric assertion for unsupported template blocks; F4 low unpinned Test 5, 15, and 17 fixtures and bounds; F5 low imprecise export, checklist, and pinned-test line citations. Missing audits: 0 required for the spec checklist; runtime implementation, parser package install and bundling, isolated bundle execution, full pnpm check, typecheck, build, validate, catalog checks, self-audit, ten fixture dry runs, and real-repository calibration remain unrun. Risks left open are implementation-time typecheck and parser behavior, test exactness, and unexecuted bundle and fixture checks. What would raise confidence: fix F1 through F5 with exact narrowing helpers and fixtures, rerun a fresh spec challenge in a new context, then implement tests-first and run targeted vitest, pnpm dev build, pnpm typecheck, full pnpm check, self-audit, and all ten fixture cases. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves the parseDiagnostics structural assignment and compiler-sfc error.loc access not typechecking as written under strict TypeScript 6.0.3 without an unspecified narrowing helper",
+      "low findings F2 through F5 leave Test 14 Case C impossible, Test 7 fixture and metric assertions imprecise, Tests 5, 15, and 17 fixtures unpinned, and touchpoint line citations stale",
+      "confidence 78 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3,
+    "challenge.checks_not_run": 0
+  }
+}
