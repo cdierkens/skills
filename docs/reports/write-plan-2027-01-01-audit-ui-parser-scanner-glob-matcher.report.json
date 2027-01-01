@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:caa6259",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #72 is open with labels skill and stage:plan after clearing the prior spec blocker. Source artifact is None. Ticket records the 2027-01-01 human decision to use minimatch 11.0.18 for R11-1 and the plan glob dependency amendment authorization. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match the checkout."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, ticket #72, active parser plan docs/plans/2027-01-01-audit-ui-parser-scanner.md and checker round 5, original audit-ui plan, review round 11 report, spec challenge round 3 report, pending review-2 spec, active review-1 spec, ADR 0026, ADR 0027, ADR 0003, partial-supersession examples, source and tests at code head cf131e0, skill docs and bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, installed minimatch 11.0.18 and picomatch 4.0.7, TODO.md, pinned tests, and scenarios. Baseline code head cf131e0 has 76 passing targeted audit-ui tests."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "fail",
+      "evidence": "The human dependency choice, minimatch version, options, removed token API, adopted standard syntax, and 65536/maxGlobstarRecursion 1000/braceExpandMax 4096/8-unmatched-bracket bounds were settled. One high engineering question remained unresolved after three plan challenge rounds: a deterministic pre-construction guard that bounds minimatch construction across brace-expanded variants and aggregate unmatched-open work. Round 3 finding F1 remains open: `\"*[\".repeat(8) + \"x\".repeat(950) + \"{a,b}\".repeat(12)` (1026 chars) takes the <=8-open branch without braceExpand and Minimatch construction took 3.6 seconds across 4089 variants; a second 1043-character two-portion pattern passed per-portion cap and stalled 1.8 seconds. Plan challenge hit the three-round cap on round 3 with fail/escalate confidence 70 and humanReview required."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md is a compact superseding plan with frontmatter title, status draft, date 2027-01-01, scalar Supersedes to docs/plans/2027-01-01-audit-ui-parser-scanner.md, and sections Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, Slices, Risks and stop points, and Open questions None. Slices 1 through 4 of the active parser plan are carried forward unchanged and Slice 5 covers the glob matcher amendment."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "fail",
+      "evidence": "The minimatch 11.0.18 choice over picomatch 4.0.7, exact options, retirement of compileUiGlob/matchUiGlobTokens/GlobToken, matchesUiGlob on-demand behavior, standard glob syntax adoption, and deterministic failure at length, globstar, and brace caps are grounded. Bounded construction is not yet defended: the current pre-construction bracket guard still allows valid brace-heavy patterns and slash-portion combinations under the open threshold to reach Minimatch construction and stall for seconds. Plan challenge round 3 F1 requires triggering brace expansion whenever braces and unmatched opens coexist, bounding aggregate expanded unmatched-open work across all variants and portions, adding fresh-process regressions with time bounds, and correcting plan and ADR wording."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term is needed. Draft ADR 0028 and the ADR 0027 status-line change were prepared with partial-supersession convention, then reverted before this blocked record because the plan did not pass its check and no active ADR body or status changed. ADR 0027 remains Status: accepted and no docs/adr/0028 file is left in the worktree. ADR partial supersession will be applied once the guard design passes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Plan and ADR bracket guard still allows valid in-cap patterns to stall Minimatch construction. Patterns with <=8 unescaped opens in the raw pattern call Minimatch without brace expansion even when braces expand them to thousands of variants, and per-portion 8-open checks miss aggregate expanded work. Round 3 probes measured 3.6 seconds for `*[` repeated 8 plus `x` repeated 950 plus `{a,b}` repeated 12 and 1.8 seconds for a two-portion 8-open pattern. Fix direction: trigger brace expansion whenever braces and unmatched opens coexist, bound aggregate expanded unmatched-open work across all expanded variants and slash portions, add fresh-process regression tests with timing bounds, and update plan and ADR wording.",
+      "evidence": "Challenge report docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-3.report.json F1 high; plan lines 20,28,46,66,81,97,111,127-131,139; ADR 0028 draft supersession reverted before blocked record. Round 1 F1 bracket-heavy stall and round 2 F1 slash/brace bypass were fixed for tested cases but this threshold/aggregate bypass remains.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:20,28,46,66,81,97,111,127-131,139"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human authorized using minimatch 11.0.18 for the dependency route and authorized a compact plan amendment, but the plan challenge hit its three-round cap before bounded construction was fully specified. No implementation may start until a human resolves the challenge-cap blocker and a plan passes.",
+      "impact": "high",
+      "validation": "Human decides whether to authorize an additional plan check after a stronger pre-construction bound/guard design, return to another dependency approach, or change scope."
+    },
+    {
+      "text": "Plan challenge rounds were static read-only checks. pnpm install, targeted tests, bundle rebuild, full checks, self-audit, fixture dry runs, and real-repository calibration remain unrun.",
+      "impact": "medium",
+      "validation": "After resolving the plan blocker and passing a fresh plan/spec check, implement tests-first and run all verification commands."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [
+    "How should ticket #72 bound minimatch construction across brace-expanded variants and aggregate unmatched-bracket work: add a single linear pre-parse rejection threshold over expanded pattern work (for example total expanded unmatched opens or total expanded pattern size), use a stricter structural cap on bracket/brace syntax, or reconsider dependency choice?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context plan challenge rounds 1 through 3 on docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md. Round 1 returned partial/revise confidence 74 with F1 bracket-heavy construction stall and F2 picomatch size; round 2 returned partial/revise confidence 76 with F1 slash and brace bypass of the guard; round 3 returned fail/escalate confidence 70 at the three-round cap with F1 high showing <=8-open brace-heavy and two-portion patterns still stall Minimatch construction for 1.8 to 3.6 seconds. Missing audits: 0 for the plan checklist. Risks open: unverified plan design for bounded bracket/brace construction, no active plan or ADR change yet, and all implementation verification remains unrun. What would raise confidence: design a deterministic guard that triggers on braces plus unmatched opens, caps aggregate expanded work across variants and portions, prove it with fresh-process regression probes including the 1026-character and 1043-character cases plus dense/deep cases, update plan/ADR wording, pass a fresh plan challenge (requires human decision because the round cap is hit), then revise/pass the spec and implement.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "high-findings",
+      "confidence-below-threshold"
+    ]
+  },
+  "metrics": {
+    "plan.slices": 5,
+    "plan.questions": 1,
+    "plan.rounds": 3,
+    "plan.confidence": 70,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
