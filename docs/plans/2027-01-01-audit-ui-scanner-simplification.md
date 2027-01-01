@@ -1,6 +1,6 @@
 ---
 title: Simplify audit-ui writes and finish bounded scanner review fixes
-status: active
+status: superseded
 date: 2027-01-01
 Supersedes: docs/plans/2026-12-31-audit-ui-scanner.md
 ---
