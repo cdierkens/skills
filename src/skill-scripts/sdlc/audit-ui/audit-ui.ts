@@ -192,6 +192,7 @@ interface FileAnalysis {
   parseErrors: { count: number; firstLine: number };
   props: {
     assumptions: { impact: "low"; text: string }[];
+    assumptionTexts: Set<string>;
     lines: Map<string, number>;
     props: { boolean: boolean; name: string }[];
   };
@@ -618,13 +619,24 @@ export function auditUi(
       );
     }
 
+    const primitiveFiles = sourceFiles.filter((file) => file.isPrimitive);
+    const pathsConfigured = config.primitives.paths.length > 0;
+    const importsConfigured = config.primitives.imports.length > 0;
+    const assumptionTexts = new Set<string>();
+    const addAssumption = (assumption: { impact: "low"; text: string }): void => {
+      if (assumptionTexts.has(assumption.text)) return;
+      assumptionTexts.add(assumption.text);
+      assumptions.push(assumption);
+    };
     for (const file of scannedFiles) {
-      for (const assumption of [
-        ...file.analysis.props.assumptions,
-        ...file.analysis.unsupportedBlocks.assumptions,
-      ]) {
-        if (!assumptions.some((existing) => existing.text === assumption.text)) {
-          assumptions.push(assumption);
+      for (const assumption of file.analysis.unsupportedBlocks.assumptions) {
+        addAssumption(assumption);
+      }
+    }
+    if (pathsConfigured) {
+      for (const file of primitiveFiles) {
+        for (const assumption of file.analysis.props.assumptions) {
+          addAssumption(assumption);
         }
       }
     }
@@ -673,10 +685,7 @@ export function auditUi(
       }
     }
 
-    const primitiveFiles = sourceFiles.filter((file) => file.isPrimitive);
     metrics["ui.primitive_files"] = primitiveFiles.length;
-    const pathsConfigured = config.primitives.paths.length > 0;
-    const importsConfigured = config.primitives.imports.length > 0;
 
     if (pathsConfigured) {
       let rawTotal = 0;
@@ -1975,7 +1984,7 @@ function emptyAnalysis(): FileAnalysis {
   return {
     imports: [],
     parseErrors: { count: 0, firstLine: 1 },
-    props: { assumptions: [], lines: new Map(), props: [] },
+    props: { assumptions: [], assumptionTexts: new Set(), lines: new Map(), props: [] },
     rawControls: { count: 0, firstLine: 1 },
     style: {
       arbitrary: 0,
@@ -2006,6 +2015,7 @@ interface ScriptAnalysisOptions {
 
 interface VueBlockInfo {
   attrs: Record<string, string | true>;
+  children: readonly Record<string, unknown>[];
   content: string;
   innerLine: number;
   line: number;
@@ -2028,7 +2038,10 @@ export function compileUiGlob(pattern: string): readonly GlobToken[] {
       while (pattern[end] === "*") end += 1;
       if (end - index >= 2) {
         if (pattern[end] === "/") {
-          tokens.push({ kind: "globstarSlash" });
+          const last = tokens[tokens.length - 1];
+          if (last?.kind !== "globstarSlash") {
+            tokens.push({ kind: "globstarSlash" });
+          }
           index = end + 1;
         } else {
           tokens.push({ kind: "doubleStar" });
@@ -2066,6 +2079,10 @@ export function matchUiGlobTokens(
   let current = new Set<number>();
   current.add(0);
   const pathLength = relativePosixPath.length;
+  const slashPositions: number[] = [];
+  for (let index = 0; index < pathLength; index += 1) {
+    if (relativePosixPath[index] === "/") slashPositions.push(index + 1);
+  }
   for (const token of tokens) {
     if (current.size === 0) return false;
     const next = new Set<number>();
@@ -2110,8 +2127,16 @@ export function matchUiGlobTokens(
         minimum = Math.min(minimum, position);
         next.add(position);
       }
-      for (let position = minimum + 1; position <= pathLength; position += 1) {
-        if (relativePosixPath[position - 1] === "/") next.add(position);
+      let low = 0;
+      let high = slashPositions.length;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if ((slashPositions[middle] ?? 0) <= minimum) low = middle + 1;
+        else high = middle;
+      }
+      for (let index = low; index < slashPositions.length; index += 1) {
+        const position = slashPositions[index];
+        if (position !== undefined) next.add(position);
       }
     }
     current = next;
@@ -2183,11 +2208,7 @@ function addUnsupportedBlock(
   line: number,
   skippedSrc: boolean,
 ): void {
-  result.unsupportedBlocks.count += 1;
-  result.unsupportedBlocks.firstLine = Math.min(
-    result.unsupportedBlocks.firstLine,
-    line,
-  );
+  addCount(result.unsupportedBlocks, line);
   if (skippedSrc) {
     result.unsupportedBlocks.assumptions.push({
       impact: "low",
@@ -2197,9 +2218,9 @@ function addUnsupportedBlock(
 }
 
 function addVueAssumption(result: FileAnalysis, text: string): void {
-  if (!result.props.assumptions.some((assumption) => assumption.text === text)) {
-    result.props.assumptions.push({ impact: "low", text });
-  }
+  if (result.props.assumptionTexts.has(text)) return;
+  result.props.assumptionTexts.add(text);
+  result.props.assumptions.push({ impact: "low", text });
 }
 
 function analyzeScriptSource(
@@ -2225,7 +2246,10 @@ function analyzeScriptSource(
     }
   };
 
-  const visit = (node: ts.Node): void => {
+  const stack: ts.Node[] = [sourceFile];
+  while (stack.length > 0) {
+    const node = stack.pop();
+    if (node === undefined) continue;
     if (ts.isImportDeclaration(node)) {
       const clause = node.importClause;
       if (clause !== undefined && !clause.isTypeOnly && ts.isStringLiteral(node.moduleSpecifier)) {
@@ -2260,8 +2284,8 @@ function analyzeScriptSource(
             name: memberName,
           });
         }
-      } else if (node.type !== undefined && ts.isTypeLiteralNode(node.type)) {
-        collected = typeLiteralMembers(node.type, sourceFile, baseLine);
+      } else if (node.type !== undefined) {
+        collected = typeMembersFromTypeNode(node.type, sourceFile, baseLine);
       }
       if (vueProps) {
         if (!localTypes.has(name)) localTypes.set(name, collected);
@@ -2318,9 +2342,15 @@ function analyzeScriptSource(
     ) {
       definePropsCalls.push(node);
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
+    const children: ts.Node[] = [];
+    ts.forEachChild(node, (child) => {
+      children.push(child);
+    });
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      const child = children[index];
+      if (child !== undefined) stack.push(child);
+    }
+  }
 
   if (vueProps) {
     for (const call of definePropsCalls) {
@@ -2400,6 +2430,21 @@ function analyzeVueSource(source: string, rel: string): FileAnalysis {
       compile: compilerDom.compile,
       parse: (text, options) => {
         const ast = compilerDom.parse(text, options);
+        const astRecord = isRecord(ast) ? ast : undefined;
+        const astChildren =
+          astRecord !== undefined && isRecordArray(astRecord.children) ? astRecord.children : [];
+        for (const child of astChildren) {
+          if (child.type !== 1 || child.tag !== "style") continue;
+          const innerLoc = isRecord(child.innerLoc) ? child.innerLoc : undefined;
+          const innerStart =
+            innerLoc !== undefined && isRecord(innerLoc.start) ? innerLoc.start : undefined;
+          if (innerLoc === undefined || innerStart === undefined) continue;
+          child.innerLoc = {
+            ...innerLoc,
+            end: { ...innerStart },
+            start: { ...innerStart },
+          };
+        }
         capturedRoot = ast;
         return ast;
       },
@@ -2415,6 +2460,12 @@ function analyzeVueSource(source: string, rel: string): FileAnalysis {
     const block = vueElementBlock(child, source);
     if (block !== undefined) blocks.push(block);
   }
+  const templateBlock = blocks.find(
+    (block) =>
+      block.tag === "template" &&
+      block.attrs.src === undefined &&
+      (block.attrs.lang === undefined || block.attrs.lang === "html"),
+  );
   const scriptBlocks = blocks.filter((block) => block.tag === "script");
   const styleBlocks = blocks.filter((block) => block.tag === "style");
   const hasScriptSetup = scriptBlocks.some((block) => block.attrs.setup !== undefined);
@@ -2478,10 +2529,6 @@ function analyzeVueSource(source: string, rel: string): FileAnalysis {
         addUnsupportedBlock(result, rel, block.line, false);
         continue;
       }
-      const templateAst = parseResult.descriptor.template?.ast;
-      if (templateAst !== undefined && isRecord(templateAst)) {
-        walkVueTemplate(templateAst, result);
-      }
       continue;
     }
     if (block.tag === "script") {
@@ -2508,25 +2555,46 @@ function analyzeVueSource(source: string, rel: string): FileAnalysis {
       });
     }
   }
+  if (templateBlock !== undefined) {
+    walkVueTemplate(templateBlock.children, result);
+  }
   return result;
 }
 
 function containsBooleanKeyword(node: ts.Node): boolean {
-  if (node.kind === ts.SyntaxKind.BooleanKeyword) return true;
-  let found = false;
-  ts.forEachChild(node, (child) => {
-    if (!found && containsBooleanKeyword(child)) found = true;
-  });
-  return found;
+  const stack: ts.Node[] = [node];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (current === undefined) continue;
+    if (current.kind === ts.SyntaxKind.BooleanKeyword) return true;
+    const children: ts.Node[] = [];
+    ts.forEachChild(current, (child) => {
+      children.push(child);
+    });
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      const child = children[index];
+      if (child !== undefined) stack.push(child);
+    }
+  }
+  return false;
 }
 
 function containsIdentifier(node: ts.Node, text: string): boolean {
-  if (ts.isIdentifier(node) && node.text === text) return true;
-  let found = false;
-  ts.forEachChild(node, (child) => {
-    if (!found && containsIdentifier(child, text)) found = true;
-  });
-  return found;
+  const stack: ts.Node[] = [node];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (current === undefined) continue;
+    if (ts.isIdentifier(current) && current.text === text) return true;
+    const children: ts.Node[] = [];
+    ts.forEachChild(current, (child) => {
+      children.push(child);
+    });
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      const child = children[index];
+      if (child !== undefined) stack.push(child);
+    }
+  }
+  return false;
 }
 
 function diagnosticLine(
@@ -2570,6 +2638,7 @@ function jsxStaticStyleValues(initializer: ts.JsxAttributeValue | undefined): st
       const values: string[] = [];
       for (const property of expression.properties) {
         if (!ts.isPropertyAssignment(property)) continue;
+        if (ts.isComputedPropertyName(property.name)) continue;
         const value = unwrapParenthesized(property.initializer);
         if (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value)) {
           values.push(value.text);
@@ -2625,6 +2694,7 @@ function staticExpression(
     const values: string[] = [];
     for (const property of expression.properties) {
       if (!ts.isPropertyAssignment(property)) continue;
+      if (ts.isComputedPropertyName(property.name)) continue;
       const initializer = unwrapParenthesized(property.initializer);
       if (ts.isStringLiteral(initializer) || ts.isNoSubstitutionTemplateLiteral(initializer)) {
         values.push(initializer.text);
@@ -2652,6 +2722,28 @@ function typeLiteralMembers(
       line: nodeLine(sourceFile, member.name, baseLine),
       name,
     });
+  }
+  return members;
+}
+
+function typeMembersFromTypeNode(
+  typeNode: ts.TypeNode,
+  sourceFile: ts.SourceFile,
+  baseLine: number,
+): { boolean: boolean; line: number; name: string }[] {
+  const members: { boolean: boolean; line: number; name: string }[] = [];
+  const stack: ts.TypeNode[] = [typeNode];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (current === undefined) continue;
+    if (ts.isTypeLiteralNode(current)) {
+      members.push(...typeLiteralMembers(current, sourceFile, baseLine));
+    } else if (ts.isIntersectionTypeNode(current)) {
+      for (let index = current.types.length - 1; index >= 0; index -= 1) {
+        const branch = current.types[index];
+        if (branch !== undefined) stack.push(branch);
+      }
+    }
   }
   return members;
 }
@@ -2687,6 +2779,7 @@ function vueElementBlock(
   }
   return {
     attrs,
+    children: isRecordArray(node.children) ? node.children : [],
     content: source.slice(startOffset, endOffset),
     innerLine,
     line,
@@ -2702,15 +2795,23 @@ function vueErrorLine(error: unknown): number | undefined {
 }
 
 function walkVueTemplate(
-  node: Record<string, unknown>,
+  children: readonly Record<string, unknown>[],
   result: FileAnalysis,
 ): void {
-  const children = isRecordArray(node.children) ? node.children : [];
-  for (const child of children) {
-    if (child.type !== 1) {
-      walkVueTemplate(child, result);
-      continue;
+  const stack: Record<string, unknown>[] = [];
+  for (let index = children.length - 1; index >= 0; index -= 1) {
+    const child = children[index];
+    if (child !== undefined) stack.push(child);
+  }
+  while (stack.length > 0) {
+    const child = stack.pop();
+    if (child === undefined) continue;
+    const nodeChildren = isRecordArray(child.children) ? child.children : [];
+    for (let index = nodeChildren.length - 1; index >= 0; index -= 1) {
+      const nested = nodeChildren[index];
+      if (nested !== undefined) stack.push(nested);
     }
+    if (child.type !== 1) continue;
     const tag = typeof child.tag === "string" ? child.tag : "";
     const loc = isRecord(child.loc) ? child.loc : undefined;
     const locStart = loc !== undefined && isRecord(loc.start) ? loc.start : undefined;
@@ -2784,7 +2885,6 @@ function walkVueTemplate(
         }
       }
     }
-    walkVueTemplate(child, result);
   }
 }
 

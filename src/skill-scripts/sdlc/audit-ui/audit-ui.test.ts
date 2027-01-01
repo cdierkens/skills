@@ -10,6 +10,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -17,6 +18,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { ScenarioFileSchema } from "../../../core/contracts/evals";
 import { ReportSchema } from "../../../core/contracts/report";
@@ -119,6 +121,13 @@ function readJsonReport(relativePath: string) {
   return Schema.decodeUnknownEffect(
     Schema.fromJsonString(ReportSchema),
   )(readFileSync(relativePath, "utf8"));
+}
+
+function tempFilesUnder(root: string): string[] {
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { encoding: "utf8", recursive: true }).filter((name) =>
+    name.includes(".tmp"),
+  );
 }
 
 function tempRepo(name = "sample-app"): string {
@@ -909,9 +918,20 @@ describe("audit-ui scan metrics and findings", () => {
       expect(result.metrics["ui.primitive_boolean_props"]).toBe(4);
       expect(result.metrics["ui.primitive_override_props"]).toBe(2);
       expect(result.metrics["ui.primitive_class_escape_hatches"]).toBe(2);
-      expect(result.assumptions.some((a) => a.text.includes("Unresolved Vue prop type UnknownProps"))).toBe(true);
+      expect(result.assumptions).toEqual([
+        {
+          impact: "low",
+          text: "Unresolved Vue prop type UnknownProps in src/components/Panel.vue",
+        },
+      ]);
       expect(result.metrics["ui.story_coverage"]).toBe(100);
       expect(hasRule(result, "ui/type-assertion")).toBe(true);
+      const assertionFindings = result.findings.filter((finding) =>
+        finding.summary.startsWith("ui/type-assertion:"),
+      );
+      expect(assertionFindings).toHaveLength(1);
+      expect(assertionFindings[0]?.location).toBe("src/components/Panel.vue");
+      expect(assertionFindings[0]?.evidence).toBe("src/components/Panel.vue:4; count=1");
     }),
   );
 
@@ -1376,6 +1396,16 @@ describe("audit-ui bounded scanner regressions", () => {
           id: "substituted-style-template",
           source: "export const A = () => <div style={`color: ${expr}`} />;\n",
         },
+        {
+          expected: { arbitrary: 0, colors: 0, inline: 1 },
+          id: "computed-style-key",
+          source: 'export const A = () => <div style={{ [key]: "#fff" }} />;\n',
+        },
+        {
+          expected: { arbitrary: 0, colors: 1, inline: 1 },
+          id: "computed-style-key-mixed",
+          source: 'export const A = () => <div style={{ color: "#fff", [key]: "#000" }} />;\n',
+        },
       ];
       for (const item of cases) {
         const root = tempRepo(item.id);
@@ -1551,7 +1581,7 @@ describe("audit-ui bounded scanner regressions", () => {
         auditUi({ root: asRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(asResult.metrics["ui.type_assertions"]).toBe(80000);
-      expect(Date.now() - start).toBeLessThan(4000);
+      expect(Date.now() - start).toBeLessThan(1200);
 
       const importRoot = tempRepo("perf-imports");
       writeConfig(
@@ -1570,7 +1600,7 @@ describe("audit-ui bounded scanner regressions", () => {
         auditUi({ root: importRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(importResult.metrics["ui.primitive_imports"]).toBe(200000);
-      expect(Date.now() - start).toBeLessThan(4000);
+      expect(Date.now() - start).toBeLessThan(2000);
 
       const quoteRoot = tempRepo("perf-quotes");
       writeConfig(
@@ -1586,7 +1616,7 @@ describe("audit-ui bounded scanner regressions", () => {
       yield* live(
         auditUi({ root: quoteRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
-      expect(Date.now() - start).toBeLessThan(4000);
+      expect(Date.now() - start).toBeLessThan(1200);
 
       const propsRoot = tempRepo("perf-props");
       writeConfig(
@@ -1609,7 +1639,7 @@ describe("audit-ui bounded scanner regressions", () => {
         auditUi({ root: propsRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(propsResult.metrics["ui.primitive_boolean_props"]).toBe(8000);
-      expect(Date.now() - start).toBeLessThan(4000);
+      expect(Date.now() - start).toBeLessThan(1200);
     }),
   );
 });
@@ -2839,12 +2869,23 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(configDocs).toContain("## Artifact writes");
       expect(configDocs).toContain("invalid config YAML: malformed frontmatter");
       expect(configDocs).toContain("artifact-write-failed");
+      expect(skill).toContain("Style block content is not scanned for CSS variables.");
+      expect(configDocs).toContain(
+        "Vue style and custom blocks are out of scope; style block content is not scanned for CSS variables.",
+      );
+      const evidenceParagraph =
+        "Parse errors and unsupported Vue blocks aggregate into exactly one `ui/evidence-gap` medium finding per file. Parse errors only use summary `ui/evidence-gap: Unparseable source at <rel>; evidence is incomplete. Fix the syntax and rerun.` and evidence `path=<rel>; kind=parse; count=<n>; line=<line>`. Unsupported or skipped-src blocks only use summary `ui/evidence-gap: Unsupported block at <rel>; evidence is incomplete. Remove or convert the block and rerun.` and evidence `path=<rel>; kind=unsupported; count=<n>; line=<line>`. Both together use one combined finding with summary `ui/evidence-gap: Unparseable source and unsupported blocks at <rel>; evidence is incomplete. Fix the syntax and unsupported blocks and rerun.` and evidence `path=<rel>; kind=parse+unsupported; count=<n>; line=<line>`. Parse errors, parser exceptions, unsupported blocks, or skipped `src` blocks fail the `evidence` check with exact evidence `skipped symlinks=<n>; unreadable=<n>; parse errors=<n>; unsupported blocks=<n>` and produce `partial`/`revise`; parser error text and source snippets are never emitted.";
+      expect(configDocs).toContain(evidenceParagraph);
       const checklistDocs = readFileSync(
         join(process.cwd(), "skills/sdlc/audit-ui/references/checklist.md"),
         "utf8",
       );
       expect(checklistDocs).toContain("## Artifact writes");
       expect(checklistDocs).toContain("artifact-write-failed");
+      expect(checklistDocs).toContain("Style block content is not scanned for CSS variables.");
+      expect(checklistDocs).toContain(
+        "9. `evidence`: fail when a supported source or story file is unreadable, an escaping symlink would have entered the scan, a source or story file has parser parse errors or a parser exception, or a Vue file has unsupported-language or skipped-src blocks.",
+      );
       for (const doc of [skill, configDocs, checklistDocs]) {
         expect(doc).not.toContain("Lock recovery");
         expect(doc).not.toContain("Live contention");
@@ -2926,7 +2967,19 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         join(process.cwd(), "docs/specs/2027-01-01-audit-ui-parser-scanner.md"),
         "utf8",
       );
-      expect(parserSpec.split("---")[1] ?? "").toContain("status: active");
+      expect(parserSpec.split("---")[1] ?? "").toContain("status: superseded");
+      const review1Spec = readFileSync(
+        join(
+          process.cwd(),
+          "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md",
+        ),
+        "utf8",
+      );
+      const review1Frontmatter = review1Spec.split("---")[1] ?? "";
+      expect(review1Frontmatter).toContain("status: active");
+      expect(review1Frontmatter).toContain(
+        "Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner.md",
+      );
 
       const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
       expect(readme).toContain("| [`audit-ui`](skills/sdlc/audit-ui/SKILL.md) | `sdlc` | user-invoked |");
@@ -2954,8 +3007,21 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(todo).toContain("See ADR 0027. |");
       expect(todo).toContain("See ADR 0026. |");
       expect(existsSync(join(process.cwd(), "docs/adr/0026-ui-health-audit.md"))).toBe(true);
+      expect(
+        existsSync(join(process.cwd(), "docs/adr/0027-parser-backed-ui-audit-scanner.md")),
+      ).toBe(true);
       expect(existsSync(join(process.cwd(), "docs/adr/0025-ticket-hosted-sdlc-stage-record.md"))).toBe(true);
       expect(existsSync(join(process.cwd(), "docs/adr/0025-ui-health-audit.md"))).toBe(false);
+      const workspace = readFileSync(join(process.cwd(), "pnpm-workspace.yaml"), "utf8");
+      for (const entry of [
+        "'@vue/compiler-core@3.5.49'",
+        "'@vue/compiler-dom@3.5.49'",
+        "'@vue/compiler-sfc@3.5.49'",
+        "'@vue/compiler-ssr@3.5.49'",
+        "'@vue/shared@3.5.49'",
+      ]) {
+        expect(workspace).toContain(entry);
+      }
       const rightSize = readFileSync(join(process.cwd(), "src/core/right-size.test.ts"), "utf8");
       expect(rightSize).toContain('"Last updated: 2027-01-01"');
       const traceability = readFileSync(
@@ -3037,19 +3103,42 @@ describe("audit-ui parser scanner", () => {
         'const x = ;\nconst secret = "sk-secret-123";\nexport const App = () => <button className="bg-[#fff]">Go</button>;\n',
       );
       const result = yield* live(
-        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
       );
       expect(result.outcome).toBe("partial");
       expect(result.recommendation).toBe("revise");
       expect(findCheck(result, "evidence")?.evidence).toBe(
         "skipped symlinks=0; unreadable=0; parse errors=1; unsupported blocks=0",
       );
-      expect(result.findings.some((f) => f.summary === "ui/evidence-gap: Unparseable source at src/Bad.tsx; evidence is incomplete. Fix the syntax and rerun.")).toBe(true);
-      expect(result.findings.some((f) => f.evidence === "path=src/Bad.tsx; kind=parse; count=1; line=1")).toBe(true);
+      const gaps = result.findings.filter((finding) =>
+        finding.summary.startsWith("ui/evidence-gap:"),
+      );
+      expect(gaps).toHaveLength(1);
+      expect(gaps[0]).toEqual({
+        evidence: "path=src/Bad.tsx; kind=parse; count=1; line=1",
+        id: "F1",
+        location: "src/Bad.tsx",
+        severity: "medium",
+        summary:
+          "ui/evidence-gap: Unparseable source at src/Bad.tsx; evidence is incomplete. Fix the syntax and rerun.",
+      });
+      expect(result.humanReview.required).toBe(true);
+      expect(result.humanReview.reasons).toContain("evidence-gap");
+      expect(result.humanReview.reasons).toContain("partial-scan");
       expect(result.metrics["ui.raw_controls"]).toBe(1);
       expect(result.metrics["ui.arbitrary_value_classes"]).toBe(1);
       expect(result.metrics["ui.raw_color_literals"]).toBe(1);
-      expect(JSON.stringify(result)).not.toContain("sk-secret-123");
+      expect(result.metrics["ui.inline_styles"]).toBe(0);
+      expect(result.metrics["ui.type_assertions"]).toBe(0);
+      expect(result.metrics["ui.try_catch_blocks"]).toBe(0);
+      const audit = readFileSync(join(root, result.auditPath ?? ""), "utf8");
+      const report = readFileSync(join(root, result.reportPath ?? ""), "utf8");
+      for (const text of [JSON.stringify(result), audit, report]) {
+        expect(text).not.toContain("sk-secret-123");
+        expect(text).not.toContain("parser failed");
+        expect(text).not.toContain("Maximum call stack");
+        expect(text).not.toContain("RangeError");
+      }
     }),
   );
 
@@ -3132,37 +3221,136 @@ describe("audit-ui parser scanner", () => {
       expect(gaps[0]?.evidence).toBe(
         "path=src/App.vue; kind=parse+unsupported; count=2; line=1",
       );
+      expect(gaps[0]?.location).toBe("src/App.vue");
       expect(findCheck(result, "evidence")?.evidence).toBe(
         "skipped symlinks=0; unreadable=0; parse errors=1; unsupported blocks=1",
       );
+      expect(result.assumptions).toEqual([
+        {
+          impact: "low",
+          text: "Skipped external Vue SFC block: src/App.vue:1; src attributes are not followed.",
+        },
+      ]);
     }),
   );
 
   it.effect("classifies Vue unsupported blocks and src blocks without duplicate findings", () =>
     Effect.gen(function* () {
-      const root = tempRepo("parser-vue-unsupported");
-      writeConfig(
-        root,
-        configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"),
-      );
-      writeFile(
-        root,
-        "src/App.vue",
-        '<template lang="pug"><button class="bg-[#fff]">Go</button></template><script lang="coffee">x = 1</script><style src="./x.css"></style>',
-      );
-      const result = yield* live(
-        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
-      );
-      const gap = result.findings.find((f) => f.summary.startsWith("ui/evidence-gap:"));
-      expect(gap?.summary).toBe(
-        "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
-      );
-      expect(gap?.evidence).toBe("path=src/App.vue; kind=unsupported; count=3; line=1");
-      expect(result.metrics["ui.raw_controls"]).toBe(0);
-      expect(result.metrics["ui.raw_color_literals"]).toBe(0);
-      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(0);
-      expect(result.metrics["ui.inline_styles"]).toBe(0);
-      expect(result.assumptions.some((a) => a.text === "Skipped external Vue SFC block: src/App.vue:1; src attributes are not followed.")).toBe(true);
+      const cases = [
+        {
+          assumptions: [
+            {
+              impact: "low" as const,
+              text: "Skipped external Vue SFC block: src/App.vue:1; src attributes are not followed.",
+            },
+          ],
+          content:
+            '<template lang="pug"><button class="bg-[#fff]">Go</button></template><script lang="coffee">x = 1</script><style src="./x.css"></style>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=0; unsupported blocks=3",
+          findingEvidence: "path=src/App.vue; kind=unsupported; count=3; line=1",
+          id: "unsupported-a",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          assumptions: [],
+          content: '<script lang="coffee">x = 1</script><template><div /></template>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=0; unsupported blocks=1",
+          findingEvidence: "path=src/App.vue; kind=unsupported; count=1; line=1",
+          id: "unsupported-b",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          assumptions: [
+            {
+              impact: "low" as const,
+              text: "Skipped external Vue SFC block: src/App.vue:1; src attributes are not followed.",
+            },
+          ],
+          content: '<script src="./x.js"></script><template><div /></template>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=0; unsupported blocks=1",
+          findingEvidence: "path=src/App.vue; kind=unsupported; count=1; line=1",
+          id: "unsupported-c",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          assumptions: [
+            {
+              impact: "low" as const,
+              text: "Skipped external Vue SFC block: src/App.vue:1; src attributes are not followed.",
+            },
+          ],
+          content: '<style src="./x.css"></style><template><div /></template>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=0; unsupported blocks=1",
+          findingEvidence: "path=src/App.vue; kind=unsupported; count=1; line=1",
+          id: "unsupported-d",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          assumptions: [],
+          content: '<template><div /></template>\n\n<script lang="coffee">\nx=1\n</script>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=0; unsupported blocks=1",
+          findingEvidence: "path=src/App.vue; kind=unsupported; count=1; line=3",
+          id: "unsupported-e",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          assumptions: [
+            {
+              impact: "low" as const,
+              text: "Skipped external Vue SFC block: src/App.vue:2; src attributes are not followed.",
+            },
+          ],
+          content: '<template><div /></template>\n<script src="./x.js"></script>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=0; unsupported blocks=1",
+          findingEvidence: "path=src/App.vue; kind=unsupported; count=1; line=2",
+          id: "unsupported-f",
+          summary:
+            "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+        },
+        {
+          assumptions: [],
+          content:
+            '<template><div /></template>\n<script lang="coffee">x=1</script>\n<script setup lang="ts">\n\nconst x = ;\n</script>',
+          evidence: "skipped symlinks=0; unreadable=0; parse errors=1; unsupported blocks=1",
+          findingEvidence: "path=src/App.vue; kind=parse+unsupported; count=2; line=2",
+          id: "unsupported-g",
+          summary:
+            "ui/evidence-gap: Unparseable source and unsupported blocks at src/App.vue; evidence is incomplete. Fix the syntax and unsupported blocks and rerun.",
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(`parser-vue-${item.id}`);
+        writeConfig(root, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"));
+        writeFile(root, "src/App.vue", item.content);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        const gaps = result.findings.filter((finding) =>
+          finding.summary.startsWith("ui/evidence-gap:"),
+        );
+        expect(gaps, item.id).toHaveLength(1);
+        expect(gaps[0], item.id).toEqual({
+          evidence: item.findingEvidence,
+          id: "F1",
+          location: "src/App.vue",
+          severity: "medium",
+          summary: item.summary,
+        });
+        expect(result.assumptions, item.id).toEqual(item.assumptions);
+        expect(findCheck(result, "evidence")?.evidence, item.id).toBe(item.evidence);
+        expect(result.outcome, item.id).toBe("partial");
+        if (item.id === "unsupported-a") {
+          expect(result.metrics["ui.raw_controls"]).toBe(0);
+          expect(result.metrics["ui.raw_color_literals"]).toBe(0);
+          expect(result.metrics["ui.arbitrary_value_classes"]).toBe(0);
+          expect(result.metrics["ui.inline_styles"]).toBe(0);
+        }
+      }
     }),
   );
 
@@ -3173,17 +3361,52 @@ describe("audit-ui parser scanner", () => {
         root,
         configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"),
       );
-      const source = '<template lang="pug"><div /></template><script>x = 1</script>';
+      const source = '<template lang="pug"><div /></template><script lang="coffee">x = 1</script>';
       writeFile(root, "src/A.vue", source);
       writeFile(root, "src/B.vue", source);
       const first = yield* live(
         auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
-      expect(first.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:")).length).toBe(2);
+      const firstGaps = first.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:"));
+      expect(firstGaps).toHaveLength(2);
+      expect(firstGaps.map((f) => f.location)).toEqual(["src/A.vue", "src/B.vue"]);
+      expect(firstGaps.map((f) => f.evidence)).toEqual([
+        "path=src/A.vue; kind=unsupported; count=2; line=1",
+        "path=src/B.vue; kind=unsupported; count=2; line=1",
+      ]);
+      expect(JSON.stringify(first)).not.toContain("src/A.vue#");
+      expect(JSON.stringify(first)).not.toContain("src/B.vue#");
       const second = yield* live(
         auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
-      expect(second.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:")).length).toBe(2);
+      const secondGaps = second.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:"));
+      expect(secondGaps).toHaveLength(2);
+      expect(secondGaps.map((f) => f.location)).toEqual(["src/A.vue", "src/B.vue"]);
+
+      const srcRoot = tempRepo("parser-vue-cache-src");
+      writeConfig(srcRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"));
+      const srcSource = '<template><div /></template><script src="./x.js"></script>';
+      writeFile(srcRoot, "src/A.vue", srcSource);
+      writeFile(srcRoot, "src/B.vue", srcSource);
+      const srcScan = yield* live(
+        auditUi({ root: srcRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      const srcGaps = srcScan.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:"));
+      expect(srcGaps).toHaveLength(2);
+      expect(srcGaps.map((f) => f.evidence)).toEqual([
+        "path=src/A.vue; kind=unsupported; count=1; line=1",
+        "path=src/B.vue; kind=unsupported; count=1; line=1",
+      ]);
+      expect(srcScan.assumptions).toEqual([
+        {
+          impact: "low",
+          text: "Skipped external Vue SFC block: src/A.vue:1; src attributes are not followed.",
+        },
+        {
+          impact: "low",
+          text: "Skipped external Vue SFC block: src/B.vue:1; src attributes are not followed.",
+        },
+      ]);
     }),
   );
 
@@ -3229,19 +3452,141 @@ describe("audit-ui parser scanner", () => {
     }),
   );
 
-  it.effect("does not create output directories on blocked writes", () =>
+  it.effect("keeps blocked writes free of side effects across containment, suffix, symlink, and permission cases", () =>
     Effect.gen(function* () {
-      const root = tempRepo("parser-blocked-write");
-      writeConfig(root, defaultConfig());
-      writeFile(root, "src/App.tsx", "export const App = () => <div />;\n");
-      mkdir(root, "docs");
-      symlinkSync(join(root, "outside"), join(root, "docs", "audits"));
-      const result = yield* live(
-        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
+      const containmentRoot = tempRepo("parser-blocked-a");
+      writeFile(containmentRoot, "ui-audit.md", defaultConfig());
+      writeFile(containmentRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      const containmentOutside = tempRepo("parser-blocked-a-outside");
+      symlinkSync(containmentOutside, join(containmentRoot, "docs"));
+      const containmentLink = readlinkSync(join(containmentRoot, "docs"));
+      const containment = yield* live(
+        auditUi({
+          configPath: "ui-audit.md",
+          root: containmentRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
       );
-      expect(result.outcome).toBe("blocked");
-      expect(result.blockedReason).toBe("output-containment-failed");
-      expect(existsSync(join(root, "docs", "reports"))).toBe(false);
+      expect(containment.outcome).toBe("blocked");
+      expect(containment.blockedReason).toBe("output-containment-failed");
+      expect(lstatSync(join(containmentRoot, "docs")).isSymbolicLink()).toBe(true);
+      expect(readlinkSync(join(containmentRoot, "docs"))).toBe(containmentLink);
+      expect(readdirSync(containmentOutside)).toEqual([]);
+      expect(existsSync(join(containmentOutside, "audits"))).toBe(false);
+      expect(existsSync(join(containmentOutside, "reports"))).toBe(false);
+      expect(tempFilesUnder(containmentRoot)).toEqual([]);
+      expect(tempFilesUnder(containmentOutside)).toEqual([]);
+
+      const suffixRoot = tempRepo("parser-blocked-b");
+      writeConfig(suffixRoot);
+      componentWithStory(suffixRoot);
+      writeFile(suffixRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      for (const suffix of ["", ...Array.from({ length: 99 }, (_, index) => `-${index + 2}`)]) {
+        writeFile(suffixRoot, `docs/audits/2026-12-31-ui-parser-blocked-b${suffix}.md`, "old");
+        writeFile(
+          suffixRoot,
+          `docs/reports/audit-ui-2026-12-31-ui-parser-blocked-b${suffix}.report.json`,
+          "{}",
+        );
+      }
+      const auditsBefore = readdirSync(join(suffixRoot, "docs/audits")).sort();
+      const reportsBefore = readdirSync(join(suffixRoot, "docs/reports")).sort();
+      const suffixResult = yield* live(
+        auditUi({
+          root: suffixRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(suffixResult.outcome).toBe("blocked");
+      expect(suffixResult.blockedReason).toBe("artifact-suffix-exhausted");
+      expect(suffixResult.auditPath).toBeUndefined();
+      expect(suffixResult.reportPath).toBeUndefined();
+      expect(readdirSync(join(suffixRoot, "docs/audits")).sort()).toEqual(auditsBefore);
+      expect(readdirSync(join(suffixRoot, "docs/reports")).sort()).toEqual(reportsBefore);
+      expect(tempFilesUnder(suffixRoot)).toEqual([]);
+
+      const symlinkRoot = tempRepo("parser-blocked-c");
+      writeConfig(symlinkRoot);
+      componentWithStory(symlinkRoot);
+      writeFile(symlinkRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      mkdir(symlinkRoot, "docs/audits");
+      mkdir(symlinkRoot, "docs/reports");
+      const symlinkOutside = tempRepo("parser-blocked-c-outside");
+      const symlinkTarget = join(symlinkOutside, "existing.report.json");
+      writeFileSync(symlinkTarget, "existing", "utf8");
+      const reportDestination = join(
+        symlinkRoot,
+        "docs/reports/audit-ui-2026-12-31-ui-parser-blocked-c.report.json",
+      );
+      symlinkSync(symlinkTarget, reportDestination);
+      const symlinkAuditsBefore = readdirSync(join(symlinkRoot, "docs/audits")).sort();
+      const symlinkReportsBefore = readdirSync(join(symlinkRoot, "docs/reports")).sort();
+      const symlinkResult = yield* live(
+        auditUi({
+          root: symlinkRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(symlinkResult.outcome).toBe("blocked");
+      expect(symlinkResult.blockedReason).toBe("output-containment-failed");
+      expect(symlinkResult.auditPath).toBeUndefined();
+      expect(symlinkResult.reportPath).toBeUndefined();
+      expect(lstatSync(reportDestination).isSymbolicLink()).toBe(true);
+      expect(readlinkSync(reportDestination)).toBe(symlinkTarget);
+      expect(readFileSync(symlinkTarget, "utf8")).toBe("existing");
+      expect(readdirSync(join(symlinkRoot, "docs/audits")).sort()).toEqual(symlinkAuditsBefore);
+      expect(readdirSync(join(symlinkRoot, "docs/reports")).sort()).toEqual(symlinkReportsBefore);
+      expect(
+        existsSync(join(symlinkRoot, "docs/audits/2026-12-31-ui-parser-blocked-c.md")),
+      ).toBe(false);
+      expect(
+        existsSync(
+          join(
+            symlinkRoot,
+            "docs/reports/audit-ui-2026-12-31-ui-parser-blocked-c-2.report.json",
+          ),
+        ),
+      ).toBe(false);
+      expect(tempFilesUnder(symlinkRoot)).toEqual([]);
+
+      const permissionRoot = tempRepo("parser-blocked-d");
+      writeConfig(permissionRoot);
+      componentWithStory(permissionRoot);
+      writeFile(permissionRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      const permissionResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          makeDirectory: (dir, options) =>
+            dir.endsWith("docs/audits")
+              ? Effect.fail(
+                  PlatformError.systemError({
+                    _tag: "PermissionDenied",
+                    description: "makeDirectory denied",
+                    method: "makeDirectory",
+                    module: "FileSystem",
+                    pathOrDescriptor: dir,
+                  }),
+                )
+              : fs.makeDirectory(dir, options),
+        }),
+        auditUi({
+          root: permissionRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(permissionResult.outcome).toBe("blocked");
+      expect(permissionResult.blockedReason).toBe("artifact-write-failed");
+      expect(permissionResult.auditPath).toBeUndefined();
+      expect(permissionResult.reportPath).toBeUndefined();
+      expect(tempFilesUnder(permissionRoot)).toEqual([]);
     }),
   );
 
@@ -3252,6 +3597,8 @@ describe("audit-ui parser scanner", () => {
         "utf8",
       );
       expect(typeof parseAuditSource).toBe("function");
+      expect(typeof compileUiGlob).toBe("function");
+      expect(typeof matchUiGlobTokens).toBe("function");
       for (const removed of [
         "function lexMarkupCode",
         "function buildDelimiterIndex",
@@ -3263,6 +3610,21 @@ describe("audit-ui parser scanner", () => {
         "function extractStyleContexts",
         "function countTypeAssertions",
         "function countTryBlocksInBlocks",
+        "function parseObjectTypeMembers",
+        "function parseStaticStringLiteral",
+        "function parseStaticStyleObjectValue",
+        "function readWordAt",
+        "function skipWhitespace",
+        "function splitTopLevelParts",
+        "function enclosingKindsAt",
+        "function findAngleBody",
+        "function findBlockBodyAt",
+        "function findNextOpenBraceBounded",
+        "function firstAtOrAfter",
+        "function firstStrictlyAfter",
+        "function jsxStartAllowedAt",
+        "function regexAllowedAfterToken",
+        "function makeLineLookup",
       ]) {
         expect(source).not.toContain(removed);
       }
@@ -3279,19 +3641,30 @@ describe("audit-ui parser scanner", () => {
       );
       writeFile(root, "src/Deep.ts", "(".repeat(20000) + "0" + ")".repeat(20000));
       writeFile(root, "src/App.ts", "export const x = value as Foo;\n");
+      const start = Date.now();
       const result = yield* live(
         auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
+      expect(Date.now() - start).toBeLessThan(1000);
       expect(result.outcome).toBe("partial");
-      const gap = result.findings.find((f) => f.summary.startsWith("ui/evidence-gap:"));
-      expect(gap?.summary).toBe(
+      const gaps = result.findings.filter((finding) =>
+        finding.summary.startsWith("ui/evidence-gap:"),
+      );
+      expect(gaps).toHaveLength(1);
+      expect(gaps[0]?.summary).toBe(
         "ui/evidence-gap: Unparseable source at src/Deep.ts; evidence is incomplete. Fix the syntax and rerun.",
       );
-      expect(gap?.evidence).toBe("path=src/Deep.ts; kind=parse; count=1; line=1");
+      expect(gaps[0]?.evidence).toBe("path=src/Deep.ts; kind=parse; count=1; line=1");
+      expect(gaps[0]?.location).toBe("src/Deep.ts");
       expect(result.metrics["ui.type_assertions"]).toBe(1);
+      expect(result.metrics["ui.try_catch_blocks"]).toBe(0);
       expect(findCheck(result, "evidence")?.evidence).toBe(
         "skipped symlinks=0; unreadable=0; parse errors=1; unsupported blocks=0",
       );
+      const serialized = JSON.stringify(result);
+      expect(serialized).not.toContain("parser failed");
+      expect(serialized).not.toContain("Maximum call stack");
+      expect(serialized).not.toContain("RangeError");
     }),
   );
 
@@ -3332,8 +3705,17 @@ describe("audit-ui parser scanner", () => {
           auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
         );
         expect(result.outcome).toBe("partial");
-        expect(result.findings.some((f) => f.summary === item.summary)).toBe(true);
-        expect(result.findings.some((f) => f.evidence === item.evidence)).toBe(true);
+        const gaps = result.findings.filter((finding) =>
+          finding.summary.startsWith("ui/evidence-gap:"),
+        );
+        expect(gaps).toHaveLength(1);
+        expect(gaps[0]).toMatchObject({
+          evidence: item.evidence,
+          location: "src/App.vue",
+          severity: "medium",
+          summary: item.summary,
+        });
+        expect(JSON.stringify(result)).not.toContain("parser failed");
       }
     }),
   );
@@ -3373,8 +3755,19 @@ describe("audit-ui parser scanner", () => {
       const unsupported = yield* live(
         auditUi({ root: unsupportedRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
-      expect(unsupported.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:"))).toHaveLength(1);
-      expect(unsupported.findings.some((f) => f.evidence === "path=src/App.vue; kind=unsupported; count=1; line=1")).toBe(true);
+      const gaps = unsupported.findings.filter((f) =>
+        f.summary.startsWith("ui/evidence-gap:"),
+      );
+      expect(gaps).toHaveLength(1);
+      expect(gaps[0]).toEqual({
+        evidence: "path=src/App.vue; kind=unsupported; count=1; line=1",
+        id: "F1",
+        location: "src/App.vue",
+        severity: "medium",
+        summary:
+          "ui/evidence-gap: Unsupported block at src/App.vue; evidence is incomplete. Remove or convert the block and rerun.",
+      });
+      expect(JSON.stringify(unsupported)).not.toContain("parser failed");
     }),
   );
 
@@ -3423,23 +3816,67 @@ describe("audit-ui parser scanner", () => {
       expect(scaled.style.colors).toBe(2);
       expect(scaled.style.inline).toBe(1);
       expect(Date.now() - start).toBeLessThan(1000);
+      const vueMixed = yield* live(
+        parseAuditSource(
+          '<template><button style="rgb(rgb(#fff">Go</button></template>',
+          ".vue",
+          "src/App.vue",
+        ),
+      );
+      expect(vueMixed.style.colors).toBe(1);
+      expect(vueMixed.style.inline).toBe(1);
+      const vueStart = Date.now();
+      const vueScaled = yield* live(
+        parseAuditSource(
+          `<template><button style="${"rgb(".repeat(160000)}#fff #000">Go</button></template>`,
+          ".vue",
+          "src/App.vue",
+        ),
+      );
+      expect(vueScaled.style.colors).toBe(2);
+      expect(vueScaled.style.inline).toBe(1);
+      expect(Date.now() - vueStart).toBeLessThan(1000);
     }),
   );
 
-  it.effect("scales long precompiled glob patterns across many files", () =>
+  it.effect("scales dense and deep precompiled glob patterns in bounded time", () =>
     Effect.gen(function* () {
+      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("**/*.tsx"))).toBe(false);
+      expect(matchUiGlobTokens("src/App.tsx", compileUiGlob("**/*.tsx"))).toBe(true);
+      expect(matchUiGlobTokens("src/App.vue", compileUiGlob("**/*.tsx"))).toBe(false);
+      expect(matchUiGlobTokens("src/a/b.ts", compileUiGlob("src/**"))).toBe(true);
+      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("src/*.ts"))).toBe(true);
+      expect(matchUiGlobTokens("src/a/b.ts", compileUiGlob("src/*.ts"))).toBe(false);
+      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("src/?.ts"))).toBe(true);
+      expect(matchUiGlobTokens("src/ab.ts", compileUiGlob("src/?.ts"))).toBe(false);
+      expect(matchUiGlobTokens("src/a.ts", compileUiGlob("src/{a,b}.ts"))).toBe(true);
+      expect(matchUiGlobTokens("src/b.ts", compileUiGlob("src/{a,b}.ts"))).toBe(true);
+      expect(matchUiGlobTokens("src/c.ts", compileUiGlob("src/{a,b}.ts"))).toBe(false);
+      expect(matchUiGlobTokens("a/b/c.ts", compileUiGlob("**/**/c.ts"))).toBe(true);
+
       const root = tempRepo("parser-glob-scaling");
-      const pattern = `${"**/"}a${"a".repeat(40000)}*.ts`;
-      writeConfig(root, configFrontmatter(`schemaVersion: 1\nsources: ['${pattern}']`));
-      for (let index = 0; index < 800; index += 1) {
-        writeFile(root, `src/f${index}.ts`, "export const x = 1;\n");
+      const densePattern = `${"**/".repeat(13334)}*.ts`;
+      expect(densePattern.length).toBe(40006);
+      writeConfig(root, configFrontmatter(`schemaVersion: 1\nsources: ['${densePattern}']`));
+      for (let index = 0; index < 400; index += 1) {
+        writeFile(root, `src/${"d".repeat(120)}/f${index}.ts`, "export const x = 1;\n");
       }
+      const densePath = `src/${"d".repeat(120)}/f0.ts`;
+      expect(matchUiGlobTokens(densePath, compileUiGlob(densePattern))).toBe(true);
       const start = Date.now();
       const result = yield* live(
         auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
-      expect(result.metrics["ui.files_scanned"]).toBe(0);
+      expect(result.metrics["ui.files_scanned"]).toBe(400);
       expect(Date.now() - start).toBeLessThan(1000);
+
+      const deepPath =
+        `${Array.from({ length: 2000 }, (_, index) => `d${index}`).join("/")}/target.ts`;
+      const deepStart = Date.now();
+      expect(
+        matchUiGlobTokens(deepPath, compileUiGlob(`${"**/".repeat(10000)}target.ts`)),
+      ).toBe(true);
+      expect(Date.now() - deepStart).toBeLessThan(500);
     }),
   );
 
@@ -3459,6 +3896,31 @@ describe("audit-ui parser scanner", () => {
       expect(bundleText).not.toContain('from"typescript"');
       expect(bundleText).not.toContain('from"@vue/compiler-sfc"');
       expect(bundleText).not.toContain('from"@vue/compiler-dom"');
+      const imported: typeof import("./audit-ui") = yield* Effect.tryPromise({
+        catch: () => new CliError({ message: "bundle import failed" }),
+        try: () => import(pathToFileURL(bundle).href),
+      });
+      const tsxAnalysis = yield* live(
+        imported.parseAuditSource(
+          'export const App = () => <button className="bg-[#fff]">Go</button>;\n',
+          ".tsx",
+          "src/App.tsx",
+        ),
+      );
+      expect(tsxAnalysis.parseErrors.count).toBe(0);
+      expect(tsxAnalysis.rawControls.count).toBe(1);
+      expect(tsxAnalysis.style.arbitrary).toBe(1);
+      expect(tsxAnalysis.style.colors).toBe(1);
+      const vueAnalysis = yield* live(
+        imported.parseAuditSource('<template lang="pug"><div /></template>', ".vue", "src/App.vue"),
+      );
+      expect(vueAnalysis.parseErrors.count).toBe(0);
+      expect(vueAnalysis.unsupportedBlocks.count).toBe(1);
+      expect(vueAnalysis.unsupportedBlocks.firstLine).toBe(1);
+      const badAnalysis = yield* live(
+        imported.parseAuditSource("const x = ;\n", ".tsx", "src/Bad.tsx"),
+      );
+      expect(badAnalysis.parseErrors.count).toBe(1);
       const fixtureRoot = tempRepo("parser-bundle-fixture");
       writeConfig(fixtureRoot, defaultConfig());
       writeFile(fixtureRoot, "src/App.tsx", "export const App = () => <button>Go</button>;\n");
@@ -3512,6 +3974,34 @@ describe("audit-ui parser scanner", () => {
       const cmp = yield* live(auditUi({ root: cmpRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
       expect(Date.now() - start).toBeLessThan(1000);
       expect(cmp.metrics["ui.type_assertions"]).toBe(0);
+      expect(cmp.metrics["ui.files_scanned"]).toBe(1);
+      expect(findCheck(cmp, "evidence")?.status).toBe("pass");
+      expect(cmp.findings.filter((f) => f.summary.startsWith("ui/evidence-gap:"))).toHaveLength(0);
+
+      const deepTsx = yield* live(
+        parseAuditSource(
+          `export const App = () => <button className="bg-[#fff]">{${"a < b && ".repeat(2000)}0}</button>;\n`,
+          ".tsx",
+          "src/Deep.tsx",
+        ),
+      );
+      expect(deepTsx.parseErrors.count).toBe(0);
+      expect(deepTsx.rawControls.count).toBe(1);
+      expect(deepTsx.style.arbitrary).toBe(1);
+      expect(deepTsx.style.colors).toBe(1);
+      expect(deepTsx.typeAssertions.count).toBe(0);
+
+      const deepVue = yield* live(
+        parseAuditSource(
+          `<template>${"<div>".repeat(2000)}<button class="bg-[#fff]">Go</button>${"</div>".repeat(2000)}</template>`,
+          ".vue",
+          "src/Deep.vue",
+        ),
+      );
+      expect(deepVue.parseErrors.count).toBe(0);
+      expect(deepVue.rawControls.count).toBe(1);
+      expect(deepVue.style.arbitrary).toBe(1);
+      expect(deepVue.style.colors).toBe(1);
 
       const malRoot = tempRepo("parser-scale-mal");
       writeConfig(malRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.tsx']"));
@@ -3520,6 +4010,8 @@ describe("audit-ui parser scanner", () => {
       const mal = yield* live(auditUi({ root: malRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
       expect(Date.now() - start).toBeLessThan(1000);
       expect(mal.outcome).not.toBe("blocked");
+      expect(mal.metrics["ui.files_scanned"]).toBe(1);
+      expect(findCheck(mal, "evidence")?.status).toBe("fail");
 
       const lineRoot = tempRepo("parser-vue-line");
       writeConfig(lineRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"));
@@ -3533,6 +4025,343 @@ describe("audit-ui parser scanner", () => {
       expect(assertion?.evidence).toBe("src/View.vue:3; count=1");
       const color = line.findings.find((f) => f.summary.startsWith("ui/token-color:"));
       expect(color?.evidence).toBe("src/View.vue:6; count=1");
+    }),
+  );
+
+  it.effect("ignores computed Vue style keys and keeps mixed static keys", () =>
+    Effect.gen(function* () {
+      const computed = yield* live(
+        parseAuditSource(
+          '<template><div :style="{ [key]: \'#fff\' }" /></template>',
+          ".vue",
+          "src/App.vue",
+        ),
+      );
+      expect(computed.style.colors).toBe(0);
+      expect(computed.style.inline).toBe(1);
+      const mixed = yield* live(
+        parseAuditSource(
+          '<template><div :style="{ color: \'#fff\', [key]: \'#000\' }" /></template>',
+          ".vue",
+          "src/App.vue",
+        ),
+      );
+      expect(mixed.style.colors).toBe(1);
+      expect(mixed.style.inline).toBe(1);
+    }),
+  );
+
+  it.effect("collects intersection prop type aliases for TSX and Vue", () =>
+    Effect.gen(function* () {
+      const tsxRoot = tempRepo("parser-intersection-tsx");
+      writeConfig(
+        tsxRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        tsxRoot,
+        "src/components/Button.tsx",
+        [
+          "type Base = { id?: string };",
+          "export type ButtonProps = Base & { disabled?: boolean; headerProps?: string; className?: string };",
+          "export const Button = () => <button>Go</button>;",
+        ].join("\n") + "\n",
+      );
+      const tsx = yield* live(
+        auditUi({ root: tsxRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(tsx.metrics["ui.primitive_boolean_props"]).toBe(1);
+      expect(tsx.metrics["ui.primitive_override_props"]).toBe(1);
+      expect(tsx.metrics["ui.primitive_class_escape_hatches"]).toBe(1);
+      expect(hasRule(tsx, "ui/override-prop")).toBe(true);
+      expect(hasRule(tsx, "ui/class-escape-hatch")).toBe(true);
+      const override = tsx.findings.find((f) => f.summary.startsWith("ui/override-prop:"));
+      expect(override?.evidence).toBe("src/components/Button.tsx:2; count=1");
+      const escape = tsx.findings.find((f) => f.summary.startsWith("ui/class-escape-hatch:"));
+      expect(escape?.evidence).toBe("src/components/Button.tsx:2; count=1");
+
+      const vueRoot = tempRepo("parser-intersection-vue");
+      writeConfig(
+        vueRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+        ),
+      );
+      writeFile(
+        vueRoot,
+        "src/components/Button.vue",
+        [
+          '<script setup lang="ts">',
+          "type Base = { id?: string };",
+          "type Props = Base & { disabled?: boolean; headerProps?: string; className?: string };",
+          "defineProps<Props>();",
+          "</script>",
+          "<template><button>Go</button></template>",
+        ].join("\n") + "\n",
+      );
+      const vue = yield* live(
+        auditUi({ root: vueRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(vue.metrics["ui.primitive_boolean_props"]).toBe(1);
+      expect(vue.metrics["ui.primitive_override_props"]).toBe(1);
+      expect(vue.metrics["ui.primitive_class_escape_hatches"]).toBe(1);
+      expect(hasRule(vue, "ui/override-prop")).toBe(true);
+      expect(hasRule(vue, "ui/class-escape-hatch")).toBe(true);
+      expect(
+        vue.assumptions.filter((assumption) =>
+          assumption.text.includes("Unresolved Vue prop type"),
+        ),
+      ).toEqual([]);
+
+      const nestedContent = [
+        '<script setup lang="ts">',
+        "type A = { id?: string };",
+        "type B = { title?: string };",
+        "type P = A & B & { disabled?: boolean };",
+        "defineProps<P>();",
+        "</script>",
+        "<template><div /></template>",
+      ].join("\n") + "\n";
+      const nestedRoot = tempRepo("parser-intersection-nested");
+      writeConfig(
+        nestedRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+        ),
+      );
+      writeFile(nestedRoot, "src/components/Nested.vue", nestedContent);
+      const nested = yield* live(
+        auditUi({ root: nestedRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(nested.metrics["ui.primitive_boolean_props"]).toBe(1);
+      expect(
+        nested.assumptions.filter((assumption) =>
+          assumption.text.includes("Unresolved Vue prop type"),
+        ),
+      ).toEqual([]);
+      const nestedAnalysis = yield* live(
+        parseAuditSource(nestedContent, ".vue", "src/components/Nested.vue"),
+      );
+      expect(nestedAnalysis.parseErrors.count).toBe(0);
+    }),
+  );
+
+  it.effect("scopes unresolved Vue prop assumptions to primitive files with configured paths", () =>
+    Effect.gen(function* () {
+      const source =
+        '<script setup lang="ts">defineProps<Missing>()</script><template><div /></template>';
+      for (const config of [
+        "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+        "schemaVersion: 1\nsources: ['src/**/*.vue']",
+      ]) {
+        const root = tempRepo("parser-assumption-scope");
+        writeConfig(root, configFrontmatter(config));
+        writeFile(root, "src/pages/App.vue", source);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.assumptions).toEqual([]);
+      }
+
+      const primitiveRoot = tempRepo("parser-assumption-primitive");
+      writeConfig(
+        primitiveRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+        ),
+      );
+      writeFile(primitiveRoot, "src/components/Panel.vue", source);
+      const primitive = yield* live(
+        auditUi({ root: primitiveRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(primitive.assumptions).toEqual([
+        {
+          impact: "low",
+          text: "Unresolved Vue prop type Missing in src/components/Panel.vue",
+        },
+      ]);
+
+      for (const config of [
+        "schemaVersion: 1\nsources: ['src/**/*.vue']",
+        "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+      ]) {
+        const skippedRoot = tempRepo("parser-assumption-skipped");
+        writeConfig(skippedRoot, configFrontmatter(config));
+        writeFile(
+          skippedRoot,
+          "src/pages/App.vue",
+          '<template><div /></template>\n<script src="./x.js"></script>',
+        );
+        const skipped = yield* live(
+          auditUi({ root: skippedRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(skipped.assumptions).toEqual([
+          {
+            impact: "low",
+            text: "Skipped external Vue SFC block: src/pages/App.vue:2; src attributes are not followed.",
+          },
+        ]);
+      }
+    }),
+  );
+
+  it.effect("avoids cssVars parsing cost on ignored Vue style content", () =>
+    Effect.gen(function* () {
+      const unclosedSource =
+        '<template><button class="bg-[#fff]">Go</button></template>\n<style>\n' +
+        "v-bind(".repeat(20000) +
+        "</style>";
+      const unclosedStart = Date.now();
+      const unclosed = yield* live(
+        parseAuditSource(unclosedSource, ".vue", "src/App.vue"),
+      );
+      expect(Date.now() - unclosedStart).toBeLessThan(1000);
+      expect(unclosed.parseErrors.count).toBe(0);
+      expect(unclosed.rawControls.count).toBe(1);
+      expect(unclosed.style.arbitrary).toBe(1);
+      expect(unclosed.style.colors).toBe(1);
+      expect(unclosed.style.inline).toBe(0);
+
+      const manyVarsSource =
+        '<template><button class="bg-[#fff]">Go</button></template>\n<style>\n' +
+        Array.from({ length: 40000 }, (_, index) => `.a${index}{color:v-bind(x${index})}`).join(
+          "\n",
+        ) +
+        "\n</style>";
+      const manyStart = Date.now();
+      const many = yield* live(parseAuditSource(manyVarsSource, ".vue", "src/App.vue"));
+      expect(Date.now() - manyStart).toBeLessThan(1000);
+      expect(many.parseErrors.count).toBe(0);
+      expect(many.rawControls.count).toBe(1);
+      expect(many.style.arbitrary).toBe(1);
+      expect(many.style.colors).toBe(1);
+      expect(many.style.inline).toBe(0);
+    }),
+  );
+
+  it.effect("walks one accepted template block for duplicate and unsupported-first Vue templates", () =>
+    Effect.gen(function* () {
+      const cases = [
+        {
+          content:
+            '<template><button class="bg-[#fff]">A</button></template>\n<template><input class="bg-[#fff]" /></template>',
+          evidence: "path=src/components/Duplicate.vue; kind=parse; count=1; line=2",
+          file: "src/components/Duplicate.vue",
+          id: "duplicate",
+          summary:
+            "ui/evidence-gap: Unparseable source at src/components/Duplicate.vue; evidence is incomplete. Fix the syntax and rerun.",
+        },
+        {
+          content:
+            '<template lang="pug"><button class="bg-[#fff]">A</button></template>\n<template><button class="bg-[#fff]">B</button></template>',
+          evidence:
+            "path=src/components/PugFirst.vue; kind=parse+unsupported; count=2; line=1",
+          file: "src/components/PugFirst.vue",
+          id: "pug-first",
+          summary:
+            "ui/evidence-gap: Unparseable source and unsupported blocks at src/components/PugFirst.vue; evidence is incomplete. Fix the syntax and unsupported blocks and rerun.",
+        },
+        {
+          content:
+            '<template><button class="bg-[#fff]">A</button></template>\n<template lang="pug"><button class="bg-[#fff]">B</button></template>',
+          evidence:
+            "path=src/components/AcceptedThenPug.vue; kind=parse+unsupported; count=2; line=2",
+          file: "src/components/AcceptedThenPug.vue",
+          id: "accepted-then-pug",
+          summary:
+            "ui/evidence-gap: Unparseable source and unsupported blocks at src/components/AcceptedThenPug.vue; evidence is incomplete. Fix the syntax and unsupported blocks and rerun.",
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(`parser-template-${item.id}`);
+        writeConfig(
+          root,
+          configFrontmatter(
+            "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/primitives/**/*.vue']",
+          ),
+        );
+        writeFile(root, item.file, item.content);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.metrics["ui.raw_controls"], item.id).toBe(1);
+        expect(result.metrics["ui.raw_color_literals"], item.id).toBe(1);
+        expect(result.metrics["ui.arbitrary_value_classes"], item.id).toBe(1);
+        const gaps = result.findings.filter((finding) =>
+          finding.summary.startsWith("ui/evidence-gap:"),
+        );
+        expect(gaps, item.id).toHaveLength(1);
+        expect(gaps[0], item.id).toEqual({
+          evidence: item.evidence,
+          id: "F1",
+          location: item.file,
+          severity: "medium",
+          summary: item.summary,
+        });
+        if (item.id !== "duplicate") {
+          expect(findCheck(result, "evidence")?.evidence, item.id).toBe(
+            "skipped symlinks=0; unreadable=0; parse errors=1; unsupported blocks=1",
+          );
+        }
+      }
+    }),
+  );
+
+  it.effect("dedupes Vue assumptions in first-seen order with linear scaling", () =>
+    Effect.gen(function* () {
+      const duplicate = yield* live(
+        parseAuditSource(
+          '<script setup lang="ts">\ndefineProps<Missing>();\ndefineProps<Missing>();\n</script><template><div /></template>',
+          ".vue",
+          "src/App.vue",
+        ),
+      );
+      expect(duplicate.props.assumptions).toEqual([
+        { impact: "low", text: "Unresolved Vue prop type Missing in src/App.vue" },
+      ]);
+
+      const manySource = (count: number) =>
+        '<script setup lang="ts">\n' +
+        Array.from(
+          { length: count },
+          (_, index) => `defineProps<MissingType${index}>();`,
+        ).join("\n") +
+        "\n</script><template><div /></template>";
+      const parseStart = Date.now();
+      const parsed = yield* live(
+        parseAuditSource(manySource(32000), ".vue", "src/App.vue"),
+      );
+      expect(Date.now() - parseStart).toBeLessThan(1000);
+      expect(parsed.props.assumptions).toHaveLength(32000);
+      expect(parsed.props.assumptions[0]?.text).toBe(
+        "Unresolved Vue prop type MissingType0 in src/App.vue",
+      );
+      expect(parsed.props.assumptions[31999]?.text).toBe(
+        "Unresolved Vue prop type MissingType31999 in src/App.vue",
+      );
+
+      const scanRoot = tempRepo("parser-assumption-scaling");
+      writeConfig(
+        scanRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/App.vue']",
+        ),
+      );
+      writeFile(scanRoot, "src/App.vue", manySource(16000));
+      const scanStart = Date.now();
+      const scan = yield* live(
+        auditUi({ root: scanRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(Date.now() - scanStart).toBeLessThan(1000);
+      expect(scan.assumptions).toHaveLength(16000);
+      expect(
+        scan.assumptions.some(
+          (assumption) =>
+            assumption.text === "Unresolved Vue prop type MissingType15999 in src/App.vue",
+        ),
+      ).toBe(true);
     }),
   );
 

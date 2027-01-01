@@ -10,7 +10,7 @@
 6. `tokens`: color literals, arbitrary bracketed classes, inline styles; runs with defaults.
 7. `overrides`: primitive prop surface; requires `primitives.paths`.
 8. `guardrails`: type assertions and raw try blocks; runs with defaults.
-9. `evidence`: fail when a supported source or story file is unreadable or an escaping symlink would have entered the scan.
+9. `evidence`: fail when a supported source or story file is unreadable, an escaping symlink would have entered the scan, a source or story file has parser parse errors or a parser exception, or a Vue file has unsupported-language or skipped-src blocks.
 
 A check is `pass` when evaluated, including when drift findings exist. `fail` is only for config or evidence validation failure. `not_run` means required config or sources are missing. Evidence names counts, paths, missing fields, or `blocked scan: <blockedReason>`.
 
@@ -37,7 +37,7 @@ Evidence cites paths, line numbers, rule ids in summary prefixes, and counts onl
 
 ## Static limits and parser semantics
 
-The scanner is parse-only and static. It uses the TypeScript compiler API `createSourceFile` for TS, TSX, JS, JSX, and Vue script blocks, and `@vue/compiler-sfc` `parse` with a `@vue/compiler-dom` parser wrapper for Vue SFC blocks, template AST, and collected errors. No Program, type checker, module resolution, emit, transpile, template code generation, preprocessor, or target command runs. `.ts` is non-JSX; `.tsx`, `.jsx`, and `.js` are JSX-capable. Vue template languages accepted are absent or `html`; Vue script languages accepted are absent, `js`, `jsx`, `ts`, and `tsx`; top-level `src` blocks are skipped with assumptions. Vue style and custom blocks are out of scope. Vue raw controls and template style metrics come only from template AST; Vue script blocks contribute imports, props, assertions, and try blocks only.
+The scanner is parse-only and static. It uses the TypeScript compiler API `createSourceFile` for TS, TSX, JS, JSX, and Vue script blocks, and `@vue/compiler-sfc` `parse` with a `@vue/compiler-dom` parser wrapper for Vue SFC blocks, template AST, and collected errors. No Program, type checker, module resolution, emit, transpile, template code generation, preprocessor, or target command runs. `.ts` is non-JSX; `.tsx`, `.jsx`, and `.js` are JSX-capable. Vue template languages accepted are absent or `html`; Vue script languages accepted are absent, `js`, `jsx`, `ts`, and `tsx`; top-level `src` blocks are skipped with assumptions. Vue style and custom blocks are out of scope. Style block content is not scanned for CSS variables. Vue raw controls and template style metrics come only from template AST; Vue script blocks contribute imports, props, assertions, and try blocks only.
 
 Type assertions count `AsExpression` nodes excluding `as const`; `satisfies`, non-null `!`, and angle-bracket assertions are not counted. Try blocks count `TryStatement`. Vue local prop types resolve only within the same script block; repeated `defineProps<Name>()` references to one local type contribute members once per block, while inline object, runtime object, and array forms contribute per call. Static class and style values are string literals, no-substitution template literals, JSX brace expressions around those, static `style={{ ... }}` object literals, and Vue bound static string or object expressions. Dynamic class expressions, ternary style expressions, substituted template literals, and dynamic style values count zero for color and arbitrary-value metrics while style still counts one inline occurrence.
 
