@@ -119,7 +119,6 @@ interface DelimiterIndex {
   bracePairs: Map<number, number>;
   bracketPairs: Map<number, number>;
   openingBraces: number[];
-  parenPairs: Map<number, number>;
   semicolons: number[];
 }
 
@@ -171,6 +170,7 @@ const supportedSourceExtensions = [".ts", ".tsx", ".js", ".jsx", ".vue"];
 const supportedStoryExtensions = [".ts", ".tsx", ".js", ".jsx"];
 const componentExtensions = [".tsx", ".jsx", ".vue"];
 const rawControlTags = ["button", "input", "select", "textarea", "label"];
+const regexEndMarker = "\u0001";
 const defaultStates = ["loading", "empty", "error", "disabled", "pending"];
 const defaultGuardrails = ["type-assertions", "try-catch"] as const;
 const defaultSources = ["**/*.{ts,tsx,js,jsx,vue}"];
@@ -1200,6 +1200,15 @@ function analyzeFile(content: string, extension: string): FileAnalysis {
   };
 }
 
+function asciiLower(text: string): string {
+  const chars = text.split("");
+  for (let index = 0; index < chars.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code >= 65 && code <= 90) chars[index] = String.fromCharCode(code + 32);
+  }
+  return chars.join("");
+}
+
 function basenameOf(filePath: string): string {
   const index = filePath.lastIndexOf("/");
   return index < 0 ? filePath : filePath.slice(index + 1);
@@ -1241,12 +1250,10 @@ function buildDelimiterIndex(masked: string): DelimiterIndex {
   const bracePairs = new Map<number, number>();
   const bracketPairs = new Map<number, number>();
   const openingBraces: number[] = [];
-  const parenPairs = new Map<number, number>();
   const semicolons: number[] = [];
   const angleStack: number[] = [];
   const braceStack: number[] = [];
   const bracketStack: number[] = [];
-  const parenStack: number[] = [];
   for (let index = 0; index < masked.length; index += 1) {
     const char = masked[index] ?? "";
     if (char === "{") {
@@ -1263,11 +1270,6 @@ function buildDelimiterIndex(masked: string): DelimiterIndex {
     } else if (char === "]") {
       const open = bracketStack.pop();
       if (open !== undefined) bracketPairs.set(open, index);
-    } else if (char === "(") {
-      parenStack.push(index);
-    } else if (char === ")") {
-      const open = parenStack.pop();
-      if (open !== undefined) parenPairs.set(open, index);
     } else if (char === "<") {
       angleStack.push(index);
     } else if (char === ">") {
@@ -1284,7 +1286,6 @@ function buildDelimiterIndex(masked: string): DelimiterIndex {
     bracePairs,
     bracketPairs,
     openingBraces,
-    parenPairs,
     semicolons,
   };
 }
@@ -1378,8 +1379,10 @@ function countPrimitiveImports(
   for (const block of blocks) {
     const masked = block.masked;
     const original = block.text;
+    let consumedUntil = -1;
     for (const match of masked.matchAll(/\bimport\b/g)) {
       const importIndex = match.index ?? 0;
+      if (importIndex < consumedUntil) continue;
       if (importIndex > 0) {
         let previous = importIndex - 1;
         while (previous >= 0 && /\s/.test(masked[previous] ?? "")) previous -= 1;
@@ -1472,6 +1475,7 @@ function countPrimitiveImports(
         if (named !== undefined) {
           bindings += named.bindings;
           cursor = named.end;
+          consumedUntil = named.end;
           const from = parseFrom(cursor);
           if (from !== undefined) {
             cursor = from.end;
@@ -1497,6 +1501,7 @@ function countPrimitiveImports(
             if (named === undefined) continue;
             bindings += named.bindings;
             cursor = named.end;
+            consumedUntil = named.end;
           } else {
             continue;
           }
@@ -1600,7 +1605,6 @@ function countTypeAssertions(
     "in",
     "instanceof",
     "interface",
-    "is",
     "keyof",
     "let",
     "new",
@@ -1615,7 +1619,6 @@ function countTypeAssertions(
     "switch",
     "throw",
     "try",
-    "type",
     "typeof",
     "var",
     "void",
@@ -1667,7 +1670,9 @@ function countTypeAssertions(
           char === "}" ||
           char === "'" ||
           char === "\"" ||
-          char === "`";
+          char === "`" ||
+          char === "!" ||
+          char === regexEndMarker;
       }
       index += 1;
       continue;
@@ -1682,6 +1687,7 @@ function countTypeAssertions(
     let tokenEnd = index + 1;
     while (tokenEnd < length && /[A-Za-z0-9_$]/.test(masked[tokenEnd] ?? "")) tokenEnd += 1;
     const word = masked.slice(tokenStart, tokenEnd);
+    const memberAccess = previousSignificant === ".";
     index = tokenEnd;
     if (awaitingExportStarAs) {
       awaitingExportStarAs = false;
@@ -1744,21 +1750,21 @@ function countTypeAssertions(
       const nextWord = readWordAt(masked, next).word;
       const nextStartsType =
         /^[A-Za-z_$]$/.test(nextChar) || nextChar === "{" || nextChar === "[";
-      if (
+      const counted =
         previousCanEndExpression &&
         previousSignificant !== "." &&
         nextStartsType &&
-        nextWord !== "const"
-      ) {
+        nextWord !== "const";
+      if (counted) {
         count += 1;
         if (count === 1) firstLine = lineAt(tokenStart);
       }
       previousSignificant = word;
-      previousCanEndExpression = false;
+      previousCanEndExpression = !counted;
       continue;
     }
     previousSignificant = word;
-    previousCanEndExpression = !nonExpressionWords.has(word);
+    previousCanEndExpression = memberAccess || !nonExpressionWords.has(word);
   }
   return { count, firstLine };
 }
@@ -1825,16 +1831,33 @@ function enclosingKindsAt(
   if (positions.length === 0) return result;
   const sorted = [...new Set(positions)].sort((left, right) => left - right);
   const stack: string[] = [];
+  const parenDepths: number[] = [];
+  const braceDepths: number[] = [];
+  const bracketDepths: number[] = [];
+  const trimDepths = (minimum: number) => {
+    while ((parenDepths.at(-1) ?? -1) >= minimum) parenDepths.pop();
+    while ((braceDepths.at(-1) ?? -1) >= minimum) braceDepths.pop();
+    while ((bracketDepths.at(-1) ?? -1) >= minimum) bracketDepths.pop();
+  };
   let scan = 0;
   for (const position of sorted) {
     while (scan < position) {
       const char = masked[scan] ?? "";
       if (char === "(" || char === "{" || char === "[") {
+        const depth = stack.length;
         stack.push(char);
+        if (char === "(") parenDepths.push(depth);
+        else if (char === "{") braceDepths.push(depth);
+        else bracketDepths.push(depth);
       } else if (char === ")" || char === "}" || char === "]") {
         const open = char === ")" ? "(" : char === "}" ? "{" : "[";
-        const topIndex = stack.lastIndexOf(open);
-        if (topIndex >= 0) stack.length = topIndex;
+        const depths =
+          open === "(" ? parenDepths : open === "{" ? braceDepths : bracketDepths;
+        const topIndex = depths.at(-1);
+        if (topIndex !== undefined) {
+          stack.length = topIndex;
+          trimDepths(topIndex);
+        }
       }
       scan += 1;
     }
@@ -1934,47 +1957,98 @@ function extractVueParts(source: string): {
   const sourceLineAt = makeLineLookup(source, 1);
   const scripts: { baseLine: number; text: string }[] = [];
   const chars = source.split("");
-  const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi;
-  for (const match of source.matchAll(scriptRegex)) {
-    const matchIndex = match.index ?? 0;
-    const openEnd = match[0].indexOf(">") + 1;
-    const body = match[1] ?? "";
+  const lowerSource = asciiLower(source);
+  let index = 0;
+  while (index < source.length) {
+    const open = lowerSource.indexOf("<script", index);
+    if (open < 0) break;
+    const nameEnd = open + 7;
+    const boundary = lowerSource[nameEnd] ?? "";
+    if (boundary !== "" && /[A-Za-z0-9_]/.test(boundary)) {
+      index = open + 1;
+      continue;
+    }
+    const tagClose = source.indexOf(">", nameEnd);
+    if (tagClose < 0) break;
+    let search = tagClose + 1;
+    let closeStart = -1;
+    let closeEnd = -1;
+    while (search < source.length) {
+      const closing = lowerSource.indexOf("</script", search);
+      if (closing < 0) break;
+      const closingAfter = closing + 8;
+      const closingBoundary = lowerSource[closingAfter] ?? "";
+      if (closingBoundary !== "" && /[A-Za-z0-9_]/.test(closingBoundary)) {
+        search = closing + 1;
+        continue;
+      }
+      let cursor = closingAfter;
+      while (cursor < source.length && /\s/.test(source[cursor] ?? "")) cursor += 1;
+      if (source[cursor] === ">") {
+        closeStart = closing;
+        closeEnd = cursor + 1;
+        break;
+      }
+      search = closing + 1;
+    }
+    if (closeStart < 0) break;
+    const bodyStart = tagClose + 1;
     scripts.push({
-      baseLine: sourceLineAt(matchIndex + openEnd),
-      text: body,
+      baseLine: sourceLineAt(bodyStart),
+      text: source.slice(bodyStart, closeStart),
     });
-    const end = matchIndex + match[0].length;
-    for (let index = matchIndex; index < end; index += 1) {
-      if (chars[index] !== "\n") chars[index] = " ";
+    for (let position = open; position < closeEnd; position += 1) {
+      if (chars[position] !== "\n") chars[position] = " ";
     }
+    index = closeEnd;
   }
-  const commentRegex = /<!--[\s\S]*?-->/g;
-  for (const match of source.matchAll(commentRegex)) {
-    const start = match.index ?? 0;
-    const end = start + match[0].length;
-    for (let index = start; index < end; index += 1) {
-      if (chars[index] !== "\n") chars[index] = " ";
+  let commentIndex = 0;
+  while (commentIndex < source.length) {
+    const open = source.indexOf("<!--", commentIndex);
+    if (open < 0) break;
+    const close = source.indexOf("-->", open + 4);
+    if (close < 0) break;
+    for (let position = open; position < close + 3; position += 1) {
+      if (chars[position] !== "\n") chars[position] = " ";
     }
+    commentIndex = close + 3;
   }
   const cleaned = chars.join("");
-  const tagRegex = /<\/?template\b[^>]*>/gi;
+  const cleanedLower = asciiLower(cleaned);
   let depth = 0;
   let contentStart = -1;
   let contentEnd = -1;
-  for (const match of cleaned.matchAll(tagRegex)) {
-    const tag = match[0];
-    const start = match.index ?? 0;
-    const closing = /^<\/template/i.test(tag);
-    if (!closing) {
-      if (depth === 0) contentStart = start + tag.length;
-      depth += 1;
-    } else if (depth > 0) {
-      depth -= 1;
-      if (depth === 0) {
-        contentEnd = start;
-        break;
+  let tagIndex = 0;
+  while (tagIndex < cleaned.length) {
+    const start = cleanedLower.indexOf("<", tagIndex);
+    if (start < 0) break;
+    let cursor = start + 1;
+    let closing = false;
+    if (cleanedLower[cursor] === "/") {
+      closing = true;
+      cursor += 1;
+    }
+    if (cleanedLower.slice(cursor, cursor + 8) === "template") {
+      const afterName = cleanedLower[cursor + 8] ?? "";
+      if (afterName === "" || !/[A-Za-z0-9_]/.test(afterName)) {
+        const close = cleaned.indexOf(">", cursor + 8);
+        if (close < 0) break;
+        const tagLength = close + 1 - start;
+        if (!closing) {
+          if (depth === 0) contentStart = start + tagLength;
+          depth += 1;
+        } else if (depth > 0) {
+          depth -= 1;
+          if (depth === 0) {
+            contentEnd = start;
+            break;
+          }
+        }
+        tagIndex = close + 1;
+        continue;
       }
     }
+    tagIndex = start + 1;
   }
   if (contentStart >= 0 && contentEnd >= contentStart) {
     return {
@@ -2126,6 +2200,8 @@ const regexExpressionStartKeywords = new Set([
   "await",
   "case",
   "delete",
+  "do",
+  "else",
   "in",
   "instanceof",
   "new",
@@ -2136,6 +2212,138 @@ const regexExpressionStartKeywords = new Set([
   "void",
   "yield",
 ]);
+
+function buildGenericArrowLineMap(
+  source: string,
+  lineStart: number,
+  lineEnd: number,
+): Map<number, number | undefined> {
+  const result = new Map<number, number | undefined>();
+  const length = lineEnd - lineStart;
+  const line = source.slice(lineStart, lineEnd);
+  const commaPrefix = new Int32Array(length + 1);
+  const extendsPrefix = new Int32Array(length + 1);
+  for (let index = 0; index < length; index += 1) {
+    const char = line[index] ?? "";
+    commaPrefix[index + 1] = (commaPrefix[index] ?? 0) + (char === "," ? 1 : 0);
+    let extendsHere = 0;
+    if (line.startsWith("extends", index)) {
+      const before = index === 0 ? "" : line[index - 1] ?? "";
+      const after = line[index + 7] ?? "";
+      const isWord = (value: string) => /[A-Za-z0-9_]/.test(value);
+      if (
+        (before === "" || !isWord(before)) &&
+        (after === "" || !isWord(after))
+      ) {
+        extendsHere = 1;
+      }
+    }
+    extendsPrefix[index + 1] = (extendsPrefix[index] ?? 0) + extendsHere;
+  }
+  const angleClose = new Map<number, number>();
+  const angleStack: number[] = [];
+  for (let index = lineStart; index < lineEnd; index += 1) {
+    const char = source[index] ?? "";
+    if (
+      char === ";" ||
+      char === "=" ||
+      char === "'" ||
+      char === "\"" ||
+      char === "`"
+    ) {
+      angleStack.length = 0;
+      continue;
+    }
+    if (char === "<") {
+      angleStack.push(index);
+    } else if (char === ">") {
+      const open = angleStack.pop();
+      if (open !== undefined) angleClose.set(open, index);
+    }
+  }
+  const parenClose = new Map<number, number>();
+  const genericParenStack: number[] = [];
+  {
+    let index = lineStart;
+    while (index < lineEnd) {
+      const char = source[index] ?? "";
+      if (char === ";") {
+        genericParenStack.length = 0;
+        index += 1;
+        continue;
+      }
+      if (char === "'" || char === "\"" || char === "`") {
+        const quote = char;
+        index += 1;
+        let closed = false;
+        while (index < lineEnd) {
+          const current = source[index] ?? "";
+          if (current === "\\") {
+            index += 2;
+            continue;
+          }
+          if (current === quote) {
+            index += 1;
+            closed = true;
+            break;
+          }
+          index += 1;
+        }
+        if (!closed) {
+          genericParenStack.length = 0;
+          break;
+        }
+        continue;
+      }
+      if (char === "(") genericParenStack.push(index);
+      else if (char === ")") {
+        const open = genericParenStack.pop();
+        if (open !== undefined) parenClose.set(open, index);
+      }
+      index += 1;
+    }
+  }
+  const nextArrowAt = new Int32Array(length + 1).fill(-1);
+  let nextArrow = -1;
+  for (let index = length - 1; index >= 0; index -= 1) {
+    const char = line[index] ?? "";
+    if (char === ";") nextArrow = -1;
+    else if (char === "=" && line[index + 1] === ">") nextArrow = index;
+    nextArrowAt[index] = nextArrow;
+  }
+  for (const [open, close] of angleClose) {
+    const localOpen = open - lineStart;
+    const localClose = close - lineStart;
+    const hasComma =
+      (commaPrefix[localClose] ?? 0) - (commaPrefix[localOpen + 1] ?? 0) > 0;
+    const hasExtends =
+      (extendsPrefix[localClose] ?? 0) - (extendsPrefix[localOpen + 1] ?? 0) > 0;
+    if (!hasComma && !hasExtends) {
+      result.set(open, undefined);
+      continue;
+    }
+    let probe = close + 1;
+    while (
+      probe < lineEnd &&
+      (source[probe] === " " || source[probe] === "\t")
+    ) {
+      probe += 1;
+    }
+    if (source[probe] !== "(") {
+      result.set(open, undefined);
+      continue;
+    }
+    const paramClose = parenClose.get(probe);
+    if (paramClose === undefined) {
+      result.set(open, undefined);
+      continue;
+    }
+    const arrowLocal = paramClose - lineStart + 1;
+    const arrow = arrowLocal <= length ? nextArrowAt[arrowLocal] ?? -1 : -1;
+    result.set(open, arrow >= 0 ? close + 1 : undefined);
+  }
+  return result;
+}
 
 function decodeStringArray(
   value: unknown,
@@ -2155,79 +2363,6 @@ function decodeStringArray(
   return { value: entries };
 }
 
-function genericArrowEnd(source: string, index: number): number | undefined {
-  if (source[index] !== "<") return undefined;
-  let cursor = index + 1;
-  let depth = 1;
-  let close = -1;
-  while (cursor < source.length) {
-    const char = source[cursor] ?? "";
-    if (
-      char === "\n" ||
-      char === ";" ||
-      char === "=" ||
-      char === "'" ||
-      char === "\"" ||
-      char === "`"
-    ) {
-      return undefined;
-    }
-    if (char === "<") depth += 1;
-    else if (char === ">") {
-      depth -= 1;
-      if (depth === 0) {
-        close = cursor;
-        break;
-      }
-    }
-    cursor += 1;
-  }
-  if (close < 0) return undefined;
-  const content = source.slice(index + 1, close);
-  if (!content.includes(",") && !/\bextends\b/.test(content)) return undefined;
-  let probe = close + 1;
-  while (probe < source.length && (source[probe] === " " || source[probe] === "\t")) {
-    probe += 1;
-  }
-  if (source[probe] !== "(") return undefined;
-  let parenDepth = 0;
-  let paramEnd = -1;
-  cursor = probe;
-  while (cursor < source.length) {
-    const char = source[cursor] ?? "";
-    if (char === "\n" || char === ";") return undefined;
-    if (char === "'" || char === "\"" || char === "`") {
-      const quote = char;
-      cursor += 1;
-      while (cursor < source.length && source[cursor] !== quote) {
-        if (source[cursor] === "\\") cursor += 1;
-        cursor += 1;
-      }
-      if (cursor >= source.length) return undefined;
-      cursor += 1;
-      continue;
-    }
-    if (char === "(") parenDepth += 1;
-    else if (char === ")") {
-      parenDepth -= 1;
-      if (parenDepth === 0) {
-        paramEnd = cursor;
-        break;
-      }
-    }
-    cursor += 1;
-  }
-  if (paramEnd < 0) return undefined;
-  probe = paramEnd + 1;
-  while (probe < source.length) {
-    const char = source[probe] ?? "";
-    if (char === "\n" || char === ";") return undefined;
-    if (char === "=" && source[probe + 1] === ">") return close + 1;
-    probe += 1;
-  }
-  return undefined;
-}
-
 function jsxStartAllowedAt(source: string, index: number): boolean {
   const previous = index > 0 ? source[index - 1] ?? "" : "";
   if (!/[A-Za-z0-9_$)\]]/.test(previous)) return true;
@@ -2245,7 +2380,35 @@ function lexMarkupCode(
   const chars = source.split("");
   const tags: JsxTag[] = [];
   const lineAt = makeLineLookup(source, options.baseLine);
+  const genericArrowLineCache = new Map<number, Map<number, number | undefined>>();
   const length = source.length;
+  let lineStarts: number[] | undefined;
+  const genericArrowEndAt = (at: number): number | undefined => {
+    if (lineStarts === undefined) {
+      const starts = [0];
+      for (let position = 0; position < length; position += 1) {
+        if (source.charCodeAt(position) === 10) starts.push(position + 1);
+      }
+      lineStarts = starts;
+    }
+    const starts = lineStarts;
+    let low = 0;
+    let high = starts.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if ((starts[mid] ?? 0) <= at) low = mid + 1;
+      else high = mid;
+    }
+    const lineIndex = Math.max(0, low - 1);
+    const lineStart = starts[lineIndex] ?? 0;
+    const lineEnd = lineIndex + 1 < starts.length ? (starts[lineIndex + 1] ?? length) - 1 : length;
+    let lineMap = genericArrowLineCache.get(lineStart);
+    if (lineMap === undefined) {
+      lineMap = buildGenericArrowLineMap(source, lineStart, lineEnd);
+      genericArrowLineCache.set(lineStart, lineMap);
+    }
+    return lineMap.get(at);
+  };
   let index = 0;
   let templateDisabled = false;
   const stack: LexFrame[] = [
@@ -2260,6 +2423,41 @@ function lexMarkupCode(
   ];
   const mask = (position: number) => {
     if (position >= 0 && position < length && chars[position] !== "\n") chars[position] = " ";
+  };
+  const consumeRegexLiteral = (start: number): number => {
+    mask(start);
+    let cursor = start + 1;
+    let inClass = false;
+    while (cursor < length) {
+      const current = source[cursor] ?? "";
+      if (current === "\n") break;
+      if (current === "\\") {
+        mask(cursor);
+        if (cursor + 1 < length && source[cursor + 1] !== "\n") mask(cursor + 1);
+        cursor += 2;
+        continue;
+      }
+      if (current === "[") {
+        inClass = true;
+        mask(cursor);
+        cursor += 1;
+        continue;
+      }
+      if (current === "]") {
+        inClass = false;
+        mask(cursor);
+        cursor += 1;
+        continue;
+      }
+      if (current === "/" && !inClass) {
+        if (chars[cursor] !== "\n") chars[cursor] = regexEndMarker;
+        cursor += 1;
+        break;
+      }
+      mask(cursor);
+      cursor += 1;
+    }
+    return cursor;
   };
   const finishTag = (frame: Extract<LexFrame, { kind: "jsxTag" }>) => {
     if (!frame.closing) {
@@ -2291,6 +2489,7 @@ function lexMarkupCode(
     mask(openIndex);
     let cursor = openIndex + 1;
     let depth = 0;
+    let lastToken = "";
     while (cursor < length) {
       const char = source[cursor] ?? "";
       const nextChar = source[cursor + 1] ?? "";
@@ -2343,6 +2542,7 @@ function lexMarkupCode(
           mask(cursor);
           cursor += 1;
         }
+        lastToken = "string";
         continue;
       }
       if (char === "`") {
@@ -2380,10 +2580,22 @@ function lexMarkupCode(
           if (current !== "\n") mask(cursor);
           cursor += 1;
         }
+        lastToken = "template";
+        continue;
+      }
+      if (char === "/") {
+        if (regexAllowedAfterToken(lastToken)) {
+          cursor = consumeRegexLiteral(cursor);
+          lastToken = "regex";
+          continue;
+        }
+        lastToken = "/";
+        cursor += 1;
         continue;
       }
       if (char === "{") {
         depth += 1;
+        lastToken = "{";
         cursor += 1;
         continue;
       }
@@ -2396,6 +2608,24 @@ function lexMarkupCode(
         cursor += 1;
         continue;
       }
+      if (/[A-Za-z_$]/.test(char)) {
+        const word = readWordAt(source, cursor);
+        lastToken = word.word;
+        cursor = word.end;
+        continue;
+      }
+      if (/[0-9]/.test(char)) {
+        let end = cursor + 1;
+        while (end < length && /[0-9A-Za-z_.]/.test(source[end] ?? "")) end += 1;
+        lastToken = "number";
+        cursor = end;
+        continue;
+      }
+      if (/\s/.test(char)) {
+        cursor += 1;
+        continue;
+      }
+      lastToken = char;
       cursor += 1;
     }
     return undefined;
@@ -2716,7 +2946,7 @@ function lexMarkupCode(
             continue;
           }
           if (/[A-Za-z]/.test(next)) {
-            const genericEnd = genericArrowEnd(source, index);
+            const genericEnd = genericArrowEndAt(index);
             if (genericEnd !== undefined) {
               top.lastToken = "typeparams";
               index = genericEnd;
@@ -2734,38 +2964,7 @@ function lexMarkupCode(
       }
       if (char === "/") {
         if (regexAllowedAfterToken(top.lastToken)) {
-          mask(index);
-          index += 1;
-          let inClass = false;
-          while (index < length) {
-            const current = source[index] ?? "";
-            if (current === "\n") break;
-            if (current === "\\") {
-              mask(index);
-              if (index + 1 < length && source[index + 1] !== "\n") mask(index + 1);
-              index += 2;
-              continue;
-            }
-            if (current === "[") {
-              inClass = true;
-              mask(index);
-              index += 1;
-              continue;
-            }
-            if (current === "]") {
-              inClass = false;
-              mask(index);
-              index += 1;
-              continue;
-            }
-            if (current === "/" && !inClass) {
-              mask(index);
-              index += 1;
-              break;
-            }
-            mask(index);
-            index += 1;
-          }
+          index = consumeRegexLiteral(index);
           top.lastToken = "regex";
           continue;
         }
@@ -2804,6 +3003,7 @@ function lexMarkupCode(
       stack.length = frame.stackDepthBefore;
       templateDisabled = true;
       index = frame.start + 1;
+      let recoveryLastToken = "";
       while (index < length) {
         const rest = source[index] ?? "";
         if (rest === "`") {
@@ -2831,6 +3031,7 @@ function lexMarkupCode(
             mask(index);
             index += 1;
           }
+          recoveryLastToken = "string";
           continue;
         }
         if (rest === "/" && next === "/") {
@@ -2858,18 +3059,45 @@ function lexMarkupCode(
           }
           continue;
         }
+        if (rest === "/") {
+          if (regexAllowedAfterToken(recoveryLastToken)) {
+            index = consumeRegexLiteral(index);
+            recoveryLastToken = "regex";
+            continue;
+          }
+          recoveryLastToken = "/";
+          index += 1;
+          continue;
+        }
         if (rest === "<" && options.jsx) {
           const after = source[index + 1] ?? "";
+          if (next === "/") {
+            mask(index);
+            mask(index + 1);
+            index += 2;
+            while (index < length && /[A-Za-z0-9_.:-]/.test(source[index] ?? "")) {
+              mask(index);
+              index += 1;
+            }
+            if (source[index] === ">") {
+              mask(index);
+              index += 1;
+            }
+            recoveryLastToken = "jsx";
+            continue;
+          }
           if (jsxStartAllowedAt(source, index)) {
             if (after === ">") {
               mask(index);
               mask(index + 1);
               index += 2;
+              recoveryLastToken = "jsx";
               continue;
             }
             if (/[A-Za-z]/.test(after)) {
-              const genericEnd = genericArrowEnd(source, index);
+              const genericEnd = genericArrowEndAt(index);
               if (genericEnd !== undefined) {
+                recoveryLastToken = "typeparams";
                 index = genericEnd;
                 continue;
               }
@@ -2968,11 +3196,30 @@ function lexMarkupCode(
                   attrs.push({ kind: "none", line: attrLine, name: attrName, value: "" });
                 }
               }
+              recoveryLastToken = "jsx";
               if (closed) tags.push({ attrs, line: lineAt(tagStart), name });
               continue;
             }
           }
         }
+        if (/\s/.test(rest)) {
+          index += 1;
+          continue;
+        }
+        if (/[A-Za-z_$]/.test(rest)) {
+          const word = readWordAt(source, index);
+          recoveryLastToken = word.word;
+          index = word.end;
+          continue;
+        }
+        if (/[0-9]/.test(rest)) {
+          let end = index + 1;
+          while (end < length && /[0-9A-Za-z_.]/.test(source[end] ?? "")) end += 1;
+          recoveryLastToken = "number";
+          index = end;
+          continue;
+        }
+        recoveryLastToken = rest;
         index += 1;
       }
     }
@@ -3435,6 +3682,16 @@ function parseTsProps(blocks: readonly CodeBlock[]): {
   lines: Map<string, number>;
   props: { boolean: boolean; name: string }[];
 } {
+  type PropsCandidate =
+    | { item: { after: number; closeIndex: number }; kind: "destructured" }
+    | { item: { matchIndex: number; open: number }; kind: "props" }
+    | {
+        kind: "declaration";
+        limit: number;
+        matchLength: number;
+        name: string;
+        start: number;
+      };
   const props: { boolean: boolean; name: string }[] = [];
   const lines = new Map<string, number>();
   for (const block of blocks) {
@@ -3461,6 +3718,7 @@ function parseTsProps(blocks: readonly CodeBlock[]): {
       ...destructuredItems.map((item) => item.after),
       ...propsItems.map((item) => item.matchIndex),
     ]);
+    const candidates: PropsCandidate[] = [];
     for (
       let declarationIndex = 0;
       declarationIndex < declarationMatches.length;
@@ -3468,47 +3726,71 @@ function parseTsProps(blocks: readonly CodeBlock[]): {
     ) {
       const match = declarationMatches[declarationIndex];
       if (match === undefined) continue;
-      const name = match[1] ?? "";
-      if (!name.endsWith("Props")) continue;
-      const matchStart = match.index ?? 0;
       const nextMatch = declarationMatches[declarationIndex + 1];
-      const limit = nextMatch?.index ?? masked.length;
-      const open = findNextOpenBraceBounded(
-        delimiterIndex,
-        matchStart + (match[0] ?? "").length,
-        limit,
-      );
-      if (open < 0) continue;
-      const body = findBlockBodyAt(delimiterIndex, masked, open);
-      if (body === undefined) continue;
-      for (const member of parseObjectTypeMembers(body.body, open + 1, lineAt)) {
-        props.push({ boolean: /\bboolean\b/.test(member.type), name: member.name });
-        if (!lines.has(member.name)) lines.set(member.name, member.line);
-      }
+      candidates.push({
+        kind: "declaration",
+        limit: nextMatch?.index ?? masked.length,
+        matchLength: (match[0] ?? "").length,
+        name: match[1] ?? "",
+        start: match.index ?? 0,
+      });
     }
     for (const item of destructuredItems) {
-      if (enclosing.get(item.after) !== "(") continue;
-      const open = delimiterIndex.braceCloseToOpen.get(item.closeIndex);
-      if (open === undefined) continue;
-      let before = open - 1;
-      while (before >= 0 && /\s/.test(masked[before] ?? "")) before -= 1;
-      const previousChar = masked[before] ?? "";
-      if (previousChar !== "(" && previousChar !== ",") continue;
-      const body = findBlockBodyAt(delimiterIndex, masked, item.after);
-      if (body === undefined) continue;
-      for (const member of parseObjectTypeMembers(body.body, item.after + 1, lineAt)) {
-        props.push({ boolean: /\bboolean\b/.test(member.type), name: member.name });
-        if (!lines.has(member.name)) lines.set(member.name, member.line);
-      }
+      candidates.push({ item, kind: "destructured" });
     }
     for (const item of propsItems) {
-      if (enclosing.get(item.matchIndex) !== "(") continue;
-      const body = findBlockBodyAt(delimiterIndex, masked, item.open);
-      if (body === undefined) continue;
-      for (const member of parseObjectTypeMembers(body.body, item.open + 1, lineAt)) {
+      candidates.push({ item, kind: "props" });
+    }
+    const candidatePosition = (candidate: PropsCandidate): number =>
+      candidate.kind === "declaration"
+        ? candidate.start
+        : candidate.kind === "destructured"
+          ? candidate.item.closeIndex
+          : candidate.item.matchIndex;
+    candidates.sort((left, right) => candidatePosition(left) - candidatePosition(right));
+    const addMembers = (bodyText: string, bodyStart: number) => {
+      for (const member of parseObjectTypeMembers(bodyText, bodyStart, lineAt)) {
         props.push({ boolean: /\bboolean\b/.test(member.type), name: member.name });
         if (!lines.has(member.name)) lines.set(member.name, member.line);
       }
+    };
+    let consumedUntil = -1;
+    for (const candidate of candidates) {
+      const position = candidatePosition(candidate);
+      if (position < consumedUntil) continue;
+      if (candidate.kind === "declaration") {
+        if (!candidate.name.endsWith("Props")) continue;
+        const open = findNextOpenBraceBounded(
+          delimiterIndex,
+          candidate.start + candidate.matchLength,
+          candidate.limit,
+        );
+        if (open < 0) continue;
+        const body = findBlockBodyAt(delimiterIndex, masked, open);
+        if (body === undefined) continue;
+        addMembers(body.body, open + 1);
+        consumedUntil = body.end;
+        continue;
+      }
+      if (candidate.kind === "destructured") {
+        if (enclosing.get(candidate.item.after) !== "(") continue;
+        const open = delimiterIndex.braceCloseToOpen.get(candidate.item.closeIndex);
+        if (open === undefined) continue;
+        let before = open - 1;
+        while (before >= 0 && /\s/.test(masked[before] ?? "")) before -= 1;
+        const previousChar = masked[before] ?? "";
+        if (previousChar !== "(" && previousChar !== ",") continue;
+        const body = findBlockBodyAt(delimiterIndex, masked, candidate.item.after);
+        if (body === undefined) continue;
+        addMembers(body.body, candidate.item.after + 1);
+        consumedUntil = body.end;
+        continue;
+      }
+      if (enclosing.get(candidate.item.matchIndex) !== "(") continue;
+      const body = findBlockBodyAt(delimiterIndex, masked, candidate.item.open);
+      if (body === undefined) continue;
+      addMembers(body.body, candidate.item.open + 1);
+      consumedUntil = body.end;
     }
   }
   return { assumptions: [], lines, props };
@@ -3532,6 +3814,7 @@ function parseVueProps(
     const localTypes = new Map<string, { body: string; open: number }>();
     const typeDeclRegex = /\b(?:interface|type)\s+([A-Za-z_$][\w$]*)\s*(?:=\s*)?/g;
     const typeDeclMatches = [...masked.matchAll(typeDeclRegex)];
+    let typeConsumedUntil = -1;
     for (
       let declarationIndex = 0;
       declarationIndex < typeDeclMatches.length;
@@ -3539,29 +3822,40 @@ function parseVueProps(
     ) {
       const match = typeDeclMatches[declarationIndex];
       if (match === undefined) continue;
+      const matchStart = match.index ?? 0;
+      if (matchStart < typeConsumedUntil) continue;
       const name = match[1] ?? "";
       const nextMatch = typeDeclMatches[declarationIndex + 1];
       const limit = nextMatch?.index ?? masked.length;
       const open = findNextOpenBraceBounded(
         delimiterIndex,
-        (match.index ?? 0) + (match[0] ?? "").length,
+        matchStart + (match[0] ?? "").length,
         limit,
       );
       if (open < 0) continue;
       const body = findBlockBodyAt(delimiterIndex, masked, open);
       if (body === undefined) continue;
       if (!localTypes.has(name)) localTypes.set(name, { body: body.body, open });
+      typeConsumedUntil = body.end;
     }
     const addProp = (name: string, boolean: boolean, line: number) => {
       props.push({ boolean, name });
       if (!lines.has(name)) lines.set(name, line);
     };
+    let definePropsConsumedUntil = -1;
     for (const match of masked.matchAll(/\bdefineProps\b/g)) {
-      let cursor = (match.index ?? 0) + (match[0]?.length ?? 0);
+      const matchStart = match.index ?? 0;
+      if (matchStart < definePropsConsumedUntil) continue;
+      let constructEnd = matchStart + (match[0]?.length ?? 0);
+      let cursor = constructEnd;
       cursor = skipWhitespace(masked, cursor);
       if (masked[cursor] === "<") {
         const angle = findAngleBody(delimiterIndex, cursor);
-        if (angle === undefined) continue;
+        if (angle === undefined) {
+          definePropsConsumedUntil = Math.max(definePropsConsumedUntil, constructEnd);
+          continue;
+        }
+        constructEnd = Math.max(constructEnd, angle.end);
         const typeSegment = masked.slice(angle.bodyStart, angle.end - 1);
         const trimmed = typeSegment.trim();
         const trimmedStart = angle.bodyStart + typeSegment.indexOf(trimmed);
@@ -3589,12 +3883,16 @@ function parseVueProps(
         cursor = angle.end;
       }
       cursor = skipWhitespace(masked, cursor);
-      if (masked[cursor] !== "(") continue;
+      if (masked[cursor] !== "(") {
+        definePropsConsumedUntil = Math.max(definePropsConsumedUntil, constructEnd);
+        continue;
+      }
       cursor += 1;
       cursor = skipWhitespace(masked, cursor);
       if (masked[cursor] === "[") {
         const close = delimiterIndex.bracketPairs.get(cursor);
         if (close !== undefined) {
+          constructEnd = Math.max(constructEnd, close + 1);
           const rawSlice = original.slice(cursor + 1, close);
           const itemRegex = /["']([^"']+)["']/g;
           for (const item of rawSlice.matchAll(itemRegex)) {
@@ -3608,6 +3906,7 @@ function parseVueProps(
         const open = cursor;
         const body = findBlockBodyAt(delimiterIndex, masked, open);
         if (body !== undefined) {
+          constructEnd = Math.max(constructEnd, body.end);
           const parts = splitTopLevelParts(body.body, open + 1, ",");
           for (const part of parts) {
             let colon = -1;
@@ -3656,6 +3955,7 @@ function parseVueProps(
           }
         }
       }
+      definePropsConsumedUntil = Math.max(definePropsConsumedUntil, constructEnd);
     }
   }
   return {

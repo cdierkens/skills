@@ -24,6 +24,7 @@ import { CliError } from "../../../core/errors";
 import { validateRepo } from "../../../core/validate";
 import {
   auditUi,
+  auditUiCheckIds,
   auditUiFindingRuleIds,
   type AuditUiResult,
   matchesUiGlob,
@@ -438,10 +439,43 @@ describe("audit-ui CLI args and config", () => {
       writeFile(root, "src/App.tsx", "export const App = () => <div />;\n");
       writeFile(root, "bad-config.md", "not yaml");
 
+      const assertBlockedMetrics = (
+        metrics: Record<string, number>,
+        expectedCounts: Record<string, number>,
+      ) => {
+        const reportKeys = new Set([
+          "ui.checks_failed",
+          "ui.checks_not_run",
+          "ui.checks_total",
+          "ui.findings_high_critical",
+          "ui.findings_low",
+          "ui.findings_medium",
+          "ui.findings_total",
+        ]);
+        for (const [key, value] of Object.entries(metrics)) {
+          if (reportKeys.has(key)) {
+            expect(value, key).toBe(expectedCounts[key] ?? 0);
+          } else {
+            expect(value, key).toBe(0);
+          }
+        }
+      };
       const pathErrors = [
-        { path: "missing.md", reason: "config-path-unsafe" },
-        { path: "/etc/passwd", reason: "config-path-unsafe" },
-        { path: "../outside.md", reason: "config-path-unsafe" },
+        {
+          configEvidence: "config path error: config path is not a readable regular file",
+          path: "missing.md",
+          reason: "config-path-unsafe",
+        },
+        {
+          configEvidence: "config path error: config path is invalid",
+          path: "/etc/passwd",
+          reason: "config-path-unsafe",
+        },
+        {
+          configEvidence: "config path error: config path contains an invalid segment",
+          path: "../outside.md",
+          reason: "config-path-unsafe",
+        },
       ];
       for (const item of pathErrors) {
         const result = yield* live(
@@ -456,6 +490,12 @@ describe("audit-ui CLI args and config", () => {
         expect(result.outcome).toBe("blocked");
         expect(result.recommendation).toBe("escalate");
         expect(result.blockedReason).toBe(item.reason);
+        const expectedChecks = auditUiCheckIds.map((id) =>
+          id === "config"
+            ? { evidence: item.configEvidence, id, status: "not_run" }
+            : { evidence: `blocked scan: ${item.reason}`, id, status: "not_run" },
+        );
+        expect(result.checks).toEqual(expectedChecks);
         expect(findCheck(result, "config")?.status).toBe("not_run");
         expect(findCheck(result, "inventory")).toEqual({
           evidence: `blocked scan: ${item.reason}`,
@@ -469,6 +509,12 @@ describe("audit-ui CLI args and config", () => {
         });
         expect(result.findings).toEqual([]);
         expect(result.metrics["ui.raw_controls"]).toBe(0);
+        expect(result.metrics["ui.checks_total"]).toBe(9);
+        expect(result.metrics["ui.checks_not_run"]).toBe(9);
+        assertBlockedMetrics(result.metrics, {
+          "ui.checks_not_run": 9,
+          "ui.checks_total": 9,
+        });
         expect(result.humanReview.reasons).toEqual(["blocked-scan", "config-error"]);
         expect(result.auditPath).toContain("docs/audits/2026-12-31-ui-");
         expect(result.reportPath).toBeDefined();
@@ -480,6 +526,11 @@ describe("audit-ui CLI args and config", () => {
         expect(audit).toContain(`Remediation: ${findCheck(result, "config")?.evidence ?? ""}`);
         const report = yield* readJsonReport(join(root, result.reportPath ?? ""));
         expect(report.outcome).toBe("blocked");
+        expect(report.checks).toEqual(expectedChecks);
+        assertBlockedMetrics(report.metrics, {
+          "ui.checks_not_run": 9,
+          "ui.checks_total": 9,
+        });
         expect(report.humanReview.reasons).toEqual(["blocked-scan", "config-error"]);
       }
 
@@ -496,6 +547,29 @@ describe("audit-ui CLI args and config", () => {
           write: false,
         }),
       );
+      const expectedContentChecks = auditUiCheckIds.map((id) =>
+        id === "config"
+          ? {
+              evidence: "invalid config: missing YAML frontmatter block delimited by ---",
+              id,
+              status: "fail",
+            }
+          : { evidence: "blocked scan: config-content-invalid", id, status: "not_run" },
+      );
+      const assertContentMetrics = (metrics: Record<string, number>) => {
+        expect(metrics["ui.checks_total"]).toBe(9);
+        expect(metrics["ui.checks_failed"]).toBe(1);
+        expect(metrics["ui.checks_not_run"]).toBe(8);
+        expect(metrics["ui.findings_total"]).toBe(1);
+        expect(metrics["ui.findings_medium"]).toBe(1);
+        assertBlockedMetrics(metrics, {
+          "ui.checks_failed": 1,
+          "ui.checks_not_run": 8,
+          "ui.checks_total": 9,
+          "ui.findings_medium": 1,
+          "ui.findings_total": 1,
+        });
+      };
       expect(content.outcome).toBe("blocked");
       expect(content.blockedReason).toBe("config-content-invalid");
       expect(content.auditPath).toBeUndefined();
@@ -503,6 +577,8 @@ describe("audit-ui CLI args and config", () => {
       expect(content.subject).toBe("docs/audits/2026-12-31-ui-explicit-content.md");
       expect(existsSync(join(contentRoot, "docs/audits"))).toBe(false);
       expect(existsSync(join(contentRoot, "docs/reports"))).toBe(false);
+      expect(content.checks).toEqual(expectedContentChecks);
+      assertContentMetrics(content.metrics);
       expect(findCheck(content, "config")).toEqual({
         evidence: "invalid config: missing YAML frontmatter block delimited by ---",
         id: "config",
@@ -545,10 +621,14 @@ describe("audit-ui CLI args and config", () => {
       expect(contentWrite.reportPath).toBe(
         "docs/reports/audit-ui-2026-12-31-ui-explicit-content-write.report.json",
       );
+      expect(contentWrite.checks).toEqual(expectedContentChecks);
+      assertContentMetrics(contentWrite.metrics);
       const contentWriteReport = yield* readJsonReport(
         join(contentWriteRoot, contentWrite.reportPath ?? ""),
       );
       expect(contentWriteReport.outcome).toBe("blocked");
+      expect(contentWriteReport.checks).toEqual(expectedContentChecks);
+      assertContentMetrics(contentWriteReport.metrics);
       expect(contentWriteReport.humanReview.reasons).toEqual([
         "blocked-scan",
         "config-error",
@@ -1673,6 +1753,8 @@ describe("audit-ui write behavior and artifact failures", () => {
       );
       expect(existsSync(join(root, first.auditPath ?? ""))).toBe(true);
       expect(existsSync(join(root, first.reportPath ?? ""))).toBe(true);
+      const firstAudit = readFileSync(join(root, first.auditPath ?? ""), "utf8");
+      const firstReport = readFileSync(join(root, first.reportPath ?? ""), "utf8");
       const second = yield* live(
         auditUi({ root, skillVersion: "sha256:test", today, write: true }),
       );
@@ -1683,6 +1765,10 @@ describe("audit-ui write behavior and artifact failures", () => {
       );
       expect(existsSync(join(root, second.auditPath ?? ""))).toBe(true);
       expect(existsSync(join(root, second.reportPath ?? ""))).toBe(true);
+      expect(existsSync(join(root, first.auditPath ?? ""))).toBe(true);
+      expect(existsSync(join(root, first.reportPath ?? ""))).toBe(true);
+      expect(readFileSync(join(root, first.auditPath ?? ""), "utf8")).toBe(firstAudit);
+      expect(readFileSync(join(root, first.reportPath ?? ""), "utf8")).toBe(firstReport);
       expect(existsSync(join(root, "docs/audits/.locks"))).toBe(false);
       expect(existsSync(join(root, "docs/reports/.locks"))).toBe(false);
 
@@ -2053,42 +2139,49 @@ describe("audit-ui review round 5 fixes", () => {
           ),
           id: "unclosed-imports",
           path: "src/Big.ts",
+          primitiveFiles: 0,
           source: "import { a\n".repeat(12000),
         },
         {
           config: tsxPathsConfig,
           id: "unclosed-interface",
           path: "src/components/Big.tsx",
+          primitiveFiles: 1,
           source: "interface XProps\n".repeat(10000),
         },
         {
           config: vuePathsConfig,
           id: "malformed-define-props",
           path: "src/components/Big.vue",
+          primitiveFiles: 1,
           source: `<script setup lang="ts">\n${"defineProps<T\n".repeat(10000)}</script>\n`,
         },
         {
           config: tsxPathsConfig,
           id: "bodyless-type",
           path: "src/components/Big.tsx",
+          primitiveFiles: 1,
           source: "type PProps =\n".repeat(8000),
         },
         {
           config: vuePathsConfig,
           id: "vue-bodyless-type",
           path: "src/components/Big.vue",
+          primitiveFiles: 1,
           source: `<script setup lang="ts">\n${"type PProps =\n".repeat(8000)}</script>\n`,
         },
         {
           config: tsxPathsConfig,
           id: "nested-props",
           path: "src/components/Big.tsx",
+          primitiveFiles: 1,
           source: "const x = cond ? { props: {\n".repeat(8000),
         },
         {
           config: tsxPathsConfig,
           id: "destructured-type",
           path: "src/components/Big.tsx",
+          primitiveFiles: 1,
           source: "function f({}: {\n".repeat(8000),
         },
       ];
@@ -2097,9 +2190,13 @@ describe("audit-ui review round 5 fixes", () => {
         writeConfig(root, item.config);
         writeFile(root, item.path, item.source);
         const start = Date.now();
-        yield* live(
+        const result = yield* live(
           auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
         );
+        expect(result.outcome, item.id).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], item.id).toBe(1);
+        expect(result.metrics["ui.source_files"], item.id).toBe(1);
+        expect(result.metrics["ui.primitive_files"], item.id).toBe(item.primitiveFiles);
         expect(Date.now() - start, item.id).toBeLessThan(1000);
       }
       const start = Date.now();
@@ -2565,6 +2662,14 @@ describe("audit-ui review round 5 fixes", () => {
       );
       expect(source).not.toContain("tokens: number");
       expect(source).not.toContain("tokens: 0");
+      expect(source).not.toContain("parenPairs");
+      expect(source).not.toContain("parenStack");
+      const bundle = readFileSync(
+        join(process.cwd(), "skills/sdlc/audit-ui/scripts/audit-ui.mjs"),
+        "utf8",
+      );
+      expect(bundle).not.toContain("parenPairs");
+      expect(bundle).not.toContain("parenStack");
     }),
   );
 
@@ -2848,6 +2953,287 @@ describe("audit-ui review round 5 fixes", () => {
       );
       expect(Date.now() - start).toBeLessThan(1000);
       expect(timingResult.metrics["ui.raw_controls"]).toBe(1);
+    }),
+  );
+});
+
+describe("audit-ui review round 6 fixes", () => {
+  it.effect("bounds balanced nested, mismatched, unclosed Vue, and repeated generic scans", () =>
+    Effect.gen(function* () {
+      const tsImportsConfig = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.ts']\nprimitives:\n  imports: ['@app/ui']",
+      );
+      const tsxPathsConfig = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+      );
+      const vuePathsConfig = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+      );
+      const vueNonPrimitiveConfig = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/primitives/**/*.vue']",
+      );
+      const cases: {
+        config: string;
+        expected?: Record<string, number>;
+        id: string;
+        path: string;
+        primitiveFiles: number;
+        source: string;
+      }[] = [
+        {
+          config: tsImportsConfig,
+          id: "nested-balanced-imports",
+          path: "src/Big.ts",
+          primitiveFiles: 0,
+          source: "import { a\n".repeat(10000) + "}\n".repeat(10000),
+        },
+        {
+          config: tsxPathsConfig,
+          id: "nested-balanced-interface",
+          path: "src/components/Big.tsx",
+          primitiveFiles: 1,
+          source: "interface XProps {\n".repeat(4000) + "}\n".repeat(4000),
+        },
+        {
+          config: tsxPathsConfig,
+          id: "nested-balanced-destructured",
+          path: "src/components/Big.tsx",
+          primitiveFiles: 1,
+          source: "function f({}: {\n".repeat(4000) + "}\n".repeat(4000),
+        },
+        {
+          config: vuePathsConfig,
+          id: "nested-balanced-vue-object",
+          path: "src/components/Big.vue",
+          primitiveFiles: 1,
+          source:
+            "<script setup lang=\"ts\">\n" +
+            "defineProps({\n".repeat(6000) +
+            "}\n".repeat(6000) +
+            "</script>\n",
+        },
+        {
+          config: vuePathsConfig,
+          id: "nested-balanced-vue-generic",
+          path: "src/components/Big.vue",
+          primitiveFiles: 1,
+          source:
+            "<script setup lang=\"ts\">\n" +
+            "defineProps<{\n".repeat(4000) +
+            "}>\n".repeat(4000) +
+            "</script>\n",
+        },
+        {
+          config: tsxPathsConfig,
+          expected: {
+            "ui.primitive_boolean_props": 1,
+            "ui.primitive_override_props": 1,
+          },
+          id: "mismatched-closers",
+          path: "src/components/Big.tsx",
+          primitiveFiles: 1,
+          source:
+            "const x = " +
+            "(".repeat(32000) +
+            "}".repeat(32000) +
+            "\nfunction C(props: { showFooter?: boolean }) { return <div />; }\n",
+        },
+        {
+          config: vueNonPrimitiveConfig,
+          id: "unclosed-vue-script-tags",
+          path: "src/Page.vue",
+          primitiveFiles: 0,
+          source: "<script>\n".repeat(32000),
+        },
+        {
+          config: vueNonPrimitiveConfig,
+          id: "unclosed-vue-comments",
+          path: "src/Page.vue",
+          primitiveFiles: 0,
+          source: "<!--\n".repeat(40000),
+        },
+        {
+          config: vueNonPrimitiveConfig,
+          id: "unclosed-vue-template-openers",
+          path: "src/Page.vue",
+          primitiveFiles: 0,
+          source: "<template\n".repeat(16000),
+        },
+        {
+          config: vueNonPrimitiveConfig,
+          expected: { "ui.raw_controls": 0 },
+          id: "malformed-vue-script-no-close",
+          path: "src/Page.vue",
+          primitiveFiles: 0,
+          source: "<script>const x = 1;</script>\n<script\n",
+        },
+        {
+          config: vueNonPrimitiveConfig,
+          expected: {
+            "ui.arbitrary_value_classes": 1,
+            "ui.raw_color_literals": 1,
+            "ui.raw_controls": 1,
+          },
+          id: "unicode-vue-case-fold",
+          path: "src/Page.vue",
+          primitiveFiles: 0,
+          source:
+            "<script setup lang=\"ts\">\n" +
+            "const note = \"İ\";\n" +
+            "</script>\n" +
+            "<template>\n" +
+            "<button className=\"bg-[#fff]\">İ</button>\n" +
+            "</template>\n",
+        },
+        {
+          config: tsxPathsConfig,
+          id: "repeated-generic-openers",
+          path: "src/components/Big.tsx",
+          primitiveFiles: 1,
+          source: "const z = " + "(<a".repeat(20000) + ";\n",
+        },
+        {
+          config: tsxPathsConfig,
+          id: "repeated-generic-openers-recovery",
+          path: "src/components/Big.tsx",
+          primitiveFiles: 1,
+          source: "const s = `oops\nconst z = " + "(<a".repeat(20000) + ";\n",
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(`round6-bounded-${item.id}`);
+        writeConfig(root, item.config);
+        writeFile(root, item.path, item.source);
+        const start = Date.now();
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, item.id).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], item.id).toBe(1);
+        expect(result.metrics["ui.source_files"], item.id).toBe(1);
+        expect(result.metrics["ui.primitive_files"], item.id).toBe(item.primitiveFiles);
+        for (const [key, value] of Object.entries(item.expected ?? {})) {
+          expect(result.metrics[key], `${item.id} ${key}`).toBe(value);
+        }
+        expect(Date.now() - start, item.id).toBeLessThan(1000);
+      }
+    }),
+  );
+
+  it.effect("matches normal metrics in recovery regex and closing-tag scans", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+      );
+      const fixtures = [
+        {
+          expected: {
+            "ui.arbitrary_value_classes": 1,
+            "ui.raw_color_literals": 1,
+            "ui.raw_controls": 1,
+          },
+          id: "quote-regex",
+          normal: [
+            "const cls = /'/;",
+            "const commentLike = /a\\/*still-regex/;",
+            "export const App = () => (<button onClick={() => /'/.test(s)} className=\"bg-[#fff]\">Go</button>);",
+          ].join("\n"),
+        },
+        {
+          expected: {
+            "ui.arbitrary_value_classes": 1,
+            "ui.inline_styles": 1,
+            "ui.raw_color_literals": 2,
+            "ui.raw_controls": 1,
+          },
+          id: "brace-regex",
+          normal:
+            "export const App = () => (<button onClick={() => /}/.test('x')} className=\"bg-[#fff]\" style={{ color: '#000' }}>Go</button>);",
+        },
+        {
+          expected: {
+            "ui.arbitrary_value_classes": 1,
+            "ui.raw_color_literals": 1,
+            "ui.raw_controls": 2,
+          },
+          id: "closing-tag",
+          normal:
+            "export const App = () => (<><button>Go</button><button className=\"bg-[#fff]\">Go</button></>);",
+        },
+      ];
+      for (const item of fixtures) {
+        for (const mode of ["normal", "recovery"]) {
+          const root = tempRepo(`round6-recovery-${item.id}-${mode}`);
+          writeConfig(root, config);
+          writeFile(
+            root,
+            "src/App.tsx",
+            mode === "recovery" ? `const s = \`oops\n${item.normal}` : item.normal,
+          );
+          const result = yield* live(
+            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+          );
+          for (const [key, value] of Object.entries(item.expected)) {
+            expect(result.metrics[key], `${item.id} ${mode} ${key}`).toBe(value);
+          }
+        }
+      }
+    }),
+  );
+
+  it.effect("counts assertions after members, regex, non-null, and as operands", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("round6-assertions");
+      writeConfig(
+        root,
+        configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.ts']"),
+      );
+      writeFile(
+        root,
+        "src/App.ts",
+        [
+          "const a = raw as Foo;",
+          "value.type as Foo;",
+          "obj.default as Bar;",
+          "obj.is as Baz;",
+          "obj.return as ReturnType;",
+          "obj.case as CaseType;",
+          "obj.as as Foo;",
+          "as as Foo;",
+          "const r = /x/ as RegExp;",
+          "const s = foo! as Foo;",
+          "`t` as string;",
+          "'s' as string;",
+          "1 as number;",
+          "type as TypeName;",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.type_assertions"]).toBe(14);
+    }),
+  );
+
+  it.effect("allows regex literals after else and do", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("round6-else-do-regex");
+      writeConfig(
+        root,
+        configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.ts']"),
+      );
+      writeFile(
+        root,
+        "src/App.ts",
+        [
+          "if (cond) ok(); else /'/; const y = raw as Foo;",
+          "do /'/; const y2 = raw as Foo; while (false);",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.type_assertions"]).toBe(2);
     }),
   );
 });
@@ -3150,10 +3536,20 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "utf8",
       );
       const reviewFrontmatter = reviewSpec.split("---")[1] ?? "";
-      expect(reviewFrontmatter).toContain("status: active");
+      expect(reviewFrontmatter).toContain("status: superseded");
       expect(reviewFrontmatter).toContain(
         "Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md",
       );
+      const review2Spec = readFileSync(
+        join(process.cwd(), "docs/specs/2026-12-31-audit-ui-scanner-review-2.md"),
+        "utf8",
+      );
+      const review2Frontmatter = review2Spec.split("---")[1] ?? "";
+      expect(review2Frontmatter).toContain("status: active");
+      expect(review2Frontmatter).toContain(
+        "Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+      );
+      expect(review2Frontmatter).not.toContain("supersedes:");
       const oldPlan = readFileSync(
         join(process.cwd(), "docs/plans/2026-12-31-audit-ui-scanner.md"),
         "utf8",
