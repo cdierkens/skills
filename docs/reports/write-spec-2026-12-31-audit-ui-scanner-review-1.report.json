@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:86e9735",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "fail",
+      "evidence": "Active plan docs/plans/2026-12-31-audit-ui-scanner.md line 35 restricts stale read and remove to the two named lock entries. Review round 5 finding R5-2 requires ownership-safe atomic stale removal or quarantine. Round 3 spec challenge finding F1 confirms the transient .stale quarantine path conflicts with plan line 35 and must route to write-plan. Ticket #72 is legacy with no hidden stage record; checkout matches recorded branch feat/72-audit-ui at .worktrees/feat/72-audit-ui."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-scanner-round-7.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active scanner plan status active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 5 report, active scanner plan and spec, original spec, ADR 0026, audit-ui.ts, audit-ui.test.ts, skill docs, evals/audit-ui/scenarios.json, and package.json. Targeted baseline was recorded at HEAD 97fdf98 as 46 passing tests and full pnpm check green in the review report; this blocked write-spec run made no code changes."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision pins touchpoints for R5-1 through R5-19 in audit-ui.ts, audit-ui.test.ts, SKILL.md, references/config.md, references/checklist.md, generated bundle, and scanner spec frontmatter. Round 3 checker passed spec-touchpoints after rounds 1 and 2 fixes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Revision defines 19 numbered test cases with exact assertions for R5-1 through R5-19, including bounded malformed scans, lock ownership and concurrency, YAML redaction, TSX/Vue lexers, prop contexts, regex literals, as contexts, recovery attributes, oversized and changed locks, contract coverage, config/args/root assertions, blocked reason precedence, dead field removal, permission mapping, imports, multiline attributes, suffix pair symlink, and frontmatter guard. Round 3 checker findings F4 still requires test corrections tied to the unresolved lock protocol."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands list targeted vitest, pnpm dev build, validate, catalog --write and --check, pnpm check, audit-skills self-audit, merge-tree, eight temporary-copy fixture dry runs, and multi-process stale-lock probe. Round 3 checker passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "fail",
+      "evidence": "Round 3 spec challenge returned fail/escalate at confidence 42 after three consecutive revise rounds: F1 quarantine path sits outside plan line 35 two-entry limit and is not routed to write-plan; F2 crash-left quarantine entries are never reaped and release ignores missing paths; F3 pre-create quarantine scan and wx create remain separate operations allowing a third writer to break mutual exclusion; F4 lost-race test mocks fs.remove on a path the quarantine protocol no longer removes and crash-left quarantine paths are untested. The lock atomicity conflict requires a planning decision or explicit human exception before a spec can pass."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "The transient .stale-<pid>-<random> quarantine entry and directory scan add filesystem scope beyond active plan line 35's two named lock entries and are not routed to write-plan, contradicting the revision's plan-fit claim and Open gaps: None.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md lines 28, 54, 62; docs/plans/2026-12-31-audit-ui-scanner.md line 35; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-3.report.json finding F1.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Crash-left or failed quarantine entries are never reaped and block future writers permanently, and release ignoring missing paths can leave a restored quarantined lock after its owner exits.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md lines 28 and 62; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-3.report.json finding F2.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,62"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "summary": "The pre-create quarantine directory scan and exclusive wx create are separate operations, so a third writer can race between them and create a fresh lock while another writer's fresh lock is quarantined, breaking mutual exclusion and unique-suffix expectations.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md line 28; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-3.report.json finding F3.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Test 2 lost-race retry mocks fs.remove on the named lock, which the quarantine protocol no longer removes for stale recovery, and crash-left quarantine plus restore-link contention paths lack tests.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md lines 85 and 104; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-3.report.json finding F4.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:85,104"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The active scanner plan remains in force and cannot be amended by this review-fix spec pass without a planning decision and human approval.",
+      "impact": "high",
+      "validation": "Route the R5-2 lock takeover mechanism to write-plan and record the human decision before revising the spec again."
+    },
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and its branch and worktree matches the recorded feat/72-audit-ui path.",
+      "impact": "low",
+      "validation": "Keep readable ticket records and labels updated; no hidden stage record is fabricated."
+    }
+  ],
+  "openQuestions": [
+    "Should the active scanner plan be revised to authorize a race-free stale-lock takeover mechanism outside the two named lock entries (quarantine or reclaim guard with crash recovery), or should the lock protocol remain within the two named entries with a different accepted behavior?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: static fresh-context spec challenge rounds 1 through 3 on docs/specs/2026-12-31-audit-ui-scanner-review-1.md at HEAD 86e9735, with round 3 returning fail/escalate at confidence 42 and challenge-round-cap after three consecutive revise rounds. Read active scanner plan and spec, original spec, review round 5 report, ADR 0026, ticket #72 as untrusted data, cited code, tests, skill docs, and scenarios. No implementation, build, pnpm check, fixture dry runs, or real-repository lock stress probes ran because the spec is not active. Missing audits: none required at spec stage. What would raise confidence: a human planning decision on the atomic lock takeover mechanism, a revised active plan and spec passing a fresh spec challenge, then implementation with targeted and full checks plus multi-process stale-lock stress.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "plan-gap",
+      "high-findings",
+      "low-confidence"
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 19,
+    "spec.touchpoints": 6,
+    "spec.confidence": 42,
+    "spec.audits_missing": 0,
+    "spec.gaps": 1,
+    "spec.challenge_rounds": 3
+  }
+}
