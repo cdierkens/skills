@@ -36,6 +36,8 @@ With `--write`, the script writes:
 
 Choose the first free suffix for both paths when either exists; never overwrite prior snapshots. Reject symlink redirects for output directories and destinations even inside the repository. Without `--write`, no files are written and `auditPath`/`reportPath` are absent. Audit markdown uses `status: active` for `pass` and `draft` for `partial` or `blocked`.
 
+Writes are serialized with non-canonical `.locks` files under `docs/audits/.locks` and `docs/reports/.locks`; stale locks older than one hour (or 60 seconds when empty or malformed) are removed by the next run, live contention retries for up to 5 seconds, and lock symlinks block with `output-containment-failed`. Malformed or unsupported syntax ends the affected construct at its semicolon, newline, closing quote, or balanced-brace terminator; unclosed quotes or braces end the scan safely without guessed nested metrics. See [Config](references/config.md) and [Checklist](references/checklist.md) for the pinned syntax shapes and recovery rules.
+
 ## Report
 
 Write `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json` as a ReportSchema version 1 JSON object.
@@ -43,16 +45,16 @@ Write `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json` as a ReportSchema
 - `schemaVersion`: `1`.
 - `skill`: `"audit-ui"`.
 - `skillVersion`: skill content hash or git SHA.
-- `subject`: written audit path when written, otherwise intended base audit path `docs/audits/YYYY-MM-DD-ui-<slug>.md`.
+- `subject`: intended or written audit path `docs/audits/YYYY-MM-DD-ui-<slug>.md`.
 - `outcome`: `pass`, `partial`, or `blocked`.
 - `recommendation`: `proceed`, `revise`, or `escalate`.
-- `checks`: entries with `id`, `status`, and `evidence` naming counts, paths, missing fields, or blocked scan reasons.
-- `findings`: entries with `id`, `severity`, `summary`, `evidence`, and optional `location`; rule ids are the summary prefix.
+- `checks`: entries with `id`, `status`, and `evidence` naming counts or paths.
+- `findings`: entries with `id`, `severity`, `summary`, `evidence`, and optional `location`.
 - `assumptions`: entries with `text`, `impact`, and optional `validation`.
 - `openQuestions`: array of strings, empty in v1.
 - `uncertainty`: level, basis, and calibration state.
 - `humanReview`: `{ required, reasons }`.
-- `metrics`: numeric `ui.*` metrics named in references/checklist.md.
+- `metrics`: numeric `ui.*` metrics named in this spec.
 
 Calibration stays `uncalibrated` unless documented calibration records exist for this exact skill version, model, and harness; `probability` is allowed only when `calibrated` and a calibration method is recorded, and `humanReview.required` is true for partial or blocked scans, missing evidence, config or evidence failures, or open questions and false for a complete scan with only low or medium findings.
 

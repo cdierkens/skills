@@ -35,9 +35,15 @@ Rule ids are exact summary prefixes `<rule-id>: `. Rules and severities:
 
 Evidence cites paths, line numbers, rule ids in summary prefixes, and counts only. Never copy source snippets or secret values. Findings sort by rule order, location path, line, then summary; ids are assigned F1, F2, and so on.
 
-## Static limits
+## Static limits and recovery
 
-The scanner uses lightweight text scanning, not a full TypeScript or Vue AST. Comments and strings are masked for syntax rules; unsupported dynamic expressions in class or style props count zero except the inline style occurrence. Vue style blocks are out of scope. SFC script blocks cover imports, props, and guardrails; template blocks cover raw controls, classes, and styles. Story matching compares component basenames case-insensitively, with `index` using its parent directory name; duplicate component names collapse to one component and increment `ui.duplicate_component_names`.
+The scanner uses a bounded single-pass lexical scanner, not a full TypeScript or Vue AST. Comments, strings, template literals, JSX text, and JSX/template tags are tracked by explicit states; only actual opening-tag attributes in class and style contexts are counted. Supported static class and style values are static quoted strings, brace-wrapped string literals, template literals without `${...}` substitution, and static `style={{ ... }}` object literals. Dynamic class expressions, ternary style expressions, and substituted template literals count zero for color and arbitrary-value metrics while style still counts one inline occurrence. Vue style blocks are out of scope. SFC script blocks cover imports, props, and guardrails; template blocks cover raw controls, classes, and styles. Story matching compares component basenames case-insensitively, with `index` using its parent directory name; duplicate component names collapse to one component and increment `ui.duplicate_component_names`.
+
+Malformed or unsupported syntax ends the affected construct at its semicolon, newline, closing quote, or balanced-brace terminator and records no guessed nested metrics; scanning resumes at the next terminator, and unclosed quotes or braces end the file scan safely. Glob matching supports `**/`, `**`, `*`, `?`, and non-nested `{a,b}` alternatives with bounded linear-time matching and no path length cap beyond valid path grammar. Config unknown top-level or `primitives` keys report the fixed text `unknown config key` without echoing key names or secret values.
+
+## Lock recovery
+
+Artifact writes are serialized with non-canonical lock files at `docs/audits/.locks/${today}-ui-${slug}.md.lock` and `docs/reports/.locks/audit-ui-${today}-ui-${slug}.report.json.lock` holding JSON `{pid, createdUtc}`. Locks are acquired with exclusive `wx` no-follow handles in audit-then-report order before suffix selection and released on success or failure. `.locks` directories and lock entries follow output containment; symlink redirects and lock symlinks block with `output-containment-failed`. Valid locks are stale after one hour by file mtime; malformed, empty, or partial locks are stale after 60 seconds by mtime. The next run removes stale locks before acquiring and stale locks never become canonical artifacts. Live contention retries every 100 ms for up to 5 seconds; exhaustion and non-`AlreadyExists` create, content-write, read, and stale-remove failures block with `artifact-write-failed`.
 
 ## Outcomes
 

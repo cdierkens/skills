@@ -1,4 +1,4 @@
-# 0025 UI health audit skill
+# 0026 UI health audit skill
 
 Status: accepted
 Date: 2026-12-31
@@ -25,4 +25,4 @@ The article and measurement work needs comparable baselines for primitive reuse,
 - Reports distinguish scan completeness from repository health, so a complete baseline with drift findings is not misread as a failed audit or a release gate.
 - Missing config yields useful generic metrics with explicit `not_run` primitive and story checks; full primitive metrics require a small config file in the target repository.
 - Static heuristics have documented false-positive and false-negative limits; rendered behavior and screenshots remain a separate verification mechanism.
-- Generated catalogs, SDLC docs, TODO decision log row 25, and pinned docs tests update with the skill; ADR 0023 remains unchanged.
+- Generated catalogs, SDLC docs, TODO decision log row 26, and pinned docs tests update with the skill; ADR 0023 remains unchanged.

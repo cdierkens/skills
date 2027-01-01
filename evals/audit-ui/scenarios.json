@@ -67,7 +67,7 @@
       "id": "paths-imports-partial",
       "skill": "audit-ui",
       "title": "Partial primitive config leaves dependent checks not_run",
-      "prompt": "Run audit-ui with the two config files in evals/audit-ui/fixtures/paths-imports-partial on temporary copies.",
+      "prompt": "Run audit-ui with the two configs in evals/audit-ui/fixtures/paths-imports-partial on temporary copies.",
       "fixture": "evals/audit-ui/fixtures/paths-imports-partial",
       "rubric": [
         { "id": "paths-only", "description": "Paths-only config runs primitives, stories, and overrides while primitive-imports is not_run with zero import metrics." },
