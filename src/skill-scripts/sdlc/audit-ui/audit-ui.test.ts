@@ -3238,6 +3238,222 @@ describe("audit-ui review round 6 fixes", () => {
   );
 });
 
+describe("audit-ui review round 7 fixes", () => {
+  it.effect("keeps metrics after regex, comment, and JSX text quotes before generic arrows", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+      );
+      const fixtures = [
+        {
+          firstLine: "const cls = /'/; const id = <T extends object>(x: T) => x;",
+          id: "regex-quote",
+        },
+        {
+          firstLine: "/* don't */ const id = <T extends object>(x: T) => x;",
+          id: "block-comment-quote",
+        },
+        {
+          firstLine:
+            "export const App = () => <div>don't</div>; const id = <T extends object>(x: T) => x;",
+          id: "jsx-text-quote",
+        },
+      ];
+      for (const item of fixtures) {
+        for (const mode of ["normal", "recovery"]) {
+          const root = tempRepo(`round7-generic-${item.id}-${mode}`);
+          writeConfig(root, config);
+          const prefix = mode === "recovery" ? "const s = \`oops\n" : "";
+          writeFile(
+            root,
+            "src/App.tsx",
+            prefix +
+              [
+                item.firstLine,
+                "const t = raw as Foo;",
+                "export const AppView = () => <button className=\"bg-[#fff]\">Go</button>;",
+              ].join("\n"),
+          );
+          writeFile(
+            root,
+            "src/components/C.tsx",
+            prefix +
+              [item.firstLine, "export interface CProps { open?: boolean }"].join("\n"),
+          );
+          const result = yield* live(
+            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+          );
+          const label = `${item.id}-${mode}`;
+          expect(result.outcome, label).not.toBe("blocked");
+          expect(result.metrics["ui.files_scanned"], label).toBe(2);
+          expect(result.metrics["ui.source_files"], label).toBe(2);
+          expect(result.metrics["ui.primitive_files"], label).toBe(1);
+          expect(result.metrics["ui.type_assertions"], label).toBe(1);
+          expect(result.metrics["ui.primitive_boolean_props"], label).toBe(1);
+          expect(result.metrics["ui.raw_controls"], label).toBe(1);
+          expect(result.metrics["ui.raw_color_literals"], label).toBe(1);
+          expect(result.metrics["ui.arbitrary_value_classes"], label).toBe(1);
+        }
+      }
+    }),
+  );
+
+  it.effect("keeps metrics after a nested brace close followed by division", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+      );
+      const source =
+        "export const App = () => (<div data-x={{}/2} className=\"bg-[#fff]\"><button>Go</button><button>Go</button></div>);";
+      for (const mode of ["normal", "recovery"]) {
+        const root = tempRepo(`round7-nested-close-${mode}`);
+        writeConfig(root, config);
+        writeFile(
+          root,
+          "src/App.tsx",
+          mode === "recovery" ? `const s = \`oops\n${source}` : source,
+        );
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, mode).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], mode).toBe(1);
+        expect(result.metrics["ui.source_files"], mode).toBe(1);
+        expect(result.metrics["ui.raw_controls"], mode).toBe(2);
+        expect(result.metrics["ui.raw_color_literals"], mode).toBe(1);
+        expect(result.metrics["ui.arbitrary_value_classes"], mode).toBe(1);
+      }
+    }),
+  );
+
+  it.effect("matches normal type assertions in recovery template literal scans", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.ts']");
+      const source = "const t = `` / '/'; const y = raw as Foo;";
+      for (const mode of ["normal", "recovery"]) {
+        const root = tempRepo(`round7-recovery-template-${mode}`);
+        writeConfig(root, config);
+        writeFile(
+          root,
+          "src/App.ts",
+          mode === "recovery" ? `const s = \`oops\n${source}` : source,
+        );
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, mode).not.toBe("blocked");
+        expect(result.metrics["ui.type_assertions"], mode).toBe(1);
+      }
+    }),
+  );
+
+  it.effect("removes the dead default config branch residue", () =>
+    Effect.gen(function* () {
+      const source = readFileSync(
+        join(process.cwd(), "src/skill-scripts/sdlc/audit-ui/audit-ui.ts"),
+        "utf8",
+      );
+      expect(source).not.toContain("yield* Effect.sync(() => undefined);");
+      expect(source).not.toContain("// Continue with generic fallback checks below by storing finding.");
+      expect(source).not.toContain("// Use a mutable holder through scan result extension below.");
+      expect(source).not.toContain("// Keep finding variable via local array:");
+      expect(source).toContain("defaultConfigFindings.push(...configFinding);");
+    }),
+  );
+
+  it.effect("bounds repeated incomplete recovery brace attributes", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+      );
+      for (const count of [1000, 8000]) {
+        const root = tempRepo(`round7-recovery-braces-${count}`);
+        writeConfig(root, config);
+        writeFile(
+          root,
+          "src/App.tsx",
+          "const s = \`oops\n" + "<a b={".repeat(count),
+        );
+        const start = Date.now();
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, String(count)).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], String(count)).toBe(1);
+        expect(result.metrics["ui.source_files"], String(count)).toBe(1);
+        expect(result.metrics["ui.primitive_files"], String(count)).toBe(0);
+        expect(result.metrics["ui.raw_controls"], String(count)).toBe(0);
+        expect(Date.now() - start, String(count)).toBeLessThan(1000);
+      }
+    }),
+  );
+
+  it.effect("parses Vue local types once without duplicate prop counts", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+      );
+      const smallRoot = tempRepo("round7-vue-duplicate-props");
+      writeConfig(smallRoot, config);
+      writeFile(
+        smallRoot,
+        "src/components/Big.vue",
+        [
+          "<script setup lang=\"ts\">",
+          "type P = { prop0: boolean; prop1: boolean; prop2: boolean; prop3: boolean; prop4: boolean }",
+          "defineProps<P>();",
+          "defineProps<P>();",
+          "defineProps<P>();",
+          "</script>",
+          "<template><div /></template>",
+        ].join("\n"),
+      );
+      const small = yield* live(
+        auditUi({ root: smallRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(small.outcome).not.toBe("blocked");
+      expect(small.metrics["ui.files_scanned"]).toBe(1);
+      expect(small.metrics["ui.source_files"]).toBe(1);
+      expect(small.metrics["ui.primitive_files"]).toBe(1);
+      expect(small.metrics["ui.primitive_boolean_props"]).toBe(5);
+      expect(small.metrics["ui.primitive_override_props"]).toBe(0);
+      expect(small.metrics["ui.primitive_class_escape_hatches"]).toBe(0);
+
+      const scalingRoot = tempRepo("round7-vue-scaling-props");
+      writeConfig(scalingRoot, config);
+      const fields = Array.from(
+        { length: 1000 },
+        (_, index) => `prop${index}: boolean`,
+      ).join("; ");
+      const references = Array.from(
+        { length: 4000 },
+        () => "defineProps<P>();",
+      ).join("\n");
+      writeFile(
+        scalingRoot,
+        "src/components/Big.vue",
+        [
+          "<script setup lang=\"ts\">",
+          `type P = { ${fields} }`,
+          references,
+          "</script>",
+          "<template><div /></template>",
+        ].join("\n"),
+      );
+      const start = Date.now();
+      const scaling = yield* live(
+        auditUi({ root: scalingRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(scaling.outcome).not.toBe("blocked");
+      expect(scaling.metrics["ui.files_scanned"]).toBe(1);
+      expect(scaling.metrics["ui.source_files"]).toBe(1);
+      expect(scaling.metrics["ui.primitive_files"]).toBe(1);
+      expect(scaling.metrics["ui.primitive_boolean_props"]).toBe(1000);
+      expect(Date.now() - start).toBeLessThan(1000);
+    }),
+  );
+});
+
 describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
   it.effect("handles CLI help, malformed args, blocked, partial, and sorted JSON output", () =>
     Effect.gen(function* () {
@@ -3545,11 +3761,21 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "utf8",
       );
       const review2Frontmatter = review2Spec.split("---")[1] ?? "";
-      expect(review2Frontmatter).toContain("status: active");
+      expect(review2Frontmatter).toContain("status: superseded");
       expect(review2Frontmatter).toContain(
         "Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
       );
       expect(review2Frontmatter).not.toContain("supersedes:");
+      const review3Spec = readFileSync(
+        join(process.cwd(), "docs/specs/2026-12-31-audit-ui-scanner-review-3.md"),
+        "utf8",
+      );
+      const review3Frontmatter = review3Spec.split("---")[1] ?? "";
+      expect(review3Frontmatter).toContain("status: active");
+      expect(review3Frontmatter).toContain(
+        "Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
+      );
+      expect(review3Frontmatter).not.toContain("supersedes:");
       const oldPlan = readFileSync(
         join(process.cwd(), "docs/plans/2026-12-31-audit-ui-scanner.md"),
         "utf8",
