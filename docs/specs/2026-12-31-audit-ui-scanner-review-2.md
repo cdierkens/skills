@@ -1,6 +1,6 @@
 ---
 title: Bounded scanner review round 6 fixes for audit-ui
-status: draft
+status: active
 date: 2026-12-31
 Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md
 ---
@@ -18,6 +18,7 @@ Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md
 - Review report: `docs/reports/review-change-ticket-72-audit-ui-round-6.report.json` (`fail` / `revise`, confidence 94, accepted findings R6-1 through R6-11)
 - Prior implementation report: `docs/reports/implement-ticket-72-audit-ui-scanner-review-1.report.json` (`pass` / `proceed`, code head `87fef1a1941f7bc42486653477727b9c266539d3`)
 - Human decisions: 2027-01-01 write simplification removes `.locks` and concurrent write safety and drops R5-2, R5-9, and R5-18; the round 4 fix-cap exception remains active. Round 6 is not a cap escalation and needs no plan change. Human approval for this review-fix revision is recorded in ticket #72 ("Scanner review-2 review-fix approval", 2027-01-01): after a fresh spec challenge passes with confidence at or above 80, no findings, and no missing audits, record the gate, activate this revision, mark review-1 superseded, and implement tests-first.
+- Continuation authorization: after spec challenge rounds 1 through 3 ended at `challenge-round-cap` with only the mechanical Test 9 expected-value finding F1 remaining, the human authorized one additional fresh spec challenge round 4 on 2027-01-01 after correcting Test 9. The authorization is recorded in ticket #72 ("Scanner review-2 fourth spec check authorization", 2027-01-01). Test 9 now expects the superseded scanner spec frontmatter to contain `Supersedes: docs/specs/2026-12-31-audit-ui.md`, leaving the superseded scanner spec unchanged. A passing round 4 at confidence at or above 80 with no findings and no missing audits still requires the recorded human approval before activation and implementation; a failing or blocked round 4 stops for human decision.
 - Glossary and ADRs: `docs/adr/0026-ui-health-audit.md`; no new glossary term.
 
 ## Change summary
@@ -127,7 +128,7 @@ Update the existing malformed bounded scan test, sequential write test, explicit
 
 8. **Dead `parenPairs` removal (R6-11).** Extend the existing `removes the dead tokens field` source assertion test to read `src/skill-scripts/sdlc/audit-ui/audit-ui.ts` and `skills/sdlc/audit-ui/scripts/audit-ui.mjs`, and assert neither file contains `parenPairs` or `parenStack`. Fails before implementation because both source and current bundle contain `parenPairs`; run `pnpm dev build` after editing source and before running targeted tests so the committed bundle is regenerated and the bundle assertions pass.
 
-9. **Spec metadata and status regression guard (R6-11 spec update and supersession).** Update the docs/scenario test frontmatter assertions to read `docs/specs/2026-12-31-audit-ui-scanner-review-1.md` and `docs/specs/2026-12-31-audit-ui-scanner-review-2.md`: assert review-1 frontmatter contains `status: superseded`, review-2 frontmatter contains `status: active` and scalar `Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md`, scanner spec frontmatter still contains `status: superseded` with scalar `Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md`, and the old and new plan frontmatter statuses stay `superseded` and `active`. This is a documentation regression guard: the write-spec revision pass updates review-1 and review-2 metadata only after the fresh spec challenge passes and the recorded human approval in ticket #72 is confirmed, before implementation starts, so the updated assertion passes at the start of implementation and reruns in `pnpm check`.
+9. **Spec metadata and status regression guard (R6-11 spec update and supersession).** Update the docs/scenario test frontmatter assertions to read `docs/specs/2026-12-31-audit-ui-scanner-review-1.md` and `docs/specs/2026-12-31-audit-ui-scanner-review-2.md`: assert review-1 frontmatter contains `status: superseded`, review-2 frontmatter contains `status: active` and scalar `Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md`, scanner spec frontmatter still contains `status: superseded` with scalar `Supersedes: docs/specs/2026-12-31-audit-ui.md` and no lowercase `supersedes:` key, and the old and new plan frontmatter statuses stay `superseded` and `active`. This is a documentation regression guard: the write-spec revision pass updates review-1 and review-2 metadata only after the fresh spec challenge passes and the recorded human approval in ticket #72 is confirmed, before implementation starts, so the updated assertion passes at the start of implementation and reruns in `pnpm check`.
 
 ## Verification commands
 
