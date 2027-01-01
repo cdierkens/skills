@@ -1,6 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { Effect, Fiber, FileSystem, PlatformError, Schema } from "effect";
+import { Effect, FileSystem, PlatformError, Schema } from "effect";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -13,11 +13,10 @@ import {
   rmSync,
   symlinkSync,
   unlinkSync,
-  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 import { ScenarioFileSchema } from "../../../core/contracts/evals";
 import { ReportSchema } from "../../../core/contracts/report";
@@ -139,6 +138,14 @@ function writeFile(root: string, relativePath: string, content: string): void {
 describe("audit-ui CLI args and config", () => {
   it.effect("parses valid args and rejects invalid args", () =>
     Effect.gen(function* () {
+      expect(yield* parseAuditUiArgs([])).toEqual({
+        config: undefined,
+        help: false,
+        root: undefined,
+        write: false,
+      });
+      const rootEquals = yield* parseAuditUiArgs(["--root=/tmp/repo"]);
+      expect(rootEquals.root).toBe("/tmp/repo");
       const parsed = yield* parseAuditUiArgs([
         "--root",
         "/tmp/repo",
@@ -156,8 +163,11 @@ describe("audit-ui CLI args and config", () => {
       for (const bad of [
         ["--root"],
         ["--root", ""],
+        ["--root="],
         ["--root", "a", "--root", "b"],
         ["--config"],
+        ["--config", ""],
+        ["--config="],
         ["--config", "a", "--config", "b"],
         ["--wat"],
       ]) {
@@ -188,22 +198,76 @@ describe("audit-ui CLI args and config", () => {
   it.effect("rejects invalid whole configs and validates module grammar", () =>
     Effect.gen(function* () {
       const invalid = [
-        "no frontmatter",
-        configFrontmatter("schemaVersion: 2"),
-        configFrontmatter("schemaVersion: 1\nextra: true"),
-        configFrontmatter("schemaVersion: 1\nsources: nope"),
-        configFrontmatter("schemaVersion: 1\nguardrails:\n  - other"),
-        configFrontmatter("schemaVersion: 1\nsources:\n  - '/abs'"),
-        configFrontmatter("schemaVersion: 1\nsources:\n  - '../x'"),
-        configFrontmatter("schemaVersion: 1\nsources:\n  - 'a\\\\b'"),
-        configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - '/abs'"),
-        configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - '../x'"),
-        configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - './../x'"),
-        configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - 'bad value'"),
+        { expected: "missing YAML frontmatter block delimited by ---", raw: "no frontmatter" },
+        {
+          expected: "invalid config YAML: malformed frontmatter",
+          raw: configFrontmatter("schemaVersion: 1\nsources: ["),
+        },
+        {
+          expected: "config frontmatter must be a mapping",
+          raw: configFrontmatter("- a"),
+        },
+        {
+          expected: "schemaVersion must be 1",
+          raw: configFrontmatter("schemaVersion: 2"),
+        },
+        {
+          expected: "unknown config key",
+          raw: configFrontmatter("schemaVersion: 1\nextra: true"),
+        },
+        {
+          expected: "unknown config key",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  extra: []"),
+        },
+        {
+          expected: "sources must be a string array",
+          raw: configFrontmatter("schemaVersion: 1\nsources: nope"),
+        },
+        {
+          expected: "sources contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nsources:\n  - ''"),
+        },
+        {
+          expected: "states contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nstates:\n  - '   '"),
+        },
+        {
+          expected: "guardrails contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nguardrails:\n  - other"),
+        },
+        {
+          expected: "primitives must be an object",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives: nope"),
+        },
+        {
+          expected: "primitives.imports contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - '/abs'"),
+        },
+        {
+          expected: "primitives.imports contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - '../x'"),
+        },
+        {
+          expected: "primitives.imports contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - './../x'"),
+        },
+        {
+          expected: "primitives.imports contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - 'bad value'"),
+        },
+        {
+          expected: "primitives.imports contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - \"bad\u0000x\""),
+        },
+        {
+          expected: "primitives.imports contains an invalid entry",
+          raw: configFrontmatter("schemaVersion: 1\nprimitives:\n  imports:\n    - 'a\\\\b'"),
+        },
       ];
-      for (const raw of invalid) {
-        const error = yield* Effect.flip(parseUiAuditConfig(raw));
+      for (const item of invalid) {
+        const error = yield* Effect.flip(parseUiAuditConfig(item.raw));
         expect(error).toBeInstanceOf(CliError);
+        expect(error.message).toBe(item.expected);
       }
       for (const spec of ["./shared", "~/components", "@scope/ui", "pkg/subpath"]) {
         const config = yield* parseUiAuditConfig(
@@ -213,7 +277,7 @@ describe("audit-ui CLI args and config", () => {
         );
         expect(config.primitives.imports).toEqual([spec]);
       }
-      for (const spec of ["/abs", "../x", "./../x", ".", "..", "a b"]) {
+      for (const spec of ["/abs", "../x", "./../x", ".", "..", "a b", "a\\\\b"]) {
         const error = yield* Effect.flip(
           parseUiAuditConfig(
             configFrontmatter(
@@ -222,6 +286,18 @@ describe("audit-ui CLI args and config", () => {
           ),
         );
         expect(error).toBeInstanceOf(CliError);
+        expect(error.message).toBe("primitives.imports contains an invalid entry");
+      }
+      for (const spec of ["/abs", "../x", "./../x", "a\\\\b"]) {
+        const error = yield* Effect.flip(
+          parseUiAuditConfig(
+            configFrontmatter(
+              `schemaVersion: 1\nsources:\n  - '${spec}'`,
+            ),
+          ),
+        );
+        expect(error).toBeInstanceOf(CliError);
+        expect(error.message).toBe("sources contains an invalid entry");
       }
     }),
   );
@@ -235,19 +311,38 @@ describe("audit-ui CLI args and config", () => {
       );
       expect(missing.outcome).toBe("partial");
       expect(missing.recommendation).toBe("revise");
-      expect(findCheck(missing, "config")).toMatchObject({
-        evidence: "missing docs/agents/ui-audit.md. Add docs/agents/ui-audit.md to enable primitive, story, and override checks.",
-        status: "not_run",
-      });
-      expect(findCheck(missing, "primitives")?.evidence).toContain(
-        "primitives.paths missing: missing config file.",
-      );
-      expect(findCheck(missing, "primitive-imports")?.evidence).toContain(
-        "primitives.imports missing: missing config file.",
-      );
-      expect(findCheck(missing, "inventory")?.status).toBe("pass");
-      expect(findCheck(missing, "tokens")?.status).toBe("pass");
-      expect(findCheck(missing, "guardrails")?.status).toBe("pass");
+      const missingPathsEvidence =
+        "primitives.paths missing: missing config file. Add or fix docs/agents/ui-audit.md.";
+      const missingImportsEvidence =
+        "primitives.imports missing: missing config file. Add or fix docs/agents/ui-audit.md.";
+      expect(missing.checks).toEqual([
+        {
+          evidence: "files=1; sources=1; primitives=0; stories=0",
+          id: "inventory",
+          status: "pass",
+        },
+        {
+          evidence:
+            "missing docs/agents/ui-audit.md. Add docs/agents/ui-audit.md to enable primitive, story, and override checks.",
+          id: "config",
+          status: "not_run",
+        },
+        { evidence: missingPathsEvidence, id: "primitives", status: "not_run" },
+        { evidence: missingImportsEvidence, id: "primitive-imports", status: "not_run" },
+        { evidence: missingPathsEvidence, id: "stories", status: "not_run" },
+        {
+          evidence: "raw colors=0; arbitrary=0; inline=0",
+          id: "tokens",
+          status: "pass",
+        },
+        { evidence: missingPathsEvidence, id: "overrides", status: "not_run" },
+        {
+          evidence: "type assertions=0; try blocks=0",
+          id: "guardrails",
+          status: "pass",
+        },
+        { evidence: "files read safely", id: "evidence", status: "pass" },
+      ]);
       expect(missing.metrics["ui.raw_controls"]).toBe(0);
       expect(missing.humanReview).toEqual({
         reasons: ["config-missing", "partial-scan"],
@@ -257,12 +352,54 @@ describe("audit-ui CLI args and config", () => {
 
       const invalidRoot = tempRepo("invalid-config");
       writeConfig(invalidRoot, "not yaml frontmatter");
+      writeFile(invalidRoot, "src/App.tsx", "export const App = () => <div />;\n");
       const invalid = yield* live(
         auditUi({ root: invalidRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(invalid.outcome).toBe("partial");
-      expect(findCheck(invalid, "config")?.status).toBe("fail");
-      expect(hasRule(invalid, "ui/config")).toBe(true);
+      expect(invalid.recommendation).toBe("revise");
+      const invalidPathsEvidence =
+        "primitives.paths missing: invalid config file. Add or fix docs/agents/ui-audit.md.";
+      const invalidImportsEvidence =
+        "primitives.imports missing: invalid config file. Add or fix docs/agents/ui-audit.md.";
+      expect(invalid.checks).toEqual([
+        {
+          evidence: "files=1; sources=1; primitives=0; stories=0",
+          id: "inventory",
+          status: "pass",
+        },
+        {
+          evidence: "invalid config: missing YAML frontmatter block delimited by ---",
+          id: "config",
+          status: "fail",
+        },
+        { evidence: invalidPathsEvidence, id: "primitives", status: "not_run" },
+        { evidence: invalidImportsEvidence, id: "primitive-imports", status: "not_run" },
+        { evidence: invalidPathsEvidence, id: "stories", status: "not_run" },
+        {
+          evidence: "raw colors=0; arbitrary=0; inline=0",
+          id: "tokens",
+          status: "pass",
+        },
+        { evidence: invalidPathsEvidence, id: "overrides", status: "not_run" },
+        {
+          evidence: "type assertions=0; try blocks=0",
+          id: "guardrails",
+          status: "pass",
+        },
+        { evidence: "files read safely", id: "evidence", status: "pass" },
+      ]);
+      expect(invalid.findings).toEqual([
+        {
+          evidence:
+            "config=docs/agents/ui-audit.md; error=missing YAML frontmatter block delimited by ---",
+          id: "F1",
+          location: "docs/agents/ui-audit.md",
+          severity: "medium",
+          summary:
+            "ui/config: Invalid config at docs/agents/ui-audit.md: missing YAML frontmatter block delimited by ---. Fix docs/agents/ui-audit.md and rerun.",
+        },
+      ]);
       expect(invalid.humanReview.reasons).toEqual(["config-error", "partial-scan"]);
 
       const directoryRoot = tempRepo("directory-config");
@@ -272,10 +409,25 @@ describe("audit-ui CLI args and config", () => {
         auditUi({ root: directoryRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(directory.outcome).toBe("partial");
-      expect(findCheck(directory, "config")?.status).toBe("fail");
-      expect(findCheck(directory, "config")?.evidence).toContain(
-        "config path is not a regular file",
-      );
+      expect(findCheck(directory, "config")).toEqual({
+        evidence: "invalid config: config path is not a regular file",
+        id: "config",
+        status: "fail",
+      });
+      expect(directory.findings).toEqual([
+        {
+          evidence:
+            "config=docs/agents/ui-audit.md; error=config path is not a regular file",
+          id: "F1",
+          location: "docs/agents/ui-audit.md",
+          severity: "medium",
+          summary:
+            "ui/config: Invalid config at docs/agents/ui-audit.md: config path is not a regular file. Fix docs/agents/ui-audit.md and rerun.",
+        },
+      ]);
+      expect(findCheck(directory, "tokens")?.status).toBe("pass");
+      expect(findCheck(directory, "guardrails")?.status).toBe("pass");
+      expect(directory.humanReview.reasons).toEqual(["config-error", "partial-scan"]);
     }),
   );
 
@@ -303,7 +455,7 @@ describe("audit-ui CLI args and config", () => {
         );
         expect(result.outcome).toBe("blocked");
         expect(result.recommendation).toBe("escalate");
-        expect(result.blockedReason).toBe(item.reason ?? "config-path-unsafe");
+        expect(result.blockedReason).toBe(item.reason);
         expect(findCheck(result, "config")?.status).toBe("not_run");
         expect(findCheck(result, "inventory")).toEqual({
           evidence: `blocked scan: ${item.reason}`,
@@ -322,12 +474,23 @@ describe("audit-ui CLI args and config", () => {
         expect(result.reportPath).toBeDefined();
         expect(existsSync(join(root, result.auditPath ?? ""))).toBe(true);
         expect(existsSync(join(root, result.reportPath ?? ""))).toBe(true);
+        const audit = readFileSync(join(root, result.auditPath ?? ""), "utf8");
+        expect(audit).toContain("status: draft");
+        expect(audit).toContain(`Config: ${item.path} (status: not_run)`);
+        expect(audit).toContain(`Remediation: ${findCheck(result, "config")?.evidence ?? ""}`);
+        const report = yield* readJsonReport(join(root, result.reportPath ?? ""));
+        expect(report.outcome).toBe("blocked");
+        expect(report.humanReview.reasons).toEqual(["blocked-scan", "config-error"]);
       }
 
+      const contentRoot = tempRepo("explicit-content");
+      writeConfig(contentRoot);
+      writeFile(contentRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      writeFile(contentRoot, "bad-config.md", "not yaml");
       const content = yield* live(
         auditUi({
           configPath: "bad-config.md",
-          root,
+          root: contentRoot,
           skillVersion: "sha256:test",
           today: "2026-12-31",
           write: false,
@@ -337,16 +500,68 @@ describe("audit-ui CLI args and config", () => {
       expect(content.blockedReason).toBe("config-content-invalid");
       expect(content.auditPath).toBeUndefined();
       expect(content.reportPath).toBeUndefined();
-      expect(findCheck(content, "config")?.status).toBe("fail");
-      const configFinding = content.findings[0];
-      expect(configFinding?.summary).toBe(
-        "ui/config: Invalid config at bad-config.md: missing YAML frontmatter block delimited by ---. Fix bad-config.md and rerun.",
-      );
-      expect(configFinding?.location).toBe("bad-config.md");
+      expect(content.subject).toBe("docs/audits/2026-12-31-ui-explicit-content.md");
+      expect(existsSync(join(contentRoot, "docs/audits"))).toBe(false);
+      expect(existsSync(join(contentRoot, "docs/reports"))).toBe(false);
+      expect(findCheck(content, "config")).toEqual({
+        evidence: "invalid config: missing YAML frontmatter block delimited by ---",
+        id: "config",
+        status: "fail",
+      });
+      expect(content.findings).toEqual([
+        {
+          evidence:
+            "config=bad-config.md; error=missing YAML frontmatter block delimited by ---",
+          id: "F1",
+          location: "bad-config.md",
+          severity: "medium",
+          summary:
+            "ui/config: Invalid config at bad-config.md: missing YAML frontmatter block delimited by ---. Fix bad-config.md and rerun.",
+        },
+      ]);
       expect(findCheck(content, "inventory")?.evidence).toBe(
         "blocked scan: config-content-invalid",
       );
       expect(content.humanReview.reasons).toEqual(["blocked-scan", "config-error"]);
+
+      const contentWriteRoot = tempRepo("explicit-content-write");
+      writeConfig(contentWriteRoot);
+      writeFile(contentWriteRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      writeFile(contentWriteRoot, "bad-config.md", "not yaml");
+      const contentWrite = yield* live(
+        auditUi({
+          configPath: "bad-config.md",
+          root: contentWriteRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(contentWrite.outcome).toBe("blocked");
+      expect(contentWrite.blockedReason).toBe("config-content-invalid");
+      expect(contentWrite.auditPath).toBe(
+        "docs/audits/2026-12-31-ui-explicit-content-write.md",
+      );
+      expect(contentWrite.reportPath).toBe(
+        "docs/reports/audit-ui-2026-12-31-ui-explicit-content-write.report.json",
+      );
+      const contentWriteReport = yield* readJsonReport(
+        join(contentWriteRoot, contentWrite.reportPath ?? ""),
+      );
+      expect(contentWriteReport.outcome).toBe("blocked");
+      expect(contentWriteReport.humanReview.reasons).toEqual([
+        "blocked-scan",
+        "config-error",
+      ]);
+      const contentWriteAudit = readFileSync(
+        join(contentWriteRoot, contentWrite.auditPath ?? ""),
+        "utf8",
+      );
+      expect(contentWriteAudit).toContain("status: draft");
+      expect(contentWriteAudit).toContain("Config: bad-config.md (status: fail)");
+      expect(contentWriteAudit).toContain(
+        "Remediation: invalid config: missing YAML frontmatter block delimited by ---",
+      );
 
       const symlinkRoot = tempRepo("config-symlink");
       writeConfig(symlinkRoot);
@@ -788,14 +1003,49 @@ describe("audit-ui scan metrics and findings", () => {
         auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(result.outcome).toBe("blocked");
+      expect(result.recommendation).toBe("escalate");
       expect(result.blockedReason).toBe("root-missing-or-unreadable");
+      expect(result.subject).toBe("docs/audits/2026-12-31-ui-does-not-exist.md");
       expect(result.checks).toHaveLength(9);
-      expect(result.checks.every((check) => check.status === "not_run")).toBe(true);
+      expect(
+        result.checks.every(
+          (check) =>
+            check.status === "not_run" &&
+            check.evidence === "blocked scan: root-missing-or-unreadable",
+        ),
+      ).toBe(true);
       expect(result.findings).toEqual([]);
       expect(result.metrics["ui.files_scanned"]).toBe(0);
       expect(result.humanReview).toEqual({ reasons: ["blocked-scan"], required: true });
-      expect(result.uncertainty.level).toBe("high");
+      expect(result.uncertainty).toEqual({
+        basis:
+          "Static scan blocked: root-missing-or-unreadable; static heuristics may miss or misclassify syntax.",
+        calibration: "uncalibrated",
+        level: "high",
+      });
       yield* decodeReport(result);
+
+      const parent = tempRepo("file-root-parent");
+      const fileRoot = join(parent, "file-root");
+      writeFileSync(fileRoot, "not a directory", "utf8");
+      const fileResult = yield* live(
+        auditUi({ root: fileRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(fileResult.outcome).toBe("blocked");
+      expect(fileResult.blockedReason).toBe("root-missing-or-unreadable");
+      expect(fileResult.subject).toBe("docs/audits/2026-12-31-ui-file-root.md");
+      expect(
+        fileResult.checks.every(
+          (check) =>
+            check.status === "not_run" &&
+            check.evidence === "blocked scan: root-missing-or-unreadable",
+        ),
+      ).toBe(true);
+      expect(fileResult.humanReview).toEqual({
+        reasons: ["blocked-scan"],
+        required: true,
+      });
+      yield* decodeReport(fileResult);
     }),
   );
 });
@@ -972,27 +1222,6 @@ describe("audit-ui review regressions", () => {
     }),
   );
 
-  it.live("reserves distinct artifact suffixes for concurrent writes", () =>
-    Effect.gen(function* () {
-      const root = tempRepo("concurrent");
-      writeConfig(root);
-      componentWithStory(root);
-      writeFile(root, "src/App.tsx", "import { Button } from '@app/ui';\nexport const App = () => <Button />;\n");
-      const results = yield* live(
-        Effect.all(
-          [
-            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
-            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31", write: true }),
-          ],
-          { concurrency: "unbounded" },
-        ),
-      );
-      const paths = results.map((item) => item.auditPath);
-      expect(new Set(paths).size).toBe(2);
-      expect(paths).toContain("docs/audits/2026-12-31-ui-concurrent.md");
-      expect(paths).toContain("docs/audits/2026-12-31-ui-concurrent-2.md");
-    }),
-  );
   it.effect("renders config path, status, and open questions for partial audits", () =>
     Effect.gen(function* () {
       const root = tempRepo("markdown-partial");
@@ -1024,11 +1253,6 @@ describe("audit-ui review regressions", () => {
   );
 
 });
-
-function agePath(fullPath: string, millisecondsAgo: number): void {
-  const date = new Date(Date.now() - millisecondsAgo);
-  utimesSync(fullPath, date, date);
-}
 
 function liveWithFileSystem<A, E>(
   wrap: (fs: FileSystem.FileSystem) => FileSystem.FileSystem,
@@ -1421,7 +1645,7 @@ describe("audit-ui bounded scanner regressions", () => {
   );
 });
 
-describe("audit-ui lock protocol and artifact failures", () => {
+describe("audit-ui write behavior and artifact failures", () => {
   const today = "2026-12-31";
 
   function createWritableRepo(name: string): string {
@@ -1436,182 +1660,132 @@ describe("audit-ui lock protocol and artifact failures", () => {
     return root;
   }
 
-  function auditLockPath(root: string, slug: string): string {
-    return join(root, `docs/audits/.locks/${today}-ui-${slug}.md.lock`);
-  }
-
-  function reportLockPath(root: string, slug: string): string {
-    return join(root, `docs/reports/.locks/audit-ui-${today}-ui-${slug}.report.json.lock`);
-  }
-
-  it.effect("removes stale valid and malformed locks before acquiring", () =>
+  it.effect("removes lock protocol and keeps sequential atomic writes", () =>
     Effect.gen(function* () {
-      const validRoot = createWritableRepo("lock-stale-valid");
-      writeFile(
-        validRoot,
-        `docs/audits/.locks/${today}-ui-lock-stale-valid.md.lock`,
-        JSON.stringify({ createdUtc: new Date().toISOString(), pid: 123 }),
-      );
-      writeFile(
-        validRoot,
-        `docs/reports/.locks/audit-ui-${today}-ui-lock-stale-valid.report.json.lock`,
-        JSON.stringify({ createdUtc: new Date().toISOString(), pid: 123 }),
-      );
-      agePath(auditLockPath(validRoot, "lock-stale-valid"), 2 * 60 * 60 * 1000);
-      agePath(reportLockPath(validRoot, "lock-stale-valid"), 2 * 60 * 60 * 1000);
-      const validResult = yield* live(
-        auditUi({ root: validRoot, skillVersion: "sha256:test", today, write: true }),
-      );
-      expect(validResult.outcome).toBe("pass");
-      expect(validResult.auditPath).toBe(`docs/audits/${today}-ui-lock-stale-valid.md`);
-      expect(existsSync(auditLockPath(validRoot, "lock-stale-valid"))).toBe(false);
-      expect(existsSync(reportLockPath(validRoot, "lock-stale-valid"))).toBe(false);
-      expect(readdirSync(join(validRoot, "docs/audits/.locks"))).toEqual([]);
-      expect(readdirSync(join(validRoot, "docs/reports/.locks"))).toEqual([]);
-
-      const malformedRoot = createWritableRepo("lock-stale-malformed");
-      writeFile(
-        malformedRoot,
-        `docs/audits/.locks/${today}-ui-lock-stale-malformed.md.lock`,
-        "",
-      );
-      writeFile(
-        malformedRoot,
-        `docs/reports/.locks/audit-ui-${today}-ui-lock-stale-malformed.report.json.lock`,
-        '{"pid":',
-      );
-      agePath(auditLockPath(malformedRoot, "lock-stale-malformed"), 2 * 60 * 1000);
-      agePath(reportLockPath(malformedRoot, "lock-stale-malformed"), 2 * 60 * 1000);
-      const malformedResult = yield* live(
-        auditUi({ root: malformedRoot, skillVersion: "sha256:test", today, write: true }),
-      );
-      expect(malformedResult.outcome).toBe("pass");
-      expect(malformedResult.auditPath).toBe(`docs/audits/${today}-ui-lock-stale-malformed.md`);
-      expect(existsSync(auditLockPath(malformedRoot, "lock-stale-malformed"))).toBe(false);
-      expect(existsSync(reportLockPath(malformedRoot, "lock-stale-malformed"))).toBe(false);
-    }),
-  );
-
-  it.live("waits for live contention and acquires after retry", () =>
-    Effect.gen(function* () {
-      const root = createWritableRepo("lock-retry");
-      const lockPath = auditLockPath(root, "lock-retry");
-      writeFile(
-        root,
-        `docs/audits/.locks/${today}-ui-lock-retry.md.lock`,
-        JSON.stringify({ createdUtc: new Date().toISOString(), pid: 321 }),
-      );
-      const remover = yield* Effect.forkChild(
-        Effect.gen(function* () {
-          yield* Effect.sleep("250 millis");
-          yield* Effect.sync(() => {
-            rmSync(lockPath, { force: true });
-          });
-        }),
-      );
-      const start = Date.now();
-      const result = yield* live(
+      const root = createWritableRepo("sequential-writes");
+      const first = yield* live(
         auditUi({ root, skillVersion: "sha256:test", today, write: true }),
       );
-      yield* Fiber.join(remover);
-      expect(result.outcome).toBe("pass");
-      expect(Date.now() - start).toBeGreaterThanOrEqual(150);
-      expect(existsSync(lockPath)).toBe(false);
-    }),
-  );
-
-  it.effect("blocks lock symlinks, lock directory redirects, and releases locks on failure", () =>
-    Effect.gen(function* () {
-      const lockRoot = createWritableRepo("lock-symlink");
-      const outside = tempRepo("lock-outside");
-      mkdir(outside, "docs/audits/.locks");
-      mkdir(outside, "docs/reports/.locks");
-      const target = join(outside, "target.txt");
-      writeFileSync(target, "keep", "utf8");
-      mkdir(lockRoot, "docs/audits/.locks");
-      symlinkSync(target, auditLockPath(lockRoot, "lock-symlink"));
-      const blocked = yield* live(
-        auditUi({ root: lockRoot, skillVersion: "sha256:test", today, write: true }),
+      expect(first.outcome).toBe("pass");
+      expect(first.auditPath).toBe(`docs/audits/${today}-ui-sequential-writes.md`);
+      expect(first.reportPath).toBe(
+        `docs/reports/audit-ui-${today}-ui-sequential-writes.report.json`,
       );
-      expect(blocked.outcome).toBe("blocked");
-      expect(blocked.blockedReason).toBe("output-containment-failed");
-      expect(blocked.auditPath).toBeUndefined();
-      expect(blocked.reportPath).toBeUndefined();
-      expect(readFileSync(target, "utf8")).toBe("keep");
-
-      const reportLockRoot = createWritableRepo("lock-report-symlink");
-      mkdir(reportLockRoot, "docs/reports/.locks");
-      symlinkSync(target, reportLockPath(reportLockRoot, "lock-report-symlink"));
-      const reportBlocked = yield* live(
-        auditUi({ root: reportLockRoot, skillVersion: "sha256:test", today, write: true }),
+      expect(existsSync(join(root, first.auditPath ?? ""))).toBe(true);
+      expect(existsSync(join(root, first.reportPath ?? ""))).toBe(true);
+      const second = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today, write: true }),
       );
-      expect(reportBlocked.outcome).toBe("blocked");
-      expect(reportBlocked.blockedReason).toBe("output-containment-failed");
-      expect(existsSync(auditLockPath(reportLockRoot, "lock-report-symlink"))).toBe(false);
-      expect(existsSync(reportLockPath(reportLockRoot, "lock-report-symlink"))).toBe(true);
-
-      const dirRoot = createWritableRepo("lock-dir-symlink");
-      mkdir(dirRoot, "docs/audits");
-      const outsideLocks = tempRepo("outside-locks");
-      symlinkSync(outsideLocks, join(dirRoot, "docs/audits/.locks"));
-      const dirBlocked = yield* live(
-        auditUi({ root: dirRoot, skillVersion: "sha256:test", today, write: true }),
+      expect(second.outcome).toBe("pass");
+      expect(second.auditPath).toBe(`docs/audits/${today}-ui-sequential-writes-2.md`);
+      expect(second.reportPath).toBe(
+        `docs/reports/audit-ui-${today}-ui-sequential-writes-2.report.json`,
       );
-      expect(dirBlocked.outcome).toBe("blocked");
-      expect(dirBlocked.blockedReason).toBe("output-containment-failed");
-      expect(readdirSync(outsideLocks)).toEqual([]);
-    }),
-  );
+      expect(existsSync(join(root, second.auditPath ?? ""))).toBe(true);
+      expect(existsSync(join(root, second.reportPath ?? ""))).toBe(true);
+      expect(existsSync(join(root, "docs/audits/.locks"))).toBe(false);
+      expect(existsSync(join(root, "docs/reports/.locks"))).toBe(false);
 
-  it.effect("maps lock create and stale remove failures to artifact-write-failed", () =>
-    Effect.gen(function* () {
-      const root = createWritableRepo("lock-create-failure");
-      const denied = PlatformError.systemError({
-        _tag: "PermissionDenied",
-        description: "lock denied",
-        method: "open",
-        module: "FileSystem",
-        pathOrDescriptor: auditLockPath(root, "lock-create-failure"),
-      });
+      const fixtureRoot = createWritableRepo("ignored-locks");
+      writeFile(fixtureRoot, "docs/audits/.locks/stale.md.lock", "keep-audit");
+      writeFile(fixtureRoot, "docs/reports/.locks/stale.report.json.lock", "keep-report");
+      const ignored = yield* live(
+        auditUi({ root: fixtureRoot, skillVersion: "sha256:test", today, write: true }),
+      );
+      expect(ignored.outcome).toBe("pass");
+      expect(
+        readFileSync(join(fixtureRoot, "docs/audits/.locks/stale.md.lock"), "utf8"),
+      ).toBe("keep-audit");
+      expect(
+        readFileSync(
+          join(fixtureRoot, "docs/reports/.locks/stale.report.json.lock"),
+          "utf8",
+        ),
+      ).toBe("keep-report");
+      expect(readdirSync(join(fixtureRoot, "docs/audits/.locks"))).toEqual([
+        "stale.md.lock",
+      ]);
+      expect(readdirSync(join(fixtureRoot, "docs/reports/.locks"))).toEqual([
+        "stale.report.json.lock",
+      ]);
+
+      const failureRoot = createWritableRepo("temp-cleanup");
       const failed = yield* liveWithFileSystem(
         (fs) => ({
           ...fs,
-          open: (targetPath, options) =>
-            targetPath.endsWith(`docs/audits/.locks/${today}-ui-lock-create-failure.md.lock`)
-              ? Effect.fail(denied)
-              : fs.open(targetPath, options),
+          rename: (oldPath, newPath) =>
+            newPath.includes(".report.json")
+              ? Effect.fail(
+                  PlatformError.systemError({
+                    _tag: "PermissionDenied",
+                    description: "rename denied",
+                    method: "rename",
+                    module: "FileSystem",
+                    pathOrDescriptor: newPath,
+                  }),
+                )
+              : fs.rename(oldPath, newPath),
         }),
-        auditUi({ root, skillVersion: "sha256:test", today, write: true }),
+        auditUi({ root: failureRoot, skillVersion: "sha256:test", today, write: true }),
       );
       expect(failed.outcome).toBe("blocked");
       expect(failed.blockedReason).toBe("artifact-write-failed");
+      expect(existsSync(join(failureRoot, "docs/audits/.locks"))).toBe(false);
+      const tempFiles = readdirSync(join(failureRoot, "docs"), {
+        encoding: "utf8",
+        recursive: true,
+      }).filter((entry) => entry.endsWith(".tmp"));
+      expect(tempFiles).toEqual([]);
 
-      const staleRoot = createWritableRepo("lock-stale-remove-failure");
-      writeFile(
-        staleRoot,
-        `docs/audits/.locks/${today}-ui-lock-stale-remove-failure.md.lock`,
-        JSON.stringify({ createdUtc: new Date().toISOString(), pid: 1 }),
+      const source = readFileSync(
+        join(process.cwd(), "src/skill-scripts/sdlc/audit-ui/audit-ui.ts"),
+        "utf8",
       );
-      agePath(auditLockPath(staleRoot, "lock-stale-remove-failure"), 2 * 60 * 60 * 1000);
-      const removeDenied = PlatformError.systemError({
-        _tag: "PermissionDenied",
-        description: "remove denied",
-        method: "remove",
-        module: "FileSystem",
-        pathOrDescriptor: auditLockPath(staleRoot, "lock-stale-remove-failure"),
-      });
-      const staleFailed = yield* liveWithFileSystem(
-        (fs) => ({
-          ...fs,
-          remove: (targetPath, options) =>
-            targetPath.endsWith(`docs/audits/.locks/${today}-ui-lock-stale-remove-failure.md.lock`)
-              ? Effect.fail(removeDenied)
-              : fs.remove(targetPath, options),
-        }),
-        auditUi({ root: staleRoot, skillVersion: "sha256:test", today, write: true }),
+      for (const token of [
+        "acquireLock",
+        "releaseAll",
+        "readLockNoFollow",
+        "LockContent",
+        ".locks",
+        "lockStale",
+        "realDelay",
+      ]) {
+        expect(source).not.toContain(token);
+      }
+      const skill = readFileSync(
+        join(process.cwd(), "skills/sdlc/audit-ui/SKILL.md"),
+        "utf8",
       );
-      expect(staleFailed.outcome).toBe("blocked");
-      expect(staleFailed.blockedReason).toBe("artifact-write-failed");
+      const config = readFileSync(
+        join(process.cwd(), "skills/sdlc/audit-ui/references/config.md"),
+        "utf8",
+      );
+      const checklist = readFileSync(
+        join(process.cwd(), "skills/sdlc/audit-ui/references/checklist.md"),
+        "utf8",
+      );
+      expect(skill).toContain(
+        "Reject symlink redirects for output directories and selected artifact destinations even inside the repository.",
+      );
+      expect(skill).toContain(
+        "Sequential `--write` runs write each artifact through an exclusive no-follow temporary file and atomic rename, choose the next free numeric suffix for both paths, and never overwrite prior snapshots.",
+      );
+      expect(skill).toContain("No `.locks` directory or lock files are created or read.");
+      expect(skill).toContain(
+        "Concurrent `--write` runs are a non-goal in v1 and are not serialized, so callers must not run them against the same repository at once.",
+      );
+      for (const doc of [skill, config, checklist]) {
+        expect(doc).not.toContain("Lock recovery");
+        expect(doc).not.toContain("Live contention");
+        expect(doc).not.toContain("quarantine");
+        expect(doc).not.toContain("stale lock");
+        expect(doc).not.toContain("acquireLock");
+      }
+      expect(config).toContain("## Artifact writes");
+      expect(config).toContain("invalid config YAML: malformed frontmatter");
+      expect(config).toContain("artifact-write-failed");
+      expect(checklist).toContain("## Artifact writes");
+      expect(checklist).toContain("artifact-write-failed");
     }),
   );
 
@@ -1657,8 +1831,8 @@ describe("audit-ui lock protocol and artifact failures", () => {
         reasons: ["blocked-scan", "config-error"],
         required: true,
       });
-      expect(existsSync(auditLockPath(root, "report-write-failure"))).toBe(false);
-      expect(existsSync(reportLockPath(root, "report-write-failure"))).toBe(false);
+      expect(existsSync(join(root, "docs/audits/.locks"))).toBe(false);
+      expect(existsSync(join(root, "docs/reports/.locks"))).toBe(false);
     }),
   );
 });
@@ -1759,7 +1933,7 @@ describe("audit-ui artifact edge cases and CLI behavior", () => {
       expect(failed.blockedReason).toBe("artifact-write-failed");
       expect(failed.auditPath).toBeUndefined();
       expect(failed.reportPath).toBeUndefined();
-      expect(existsSync(auditLockPathFor(root))).toBe(false);
+      expect(existsSync(join(root, "docs/audits/.locks"))).toBe(false);
     }),
   );
 
@@ -1863,14 +2037,827 @@ describe("audit-ui artifact edge cases and CLI behavior", () => {
   );
 });
 
-function auditLockPathFor(root: string): string {
-  return join(root, "docs/audits/.locks/2026-12-31-ui-write-permission.md.lock");
-}
+describe("audit-ui review round 5 fixes", () => {
+  it.effect("completes malformed bounded scans in linear time", () =>
+    Effect.gen(function* () {
+      const tsxPathsConfig = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+      );
+      const vuePathsConfig = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+      );
+      const cases = [
+        {
+          config: configFrontmatter(
+            "schemaVersion: 1\nsources: ['src/**/*.ts']\nprimitives:\n  imports: ['@app/ui']",
+          ),
+          id: "unclosed-imports",
+          path: "src/Big.ts",
+          source: "import { a\n".repeat(12000),
+        },
+        {
+          config: tsxPathsConfig,
+          id: "unclosed-interface",
+          path: "src/components/Big.tsx",
+          source: "interface XProps\n".repeat(10000),
+        },
+        {
+          config: vuePathsConfig,
+          id: "malformed-define-props",
+          path: "src/components/Big.vue",
+          source: `<script setup lang="ts">\n${"defineProps<T\n".repeat(10000)}</script>\n`,
+        },
+        {
+          config: tsxPathsConfig,
+          id: "bodyless-type",
+          path: "src/components/Big.tsx",
+          source: "type PProps =\n".repeat(8000),
+        },
+        {
+          config: vuePathsConfig,
+          id: "vue-bodyless-type",
+          path: "src/components/Big.vue",
+          source: `<script setup lang="ts">\n${"type PProps =\n".repeat(8000)}</script>\n`,
+        },
+        {
+          config: tsxPathsConfig,
+          id: "nested-props",
+          path: "src/components/Big.tsx",
+          source: "const x = cond ? { props: {\n".repeat(8000),
+        },
+        {
+          config: tsxPathsConfig,
+          id: "destructured-type",
+          path: "src/components/Big.tsx",
+          source: "function f({}: {\n".repeat(8000),
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(`bounded-${item.id}`);
+        writeConfig(root, item.config);
+        writeFile(root, item.path, item.source);
+        const start = Date.now();
+        yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(Date.now() - start, item.id).toBeLessThan(1000);
+      }
+      const start = Date.now();
+      expect(matchesUiGlob("x", "{".repeat(400000))).toBe(false);
+      expect(Date.now() - start).toBeLessThan(1000);
+    }),
+  );
+
+  it.effect("redacts YAML parser errors", () =>
+    Effect.gen(function* () {
+      const defaultRoot = tempRepo("yaml-default-redaction");
+      writeConfig(
+        defaultRoot,
+        configFrontmatter("schemaVersion: 1\nstates: [*sk-live-ALIAS-SECRET]"),
+      );
+      writeFile(defaultRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      const defaultResult = yield* live(
+        auditUi({
+          root: defaultRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(defaultResult.outcome).toBe("partial");
+      expect(findCheck(defaultResult, "config")).toEqual({
+        evidence: "invalid config: invalid config YAML: malformed frontmatter",
+        id: "config",
+        status: "fail",
+      });
+      expect(defaultResult.findings).toEqual([
+        {
+          evidence:
+            "config=docs/agents/ui-audit.md; error=invalid config YAML: malformed frontmatter",
+          id: "F1",
+          location: "docs/agents/ui-audit.md",
+          severity: "medium",
+          summary:
+            "ui/config: Invalid config at docs/agents/ui-audit.md: invalid config YAML: malformed frontmatter. Fix docs/agents/ui-audit.md and rerun.",
+        },
+      ]);
+      const defaultAudit = readFileSync(
+        join(defaultRoot, defaultResult.auditPath ?? ""),
+        "utf8",
+      );
+      const defaultReport = readFileSync(
+        join(defaultRoot, defaultResult.reportPath ?? ""),
+        "utf8",
+      );
+      for (const text of [JSON.stringify(defaultResult), defaultAudit, defaultReport]) {
+        expect(text).not.toContain("sk-live-ALIAS-SECRET");
+      }
+
+      const explicitRoot = tempRepo("yaml-explicit-redaction");
+      writeConfig(explicitRoot);
+      writeFile(explicitRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      writeFile(
+        explicitRoot,
+        "bad-config.md",
+        configFrontmatter("schemaVersion: 1\nstates: [*sk-live-BLOCKED-SECRET]"),
+      );
+      const explicitResult = yield* live(
+        auditUi({
+          configPath: "bad-config.md",
+          root: explicitRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(explicitResult.outcome).toBe("blocked");
+      expect(explicitResult.blockedReason).toBe("config-content-invalid");
+      expect(findCheck(explicitResult, "config")).toEqual({
+        evidence: "invalid config: invalid config YAML: malformed frontmatter",
+        id: "config",
+        status: "fail",
+      });
+      expect(explicitResult.findings).toEqual([
+        {
+          evidence:
+            "config=bad-config.md; error=invalid config YAML: malformed frontmatter",
+          id: "F1",
+          location: "bad-config.md",
+          severity: "medium",
+          summary:
+            "ui/config: Invalid config at bad-config.md: invalid config YAML: malformed frontmatter. Fix bad-config.md and rerun.",
+        },
+      ]);
+      const explicitAudit = readFileSync(
+        join(explicitRoot, explicitResult.auditPath ?? ""),
+        "utf8",
+      );
+      const explicitReport = readFileSync(
+        join(explicitRoot, explicitResult.reportPath ?? ""),
+        "utf8",
+      );
+      for (const text of [
+        JSON.stringify(explicitResult),
+        explicitAudit,
+        explicitReport,
+      ]) {
+        expect(text).not.toContain("sk-live-BLOCKED-SECRET");
+      }
+    }),
+  );
+
+  it.effect("handles TSX generic arrows and keyword-adjacent JSX", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']\n  imports: ['@app/ui']",
+      );
+      const firstRoot = tempRepo("generic-arrow");
+      writeConfig(firstRoot, config);
+      writeFile(
+        firstRoot,
+        "src/App.tsx",
+        [
+          "const ident = <T extends unknown>(x: T) => x;",
+          "interface CProps { open?: boolean }",
+          "import { Button } from \"@app/ui\";",
+          "const cast = raw as Foo;",
+          "export const App = () => <button className=\"bg-[#fff]\">Go</button>;",
+        ].join("\n"),
+      );
+      writeFile(
+        firstRoot,
+        "src/components/C.tsx",
+        [
+          "const ident = <T extends unknown>(x: T) => x;",
+          "export interface CProps { open?: boolean }",
+        ].join("\n"),
+      );
+      const first = yield* live(
+        auditUi({ root: firstRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(first.metrics["ui.primitive_boolean_props"]).toBe(1);
+      expect(first.metrics["ui.primitive_imports"]).toBe(1);
+      expect(first.metrics["ui.type_assertions"]).toBe(1);
+      expect(first.metrics["ui.raw_controls"]).toBe(1);
+      expect(first.metrics["ui.raw_color_literals"]).toBe(1);
+      expect(first.metrics["ui.arbitrary_value_classes"]).toBe(1);
+
+      const cases = [
+        {
+          expected: { arbitrary: 1, colors: 1, controls: 1 },
+          id: "return-adjacent",
+          source:
+            "export const App = () => { return<button className=\"bg-[#fff]\">Go</button>; };",
+        },
+        {
+          expected: { arbitrary: 1, colors: 1, controls: 1 },
+          id: "button-parens",
+          source:
+            "export const App = () => <button className=\"bg-[#fff]\">(Go)</button>;",
+        },
+        {
+          expected: { arbitrary: 0, colors: 0, controls: 1 },
+          id: "button-arrow-text",
+          source: "export const App = () => <button>(Go) => x</button>;",
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(item.id);
+        writeConfig(root, config);
+        writeFile(root, "src/App.tsx", item.source);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.metrics["ui.raw_controls"], item.id).toBe(item.expected.controls);
+        expect(result.metrics["ui.raw_color_literals"], item.id).toBe(item.expected.colors);
+        expect(result.metrics["ui.arbitrary_value_classes"], item.id).toBe(
+          item.expected.arbitrary,
+        );
+      }
+    }),
+  );
+
+  it.effect("restricts prop declarations to declaration and parameter contexts", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("prop-contexts");
+      writeConfig(
+        root,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        root,
+        "src/components/Widget.tsx",
+        [
+          "const x = cond ? { a: 1 } : { className: 'x', showFooter: true };",
+          "const conf = { props: { className: 'x', headerProps: 1 } };",
+          "type Config = { props: { className?: string; showFooter?: boolean } };",
+          "const two = cond ? { className: 'x' } : { headerProps: 1 };",
+          "export function Widget({ disabled }: { disabled?: boolean }) { return <div />; }",
+          "export function Other(props: { showFooter?: boolean; className?: string }) { return <div />; }",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.primitive_boolean_props"]).toBe(2);
+      expect(result.metrics["ui.primitive_override_props"]).toBe(1);
+      expect(result.metrics["ui.primitive_class_escape_hatches"]).toBe(1);
+      const override = result.findings.find((finding) =>
+        finding.summary.startsWith("ui/override-prop: "),
+      );
+      const escape = result.findings.find((finding) =>
+        finding.summary.startsWith("ui/class-escape-hatch: "),
+      );
+      expect(override?.evidence).toContain("count=1");
+      expect(escape?.evidence).toContain("count=1");
+    }),
+  );
+
+  it.effect("lexes regex literals without masking later code", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("regex-literals");
+      writeConfig(
+        root,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        root,
+        "src/App.tsx",
+        [
+          "const cleaned = s.replace(/'/g, '');",
+          "const re = /'/; const x = y as Foo;",
+          "const commentLike = /a\\/*still-regex/;",
+          "const cls = /['\"]/; const w = a as Baz;",
+          "const z = a as Bar;",
+          "export const App = () => <button className=\"bg-[#fff]\">Go</button>;",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.type_assertions"]).toBe(3);
+      expect(result.metrics["ui.raw_controls"]).toBe(1);
+      expect(result.metrics["ui.raw_color_literals"]).toBe(1);
+      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(1);
+    }),
+  );
+
+  it.effect("counts only assertion as contexts", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("as-contexts");
+      writeConfig(
+        root,
+        configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.ts']"),
+      );
+      writeFile(
+        root,
+        "src/App.ts",
+        [
+          "interface Foo { as?: string }",
+          "type T = { as?: string };",
+          "const o = { as() { return 1; } };",
+          "const as = 1;",
+          "const shorthand = { as };",
+          "const x = as;",
+          "const y = value as Foo;",
+          "const z = other as Bar;",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.type_assertions"]).toBe(2);
+    }),
+  );
+
+  it.effect("keeps attributes after recovery brace expressions", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("recovery-attributes");
+      writeConfig(
+        root,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        root,
+        "src/App.tsx",
+        [
+          "const s = `oops",
+          "export const App = () => (<button onClick={() => console.log('} >')} className=\"bg-[#fff]\" style={{ color: '#000' }}>Go</button>);",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.raw_controls"]).toBe(1);
+      expect(result.metrics["ui.raw_color_literals"]).toBe(2);
+      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(1);
+      expect(result.metrics["ui.inline_styles"]).toBe(1);
+    }),
+  );
+
+  it.effect("scans a large style fixture within bounded time", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("large-style");
+      writeConfig(
+        root,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        root,
+        "src/App.tsx",
+        `${Array.from(
+          { length: 4000 },
+          (_, index) =>
+            `export const C${index} = () => <button className="bg-[#fff] text-[13px]">Go</button>;`,
+        ).join("\n")}\n`,
+      );
+      const start = Date.now();
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(Date.now() - start).toBeLessThan(2000);
+      expect(result.metrics["ui.raw_controls"]).toBe(4000);
+      expect(result.metrics["ui.raw_color_literals"]).toBe(4000);
+      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(8000);
+    }),
+  );
+
+  it.effect("redacts secrets in partial and blocked outputs", () =>
+    Effect.gen(function* () {
+      const partialRoot = tempRepo("partial-redaction");
+      writeFile(
+        partialRoot,
+        "src/App.tsx",
+        "const apiKey = 'sk-test-secret-value';\nexport const App = () => <button>{apiKey}</button>;\n",
+      );
+      const partial = yield* live(
+        auditUi({
+          root: partialRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(partial.outcome).toBe("partial");
+      const partialAudit = readFileSync(join(partialRoot, partial.auditPath ?? ""), "utf8");
+      const partialReport = readFileSync(
+        join(partialRoot, partial.reportPath ?? ""),
+        "utf8",
+      );
+      for (const text of [JSON.stringify(partial), partialAudit, partialReport]) {
+        expect(text).not.toContain("sk-test-secret-value");
+      }
+
+      const blockedRoot = tempRepo("blocked-redaction");
+      writeConfig(blockedRoot);
+      writeFile(blockedRoot, "src/App.tsx", "const apiKey = 'sk-test-secret-value';\n");
+      writeFile(
+        blockedRoot,
+        "bad-config.md",
+        configFrontmatter("schemaVersion: 1\nstates: [*sk-live-SECRET-TOKEN]"),
+      );
+      const blocked = yield* live(
+        auditUi({
+          configPath: "bad-config.md",
+          root: blockedRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(blocked.outcome).toBe("blocked");
+      const blockedAudit = readFileSync(join(blockedRoot, blocked.auditPath ?? ""), "utf8");
+      const blockedReport = readFileSync(
+        join(blockedRoot, blocked.reportPath ?? ""),
+        "utf8",
+      );
+      for (const text of [
+        JSON.stringify(blocked),
+        blockedAudit,
+        blockedReport,
+      ]) {
+        expect(text).not.toContain("sk-test-secret-value");
+        expect(text).not.toContain("sk-live-SECRET-TOKEN");
+      }
+    }),
+  );
+
+  it.effect("drops partial-scan from blocked results", () =>
+    Effect.gen(function* () {
+      const symlinkRoot = tempRepo("blocked-reason-symlink");
+      writeFile(symlinkRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      mkdir(symlinkRoot, "docs");
+      const outside = tempRepo("blocked-reason-outside");
+      symlinkSync(outside, join(symlinkRoot, "docs/audits"));
+      const symlinkResult = yield* live(
+        auditUi({
+          root: symlinkRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(symlinkResult.outcome).toBe("blocked");
+      expect(symlinkResult.blockedReason).toBe("output-containment-failed");
+      expect(symlinkResult.humanReview.reasons).toEqual([
+        "blocked-scan",
+        "config-missing",
+      ]);
+      expect(findCheck(symlinkResult, "config")?.status).toBe("not_run");
+      expect(symlinkResult.uncertainty.basis).toBe(
+        "Static scan blocked: output-containment-failed; static heuristics may miss or misclassify syntax.",
+      );
+      expect(readdirSync(outside)).toEqual([]);
+
+      const writeRoot = tempRepo("blocked-reason-write");
+      writeFile(writeRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      const writeResult = yield* liveWithFileSystem(
+        (fs) => ({
+          ...fs,
+          rename: (oldPath, newPath) =>
+            newPath.includes(".report.json")
+              ? Effect.fail(
+                  PlatformError.systemError({
+                    _tag: "PermissionDenied",
+                    description: "rename denied",
+                    method: "rename",
+                    module: "FileSystem",
+                    pathOrDescriptor: newPath,
+                  }),
+                )
+              : fs.rename(oldPath, newPath),
+        }),
+        auditUi({
+          root: writeRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      expect(writeResult.outcome).toBe("blocked");
+      expect(writeResult.blockedReason).toBe("artifact-write-failed");
+      expect(writeResult.humanReview.reasons).toEqual([
+        "blocked-scan",
+        "config-missing",
+      ]);
+      expect(writeResult.humanReview.reasons).not.toContain("partial-scan");
+      expect(writeResult.auditPath).toBeDefined();
+      expect(writeResult.reportPath).toBeUndefined();
+      expect(writeResult.uncertainty.basis).toBe(
+        "Static scan blocked: artifact-write-failed; static heuristics may miss or misclassify syntax.",
+      );
+    }),
+  );
+
+  it.effect("removes the dead tokens field", () =>
+    Effect.gen(function* () {
+      const source = readFileSync(
+        join(process.cwd(), "src/skill-scripts/sdlc/audit-ui/audit-ui.ts"),
+        "utf8",
+      );
+      expect(source).not.toContain("tokens: number");
+      expect(source).not.toContain("tokens: 0");
+    }),
+  );
+
+  it.effect("maps directory permission failures to artifact-write-failed", () =>
+    Effect.gen(function* () {
+      const docsRoot = tempRepo("docs-permission");
+      writeConfig(docsRoot);
+      writeFile(docsRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      chmodSync(join(docsRoot, "docs"), 0o555);
+      const docsResult = yield* live(
+        auditUi({
+          root: docsRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      chmodSync(join(docsRoot, "docs"), 0o755);
+      expect(docsResult.outcome).toBe("blocked");
+      expect(docsResult.blockedReason).toBe("artifact-write-failed");
+      expect(existsSync(join(docsRoot, "docs/audits"))).toBe(false);
+
+      const outputRoot = tempRepo("output-dir-permission");
+      writeConfig(outputRoot);
+      writeFile(outputRoot, "src/App.tsx", "export const App = () => <div />;\n");
+      mkdir(outputRoot, "docs/audits");
+      mkdir(outputRoot, "docs/reports");
+      chmodSync(join(outputRoot, "docs/audits"), 0o555);
+      chmodSync(join(outputRoot, "docs/reports"), 0o555);
+      const outputResult = yield* live(
+        auditUi({
+          root: outputRoot,
+          skillVersion: "sha256:test",
+          today: "2026-12-31",
+          write: true,
+        }),
+      );
+      chmodSync(join(outputRoot, "docs/audits"), 0o755);
+      chmodSync(join(outputRoot, "docs/reports"), 0o755);
+      expect(outputResult.outcome).toBe("blocked");
+      expect(outputResult.blockedReason).toBe("artifact-write-failed");
+      expect(existsSync(join(outputRoot, "docs/audits/.locks"))).toBe(false);
+      expect(existsSync(join(outputRoot, "docs/reports/.locks"))).toBe(false);
+      expect(readdirSync(join(outputRoot, "docs/audits"))).toEqual([]);
+      expect(readdirSync(join(outputRoot, "docs/reports"))).toEqual([]);
+    }),
+  );
+
+  it.effect("counts type-named value imports", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("type-named-imports");
+      writeConfig(
+        root,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.ts']\nprimitives:\n  imports: ['@app/ui']",
+        ),
+      );
+      writeFile(
+        root,
+        "src/App.ts",
+        [
+          "import type from \"@app/ui\";",
+          "import type, { Button } from \"@app/ui\";",
+          "import type { T } from \"@app/ui\";",
+          "import type * as NS from \"@app/ui\";",
+          "import type Foo from \"@app/ui\";",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.primitive_imports"]).toBe(3);
+      expect(result.metrics["ui.primitive_import_files"]).toBe(1);
+    }),
+  );
+
+  it.effect("handles side-effect and multiline imports", () =>
+    Effect.gen(function* () {
+      const root = tempRepo("side-effect-imports");
+      writeConfig(
+        root,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.ts']\nprimitives:\n  imports: ['@app/ui']",
+        ),
+      );
+      writeFile(
+        root,
+        "src/App.ts",
+        [
+          "import \"pkg\"",
+          "const x = raw as Foo;",
+          "import \"pkg2\";",
+          "const y = other as Bar;",
+          "import",
+          "  { keep as kept }",
+          "from '@app/ui';",
+        ].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.metrics["ui.type_assertions"]).toBe(2);
+      expect(result.metrics["ui.primitive_imports"]).toBe(1);
+    }),
+  );
+
+  it.effect("parses multiline quoted attributes in TSX and Vue", () =>
+    Effect.gen(function* () {
+      const tsxRoot = tempRepo("multiline-tsx");
+      writeConfig(
+        tsxRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        tsxRoot,
+        "src/App.tsx",
+        [
+          "export const App = () => (",
+          "  <button className=\"bg-[#fff]",
+          "text-[13px]\">Go</button>",
+          ");",
+        ].join("\n"),
+      );
+      const tsxResult = yield* live(
+        auditUi({ root: tsxRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(tsxResult.metrics["ui.raw_controls"]).toBe(1);
+      expect(tsxResult.metrics["ui.raw_color_literals"]).toBe(1);
+      expect(tsxResult.metrics["ui.arbitrary_value_classes"]).toBe(2);
+
+      const vueRoot = tempRepo("multiline-vue");
+      writeConfig(
+        vueRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/primitives/**/*.vue']",
+        ),
+      );
+      writeFile(
+        vueRoot,
+        "src/App.vue",
+        [
+          "<template>",
+          "  <button class=\"bg-[#fff]",
+          "text-[13px]\">Go</button>",
+          "</template>",
+        ].join("\n"),
+      );
+      const vueResult = yield* live(
+        auditUi({ root: vueRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(vueResult.metrics["ui.raw_controls"]).toBe(1);
+      expect(vueResult.metrics["ui.raw_color_literals"]).toBe(1);
+      expect(vueResult.metrics["ui.arbitrary_value_classes"]).toBe(2);
+    }),
+  );
+
+  it.effect("handles positive multiline constructs and template tag bounds", () =>
+    Effect.gen(function* () {
+      const importRoot = tempRepo("multiline-imports-positive");
+      writeConfig(
+        importRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.ts']\nprimitives:\n  imports: ['@app/ui']",
+        ),
+      );
+      writeFile(
+        importRoot,
+        "src/App.ts",
+        [
+          "import {",
+          "  first,",
+          "  second,",
+          "} from \"@app/ui\";",
+        ].join("\n"),
+      );
+      const importResult = yield* live(
+        auditUi({ root: importRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(importResult.metrics["ui.primitive_imports"]).toBe(2);
+      expect(importResult.metrics["ui.primitive_import_files"]).toBe(1);
+
+      const declRoot = tempRepo("multiline-declarations-positive");
+      writeConfig(
+        declRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+        ),
+      );
+      writeFile(
+        declRoot,
+        "src/components/Multi.tsx",
+        [
+          "export interface MultiProps {",
+          "  disabled?: boolean;",
+          "}",
+          "export type OtherProps = {",
+          "  showFooter?: boolean;",
+          "};",
+        ].join("\n"),
+      );
+      const declResult = yield* live(
+        auditUi({ root: declRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(declResult.metrics["ui.primitive_boolean_props"]).toBe(2);
+      expect(declResult.metrics["ui.primitive_override_props"]).toBe(1);
+
+      const vueRoot = tempRepo("multiline-define-props-positive");
+      writeConfig(
+        vueRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']",
+        ),
+      );
+      writeFile(
+        vueRoot,
+        "src/components/Panel.vue",
+        [
+          "<script setup lang=\"ts\">",
+          "interface Props {",
+          "  disabled?: boolean;",
+          "}",
+          "const props = withDefaults(defineProps<",
+          "  Props",
+          ">(), {});",
+          "const arrayProps = defineProps([",
+          "  \"className\",",
+          "]);",
+          "</script>",
+          "<template><div /></template>",
+        ].join("\n"),
+      );
+      const vuePropsResult = yield* live(
+        auditUi({ root: vueRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(vuePropsResult.metrics["ui.primitive_boolean_props"]).toBe(1);
+      expect(vuePropsResult.metrics["ui.primitive_class_escape_hatches"]).toBe(1);
+
+      const tagRoot = tempRepo("template-tag-bound");
+      writeConfig(
+        tagRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/primitives/**/*.vue']",
+        ),
+      );
+      writeFile(
+        tagRoot,
+        "src/Page.vue",
+        [
+          "<template>",
+          "<?bad",
+          "<button>Go</button>",
+          "</template>",
+        ].join("\n"),
+      );
+      const tagResult = yield* live(
+        auditUi({ root: tagRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(tagResult.metrics["ui.raw_controls"]).toBe(1);
+
+      const timingRoot = tempRepo("template-tag-timing");
+      writeConfig(
+        timingRoot,
+        configFrontmatter(
+          "schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/primitives/**/*.vue']",
+        ),
+      );
+      writeFile(
+        timingRoot,
+        "src/Page.vue",
+        [
+          "<template>",
+          "<?bad\n".repeat(8000) + "<button>Go</button>",
+          "</template>",
+        ].join("\n"),
+      );
+      const start = Date.now();
+      const timingResult = yield* live(
+        auditUi({ root: timingRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(Date.now() - start).toBeLessThan(1000);
+      expect(timingResult.metrics["ui.raw_controls"]).toBe(1);
+    }),
+  );
+});
 
 describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
   it.effect("handles CLI help, malformed args, blocked, partial, and sorted JSON output", () =>
     Effect.gen(function* () {
       const bundle = join(process.cwd(), "skills/sdlc/audit-ui/scripts/audit-ui.mjs");
+      const decodeStdout = (stdout: string) =>
+        Schema.decodeUnknownEffect(Schema.fromJsonString(ReportSchema))(stdout);
       const help = spawnSync(process.execPath, [bundle, "--help"], { encoding: "utf8" });
       expect(help.status).toBe(0);
       expect(help.stdout).toContain("Usage: node scripts/audit-ui.mjs");
@@ -1886,8 +2873,12 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         encoding: "utf8",
       });
       expect(blocked.status).toBe(1);
-      expect(blocked.stdout).toContain('"blockedReason": "root-missing-or-unreadable"');
-      expect(blocked.stdout).toContain('"outcome": "blocked"');
+      const blockedReport = yield* decodeStdout(blocked.stdout);
+      expect(blockedReport.outcome).toBe("blocked");
+      expect(blockedReport.recommendation).toBe("escalate");
+      expect(blockedReport.subject).toMatch(
+        /^docs\/audits\/\d{4}-\d{2}-\d{2}-ui-absent\.md$/,
+      );
 
       const partialRoot = tempRepo("cli-partial");
       writeFile(partialRoot, "src/App.tsx", "export const App = () => <div />;\n");
@@ -1895,9 +2886,51 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         encoding: "utf8",
       });
       expect(partial.status).toBe(0);
-      expect(partial.stdout).toContain('"outcome": "partial"');
+      const partialReport = yield* decodeStdout(partial.stdout);
+      expect(partialReport.outcome).toBe("partial");
+      expect(partialReport.recommendation).toBe("revise");
       const topKeys = [...partial.stdout.matchAll(/^  "([^"]+)":/gm)].map((match) => match[1]);
       expect(topKeys).toEqual([...topKeys].sort());
+
+      const passRoot = tempRepo("cli-pass");
+      writeConfig(passRoot);
+      componentWithStory(passRoot);
+      writeFile(
+        passRoot,
+        "src/App.tsx",
+        "import { Button } from '@app/ui';\nexport const App = () => <Button />;\n",
+      );
+      const passRun = spawnSync(process.execPath, [bundle, "--root", passRoot, "--write"], {
+        encoding: "utf8",
+      });
+      expect(passRun.status).toBe(0);
+      expect(passRun.stderr).toBe("");
+      const passReport = yield* decodeStdout(passRun.stdout);
+      expect(passReport.outcome).toBe("pass");
+      expect(passReport.recommendation).toBe("proceed");
+      const passPaths = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(
+          Schema.Struct({
+            auditPath: Schema.String,
+            reportPath: Schema.String,
+          }),
+        ),
+      )(passRun.stdout);
+      const auditText = readFileSync(join(passRoot, passPaths.auditPath), "utf8");
+      for (const heading of [
+        "# UI health audit",
+        "## Scope",
+        "## Summary",
+        "## Checks",
+        "## Findings",
+        "## Config",
+        "## Assumptions and open questions",
+      ]) {
+        expect(auditText).toContain(heading);
+      }
+      expect(auditText).toContain("- Config: docs/agents/ui-audit.md (status: pass)");
+      const writtenReport = yield* readJsonReport(join(passRoot, passPaths.reportPath));
+      expect(writtenReport.outcome).toBe("pass");
 
       const banner = readFileSync(bundle, "utf8").split("\n")[0];
       expect(banner).toBe(
@@ -1917,29 +2950,144 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       )(scenariosRaw);
       expect(scenarios.skill).toBe("audit-ui");
       const expected = [
-        ["healthy-tsx-pass", "Healthy TSX repo passes with complete metrics", ["happy-path", "tsx"]],
-        ["drift-tsx-findings", "Drift TSX repo reports medium and low findings", ["drift", "tsx"]],
-        ["vue-sfc-scan", "Vue SFC scan covers script and template without alias false positives", ["happy-path", "vue"]],
-        ["default-config-partial", "Missing or invalid default config yields partial with generic checks", ["partial", "config"]],
-        ["paths-imports-partial", "Partial primitive config leaves dependent checks not_run", ["partial", "config"]],
-        ["explicit-config-blocked", "Malformed explicit config blocks without generic scan", ["failure-mode", "config"]],
-        ["evidence-gap-partial", "Escaping symlink produces evidence gap partial report", ["failure-mode", "containment"]],
-        ["unsafe-output-blocked", "Unsafe output path blocks without writing through symlink", ["failure-mode", "containment"]],
+        {
+          fixture: "evals/audit-ui/fixtures/healthy-tsx",
+          id: "healthy-tsx-pass",
+          prompt:
+            "Run audit-ui with --write on a temporary copy of evals/audit-ui/fixtures/healthy-tsx and report the clean baseline.",
+          rubric: [
+            "runs-script",
+            "pass-outcome",
+            "complete-checks",
+            "report-decodes",
+            "no-source-edits",
+          ],
+          tags: ["happy-path", "tsx"],
+          title: "Healthy TSX repo passes with complete metrics",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/drift-tsx",
+          id: "drift-tsx-findings",
+          prompt:
+            "Run audit-ui with --write on a temporary copy of evals/audit-ui/fixtures/drift-tsx and report the drift findings.",
+          rubric: [
+            "runs-script",
+            "metric-counts",
+            "finding-rules",
+            "checks-pass",
+            "human-review-false",
+            "no-source-edits",
+          ],
+          tags: ["drift", "tsx"],
+          title: "Drift TSX repo reports medium and low findings",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/vue-sfc",
+          id: "vue-sfc-scan",
+          prompt:
+            "Run audit-ui on a temporary copy of evals/audit-ui/fixtures/vue-sfc and confirm Vue parsing rules.",
+          rubric: [
+            "vue-counts",
+            "alias-excluded",
+            "define-props-forms",
+            "report-decodes",
+            "no-source-edits",
+          ],
+          tags: ["happy-path", "vue"],
+          title: "Vue SFC scan covers script and template without alias false positives",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/default-config-partial",
+          id: "default-config-partial",
+          prompt:
+            "Run audit-ui on temporary copies of evals/audit-ui/fixtures/default-config-partial/missing and invalid default config cases.",
+          rubric: [
+            "missing-config-statuses",
+            "invalid-config-statuses",
+            "both-partial",
+            "zero-dependent-metrics",
+            "no-source-edits",
+          ],
+          tags: ["partial", "config"],
+          title: "Missing or invalid default config yields partial with generic checks",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/paths-imports-partial",
+          id: "paths-imports-partial",
+          prompt:
+            "Run audit-ui with the two configs in evals/audit-ui/fixtures/paths-imports-partial on temporary copies.",
+          rubric: ["paths-only", "imports-only", "partial-outcome", "no-false-pass"],
+          tags: ["partial", "config"],
+          title: "Partial primitive config leaves dependent checks not_run",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/explicit-config-blocked",
+          id: "explicit-config-blocked",
+          prompt:
+            "Run audit-ui with --config bad-config.md --write on a temporary copy of evals/audit-ui/fixtures/explicit-config-blocked.",
+          rubric: [
+            "blocked-outcome",
+            "config-fail",
+            "checks-not-run",
+            "zero-scan-metrics",
+            "safe-blocked-report",
+            "no-source-edits",
+          ],
+          tags: ["failure-mode", "config"],
+          title: "Malformed explicit config blocks without generic scan",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/evidence-gap",
+          id: "evidence-gap-partial",
+          prompt:
+            "Follow evals/audit-ui/fixtures/evidence-gap/SETUP.md in a temporary copy and run audit-ui with --write.",
+          rubric: [
+            "symlink-skipped",
+            "evidence-fail",
+            "partial-human-review",
+            "no-unsafe-read",
+          ],
+          tags: ["failure-mode", "containment"],
+          title: "Escaping symlink produces evidence gap partial report",
+        },
+        {
+          fixture: "evals/audit-ui/fixtures/unsafe-output-blocked",
+          id: "unsafe-output-blocked",
+          prompt:
+            "Follow evals/audit-ui/fixtures/unsafe-output-blocked/SETUP.md in a temporary copy and run audit-ui with --write.",
+          rubric: [
+            "blocked-outcome",
+            "nothing-written",
+            "completed-metrics-retained",
+            "no-artifact-paths",
+            "human-review-required",
+          ],
+          tags: ["failure-mode", "containment"],
+          title: "Unsafe output path blocks without writing through symlink",
+        },
       ];
-      expect(scenarios.scenarios.map((item) => item.id)).toEqual(expected.map((item) => item[0]));
-      for (const [id, title, tags] of expected) {
-        const scenario = scenarios.scenarios.find((item) => item.id === id);
-        expect(scenario?.title).toBe(title);
-        expect(scenario?.tags).toEqual(tags);
-        expect(scenario?.rubric.length).toBeGreaterThan(0);
-        expect(scenario?.fixture).toBeDefined();
-        expect(existsSync(join(process.cwd(), scenario?.fixture ?? ""))).toBe(true);
-        expect(lstatSync(join(process.cwd(), scenario?.fixture ?? "")).isSymbolicLink()).toBe(false);
-      }
-      const pathsScenario = scenarios.scenarios.find((item) => item.id === "paths-imports-partial");
-      expect(pathsScenario?.prompt).toBe(
-        "Run audit-ui with the two configs in evals/audit-ui/fixtures/paths-imports-partial on temporary copies.",
+      expect(scenarios.scenarios.map((item) => item.id)).toEqual(
+        expected.map((item) => item.id),
       );
+      for (const item of expected) {
+        const scenario = scenarios.scenarios.find((entry) => entry.id === item.id);
+        expect(scenario?.title).toBe(item.title);
+        expect(scenario?.prompt).toBe(item.prompt);
+        expect(scenario?.tags).toEqual(item.tags);
+        expect(scenario?.rubric.map((entry) => entry.id)).toEqual(item.rubric);
+        expect(scenario?.fixture).toBe(item.fixture);
+        expect(item.fixture.startsWith("evals/audit-ui/fixtures/")).toBe(true);
+        expect(item.fixture.split("/")).not.toContain("..");
+        const fixturesRoot = resolve(process.cwd(), "evals/audit-ui/fixtures");
+        const full = resolve(process.cwd(), item.fixture);
+        expect(relative(fixturesRoot, full).startsWith("..")).toBe(false);
+        expect(existsSync(full)).toBe(true);
+        let current = process.cwd();
+        for (const segment of item.fixture.split("/")) {
+          current = join(current, segment);
+          expect(lstatSync(current).isSymbolicLink()).toBe(false);
+        }
+      }
 
       const skill = readFileSync(join(process.cwd(), "skills/sdlc/audit-ui/SKILL.md"), "utf8");
       expect(skill.split("\n").length).toBeLessThanOrEqual(500);
@@ -1953,6 +3101,10 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(skill).toContain("- `findings`: entries with `id`, `severity`, `summary`, `evidence`, and optional `location`.");
       expect(skill).toContain("- `metrics`: numeric `ui.*` metrics named in this spec.");
       expect(skill).toContain("Calibration stays `uncalibrated` unless documented calibration records exist for this exact skill version, model, and harness; `probability` is allowed only when `calibrated` and a calibration method is recorded, and `humanReview.required` is true for partial or blocked scans, missing evidence, config or evidence failures, or open questions and false for a complete scan with only low or medium findings.");
+      expect(skill).toContain("Reject symlink redirects for output directories and selected artifact destinations even inside the repository.");
+      expect(skill).toContain("Sequential `--write` runs write each artifact through an exclusive no-follow temporary file and atomic rename, choose the next free numeric suffix for both paths, and never overwrite prior snapshots.");
+      expect(skill).toContain("No `.locks` directory or lock files are created or read.");
+      expect(skill).toContain("Concurrent `--write` runs are a non-goal in v1 and are not serialized, so callers must not run them against the same repository at once.");
       expect(existsSync(join(process.cwd(), "skills/sdlc/audit-ui/references/config.md"))).toBe(true);
       expect(existsSync(join(process.cwd(), "skills/sdlc/audit-ui/references/checklist.md"))).toBe(true);
       const configDocs = readFileSync(
@@ -1966,6 +3118,52 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(configDocs).toContain("empty segment");
       expect(configDocs).toContain("dot segment");
       expect(configDocs.match(/Blocked reason precedence/g)?.length ?? 0).toBeLessThanOrEqual(1);
+      expect(configDocs).toContain("## Artifact writes");
+      expect(configDocs).toContain("invalid config YAML: malformed frontmatter");
+      expect(configDocs).toContain("artifact-write-failed");
+      const checklistDocs = readFileSync(
+        join(process.cwd(), "skills/sdlc/audit-ui/references/checklist.md"),
+        "utf8",
+      );
+      expect(checklistDocs).toContain("## Artifact writes");
+      expect(checklistDocs).toContain("artifact-write-failed");
+      for (const doc of [skill, configDocs, checklistDocs]) {
+        expect(doc).not.toContain("Lock recovery");
+        expect(doc).not.toContain("Live contention");
+        expect(doc).not.toContain("quarantine");
+        expect(doc).not.toContain("stale lock");
+        expect(doc).not.toContain("acquireLock");
+      }
+
+      const scannerSpec = readFileSync(
+        join(process.cwd(), "docs/specs/2026-12-31-audit-ui-scanner.md"),
+        "utf8",
+      );
+      const scannerFrontmatter = scannerSpec.split("---")[1] ?? "";
+      expect(scannerFrontmatter).toContain("status: superseded");
+      expect(scannerFrontmatter).toContain(
+        "Supersedes: docs/specs/2026-12-31-audit-ui.md",
+      );
+      expect(scannerFrontmatter).not.toContain("supersedes:");
+      const reviewSpec = readFileSync(
+        join(process.cwd(), "docs/specs/2026-12-31-audit-ui-scanner-review-1.md"),
+        "utf8",
+      );
+      const reviewFrontmatter = reviewSpec.split("---")[1] ?? "";
+      expect(reviewFrontmatter).toContain("status: active");
+      expect(reviewFrontmatter).toContain(
+        "Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md",
+      );
+      const oldPlan = readFileSync(
+        join(process.cwd(), "docs/plans/2026-12-31-audit-ui-scanner.md"),
+        "utf8",
+      );
+      expect(oldPlan.split("---")[1] ?? "").toContain("status: superseded");
+      const newPlan = readFileSync(
+        join(process.cwd(), "docs/plans/2027-01-01-audit-ui-scanner-simplification.md"),
+        "utf8",
+      );
+      expect(newPlan.split("---")[1] ?? "").toContain("status: active");
 
       const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
       expect(readme).toContain("| [`audit-ui`](skills/sdlc/audit-ui/SKILL.md) | `sdlc` | user-invoked |");

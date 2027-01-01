@@ -34,9 +34,9 @@ With `--write`, the script writes:
 - `docs/audits/YYYY-MM-DD-ui-<slug>.md` as the human-readable snapshot.
 - `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json` as the structured report.
 
-Choose the first free suffix for both paths when either exists; never overwrite prior snapshots. Reject symlink redirects for output directories and destinations even inside the repository. Without `--write`, no files are written and `auditPath`/`reportPath` are absent. Audit markdown uses `status: active` for `pass` and `draft` for `partial` or `blocked`.
+Choose the first free suffix for both paths when either exists; never overwrite prior snapshots. Reject symlink redirects for output directories and selected artifact destinations even inside the repository. Without `--write`, no files are written and `auditPath`/`reportPath` are absent. Audit markdown uses `status: active` for `pass` and `draft` for `partial` or `blocked`.
 
-Writes are serialized with non-canonical `.locks` files under `docs/audits/.locks` and `docs/reports/.locks`; stale locks older than one hour (or 60 seconds when empty or malformed) are removed by the next run, live contention retries for up to 5 seconds, and lock symlinks block with `output-containment-failed`. Malformed or unsupported syntax ends the affected construct at its semicolon, newline, closing quote, or balanced-brace terminator; unclosed quotes or braces end the scan safely without guessed nested metrics. See [Config](references/config.md) and [Checklist](references/checklist.md) for the pinned syntax shapes and recovery rules.
+Sequential `--write` runs write each artifact through an exclusive no-follow temporary file and atomic rename, choose the next free numeric suffix for both paths, and never overwrite prior snapshots. No `.locks` directory or lock files are created or read. Concurrent `--write` runs are a non-goal in v1 and are not serialized, so callers must not run them against the same repository at once. Malformed or unsupported syntax ends the affected construct at its semicolon, newline, closing quote, or balanced-brace terminator; unclosed quotes or braces end the scan safely without guessed nested metrics. See [Config](references/config.md) and [Checklist](references/checklist.md) for the pinned syntax shapes and recovery rules.
 
 ## Report
 
