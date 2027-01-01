@@ -1327,6 +1327,7 @@ function countArbitraryTokens(value: string): number {
 function countColorLiterals(value: string): number {
   let count = 0;
   const lower = value.toLowerCase();
+  let noClosingParen = false;
   let index = 0;
   while (index < value.length) {
     const char = value[index] ?? "";
@@ -1345,8 +1346,9 @@ function countColorLiterals(value: string): number {
       continue;
     }
     if (
-      index === 0 ||
-      !isWordChar(value[index - 1] ?? "")
+      !noClosingParen &&
+      (index === 0 ||
+        !isWordChar(value[index - 1] ?? ""))
     ) {
       let open = -1;
       if (lower.startsWith("rgba(", index)) open = index + 4;
@@ -1360,6 +1362,7 @@ function countColorLiterals(value: string): number {
           index = close + 1;
           continue;
         }
+        noClosingParen = true;
       }
     }
     index += 1;
@@ -2383,87 +2386,129 @@ function lexMarkupCode(
     at: number,
     token: string,
   ): string => {
-    const lineChars = source.slice(lineStart, lineEnd).split("");
+    const lineText = source.slice(lineStart, lineEnd);
+    const lineLength = lineText.length;
+    const lineChars = lineText.split("");
     for (let position = lineStart; position < at && position < lineEnd; position += 1) {
       const masked = chars[position];
-      if (masked !== undefined) lineChars[position - lineStart] = masked;
+      if (masked !== undefined) {
+        lineChars[position - lineStart] = masked === "`" ? " " : masked;
+      }
     }
     const blank = (position: number): void => {
       if (position >= lineStart && position < lineEnd) {
         lineChars[position - lineStart] = " ";
       }
     };
-    const looksLikeGenericArrowAt = (position: number): boolean => {
-      let cursor = position + 1;
-      let close = -1;
-      while (cursor < lineEnd) {
-        const c = source[cursor] ?? "";
-        if (c === ";") return false;
-        if (c === ">") {
-          close = cursor;
-          break;
-        }
-        cursor += 1;
-      }
-      if (close < 0) return false;
-      const content = source.slice(position + 1, close);
-      let hasExtends = false;
-      let search = content.indexOf("extends");
-      while (search >= 0) {
-        const before = search === 0 ? "" : content[search - 1] ?? "";
-        const after = content[search + 7] ?? "";
+    const commaPrefix = new Int32Array(lineLength + 1);
+    const extendsPrefix = new Int32Array(lineLength + 1);
+    for (let index = 0; index < lineLength; index += 1) {
+      const char = lineText[index] ?? "";
+      commaPrefix[index + 1] = (commaPrefix[index] ?? 0) + (char === "," ? 1 : 0);
+      let extendsHere = 0;
+      if (lineText.startsWith("extends", index)) {
+        const before = index === 0 ? "" : lineText[index - 1] ?? "";
+        const after = lineText[index + 7] ?? "";
         const isWord = (value: string) => /[A-Za-z0-9_]/.test(value);
         if ((before === "" || !isWord(before)) && (after === "" || !isWord(after))) {
-          hasExtends = true;
-          break;
+          extendsHere = 1;
         }
-        search = content.indexOf("extends", search + 7);
       }
-      if (!content.includes(",") && !hasExtends) return false;
-      let probe = close + 1;
-      while (probe < lineEnd && (source[probe] === " " || source[probe] === "\t")) {
-        probe += 1;
-      }
-      if (source[probe] !== "(") return false;
-      let depth = 0;
-      let parenClose = -1;
+      extendsPrefix[index + 1] = (extendsPrefix[index] ?? 0) + extendsHere;
+    }
+    const nextGreaterAt = new Int32Array(lineLength + 1).fill(-1);
+    const nextSemicolonAt = new Int32Array(lineLength + 1).fill(-1);
+    let nextGreater = -1;
+    let nextSemicolon = -1;
+    for (let index = lineLength - 1; index >= 0; index -= 1) {
+      const char = lineText[index] ?? "";
+      if (char === ">") nextGreater = index;
+      else if (char === ";") nextSemicolon = index;
+      nextGreaterAt[index] = nextGreater;
+      nextSemicolonAt[index] = nextSemicolon;
+    }
+    const nextArrowAt = new Int32Array(lineLength + 1).fill(-1);
+    let nextArrow = -1;
+    for (let index = lineLength - 1; index >= 0; index -= 1) {
+      const char = lineText[index] ?? "";
+      if (char === ";") nextArrow = -1;
+      else if (char === "=" && lineText[index + 1] === ">") nextArrow = index;
+      nextArrowAt[index] = nextArrow;
+    }
+    const parenCloseCache = new Map<number, number | undefined>();
+    const findParenClose = (openLocal: number): number | undefined => {
+      if (parenCloseCache.has(openLocal)) return parenCloseCache.get(openLocal);
+      const stack: number[] = [];
+      let cursor = openLocal;
       let quote = "";
-      while (probe < lineEnd) {
-        const c = source[probe] ?? "";
+      while (cursor < lineLength) {
+        const c = lineText[cursor] ?? "";
         if (quote !== "") {
           if (c === "\\") {
-            probe += 2;
+            cursor += 2;
             continue;
           }
           if (c === quote) quote = "";
-          probe += 1;
+          cursor += 1;
           continue;
         }
         if (c === "'" || c === "\"" || c === "`") {
           quote = c;
-          probe += 1;
+          cursor += 1;
           continue;
         }
-        if (c === "(") depth += 1;
+        if (c === "(") stack.push(cursor);
         else if (c === ")") {
-          depth -= 1;
-          if (depth === 0) {
-            parenClose = probe;
-            break;
+          const open = stack.pop();
+          if (open !== undefined) {
+            parenCloseCache.set(open, cursor);
+            if (stack.length === 0) return cursor;
           }
         }
+        cursor += 1;
+      }
+      for (const open of stack) parenCloseCache.set(open, undefined);
+      return undefined;
+    };
+    const tailArrowCache = new Map<number, number>();
+    const tailArrowAfterClose = (closeLocal: number): number => {
+      if (tailArrowCache.has(closeLocal)) return tailArrowCache.get(closeLocal) ?? -1;
+      let arrowLocal = -1;
+      let probe = closeLocal + 1;
+      while (
+        probe < lineLength &&
+        (lineText[probe] === " " || lineText[probe] === "\t")
+      ) {
         probe += 1;
       }
-      if (parenClose < 0) return false;
-      let arrowPos = parenClose + 1;
-      while (arrowPos + 1 < lineEnd) {
-        const c = source[arrowPos] ?? "";
-        if (c === ";") return false;
-        if (c === "=" && source[arrowPos + 1] === ">") return true;
-        arrowPos += 1;
+      if (probe < lineLength && lineText[probe] === "(") {
+        const parenClose = findParenClose(probe);
+        if (parenClose !== undefined) {
+          arrowLocal = nextArrowAt[parenClose + 1] ?? -1;
+        }
       }
-      return false;
+      tailArrowCache.set(closeLocal, arrowLocal);
+      return arrowLocal;
     };
+    const genericArrowLookaheadAt = (
+      position: number,
+    ): undefined | { close: number; end: number } => {
+      const local = position - lineStart;
+      if (local < 0 || local >= lineLength) return undefined;
+      const start = local + 1;
+      const close = nextGreaterAt[start] ?? -1;
+      if (close < 0) return undefined;
+      const semi = nextSemicolonAt[start] ?? -1;
+      if (semi >= 0 && semi < close) return undefined;
+      const hasComma = (commaPrefix[close] ?? 0) - (commaPrefix[start] ?? 0) > 0;
+      const hasExtends = (extendsPrefix[close] ?? 0) - (extendsPrefix[start] ?? 0) > 0;
+      if (!hasComma && !hasExtends) return undefined;
+      const arrowLocal = tailArrowAfterClose(close);
+      if (arrowLocal < 0) return undefined;
+      return { close: lineStart + close, end: lineStart + arrowLocal + 2 };
+    };
+    const looksLikeGenericArrowAt = (position: number): boolean =>
+      genericArrowLookaheadAt(position) !== undefined;
     const maskJsxTag = (
       start: number,
     ): { closing: boolean; end: number; fragment: boolean; selfClosing: boolean } => {
@@ -2554,6 +2599,19 @@ function lexMarkupCode(
               cursor += 1;
               continue;
             }
+            if (ch === "<") {
+              const lookahead = genericArrowLookaheadAt(cursor);
+              if (lookahead !== undefined) {
+                const preserveEnd = Math.min(lookahead.end, lineEnd);
+                while (cursor < preserveEnd) {
+                  const preserved = source[cursor] ?? "";
+                  if (preserved === "{") braceDepth += 1;
+                  else if (preserved === "}") braceDepth -= 1;
+                  cursor += 1;
+                }
+                continue;
+              }
+            }
             if (ch === "{") {
               braceDepth += 1;
               blank(cursor);
@@ -2578,7 +2636,7 @@ function lexMarkupCode(
       return { closing: false, end: cursor, fragment: false, selfClosing };
     };
     let currentToken = token;
-    let jsxDepth = 0;
+    const jsxReturnModes: ("children" | "code")[] = [];
     let mode: "children" | "code" = "code";
     const expressionBraceDepths: number[] = [];
     let cursor = Math.max(at, lineStart);
@@ -2593,11 +2651,11 @@ function lexMarkupCode(
           if (isClosing || isFragment || isAlpha) {
             const tag = maskJsxTag(cursor);
             cursor = tag.end;
+            currentToken = "jsx";
             if (tag.closing) {
-              if (jsxDepth > 0) jsxDepth -= 1;
-              if (jsxDepth === 0) mode = "code";
+              mode = jsxReturnModes.pop() ?? "code";
             } else if (!tag.selfClosing) {
-              jsxDepth += 1;
+              jsxReturnModes.push("children");
             }
             continue;
           }
@@ -2723,8 +2781,9 @@ function lexMarkupCode(
         ) {
           const tag = maskJsxTag(cursor);
           cursor = tag.end;
+          currentToken = "jsx";
           if (!tag.closing && !tag.selfClosing) {
-            jsxDepth += 1;
+            jsxReturnModes.push("code");
             mode = "children";
           }
           continue;
@@ -3402,10 +3461,22 @@ function lexMarkupCode(
       let recoveryJsxDepth = 0;
       while (index < length) {
         const rest = source[index] ?? "";
-        if (recoveryJsxDepth > 0 && rest !== "<") {
-          mask(index);
-          index += 1;
-          continue;
+        if (recoveryJsxDepth > 0) {
+          if (rest === "{") {
+            const expression = scanBraceExpression(index);
+            if (expression === undefined) {
+              index = length;
+              break;
+            }
+            recoveryLastToken = "}";
+            index = expression.end;
+            continue;
+          }
+          if (rest !== "<") {
+            mask(index);
+            index += 1;
+            continue;
+          }
         }
         if (rest === "`") {
           templateDisabled = true;

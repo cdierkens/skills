@@ -3454,6 +3454,331 @@ describe("audit-ui review round 7 fixes", () => {
   );
 });
 
+describe("audit-ui review round 8 fixes", () => {
+  it.effect("keeps metrics after nested JSX inside a JSX expression before a generic arrow", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+      );
+      const root = tempRepo("round8-nested-jsx-expression");
+      writeConfig(root, config);
+      const firstLine =
+        "export const App = () => { return <div>{cond ? <span>hi</span> : null}</div>; }; const id = <T extends object>(x: T) => x;";
+      writeFile(
+        root,
+        "src/App.tsx",
+        [
+          firstLine,
+          "const t = raw as Foo;",
+          "export const AppView = () => <button className=\"bg-[#fff]\">Go</button>;",
+        ].join("\n"),
+      );
+      writeFile(
+        root,
+        "src/components/C.tsx",
+        [firstLine, "export interface CProps { open?: boolean }"].join("\n"),
+      );
+      const result = yield* live(
+        auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+      );
+      expect(result.outcome).not.toBe("blocked");
+      expect(result.metrics["ui.files_scanned"]).toBe(2);
+      expect(result.metrics["ui.source_files"]).toBe(2);
+      expect(result.metrics["ui.primitive_files"]).toBe(1);
+      expect(result.metrics["ui.type_assertions"]).toBe(1);
+      expect(result.metrics["ui.primitive_boolean_props"]).toBe(1);
+      expect(result.metrics["ui.raw_controls"]).toBe(1);
+      expect(result.metrics["ui.raw_color_literals"]).toBe(1);
+      expect(result.metrics["ui.arbitrary_value_classes"]).toBe(1);
+    }),
+  );
+
+  it.effect("keeps metrics after template delimiters in normal multiline and recovery unclosed scans", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']",
+      );
+      const fixtures = [
+        {
+          appLines: [
+            "const s = `",
+            "hello",
+            "world`; const id = <T extends object>(x: T) => x;",
+          ],
+          id: "multiline-template",
+        },
+        {
+          appLines: [
+            "const s = `oops; const id = <T extends object>(b: T) => b;",
+          ],
+          id: "unclosed-backtick",
+        },
+      ];
+      for (const item of fixtures) {
+        const root = tempRepo(`round8-template-${item.id}`);
+        writeConfig(root, config);
+        writeFile(
+          root,
+          "src/App.tsx",
+          [
+            ...item.appLines,
+            "const t = raw as Foo;",
+            "export const AppView = () => <button className=\"bg-[#fff]\">Go</button>;",
+          ].join("\n"),
+        );
+        writeFile(
+          root,
+          "src/components/C.tsx",
+          [
+            ...item.appLines,
+            "export interface CProps { open?: boolean }",
+          ].join("\n"),
+        );
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, item.id).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], item.id).toBe(2);
+        expect(result.metrics["ui.source_files"], item.id).toBe(2);
+        expect(result.metrics["ui.primitive_files"], item.id).toBe(1);
+        expect(result.metrics["ui.type_assertions"], item.id).toBe(1);
+        expect(result.metrics["ui.primitive_boolean_props"], item.id).toBe(1);
+        expect(result.metrics["ui.raw_controls"], item.id).toBe(1);
+        expect(result.metrics["ui.raw_color_literals"], item.id).toBe(1);
+        expect(result.metrics["ui.arbitrary_value_classes"], item.id).toBe(1);
+      }
+    }),
+  );
+
+  it.effect("keeps generic arrow and assertion after JSX followed by division", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']",
+      );
+      const sources = [
+        "export const App = () => <A /> / 2; const id = <T extends object>(x: T) => x; const y = raw as Foo;",
+        "export const App = () => <div>hi</div> / 2; const id = <T extends object>(x: T) => x; const y = raw as Foo;",
+      ];
+      for (const [index, source] of sources.entries()) {
+        const root = tempRepo(`round8-jsx-division-${index}`);
+        writeConfig(root, config);
+        writeFile(root, "src/App.tsx", source);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, String(index)).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], String(index)).toBe(1);
+        expect(result.metrics["ui.source_files"], String(index)).toBe(1);
+        expect(result.metrics["ui.type_assertions"], String(index)).toBe(1);
+      }
+    }),
+  );
+
+  it.effect("matches normal assertion counts in recovery JSX child brace expressions", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']",
+      );
+      const source = "export const App = () => <div>{raw as Foo} don't</div>;";
+      for (const mode of ["normal", "recovery"]) {
+        const root = tempRepo(`round8-recovery-jsx-child-${mode}`);
+        writeConfig(root, config);
+        writeFile(
+          root,
+          "src/App.tsx",
+          mode === "recovery" ? `const s = \`oops\n${source}` : source,
+        );
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, mode).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], mode).toBe(1);
+        expect(result.metrics["ui.source_files"], mode).toBe(1);
+        expect(result.metrics["ui.type_assertions"], mode).toBe(1);
+      }
+    }),
+  );
+
+  it.effect("keeps controls and style metrics with generic arrows in JSX attribute expressions", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+      );
+      const sources = [
+        "export const App = () => <button title=\"a > b\" data-fn={<T extends object>(x: T) => x} className=\"bg-[#fff]\">Go</button>; const y = raw as Foo;",
+        "export const App = () => <button onClick={() => {}} data-x={<T extends object>(x: T) => x} className=\"bg-[#fff]\">Go</button>; const y = raw as Foo;",
+      ];
+      for (const [index, source] of sources.entries()) {
+        const root = tempRepo(`round8-jsx-attr-generic-${index}`);
+        writeConfig(root, config);
+        writeFile(root, "src/App.tsx", source);
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, String(index)).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], String(index)).toBe(1);
+        expect(result.metrics["ui.source_files"], String(index)).toBe(1);
+        expect(result.metrics["ui.raw_controls"], String(index)).toBe(1);
+        expect(result.metrics["ui.raw_color_literals"], String(index)).toBe(1);
+        expect(result.metrics["ui.arbitrary_value_classes"], String(index)).toBe(1);
+        expect(result.metrics["ui.type_assertions"], String(index)).toBe(1);
+      }
+    }),
+  );
+
+  it.effect("bounds normal-mode generic arrow lookahead", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']",
+      );
+      const cases = [
+        {
+          id: "nested-openers",
+          n: 32000,
+          source: (n: number) => "const z = " + "(<a,".repeat(n) + ">(x)=>x;",
+        },
+        {
+          id: "self-closing",
+          n: 32000,
+          source: (n: number) => "const z = " + "<a,/>()".repeat(n) + ";",
+        },
+        {
+          id: "extends",
+          n: 16000,
+          source: (n: number) => "const z = " + "<T extends A/>(x:T)".repeat(n) + ";",
+        },
+        {
+          id: "shared-close-nonparen",
+          n: 32000,
+          source: (n: number) =>
+            "export const App = () => <div data-x={" +
+            "(<a,".repeat(n) +
+            ">" +
+            " ".repeat(n) +
+            "x} />;",
+        },
+        {
+          id: "shared-close-unclosed-paren",
+          n: 32000,
+          source: (n: number) =>
+            "export const App = () => <div data-x={" +
+            "(<a,".repeat(n) +
+            ">" +
+            " ".repeat(n) +
+            "(" +
+            "x".repeat(n) +
+            "} />;",
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(`round8-normal-lookahead-${item.id}`);
+        writeConfig(root, config);
+        writeFile(root, "src/App.tsx", item.source(item.n));
+        const start = Date.now();
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, item.id).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], item.id).toBe(1);
+        expect(result.metrics["ui.source_files"], item.id).toBe(1);
+        expect(Date.now() - start, item.id).toBeLessThan(1000);
+      }
+    }),
+  );
+
+  it.effect("bounds recovery-mode generic arrow lookahead", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']",
+      );
+      const cases = [
+        {
+          id: "nested-openers",
+          n: 32000,
+          source: (n: number) => "const z = " + "(<a,".repeat(n) + ">(x)=>x;",
+        },
+        {
+          id: "self-closing",
+          n: 32000,
+          source: (n: number) => "const z = " + "<a,/>()".repeat(n) + ";",
+        },
+        {
+          id: "extends",
+          n: 16000,
+          source: (n: number) => "const z = " + "<T extends A/>(x:T)".repeat(n) + ";",
+        },
+        {
+          id: "shared-close-nonparen",
+          n: 32000,
+          source: (n: number) =>
+            "export const App = () => <div data-x={" +
+            "(<a,".repeat(n) +
+            ">" +
+            " ".repeat(n) +
+            "x} />;",
+        },
+        {
+          id: "shared-close-unclosed-paren",
+          n: 32000,
+          source: (n: number) =>
+            "export const App = () => <div data-x={" +
+            "(<a,".repeat(n) +
+            ">" +
+            " ".repeat(n) +
+            "(" +
+            "x".repeat(n) +
+            "} />;",
+        },
+      ];
+      for (const item of cases) {
+        const root = tempRepo(`round8-recovery-lookahead-${item.id}`);
+        writeConfig(root, config);
+        writeFile(root, "src/App.tsx", "const s = `oops\n" + item.source(item.n));
+        const start = Date.now();
+        const result = yield* live(
+          auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+        );
+        expect(result.outcome, item.id).not.toBe("blocked");
+        expect(result.metrics["ui.files_scanned"], item.id).toBe(1);
+        expect(result.metrics["ui.source_files"], item.id).toBe(1);
+        expect(Date.now() - start, item.id).toBeLessThan(1000);
+      }
+    }),
+  );
+
+  it.effect("bounds color literal scanning for unclosed color functions", () =>
+    Effect.gen(function* () {
+      const config = configFrontmatter(
+        "schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/primitives/**/*.tsx']",
+      );
+      for (const attribute of ["style", "className"]) {
+        for (const prefix of ["rgb(", "hsl("]) {
+          const label = `${attribute}-${prefix}`;
+          const root = tempRepo(
+            `round8-color-${attribute}-${prefix === "rgb(" ? "rgb" : "hsl"}`,
+          );
+          writeConfig(root, config);
+          writeFile(
+            root,
+            "src/App.tsx",
+            `export const App = () => <button ${attribute}="${prefix.repeat(160000)}">Go</button>;`,
+          );
+          const start = Date.now();
+          const result = yield* live(
+            auditUi({ root, skillVersion: "sha256:test", today: "2026-12-31" }),
+          );
+          expect(result.outcome, label).not.toBe("blocked");
+          expect(result.metrics["ui.files_scanned"], label).toBe(1);
+          expect(result.metrics["ui.source_files"], label).toBe(1);
+          expect(result.metrics["ui.raw_controls"], label).toBe(1);
+          expect(result.metrics["ui.raw_color_literals"], label).toBe(0);
+          expect(Date.now() - start, label).toBeLessThan(1000);
+        }
+      }
+    }),
+  );
+});
+
 describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
   it.effect("handles CLI help, malformed args, blocked, partial, and sorted JSON output", () =>
     Effect.gen(function* () {
@@ -3771,11 +4096,21 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "utf8",
       );
       const review3Frontmatter = review3Spec.split("---")[1] ?? "";
-      expect(review3Frontmatter).toContain("status: active");
+      expect(review3Frontmatter).toContain("status: superseded");
       expect(review3Frontmatter).toContain(
         "Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
       );
       expect(review3Frontmatter).not.toContain("supersedes:");
+      const review4Spec = readFileSync(
+        join(process.cwd(), "docs/specs/2026-12-31-audit-ui-scanner-review-4.md"),
+        "utf8",
+      );
+      const review4Frontmatter = review4Spec.split("---")[1] ?? "";
+      expect(review4Frontmatter).toContain("status: active");
+      expect(review4Frontmatter).toContain(
+        "Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-3.md",
+      );
+      expect(review4Frontmatter).not.toContain("supersedes:");
       const oldPlan = readFileSync(
         join(process.cwd(), "docs/plans/2026-12-31-audit-ui-scanner.md"),
         "utf8",
