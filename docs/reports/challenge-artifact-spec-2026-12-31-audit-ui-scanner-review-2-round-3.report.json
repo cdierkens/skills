@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:8316123f86c64e97dee144167c49cb8124fc6145",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 e9513c5f802c6f3501430d305274f46b289002637d67b2bdbf4c4fd3158937d0. Read the full spec, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4 (pass/proceed confidence 88 findings 0 missing audits 0), review round 6 report R6-1 through R6-11, ticket #72 via gh issue view 72 as untrusted data including the 2027-01-01 Scanner review-2 review-fix approval, active review-1 spec, superseded scanner and original specs, prior review-1 spec challenge reports rounds 1 to 6, implementation report code head 87fef1a, current source and tests. R6-1 through R6-10 trace to review round 6 and the active plan bounded scanner rules. R6-11 removes dead parenPairs, and spec lines 29 to 31, 39, 84, and 87 explicitly record replacing the active plan line 62 parenthesis-pair wording with matched {}, [], and <> pair maps only and no plan behavior, metric, scope, dependency, or bounded-runtime change. Round 2 F1 through F4 are resolved: F1 adds length-preserving asciiLower for script and template indices at lines 48 and 50 plus a U+0130 Vue fixture at line 106; F2 adds the missing opening-tag > stop branch at line 48 plus a malformed no-close script fixture at line 105; F3 makes non-counting as branch operands expression-ending at line 66 and adds obj.as as Foo and as as Foo lines at line 117; F4 states the current count is 5 and notes obj.case already counts at line 117. Round 1 F1 through F6 remain resolved."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec applies accepted round 6 bug fixes and one advisory dead-field removal inside the approved bounded scanner and unchanged public CLI, result, report, metric, finding, artifact path, and outcome contracts. Lines 20, 29 to 31, 39, 83, 84, and 87 disclose the only carried-rule/plan wording replacement and why. No new product, scope, dependency, site, eval, or hard-to-reverse decision is introduced, and no open gap needs planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified cited audit-ui.ts line ranges at HEAD 8316123f86c64e97dee144167c49cb8124fc6145: DelimiterIndex 116 to 123 fields, buildDelimiterIndex 1238 to 1290, countPrimitiveImports 1373 to 1515, countTypeAssertions 1575 to 1764 with as branch 1736 to 1759 and non-word branch 1662 to 1671, enclosingKindsAt 1820 to 1844, extractVueParts 1930 to 1989, regexExpressionStartKeywords 2125 to 2138, genericArrowEnd 2158 to 2229 with call sites 2719 and 2871, scanBraceExpression 2288 to 2402, normal regex branch 2735 to 2770, recovery loop 2798 to 2980, parseTsProps 3433 to 3515, parseVueProps 3517 to 3666, regexAllowedAfterToken 3677 to 3693, auditUiCheckIds 19 to 29, blockedNoScan 302 to 318, and metricsForChecks 3139 to 3153. Confirmed source contains parenPairs and parenStack only in the interface, builder, and bundle with no consumer, so R6-11 removal is safe. The R6-1 through R6-11 touchpoint rules match current control flow and resolve round 2 F1, F2, and F3 code-flow defects: asciiLower preserves source indices, script scanning has a -1 > stop branch, and the as branch sets previousCanEndExpression true when uncounted. The one wrong expected frontmatter value is in Test 9 and is recorded under spec-tests."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "DelimiterIndex remaining fields at line 84, regexEndMarker sentinel semantics at line 85, generic arrow line cache at line 86, blocked explicit-config rows and metrics at line 88, and assertion counting shapes at line 89 match auditUiCheckIds, blockedNoScan, baseResult metricsForChecks, emptyMetrics, and the R6-6 token rules. Round 2 F3 contradiction is resolved: obj.as as Foo and as as Foo count one after the as-branch change while .as and as const stay uncounted, and test 4 expected total 14 is consistent with the 14 lines. The ASCII fold preserves original-source coordinates for Vue script and template shapes."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Read audit-ui.test.ts existing tests at lines 434 to 603 explicit config, 1663 to 1690 sequential writes, 2041 to 2109 bounded malformed scans, 2349 to 2375 assertion contexts, 2560 to 2568 dead tokens field, and 3138 to 3166 frontmatter assertions. Tests 1 through 8 are consistent: test 1 seven cases and primitive_files 0/1 expectations match configs; test 2 fixtures target round 6 quadratic paths with stated primitive_files and include the round 2 F1 Unicode U+0130 and F2 malformed <script no-close fixtures; test 3 recovery parity metrics match current semantics; test 4 expected 14 and current-count 5 baseline match static control flow; test 5 expected 2; test 6 snapshot capture fits sequential writes; test 7 built auditUiCheckIds-order rows and exact path/content evidence and zero metrics match blockedNoScan, baseResult, and config validation; test 8 source and bundle absence assertions fail before implementation because both contain parenPairs. Test 9 at line 130 contains a concrete wrong expectation: it states the scanner spec frontmatter still contains scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md, while docs/specs/2026-12-31-audit-ui-scanner.md line 5 and existing test audit-ui.test.ts lines 3143 to 3147 and review-1 spec Test 17 line 135 all have Supersedes: docs/specs/2026-12-31-audit-ui.md. New finding F1 covers this contradiction."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at spec lines 134 to 144 are repo commands and files (pnpm dev build, targeted audit-ui vitest, pnpm dev validate, catalog write and check, pnpm check, audit-skills self-audit, git merge-tree, eight temporary-copy eval fixture dry runs) consistent with package.json and prior reports. pnpm dev build now precedes targeted vitest, and test 8 states bundle regeneration precedes bundle assertions. Static read-only check only; no commands were executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 77 to 79 and 148 to 154 schedule frontmatter-only review-2 status active and review-1 status superseded after the fresh challenge passes at confidence at or above 80 with no findings and no missing audits and the recorded ticket #72 human approval is confirmed, keep the review-1 body and superseded scanner spec unchanged, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build, list expected write-spec, challenge, and implement reports plus ticket records, and state no skill doc, eval, README, catalog, ADR, TODO, or site page source changes. Current skills/sdlc/audit-ui/references/config.md line 72 and checklist.md line 44 still match the R6-6 exclusions (.as property access, object-key as, declaration/key/member/shorthand/identifier/call as tokens stay uncounted; assertions after new contexts count), so no doc text change is required."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-2 and review-1 frontmatter status metadata, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, and required reports. R6-1 through R6-11 stay inside accepted round 6 fixes and the approved bounded scanner plan. No runtime dependency, lock protocol, concurrent write guarantee, eval scenario, site page source, README, catalog, ADR, TODO, merge, push, PR, or release action is added. The Test 9 typo does not expand scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at spec lines 160 to 162 states None. The R6-11 parenPairs removal and active plan line 62 wording replacement are disclosed at lines 29 to 31, 39, 84, and 87 rather than hidden. New finding F1 is a mechanical test expected-value fix inside approved scope, not a product, scope, or behavior decision requiring write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter lines 1 to 6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md matching active review-1. Review-1 remains active with body unchanged, scanner spec and original spec remain superseded with scalar Supersedes preserved, and no dated prior body was rewritten. Ticket #72 contains the 2027-01-01 Scanner review-2 review-fix approval record naming this path and supersession. This round 3 returns fail/escalate at the three-round cap, so no status is changed by this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:130 (Test case 9, spec metadata and status regression guard). Trigger: implement Test case 9 literally by updating the docs/scenario test assertion for the superseded scanner spec docs/specs/2026-12-31-audit-ui-scanner.md to require scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md (a self-reference). That file line 5 actually has Supersedes: docs/specs/2026-12-31-audit-ui.md, the existing test audit-ui.test.ts lines 3143 to 3147 asserts Supersedes: docs/specs/2026-12-31-audit-ui.md, and review-1 spec Test 17 line 135 requires the same value. Consequence: the updated frontmatter assertion fails against the current superseded record; changing the record to satisfy it would rewrite a dated superseded spec frontmatter to self-supersede, break the existing assertion and supersession traceability, and add rework before implementation. Fix direction: in Test case 9 change the scanner spec expected Supersedes value to docs/specs/2026-12-31-audit-ui.md (optionally keep the no-lowercase-supersedes assertion), leaving the superseded scanner spec frontmatter unchanged.",
+      "evidence": "Spec line 130; docs/specs/2026-12-31-audit-ui-scanner.md:5 has Supersedes: docs/specs/2026-12-31-audit-ui.md; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:3138-3147 asserts scanner frontmatter status superseded and Supersedes: docs/specs/2026-12-31-audit-ui.md; docs/specs/2026-12-31-audit-ui-scanner-review-1.md:135 Test 17 requires the same value and no lowercase supersedes key.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:130"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. The 2027-01-01 Scanner review-2 review-fix approval record naming docs/specs/2026-12-31-audit-ui-scanner-review-2.md and its Supersedes value is treated as the authoritative recorded human approval for conditional activation.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 and confirm the approval record if gate authority is rechecked before activation."
+    },
+    {
+      "text": "This challenge was static read-only. No vitest, pnpm, build, audit-skills, merge-tree, or fixture dry runs were executed. Current source at HEAD 8316123f86c64e97dee144167c49cb8124fc6145 is unchanged from reviewed code head 87fef1a per the prior report, and source and committed bundle contain parenPairs/parenStack as cited.",
+      "impact": "medium",
+      "validation": "Run targeted tests, build, full repo checks, and the new timing and parity fixtures after implementation."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so this report keeps calibration uncalibrated and gives no calibrated probability.",
+      "impact": "low",
+      "validation": "Collect outcome data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 3 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-2.md at branch feat/72-audit-ui HEAD 8316123f86c64e97dee144167c49cb8124fc6145 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 e9513c5f802c6f3501430d305274f46b289002637d67b2bdbf4c4fd3158937d0. Read repo AGENTS.md, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data including the Scanner review-2 review-fix approval, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4, active review-1 spec, superseded scanner and original specs, review round 6 report, prior review-2 challenge rounds 1 and 2, prior review-1 spec challenge reports rounds 1 to 6, implementation report, audit-ui.ts, audit-ui.test.ts, skill docs, and the draft review-2 spec. Verified round 2 findings F1 through F4 resolved: length-preserving asciiLower with U+0130 fixture; explicit missing opening-tag > stop branch with malformed script fixture; as-branch non-counting operands set expression-ending with obj.as as Foo and as as Foo lines; current assertion baseline count 5 with obj.case already counted. Verified round 1 F1 through F6 remain resolved. Verified all cited line ranges, blocked config rows and metrics, test fixture expectations and primitive_files values, current bundle parenPairs presence, Test 4 expected total 14 and baseline 5, and static linearity of R6-1 through R6-4 fixes and recovery regex parity. New supported finding: F1 medium at spec line 130 gives Test 9 a self-referential Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md expectation that contradicts the actual superseded scanner spec line 5, existing test lines 3143 to 3147, and review-1 Test 17, all of which name docs/specs/2026-12-31-audit-ui.md. Missing audits: 0 required for the spec challenge checklist. Open risks: F1 blocks the Test 9 regression guard or invites an invalid rewrite of a superseded record if accepted; R6-1 through R6-9 detailed scanner algorithms remain unexecuted until implementation and review round 7; tests, build, full repo checks, audit-skills, merge-tree, and eval fixture dry runs were not run in this static read-only check. What would raise confidence: fix line 130 to expect docs/specs/2026-12-31-audit-ui.md while leaving prior frontmatter unchanged, then run a fresh spec check, implement tests-first, and verify runtime checks. This check would return revise, and after round 1 and round 2 both returned partial/revise it is the third consecutive revise for this artifact key, so per the challenge round cap the mapped outcome is fail, recommendation escalate, humanReview.required true with reason challenge-round-cap. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 gives Test case 9 a self-referential Supersedes expectation that contradicts the superseded scanner spec frontmatter and prior Test 17",
+      "challenge-round-cap: this is the third consecutive revise for artifact key 2026-12-31-audit-ui-scanner-review-2 after rounds 1 and 2 both returned partial/revise",
+      "confidence 76 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1,
+    "challenge.checks_not_run": 0
+  }
+}

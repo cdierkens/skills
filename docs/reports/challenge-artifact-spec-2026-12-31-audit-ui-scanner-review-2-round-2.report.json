@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:8316123f86c64e97dee144167c49cb8124fc6145",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 18af31ee6285555e6b7c5450d2e282adde495b3708e79bada1078712ea9add1f. Read the full spec, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4 (pass/proceed confidence 88 findings 0 missing audits 0), review round 6 report R6-1 through R6-11, prior specs and reports, ticket #72 via gh issue view 72 as untrusted data, and current source and tests. R6-1 through R6-10 trace to review round 6 and plan bounded scanner rules. R6-11 removes dead parenPairs and spec lines 29 to 31 and 86 explicitly record replacing the active plan line 62 parenthesis-pair wording with no plan behavior, metric, scope, dependency, or bounded-runtime change, resolving prior round 1 F3. Round 1 F1 through F6 are resolved in this revision: F1 closing-tag recovery handling and two-button same-line regression at lines 60 and 111; F2 constructEnd initialization and all early-continue consumedUntil updates at line 43; F3 plan wording reconciliation at lines 29 to 31 and 86; F4 auditUiCheckIds-mapped check rows at lines 121 to 122; F5 pnpm dev build before targeted tests at lines 125 and 131 to 134; F6 recorded ticket #72 human approval and conditional activation at lines 20, 76, 123, 143, 147, and 148."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec applies accepted round 6 bug fixes and one advisory dead-field removal inside the approved bounded scanner and existing public CLI, result, report, metric, finding, artifact path, and outcome contracts. Lines 29 to 31, 39, 83, and 86 disclose the only carried-rule change and why. No new product, scope, dependency, site, eval, or hard-to-reverse decision is introduced, and no open gap needs planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified all cited audit-ui.ts line ranges at HEAD 8316123f86c64e97dee144167c49cb8124fc6145, source unchanged from reviewed code head 87fef1a because git diff 87fef1a..HEAD names only two docs reports, plus existing audit-ui.test.ts tests and current bundle parenPairs presence. Round 1 F1 and F2 code-flow defects are resolved by lines 43 and 60. Remaining supported findings: F1 lowercased whole-source and cleaned-string indices at lines 48 and 50 can shift against original source slices for Unicode case mappings such as U+0130; F2 script scanner at line 48 omits behavior when indexOf('>', nameEnd) returns -1 for a malformed <script opener; F3 as branch rule at line 65 keeps previousCanEndExpression false for property or identifier as operand, leaving assertions such as obj.as as Foo uncounted. R6-11 lines 39, 116 to 123, and 1238 to 1290 match current source and removing parenPairs and parenStack has no reader break."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "DelimiterIndex remaining fields at line 83, regexEndMarker at line 84, generic arrow line cache at line 85, blocked explicit-config rows and metrics at line 87, and assertion shapes at line 88 otherwise match auditUiCheckIds at audit-ui.ts:19-29, blockedNoScan at 302-318, metricsForChecks at 3139-3153, and emptyMetrics defaults. F3 contradicts line 88's claim that assertions after keyword-named member properties and contextual identifiers count one each for an as member property such as obj.as as Foo. F1 also breaks the original-source coordinate assumption for extracted Vue script and template shapes when lowercase expansion changes string length."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Read audit-ui.test.ts cited existing tests at lines 434-603 explicit config, 1663-1690 sequential writes, 2041-2109 bounded malformed scans, 2349-2375 assertion contexts, 2560-2568 dead tokens field, and 3138-3166 frontmatter assertions. Test 1 primitive_files counts match the seven fixture configs. Test 2 timing fixtures target the round 6 quadratic paths. Test 3 normal and recovery metric expectations match current semantics. Test 4 expected total 12 is consistent with the proposed rules. Test 5 expected total 2 is consistent. Test 6 snapshot capture fits the existing sequential write test. Test 7 auditUiCheckIds-order maps and exact path and content error evidence strings match current config validation and blocked metrics. Test 8 absence assertions fail before implementation because source contains parenPairs and parenStack and the bundle contains parenPairs. Test 9 frontmatter chain assertions match review-2 supersedes review-1. Remaining defects: F4 reports the test 4 current count as 4 when static control-flow inspection gives 5 because obj.case as CaseType already counts; F1 and F2 lack Unicode and missing-opening-'>' Vue fixtures; F3 lacks an obj.as as Foo (and ideally as as Foo) fixture so assertions after an as property or identifier are not pinned."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at spec lines 131-141 are repo commands and files (pnpm dev build, targeted audit-ui vitest, pnpm dev validate, catalog write/check, pnpm check, audit-skills self-audit, git merge-tree, and eight temporary-copy eval fixture dry runs) consistent with package.json and prior reports. Round 1 F5 is resolved: pnpm dev build now precedes targeted vitest at lines 131 to 133 and test 8 explicitly states bundle regeneration precedes bundle assertions. Static check only; no commands were executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 76-78 and 145-151 schedule frontmatter-only review-2 active and review-1 superseded transitions after challenge pass at confidence at or above 80 with no findings and no missing audits and confirmed ticket #72 human approval, keep the review-1 body unchanged, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build, add expected write-spec, challenge, and implement reports plus ticket gate records, and state no skill doc, eval, README, catalog, ADR, TODO, or site page source change. Existing skill docs remain accurate for unchanged public behavior. Prior dated bodies were not rewritten."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-2 and review-1 frontmatter status metadata, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, and required reports. R6-1 through R6-11 stay inside accepted round 6 fixes and the approved bounded scanner plan. No runtime dependency, lock protocol, concurrent write guarantee, eval scenario, site page source, README, catalog, ADR, TODO, merge, push, PR, or release action is added. The test 4 baseline wording defect is documentation only."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at spec lines 157-159 states None. The R6-11 parenPairs removal and active plan line 62 wording replacement are disclosed at lines 29 to 31, 39, 83, and 86 rather than hidden. Findings F1 through F4 are mechanical spec scanner and test fixes inside approved scope, not product, scope, or behavior decisions requiring write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md matching prior active review-1. Review-1 remains active with body unchanged, scanner spec and original spec remain superseded, and no dated prior body was rewritten. Round 1 F6 is resolved: ticket #72 contains the 2027-01-01 Scanner review-2 review-fix approval record naming this path and Supersedes value, and spec lines 20, 76, 123, 143, 147, and 148 make activation and supersession conditional on both a fresh challenge pass and confirmation of that recorded human approval. This round 2 returns partial/revise, so no status is changed by this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:48,50 (R6-3 extractVueParts script and template scanners). Trigger: a Vue SFC contains a Unicode character whose toLowerCase mapping changes UTF-16 length, such as U+0130 LATIN CAPITAL LETTER I WITH DOT ABOVE, before or inside a scanned script, comment, or tag. The spec says to compute source.toLowerCase() once for scripts and cleaned.toLowerCase() once for template tags, then uses indices returned by indexOf on the lowered string to call sourceLineAt and source.slice on the original source and to blank chars. U+0130 lowercases to i plus a combining dot (length 2), so every position after it shifts by one; tag offsets, contentStart and contentEnd, baseLine, and blanking ranges no longer align, script and template text are mis-sliced, and a blanking range can erase the character after a closing tag. Consequence: valid Vue files can lose template tags, raw control counts, style metrics, or script assertions and can report wrong line numbers. Fix direction: use a length-preserving ASCII case-folding helper (or a case-insensitive comparison that never rewrites indices) and keep every match index, slice, line lookup, and blanking range in original source coordinates; add a Unicode U+0130 fixture around script and template tags asserting unchanged extraction and line numbers.",
+      "evidence": "Spec lines 48 and 50; current extractVueParts at audit-ui.ts:1930-1989 uses regexes over original source so match indices stay position-preserving; ECMAScript String.prototype.toLowerCase uses Unicode full case mapping where U+0130 maps to two UTF-16 code units; test case 2 and test case 3 contain no Unicode case-length fixture.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:48,50"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:48 (R6-3 script scanner). Trigger: malformed Vue source contains a <script opener with no following '>' character, for example a closed script followed later by <script with no tag close. The spec says to find the opening tag '>' with indexOf('>', nameEnd) but never states the -1 branch, while it states stop branches for missing comment closer, missing script closing tag, and missing template '>'. If a literal implementation uses -1 as the tag end, searches for </script from index 0, and continues after the found closing tag end, it can slice the wrong text, blank backwards, and revisit the same opener forever when an earlier closing tag exists. Consequence: malformed untrusted Vue input can hang or mis-parse instead of completing in linear time, contradicting the bounded scanner contract and current regex behavior that simply does not match the opener. Fix direction: state that when indexOf('>', nameEnd) returns -1 the script scan stops, because no later script opener can have an opening or closing '>' either, and add a malformed fixture with an earlier closed script followed by an unclosed <script opener with no '>' asserting bounded completion and unchanged metrics.",
+      "evidence": "Spec line 48 names tagEnd with indexOf('>', nameEnd) and gives no missing-'>' branch; spec line 49 gives missing comment closer stop, line 48 gives missing script closing tag stop, line 50 gives missing template '>' stop; current scriptRegex at audit-ui.ts:1937 fails to match <script without '>' and advances the regex engine.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:48"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:65,88 (R6-6 assertion contexts). Trigger: valid TypeScript asserts after a member property named as or an identifier operand named as, for example obj.as as Foo; or as as Foo;. The spec removes is and type from nonExpressionWords and applies memberAccess only at the general word assignment line 1760, but the early as branch at audit-ui.ts:1736-1758 always exits with previousSignificant = as and previousCanEndExpression = false when the current as is not counted as an assertion operator. For obj.as as Foo, the .as property sets expression-end false, so the following as assertion sees false and is not counted; for as as Foo the first identifier as leaves false for the operator as. Consequence: valid assertions after keyword-named member properties or contextual identifiers remain undercounted, contradicting line 88's claim that those contexts count one each and leaving guardrail metrics and findings wrong. Fix direction: in the as branch, when the word is not counted as an assertion operator (memberAccess true or previousCanEndExpression false), treat it as an identifier or member expression ending and set previousCanEndExpression true while keeping .as itself uncounted and as const excluded; add obj.as as Foo and as as Foo regression lines and update the expected test total.",
+      "evidence": "Spec lines 63-66 and line 88; audit-ui.ts:1736-1761 as branch sets previousCanEndExpression false on every early continue and memberAccess is captured only before it; existing test at audit-ui.test.ts:2363 uses as as a valid identifier name and line 2349 asserts non-assertion as contexts stay zero.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:65,88"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:114 (Test case 4). Trigger: implementing or reviewing test case 4 against the stated red baseline. The spec says the current count is 4 because member keyword properties, regex literals, postfix !, and contextual type are not expression-ending. Static control-flow inspection of countTypeAssertions shows obj.case as CaseType already counts because case is absent from nonExpressionWords and the general word assignment sets previousCanEndExpression true; current lines therefore produce 5 (const a = raw as Foo, obj.case as CaseType, template, string, and number), with 7 failing lines, not 4. Consequence: the baseline evidence is inaccurate and a test author checking the red run will see an unexpected 5, though the expected 12 still fails before implementation. Fix direction: state the current count as 5, list obj.case as already counted, and describe the seven lines that change, or adjust the wording to avoid a numeric claim.",
+      "evidence": "Spec line 114; audit-ui.ts:1580-1624 nonExpressionWords omits case; audit-ui.ts:1760-1761 sets previousCanEndExpression to !nonExpressionWords.has(word); audit-ui.ts:1637-1671 marks template, string, and number tokens expression-ending; existing review round 6 report R6-6 evidence says obj.return and obj.case together returned 1 (only obj.case counted).",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:114"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. The 2027-01-01 Scanner review-2 review-fix approval record naming docs/specs/2026-12-31-audit-ui-scanner-review-2.md and its Supersedes value is treated as the authoritative recorded human approval for conditional activation, resolving round 1 F6.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 and confirm the approval record if gate authority is rechecked before activation."
+    },
+    {
+      "text": "This challenge was static read-only. No vitest, pnpm, build, audit-skills, merge-tree, or fixture dry runs were executed. Current source at HEAD 8316123f86c64e97dee144167c49cb8124fc6145 is unchanged from reviewed code head 87fef1a, and the committed bundle contains parenPairs. U+0130 lowercasing expansion is taken from ECMAScript String.prototype.toLowerCase full case mapping semantics.",
+      "impact": "medium",
+      "validation": "Run targeted tests, build, full repo checks, and the new Unicode and malformed-tag fixtures after implementation; add a direct U+0130 fixture check."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so this report keeps calibration uncalibrated and gives no calibrated probability.",
+      "impact": "low",
+      "validation": "Collect outcome data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 2 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-2.md at branch feat/72-audit-ui HEAD 8316123f86c64e97dee144167c49cb8124fc6145 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 18af31ee6285555e6b7c5450d2e282adde495b3708e79bada1078712ea9add1f. Read repo AGENTS.md, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data including the Scanner review-2 review-fix approval record, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4, active review-1 spec, superseded scanner and original specs, review round 6 report, prior round 1 spec challenge report, prior review-1 spec challenge reports rounds 1 to 6, implementation report, audit-ui.ts, audit-ui.test.ts, skill docs, adjacent canonical-path code, and the draft review-2 spec. Verified round 1 findings F1 through F6 resolved: recovery closing-tag handling and two-button regression; Vue constructEnd initialization and every early-continue consumedUntil update; explicit plan line 62 wording replacement disclosure; auditUiCheckIds-mapped explicit-config check rows; build-before-test ordering; and ticket-recorded human approval with conditional activation. Verified all cited line ranges, existing test names, current assertion baseline count, blocked config rows and metrics, bundle parenPairs presence, and static algorithm behavior for R6-1 through R6-11. New findings: F1 medium Unicode length-changing lowercasing shifts indices in extractVueParts script and template scanners; F2 medium malformed <script opener with no '>' lacks a stop branch and can mis-slice or loop; F3 medium as branch undercounts assertions after an as member property or identifier operand despite line 88; F4 low test 4 reports current count 4 when static control flow yields 5. Missing audits: 0 required for the spec challenge checklist. Open risks: F1 through F4 can cause wrong metrics or malformed-input failure if accepted unfixed, and targeted tests, build, full repo checks, audit-skills, merge-tree, and eval fixture dry runs were not executed in this static read-only check; real-repository calibration remains unrun. What would raise confidence: fix F1 through F4 with a length-preserving case-insensitive search and Unicode fixture, an explicit missing-'>' script stop branch and fixture, correct as-operand token handling with obj.as as Foo and as as Foo regression lines, and an accurate test 4 baseline; then run a fresh spec challenge followed by implementation and runtime verification. This round 2 returns partial/revise after round 1 partial/revise, which is the second consecutive revise for this artifact key and below the three-round cap, so outcome partial and recommendation revise apply. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves lowercased whole-source and cleaned-string indices misaligned for Unicode case-length changes in Vue extraction",
+      "medium finding F2 leaves the malformed <script opener with no '>' branch unspecified and able to mis-slice or loop",
+      "medium finding F3 leaves assertions after an as member property or identifier operand undercounted despite line 88",
+      "low finding F4 reports the test 4 current assertion count as 4 when current control flow yields 5",
+      "confidence 76 is below the repository threshold 80; this is the second consecutive revise round for this artifact key, below the three-round cap"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

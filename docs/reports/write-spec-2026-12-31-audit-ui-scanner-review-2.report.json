@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:8316123",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md is active and approved with plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json pass/proceed, confidence 88, findings 0, missing audits 0. Ticket #72 is a legacy open ticket with readable branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui matching the checkout. Review round 6 report accepted R6-1 through R6-11 inside the active plan and review-1 spec. R6-11 removes the dead parenPairs field and the review-2 spec explicitly records replacing active plan line 62 parenthesis-pair wording with matched {}, [], and <> pair maps only, with no behavior, metric, scope, dependency, or bounded-runtime change."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active plan status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 6 report, ticket #72 via gh as untrusted data including the 2027-01-01 Scanner review-2 review-fix approval, active simplification plan, review-1 spec, superseded scanner and original specs, prior challenge reports, implementation report, audit-ui.ts (4182 lines), audit-ui.test.ts (3238 lines), skill docs, evals/audit-ui/scenarios.json, and package.json at HEAD 8316123f86c64e97dee144167c49cb8124fc6145. Baseline targeted tests passed 58 of 58. No code or test file was edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Review-2 spec pins R6-1 bounded consumed spans for countPrimitiveImports, parseTsProps, and parseVueProps including constructEnd initialization and every definePropsConsumedUntil exit; R6-2 per-kind opener depth stacks in enclosingKindsAt; R6-3 length-preserving ASCII fold and single-pass script, comment, and template scanners with missing > stop branch; R6-4 per-line generic arrow cache; R6-5 shared consumeRegexLiteral helper, regexEndMarker, recovery token tracking including closing </...> tags, and scanBraceExpression parity; R6-6 member/contextual identifiers, non-counting as operands, regex marker, and postfix ! expression ending; R6-7 else and do regex keywords; and R6-11 parenPairs removal. Round 3 checker passed spec-touchpoints and confirmed round 1 and 2 findings resolved."
+    },
+    {
+      "id": "test-cases",
+      "status": "fail",
+      "evidence": "Tests 1 through 8 are mechanically sound and pinned: malformed scan result assertions, balanced nested and mismatched delimiter timing fixtures, recovery regex and closing-tag parity, assertion contexts expected 14 with baseline 5, else/do regex, sequential snapshot preservation, explicit config nine-row auditUiCheckIds order and metrics, dead parenPairs source and bundle assertions, and build-before-tests ordering. Round 3 spec challenge finding F1 remains in Test 9: the spec expects the superseded scanner spec docs/specs/2026-12-31-audit-ui-scanner.md to contain Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md, but the actual frontmatter line 5, existing test audit-ui.test.ts lines 3143 to 3147, and review-1 Test 17 require Supersedes: docs/specs/2026-12-31-audit-ui.md. This is a one-line expected-value typo that was found on the third consecutive revise round and triggers the challenge round cap before activation."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands list repo commands pnpm dev build before targeted tests, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, filtered review tests, pnpm dev validate, catalog write and check, pnpm check, audit-skills self-audit, git merge-tree, and eight temporary-copy fixture dry runs. Round 3 checker passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec mechanically applies accepted round 6 fixes inside approved bounded scanner behavior and unchanged public contracts. It records the R6-11 plan line 62 wording replacement explicitly at spec lines 29 to 31, 39, 84, and 87 without adding a product, scope, dependency, or hard-to-reverse decision. The remaining F1 typo is mechanical and inside approved scope."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Test case 9 in the review-2 spec expects the superseded scanner spec frontmatter to contain scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md, but the actual file, existing audit-ui test, and review-1 Test 17 require Supersedes: docs/specs/2026-12-31-audit-ui.md. Implementing Test 9 literally would fail or invite rewriting a superseded dated spec to self-supersede. Fix direction: change the Test 9 scanner-spec expected Supersedes value to docs/specs/2026-12-31-audit-ui.md and leave the superseded spec untouched.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:130; docs/specs/2026-12-31-audit-ui-scanner.md:5; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:3138-3147; docs/specs/2026-12-31-audit-ui-scanner-review-1.md:135; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-2-round-3.report.json finding F1.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:130"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and remains open at stage:review with readable gate records.",
+      "impact": "low",
+      "validation": "Keep readable ticket records and labels updated; no hidden stage record is fabricated."
+    },
+    {
+      "text": "The human approval recorded in ticket #72 on 2027-01-01 requires a passing fresh spec challenge with confidence at or above 80, no findings, and no missing audits before activating review-2, marking review-1 superseded, and implementing. The third consecutive revise round hit challenge-round-cap, so activation is blocked pending a human decision.",
+      "impact": "medium",
+      "validation": "Human decides whether to authorize a fourth fresh spec challenge after the one-line Test 9 fix or stop."
+    }
+  ],
+  "openQuestions": [
+    "The review-2 spec passed eight of ten checks and all findings were fixed except a one-line Test 9 expected Supersedes value for the superseded scanner spec, detected on the third consecutive revise round (challenge round cap). Do you authorize one additional fresh spec challenge after correcting Test 9 to expect Supersedes: docs/specs/2026-12-31-audit-ui.md, or should the review-fix loop stop?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context spec challenge rounds 1 through 3 on docs/specs/2026-12-31-audit-ui-scanner-review-2.md at HEAD 8316123f86c64e97dee144167c49cb8124fc6145. Round 1 returned partial/revise at confidence 76 with findings F1 through F6; round 2 returned partial/revise at confidence 76 with findings F1 through F4; round 3 returned fail/escalate at confidence 76 with challenge-round-cap and one remaining mechanical finding F1 on the Test 9 scanner spec Supersedes expected value. All other spec checks pass and rounds 1 and 2 findings are verified resolved. Missing audits: none required for the spec challenge. Risks: R6-1 through R6-11 runtime behavior, timing bounds, full checks, build, audit-skills self-audit, merge-tree, and fixture dry runs remain unexecuted because the spec is not active. What would raise confidence: fix Test 9, obtain human authorization for a fourth fresh spec challenge, pass with confidence at or above 80, then implement tests-first and run full verification plus review round 7."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "low-confidence",
+      "spec-test-finding"
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 6,
+    "spec.confidence": 76,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 3
+  }
+}

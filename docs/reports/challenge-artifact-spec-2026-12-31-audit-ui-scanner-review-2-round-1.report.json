@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:8316123f86c64e97dee144167c49cb8124fc6145",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Artifact sha256 94f856d89071433a72207db2393e78ffae50c085a5590b690cdaca3a4ddc7ebf. Read the full spec, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4 (pass/proceed confidence 88 findings 0), review round 6 report R6-1 through R6-11, and prior specs. R6-1 through R6-10 trace to review round 6 and the approved bounded scanner plan lines 62 to 70 and 123 to 127. Finding F3 remains: spec lines 20, 29, 37, and 81 change the delimiter index carried rule to omit parenthesis pairs while active plan line 62 still says the index records matched brace, bracket, angle, and parenthesis pairs, and the spec says no plan change is needed."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec applies accepted round 6 findings inside the approved bounded lexical scanner and existing public CLI, result, report, metric, finding, artifact path, and outcome contracts. R6-1 through R6-10 are bug fixes with exact behavior already requested by review round 6; R6-11 dead-field removal is an internal mechanical choice disclosed at line 29 and 37 and does not change public behavior. No new product, scope, dependency, site, eval, or hard-to-reverse decision is made in the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified all cited audit-ui.ts line ranges at HEAD 8316123: DelimiterIndex 116-123, buildDelimiterIndex 1238-1290, countPrimitiveImports 1373-1515, countTypeAssertions 1575-1764, enclosingKindsAt 1820-1844, extractVueParts 1930-1989, regexExpressionStartKeywords 2125-2138, genericArrowEnd 2158-2229, scanBraceExpression 2288-2402, call sites 2719 and 2871, code-mode regex branch 2735-2770, recovery loop 2798-2980, parseTsProps 3433-3515, parseVueProps 3517-3666, and test names and bundle path. Finding F1 remains: the recovery loop token design at spec lines 58-59 is missing handling for closing JSX tags, so the slash in </button> is tested as a regex start under existing recovery code. Finding F2 also touches parseVueProps existing early-continue paths at audit-ui.ts:3559-3659."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Blocked explicit-config result shapes at spec line 84, the regexEndMarker sentinel at line 82, and the generic arrow line cache at line 83 match current code contracts and auditUiCheckIds at audit-ui.ts:19-29, blockedNoScan at 302-318, and metricsForChecks at 3139-3153. Finding F2 remains: spec line 41 does not define constructEnd initialization or definePropsConsumedUntil update behavior on matches with no angle span, no runtime body, or an angle span without a following opening parenthesis, leaving the state shape and update point ambiguous against audit-ui.ts:3559-3659."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Read audit-ui.test.ts at the cited existing tests: lines 434-603 explicit config, 1663-1690 sequential writes, 2041-2109 bounded malformed scans, 2349-2375 assertion contexts, 2560-2568 dead tokens field, and 3138-3166 frontmatter assertions. Statically checked the test expectation counts: test 1 primitive files 0 for unclosed-imports and 1 for the other six cases; test 4 current count 4 and fixed count 12; test 5 fixed count 2; test 7 blocked row and metric shapes match blockedNoScan and metricsForChecks; test 6 existing test supports snapshot capture. Finding F4 remains in test 7 wording: the expected nine-row order lists eight non-config rows then config separately while auditUiCheckIds puts config second."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "The verification commands at spec lines 127-137 match prior spec and implementation report commands and include targeted audit-ui vitest, pnpm dev build, validate, catalog, pnpm check, audit-skills, merge-tree, and eight eval fixture dry runs. Static check only; no commands were run. Finding F5 remains: test case 8 at line 121 asserts both audit-ui.ts and the committed skills/sdlc/audit-ui/scripts/audit-ui.mjs lack parenPairs, and grep confirms the current bundle still contains parenPairs, while the command order lists targeted vitest before pnpm dev build at lines 128-130."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 72-76 and 141-147 schedule review-2 active and review-1 superseded frontmatter-only changes after the gate, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build, and add expected write-spec, challenge, and implement reports plus ticket gate records. Existing skill docs at skills/sdlc/audit-ui/references/config.md:68-74 and references/checklist.md:40-44 describe the exclusions and supported syntax without making the round 6 fixes contradictory, so no skill doc text change is required. The approval gate wording issue is recorded under spec-status finding F6."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The change is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, spec frontmatter status metadata, and the regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs. It adds no runtime dependency, lock protocol, concurrent write guarantee, eval scenario, site page source, README, catalog, ADR, or TODO change, and does not push, open a PR, merge, or release. All R6 fixes are inside the approved bounded scanner fix set."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None at spec lines 153-155. The deliberate R6-11 carried-rule change is disclosed at lines 29 and 37 rather than hidden; R6-1 through R6-10 route to mechanical spec fixes and tests, not planning decisions. The remaining issues F1, F2, F4, F5, and F6 are mechanical ambiguities or wording/order defects with in-scope fixes, and F3 is recorded under spec-plan-fit rather than as a hidden planning gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "fail",
+      "evidence": "Frontmatter lines 1-6 are correct for a draft revision under review: title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-1.md, matching prior active review-1, and prior scanner and original spec bodies were not rewritten. Finding F6 remains: lines 15, 74, 123, and 143 make review-2 active and review-1 superseded after the fresh spec challenge passes and before implementation starts, without requiring the separate human spec approval required by repo AGENTS.md line 20, challenge-artifact references/spec.md line 18, and docs/SDLC.md line 73."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:58-59 (R6-5 recovery parity touchpoint). Trigger: recovery source after an unclosed backtick contains a closing JSX tag followed on the same line by another JSX element, for example const s = `oops then <button>Go</button><button className=\"bg-[#fff]\">Go</button>. The spec adds recoveryLastToken and says every other non-space character sets itself, so the < of </button> sets token `<`; existing recovery with jsx only handles `<` followed by `>` or a letter (audit-ui.ts:2861-2975), so the following `/` is reached with recoveryLastToken `<`, and regexAllowedAfterToken('<') returns true at audit-ui.ts:3677-3693. consumeRegexLiteral then treats the closing-tag slash as a regex opener and masks through the next closing slash, swallowing the second button tag and its class attributes. Consequence: recovery still differs from normal lexing and silently drops raw_controls, raw_color_literals, and arbitrary_value_classes for later same-line elements; none of the listed tests covers two elements after a closing tag. Fix direction: add closing-tag handling in the recovery loop before the regex slash check (recognize `</` as a closing JSX tag, mask or skip it as JSX, set recoveryLastToken to jsx or otherwise prevent a slash immediately following `<` from entering regex state), and add a same-line two-button recovery-vs-normal regression case.",
+      "evidence": "Spec lines 58-59 define recoveryLastToken updates and the slash check before the `<` JSX branch; audit-ui.ts:2815-2976 handles strings, comments, and opening tags only; audit-ui.ts:2861-2875 checks after === \">\" or /[A-Za-z]/ and otherwise falls through to index += 1; audit-ui.ts:3677-3693 returns true for token `\"<\"`; audit-ui.ts:2735-2775 normal code regex branch shows the shared slash handling.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:58-59"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:41 (R6-1 parseVueProps definePropsConsumedUntil). Trigger: implement spec line 41 by setting constructEnd on angle/body resolution and updating definePropsConsumedUntil only after the existing defineProps match body. The existing loop at audit-ui.ts:3559-3659 continues early when defineProps has a generic angle but no following `(` at line 3592, as in test case 2's balanced Vue generic fixture `defineProps<{` repeated, and constructEnd has no stated initial value for matches with no angle or body such as defineProps(). A literal implementation either skips the update on the continue path and keeps scanning every nested defineProps body, or computes Math.max with undefined/NaN and never skips nested matches. Consequence: the required linear Vue generic parse can stay quadratic and fail the test case 2 timing bound, or nested state becomes undefined/NaN depending on the chosen unstated shape. Fix direction: pin constructEnd initialization for every match and set definePropsConsumedUntil immediately after resolving an angle span or array/object body and before every continue path, using the maximum of angle.end and body.end where both exist, and state that matches with neither span nor body still advance/skip per their own match index; add or keep a generic-only timing case.",
+      "evidence": "Spec line 41 names definePropsConsumedUntil and constructEnd but specifies no initial value or early-continue update; audit-ui.ts:3559-3659 has defineProps loop, angle handling 3562-3590, `if (masked[cursor] !== \"(\") continue;` at 3592, and array/object body handling 3595-3658; spec test case 2 generic fixture at line 96 uses repeated defineProps<{ with no trailing (.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:41"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:20,29,37,81 (R6-11 carried rule). Trigger: accept the spec and remove parenPairs while the active plan remains unchanged. Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md line 62 still says the delimiter index records matched brace, bracket, angle, and parenthesis pairs, and plan line 70 says carried-forward scanner rules stay in force; spec line 20 says round 6 needs no plan change, spec line 29 changes the carried rule from `{}`, `[]`, `<>`, and `()` to `{}`, `[]`, `<>`, and spec line 81 removes parenPairs. The spec discloses replacing review-1 spec line 34 but does not address the active plan line 62 text. Consequence: implementation will diverge from the active plan behavior model and review/validation plan-conformance checks can report a contradiction, causing avoidable rework or requiring a plan amendment later. Fix direction: either explicitly document that this spec supersedes the parenthesis-pair sentence in plan line 62 with the review advisory rationale, or route the carried-rule change to write-plan for approval, or keep a consumer within the plan wording; update the carried-rule references consistently in the spec.",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md:62 and :70; spec lines 20, 29, 37, 81; review round 6 finding R6-11 at docs/reports/review-change-ticket-72-audit-ui-round-6.report.json:172-176 notes parenPairs has no reader and review-1 spec line 34 required it; grep confirms parenPairs only in audit-ui.ts:116-123 and 1244-1287 with no consumer.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:20,29,37,81"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:117-118 (Test case 7). Trigger: implement Test case 7's exact nine-row expected checks array from the text as written. Both bullets say the exact nine-row array in auditUiCheckIds order but list inventory, primitives, primitive-imports, stories, tokens, overrides, guardrails, and evidence each with blocked-scan evidence, and then describe config separately; auditUiCheckIds at audit-ui.ts:19-29 puts config second after inventory, and blockedNoScan returns checks in that order. An implementer constructing the expected array in the listed textual order places config last and fails against the correct result. Consequence: avoidable test failure or rework in a regression guard that is meant to pass on current implementation. Fix direction: list all nine rows in exact auditUiCheckIds order including config at index 1, or state that the expected array is built by mapping auditUiCheckIds and replacing config's status/evidence.",
+      "evidence": "Spec lines 117-118; audit-ui.ts:19-29 auditUiCheckIds order is inventory, config, primitives, primitive-imports, stories, tokens, overrides, guardrails, evidence; audit-ui.ts:302-318 blockedNoScan maps auditUiCheckIds and replaces config at its index.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:117-118"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:121,127-130 (Test case 8 and verification order). Trigger: implement the source touchpoint removing parenPairs and then run the spec verification commands in listed order. Test case 8 reads skills/sdlc/audit-ui/scripts/audit-ui.mjs and asserts it lacks parenPairs or parenStack, but the committed bundle currently contains parenPairs and the commands list targeted vitest before pnpm dev build. A correct source-only implementation fails the first targeted test command until the bundle is regenerated. Consequence: misleading red failure and rework or reliance on an unstated build-before-test ordering. Fix direction: move pnpm dev build before the targeted vitest commands, or explicitly state that bundle regeneration must run before the test command that reads the committed bundle.",
+      "evidence": "Spec lines 121 and 127-130; grep at HEAD 8316123 finds parenPairs and parenStack in src/skill-scripts/sdlc/audit-ui/audit-ui.ts and parenPairs in skills/sdlc/audit-ui/scripts/audit-ui.mjs; review round 6 finding R6-11 confirms current bundle contains parenPairs.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:121,127-130"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-2.md:15,74,123,143 (spec activation and supersession). Trigger: follow spec line 74 or 143 literally after the fresh spec challenge passes: set review-2 status active and review-1 status superseded, and test case 9 already asserts active and superseded before implementation starts. Repo AGENTS.md line 20 says plan and spec are approved separately; skills/sdlc/challenge-artifact/references/spec.md line 18 says after pass the human approves the spec before implement-ticket; docs/SDLC.md line 73 says stop for spec approval and only an approved spec becomes status active. The spec schedules activation after challenge pass alone and never requires the human spec approval step. Consequence: acceptance can bypass the required human spec approval gate and hand off implementation with an unapproved active spec. Fix direction: state that review-2 becomes active and review-1 superseded only after the fresh challenge passes and the human approves the spec, update test case 9's timing wording, and keep the review-2 artifact draft until that approval is recorded.",
+      "evidence": "Spec lines 15, 74, 123, 143; repo AGENTS.md line 20; skills/sdlc/challenge-artifact/references/spec.md line 18; docs/SDLC.md:67-73; current review-2 frontmatter line 3 is status draft and review-1 frontmatter line 3 is status active.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md:15,74,123,143"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. The 2027-01-01 Scanner write simplification decision, plan gate, review-1 spec gate, implementation report, review round 6 report, and route to write-spec for R6-1 through R6-11 establish the active review-fix scope.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 and the human review round 6 acceptance if the review-fix loop authority is rechecked before implementation."
+    },
+    {
+      "text": "The cited audit-ui.ts line ranges and audit-ui.test.ts test names match HEAD 8316123f86c64e97dee144167c49cb8124fc6145 (spec says source unchanged from reviewed code head 87fef1a), and the committed bundle still contains parenPairs.",
+      "impact": "low",
+      "validation": "Re-run the line and bundle checks after any source or bundle commit before implementation starts."
+    },
+    {
+      "text": "This challenge was static read-only. Targeted vitest, pnpm dev build, pnpm check, audit-skills, merge-tree, and eval fixture dry runs were not executed; behavior findings F1 and F2 are inferred from current source control flow and the spec wording, and prior report test results were read as evidence only.",
+      "impact": "medium",
+      "validation": "Run targeted tests, build, full repo checks, and fixture dry runs during implementation and review round 7."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so the report uses calibration uncalibrated and gives no calibrated probability.",
+      "impact": "low",
+      "validation": "Collect outcome data if calibrated uncertainty is required in the future."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-2.md at HEAD 8316123f86c64e97dee144167c49cb8124fc6145 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 94f856d89071433a72207db2393e78ffae50c085a5590b690cdaca3a4ddc7ebf. Read repo AGENTS.md, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4, active review-1 spec, superseded scanner and original specs, review round 6 report, prior spec challenge reports review-1 rounds 1 to 6, implementation report, audit-ui.ts, audit-ui.test.ts, skill docs, and the draft review-2 spec. Verified all cited source and test line ranges, bundle parenPairs presence, auditUiCheckIds order, blocked result shapes and metrics, current test fixture names and counts, and static algorithm behavior for R6-1 through R6-11. Findings: F1 medium recovery closing-tag slash misclassification; F2 medium Vue defineProps consumedUntil lifecycle/early continue ambiguity; F6 medium spec activation omits human approval; F3 low active plan parenPairs wording conflict; F4 low Test case 7 check-row order wording; F5 low Test case 8 bundle assertion versus verification command order. Missing audits: 0 required for the spec challenge checklist. Open risks: F1 regression is not covered by the listed tests; F2 ambiguity can leave the Vue generic timing fix incomplete; plan parenPairs wording remains unresolved; targeted tests, build, full repo checks, audit-skills, merge-tree, and fixture dry runs were not executed in this static read-only check; real-repository calibration and fuzz/stress coverage remain unrun. What would raise confidence: fix F1 through F6 in the spec, explicitly pin the recovery closing-tag handling and Vue consumedUntil update paths, resolve the active plan parenPairs clause, reorder or state the build prerequisite, require human spec approval before activation, and run a fresh challenge round followed by implementation and review round 7 runtime verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves recovery slash handling able to swallow later same-line JSX elements after a closing tag",
+      "medium finding F2 leaves Vue defineProps consumedUntil initialization and early-continue update paths unspecified for generic-only matches",
+      "medium finding F6 schedules spec activation without the required human spec approval gate",
+      "low findings F3, F4, and F5 leave a plan carried-rule conflict, a test row-order ambiguity, and a bundle test/command ordering mismatch",
+      "confidence 76 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
