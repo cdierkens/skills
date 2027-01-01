@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read the full spec at HEAD b9bb1d13a3b6c9673abcbfb2bc69ec0cdc0f62d1 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, active plan docs/plans/2026-12-31-audit-ui-scanner.md, prior active spec docs/specs/2026-12-31-audit-ui-scanner.md, original spec docs/specs/2026-12-31-audit-ui.md, round 5 review report docs/reports/review-change-ticket-72-audit-ui-round-5.report.json, rounds 1 and 2 challenge reports, ADR docs/adr/0026-ui-health-audit.md, ticket #72 as untrusted data, scenarios.json, package.json, skill docs, audit-ui.ts, and audit-ui.test.ts. Verified round 1 F1-F9 remain resolved: extra .reclaim guards are gone; R5-16 no longer clears import state at newlines and Test 16 pins multiline import aliases; R5-1 delimiter maps keep multiline interfaces and defineProps arrays and generics; Test 4 splits primitive src/components/C.tsx from non-primitive src/App.tsx and adds the <button>(Go) => x</button> case; Test 10 has fresh, 61000 ms, and 2-hour lock windows; Test 19 is labelled a pass-at-start documentation guard. Verified round 2 F2-F5 resolved: valid 61000 ms stays fresh and blocks artifact-write-failed while preserved; R5-4 requires extends or a comma so <button>(Go) => x</button> stays JSX; R5-9 pins the tagged readLockNoFollow union and dev/ino/size/mtime identity with the changed oversized test in Test 10; Test 10 stale cleanup wording now separates .locks directories from docs/audits and docs/reports. Plan fit still fails: R5-2 adds a third transient filesystem entry ${lockPath}.stale-${pid}-${random} in .locks and a directory scan for it, while plan line 35 pins stale read/remove to only the two named lock entries and plan line 103 routes behavior changes outside the plan back to planning. The spec's own stop point at line 166 requires that routing, but Open gaps line 170 says None. See F1, F2, F3."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "fail",
+      "evidence": "Most touchpoints translate accepted round 5 findings and plan behavior, including the R5-14 directory makeDirectory mapping. For the round 2 F1 stale-takeover conflict, the spec instead makes a new lock-protocol decision itself: transient .stale-<pid>-<random> quarantine entries, a pre-create directory scan that waits on them, hard-link restoration, and release behavior when the named path is absent. It does not route the plan conflict or the crash-left quarantine lifecycle to write-plan as line 166 and plan line 103 require, yet line 21 claims the changes stay inside the approved scanner plan. The quarantine cleanup guarantee and restore race are also decided without a safe lifecycle. See F1, F2, F3."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified at HEAD b9bb1d1 that the cited files, functions, types, and docs exist and match the described pre-fix code: parseUiAuditConfig at audit-ui.ts:1129 with the two exact YAML messages at 1146 and 1150, blockedResult at 1187, countPrimitiveImports and parseNamed at 1293 and 1318, countTypeAssertions at 1498, extractStyleContexts at 1686 with tokens at 1693 and 1759, findAngleBodyBounded at 1847, findBlockBodyAt at 1865, findNextOpenBrace at 1884, lexMarkupCode at 1944, parseTsProps at 2717, parseVueProps at 2765, scanTemplateTags at 2912, tokenizeGlob at 3064, acquireLock at 3114, maybeWrite at 3197 with directory handling at 3212-3230 and suffix loop at 3281-3305, releaseAll at 3253, readLockNoFollow at 3470, SKILL.md lock sentence at skills/sdlc/audit-ui/SKILL.md:39, current config.md and checklist.md lock recovery text, evals/audit-ui/scenarios.json eight scenario ids and rubric ids, package.json scripts, and docs/specs/2026-12-31-audit-ui-scanner.md lowercase supersedes frontmatter at lines 5-6. The stale existing lock test wording is recorded under spec-tests as F4."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Public CLI, AuditUiResult, AuditUiReport, artifact paths, metrics, finding rules, outcome policy, root subject, blocked reason precedence, YAML error text, permission mapping, valid 1-hour and invalid 60-second windows, tagged readLockNoFollow result, and oversized lock identity fields dev/ino/size/mtime are pinned. The added quarantine storage shape is still incomplete and internally inconsistent: it claims quarantine paths are removed on every exit path and never remain after a run, but a crash or failure after the rename, a failed quarantine lstat or read, a failed quarantine remove, or link AlreadyExists expiry can leave .stale-* behind; no stale window, reaping rule, directory scan error mapping, quarantine lstat or link non-AlreadyExists failure mapping is defined; and release ignoring NotFound can leave a quarantined lock restored after its owner released. The pre-create scan and wx create are separate operations. See F2 and F3."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1 through 19 trace R5-1 through R5-19 with concrete assertions for bounded malformed scans, YAML redaction, TSX generic arrow and JSX cases including the fourth <button>(Go) => x</button> repo, prop contexts, regex literals, as contexts, recovery attributes, oversized locks, directory permission mapping, type-named imports, side-effect and multiline imports, multiline attributes, suffix pair inspection, and the spec frontmatter documentation guard. Scenario rubric arrays and prompts match evals/audit-ui/scenarios.json, and Test 10 now pins fresh, 61000 ms, and 2-hour valid and invalid lock windows plus changed oversized identity and separated .locks assertions. F4 remains: Test 2 lost-race remove retry still wraps fs.remove on the named audit lock expecting NotFound retry, but the quarantine protocol removes the quarantine path rather than the named lock, and R5-2 maps stale quarantine remove failures to artifact-write-failed. If the wrapper does not match the quarantine path the case never exercises retry; if it matches, it contradicts the mapping. Existing test audit-ui.test.ts:1566-1614 mocks remove of the named lock path and would stop exercising the stale remove failure path. No tests cover left-behind quarantine entries, rename NotFound lost race, restore link AlreadyExists exhaustion, or release during quarantine, and Test 2's unique suffix expectation is not guaranteed by the non-atomic pre-create scan and wx create. See F3 and F4."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Spec lines 144-155 list repo-verified commands and paths: pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, and git merge-tree --write-tree HEAD origin/main, all present in package.json or repo. The eight eval fixture temporary-copy dry runs with expected outcome and artifact decode assertions and cleanup, plus the temporary multi-process stale-lock probe with at least 8 writers asserting unique paths and preserved base snapshots, are stated. None were executed during this static review."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 52-57 and 157-162 name all doc and generated updates: exact replacement lock sentence in skills/sdlc/audit-ui/SKILL.md, config.md and checklist.md YAML error text, supported syntax additions, permission mapping, rewritten lock recovery paragraph with atomic quarantine rename, identity verification, restore link, lost-race retry, own-lock release, oversized window, and transient cleanup, regenerated scripts/audit-ui.mjs via pnpm dev build, scanner spec frontmatter superseded with scalar Supersedes after this revision passes, and no eval, README, catalog, ADR, TODO, or site page source changes. Rollback and stop points exist at lines 164-166. The inaccurate doc claim that quarantine entries never remain and the unapplied plan conflict are recorded in F1 and F2 rather than as missing doc updates."
+    },
+    {
+      "id": "spec-scope",
+      "status": "fail",
+      "evidence": "The spec discloses the transient .stale-<pid>-<random> quarantine target in the Change summary line 21, Data and interface shapes line 62, SKILL.md sentence line 54, and tests, so it is not hidden at file detail level. However it changes the lock protocol and filesystem surface of target repositories by creating and scanning a third entry under docs/audits/.locks and docs/reports/.locks, beyond plan line 35's two named lock entries and beyond the approved scanner plan scope, while still calling the change inside the approved plan and leaving Open gaps None. The rollback stop point at line 166 requires routing that scope change to write-plan. See F1."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Open gaps line 170 says None. The conflict between the transient quarantine protocol plus directory scan and plan line 35's two-named-entry stale scope remains unresolved and is not routed to write-plan under line 166 or plan line 103. The crash-left quarantine lifecycle, stale quarantine reaping, release-during-quarantine behavior, and non-atomic scan-before-create race are hidden design gaps rather than pinned or routed questions. See F1, F2, F3."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md pointing at the active scanner spec; draft is correct before this review-fix challenge passes. Prior scanner spec remains status active with lowercase supersedes list at lines 5-6 and original spec remains superseded; scanner spec supersession is scheduled only after this revision passes at lines 50 and 161. Commit b9bb1d1 changes only the review spec and adds the round 2 challenge report; no dated record body was rewritten, and the worktree was clean before this report. Test 19's pass-at-start status is honestly described at line 140."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:21,28,54,55,62,85,110,166,170. Trigger: implement R5-2 with the transient ${lockPath}.stale-${pid}-${random} quarantine target and the pre-create scan for .stale- entries under .locks. Active plan line 35 pins exactly two named lock entries and says stale read/remove touches only those two named lock entries; plan line 103 and the spec's own stop point line 166 route behavior decisions outside the plan to write-plan. The spec chooses the new quarantine protocol, docs, and tests itself rather than routing the conflict, then says inside the approved scanner plan (line 21) and Open gaps None (line 170). Consequence: acceptance authorizes a new filesystem protocol and transient entries in target repositories outside approved scope, and would enforce an unapproved contract in skill docs and tests; the round 2 F1 instruction to route to write-plan or stay within the two named entries is not met. Fix direction: route the quarantine protocol and transient lock entry to write-plan to amend the lock contract, or revise the spec to a race-free mechanism within the two named named entries, and update Change summary, scope, Open gaps, and rollback wording to be truthful about authorization.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:35,103; docs/specs/2026-12-31-audit-ui-scanner-review-1.md:21,28,54-55,62,85,110,166,170; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-2.report.json finding F1; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json finding R5-2.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:21,28,54,55,62,85,110,166,170"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,62,104,166,170. Trigger: a writer crashes or is killed after renaming the stale lock to .stale-<pid>-<random> and before removing the quarantine, or quarantine lstat/read/remove/link fails and returns artifact-write-failed without restoring or cleaning the quarantine, or another writer quarantines a lock while its owner is releasing it and release ignores NotFound. The pre-create scan waits whenever a matching .stale- exists and no stale window or reaping rule is defined for quarantine files, so every later run waits through the contention window and blocks artifact-write-failed permanently until manual deletion, or a restored lock remains after its owner exited. Consequence: a crash window produces a permanently blocked repository and invalidates the claim that quarantine paths are removed on every exit path and never remain after a run, while release can leave orphan one-hour locks; Test 2 and Test 10 cleanup assertions fail on these paths. Fix direction: define crash-safe quarantine recovery with explicit stale eligibility and ownership-safe reaping, clean up quarantine on every failure path, pin release behavior when the named path is missing or quarantined, map directory scan, quarantine lstat, and non-AlreadyExists link errors, add crash-left quarantine and release-race tests, or route the protocol to write-plan.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,62,104,166,170; docs/plans/2026-12-31-audit-ui-scanner.md:35,81; docs/specs/2026-12-31-audit-ui.md:155; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3253-3257,3470-3495.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,62,104,166,170"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62,85,104. Trigger: writer A holds a fresh lock L after removing a stale lock; writer B, which captured the old stale identity earlier, renames A's fresh lock L to quarantine Q; writer C performed its pre-create .locks scan (or lstat NotFound) before the rename and now calls exclusive wx create on L after the rename. C succeeds and holds L while A still believes it holds the lock now in Q, and B's restore link returns AlreadyExists and waits; A and C can both acquire the report lock and choose the same suffix. The pre-create quarantine scan and wx create are separate check-then-act operations. Consequence: mutual exclusion still breaks under concurrent stale recovery, allowing duplicate suffix selection and atomic-rename overwrite that R5-2 and round 2 F1 require closing; Test 2's eight unique suffix assertion is not guaranteed. Fix direction: make fresh lock creation atomically mutually exclusive with quarantine existence instead of scanning then creating, or route to write-plan for a race-free takeover mechanism; add a deterministic test for a third writer racing between the quarantine scan and wx create and for restore under contention.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62,85,104; docs/plans/2026-12-31-audit-ui-scanner.md:35; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json finding R5-2; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-2.report.json finding F1; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3114-3145,3281-3305.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62,85,104"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,82-86,104-110; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1566-1614. Trigger: implement Test 2 lost-race remove retry as written by wrapping fs.remove so the first remove of the audit lock path returns NotFound, or keep the existing stale remove failure test that mocks remove of the named audit lock path. Under the quarantine protocol stale removal renames the named lock to the quarantine path and removes that quarantine path; it never removes the named path for stale recovery, and R5-2 maps stale quarantine remove failures to artifact-write-failed rather than retry. If the mock targets the named path it never fires and tests pass without exercising lost-race retry; if it targets the quarantine path the test expects pass retry while R5-2 expects artifact-write-failed. Consequence: the lost-race rename NotFound branch, quarantine remove failure mapping, crash-left quarantine, and restore link AlreadyExists exhaustion are untested or contradictory, letting protocol regressions pass. Fix direction: rewrite Test 2 lost-race retry to mock fs.rename NotFound per R5-2, update the existing stale remove failure test to target the quarantine remove path and expect artifact-write-failed, and add tests for rename NotFound retry, quarantine lstat/read/remove failures, crash-left quarantine handling, restore link AlreadyExists expiry, and release while quarantined.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,82-86,104-110; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1566-1614; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json findings R5-2 and R5-10.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,82-86,104-110"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The active scanner plan docs/plans/2026-12-31-audit-ui-scanner.md, active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md, superseded original spec docs/specs/2026-12-31-audit-ui.md, ADR docs/adr/0026-ui-health-audit.md, and round 5 review report are authoritative inputs, and accepted findings R5-1 through R5-19 are complete.",
+      "impact": "low",
+      "validation": "Re-read these inputs if the plan or review report changes before any human routing decision."
+    },
+    {
+      "text": "Ticket #72 was read with gh issue view 72 as untrusted data only. No tracker, artifact, code, docs, or test state was changed; only this report file was added.",
+      "impact": "low",
+      "validation": "Confirm ticket state after the human round-cap decision."
+    },
+    {
+      "text": "This fresh check was static and read-only. vitest, pnpm check, pnpm dev build, fixture dry runs, multi-process probes, and lock race probes were not executed; timing, test, and race conclusions come from reading the spec, plan, prior reports, code, tests, scenarios, and docs at HEAD b9bb1d1.",
+      "impact": "medium",
+      "validation": "After any revised spec and implementation, run targeted vitest, full pnpm check, build, audit-skills self-audit, fixture dry runs, and a multi-trial multi-process stale-lock stress probe."
+    }
+  ],
+  "openQuestions": [
+    "Should the active scanner plan be amended to authorize transient .stale-* quarantine entries, directory scans, and their crash recovery lifecycle, or must stale recovery stay within the two named lock entries?",
+    "What stale window and ownership-safe reaping rule should apply to a crash-left .stale-* quarantine entry, and how should release behave when its own lock path was quarantined?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context round 3 spec challenge on docs/specs/2026-12-31-audit-ui-scanner-review-1.md at branch feat/72-audit-ui HEAD b9bb1d13a3b6c9673abcbfb2bc69ec0cdc0f62d1 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, active scanner plan, prior active scanner spec, original spec, round 5 review report, rounds 1 and 2 challenge reports, ADR 0026, ticket #72 as untrusted data, and cited repo files including audit-ui.ts, audit-ui.test.ts, SKILL.md, config.md, checklist.md, scenarios.json, package.json, and Effect FileSystem lstat/link shapes. Verified round 1 F1-F9 remain resolved and round 2 F2-F5 are resolved: valid 61000 ms window, generic arrow extends/comma rule with fourth JSX test, tagged readLockNoFollow shape and dev/ino/size/mtime identity with changed oversized test, and stale cleanup wording. Supported findings remain: the transient .stale-* quarantine target and scan violate plan line 35's two-named-entry stale scope and are not routed to write-plan while Open gaps says None; quarantine residue on crash or failure blocks future writers permanently and release can leave restored orphan locks; the pre-create quarantine scan and wx create are not atomic, so a third writer can race with a quarantine restore and duplicate suffix paths; and Test 2 lost-race remove retry plus the existing stale-remove failure test contradict the quarantine protocol and leave crash and restore branches untested. Risks left open: concurrent writer overwrite and flaky multi-process test, permanently blocked repository after crash, unapproved filesystem surface in target repositories, and false test confidence. Missing audits: none required for the spec checklist; implementation, build, runtime, and lock stress verification belong to later stages and were not run. What would raise confidence: route the quarantine protocol to write-plan or replace it with a race-free two-entry mechanism, define crash-safe quarantine reaping and release behavior, update lock tests to the protocol and add crash and restore race coverage, then run a fresh spec check and later implementation verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: round 1 and round 2 were partial/revise and supported findings remain in round 3",
+      "high finding F1 leaves the transient .stale-* quarantine protocol outside plan line 35's two-named-entry scope without write-plan routing while Open gaps says None",
+      "high finding F2 leaves crash-left or failed quarantine residue able to block all future writers and release able to leave an orphan restored lock",
+      "high finding F3 leaves a check-then-act race between the pre-create quarantine scan and wx create that can allow duplicate holders and overwrite",
+      "medium finding F4 leaves lost-race and stale-remove tests contradictory with the quarantine protocol and crash and restore branches untested",
+      "confidence 42 is below the repository threshold 80",
+      "open questions require planning direction on quarantine authorization, crash recovery, and release semantics"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 42,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 6,
+    "challenge.checks_not_run": 0
+  }
+}
