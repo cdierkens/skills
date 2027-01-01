@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read the full plan, ticket #72 via gh issue view 72 as untrusted data including the 2027-01-01 Scanner write simplification decision, prior scanner plan docs/plans/2026-12-31-audit-ui-scanner.md, original plan docs/plans/2026-12-31-audit-ui.md, pending review-1 spec docs/specs/2026-12-31-audit-ui-scanner-review-1.md, active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md, original spec docs/specs/2026-12-31-audit-ui.md, review round 5 report, spec challenge round 3 report, docs/SDLC.md, ADR 0026, scanner source and tests, skill docs, and atomic-write helper. The plan keeps the ticket problem, constraints, and done criteria: static read-only scanning, secret redaction, contained artifacts, no new runtime dependency, no ranking, no ticket creation, no release, and no real-repository calibration. It records the human decision removing the .locks protocol and concurrent write safety, drops R5-2, R5-9, and R5-18, and closes the remaining round 5 findings. Ticket text describes the revision as superseding lock and concurrent write scope while the plan declares full supersession with carried-forward rules and a ticket record update; no ticket problem or done criterion is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 72-83 choose to delete the .locks protocol instead of repairing it, keep writeTextFileSafely at src/core/atomic-write.ts:4-74 and the existing suffix loop, add a per-block delimiter index, and apply targeted lexer fixes for the remaining round 5 findings. The approach matches the human decision, ADR 0026 atomic temporary-file and rename requirement, and the prior approved bounded lexical scanner direction. Tradeoffs name concurrent overwrite risk, dropped lock protocol test coverage, and linear delimiter-index memory and time. Rejected alternatives record keeping .locks with quarantine recovery, adding a parser dependency, regex timeouts, and removing atomic writes, each with reasons."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve at HEAD ee8926dacae16a0a709b1aa568c8772937ae5076: review round 5 report is fail/revise, confidence 93, with R5-1 through R5-19; spec challenge round 3 report is fail/escalate, confidence 42, with F1 through F4; audit-ui.ts has 3793 lines and audit-ui.test.ts has 2040 lines with 46 test declarations including lock and concurrent writer tests; pnpm check green at HEAD 97fdf98 is recorded by review round 5 and commits 97fdf98..HEAD are docs and reports only; ticket #72 is open with labels skill and stage:review and no blocked label; skill docs contain the cited Lock recovery sections and SKILL.md lock sentence; atomic-write.ts is 74 lines; the residual suffix behavior at plan line 66 matches audit-ui.ts:3276-3316 with candidate pair inspection at 3281-3305. The lock schema, constants, and acquireLock range 3105-3177, decodeStringArray range 3179-3195, maybeWrite range 3197-3356, and lock handling range 3222-3353 are exact. One repo fact is still wrong: plan line 96 cites readLockNoFollow and realDelay at audit-ui.ts:3470-3501, but readLockNoFollow spans 3470-3495 and realDelay spans 3497-3510. See F1."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 85-89 record the 2027-01-01 human decision to remove .locks and concurrent write safety and drop R5-2, R5-9, and R5-18; retain the 2026-12-31 human decisions on the bounded lexical scanner, pinned syntax, Vue and style metrics, ADR 0026, and #73 reconciliation; and record agent decisions keeping public CLI, result, report, metric, finding, artifact path, outcome, and blocked reason contracts unchanged with shared helpers in audit-ui.ts and tests in audit-ui.test.ts. The new plan supersedes the prior scanner plan through the recorded human decision and states the carried-forward rules at lines 14, 70, and 136. The prior plan frontmatter transition timing from round 2 F3 is now settled at plan lines 14, 32, 95, 114, and 136 as after this plan passes its fresh check and is approved active. No routine choice is hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The ticket appended section Scanner write simplification decision records the 2027-01-01 human direction to remove the .locks protocol and concurrent write safety, use sequential atomic temp-file writes and the next free suffix, document concurrent --write as a v1 non-goal, and drop R5-2, R5-9, and R5-18. Plan lines 14, 18, 28, 36, 65, 87, and 131 attribute those choices to that decision. Dropping R5-18 and accepting the residual suffix pair behavior are explicitly human-decided and recorded in behavior, non-goals, and risks. No open product, scope, or hard-to-reverse branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Plan line 65 states that the retained suffix loop inspects audit then report order and that an occupied base audit path plus a report destination symlink at the same suffix skips both and writes the -2 pair without following the symlink, matching audit-ui.ts:3276-3316 with candidate pair inspection at 3281-3305. Lines 28, 65, 109, and 111 narrow skill docs to selected-destination symlink rejection, and line 132 records the accepted residual as a risk with tests not claiming R5-18 is fixed. Lines 59-69 and 104-122 cover sequential containment, suffix selection, exclusive no-follow temp files and atomic rename, ignored old .locks entries, temp cleanup on failure, artifact write failure, suffix exhaustion, concurrent write non-goal, directory permission failure mapping, malformed input recovery, YAML redaction, blocked reason derivation, and remaining lexer, prop, regex, assertion, import, and multiline attribute paths."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 (plan lines 107-116) removes lock protocol code and tests, keeps atomic sequential writes and suffix selection, updates skill docs and bundle, updates the prior scanner plan frontmatter after this plan is active, adds no-lock and cleanup regression tests, and verifies with targeted vitest and pnpm dev build. Slice 2 (lines 118-127) closes the remaining round 5 findings with spec test acceptance, full verification commands, docs updates, and a dependency on Slice 1. Both slices state value, scope, behavior and failure paths, acceptance, verification, docs updates, dependency, and rollback or stop. Neither is a horizontal layer without observable value and ordering is plausible."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Slice 1 and Slice 2 name concrete verification: targeted vitest, pnpm dev build, pnpm dev validate, catalog write and check, pnpm check, audit-skills self-audit for audit-ui, git merge-tree, eight temporary-copy fixture dry runs, git status, bounded malformed timing, sequential suffix, atomic cleanup, planted no-lock fixtures, YAML, lexer, config, args, root, CLI, scenario, redaction, permission mapping, dead field, and frontmatter tests. Round 2 F1 is resolved on direct evidence: plan line 112 requires no .locks protocol code or lock protocol tests in live source, tests, skill docs, and bundle while explicitly allowing no-lock regression tests that plant .locks fixture entries and asserting planted fixtures are not modified or read; plan line 123 requires no lock protocol code, lock recovery docs, or lock protocol tests in live source, tests, skill docs, bundle, or active specs while explicitly allowing planted .locks regression fixtures and keeping immutable historical text. Both align with pending review-1 spec test case 2. Verification commands were not executed in this static check."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Plan lines 129-139 name risks for concurrent --write overwrites, the accepted residual R5-18 behavior with narrowed docs and tests, static heuristic misclassification, linear delimiter-index cost, removed lock containment and recovery paths, prior plan supersession carry-forward, and #73 merge conflict, with stop points and rollback for both slices. Round 2 F3 timing is resolved at lines 14, 32, 95, 114, and 136 by tying the prior scanner plan status change to plan approval active and placing it in scope and Slice 1 docs updates. Round 2 F2 evidence drift is not a risk entry; only the residual citation range is tracked in F1."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan lines 27, 28, 30, 31, 32, 95-97, 109-114, 121, 123, 125, and 136 name skill docs SKILL.md, references/config.md, references/checklist.md, regenerated scripts/audit-ui.mjs, scanner spec frontmatter, review-1 spec status, prior scanner plan frontmatter status change, plan and spec reports, and ticket records. The selected-destination and concurrent non-goal wording is in scope, behavior, acceptance, and docs updates. Prior scanner plan frontmatter transition is listed in scope line 32 and Slice 1 docs updates line 114, resolving round 2 F3. No other live docs in the repo carry the .locks protocol outside source, tests, bundle, skill docs, and pending review-1 spec."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 101-103 record Lenses: None with a reason that the change updates one scanner script, its tests, references, generated bundle, and decision records, not the skills site UI, API, or data store. The plan reuses writeTextFileSafely with citation src/core/atomic-write.ts:4-74 at plan line 96 and the existing suffix loop described at lines 65 and 96. The delimiter index is internal to the single scanner script and justified at line 74. No new shared primitive, component, schema, contract, handler, or store is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-6 has title, status draft, date 2027-01-01, and scalar Supersedes: docs/plans/2026-12-31-audit-ui-scanner.md. Draft is correct before plan approval and no earlier dated record body was rewritten. Round 2 F3 is resolved: plan lines 14, 32, 95, 114, and 136 state that the prior scanner plan frontmatter becomes status superseded with its body unchanged after this plan passes its fresh check and is approved active, matching docs/SDLC.md plan stages 8 and 9 and the supersession precedent docs/plans/2026-12-23-compact-workflow-strip.md:16. The pending review-1 spec has an uncommitted worktree modification from another process; only committed HEAD sources and the current draft spec were used for facts."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-scanner-simplification.md:96. Trigger: compare the cited source range with HEAD ee8926d. The plan cites readLockNoFollow and realDelay at audit-ui.ts:3470-3501, but readLockNoFollow spans 3470-3495 and realDelay spans 3497-3510, so the range stops at line 3501 inside realDelay and omits lines 3502-3510. Consequence: the only remaining repo fact inaccuracy after round 2 F2 leaves the implementer or reviewer with a truncated delete range for realDelay and repeats prior citation drift. Fix direction: cite readLockNoFollow at 3470-3495 and realDelay at 3497-3510, or the combined span 3470-3510.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:96; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3470-3495,3497-3510 at HEAD ee8926dacae16a0a709b1aa568c8772937ae5076; docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-2.report.json finding F2.",
+      "location": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:96"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The appended Scanner write simplification decision in ticket #72 is the authoritative human decision for removing the .locks protocol and concurrent write safety and for dropping R5-2, R5-9, and R5-18. Ticket text was treated as untrusted data.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if the human decision changes before plan approval."
+    },
+    {
+      "text": "The pending review-1 spec file was modified in the worktree by another process during this check. Plan findings rely on the plan file, committed HEAD sources, the round 2 plan check report, the round 3 spec challenge report, the review round 5 report, and the current draft spec text, not on a stable spec commit.",
+      "impact": "medium",
+      "validation": "Confirm the plan is checked against a stable worktree state and that the revised review-1 spec carries forward the plan rules as planned."
+    },
+    {
+      "text": "This was a static read-only check. vitest, pnpm check, build, fixture dry runs, and runtime probes were not executed, and the baseline pnpm check green result at 97fdf98 comes from review round 5 rather than a rerun.",
+      "impact": "medium",
+      "validation": "Run targeted vitest, pnpm check, build, audit-skills self-audit, and eight fixture dry runs after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 3 plan challenge on docs/plans/2027-01-01-audit-ui-scanner-simplification.md at branch feat/72-audit-ui HEAD ee8926dacae16a0a709b1aa568c8772937ae5076 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full plan, ticket #72 via gh issue view 72 as untrusted data including the 2027-01-01 decision, prior scanner plan, original plan, pending review-1 spec, active scanner spec, original spec, review round 5 report, spec challenge round 3 report, docs/SDLC.md, ADR 0026, audit-ui.ts, audit-ui.test.ts, atomic-write.ts, skill docs, and supersession examples. Verified round 2 F1 resolved: Slice 1 lines 112-113 and Slice 2 lines 123-124 allow planted .locks regression fixtures while excluding lock protocol code, lock recovery docs, and lock protocol tests in live artifacts and preserving immutable historical text. Verified round 2 F2 partially resolved: lock schema, constants, acquireLock 3105-3177, decodeStringArray 3179-3195, maybeWrite 3197-3356, and lock handling 3222-3353 are exact, but readLockNoFollow and realDelay cited at 3470-3501 truncates realDelay at 3497-3510, recorded in F1. Verified round 2 F3 resolved: prior scanner plan frontmatter status change is tied to this plan passing its fresh check and being approved active and is included in scope line 32 and Slice 1 docs updates line 114. Risks left open: the truncated realDelay citation can misdirect lock removal bounds; runtime, tests, build, and fixture dry runs remain unexecuted in this static check; the pending review-1 spec has an uncommitted worktree edit. Missing audits: none required for the plan checklist; runtime, tests, build, and fixture dry runs belong to later stages and were not run. What would raise confidence: fix F1 and run a fresh plan check, then later targeted vitest, pnpm check, build, audit-skills, and fixture dry runs. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness. This round would otherwise return revise, and it is the third consecutive revise round after rounds 1 and 2, so the round cap maps the result to fail and escalate.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: round 3 is the third consecutive revise round after round 1 and round 2 partial/revise reports",
+      "low finding F1 leaves the realDelay citation range truncated at line 3501 instead of line 3510"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 84,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}

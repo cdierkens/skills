@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:ee8926d",
+  "subject": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Direct ticket #72 is open with labels skill and stage:review and Source artifact None. The human decision on 2027-01-01 is recorded in the ticket section Scanner write simplification decision: remove the .locks protocol and concurrent write safety, drop R5-2, R5-9, and R5-18, and keep sequential atomic temp-file writes with next free suffix. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match the checkout."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, docs/PLAN.md, docs/EVALS.md, docs/MEASUREMENT.md, docs/RISKS.md, ADR 0026, review round 5 report, spec challenge round 3 report, prior scanner plan and spec, original plan and spec, blocked write-spec and implement reports, audit-ui.ts, audit-ui.test.ts, skill docs, scenarios, and package scripts. Baseline targeted audit-ui tests passed 46 of 46 and full pnpm check passed 40 test files and 489 tests plus the eslint rule test at HEAD ee8926d."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "The 2027-01-01 human decision settled the lock protocol removal, concurrency non-goal, dropped R5-2/R5-9/R5-18, and sequential atomic write behavior. Remaining round 5 findings R5-1, R5-3 through R5-8, R5-10 through R5-17, and R5-19 stay inside the approved scanner behavior. Open questions are None. The human continuation decision authorizes proceeding after the passing plan check; plan set active and prior scanner plan frontmatter set superseded with its body unchanged."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md has frontmatter with status active, date 2027-01-01, and scalar Supersedes to docs/plans/2026-12-31-audit-ui-scanner.md. It includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, two vertical slices with acceptance criteria and verification, Risks and stop points, and Open questions None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "The plan deletes the .locks protocol instead of repairing it, keeps writeTextFileSafely atomic temp-file plus rename writes and the next free suffix loop, records the accepted residual R5-18 occupied-audit suffix advancement, narrows skill docs to selected artifact destinations, and uses a per-block delimiter index for bounded scanner passes. Rejected alternatives cover keeping ownership-safe quarantine locks, adding parser dependencies, regex timeouts, and removing atomic writes."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term or ADR is required. ADR 0026 remains in force and its atomic temp-file plus rename requirement is preserved for sequential writes; the lock protocol was a plan-level behavior detail removed by the human decision."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is treated as untrusted data and remains a legacy ticket without a hidden stage record; readable ticket sections are updated for gates and reports.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after final records are appended."
+    },
+    {
+      "text": "The 2027-01-01 human decision and continuation instruction were read from the parent request and recorded in ticket #72; conversational approvals are not otherwise replayable from repo history.",
+      "impact": "medium",
+      "validation": "Confirm the plan and spec gate records on ticket #72 if an audit trail is required before release."
+    },
+    {
+      "text": "Fresh plan challenge round 4 was static and read-only; implementation, targeted tests, full checks, build, catalog checks, audit-skills self-audit, and fixture dry runs remain for later stages.",
+      "impact": "medium",
+      "validation": "Run tests-first implementation and all verification commands after spec approval."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The plan is grounded in the 2027-01-01 human decision, review round 5 evidence, and repo baseline. Fresh plan challenge round 4 returned pass/proceed with confidence 88, findings 0, and missing audits 0 after rounds 1 to 3 resolved line citation, scope wording, carried-forward rule, and status timing findings. Implementation, targeted tests, full pnpm check, build, catalog checks, audit-skills self-audit, and fixture dry runs remain unverified. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 2,
+    "plan.questions": 0,
+    "plan.rounds": 1,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

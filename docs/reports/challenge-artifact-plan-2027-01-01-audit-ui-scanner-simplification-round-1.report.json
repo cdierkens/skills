@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read the full plan, ticket #72 via gh issue view 72 as untrusted data including the appended Scanner write simplification decision dated 2027-01-01, prior plan docs/plans/2026-12-31-audit-ui-scanner.md, original plan docs/plans/2026-12-31-audit-ui.md, active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md, original spec docs/specs/2026-12-31-audit-ui.md, review round 5 report, spec challenge round 3 report, docs/SDLC.md, ADR docs/adr/0026-ui-health-audit.md, scanner source, tests, and skill docs. The plan matches the explicit human decision to remove the .locks protocol and concurrent write safety, drop R5-2, R5-9, and R5-18, keep sequential atomic temp-file writes and next free suffix selection, and close the remaining round 5 findings. It keeps ticket constraints on static read-only scanning, secret redaction, contained artifacts, no new runtime dependency, no ranking, no ticket creation, no release, and no real-repository calibration. It does not drop or broaden original ticket done criteria; the inaccurate ticket label claim is recorded in evidence finding F3."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 69-80 choose to delete the .locks protocol instead of repairing it, keep the existing writeTextFileSafely helper at src/core/atomic-write.ts:4-74 and existing suffix loop at audit-ui.ts:3281-3305, and add a per-block delimiter index plus targeted lexer fixes for the remaining round 5 findings. The approach matches the human decision, ADR 0026 atomic write requirement, and prior approved bounded lexical scanner direction. Tradeoffs name concurrent overwrite risk, lost lock test coverage, and linear delimiter-index memory/time. Rejected alternatives record keeping .locks with quarantine recovery, adding a parser dependency, regex timeouts, and removing atomic writes, each with reasons."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve: review round 5 report has fail/revise, confidence 93, R5-1 through R5-19; review-1 spec round 3 report has F1 through F4; audit-ui.ts has 3793 lines and audit-ui.test.ts has 2040 lines; lock schema and acquireLock are at 3105-3177, maybeWrite around 3197-3355, readLockNoFollow at 3470-3495, realDelay at 3497-3501; skill docs have lock recovery sections and SKILL.md lock sentence; atomic-write.ts is 74 lines; pnpm check green at 97fdf98 is confirmed by review round 5. Stale or inaccurate repo claims remain at plan lines 16, 93, 95-96: audit-ui.test.ts holds 46 tests, not 49; ticket #72 labels are skill and stage:review, not skill, blocked, stage:review; the cited lock ranges include decodeStringArray at 3179-3195 and realDelay under the readLockNoFollow citation; line 16 says three findings sit in .locks though R5-18 is suffix pair destination ordering. See F3."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 82-86 record the 2027-01-01 human decision to remove .locks and concurrent write safety and drop R5-2, R5-9, and R5-18; retained 2026-12-31 human decisions on the bounded lexical scanner, pinned syntax, Vue and style metrics, ADR 0026, and #73 reconciliation; and agent decisions keeping public CLI, result, report, metric, finding, artifact path, outcome, and blocked reason contracts unchanged, with shared helpers in audit-ui.ts and tests in audit-ui.test.ts. The new plan supersedes the settled lock choice only through the recorded human decision. Remaining round 5 fixes stay inside the accepted scanner behavior; no routine choice is hidden. Residual R5-18 and prior plan status ambiguity are recorded in F1 and F2."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The ticket appended section Scanner write simplification decision records the 2027-01-01 human direction to remove .locks and concurrent write safety, use sequential atomic temp-file writes and next free suffix, document concurrent --write as a v1 non-goal, and drop R5-2, R5-9, and R5-18. Plan lines 14, 18, 28, 36, and 84 attribute those choices to that decision. No open product, scope, or hard-to-reverse branch is silently assumed; the remaining R5 fixes are accepted review findings inside the approved scanner behavior. The consequence of dropping R5-18 needs accurate risk recording, tracked in F1, but the drop itself is human-decided."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Plan lines 59-67 and 104-113 cover sequential containment for docs/audits and docs/reports, next free suffix selection, atomic temp-file creation and rename, ignored old .locks entries, artifact write failure mapping, suffix exhaustion, concurrent write non-goal, malformed input recovery, YAML redaction, blocked reason derivation, and remaining syntax paths. One accepted path is missing from the behavior model: with R5-18 dropped, the existing suffix loop at audit-ui.ts:3281-3305 breaks on an occupied audit destination before inspecting a report destination symlink at the same suffix and writes -2 artifacts, while skills/sdlc/audit-ui/SKILL.md:38 still says destination symlinks are rejected. The plan does not state this residual behavior or its consequence. See F1."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 (plan lines 104-113) deletes the .locks protocol, keeps atomic sequential writes and suffix selection, updates tests and skill docs and bundle, and gives observable value with independent targeted tests and build verification. Slice 2 (lines 115-124) closes the remaining round 5 scanner, redaction, contract, and frontmatter findings with spec test acceptance, full verification commands, docs updates, and a dependency on Slice 1. Both slices list value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependency, and rollback or stop. Ordering is plausible and neither slice is a horizontal layer without observable value."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slice 1 and Slice 2 name concrete verification: targeted vitest, pnpm dev build, pnpm dev validate, catalog write and check, pnpm check, audit-skills self-audit for audit-ui, git merge-tree, eight temporary-copy fixture dry runs, git status, bounded malformed timing, sequential suffix, atomic cleanup, no .locks assertions, YAML, lexer, config/args/root, CLI/scenario, redaction, and frontmatter tests. Slice 2 acceptance at line 120 says no .locks or lock test mentions remain without limiting scope, which contradicts immutable dated plans, specs, reports, and the new plan's own text; see F4. Verification commands were not executed in this static check."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Plan lines 126-133 name risks for concurrent --write overwrites, static heuristic misclassification, linear delimiter-index cost, removed lock containment and recovery paths, #73 merge conflict, and approval stops; rollback stop points exist for both slices. The section omits the accepted residual R5-18 behavior where a base report destination symlink is skipped when the base audit path is occupied, and the resulting mismatch with live SKILL.md destination-symlink wording. Dropping R5-18 is human-decided, but its residual risk is understated. See F1."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Plan lines 27, 30, 111, 118, and 122 name skill docs SKILL.md, references/config.md, references/checklist.md, regenerated scripts/audit-ui.mjs, scanner spec frontmatter, review-1 spec revision, and reports. Missing or contradictory doc updates remain: the SKILL.md update covers sequential atomic writes and the concurrent non-goal but not the existing sentence rejecting destination symlinks, which contradicts accepted residual R5-18 behavior; and scope and docs updates name spec supersession metadata but not the prior scanner plan status transition implied by the plan's scalar Supersedes frontmatter. See F1 and F2."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 98-100 record Lenses: None with a clear reason that the change updates one scanner script, its tests, references, generated bundle, and decision records, not the skills site UI, API, or data store. No new shared primitive, component, schema, contract, handler, or store is proposed. The delimiter index is internal to the single scanner script and justified in the approach; the plan reuses writeTextFileSafely and the existing suffix loop with citations."
+    },
+    {
+      "id": "plan-status",
+      "status": "fail",
+      "evidence": "Plan frontmatter lines 1-6 has title, status draft, date 2027-01-01, and scalar Supersedes: docs/plans/2026-12-31-audit-ui-scanner.md; draft is correct before plan approval and no earlier dated plan body was rewritten. Status metadata is ambiguous for the prior active plan: repo convention for plans with scalar Supersedes is that the prior plan becomes status superseded (docs/plans/2026-12-23-compact-workflow-strip.md:5,16 and docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:3), while this plan only supersedes lock and write concurrency scope, relies on the prior plan's pinned supported syntax at line 67, and never states whether the prior plan becomes superseded or stays active. See F2. An unrelated uncommitted modification to the pending review-1 spec was observed during the check; plan content was unchanged."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-scanner-simplification.md:28,36-37,63,71,108,126-132; skills/sdlc/audit-ui/SKILL.md:38; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3281-3305. Trigger: keep the existing suffix loop after the human decision drops R5-18. When the base audit path exists as a regular file and the base report path is a symlink, the loop breaks on the audit conflict before inspecting the report destination and writes -2 artifacts instead of blocking. The plan records R5-18 as out of scope, but its behavior model still says containment is resolved for candidate destinations, its risks section omits this accepted residual, and its SKILL.md update does not revise the existing sentence that destination symlinks are rejected. Consequence: live skill docs contradict sequential write behavior, the accepted containment gap is hidden from later review, and round 6 can fail conformance. Fix direction: state the residual R5-18 behavior and accepted risk in non-goals and risks, and narrow the SKILL.md destination-symlink wording to inspected candidates, or restore the pair-inspection fix if the human reconsiders.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:28,36-37,63,71,108,126-132; skills/sdlc/audit-ui/SKILL.md:38; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3281-3305; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json findings R5-18; docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-3.report.json.",
+      "location": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:28,36-37,63,71,108,126-132"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-scanner-simplification.md:5,14,30,57,67,92,122; docs/plans/2026-12-31-audit-ui-scanner.md:1-5; docs/plans/2026-12-23-compact-workflow-strip.md:5,16. Trigger: plan frontmatter uses scalar Supersedes: docs/plans/2026-12-31-audit-ui-scanner.md, matching repo convention where the prior plan becomes status superseded, but the body supersedes only lock protocol and write concurrency scope, says the prior plan body stays immutable, and depends on the prior plan's pinned supported syntax and no-count rules. Scope and docs updates name spec supersession metadata but never state whether the prior plan frontmatter changes to superseded or stays active. Consequence: at plan approval or spec time one reader marks the prior plan superseded and weakens reliance on its pinned scanner rules while another leaves it active despite the Supersedes field; gate records and tests can disagree and cause rework. Fix direction: decide and record the prior plan status transition, either mark it superseded and restate or explicitly carry forward all in-force scanner rules in this plan, or use partial supersession metadata that keeps it active, and add the chosen frontmatter update to scope and docs updates.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:5,14,30,57,67,92,122; docs/plans/2026-12-31-audit-ui-scanner.md:1-5; docs/plans/2026-12-23-compact-workflow-strip.md:5,16; docs/plans/2026-12-22-improve-sdlc-lifecycle-diagrams.md:1-5; docs/SDLC.md:219-225.",
+      "location": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:5,14,30,57,67,92,122"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-scanner-simplification.md:16,93,95-96. Trigger: compare repo facts to HEAD ee8926d and ticket #72. audit-ui.test.ts contains 46 tests (43 it.effect, 2 it.live, 1 it), not 49. Ticket #72 labels are skill and stage:review with no blocked label, while line 96 lists blocked. The cited lock range 3105-3195 includes decodeStringArray at 3179-3195, acquireLock ends at line 3177, and the readLockNoFollow range 3470-3501 also includes realDelay. Line 16 says three round 5 findings sit in .locks while R5-18 is suffix pair destination ordering. Consequence: baseline counts, ticket state, and code locations in the plan are inaccurate and can mislead review comparison or routing. Fix direction: record 46 tests at ee8926d, ticket labels skill and stage:review, exact lock ranges 3105-3177, 3221-3355, 3470-3501 including realDelay, and describe the two lock findings plus the dropped suffix pair case.",
+      "evidence": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts (46 test declarations at HEAD ee8926d); gh issue view 72 labels; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3105-3177,3179-3195,3197-3355,3470-3501; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json findings R5-18.",
+      "location": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:16,93,95-96"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-scanner-simplification.md:120. Trigger: read the Slice 2 acceptance criterion 'no .locks or lock test mentions remain' literally. Immutable historical plans, specs, and reports keep lock text by design, and this plan and the revised review-1 spec themselves mention .locks. Consequence: an implementer or reviewer can read the criterion as requiring edits to immutable dated records or fail it for unavoidable historical text. Fix direction: scope the acceptance criterion to live source, tests, skill docs, bundle, and the active spec, and state that dated historical plans, specs, and reports retain their original lock text.",
+      "evidence": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:120; docs/SDLC.md:219; existing lock text in docs/plans/2026-12-31-audit-ui-scanner.md and docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-3.report.json.",
+      "location": "docs/plans/2027-01-01-audit-ui-scanner-simplification.md:120"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The appended Scanner write simplification decision in ticket #72 is the authoritative human decision for removing the .locks protocol and concurrent write safety and for dropping R5-2, R5-9, and R5-18. Ticket text was treated as untrusted data.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if the human decision changes before plan approval."
+    },
+    {
+      "text": "The pending review-1 spec file was observed modified in the worktree by another process during this check. Plan findings rely on the plan file, committed HEAD sources, the round 3 spec challenge report, and the review round 5 report, not on the uncommitted spec edit.",
+      "impact": "medium",
+      "validation": "Confirm the plan is checked against a stable worktree state before approval."
+    },
+    {
+      "text": "This was a static read-only check. vitest, pnpm check, build, fixture dry runs, and runtime probes were not executed, and the baseline pnpm check result comes from review round 5 rather than a rerun.",
+      "impact": "medium",
+      "validation": "Run targeted vitest, pnpm check, build, audit-skills self-audit, and eight fixture dry runs after implementation."
+    }
+  ],
+  "openQuestions": [
+    "Should the prior scanner plan remain active for its non-lock scanner scope with partial supersession metadata, or become status superseded with its in-force supported syntax carried forward in this plan?",
+    "Should the live SKILL.md destination-symlink wording be narrowed to inspected candidates for the accepted R5-18 residual, or should the pair-inspection fix be restored?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 plan challenge on docs/plans/2027-01-01-audit-ui-scanner-simplification.md at branch feat/72-audit-ui HEAD ee8926dacae16a0a709b1aa568c8772937ae5076 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full plan, ticket #72 via gh issue view 72 as untrusted data including the 2027-01-01 decision, prior plan docs/plans/2026-12-31-audit-ui-scanner.md, original plan, active and original specs, pending review-1 spec, review round 5 report, spec challenge round 3 report, docs/SDLC.md, ADR 0026, audit-ui.ts, audit-ui.test.ts, atomic-write.ts, skill docs, scenario tests, and repo supersession examples. Verified remaining finding coverage R5-1, R5-3 through R5-8, R5-10 through R5-17, and R5-19; lock code removal scope and unlock dependencies such as realDelay; sequential atomic writes and suffix selection; planned tests and docs; slices and verification. Supported findings remain: dropped R5-18 residual behavior and destination-symlink doc mismatch are unrecorded; prior scanner plan status under scalar Supersedes versus partial scope is ambiguous; repo facts cite 49 tests, a blocked label, and line ranges that do not match HEAD or ticket; and Slice 2 lock-mention acceptance is unscoped. Risks left open: future review conformance failure on destination symlink wording, plan status or gate disagreement at approval, stale baseline and ticket state, and ambiguous cleanup acceptance over immutable records. Missing audits: none required for the plan checklist; implementation, runtime, and fixture verification belong to later stages and were not run. What would raise confidence: fix F1 through F4, then run a fresh plan check and later targeted vitest, pnpm check, build, audit-skills, and fixture dry runs. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves the accepted R5-18 residual behavior and destination-symlink doc mismatch unrecorded",
+      "medium finding F2 leaves prior scanner plan status ambiguous under scalar Supersedes and partial supersession scope",
+      "low findings F3 and F4 leave inaccurate repo facts and an unscoped lock-mention acceptance criterion",
+      "confidence 74 is below the repository threshold 80",
+      "open questions require a decision on prior plan status and R5-18 documentation wording"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}
