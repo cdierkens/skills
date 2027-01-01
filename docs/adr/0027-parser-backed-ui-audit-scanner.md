@@ -1,6 +1,6 @@
 # 0027 Parser-backed UI audit scanner
 
-Status: accepted
+Status: superseded in part by [0028](0028-ui-audit-scanner-glob-matcher-dependency.md)
 Date: 2027-01-01
 
 ## Context
