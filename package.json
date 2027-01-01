@@ -41,6 +41,8 @@
     "@effect/vitest": "^4.2.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@vue/compiler-dom": "^3.5.49",
+    "@vue/compiler-sfc": "^3.5.49",
     "alchemy": "2.0.0-beta.88",
     "eslint": "^10.17.0",
     "eslint-plugin-perfectionist": "^5.14.0",

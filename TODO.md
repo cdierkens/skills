@@ -2,7 +2,7 @@
 
 Live tracker for the skills library. Options, tradeoffs, and recommendations live in [docs/PLAN.md](docs/PLAN.md).
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 ## Now
 
@@ -65,6 +65,7 @@ Current map is the eight-stage SDLC in [docs/SDLC.md](docs/SDLC.md) and ADR 0019
 | 24 | Periodic architecture audit skill | accepted 2026-12-25 | `audit-architecture` audits managed projects on five axes with static read-only evidence, writes `docs/audits/YYYY-MM-DD-<slug>.md` and an `architecture.*` report, gates selection and ticket capture behind a fresh `challenge-artifact` `audit` checklist check, redacts secrets, confines scope to declared and confirmed targets, and creates backlog tickets only after human selection. `docs/agents/managed-projects.md` is a skill-owned optional config. See ADR 0023. |
 | 25 | Ticket-hosted SDLC stage record | accepted 2026-12-30 | Stage record core, `pnpm dev sdlc status/check/record`, route-sdlc skill, PR gate, and stage skill updates. Tickets host hidden JSON state with mirrored labels, evidence hashes, heads, waivers, and worktree state; no local database. See ADR 0025. |
 | 26 | UI health audit skill | accepted 2026-12-31 | `audit-ui` statically measures primitive reuse, story and state coverage, token and style drift, override surface, and guardrail counts, writes dated `ui.*` audit and ReportSchema report artifacts, uses optional `docs/agents/ui-audit.md` config with whole-config validation, and stays separate from `audit-architecture` ranking, tickets, and challenge gates. See ADR 0026. |
+| 27 | Parser-backed UI audit scanner | accepted 2027-01-01 | `audit-ui` replaces its hand-written lexical scanner with parse-only TypeScript compiler API and `@vue/compiler-sfc` AST analysis bundled into the self-contained skill script, keeps public contracts and metric families, treats parse errors and unsupported Vue blocks as combined evidence-gap partial outcomes, and records R9-6/R9-8/R9-9 fixes. See ADR 0027. |
 
 ## Research and constraints
 

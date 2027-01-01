@@ -4,3 +4,8 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - rolldown-plugin-dts@0.31.3
   - tsdown@0.23.11
+  - '@vue/compiler-core@3.5.49'
+  - '@vue/compiler-dom@3.5.49'
+  - '@vue/compiler-sfc@3.5.49'
+  - '@vue/compiler-ssr@3.5.49'
+  - '@vue/shared@3.5.49'
