@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Read the full spec, ticket #72 via gh issue view 72 as untrusted data including the dependency choice, plan glob amendment, stricter-cap, smaller-hard-caps, round 5 fixes, round 6 low-findings, plan round 7 activation, spec round 5 blocked-at-cap, and spec round 5 fix authorization section, active plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md (status active, sha256 141c6156f12365379cca908df21713ed6e5346c7fd3618b5e3e3c4cd42da0a23), plan checker round 7 report (pass/proceed, confidence 90, findings 0, missing audits 0, 12 checks), superseded parser plan docs/plans/2027-01-01-audit-ui-parser-scanner.md (status superseded, frontmatter only), superseded parser plan checker round 5 (pass/proceed, confidence 88), ADR 0028 (accepted, Supersedes in part 0027), ADR 0027 (status line only changed to superseded in part by 0028), ADR 0026 and ADR 0003 accepted, active review-1 spec and round 5 checker (pass/proceed, confidence 88), review round 11 report (fail/revise, confidence 95, R11-1 through R11-5), and prior review-2 spec challenge rounds 1 through 5 reports (partial, pass, partial, partial, fail/escalate). Spec lines 13-21, 25, 32-131, 136-197 trace R11-1 through R11-5 plus round 3 F1-F5 and round 4 F1-F6 to the active plan and ADR 0028: minimatch 11.0.18 exact devDependency, lockfile root importer and existing transitives, caps pattern 1024, path 4096 inside the shared returned matcher, normalized 2048, alternatives 64, expanded chars 65536, maxGlobstarRecursion 200 with reachable boundary 200/201 true, 202-204 false, 205 pattern-cap rejection, exact two-pass linear normalizer rules, literal unsupported syntax including all five extglob prefixes, config invalid-entry rejection over 1024, one Minimatch per configured pattern per scan, removed token API, retained matchesUiGlob, and R11-2/R11-5 fixes. Round 5 F1 fix at spec lines 111-117, 152 aligns config.md line 47 with the active plan entry-length cap and preserves valid entries above 256 up to 1024. No stale plan citations."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Verified every behavior and contract choice is already decided by the active glob-matcher plan, ADR 0028, ticket #72 authorizations, or review round 11 accepted findings: minimatch 11.0.18 selection and exact devDependency, seven fixed Minimatch options, literal unsupported syntax including brackets, brace ranges, nested/single/empty braces, all five extglob prefixes including ?( and *(, backslashes, leading ! and #, exact normalizer rules, Unicode non-control brace alternative rule, hard caps and fail-closed behavior, config over-1024 invalid-entry rejection, shared path guard inside the returned matcher, removed token API, and retained matchesUiGlob. The round 5 F1 docs fix replacing config.md line 47 old no-length-cap wording with the 1024-character entry cap and preserving valid paths above 256 characters was explicitly authorized on ticket #72 under Parser-backed review-2 spec round 5 fix authorization (2027-01-01); adding Test 19 new/absent wording assertions is the same authorized fix. R11-2 iterative parenthesized and single-argument Readonly/Partial prop wrapper unwrapping and R11-5 loop append are mechanical review fixes. No hidden behavior gap requires routing back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Verified worktree HEAD 9caafa9e9ee60ec75e1c4503bc54ae164f33d5e5 on branch feat/72-audit-ui with code head cf131e035009d75b46b84ccce5657743d10540eb; git diff --name-only cf131e0..HEAD lists 21 docs files only, so source, tests, package, lockfile, workspace, and bundle are unchanged. audit-ui.ts is 2890 lines and audit-ui.test.ts is 4368 lines. Cited lines match: GlobToken 217-223, compiled maps 498-501, matchesUiGlob 1091-1093, matchesAny 1458-1460, validateEntryPath 1909-1925 called for sources/stories/ignore/primitives.paths, compileUiGlob 2025-2073, matchUiGlobTokens 2075-2145, parseAuditSource 2147, typeMembersFromTypeNode 2729-2749 with spread push 2740, FileAnalysis props 193-198, CheckStatus internal unexported at 112. Public export list matches source minus removed token exports. Import order current is @effect/platform-node, @vue/compiler-dom, @vue/compiler-sfc, effect, node:crypto, node:url, typescript, yaml; natural order places minimatch between effect and node:crypto. Test 24 config/assertions at lines 4277-4308 match, old dense test scales dense and deep precompiled glob patterns in bounded time at lines 3842-3881 with 40006-char pattern and token calls, Test 15 precompiles globs and matches equivalently at line 3435. Docs: config.md 84 lines with old line 47 sentence matching the spec old-text quote exactly and glob sentence at 78, checklist.md 67 lines with glob sentence at 44, SKILL.md 83 lines with no glob wording. package.json has no minimatch and runtime dependencies unchanged; lockfile v9 importers at line 7, packages at 73, snapshots at 1968, no root importer minimatch block, existing top-level keys for minimatch@11.0.18, @isaacs/nonrecursive-glob-match@1.1.9, brace-expansion@5.1.6, balanced-match@4.0.4; workspace has five Vue 3.5.49 minimumReleaseAgeExclude entries plus rolldown-plugin-dts and tsdown with no minimatch or @isaacs. Installed minimatch 11.0.18, @isaacs/nonrecursive-glob-match 1.1.9, brace-expansion 5.1.6, balanced-match 4.0.4, picomatch 4.0.7 exist under node_modules/.pnpm. Statuses match: review-1 active, parser plan and parser spec superseded, glob plan active with Supersedes parser plan, simplification plan superseded, review-4 superseded, review-5 abandoned, ADR 0028 accepted, ADR 0027 status line only changed. TODO row 27 and Last updated 2027-01-01, SDLC/traceability 2026-12-31, right-size pin, README and site catalog, eight scenarios and ten fixture cases exist."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Public CLI args/options/result/report/config shapes, check ids and statuses, metric keys and formulas, finding rules and severities, blocked reasons and precedence, report key order, and artifact behavior remain unchanged. matchesUiGlob signature unchanged; compileUiGlob, matchUiGlobTokens, and GlobToken removed; internal UiGlobMatcher, normalizeUiGlobPattern, createUiGlobMatcher, cap constants, and uiGlobOptions unexported. Config validation rejects over-1024 entries with existing ${key} contains an invalid entry text for sources, stories, ignore, and primitives.paths, verified against validateEntryPath and parseConfigObject. Package and lockfile shape exact devDependency minimatch 11.0.18 plus root importer lines and existing transitive entries with runtime dependencies and workspace unchanged. Read-only node probes with installed minimatch 11.0.18 and the exact spec normalizer/options confirmed true/false outcomes for caps, literal syntax, brace regions, path and normalized length, globstar boundaries, long literal, and deep glob. Round 5 F1 docs wording now describes the 1024-character entry cap consistently with the shape."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Read all pinned Tests 1, 3 Deep, 8, 9, 12, 13, 15, 16, 18, 19, 24, and new Tests 26 through 29. Verified round 5 F1 test fix: Test 19 line 152 asserts the exact new config.md:47 paragraph (matching spec line 117 after backtick unescaping) and asserts config.md does not contain there is no length cap or longer than 256 characters is accepted; in-memory planned config/checklist replacement passed the exact new line 47, new line 78, new line 44, and all banned-phrase absence assertions, and failed pre-implementation because current config.md still contains the old wording and banned phrases. Probed Test 19 planned doc strings, status pins, ADR pins, package, scoped lockfile importers slice, keyed package entries, and workspace section extraction. Fresh read-only node probe against installed minimatch 11.0.18 with the exact spec normalizer/options passed boundaries pattern 1024/1025, path 4096/4097, normalized 2048, brace alternatives 64/128, expanded cap over 65536, near-cap last variant, literal brackets and ?( extglob, Unicode brace, nested literal brace, long literal, n=205 cap, globstar 200/201 true and 202/204 false with lengths 1004/1009/1014/1024, and deep path length 400 true. Round 5 probe had already verified 109 of 109 Test 26/Test 29 assertions; spec lines 154-174 are unchanged since round 5. Tests 15, 18, 19, 26, 27, 28, 29 remain red before implementation via removed exports/source assertions, docs/status/package/lock pins, literal semantics, wrapper props, 125000 alias, and cap boundaries; Tests 1, 3 Deep, 8, 9, 12, 13, 16, 24 are guards or bundle-post-rebuild assertions. Red-before-green classification at line 176 is accurate."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). All verification commands resolve in package.json and repo scripts: pnpm install, targeted vitest with --reporter=dot, pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, VITEST_MAX_WORKERS=2 pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, ten temporary-copy fixture dry runs across eight scenarios in evals/audit-ui/scenarios.json, git status --porcelain, and optional git merge-tree. Baseline 76 targeted tests at code head cf131e0 matches unchanged source/tests across docs-only commits. Timing bounds are feasible under installed minimatch 11.0.18 with exact options as probed. Static read-only challenge: pnpm install, vitest, build, validate, catalog, audit-skills, fixture dry runs, merge-tree, and target repository commands were not executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Verified round 5 F1 resolved: spec lines 111-117 give explicit config.md line 47 old text (exact currently present old two sentences) and exact new text rejecting entries longer than 1024 characters while accepting valid paths and glob patterns above 256 up to 1024, preserving the remaining Module entries sentences; Test 19 line 152 pins the exact new config.md:47 paragraph and absence of there is no length cap and longer than 256 characters is accepted. Planned in-memory config/checklist update removed all banned phrases bounded linear-time matching, bit-parallel, reuse their tokens, no length cap, and old 256 is accepted wording with no conflict against the new 1024 entry cap, config.md line 78 cap list (1024 pattern, 4096 path, 2048 normalized, 64 alternatives, 65536 product), checklist line 44 hard caps, globstar 200/201 true and 202-204 false and 205 cap, one Minimatch per configured pattern per scan, and on-demand matchesUiGlob; plan lines 31-45 and ADR 0028 lines 16-20 align. SKILL.md correctly unchanged; bundle regenerated via pnpm dev build; status, ADR, package, scoped lockfile, workspace section pins, TODO/right-size/traceability/catalog/scenario pins, old dated bodies immutable, review-1 frontmatter-only supersession on activation, and rollback plus stop points complete. Docs and generated updates section line 197 says update exact glob sentences while touchpoints section pins line 47 and Test 19 enforces it, so implementation cannot omit it."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Scope is explicit and limited to R11-1 through R11-5 inside the active glob plan and ADR 0028: package.json and pnpm-lock.yaml minimatch 11.0.18 devDependency, audit-ui.ts normalizer, caps, matcher, removed token API and config entry length check, R11-2 wrapper unwrapping, R11-5 loop append, audit-ui.test.ts updates and Tests 26-29, exact config line 47/78 and checklist line 44 doc updates, regenerated bundle, and pinned statuses. The config.md line 47 wording update is the human-authorized round 5 F1 fix and stays within plan line 45 documentation requirement. No new runtime dependency, workspace change, metric, finding rule, blocked reason, report field, target command, or product contract is smuggled."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Open gaps says None and every R11-1 through R11-5 finding has concrete code, test, docs, and rollback actions. Round 5 F1 is resolved with explicit old/new config.md line 47 text and Test 19 present/absent assertions. The plan and ADR partial supersession are active, and no hidden product, scope, or behavior decision requires routing to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md (sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf). Frontmatter has title Parser-backed scanner for audit-ui review round 11 fixes, status draft, date 2027-01-01, scalar Supersedes docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md. Active glob plan status active with Supersedes parser plan; prior parser plan and parser spec superseded with frontmatter only; review-1 remains active until this spec passes and then becomes superseded frontmatter only; review-4 superseded; review-5 abandoned; simplification plan superseded; ADR 0028 accepted with Supersedes in part 0027; ADR 0027 only status line changed; old dated record bodies unchanged. Worktree HEAD 9caafa9 has only the pending review-2 spec modified; reports rounds 1 through 5 exist, and this round-6 report is a new path and does not overwrite an earlier round. Continuation context line 19 matches ticket #72 round 5 fix authorization and round 5 report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It is OPEN with labels skill and stage:spec and records the minimatch 11.0.18 decision, stricter and smaller hard-cap authorizations, round 5 fixes, round 6 low-findings authorization, plan activation, spec round 5 blocked-at-cap record, and spec round 5 fix authorization for fresh round 6.",
+      "impact": "high",
+      "validation": "Re-read ticket #72 if tracker state or authorizations change before resolution."
+    },
+    {
+      "text": "This was a static read-only spec challenge. No pnpm install, vitest, build, validate, catalog, audit-skills, fixture dry run, merge-tree, or target repository command ran, and no artifact, code, test, doc, bundle, or tracker file was changed except writing this report. Read-only node probes ran against installed minimatch 11.0.18 using the exact spec normalizer and options; planned docs replacements and Test 19 string checks were evaluated in memory.",
+      "impact": "medium",
+      "validation": "After the human approves the spec and activates it, implement tests-first and run pnpm install, targeted vitest, pnpm dev build, full pnpm check, self-audit, isolated bundle execution, and ten fixture dry runs."
+    },
+    {
+      "text": "Worktree HEAD is 9caafa9e9ee60ec75e1c4503bc54ae164f33d5e5 on branch feat/72-audit-ui with code head cf131e035009d75b46b84ccce5657743d10540eb; source and tests are unchanged across docs-only commits after cf131e0. The pending review-2 spec modification is the only tracked worktree change before this report.",
+      "impact": "medium",
+      "validation": "Confirm line citations and dependency and lockfile state remain current when implementation starts."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 6 spec challenge for docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md with artifact sha256 ded37b84af64c0c10beded4ecc306cef5778be459f12566a3501416b1d7136cf at worktree HEAD 9caafa9e9ee60ec75e1c4503bc54ae164f33d5e5 and code head cf131e035009d75b46b84ccce5657743d10540eb on branch feat/72-audit-ui. Read the full spec, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data, active glob plan, plan checker round 7, prior parser plan and checker round 5, ADR 0028, ADR 0027, ADR 0026, ADR 0003, active review-1 spec and checker round 5, review round 11 report, prior review-2 rounds 1 through 5 reports, audit-ui.ts, audit-ui.test.ts, SKILL.md, config.md, checklist.md, bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, installed minimatch 11.0.18 with transitives and picomatch 4.0.7, TODO.md, docs/SDLC.md, right-size and traceability tests, evals/audit-ui/scenarios.json, and git state. Verified artifact hash, cited lines, 2890/4368 counts, statuses, old record immutability, plan/ADR alignment, round 3 F2-F5 and round 4 F1-F6 resolution, and round 5 F1 resolution: explicit config.md line 47 old-text quote matches current line exactly, exact new line 47 text rejects entries over 1024 while accepting valid entries above 256 up to 1024, Test 19 pins the exact new paragraph and absence of there is no length cap and longer than 256 characters is accepted, and in-memory planned config/checklist replacement leaves no banned or stale wording and aligns line 47/78, checklist line 44, plan, ADR, and spec. Fresh read-only minimatch probe confirmed caps, literal syntax, brace rules, globstar 200/201 true and 202/204 false, n=205 cap, long literal, normalized 2048, and deep path length 400 true; round 5 probe had verified 109 of 109 Test 26/Test 29 assertions on unchanged test pins. Supported findings: none. Missing required audits: 0 for the spec checklist; implementation verification (pnpm install, targeted vitest, bundle rebuild and isolated execution, full pnpm check, self-audit, ten fixture dry runs) remains unrun. Risks open: runtime dependency bundling and lockfile importer update, normalizer and source assertion execution at implementation time, and real-repository calibration and exhaustive glob fuzzing out of scope. What would raise confidence: human spec approval and activation, tests-first implementation with full verification commands, isolated bundle check, fixture dry runs, and a fresh review round. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 6,
+    "challenge.confidence": 91,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}
