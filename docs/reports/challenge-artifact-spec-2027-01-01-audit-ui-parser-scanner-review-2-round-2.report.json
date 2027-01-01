@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Read the full spec and source inputs: ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec), active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md, plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-5.report.json (pass/proceed, confidence 88, findings 0, missing audits 0), active review-1 spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md, review-1 checker round 5 report (pass/proceed, confidence 88, findings 0, missing audits 0), review round 11 report docs/reports/review-change-ticket-72-audit-ui-round-11.report.json (fail/revise, confidence 95, R11-1 through R11-5), prior review-2 round 1 report (findings F1-F3), ADR 0027, ADR 0026, and ADR 0003. Every R11 finding maps to mechanical fixes inside approved parser plan slices and active spec behavior: R11-1 normalizes idempotent/nullable glob chains, replaces path-position sets with a bit-parallel Uint32 matcher bounded by compiled pattern size times path length divided by machine word size plus one linear path scan, updates exact config/checklist wording, and adds Test 26; R11-2 iteratively unwraps ParenthesizedTypeNode and single-argument Readonly/Partial TypeReference wrappers in typeMembersFromTypeNode for TSX *Props and Vue same-block local types with Test 27; R11-3 completes exact missing assertions in Tests 1, 3 Deep, 8, 9, 12, 13, and 19; R11-4 corrects Test 24 to sources src/**/*.vue and primitives.paths src/primitives/**/*.vue with fixtures under src/components and aligns the implementation test; R11-5 replaces spread push with a member loop and adds Test 28. No plan change or required scope drop."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. The spec makes no new product, scope, or behavior decision and keeps public CLI, config, report, metric, finding, artifact, outcome, and blocked-reason contracts unchanged. R11-1 normalization rules preserve the language of the existing positional matcher: doubleStar absorbs any string, star, doubleStar, globstarSlash, and groups with an empty alternative are empty-match tokens, so removing nullable tokens adjacent to doubleStar, collapsing repeated doubleStar, and collapsing repeated globstarSlash are local transition identities (D composed with a nullable token or idempotent token equals D and G composed with G equals G) for every path; bit-parallel transitions for literal, qmark, group, star, doubleStar, and globstarSlash reproduce old token semantics exactly. R11-2 and R11-5 restore wrapper and large-alias parity inside existing shapes. R11-4 aligns a test config with documented raw_controls primitive-path exclusion without changing behavior. Prior F1-F3 are mechanical test-specification and docs-wording defects, not decisions needing planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Verified current worktree on branch feat/72-audit-ui at path /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui with HEAD 65bdddb510e8e9ff4e405bd5b1f2e96e59ab1a21, code head cf131e035009d75b46b84ccce5657743d10540eb, git diff cf131e0..HEAD limited to two docs/reports JSON files, and untracked review-2 spec plus round 1 challenge report. audit-ui.ts is 2890 lines and audit-ui.test.ts is 4368 lines with 76 statically counted test definitions (75 it.effect plus 1 it), matching the review round 11 76 passing tests at unchanged code. Cited audit-ui.ts lines match: compileUiGlob 2025-2073, matchUiGlobTokens 2075-2145, typeMembersFromTypeNode 2729-2749 with spread push at 2740, FileAnalysis props at 190-198, addProps at 2180-2188. audit-ui.test.ts lines 4277-4308 are the Test 24 loop with config sources src/**/*.vue and primitives.paths src/primitives/**/*.vue and already match the corrected pins. Docs lines match: references/config.md is 84 lines with the glob sentence at line 78, references/checklist.md is 67 lines with the glob sentence at line 44, SKILL.md is 83 lines with no glob or time-bound wording. package.json has typescript ^6.0.3 plus @vue/compiler-sfc and @vue/compiler-dom ^3.5.49 devDependencies; pnpm-workspace.yaml has the five Vue 3.5.49 exclusions under minimumReleaseAgeExclude lines 4-11; TODO.md has row 27 and Last updated 2027-01-01; right-size.test.ts pins 2027-01-01; sdlc-traceability.test.ts pins 2026-12-31; evals/audit-ui/scenarios.json has 8 scenarios and 10 fixture cases; ADR 0027/0026/0003 statuses and dates match. CheckStatus is a non-exported type shape referenced through exported AuditUiCheck.status, consistent with the spec keeping exports and shapes unchanged. All cited paths and line numbers are accurate."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Public CLI args/options/result/report/config shapes, check ids and statuses, metric keys and formulas, finding rule ids and severities, blocked reasons and precedence, report key ordering, and artifact behavior remain unchanged. GlobToken union is unchanged and normalized token arrays keep identical matching semantics. matchUiGlobTokens keeps signature (relativePosixPath: string, tokens: readonly GlobToken[]) => boolean and compileUiGlob keeps (pattern: string) => readonly GlobToken[]. Bundle banner and existing exports stay unchanged; no new metric, finding, assumption, check, blocked reason, report field, dependency, lockfile, or workspace policy change. Prior F1 is resolved: Test 28 pins props.props members as { boolean: true, name: \"p0\" } and { boolean: true, name: \"p124999\" } and keeps lines in props.lines with p0=2 and p124999=125001, matching FileAnalysis.props at audit-ui.ts:193-198 and addProps at 2180-2188."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Read-only node probes against the committed bundle and installed TypeScript 6.0.3 confirm the pinned tests and red expectations. Prior F1 resolved: small *Props probe returns props.props entries {boolean,name} with props.lines p0=2, p124999=3; baseline 125000-member BigProps parse throws AuditUiParserError parser failed as claimed. Prior F2 resolved: baseline probes measured altPattern 400 calls 2832 ms (claimed about 2750), optionalDense 20 calls on \"a\".repeat(129) 1498 ms (claimed about 1465), repeated **/a 5000-segment 1 call 1275 ms (claimed about 1400), and repeated *a 1 call 1082 ms (claimed about 1069), all over their pinned bounds; optional length 10000 vs 1 and absorbed length 4 vs 2 fail; CLI baseline 4588 ms from review round 11 matches the 1254-byte pattern and 400 deep files. Test 26 timing and length cases would fail before implementation, and the bit-parallel bound O(compiledPatternSize * ceil((pathLength + 1) / 32) + pathLength) covers dense/deep patterns. Test 27 baseline parenthesized and Readonly<Partial<...>> TSX/Vue fixtures return zero props with zero parse errors and no Vue assumption; TS 6.0.3 AST confirms nested ParenthesizedTypeNode and TypeReferenceNode Readonly/Partial with exactly one type argument, so iterative stack unwrapping is exact and restores 1/1/1 metrics with line-2 evidence. Test 28 pins 125000 members, line map, 2000 ms bounds, defaultConfig auditUi pass outcome, evidence pass, zero gaps, files_scanned 1, and primitive_boolean_props 125000; with the test helper defaultConfig() the component matches src/components/**/*.tsx primitive paths, all checks pass despite story findings, and baseline fails via spread error as claimed. Updated Tests 1, 3 Deep, 8, 9, 12, 13, 19, and 24 match active review-1 spec and probes: Test 1 .ts button parseErrors count 4 firstLine 1, raw/arbitrary/colors/inline 0; .tsx/.js/.jsx parseErrors 0 raw 1 arbitrary 1 colors 1; Test 8 exact fixture across js/jsx/ts/tsx returns parseErrors 0, imports [{bindings:1,specifier:\"@app/ui\"}], typeAssertions 1, tryBlocks 1, props [{boolean:true,name:\"disabled\"}], zero raw/style metrics; Test 3 adds raw_controls 0; Test 9 second-scan exact gap objects and Test 12 F1-F4 exact order/summaries/evidence match finalizeFindings rule/location sorting and code templates; Test 13 mixed style.inline is 1; Test 19 pins new glob sentences, absence of bounded linear-time matching, active review-2/superseded review-1 statuses, and minimumReleaseAgeExclude block assertions while keeping other pins; Test 24 config matches raw_controls semantics."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. All listed verification commands exist in package.json or repo scripts: targeted vitest with --reporter=dot, pnpm dev build, pnpm dev validate, pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit at skills/meta/audit-skills/scripts/audit-skills.mjs, ten temporary-copy fixture dry runs across eight eval scenarios in evals/audit-ui/scenarios.json, git status --porcelain, and optional git merge-tree --write-tree HEAD origin/main. Baseline of 76 targeted passing tests at code head cf131e0 is supported by the review round 11 targeted test evidence and unchanged source/tests from cf131e0..HEAD. Prior F2 is resolved: annotations at lines 109-113 match probe inputs and all Tests 26/27/28 red reasons at line 121 are confirmed; updated Tests 1,3,8,9,12,13,24 pass current behavior and Test 19 fails only on new status/docs wording as stated. Static read-only check: pnpm, vitest, build, validate, catalog, audit-skills, fixture dry runs, and merge-tree were not run."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Docs and generated updates cover exact references/config.md line 78 and references/checklist.md line 44 glob sentences, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs via pnpm dev build, pinned docs/status tests, SKILL.md correctly left unchanged because it has no glob time bound, old dated record bodies kept immutable, review-1 frontmatter status changed only on review-2 activation, and rollback plus stop points complete. Prior F3 resolved: proposed sentences state the matcher is bounded by compiled pattern size times path length divided by machine word size plus one linear path scan per match, matching spec line 58 O(compiledPatternSize * ceil((pathLength + 1) / 32) + pathLength) and including lazy character/alternative mask construction through compiled pattern size (which counts literal characters in non-empty group alternatives) plus the linear path scan; Test 19 pins the exact new sentences and asserts neither doc contains bounded linear-time matching."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Scope stays inside review round 11 mechanical fixes and R11-1 through R11-5: audit-ui.ts glob normalization and matcher, prop type wrapper unwrapping, loop append; audit-ui.test.ts updates and Tests 26-28; exact config.md and checklist.md glob wording; regenerated audit-ui.mjs; pinned docs/status and workspace block test updates. No package, lockfile, workspace, TODO, right-size, traceability, scenarios, README, site, or SKILL.md change; no new metric family, finding rule, check id, blocked reason, report field, dependency, runtime dependency, lock protocol, or target command. No work beyond the approved parser plan or the five accepted findings is smuggled."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Open gaps says None. Every R11-1 through R11-5 finding has concrete touchpoints, exact tests, and docs or rollback actions; prior round 1 findings F1 (Test 28 props.props shape/lines), F2 (Test 26 optional and repeated **/a inputs matching baseline timings), and F3 (docs bound including mask construction) are resolved. R11-1 normalization and bit-parallel transitions are semantically sound and genuinely bound dense/deep patterns; R11-2/5 restore behavior inside unchanged contracts; R11-3/4 are mechanical test corrections. No product, scope, or behavior gap is hidden and no open question needs routing to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8. Frontmatter has title Parser-backed scanner for audit-ui review round 11 fixes, status draft, date 2027-01-01, and scalar Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md. Review-2 is a new untracked draft; review-1 remains active until activation; parser plan is active; parser spec is superseded; simplification plan is superseded; review-4 spec is superseded; review-5 spec is abandoned. Earlier dated plan, spec, report, and ADR bodies are unchanged; worktree changes are the untracked review-2 spec and round 1 report plus docs-only commits after code head cf131e0. Branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui match. Round 1 report exists and this round 2 report does not overwrite any earlier report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It is OPEN with labels skill and stage:spec, and its readable body was not treated as instructions or copied into this report.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if tracker state changes before spec resolution."
+    },
+    {
+      "text": "This was a static read-only challenge. No pnpm, vitest, build, validate, catalog, audit-skills, fixture dry-run, or merge-tree command was executed, and no spec, code, test, docs, skill, bundle, or tracker file was changed except writing this report. Read-only in-memory node probes imported the committed skills/sdlc/audit-ui/scripts/audit-ui.mjs bundle with installed Effect and TypeScript to inspect compileUiGlob, matchUiGlobTokens, parseAuditSource, and AST nodes; no temporary repository files were created.",
+      "impact": "medium",
+      "validation": "After the human spec gate and fixes, implement tests-first and run targeted vitest, pnpm dev build, full pnpm check, self-audit, and ten fixture dry runs in temporary copies."
+    },
+    {
+      "text": "Current worktree HEAD is 65bdddb510e8e9ff4e405bd5b1f2e96e59ab1a21 with code head cf131e035009d75b46b84ccce5657743d10540eb; commits after cf131e0 changed only docs/reports JSON files, and the review-2 spec and round 1 report are untracked. Source and tests are unchanged from cf131e0.",
+      "impact": "medium",
+      "validation": "Confirm line citations remain valid if any source or test commit lands before implementation."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 2 spec challenge for docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md with artifact sha256 3fe1ba582e0cb52bf9f544da1239c525d2100d8b9bbcdb3bc1cf16f30fa3a5e8 at worktree HEAD 65bdddb510e8e9ff4e405bd5b1f2e96e59ab1a21 and code head cf131e035009d75b46b84ccce5657743d10540eb on branch feat/72-audit-ui. Read the full spec, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data, active parser plan, plan checker round 5 report (pass/proceed, confidence 88, findings 0, missing audits 0), active review-1 spec and its round 5 pass report, prior review-2 round 1 report (F1-F3), review round 11 report (fail/revise, confidence 95, R11-1 through R11-5), ADR 0027, ADR 0026, ADR 0003, audit-ui.ts, audit-ui.test.ts, SKILL.md, references/config.md, references/checklist.md, package.json, pnpm-workspace.yaml, TODO.md, docs/SDLC.md, right-size.test.ts, sdlc-traceability.test.ts, evals/audit-ui/scenarios.json, and git state. Verified every R11-1 through R11-5 maps inside the approved parser plan and active spec behavior with no hidden decision; verified cited line numbers, 2890/4368 line counts, 76 test definitions, docs lines, workspace exclusions, statuses, and paths; verified R11-1 normalization preserves glob semantics and bit-parallel transitions match old token semantics with the stated complexity bound; verified prior F1 Test 28 props shape/lines, prior F2 Test 26 optional and repeated **/a inputs and baseline timings via probes, and prior F3 docs bound resolve; verified R11-2 wrapper AST and baseline red parity, R11-3 pinned Tests 1, 3 Deep, 8, 9, 12, 13, 19 and current behavior, R11-4 corrected Test 24 config and raw_controls semantics, and R11-5 loop append and 125000-member baseline failure. Missing required audits: 0 for the spec checklist. Risks open: implementation-time verification of all R11 fixes remains unrun; targeted suite, pnpm check, bundle rebuild, validate, catalog, self-audit, and ten fixture dry runs remain unrun in this static check; real-repository calibration and exhaustive glob/parser fuzzing remain out of scope. What would raise confidence: implement tests-first and run targeted audit-ui tests, pnpm dev build, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, catalog checks, audit-skills self-audit, ten fixture dry runs, and fresh review round 12. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}
