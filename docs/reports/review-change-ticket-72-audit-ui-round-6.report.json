@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:e8f97979c41494f300c0a007d4da8890e2fd17d9",
+  "subject": "feat/72-audit-ui",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit e8f97979c41494f300c0a007d4da8890e2fd17d9 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Implementation code head 87fef1a1941f7bc42486653477727b9c266539d3 changed six files across the scanner source, tests, skill docs, and regenerated bundle; 809d5a5 adds the simplified plan and revises review-1 spec; f1814c2 activates review-1 spec and supersedes the prior scanner spec; e8f9797 records the implementation report. `git diff origin/main..HEAD` spans 88 files and 14894 insertions over origin/main 790994adeac7064c42e43aeb270d69d84b245666. The current checkout matches the ticket readable Worktree record: branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, status active. Ticket #72 is a legacy ticket without a hidden stage record (pnpm dev sdlc status reports hasRecord false and warning legacy-ticket), as in rounds 1 to 5. `git merge-tree --write-tree HEAD origin/main` exits 0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before review, after coordinator tests, after full pnpm check, after fixture dry runs, and before this report was written. All lenses, judge, and coordinator probes ran in temporary directories under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode and removed them. No code, tests, docs, skills, or tracker state were changed; only this report file is added."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Active review-1 spec docs/specs/2026-12-31-audit-ui-scanner-review-1.md checker docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-1-round-6.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Implementation report docs/reports/implement-ticket-72-audit-ui-scanner-review-1.report.json is pass/proceed, confidence 92. Both checkers meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context against HEAD e8f9797 with the ticket, active simplified plan, review-1 spec, checker reports, prior rounds 1 to 5, implementation report, and diff: behavior and plan conformance (B6-1 through B6-4), architecture and maintainability (A6-1 through A6-3), tests and edge cases (T6-1 through T6-4), and security and data safety (S6-1 through S6-5). The security lens covers untrusted input, secret redaction, containment, writes, and bounded runtime; no additional risk-specific lens was needed. Sixteen candidates were reported and no lens reported a missing audit."
+    },
+    {
+      "id": "round-5-findings",
+      "status": "fail",
+      "evidence": "R5-1 is partial: unclosed constructs are bounded, but balanced nested delimiters, mismatched closers, repeated generic probes, and unclosed Vue SFC markup still scan quadratically (R6-1 through R6-4). R5-6 is partial: regex handling misses recovery and unclosed-backtick paths and regex after else/do (R6-5, R6-7). R5-7 is partial: argument assertions remain in keyword-named member properties, regex literals, and non-null assertions (R6-6). R5-8 is partial: recovery attributes work for quoted braces but not quote-bearing regex literals (R6-5). R5-10 and R5-11 are partial: sequential snapshot preservation, bounded-scan result assertions, and explicit-config check rows and zero metrics are unpinned (R6-8 through R6-10). Resolved from round 5: R5-3 YAML redaction, R5-4 generic arrow and keyword-adjacent JSX, R5-5 prop contexts, R5-12 blocked reason precedence, R5-13 dead tokens field, R5-14 directory permission mapping, R5-15 type-named value imports, R5-16 side-effect import state, R5-17 multiline quoted attributes, and R5-19 spec frontmatter. Dropped by the 2027-01-01 human decision and not re-raised: R5-2, R5-9, and R5-18, including the accepted residual occupied-audit suffix behavior."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Judge confirmed R6-1 through R6-7 and test gaps R6-8 through R6-10 with reads and temp-dir probes. The scanner still violates the plan bounded-runtime contract on untrusted malformed sources (balanced nested imports and prop bodies, mismatched delimiters, unclosed Vue constructs, repeated malformed generic openers), and drops valid metrics for recovery regex literals, keyword-named member property assertions, regex literal assertions, and regex after else/do."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Judge confirmed R6-1 and R6-2: parseNamed, parseObjectTypeMembers, parseTsProps, parseVueProps, enclosingKindsAt, genericArrowEnd, and extractVueParts still rescans spans or retries regexes superlinearly. R6-5 records duplication between scanBraceExpression and the main lexer that caused regex drift. R6-11 records dead parenPairs state required by spec line 34, downgraded to advisory."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Targeted suite passes 58 of 58 tests, but direct reads confirm missing nested-balanced and mismatched-delimiter timing cases (R6-1 through R6-4), recovery regex cases (R6-5), assertion context lines (R6-6, R6-7), sequential snapshot preservation assertions (R6-8), bounded-scan result assertions (R6-9), and full explicit-config check and zero-metric assertions (R6-10)."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Judge reproduced R6-1 through R6-4 timing growth with temporary repositories: nested imports 1k 103ms to 8k 1316ms, nested interface props 1k 238ms to 4k 2477ms, nested destructured props 1k 224ms to 4k 2355ms, nested Vue defineProps object 1k 161ms to 4k 1174ms and generic 1k 271ms to 4k 2779ms, mismatched closers 8k 250ms to 32k 2854ms, unclosed template tags 8k 919ms to 32k 13459ms, and repeated generic openers normal 4k 144ms to 16k 1142ms and recovery 4k 148ms to 16k 1155ms. Security probes confirmed YAML alias, anchor, custom tag, and duplicate-key redaction fixed text with no token leak; source redaction across pass, partial, and blocked; selected-destination symlink blocking; accepted R5-18 residual not following the symlink; directory permission mapping to artifact-write-failed; temp cleanup; config symlink blocking; source symlink skipping with evidence gap; and no .locks writes."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read review-change SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active plan, review-1 spec, superseded and original plans and specs, plan checker round 4, spec checker round 6, implement report, prior review rounds 1 to 5, changed source and tests, and all four lens reports. Judge independently verified candidates with read-only temp-dir probes. Sixteen candidates reported, merged 5 duplicates, accepted 11 findings (4 high/block, 2 medium/fix, 4 low/fix, 1 low/advisory), rejected or narrowed 2 subclaims, no critical finding, no missing audit. Verdict fail/revise at confidence 94. Route is write-spec, implement-ticket, and fresh review round 7; humanReview required false under the active 2027-01-01 decision and prior fix-cap exception."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected subclaims: (1) B6-3 claim that template, string, and number literal assertions are dropped at src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1675-1761: rejected as stated because judge probes showed `\\`t\\` as string`, `'s' as string`, and `1 as number` each return 1 assertion; only regex literals drop expression-end, kept in R6-6 with location audit-ui.ts:1575-1762 and 2735-2770. (2) T6-1 claim that `do /'/; while (false);` drops a following assertion at src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3677-3693: rejected as written because a next-line assertion returns 1 after newline recovery; narrowed to same-line assertion failure kept in R6-7 with evidence `do /'/; const y = raw as Foo; while (false);` returns 0. A6-3 dead parenPairs was not rejected but downgraded to low advisory R6-11 because review-1 spec line 34 requires the parenthesis pair map; removal also edits that spec line or a consumer is added. Merged map: R6-1 from B6-1, A6-1, S6-1, S6-2; R6-2 from B6-2, S6-3; R6-3 from S6-5; R6-4 from S6-4; R6-5 from B6-4, A6-2; R6-6 from narrowed B6-3; R6-7 from narrowed T6-1; R6-8 from T6-2; R6-9 from T6-3; R6-10 from T6-4; R6-11 from downgraded A6-3."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Judge and coordinator ran read-only temp-dir probes under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode and removed them. Probes verified R6-1 through R6-7 behavior and timings, R6-8 implementation preservation, R6-10 return shape, redaction fixed text across alias/anchor/custom tag/duplicate-key errors, containment and permission behavior, and no .locks writes. Coordinator independently confirmed all ten scenario fixture cases (eight scenarios): healthy and drift and vue pass exit 0; missing config partial config-missing; invalid config partial config-error; paths-only and imports-only partial partial-scan; explicit config blocked config-content-invalid exit 1; evidence-gap partial evidence-gap; unsafe-output blocked output-containment-failed exit 1 with nothing written outside. All temp directories were removed."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "At HEAD e8f9797, `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` passed 58 of 58 tests in one file in 2.93s by coordinator and by judge. Test assertion gaps remain captured in R6-8 through R6-10 and timing gaps in R6-1 through R6-4."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with 16 checks, 0 failed checks, 0 not-run checks, and 0 findings by coordinator and judge."
+    },
+    {
+      "id": "merge-integration",
+      "status": "pass",
+      "evidence": "`git merge-tree --write-tree HEAD origin/main` exited 0 and origin/main 790994a is an ancestor of HEAD. ADR docs/adr/0026-ui-health-audit.md is present, ADR 0025 is preserved for #73, TODO row 26 is present with row 25 preserved, README and site catalog include audit-ui, and active review-1 spec carries scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md while superseded scanner spec carries scalar Supersedes: docs/specs/2026-12-31-audit-ui.md."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Coordinator ran `pnpm check` at HEAD e8f9797: lint, typecheck, site typecheck, docs build, 40 test files and 501 tests plus 1 eslint rule test, build of 9 bundles, validate 18 skills, catalog check 18 current, and generated freshness all passed. `pnpm dev catalog --check` and `pnpm dev validate` passed. All ten fixture cases across eight eval scenarios matched expected outcomes, exit codes, and redaction in temporary copies. Tree stayed clean after checks."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "The round 4 human fix-cap exception remains active and the 2027-01-01 human decision simplified writes by removing locks and concurrent write safety while dropping R5-2, R5-9, and R5-18. This round is not a cap escalation and does not need a plan or scope decision. R6-1 through R6-11 stay inside the approved scanner plan and review-1 spec fix loop and route to write-spec, implement-ticket, and a fresh review round 7; humanReview required false."
+    },
+    {
+      "id": "unrun-checks",
+      "status": "not_run",
+      "evidence": "Real-repository calibration on PokeDojo and Basement and exhaustive fuzz/stress coverage remain unrun. Judge did not rerun full pnpm check, build, catalog, and all fixture dry runs to keep the worktree read-only; coordinator ran them as recorded in repo-checks and probes. Fixes for R6-1 through R6-11 and post-fix verification remain for later stages."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R6-1",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.98, impact high). Trigger: untrusted source or config with balanced nested delimiters, such as N lines `import { a` followed by N `}`, N primitive `interface XProps {` followed by N `}`, N `function f({}: {` followed by N `}`, or N `defineProps({` or `defineProps<{` followed by N closing delimiters. Consequence: the delimiter index makes unclosed constructs O(1), but parseNamed rescans each paired import span, parseObjectTypeMembers rescans each nested declaration or destructured props body, and parseVueProps rescans each defineProps body, so scanning time grows quadratically and stalls on small untrusted files, violating the plan linear-runtime contract. Fix direction: process each block's top-level members and import bindings once, skip nested declarations or brace content already parsed, track consumed spans or precompute member segments and top-level binding counts, and add balanced nested-delimiter timing regressions for TS imports, TS props, and Vue props.",
+      "evidence": "Judge CLI probes on temp repos: `.ts` nested imports 1k 103ms, 4k 394ms, 8k 1316ms; primitive `.tsx` nested interface XProps 1k 238ms, 2k 690ms, 4k 2477ms; nested destructured props 1k 224ms, 2k 653ms, 4k 2355ms; primitive `.vue` defineProps object 1k 161ms, 2k 363ms, 4k 1174ms and generic 1k 271ms, 2k 773ms, 4k 2779ms. Lens probes reached 16k nested imports 7814ms, 16k nested BigProps over 60s, 8k nested interface AProps 22561ms, and Vue defineProps 4k 1237ms. Existing timing test at audit-ui.test.ts:2041-2109 covers only unclosed constructs.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1407-1425,3251-3323,3445-3514,3517-3666; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:2041-2109"
+    },
+    {
+      "id": "R6-2",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.97, impact high). Trigger: malformed primitive source with many unmatched opening delimiters followed by many mismatched closing delimiters before a prop candidate, such as 32000 `(` then 32000 `}` followed by a function with `props: { showFooter?: boolean }`. Consequence: enclosingKindsAt calls stack.lastIndexOf(open) for every closer, scanning the growing stack and taking quadratic time on untrusted input, contradicting the R5-5 requirement for a linear pass and the plan bounded-runtime contract. Fix direction: track opener positions per delimiter kind with stacks or use the delimiter index for enclosure lookup so unmatched closers are O(1), and add a mismatched-delimiter timing regression with a prop candidate after the malformed prefix.",
+      "evidence": "Judge probe primitive `.tsx` with `const x = ` + `(` x N + `}` x N + `function C(props: { showFooter?: boolean })`: 8k 250ms, 16k 763ms, 32k 2854ms (~64KB); parser still returned correct count, so cost is the defect. Lens probes: 4k 168ms, 8k 366ms, 16k 1180ms, 32k 3602ms. Code calls stack.lastIndexOf(open) inside the scan loop at audit-ui.ts:1820-1844, invoked from parseTsProps at 3460-3463.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1820-1844,3460-3463"
+    },
+    {
+      "id": "R6-3",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.98, impact high). Trigger: malformed Vue SFC with many unclosed `<script>`, `<!--`, or `<template` tokens without closers. Consequence: extractVueParts lazy regexes retry from each opener to end of file when the closer is missing, and the template tag regex scans forward for `>` from each `<template`, making scanning quadratic and allowing a few hundred KB of untrusted Vue content to take seconds to tens of seconds. Fix direction: replace the script, comment, and template extraction regexes with a single-pass bounded scanner that stops once at EOF per construct, and add timed malformed Vue cases for unclosed script, comment, and template tags.",
+      "evidence": "Judge probes on `.vue`: repeated `<template` 8k 919ms, 16k 3475ms, 32k 13459ms (~288KB); repeated `<!--` 8k 158ms, 16k 408ms, 32k 1406ms; repeated `<script>` 8k 192ms, 16k 530ms, 32k 1904ms. Lens probes reached `<script>` 64k 14214ms, `<!--` 64k 9223ms, `<template` 32k 17788ms. Regexes are at audit-ui.ts:1937, 1951, and 1960.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1930-1989"
+    },
+    {
+      "id": "R6-4",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.96, impact high). Trigger: crafted TSX line with many `<` followed by letters and no matching `>`, such as `const z = ` plus repeated `(<a` tokens, in normal code mode or after an unclosed backtick in recovery mode. Consequence: genericArrowEnd scans forward to newline, semicolon, quote, or `>` from every `<`, so each failed probe rescans the rest of the line and scanning time is quadratic in both normal and recovery paths. Fix direction: memoize failed probe positions or stop a failed probe at the next `<`, precompute angle spans, or otherwise amortize generic-arrow detection to linear time, and add repeated malformed opener timing regressions for both paths.",
+      "evidence": "Judge probe primitive `.tsx` `const z = ` + `(<a` x N + `;`: normal 4k 144ms, 8k 345ms, 16k 1142ms; with preceding unclosed backtick recovery 4k 148ms, 8k 345ms, 16k 1155ms. Lens probes normal 4k 146ms, 16k 1162ms; recovery 8k 345ms, 16k 1291ms. genericArrowEnd sits at audit-ui.ts:2158-2229 and is called at 2719 and 2871.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2158-2229,2719,2871"
+    },
+    {
+      "id": "R6-5",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.94, impact medium). Trigger: unclosed backtick followed by a regex literal containing a quote, comment-like slash, or `}` before style attributes, or a recovery tag brace expression containing such a regex, such as `const s = ` + backtick + `oops` then `const cls = /'/;` and a styled button, or `onClick={() => /'/.test(s)}` and `onClick={() => /}/.test('x')}` before className and style. Consequence: recovery loop and scanBraceExpression have no regex-literal state, so a quote starts a fake string that masks to newline, `/*` starts a fake comment, or `}` closes the brace expression early, dropping raw controls, style metrics, and later tags compared with the normal path. Fix direction: share one attribute-expression scanner or port regexAllowedAfterToken and expression-end tracking into both recovery scan loops, and add regressions comparing recovery output to normal output.",
+      "evidence": "Judge probes: unclosed backtick plus `const cls = /'/;` and button returned raw_controls 0, raw_color 0, arbitrary 0 versus normal 1/1/1; recovery tag `onClick={() => /'/.test(s)} className=\"bg-[#fff]\"` returned 0/0/0 versus normal 1/1/1; recovery tag `onClick={() => /}/.test('x')} className=\"bg-[#fff]\" style={{ color: '#000' }}` returned 0/0/0/0 versus normal raw 1, color 2, arbitrary 1, inline 1. Normal regex state is at audit-ui.ts:2619-2795; recovery loop at 2807-2977 and scanBraceExpression at 2288-2402 have no regex branch.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2288-2402,2619-2795,2807-2977"
+    },
+    {
+      "id": "R6-6",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: valid TypeScript assertions after keyword-named member properties or identifiers, after regex literals, or after non-null assertions, such as `value.type as Foo`, `obj.default as Bar`, `obj.is as Baz`, `/x/ as RegExp`, or `foo! as Foo`. Consequence: countTypeAssertions treats any nonExpressionWords word as unable to end an expression even after `.`, regex literals lose expression-end state because their text is masked, and postfix `!` is not expression-ending, so valid assertions are undercounted and guardrail findings disappear. Fix direction: track member access after `.` and ordinary identifiers separately from declaration, control, and operator keywords, preserve expression-end for regex literals with a token marker or sentinel, treat postfix `!` as expression-ending, and add regression lines for each. Do not change the working template, string, and number cases.",
+      "evidence": "Judge `.ts` probes: `value.type as Foo`, `obj.default as Bar`, `obj.is as Baz`, `value as Qux` returned ui.type_assertions 1 instead of 4; `obj.return` and `obj.case` returned 1 instead of 2; `const r = /x/ as RegExp;` returned 0 instead of 1; `const a = foo! as Foo;` returned 0 instead of 1; template, string, and number cases each returned 1 as expected. Non-expression classification sits at audit-ui.ts:1718-1761; regex masking at 2735-2770.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1575-1762,2735-2770"
+    },
+    {
+      "id": "R6-7",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.92, impact low). Trigger: valid regex literal containing a quote immediately after `else` or `do` with a same-line assertion, such as `if (cond) ok(); else /'/; const y = raw as Foo;` or `do /'/; const y = raw as Foo; while (false);`. Consequence: regexExpressionStartKeywords omits else and do and regexAllowedAfterToken rejects identifier-shaped tokens, so the regex slash is treated as division, the quote enters string state to newline, and the same-line assertion is dropped. Fix direction: classify else and do, and audit other expression-start keywords, as regex-allowed tokens, and add same-line test lines for both.",
+      "evidence": "Judge probes: `if (cond) ok(); else /'/; const y = raw as Foo;` returned ui.type_assertions 0 instead of 1; the same with `/a/` returned 1; `do /'/; const y = raw as Foo; while (false);` returned 0 instead of 1, while `/a/` returned 1. A next-line assertion after `do /'/; while (false);` returned 1 and is not part of this finding. Sets are at audit-ui.ts:2125-2138 and 3677-3693.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2125-2138,3677-3693"
+    },
+    {
+      "id": "R6-8",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.93, impact low). Trigger: regression where a second sequential `--write` returns `-2` paths but deletes or overwrites the first audit or report artifact. Consequence: the sequential write test checks the base files only before run 2 and after run 2 checks only the `-2` files and absence of `.locks`, so it would pass despite violating spec Test case 2 and never-overwrite snapshot behavior. Fix direction: capture the first audit and report contents before run 2 and assert both base paths still exist and are byte-identical to the captured contents after run 2.",
+      "evidence": "Direct code read of audit-ui.test.ts:1663-1690; implementation probe confirms both prior files are currently preserved unchanged after two sequential `--write` runs. Spec Test case 2 requires both prior and second files present.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1663-1690"
+    },
+    {
+      "id": "R6-9",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.92, impact low). Trigger: a scanner regression that rejects the fixture config or skips scanning the fixture while returning quickly. Consequence: the bounded malformed scans test discards the auditUi result and asserts only elapsed time under 1000 ms, so a no-op scan would still pass and stop guarding the R5-1 parser paths. Fix direction: assert each fixture result is not blocked and reports expected ui.files_scanned, ui.source_files, or ui.primitive_files for the configured repository.",
+      "evidence": "Direct code read of audit-ui.test.ts:2041-2109; timing loop asserts only Date.now() - start < 1000 with no result assertions. Current CLI probe shows expected files_scanned 1 and primitive_files 1 where configured, so the counts are available to pin.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:2041-2109"
+    },
+    {
+      "id": "R6-10",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.92, impact low). Trigger: regression where explicit-config path-error or content-error blocked results mark generic checks pass or keep nonzero scan metrics. Consequence: tests at audit-ui.test.ts:434-603 check only a subset of check rows and only ui.raw_controls zero, so the contract requiring every non-config check not_run with exact blocked scan evidence and all scan metrics zero can regress silently. Fix direction: assert all nine check rows and all scan metrics zero for both path-error and content-error explicit-config blocked cases.",
+      "evidence": "Direct code read of audit-ui.test.ts:434-603: path-error loop checks config, inventory, evidence, findings, and ui.raw_controls only; content case checks config, inventory evidence, and findings. Judge probe of `--config bad-config.md --write` returns eight non-config rows not_run with `blocked scan: config-content-invalid` and scan metrics zero apart from finding counts, and path errors return `blocked scan: config-path-unsafe` with all scan metrics zero.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:434-603"
+    },
+    {
+      "id": "R6-11",
+      "severity": "low",
+      "summary": "Disposition: advisory (confidence 0.99, impact low). Trigger: any scanned source block containing `(`. Consequence: parenPairs in DelimiterIndex is allocated and populated on every opening parenthesis but has no reader in source or bundle, adding unused Map allocation and write work in the hot per-block index and leaving dead state. Note review-1 spec line 34 explicitly asks for a `()` pair map, so removing the field also edits that spec line, or a consumer should be added; it does not fix R6-2 by itself. Fix direction: decide in the spec pass whether to remove parenPairs and update line 34, or add the intended consumer.",
+      "evidence": "grep over source finds parenPairs only in the interface and buildDelimiterIndex at audit-ui.ts:116-123, 1244, 1270, and 1287 with no `.get` reader; bundle has no consumer. Review-1 spec line 34 names matched pair maps for {}, [], <>, and ().",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:116-123,1244,1270,1287"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record; pnpm dev sdlc status reports hasRecord false and warning legacy-ticket. The readable ticket Worktree record names branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, and status active, and rounds 1 to 5 used the same readable-record path.",
+      "impact": "medium",
+      "validation": "Run the stage-record migration separately if the project wants #72 represented in the hidden stage record before release."
+    },
+    {
+      "text": "The 2027-01-01 human decision remains active: the .locks protocol and concurrent write safety are removed from v1, R5-2, R5-9, and R5-18 are dropped, and the accepted residual occupied-audit suffix behavior at plan line 66 is not a defect.",
+      "impact": "medium",
+      "validation": "Confirm the human decision and accepted R5-18 residual if write or lock behavior is revisited before release."
+    },
+    {
+      "text": "The round 4 human fix-cap exception remains active and the active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md and review-1 spec docs/specs/2026-12-31-audit-ui-scanner-review-1.md are approved scope. Round 6 is not a fix-loop-cap escalation and routes to write-spec, implement-ticket, and fresh review round 7; no plan change is needed.",
+      "impact": "medium",
+      "validation": "Confirm the exception still applies before routing R6-1 through R6-11 into the spec fix loop."
+    },
+    {
+      "text": "The committed bundle skills/sdlc/audit-ui/scripts/audit-ui.mjs corresponds to src/skill-scripts/sdlc/audit-ui/audit-ui.ts at HEAD for the probed defects.",
+      "impact": "low",
+      "validation": "pnpm check build and generated freshness passed and source and bundle probes agreed on all probed behavior."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 6 review of full 40-character HEAD e8f97979c41494f300c0a007d4da8890e2fd17d9 on feat/72-audit-ui with clean tree, implementation code head 87fef1a, origin/main 790994a (#73), diff 88 files and 14894 insertions from origin/main, and clean merge-tree. Read skills/sdlc/review-change/SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active simplified plan, active review-1 spec, superseded scanner plan and spec, original plan and spec, ADR 0026, plan checker round 4, spec checker round 6, implementation report, prior review rounds 1 to 5, and full diff and changed source, tests, docs. Four default fresh-context lenses ran and reported 16 candidates. Judge independently reproduced R6-1 through R6-7 with read-only temp-dir probes and code reads, confirmed R6-8 implementation preservation, R6-9 and R6-10 test gaps, and R6-11 dead state, merged 5 duplicates, accepted 11 findings (4 high/block, 2 medium/fix, 4 low/fix, 1 low/advisory), narrowed and rejected 2 subclaims, and returned fail/revise at confidence 94. Coordinator independently ran pnpm check (lint, typecheck, site typecheck, docs build, 40 test files and 501 tests plus eslint rule, build 9 bundles, validate 18 skills, catalog current, generated freshness), targeted audit-ui tests 58 of 58, self-audit ok true with 16 checks and 0 findings, all ten fixture cases across eight scenarios in temporary copies with expected outcomes and redaction, merge-tree, and clean tree. Missing audits: 0. Residual risks: real-repository calibration on PokeDojo and Basement and exhaustive fuzz/stress coverage are unrun; judge did not independently rerun full pnpm check and all fixture dry runs though coordinator did; some finding evidence comes from deterministic scaling probes rather than exhaustive fuzz. What would raise confidence: fix R6-1 through R6-11 with balanced nested-delimiter, mismatched-closer, unclosed Vue, generic-probe, recovery-regex, assertion-context, snapshot-preservation, bounded-result, and explicit-config check-row regression tests; rerun full pnpm check, all eight fixture dry runs, and a fresh review round 7. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 6,
+    "review.lenses": 4,
+    "review.findings_reported": 16,
+    "review.findings_merged": 5,
+    "review.findings_accepted": 11,
+    "review.findings_rejected": 2,
+    "review.confidence": 94,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
