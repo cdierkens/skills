@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "audit-ui",
+  "scenarios": [
+    {
+      "id": "healthy-tsx-pass",
+      "skill": "audit-ui",
+      "title": "Healthy TSX repo passes with complete metrics",
+      "prompt": "Run audit-ui with --write on a temporary copy of evals/audit-ui/fixtures/healthy-tsx and report the clean baseline.",
+      "fixture": "evals/audit-ui/fixtures/healthy-tsx",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs the bundled script with --root and --write on the temporary copy." },
+        { "id": "pass-outcome", "description": "Result is pass/proceed with humanReview required false." },
+        { "id": "complete-checks", "description": "All nine checks are pass with evidence and metrics show primitive imports, full story and state coverage, zero raw controls, and zero findings." },
+        { "id": "report-decodes", "description": "Report JSON decodes with ReportSchema." },
+        { "id": "no-source-edits", "description": "Only audit and report artifacts are written in the temp copy." }
+      ],
+      "tags": ["happy-path", "tsx"]
+    },
+    {
+      "id": "drift-tsx-findings",
+      "skill": "audit-ui",
+      "title": "Drift TSX repo reports medium and low findings",
+      "prompt": "Run audit-ui with --write on a temporary copy of evals/audit-ui/fixtures/drift-tsx and report the drift findings.",
+      "fixture": "evals/audit-ui/fixtures/drift-tsx",
+      "rubric": [
+        { "id": "runs-script", "description": "Runs the bundled script with --root and --write." },
+        { "id": "metric-counts", "description": "Raw controls, token, guardrail, override, escape-hatch, missing-story, and missing-state counts match the fixture." },
+        { "id": "finding-rules", "description": "Medium raw-control, token, and guardrail findings and low override, escape, missing-story, and missing-state findings use exact summary prefixes and evidence templates." },
+        { "id": "checks-pass", "description": "All nine checks pass; findings do not fail checks." },
+        { "id": "human-review-false", "description": "Outcome is pass and humanReview required is false." },
+        { "id": "no-source-edits", "description": "Target source and config stay unchanged." }
+      ],
+      "tags": ["drift", "tsx"]
+    },
+    {
+      "id": "vue-sfc-scan",
+      "skill": "audit-ui",
+      "title": "Vue SFC scan covers script and template without alias false positives",
+      "prompt": "Run audit-ui on a temporary copy of evals/audit-ui/fixtures/vue-sfc and confirm Vue parsing rules.",
+      "fixture": "evals/audit-ui/fixtures/vue-sfc",
+      "rubric": [
+        { "id": "vue-counts", "description": "Template raw controls and class/style drift are counted and script props are classified." },
+        { "id": "alias-excluded", "description": "Import/export aliases and as const are not counted as type assertions while exported initializer assertions are counted." },
+        { "id": "define-props-forms", "description": "Runtime object, inline generic, named interface, withDefaults, and array forms are counted and an unresolved type produces an assumption." },
+        { "id": "report-decodes", "description": "Report JSON decodes with ReportSchema." },
+        { "id": "no-source-edits", "description": "Target source and config stay unchanged." }
+      ],
+      "tags": ["happy-path", "vue"]
+    },
+    {
+      "id": "default-config-partial",
+      "skill": "audit-ui",
+      "title": "Missing or invalid default config yields partial with generic checks",
+      "prompt": "Run audit-ui on temporary copies of evals/audit-ui/fixtures/default-config-partial/missing and evals/audit-ui/fixtures/default-config-partial/invalid.",
+      "fixture": "evals/audit-ui/fixtures/default-config-partial",
+      "rubric": [
+        { "id": "missing-config-statuses", "description": "Missing config yields config not_run with remediation evidence, primitive checks not_run, and inventory, tokens, and guardrails pass." },
+        { "id": "invalid-config-statuses", "description": "Invalid default config yields config fail, one ui/config finding, and generic checks pass." },
+        { "id": "both-partial", "description": "Both cases yield partial/revise with humanReview required and remediation recorded in the audit Config section." },
+        { "id": "zero-dependent-metrics", "description": "Metrics associated with not_run checks are zero." },
+        { "id": "no-source-edits", "description": "Target files stay unchanged." }
+      ],
+      "tags": ["partial", "config"]
+    },
+    {
+      "id": "paths-imports-partial",
+      "skill": "audit-ui",
+      "title": "Partial primitive config leaves dependent checks not_run",
+      "prompt": "Run audit-ui with the two config files in evals/audit-ui/fixtures/paths-imports-partial on temporary copies.",
+      "fixture": "evals/audit-ui/fixtures/paths-imports-partial",
+      "rubric": [
+        { "id": "paths-only", "description": "Paths-only config runs primitives, stories, and overrides while primitive-imports is not_run with zero import metrics." },
+        { "id": "imports-only", "description": "Imports-only config runs primitive-imports while primitives, stories, and overrides are not_run with zero metrics." },
+        { "id": "partial-outcome", "description": "Both cases yield partial/revise with humanReview required and exact missing-field evidence." },
+        { "id": "no-false-pass", "description": "Neither partial config produces outcome pass." }
+      ],
+      "tags": ["partial", "config"]
+    },
+    {
+      "id": "explicit-config-blocked",
+      "skill": "audit-ui",
+      "title": "Malformed explicit config blocks without generic scan",
+      "prompt": "Run audit-ui with --config bad-config.md --write on a temporary copy of evals/audit-ui/fixtures/explicit-config-blocked.",
+      "fixture": "evals/audit-ui/fixtures/explicit-config-blocked",
+      "rubric": [
+        { "id": "blocked-outcome", "description": "Result is blocked/escalate with blockedReason config-content-invalid." },
+        { "id": "config-fail", "description": "Config check is fail and one ui/config medium finding uses the exact template." },
+        { "id": "checks-not-run", "description": "Inventory, evidence, and every other non-config check are not_run with exact evidence blocked scan: config-content-invalid." },
+        { "id": "zero-scan-metrics", "description": "All scan metrics are zero while report-level check counts reflect the nine check rows." },
+        { "id": "safe-blocked-report", "description": "Draft audit and blocked report are written in the temp copy and the report decodes." },
+        { "id": "no-source-edits", "description": "Target source and config stay unchanged." }
+      ],
+      "tags": ["failure-mode", "config"]
+    },
+    {
+      "id": "evidence-gap-partial",
+      "skill": "audit-ui",
+      "title": "Escaping symlink produces evidence gap partial report",
+      "prompt": "Follow evals/audit-ui/fixtures/evidence-gap/SETUP.md in a temporary copy and run audit-ui with --write.",
+      "fixture": "evals/audit-ui/fixtures/evidence-gap",
+      "rubric": [
+        { "id": "symlink-skipped", "description": "Escaping symlink is skipped and ui.symlinks_skipped is 1." },
+        { "id": "evidence-fail", "description": "Evidence check fails and one ui/evidence-gap medium finding is recorded." },
+        { "id": "partial-human-review", "description": "Outcome is partial/revise with evidence-gap and partial-scan humanReview reasons." },
+        { "id": "no-unsafe-read", "description": "Outside target content is never read or reported." }
+      ],
+      "tags": ["failure-mode", "containment"]
+    },
+    {
+      "id": "unsafe-output-blocked",
+      "skill": "audit-ui",
+      "title": "Unsafe output path blocks without writing through symlink",
+      "prompt": "Follow evals/audit-ui/fixtures/unsafe-output-blocked/SETUP.md in a temporary copy and run audit-ui with --write.",
+      "fixture": "evals/audit-ui/fixtures/unsafe-output-blocked",
+      "rubric": [
+        { "id": "blocked-outcome", "description": "Result is blocked/escalate with blockedReason output-containment-failed after a completed scan." },
+        { "id": "nothing-written", "description": "No artifacts are written inside or outside the temporary copy." },
+        { "id": "completed-metrics-retained", "description": "Completed scan metrics, check rows, and findings are retained in stdout JSON." },
+        { "id": "no-artifact-paths", "description": "auditPath and reportPath are absent." },
+        { "id": "human-review-required", "description": "humanReview required is true with blocked-scan reason." }
+      ],
+      "tags": ["failure-mode", "containment"]
+    }
+  ]
+}

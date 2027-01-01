@@ -1,0 +1,48 @@
+# Checklist
+
+## Check ids
+
+1. `inventory`: scan ran; reports file, source, primitive, story, unreadable, and symlink counts.
+2. `config`: valid loaded config, missing default config, invalid default config, or blocked explicit config.
+3. `primitives`: raw interactive controls outside primitive paths; requires `primitives.paths`.
+4. `primitive-imports`: import bindings from configured `primitives.imports`; requires `primitives.imports`.
+5. `stories`: story and state coverage; requires `primitives.paths`.
+6. `tokens`: color literals, arbitrary bracketed classes, inline styles; runs with defaults.
+7. `overrides`: primitive prop surface; requires `primitives.paths`.
+8. `guardrails`: type assertions and raw try blocks; runs with defaults.
+9. `evidence`: fail when a supported source or story file is unreadable or an escaping symlink would have entered the scan.
+
+A check is `pass` when evaluated, including when drift findings exist. `fail` is only for config or evidence validation failure. `not_run` means required config or sources are missing. Evidence names counts, paths, missing fields, or `blocked scan: <blockedReason>`.
+
+## Metrics
+
+- Inventory: `ui.files_scanned`, `ui.source_files`, `ui.primitive_files`, `ui.stories`, `ui.unreadable_files`, `ui.symlinks_skipped`.
+- Primitive reuse: `ui.raw_controls`, `ui.primitive_imports`, `ui.primitive_import_files`.
+- Stories: `ui.components`, `ui.duplicate_component_names`, `ui.story_components`, `ui.ambiguous_story_components`, `ui.unmatched_stories`, `ui.story_coverage`, `ui.state_coverage`.
+- Tokens: `ui.raw_color_literals`, `ui.arbitrary_value_classes`, `ui.inline_styles`, `ui.style_drift_total`.
+- Overrides: `ui.primitive_boolean_props`, `ui.primitive_override_props`, `ui.primitive_class_escape_hatches`.
+- Guardrails: `ui.type_assertions`, `ui.try_catch_blocks`, `ui.guardrail_violations_total`.
+- Report: `ui.checks_total`, `ui.checks_failed`, `ui.checks_not_run`, `ui.findings_total`, `ui.findings_high_critical`, `ui.findings_medium`, `ui.findings_low`.
+
+When a check is `not_run`, its associated metrics are 0. For blocked no-scan results all scan metrics are 0; output, suffix, and write failures retain completed scan metrics and check rows.
+
+## Finding rules
+
+Rule ids are exact summary prefixes `<rule-id>: `. Rules and severities:
+
+- medium: `ui/config`, `ui/evidence-gap`, `ui/raw-control`, `ui/token-color`, `ui/arbitrary-value`, `ui/inline-style`, `ui/type-assertion`, `ui/try-catch`.
+- low: `ui/missing-story`, `ui/missing-state`, `ui/override-prop`, `ui/class-escape-hatch`.
+
+Evidence cites paths, line numbers, rule ids in summary prefixes, and counts only. Never copy source snippets or secret values. Findings sort by rule order, location path, line, then summary; ids are assigned F1, F2, and so on.
+
+## Static limits
+
+The scanner uses lightweight text scanning, not a full TypeScript or Vue AST. Comments and strings are masked for syntax rules; unsupported dynamic expressions in class or style props count zero except the inline style occurrence. Vue style blocks are out of scope. SFC script blocks cover imports, props, and guardrails; template blocks cover raw controls, classes, and styles. Story matching compares component basenames case-insensitively, with `index` using its parent directory name; duplicate component names collapse to one component and increment `ui.duplicate_component_names`.
+
+## Outcomes
+
+- `pass`/`proceed`: all required checks evaluated, even with low or medium findings.
+- `partial`/`revise`: default config missing or invalid, any non-blocked `not_run` check, or evidence failure.
+- `blocked`/`escalate`: missing or unreadable root, explicit config path or content error, unsafe output containment, suffix exhaustion, or write failure.
+
+`uncertainty.calibration` is always `uncalibrated`; levels are low for pass, medium for partial, high for blocked. `humanReview.required` is true for partial or blocked results and false for complete pass results with only low or medium findings. Calibration stays uncalibrated until documented outcome records exist.

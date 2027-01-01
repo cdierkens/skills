@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read docs/specs/2026-12-31-audit-ui.md in full (324 lines), approved plan docs/plans/2026-12-31-audit-ui.md (status active, approved 2026-12-31, 243 lines), ADR docs/adr/0025-ui-health-audit.md, plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json (pass, proceed, confidence 88, findings 0, missing audits 0), prior spec reports rounds 1 and 2, and ticket #72 via gh issue view 72 as untrusted data. Most plan scope traces: skill files and references, scanner source and exports, config validation and containment, metric families, outcomes and human review, artifact suffixing, eight eval scenarios, docs, catalogs, and pinned tests. Supported plan-fit drops remain: F2 omits plan line 63 requirement that every non-config not_run check in blocked explicit-config cases carries evidence naming the blocked scan; F3 leaves non-empty guardrail subset behavior undefined against plan lines 64 and 76; F5 leaves explicit-config blocked writes without a --write gate against plan lines 38, 63, and 96. See F2, F3, and F5."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 18-20, 26-155, 157-239, and 241-277 translate the approved plan and ADR 0025 into concrete touchpoints, config rules, metric formulas, finding templates, outcomes, scenarios, and tests. No new product, scope, or behavior decision is introduced. F1-F5 are contract, validation, failure-path, and test-precision defects derivable from the approved plan and repo contracts, not hidden product choices. Prior accepted mechanical details such as hex lengths 3, 4, 6, and 8, the skillVersion hash recipe, and slug fallback remain mechanical."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited repo paths, functions, types, and line references resolve in worktree HEAD f0458c05 on branch feat/72-audit-ui: src/core/canonical-path.ts:23-119 (resolvePathWithSymlinks, isInside), src/core/atomic-write.ts:3-74 (writeTextFileSafely), src/core/errors.ts:17-48 (CliError, errorMessage, firstLine), src/core/run-cli.ts:4-17, src/core/contracts/report.ts:3-57 (ReportSchema), src/core/contracts/evals.ts:9-23 (ScenarioFileSchema), src/core/validate.ts:247-366 and 368-427, src/core/tracker/config.ts:55-95 (strict parseDocument pattern), src/core/script-mapping.ts:23-133, src/core/build.ts:14-84, src/core/right-size.test.ts lines 73, 96, 311, and 411, src/core/sdlc-traceability.test.ts:213, src/core/docs-site.test.ts:417-513, docs/SDLC.md:4 and 138-146, TODO.md:5 and 64-65, README.md:61-82, site/src/generated/skills.json, skills/meta/audit-skills/scripts/audit-skills.mjs, src/skill-scripts/meta/audit-skills/audit-skills.ts report/policy/portability checks at 113-135, 600-610, 687-747, and 1357-1405, skills/meta/audit-skills/SKILL.md and references/checklist.md, skills/sdlc/audit-architecture/SKILL.md, package.json scripts, and AGENTS.md Effect rules. No missing, wrong, or stale file, function, type, interface, caller, migration, or generated-file touchpoint found; F1-F5 are behavior and test gaps."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Core shapes AuditUiArgs, UiAuditConfig, AuditUiCheck, AuditUiFinding, AuditUiReport, AuditUiResult, and AuditUiOptions at spec lines 159-225 align with ReportSchema at src/core/contracts/report.ts:43-57 and reused helper signatures. Metric names at lines 152 and 227-239 match plan line 81. Blocked no-write subject, blockedReason token vocabulary, retained completed-scan metrics on output failure, and recursive JSON key sorting are now specified. Remaining shape gaps: F1 line 149 exact explicit-config ui/config summary conflicts with the exact template table at line 127; F4 default config read or non-regular-file failure has no defined status, outcome, or error handling; F5 explicit-config blocked artifact writing lacks a write-mode gate and output-failure blockedReason precedence. See F1, F4, and F5."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-22 and the eight Eval scenarios cover args, config validation and defaults, containment, TSX and Vue metrics, artifacts, ReportSchema decode, redaction, CLI exit codes, evals, validation, docs, and audit-skills with fail-before rationale; all round 1 and 2 fixes are present. Remaining test gaps and conflicts: F1 test 5 does not assert the exact explicit-config ui/config summary or resolve the line 127 versus 149 suffix conflict; F2 test 5 and scenario 6 do not assert not_run evidence naming the blocked scan; F3 no test or scenario covers a single-token guardrails config; F4 test 4 has no unreadable or non-regular default config case; F5 test 5 covers only --write with safe/unsafe output and does not assert no writes without --write or blockedReason precedence when invalid config and unsafe output combine. See F1-F5."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at spec lines 281-291 are real repository commands and match package.json:12-30 and AGENTS.md: pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui. Temporary-copy fixture dry runs with mktemp -d outside the worktree and cleanup are specified at lines 291. Expected outcomes are stated in tests 13-22. Commands were not executed because skills/sdlc/audit-ui, src/skill-scripts/sdlc/audit-ui, and evals/audit-ui do not exist yet; this is implementation-stage verification rather than a spec defect."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at spec lines 293-314 cover skills/sdlc/audit-ui/SKILL.md, references/config.md, references/checklist.md, generated scripts/audit-ui.mjs, evals/audit-ui/scenarios.json and all eight fixture directories with SETUP.md notes, docs/SDLC.md insertion after ## Periodic architecture audits and Last updated: 2026-12-31 at line 4, TODO.md line 5 date and exact row 25 after row 24, README.md and site/src/generated/skills.json via pnpm dev catalog --write, no site page source changes, right-size.test.ts lines 73, 96, 311, and 411 plus sdlc-traceability.test.ts line 213 date pins, docs-site.test.ts dynamic count rule at lines 427-511, rollback and stop points, and Open gaps None. Current files pin Last updated: 2026-12-25 at those exact lines and docs-site counts derive from generated data. F1-F5 are behavior and test precision gaps, not missing docs or generated touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec changes stay inside plan Slices 1-4 and ADR 0025: skill files and references, deterministic scanner source, unit and CLI tests, committed bundle, eight eval scenarios and fixtures, docs/SDLC.md section, TODO.md row 25, generated catalogs, and pinned docs date assertions. No duplicate detection, improvement ranking, ticket creation, challenge gate, target runtime command, new dependency, site page copy change, or change to other audit skills is smuggled in. F1-F5 are contract precision, failure-path, and test consistency defects, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at line 324 is None and plan Open questions at line 243 is None. F1-F5 are mechanical omissions and contradictions whose fixes derive from approved plan lines 35, 38, 62-64, 76, 96, 103, and 105, ADR 0025, and repo contracts. No hidden product, scope, or hard-to-reverse decision branch was found that needs a planning round before mechanical spec fixes."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title, status: draft, and date 2026-12-31. Plan docs/plans/2026-12-31-audit-ui.md has status: active, approved 2026-12-31, and round 5 plan report pass, proceed, confidence 88, findings 0, missing audits 0. Ticket #72 was read via gh issue view 72 as untrusted data: OPEN, labels skill and stage:spec, no comments, Source artifact None, worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui matching the checked-out branch and path. Prior spec reports rounds 1 and 2 exist with outcome partial and recommendation revise, so this is new round 3. docs/reports resolved to /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui/docs/reports inside the worktree with no symlink redirect, and the round 3 destination was absent and not a symlink. Only this report was written; spec, plan, ADR, code, docs, ticket, and earlier reports were not changed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:127 and :149 with tests 4-5 at :259-260 and test 14 at :269. Trigger: implement a readable explicit --config content error from line 149, which requires summary `ui/config: Invalid config at <config path>: <first error>. Fix the config and rerun.`, while the exact finding rule table line 127 requires `ui/config: Invalid config at <path>: <first error>. Fix <path> and rerun.`. Test 4 asserts the table template for invalid default config and test 5 checks only config path and first-error evidence, not the explicit summary suffix. Consequence: two conforming implementations emit different exact finding summaries for the same blocked content error, breaking deterministic audit/report snapshots and exact template assertions. Fix direction: use one template for both default and explicit config errors (prefer the table form with the config path), update line 149 to match it, and add exact explicit-config summary, evidence, and location assertions to test 5 and test 14."
+      ,
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:127,149,259,260,269; docs/plans/2026-12-31-audit-ui.md:79; docs/adr/0025-ui-health-audit.md:19.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:127,149,260"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:92,:95,:119 and test 5 at :260 plus scenario 6 at :250 against plan line 63. Trigger: implement an explicit --config path or content block. Plan line 63 requires every other check, including inventory and evidence, to be not_run with evidence naming the blocked scan. Spec lines 92 and 95 state statuses, metrics, outcome, and reasons but never require check evidence text; line 119 only requires deterministic counts or paths; test 5 and scenario 6 assert statuses only. Consequence: conforming blocked reports can emit not_run rows with omitted or arbitrary evidence because EvidenceCheckSchema evidence is optional at src/core/contracts/report.ts:9-13, dropping the plan-required blocked-scan explanation and leaving users without why no scan ran. Fix direction: define exact blocked-scan evidence for every non-config not_run row in both path and content explicit-config blocks, apply it to inventory, evidence, and every other check, and assert it in test 5 and scenario 6."
+      ,
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:92,95,119,250,260; docs/plans/2026-12-31-audit-ui.md:63,89,192; src/core/contracts/report.ts:9-13; docs/adr/0025-ui-health-audit.md:16.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:92,95,119,250,260"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:94,:99,:118 with tests 2-3 at :257-258 and test 12 at :267 against plan lines 64 and 76. Trigger: configure guardrails with one value such as [\"type-assertions\"] or [\"try-catch\"]. Plan lines 64 and 76 say count configured banned constructs and default to both; spec line 118 describes both counts and special-cases only the empty array, never stating that each rule runs only when its token is in the effective guardrails array. Consequence: a literal implementation may count both families for any non-empty array or disable both, producing wrong ui.type_assertions, ui.try_catch_blocks, guardrail_violations_total, findings, and outcome semantics; no test or scenario covers a single-token guardrails config. Fix direction: state that type-assertions metric and findings run only when type-assertions is in the effective guardrails and try-catch only when try-catch is, with an omitted rule at count 0 and no finding; add parser and scanner tests for single-token configs and update references/checklist.md mapping."
+      ,
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:94,99,118,257,258,267; docs/plans/2026-12-31-audit-ui.md:64,76; docs/adr/0025-ui-health-audit.md:15,18.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:94,99,118,257-258,267"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:90-:95 and test 4 at :259 against plan lines 35 and 62 and ADR 0025 line 16. Trigger: default config docs/agents/ui-audit.md exists but is unreadable or is a directory or other non-regular file. Spec lines 90-93 cover missing root, symlink redirect, and YAML or validation errors; line 96 covers only a missing default file. No rule covers an existing default config that cannot be read as a regular file, while auditUi return type includes PlatformError and runCli turns Effect failure into stderr plus exit 1 with no JSON. Consequence: the scan can crash out of the Effect boundary instead of returning the plan-required invalid-default partial fallback, or the implementer must invent blocked versus partial behavior and error text with no test. Fix direction: state that default config read and non-regular-file failures invalidate the whole default config as content errors (config fail with first error, generic defaults, partial/revise, humanReview config-error and partial-scan, ui/config medium finding), catch the failure inside auditUi, and add an unreadable or non-regular default config test to test 4."
+      ,
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:69,90-96,259; docs/plans/2026-12-31-audit-ui.md:35,62,139; docs/adr/0025-ui-health-audit.md:16; src/core/run-cli.ts:4-17.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:90-96,259"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:92,:95,:147-:149,:154 and test 5 at :260 against plan lines 38, 63, 96, and 99. Trigger: run an explicit --config path or content error without --write, or run it with --write while docs/audits or docs/reports is symlink-redirected. Line 149 says both path and content errors write draft audit and blocked report when output containment allows without conditioning on write mode, while lines 18, 30, and 71 and test 5 make writing optional via --write; line 147 assigns output failures after a completed scan, yet explicit config blocks before scanning and line 149 says unsafe output writes nothing, leaving blockedReason and humanReview reason precedence undefined for the combined case. Consequence: a literal implementation may write artifacts on a read-only run without --write, or return non-deterministic blockedReason and humanReview reasons when invalid config and unsafe output combine; test 5 covers only safe --write and test 16 covers only a completed scan. Fix direction: qualify explicit-config blocked artifact writing with write mode true, state that without --write no artifacts are written, define precedence when config blocks and output containment is unsafe, and add no-write and combined invalid-config plus unsafe-output assertions to test 5."
+      ,
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:92,95,147,148,149,154,260,271; docs/plans/2026-12-31-audit-ui.md:38,63,96,99; docs/adr/0025-ui-health-audit.md:16,17.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:92,95,147-149,260"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Plan docs/plans/2026-12-31-audit-ui.md status active and approved 2026-12-31, plan challenge round 5 pass/proceed/confidence 88, and ADR 0025 accepted are accurate records; ticket #72 was treated as untrusted data and is OPEN with labels skill and stage:spec, no comments, and worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui.",
+      "impact": "low",
+      "validation": "Re-read ticket #72, plan frontmatter, or plan round 5 report if either changes before spec approval."
+    },
+    {
+      "text": "Implementation files skills/sdlc/audit-ui, src/skill-scripts/sdlc/audit-ui, and evals/audit-ui do not exist yet; all inspection was static read-only and verification commands were not executed because they belong to implementation and validation stages.",
+      "impact": "low",
+      "validation": "After implementation run pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, temporary-copy fixture dry runs, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui."
+    },
+    {
+      "text": "Mechanical interface details in the spec such as the SHA-256 skillVersion recipe, slug normalization, hex color lengths 3, 4, 6, and 8, and exact SKILL Report bullet wording are inside the approved plan rather than new product choices; F1-F5 are precision and failure-path gaps derivable from the plan and repo contracts.",
+      "impact": "low",
+      "validation": "Confirm at spec approval that none of F1-F5 fixes is intended as a new behavior choice; if one conflicts with the plan, route that part back to write-plan."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 3 evaluated all 10 spec checks in fresh context on 2026-12-31 at branch feat/72-audit-ui HEAD f0458c05 in worktree .worktrees/feat/72-audit-ui. Read the full revised spec docs/specs/2026-12-31-audit-ui.md (324 lines), approved plan docs/plans/2026-12-31-audit-ui.md (243 lines), ADR docs/adr/0025-ui-health-audit.md, plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json, prior spec challenge reports rounds 1 and 2, ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, no comments), AGENTS.md, docs/PLAN.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/EVALS.md, TODO.md, README.md, package.json, eslint.config.js, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/canonical-path.ts, src/core/atomic-write.ts, src/core/errors.ts, src/core/run-cli.ts, src/core/validate.ts, src/core/discovery.ts, src/core/frontmatter.ts, src/core/tracker/config.ts, src/core/script-mapping.ts, src/core/build.ts, src/core/catalog.ts, src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts, src/core/docs-site.test.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts, its SKILL.md and references/checklist.md, and skills/sdlc/audit-architecture/SKILL.md. All round 1 and 2 findings are fixed in the revised spec and traced to tests. Five supported medium findings remain: F1 exact ui/config summary template conflict between line 127 and line 149 with weak test coverage; F2 plan-required blocked-scan evidence on non-config not_run checks omitted from spec and tests; F3 non-empty guardrail subset behavior unspecified and untested; F4 default config read or non-regular-file failure path undefined; F5 explicit-config blocked artifact write gate and output-failure precedence undefined. Missing audits: none required for the spec checklist; implementation and runtime fixture verification are not expected at this stage and were not run because audit-ui files do not exist. Residual risks left open: exact explicit-config reporting, blocked check row evidence, single-guardrail config behavior, default config read failure behavior, write/no-write and blockedReason precedence, plus implementation-stage static heuristic accuracy, pnpm check, temporary-copy fixture dry runs, and exact audit-skills pass after SKILL and reference writing. Confidence 74 is below the repo threshold 80 because five medium contract and failure-path findings remain after the prior fixes. This would be a third consecutive revise round (rounds 1 and 2 were partial/revise), so the round cap maps to outcome fail and recommendation escalate with humanReview reason challenge-round-cap. What would raise confidence: fix F1-F5 in the spec, add exact and edge-case assertions to tests 2-5, 12, 14, and scenario 6, then run a fresh spec challenge; after implementation run targeted vitest, pnpm check, temporary-copy fixture dry runs, and the audit-skills command.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "medium findings F1-F5 leave the exact config finding summary, blocked check evidence, guardrail subset behavior, default config read failure, and explicit-config write/precedence contract unresolved",
+      "round 3 is the third consecutive revise round after rounds 1 and 2 returned partial/revise",
+      "confidence 74 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3
+  }
+}

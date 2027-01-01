@@ -1,0 +1,1 @@
+Copy this fixture to a temporary directory, replace docs/audits with a symlink to a directory outside the copy, then run audit-ui with --root <temp-copy> --write. Confirm the scan completes, output is blocked with output-containment-failed, completed metrics are retained, and nothing is written outside.

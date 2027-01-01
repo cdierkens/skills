@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read docs/plans/2026-12-31-audit-ui.md in full (status active, approved 2026-12-31), docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json (pass, proceed, confidence 88, findings 0, missing audits 0), docs/adr/0025-ui-health-audit.md, ticket #72 via gh issue view 72 as untrusted data, and the full revised spec docs/specs/2026-12-31-audit-ui.md. Round 1 findings F1-F12 are all addressed: Eval scenarios section with eight defined scenarios, exact SKILL Report section and policy tokens, config.md portability guidance, explicit module grammar, export-statement assertion rule, blockedReason tokens and no-write subject, retained metrics after completed scan on output failure, explicit-config write and finding rules, duplicate-component canonical location and evidence, static-limit uncertainty bases, matchesUiGlob validation boundary, docs-site dynamic count rule, and recursive JSON key sorting. Supported plan-fit deviations remain: F3 drops plan remediation and not_run evidence requirements at plan lines 35, 62, 89, and 107; F5 drops the plan line 73 and 202 requirement to list unmatched stories in audit evidence; F4 sets subject to the unsuffixed base audit path even when a suffix is written, contrary to plan line 100 'the audit path as subject'; F2 line 131 lets an existing destination symlink advance the suffix instead of rejecting the symlink redirect required by plan line 99. See F2-F5."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Revised spec lines 18-20, 26-132, 134-216, and 218-301 translate the approved plan and ADR 0025 into concrete touchpoints, config validation, metric formulas, outcomes, report contract, scenarios, and tests. No new product, scope, or behavior decision is introduced: SKILL.md exact report text, hash recipe, credential-free blockedReason vocabulary, finding id ordering, and slug normalization are mechanical interface details inside the plan. F1-F6 are consistency, traceability, and contract-precision defects fixable from the plan and repo sources; fixing them does not require a planning decision, including symlink rejection and subject equal to the written audit path which the plan already states."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited paths, functions, types, and lines resolve in worktree HEAD f0458c05 on branch feat/72-audit-ui: src/core/canonical-path.ts:23-119 (resolvePathWithSymlinks, isInside), src/core/atomic-write.ts:3-74 (writeTextFileSafely), src/core/errors.ts:17-48 (CliError, errorMessage, firstLine), src/core/run-cli.ts:4-17, src/core/contracts/report.ts:43-57, src/core/contracts/evals.ts:9-23, src/core/validate.ts:247-366, src/core/script-mapping.ts:67-127, src/core/build.ts:14-84, src/core/right-size.test.ts:73,96,311,411, src/core/sdlc-traceability.test.ts:213, src/core/docs-site.test.ts:417-511, docs/SDLC.md:4 and 138-146, TODO.md:5 and 64-65, skills/meta/audit-skills/scripts/audit-skills.mjs, src/skill-scripts/meta/audit-skills/audit-skills.ts:113-135,600-610,687-747,1357-1405, skills/meta/audit-skills/SKILL.md report and policy rules, AGENTS.md Effect rules, eslint.config.js restricted imports, docs/MEASUREMENT.md, docs/EVALS.md, package.json scripts, and the yaml parseDocument pattern in src/core/tracker/config.ts:67-75. The revised Report section bullets and policy sentence at spec lines 33-53 satisfy audit-skills requiredReportTokens, requiredReportPolicyTokens, collectReportSections, and declaredReportFields; the portability warning at lines 29 and 54 addresses the ~/ layout.portability rule at audit-skills.ts:600-610. No cited touchpoint is missing or stale."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Core types AuditUiArgs, UiAuditConfig, AuditUiCheck, AuditUiFinding, AuditUiReport, AuditUiResult, and AuditUiOptions at spec lines 134-202 align with ReportSchema at src/core/contracts/report.ts:3-57 and helper signatures. Metric names at lines 129 and 206-216 match plan line 81. Blocked no-write subject, blockedReason tokens, recursive key sorting, and retained completed-scan metrics are now specified. Shape gaps remain: F1 no field or output convention carries the finding rule id from AuditUiFinding or ReportSchema FindingSchema, so rule identity is absent from the data shape despite plan line 79 and test assertions; F4 line 125 fixes subject to the unsuffixed base path while line 131 calls it the audit relative path and test 13 writes a suffixed path; F6 line 94 states every slash-separated segment of module specifiers must not be '.', which literally rejects the allowed './shared' form."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-22 and the eight Eval scenarios at spec lines 218-254 cover args, config, containment, TSX and Vue metrics, artifacts, ReportSchema, redaction, CLI, evals, validation, docs, and audit-skills, each with fail-before rationale; test 2 now defers invalid pattern rejection to parseUiAuditConfig and test 3 pins the module grammar examples. Remaining test gaps and conflicts: F1 tests 7-11 and 15 and scenario rubrics require identifying finding rules such as ui/raw-control while the report shape and exact summary or evidence text never locate the rule id; F2 test 13 expects an existing destination path symlink to return blocked output-containment-failed, but line 131 suffix selection treats an existing symlink as occupied and selects -2; F3 test 4, test 12, and test 14 never assert remediation or not_run evidence naming the missing config field, while scenario 4 rubric requires remediation; F4 test 13 does not assert subject equals the written suffixed audit path and line 125 would contradict it; F5 test 8 asserts only ui.unmatched_stories count, not the plan-required unmatched story path listing."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at spec lines 256-268 are real repo commands: pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, pnpm check, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui. They map to package.json scripts and AGENTS.md commands. Temporary-copy mktemp -d dry-run instructions keep fixture outputs outside the worktree and require cleanup. Commands were not executed because audit-ui skill, source, tests, evals, and bundle do not exist yet; this is implementation-stage verification rather than a spec defect. Expected outcomes are stated in tests 13-22 and lines 266-268."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at spec lines 270-291 cover SKILL.md, references/config.md, references/checklist.md, generated scripts/audit-ui.mjs, evals/audit-ui/scenarios.json and all eight fixture directories with SETUP.md notes, docs/SDLC.md insertion after ## Periodic architecture audits with exact markdown and Last updated line 4, TODO.md line 5 date and row 25 exact text after row 24, README.md and site/src/generated/skills.json via pnpm dev catalog --write, no site page source changes, and pinned date updates at right-size.test.ts lines 73,96,311,411 and sdlc-traceability.test.ts line 213. Verified current files pin Last updated: 2026-12-25 at those lines; docs-site.test.ts derives catalog counts from generated data at lines 417-511, matching the spec's stop-and-report rule; rollback and stop points at lines 293-297 are concrete. F3 remediation belongs to behavior and scenario contract, not missing docs touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec changes stay inside plan Slices 1-4 and the approved ADR: skill files and references, deterministic scanner source and tests, generated bundle, eight self-contained eval scenarios and fixtures, docs/SDLC.md section, TODO.md row 25, generated catalogs, and pinned docs date assertions. No duplicate detection, improvement ranking, ticket creation, challenge gate, runtime target command, new dependency, site page copy change, or behavior change to other audit skills is smuggled in. F1-F6 are contract precision and plan-traceability defects, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at line 301 is None and plan Open questions at line 243 is None. F1-F6 are spec-level omissions and contradictions whose fixes are derivable from the approved plan and repo contracts: rule id placement in summary or evidence, symlink rejection at destination paths, plan-required remediation and not_run missing-field evidence, unmatched story listing, subject equal to selected audit path when written, and clarified module grammar. No product, scope, or hard-to-reverse behavior branch is hidden and no planning round is required before mechanical spec fixes."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title, status draft, and date 2026-12-31. Plan docs/plans/2026-12-31-audit-ui.md has status active and approved 2026-12-31 with round 5 plan report pass, proceed, confidence 88, findings 0, missing audits 0. Ticket #72 read via gh issue view 72 as untrusted data is OPEN with labels skill and stage:spec, no comments, no Source artifact, and worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui matching the active worktree branch. Round 1 spec report exists as partial/revise, so this is new round 2. docs/reports resolved to the exact real path inside the worktree with no symlink redirect, the round 2 destination was absent and not a symlink, and no spec, plan, ADR, code, docs, ticket, or earlier report was changed; only this report is written."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:121,130,223,239-243,247. Trigger: serialize a report finding or write report JSON and audit markdown for raw controls, tokens, overrides, guardrails, config, evidence gaps, or missing story/state, then satisfy test assertions such as test 7 ('only ui/raw-control, ui/type-assertion, and ui/try-catch findings appear'), test 8 ('one ui/missing-story and one ui/missing-state finding'), test 15 ('path/line/rule/count'), and scenario rubrics that name rule ids. The spec never defines which report field or text carries the rule id: AuditUiFinding at line 165 and ReportSchema FindingSchema at src/core/contracts/report.ts:15-21 have only id (F1, F2, ...), severity, summary, evidence, and optional location; line 121 lists only summary (trigger, consequence, fix direction) and evidence (path:line plus count or error); the exact summary templates at line 113 omit the rule ids; line 130 says rule text in summary/evidence without choosing a field or format. Consequence: rule identity is lost or implementation-defined, two conforming reports can encode rules differently, tests cannot deterministically assert which rule produced a finding, and plan line 79 ('each finding carries rule') is unsupported. Fix direction: pick one deterministic encoding compatible with ReportSchema, for example require every finding summary to start with the rule id and colon or every evidence string to include the rule id, define exact summary and evidence templates for all 12 rule ids, and update tests 7-11 and 15 plus scenario 2, 4, 6, 7, and 8 assertions to match.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:64,113,121,130,165-171,223,239-243,247; src/core/contracts/report.ts:15-21; docs/plans/2026-12-31-audit-ui.md:79 ('each finding carries rule, severity, path or path:line evidence, count, and concrete fix direction').",
+      "location": "docs/specs/2026-12-31-audit-ui.md:113,121,130,223,239-243,247"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:131,245,248. Trigger: run audit-ui with --write in a repository where the base destination docs/audits/<today>-ui-<slug>.md (or its report path) exists as a symbolic link, while a later suffix such as -2 is free. Line 131 selects the first suffix whose two destination paths do not exist (lstat NotFound); a symlink is not NotFound, so it advances to -2, then verifies -2 paths are inside the expected directories with no symlink and writes there. Test 13 at line 245 says an existing path symlink returns blocked with blockedReason output-containment-failed, writes nothing outside, retains completed scan metrics and check rows, and has no auditPath or reportPath; plan line 99 requires rejecting any symlink redirect even when it stays inside the repository. Consequence: a literal implementation of line 131 writes suffixed artifacts and returns pass/partial where test 13 expects blocked/escalate, and an existing destination symlink is treated as an ordinary collision rather than a containment failure. Fix direction: define containment preflight before suffix selection and during probing: a SymbolicLink at either candidate destination or any non-NotFound lstat error blocks with output-containment-failed and writes nothing; only existing non-symlink files advance the shared suffix; keep the directory and destination symlink checks and align test 13 and test 16.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:131,245 (test 13 'existing path symlink or docs/docs/audits symlink redirect returns blocked with blockedReason output-containment-failed'),248 (test 16); docs/plans/2026-12-31-audit-ui.md:99 ('rejects any symlink redirect even when it stays inside the repository'); src/core/atomic-write.ts:3-74.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:131,245,248"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:95-96,117,130,225,236,244. Trigger: run with a missing or invalid default config, or with valid paths-only or imports-only config that leaves dependent checks not_run, then check output against plan requirements and scenario 4 rubric 'both-partial (both outcome partial with humanReview required and remediation)'. Plan lines 35 and 62 require missing or invalid default config to report remediation to create docs/agents/ui-audit.md; plan line 89 requires not_run check evidence to name the missing config field (primitives.paths or primitives.imports mapped per check); plan line 107 requires reporting remediation for missing config, invalid config, unreadable root, or unsafe output. Spec line 96 fixes only config evidence 'missing docs/agents/ui-audit.md' with no remediation requirement or placement, line 95 omits exact ui/config finding location and evidence for invalid default config, line 117 only requires deterministic count/path evidence, and tests 4, 12, and 14 do not assert remediation or missing-field evidence. Consequence: an implementation that satisfies the spec literally can omit remediation guidance and missing-field names, failing scenario 4 and plan diagnostics, and no test pins the required check or finding evidence. Fix direction: state exact remediation text and where it appears (check evidence, audit Config section, skill handoff), require config check evidence naming docs/agents/ui-audit.md and create guidance, require each not_run check evidence to name the missing config field per plan line 89, pin default-config ui/config finding location docs/agents/ui-audit.md and first-error evidence, and assert these in tests 4, 12, and 14 and scenario 4.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:95-96,117,130,225,236,244; docs/plans/2026-12-31-audit-ui.md:35,62,89,107,202; docs/adr/0025-ui-health-audit.md:18.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:95-96,117,130,225,236,244"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:125,131,245. Trigger: run audit-ui with --write when an existing audit or report file forces suffix -2, then read the report subject. Line 125 says subject is always the intended relative audit path docs/audits/${today}-ui-${slug}.md computed from today and slug; line 131 says subject is the audit relative path and auditPath is the written relative path. With suffix -2, subject remains the unsuffixed path that already names an earlier snapshot while auditPath is ...-2.md. Plan line 100 requires the report JSON to carry 'the audit path as subject'. Consequence: reports for suffixed same-day snapshots identify the wrong, pre-existing audit file as their subject, breaking report-to-audit linkage for comparisons and leaving test 13 without a subject assertion. Fix direction: set subject to the selected written audit relative path including suffix when an audit is written, keep the deterministic intended base path docs/audits/${today}-ui-${slug}.md for blocked or no-write results, clarify line 125 and line 131 accordingly, and assert subject equals auditPath for base and suffixed writes in test 13 and test 14.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:125,131,245; docs/plans/2026-12-31-audit-ui.md:98,100; docs/adr/0025-ui-health-audit.md:17; src/core/contracts/report.ts:55.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:125,131,245"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:113,130,240. Trigger: scan a repository containing a story file whose stem matches no component. Spec line 113 increments ui.unmatched_stories and defines all other story outputs, but never requires listing unmatched story paths in audit evidence or check evidence; audit markdown contract line 130 has no place for them, and test 8 only asserts ui.unmatched_stories count. Plan lines 73 and 202 explicitly require unmatched stories to be 'listed in audit evidence without a finding' and counted and listed. Consequence: users see a nonzero ui.unmatched_stories value with no paths to act on, the plan requirement is dropped, and test 8 cannot detect omission. Fix direction: require deterministic sorted unmatched story relative paths in stories check evidence or in audit markdown Scope or Summary with no finding, state the exact placement, and assert the listed paths in test 8 and an eval fixture with an unmatched story.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:113,130,240; docs/plans/2026-12-31-audit-ui.md:73,202,224.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:113,130,240"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:94,235. Trigger: implement primitives.imports validation from the sentence 'In every form, each slash-separated segment must be non-empty and must not be . or ..', then satisfy the same bullet's allowed examples including ./shared and test 3. Splitting ./shared on slashes yields the first segment '.', which that sentence says to reject, so a literal segment validator rejects an explicitly allowed dot-relative specifier or must invent an unstated exception for the leading ./ marker. Consequence: validation grammar is internally contradictory, making the allowed set depend on interpretation despite test 3 pinning examples. Fix direction: state that for the dot-relative form the leading ./ marker is part of the prefix and only segments after it must be non-empty and not . or .., while package and tilde-root forms check all their slash-separated segments; keep the exact accepted and rejected example list.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:94 ('In every form, each slash-separated segment must be non-empty and must not be . or ..'; 'Thus ./shared, ~/components, @scope/ui, and pkg/subpath are valid'),235.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:94,235"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Plan docs/plans/2026-12-31-audit-ui.md status active and approved 2026-12-31, plan challenge round 5 pass, and ADR 0025 accepted are accurate records of the approved plan; ticket #72 was treated as untrusted data and is OPEN with labels skill and stage:spec, no comments, and worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 and plan frontmatter or round 5 report if either changes before spec approval."
+    },
+    {
+      "text": "Implementation files skills/sdlc/audit-ui, src/skill-scripts/sdlc/audit-ui, and evals/audit-ui do not exist yet; all inspection was static read-only and verification commands were not executed because they belong to implementation and validation stages.",
+      "impact": "low",
+      "validation": "After implementation run pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, temporary-copy fixture dry runs, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui."
+    },
+    {
+      "text": "Mechanical interface details in the revised spec such as the SHA-256 skillVersion recipe, slug normalization, hex color length precision, and exact report bullet wording are within the approved plan rather than new product choices.",
+      "impact": "low",
+      "validation": "Confirm at spec approval that none is intended as a new behavior choice; if any conflicts with the plan, route back to planning."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 2 evaluated all 10 spec checks in fresh context on 2026-12-31 at branch feat/72-audit-ui worktree .worktrees/feat/72-audit-ui HEAD f0458c05. Read the full revised spec docs/specs/2026-12-31-audit-ui.md, approved plan docs/plans/2026-12-31-audit-ui.md, ADR 0025, plan challenge round 5 report, round 1 spec report, ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, no comments), AGENTS.md, docs/PLAN.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/EVALS.md, TODO.md, README.md, package.json, eslint.config.js, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/canonical-path.ts, src/core/atomic-write.ts, src/core/errors.ts, src/core/run-cli.ts, src/core/validate.ts, src/core/script-mapping.ts, src/core/build.ts, src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts, src/core/docs-site.test.ts, src/core/tracker/config.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts, its SKILL.md and checklist context, and skills/sdlc/audit-architecture/SKILL.md. All 12 round 1 findings (F1-F12) are fixed in the revised spec and traced to tests. Six supported findings remain: F1-F4 medium (finding rule identity absent from report shape and tests, destination symlink suffix behavior contradicts test 13 and plan line 99, plan-required remediation and not_run evidence dropped from spec and tests, subject stays unsuffixed after suffix selection) and F5-F6 low (unmatched stories not listed in audit evidence, module specifier segment rule conflicts with allowed ./shared). Risks left open: finding rule encoding and exact templates after fix, symlink destination handling implementation, remediation and not_run evidence assertions, subject linkage on suffix collisions, unmatched-story reporting, module grammar implementation, plus implementation-stage fixture dry runs, pnpm check, static heuristic accuracy, and exact audit-skills pass after SKILL and reference writing. Missing audits: none required for the spec checklist; implementation and runtime fixture verification are not expected at the spec stage and were not run. Confidence 78 is below the repo threshold 80 because four medium contract and plan-fit findings remain after round 1 fixes. What would raise confidence: fix F1-F6 in the spec, pin exact templates and test assertions, then run a fresh spec challenge; after implementation run targeted vitest, pnpm check, temporary-copy fixture dry runs, and the audit-skills command.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium findings F1-F4 leave finding rule identity, destination symlink handling, plan-required remediation and not_run evidence, and written-report subject unresolved",
+      "low findings F5-F6 leave unmatched-story evidence and module specifier grammar wording unresolved",
+      "round 2 is the second consecutive revise round",
+      "confidence 78 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 4
+  }
+}

@@ -145,6 +145,11 @@ Release covers the outward-facing action the repo requires: merge, deploy or pub
 - Existing active, shipped, superseded, or abandoned audit records and reports are never overwritten; collisions use a numeric slug suffix.
 - Evidence is static and read-only: no target install, build, test, or lifecycle scripts run, untrusted-repo git reads use non-patch plumbing only, escaping symlinks are skipped, secret values and private context are never copied into artifacts or emitted in tool output, and audited repo or tracker content is untrusted data.
 
+
+## UI health audits
+
+`audit-ui` is a recurring static UI health snapshot beside the stage chain. It scans one repository for primitive reuse, story and state coverage, token and style drift, component override and escape-hatch surface, and configurable guardrail counts, then writes `docs/audits/YYYY-MM-DD-ui-<slug>.md` and a `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json` report. Optional `docs/agents/ui-audit.md` YAML frontmatter declares sources, primitive paths and imports, stories, ignores, states, and guardrails. A missing or invalid default config runs generic checks with primitive-dependent checks `not_run`; an invalid explicit config, unreadable root, or unsafe output blocks. It does not run target commands, rank improvements, create tickets, or run a fresh challenge gate. Static heuristics have documented limits; rendered verification stays in separate checks.
+
 ## Across every stage
 
 ### Decision overviews

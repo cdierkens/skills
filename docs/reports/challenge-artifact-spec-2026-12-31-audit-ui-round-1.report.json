@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read docs/plans/2026-12-31-audit-ui.md in full (status active, approved 2026-12-31), docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json (pass, proceed, confidence 88, findings 0, missing audits 0), and docs/adr/0025-ui-health-audit.md. Most plan scope traces to the spec, including skill files, scanner source, artifact writing, docs, catalogs, and pinned date assertions. Supported plan-fit deviations remain: F1 drops the Eval scenarios section whose scenarios the plan requires at lines 38, 190-192, and 223-225; F4 expands the guardrail exclusion to any `as` token inside export statements, broader than plan line 76 alias clauses and namespace imports; F9 drops the plan line 92 requirement that uncertainty basis name static-scan limits. See F1, F4, and F9."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 18-20, 26-106, 110-176, and 192-215 translate the approved plan and ADR 0025 into concrete touchpoints, validation, metric rules, outcomes, and report shapes. No new product, scope, or behavior decision is introduced: SKILL.md description, hash recipe, slug fallback, report token names, and blocked reason vocabulary are mechanical interface details inside the plan. The defects in F2-F8 and F10-F12 are repo-contract, precision, and consistency errors fixable mechanically from the plan and repo sources, not hidden product choices. Token hex lengths 3,4,6,8 at spec line 91 refine the plan's loose 3 to 8 hex digits wording and are treated as mechanical CSS hex precision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited repo paths and lines resolve: src/core/canonical-path.ts:23-138 (resolvePathWithSymlinks, isInside), src/core/atomic-write.ts:3-74 (writeTextFileSafely), src/core/errors.ts:17-48 (CliError, errorMessage, firstLine), src/core/run-cli.ts:4-17, src/core/contracts/report.ts:43-57, src/core/contracts/evals.ts:19-23, src/core/validate.ts:260-342, src/core/right-size.test.ts:73,96,311,411, src/core/sdlc-traceability.test.ts:213, src/core/docs-site.test.ts:417-511, docs/SDLC.md:4 and 138-146, TODO.md:5 and 64-65, README.md:61-81, site/src/generated/skills.json, AGENTS.md Effect rules, and package.json scripts. Missing or wrong touchpoints remain: F1 has no Eval scenarios section or scenario definitions for evals/audit-ui/scenarios.json although line 53 and test 19 require them; F2 required SKILL.md and references/config.md content omits audit-skills measurement policy tokens, report section format, and the `~/` portability conflict required by test 22; F7 explicit path-error artifact writing and content-error ui/config finding are missing from behavior rules; F11 docs-site.test.ts fallback at line 60 names no real hardcoded catalog count."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Core types AuditUiArgs, UiAuditConfig, AuditUiCheck, AuditUiFinding, AuditUiReport, AuditUiResult, and AuditUiOptions at spec lines 110-176 align with ReportSchema at src/core/contracts/report.ts:43-57 and existing helper signatures at src/core/canonical-path.ts:23-119 and src/core/atomic-write.ts:3-8. Metric names at spec lines 103 and 180-190 match plan line 81. Shape gaps remain: F3 primitives.imports grammar rejects leading `.` segments while allowing `./` specifiers at line 71; F5 blocked no-write results lack a deterministic subject and blockedReason values despite ReportSchema requiring subject and line 102 using `<blockedReason>`; F6 line 103 says scan metrics are zero when blocked although line 82 and plan line 63 zero only blocked scans that run no scan; F7 explicit path errors omit artifact writing and content errors omit the ui/config finding relative to test 5; F8 component-name findings lack a canonical location/evidence when duplicate component files share one lowercase name; F12 JSON sorted key rule is unspecified beyond metrics while test 14 requires sorted keys."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-22 cover args, config, containment, TSX/Vue metrics, artifacts, ReportSchema, redaction, CLI, evals, validation, docs, and audit-skills with fail-before rationale. However test 19 at spec line 212 refers to a nonexistent 'Eval scenarios section' and no scenario ids, titles, prompts, rubrics, tags, or fixture mappings are specified (F1). Test 22 at line 215 requires audit-skills exit 0 with ok true and no measurement or layout findings, but line 30 required SKILL content omits probability/calibrated policy tokens, the report section bullet format, and the `~/` portability rule (F2). Test 5 at line 198 conflicts with behavior lines 69-72 on path-error artifact writing and content-error findings (F7). Test 8 at line 201 does not pin finding location or id for duplicate component names (F8). Test 2 at line 195 asks boolean matchesUiGlob to reject invalid patterns contradicting line 45 and 87 (F10). Test 14 at line 207 requires sorted JSON keys beyond line 103/106 (F12). F3, F4, and F7 also lack exact fixture assertions for exported type assertions, `./` and `~/` module specifiers, and path-error artifacts."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at spec lines 219-227 are real repository commands from package.json and AGENTS.md: pnpm vitest run is used in prior specs and installed via vitest; pnpm dev build maps to tsx src/cli.ts build; pnpm dev validate maps to tsx src/cli.ts validate; pnpm dev catalog --write and --check map to src/cli.ts catalog; pnpm check covers lint, typecheck, site typecheck, docs:build, tests, build, validate, catalog check, and generated freshness; node skills/meta/audit-skills/scripts/audit-skills.mjs exists and supports --root and --skill with JSON stdout and exit 1 on findings. Expected outcomes are stated in tests 13-22 and lines 229, including temporary mktemp -d copies outside the worktree and cleanup. Commands were not executed because the audit-ui files do not exist yet; this is implementation-stage evidence rather than a spec verification defect."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at spec lines 231-252 cover skills/sdlc/audit-ui/SKILL.md, references/config.md, references/checklist.md, generated scripts/audit-ui.mjs, evals/audit-ui/scenarios.json with eight fixture directories including default-config-partial and SETUP.md notes, docs/SDLC.md insertion after ## Periodic architecture audits with exact markdown and Last updated line 4, TODO.md line 5 date and row 25 exact text after row 24, README.md and site/src/generated/skills.json regeneration with pnpm dev catalog --write, and no site page source changes. src/core/right-size.test.ts lines 73, 96, 311, and 411 and src/core/sdlc-traceability.test.ts line 213 actually pin Last updated: 2026-12-25. Rollback and stop points at lines 254-258 are concrete. Current-state docs and rollback coverage are complete; F1 and F2 are touchpoint/test completeness defects."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec changes stay inside plan Slices 1-4: skill files, deterministic scanner source, unit and CLI tests, evals and fixtures, docs/SDLC.md, TODO.md, generated catalogs, and pinned date assertions. No changes to audit-architecture, write-plan, review-change, verify-change behavior, site workflow copy, runtime dependencies, duplicate detection, ranking, ticket creation, or challenge gates are smuggled in. Test 22 makes the plan's conditional audit-skills check explicit without expanding product scope. The mechanical detail additions are interface and file-level specifications rather than new functionality; the defects found are consistency and specificity defects, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at line 260 is None, and plan Open questions at line 241 is None. The supported findings are spec-level omissions and contradictions whose fixes are derivable from the approved plan's scenario coverage list, config rules, guardrail definition, ADR 0025 outcome policy, report contract, and existing repo audit-skills rules. No product, scope, or hard-to-reverse behavior branch is hidden; no planning round is required before mechanical spec fixes, though the human should confirm the fixes do not introduce a new behavior choice."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title, status: draft, and date 2026-12-31. Plan docs/plans/2026-12-31-audit-ui.md has status: active and approved 2026-12-31; round 5 plan report is pass, proceed, confidence 88, findings 0, missing audits 0. Ticket #72 was read via gh issue view 72 as untrusted data: OPEN, labels skill and stage:spec, no comments, no Source artifact, worktree branch feat/72-audit-ui matches the checked out branch and .worktrees/feat/72-audit-ui path. No earlier spec challenge report exists for this artifact key, so this is new round 1. docs/reports resolved to the exact real path inside the worktree, the destination was absent and not a symlink, and no spec, plan, ADR, code, docs, ticket, or earlier report was changed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:20,53,212,234. Trigger: implement evals/audit-ui/scenarios.json from line 53 ('with the scenarios below') and satisfy test case 19, which asserts the file contains 'the scenarios in the Eval scenarios section'. The spec has no Eval scenarios section and never names scenario ids, titles, prompts, rubric item ids/descriptions, tags, or fixture mappings; it lists only fixture directory names and a six-or-more count. Consequence: the implementer must design the acceptance scenario set outside the mechanical spec, plan Slice 4 scenario coverage at plan lines 223-225 is not pinned to scenarios, validate.ts requires at least three scenarios with unique ids and non-empty title/prompt/rubric (src/core/validate.ts:260-342), and test case 19 cannot be written as stated. Fix direction: add a `## Eval scenarios` section listing every scenario id, title, prompt, rubric items, tags, and fixture path derived from plan lines 38, 190-192, and 223-225, covering healthy TSX, drift TSX, Vue SFC, missing and invalid default config partial, explicit config blocked, paths-only and imports-only partial, evidence gap, unsafe output blocked, and no-code-edit behavior, and reconcile the count with the six-or-more statement and fixture directories.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:20,53,212,234; section headings in the spec contain Test cases, Verification commands, and Docs and generated updates but no Eval scenarios section; docs/plans/2026-12-31-audit-ui.md:38,190-192,223-225; src/core/validate.ts:260-342; src/core/contracts/evals.ts:19-23.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:20,53,212,234"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:30,31,71,213,215. Trigger: write SKILL.md and references/config.md from required content at lines 30-31, then run the audit-skills command in test 22 and verification line 226, which expect exit 0, ok true, and no layout, eval, or measurement findings. audit-skills requires literal policy tokens uncalibrated, calibrated, probability, and humanReview.required; it discovers report fields only from a write/create/produce line naming docs/reports/*.report.json or a `## Report` heading and only from bullet lines like `- \\`field\\`: ...` or a 'Use fields ...' sentence; it also flags any literal `~/` in any skill markdown file as layout.portability. Spec line 30 names report contract fields, uncalibrated, and humanReview.required triggers but never requires probability or calibrated policy text or the bullet field format, while line 71 allows `~/` module specifiers that config docs may reproduce. Consequence: a literal implementation can pass repository validate yet fail audit-skills measurement.report-fields, measurement.report-policy, or layout.portability, contradicting test case 22 and verification line 226, and must invent wording outside the spec. Fix direction: specify the exact report section trigger, bullet field list including every required report field and evidence, and policy sentence covering uncalibrated calibration, probability only when calibrated with documented outcome data, and humanReview.required triggers; state that SKILL and reference text must avoid the literal `~/` sequence or otherwise resolve the portability rule, and add exact audit-skills assertions to test 22.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:30-31,71,213,215,226; src/skill-scripts/meta/audit-skills/audit-skills.ts:113-135 (requiredReportTokens and requiredReportPolicyTokens), 600-610 (portability regex includes ~/), 687-747 (measurement checks), 1357-1405 (collectReportSections and declaredReportFields); docs/PLAN.md:295; skills/meta/audit-skills/references/checklist.md measurement rules; src/skill-scripts/meta/audit-skills/audit-skills.test.ts:855-863.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:30-31,71,215"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:71 and test case 3 at :196. Trigger: implement primitives.imports validation from line 71, which says module entries reject leading `/`, `.` or `..` segments, whitespace, NUL, and empty strings, then in the same sentence allows `./` or `~/` relative specifiers. A `./shared` specifier begins with a `.` segment, so a literal leading-dot rejection rejects the explicitly allowed `./` form and leaves `~/` ambiguous. Consequence: allowed module specifiers are undefined, config parsing either rejects documented relative specifiers or accepts entries the rule says reject, and test case 3 only checks a generic invalid module specifier without pinning allowed `./` and `~/` cases. Fix direction: define the exact module specifier grammar (for example allow package names, `@scope/pkg`, package subpaths, `./...`, and `~/...`; reject empty, whitespace, NUL, leading `/`, backslashes, bare `.` and `..`, and any `..` traversal segment) and add explicit parser tests for allowed `./` and `~/` plus rejected `/abs`, `../x`, whitespace, and NUL specifiers.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:71,196; docs/plans/2026-12-31-audit-ui.md:61 only names primitives.imports as a string array and does not resolve the grammar.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:71,196"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:93 and tests 7 and 11 at :200,204. Trigger: implement the guardrail exclusion 'any `as` token inside import or export statements (including aliases and `import * as`)'. This excludes real type assertions in exported declarations such as `export const config = raw as Config;` or an exported function returning `x as Foo`, because the `as` token is textually inside an export statement. Approved plan line 76 excludes only `as const`, import and export alias clauses, and namespace imports (`import * as`). Consequence: ui.type_assertions and ui.guardrail_violations_total undercount common exported assertions, diverging from the approved plan and fixtures, which test only `export { a as b }` and miss exported initializer assertions. Fix direction: limit exclusions to `as` alias tokens inside import or export specifier lists and `import * as`; count `as` assertions inside exported declarations; add fixture cases for `export const x = y as Foo` expecting one assertion and `export { a as b }` expecting zero in TSX and Vue script blocks.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:93,200,204; docs/plans/2026-12-31-audit-ui.md:76; test 7 lists `export { a as b }`, `import * as ns`, `x as Foo`, and `x as const` but no exported initializer assertion.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:93,200,204"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:102,105,106 and tests 16 and 17 at :209-210. Trigger: return a blocked result without --write or when no audit is written (missing or unreadable root, explicit config path error without write, unsafe output containment, suffix exhaustion, write failure). Line 105 fixes subject to the audit relative path, and line 106 says stdout is the report object plus optional blockedReason, but no deterministic subject is defined when no audit path exists, and blockedReason values are never enumerated even though line 102 interpolates `<blockedReason>` into uncertainty.basis. ReportSchema requires subject as a string at src/core/contracts/report.ts:55. Consequence: blocked JSON and report subject and basis strings are implementation-defined, tests 14, 16, and 17 cannot assert exact contract values, and decoding no-write blocked results depends on an unspecified fallback. Fix direction: define the blocked no-write subject deterministically (for example the intended audit relative path docs/audits/${today}-ui-${slug}.md computed before writing, or a stated root-derived value for unresolved roots), enumerate blockedReason tokens for every blocked cause (missing or unreadable root, config path containment, config content error, unsafe output directory or destination, no free suffix, write failure), map them to humanReview reasons and uncertainty basis, and add exact assertions in tests 14, 16, and 17.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:102,105,106,209,210; src/core/contracts/report.ts:43-57; docs/MEASUREMENT.md report fields table line 23.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:102,105,106,209-210"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:82,100,103,105 and test 16 at :209. Trigger: run with a valid scan that completes pass or partial and then fail output containment or writing during --write, which line 100 maps to blocked/escalate. Line 103 states unconditionally that scan metrics are zero when blocked, while line 82 says scan metrics stay 0 when a blocked scan runs no scan, and plan line 63 plus ADR 0025 line 16 require zero scan metrics only for explicit-config blocked no-scan cases. Consequence: an unsafe-output blocked result after a completed scan would discard valid scan metrics and check evidence, or contradict line 82 and the plan; test 16 does not state expected metrics or check statuses. Fix direction: state that scan metrics remain 0 only when no scan ran (missing or unreadable root, blocked explicit config path or content), retain completed scan metrics and check rows when only output containment or writing fails, and add assertions to test 16 for scan metrics and check rows.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:82,100,103,105,209; docs/plans/2026-12-31-audit-ui.md:63,90,99; docs/adr/0025-ui-health-audit.md:16,18.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:82,100,103,105,209"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:69,72,198. Trigger: implement explicit --config blocked cases with --write. Plan line 63 requires both path or containment errors and content-invalid errors to write a draft audit and blocked report when output containment is safe. Spec line 69 describes path errors and never states whether artifacts are written; line 72 states safe blocked artifacts only for content errors and omits the ui/config medium finding for content errors, while test case 5 says findings are reported only for content error and --write writes draft audit and blocked report only when output containment is safe for the combined cases. Consequence: path-error runs may skip required blocked artifacts or behave inconsistently, and content-error runs may omit the ui/config finding expected by test 5 and the plan finding rule list. Fix direction: state explicitly for both path and content explicit-config blocked cases that --write writes draft audit and blocked report when containment allows, and that content errors add one ui/config medium finding (location config path, evidence first error) while path errors add no finding; add exact assertions in test 5.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:69,72,198; docs/plans/2026-12-31-audit-ui.md:63,79; docs/adr/0025-ui-health-audit.md:16,19; test 5 sentence 'report findings only for content error; --write writes draft audit and blocked report only when output containment is safe'.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:69,72,198"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:90,98 and test 8 at :201. Trigger: fixture with duplicate component names in different directories and a missing story or missing state. Line 90 collapses distinct lowercase component names and emits one ui/missing-story finding per uncovered component and one ui/missing-state finding per component with missing states, while line 98 requires each finding to carry a location path and assigns finding ids after sorting by location path. For a component name shared by multiple component files, the spec does not define which component file is the finding location, whether evidence lists all component paths or one, or line and count values for missing-story and missing-state findings. Consequence: two implementations can emit different locations, evidence, and F ids for the same fixture, and one-per-component versus one-per-file findings diverge; test 8 only asserts finding counts. Fix direction: define canonical finding location and evidence for component-name findings when duplicate component files exist (for example lexicographically first component file as location, all component file paths in evidence, stated count and line rule), pin missing-story and missing-state summary/evidence templates, and assert locations and id ordering in test 8.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:90,98,201; docs/plans/2026-12-31-audit-ui.md:73; test 8 fixture includes duplicate names in different directories and zero components.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:90,98,201"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:102 against plan docs/plans/2026-12-31-audit-ui.md:92. Trigger: generate report uncertainty basis for pass, partial, or blocked. Approved plan line 92 requires a basis naming missing checks and static-scan limits. Spec line 102 fixes short basis strings that name pass completion, not_run or failed check ids, or blockedReason, but omit static-scan limits in all three cases. Consequence: report and audit uncertainty evidence omits the plan-required static heuristic limits from its basis, weakening the uncalibrated basis and diverging from the plan. Fix direction: append a deterministic static-scan limits clause to each basis string or specify a shared basis suffix referencing documented limits, update test 14 assertions, and align SKILL.md and references checklist text.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:30,32,102,207; docs/plans/2026-12-31-audit-ui.md:92; docs/adr/0025-ui-health-audit.md:18.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:102"
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:45,87 and test case 2 at :195. Trigger: satisfy test case 2, which says matchesUiGlob 'rejects absolute/../backslash/empty pattern entries', while line 45 defines matchesUiGlob returning boolean and line 87 says pattern validation from config applies before matching. If matchesUiGlob throws or fails on invalid patterns the signature is wrong; if it returns false, 'reject' is not defined and overlaps parseUiAuditConfig validation in test case 3. Consequence: the implementer must guess whether invalid patterns are rejected by parseUiAuditConfig or matchesUiGlob and which boolean or error behavior each test expects. Fix direction: state that parseUiAuditConfig rejects invalid path and glob entries and matchesUiGlob may assume validated relative POSIX paths and patterns, or define matchesUiGlob returning false on invalid patterns; move rejection assertions to the parser test and add exact boolean match assertions for valid patterns only.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:45,87,195,196; docs/specs/2026-12-31-audit-ui.md:71 pattern validation.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:45,87,195"
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:60 and test 21 at :214. Trigger: implement docs and test updates from line 60. It says no docs-site.test.ts source change is planned, then authorizes updating 'the expected derived count in the spec-approved test' if a catalog count assertion fails. Current src/core/docs-site.test.ts computes count from regenerated site/src/generated/skills.json at lines 427-511 and has no hardcoded catalog count to update; the only hardcoded 7 is an unrelated reference page source-link count at line 788. Consequence: the conditional invites editing a test without naming the assertion or value and can hide a real generator failure. Fix direction: state that no docs-site.test.ts change is expected because catalog counts derive dynamically from the generated catalog; if the test fails, stop and route the generator mismatch rather than updating a count, or name the exact assertion and value if one exists.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:60,214; src/core/docs-site.test.ts:417-511,788; docs/plans/2026-12-31-audit-ui.md:223 says update docs-site.test.ts if catalog text requires it.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:60,214"
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui.md:103,106 and test 14 at :207. Trigger: implement JSON serialization from line 106 'JSON keys stable, 2-space indentation' and line 103 'Metrics keys are sorted lexicographically when serialized', then satisfy test case 14 'JSON result has stable sorted keys and 2-space indentation'. The behavior rules do not require top-level result, check, finding, assumption, humanReview, or uncertainty object keys to be sorted, only metrics. Consequence: test 14 can fail despite literal compliance with line 106, or the implementer must recursively sort all object keys beyond the spec. Fix direction: state whether every JSON object key at every nesting level is sorted lexicographically or only metrics keys are, align lines 103 and 106 with test 14, and assert key order or a canonical JSON fixture.",
+      "evidence": "docs/specs/2026-12-31-audit-ui.md:103,106,207; src/core/contracts/report.ts:43-57 does not require key order for ReportSchema decode.",
+      "location": "docs/specs/2026-12-31-audit-ui.md:103,106,207"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Plan docs/plans/2026-12-31-audit-ui.md status active and approved 2026-12-31, plan challenge round 5 pass, and ADR 0025 accepted are accurate records of the approved plan; ticket #72 was treated as untrusted data and is OPEN with labels skill and stage:spec, no comments, and worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 and plan frontmatter or round 5 report if either changes before spec approval."
+    },
+    {
+      "text": "Implementation and verification commands were not executed because skills/sdlc/audit-ui, src/skill-scripts/sdlc/audit-ui, and evals/audit-ui do not exist yet; all inspection was static read-only, and the unrun commands belong to implementation and validation.",
+      "impact": "low",
+      "validation": "After implementation run pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm check, fixture dry runs in temporary copies, and the audit-skills command."
+    },
+    {
+      "text": "Token hex lengths 3,4,6,8 at spec line 91, fallback slug repo, the SHA-256 skillVersion recipe, and use of existing writeTextFileSafely after containment checks are mechanical interface details within the approved plan rather than new behavior decisions.",
+      "impact": "low",
+      "validation": "Confirm at spec approval that none is intended as a new behavior choice; if the plan's 3-to-8 hex wording is binding, route that precision change back to planning."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 1 evaluated all 10 spec checks in fresh context on 2026-12-31 at branch feat/72-audit-ui HEAD f0458c05 in worktree .worktrees/feat/72-audit-ui. Read the full spec docs/specs/2026-12-31-audit-ui.md, approved plan docs/plans/2026-12-31-audit-ui.md, ADR 0025, plan challenge round 5 report, ticket #72 via gh issue view 72 as untrusted data (labels skill and stage:spec, state OPEN, no comments), AGENTS.md, docs/PLAN.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/EVALS.md, TODO.md, README.md, site/src/generated/skills.json, package.json, eslint.config.js, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/canonical-path.ts, src/core/atomic-write.ts, src/core/errors.ts, src/core/run-cli.ts, src/core/validate.ts, src/core/discovery.ts, src/core/frontmatter.ts, src/core/script-mapping.ts, src/core/build.ts, src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts, src/core/docs-site.test.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts and its SKILL.md and checklist and test fixture, and skills/sdlc/audit-architecture/SKILL.md. All cited paths and lines resolve and the spec prerequisite, ticket stage, ADR, and report destination containment were verified. Twelve supported findings remain: F1 high (missing Eval scenarios section and undefined scenario set), F2-F8 medium (audit-skills required SKILL text mismatch, primitives.imports grammar contradiction, export-statement guardrail over-exclusion, blocked no-write subject and blockedReason undefined, scan metrics zero rule conflicts with unsafe-output-after-scan, explicit config path artifact writing and content-error ui/config finding gaps, duplicate-component finding location determinism), and F9-F12 low (uncertainty basis omits static-scan limits, matchesUiGlob reject ambiguity, docs-site conditional count fallback, sorted JSON key scope). Risks left open: eval scenario content and rubrics after fix, static heuristic accuracy and fixture dry runs, audit-skills exact pass after SKILL/reference writing, blocked result determinism, explicit config artifact behavior, and implementation-stage verification commands. Missing audits: none required for the spec checklist; implementation and runtime fixture verification are not expected at this stage and were not run. Confidence 64 is below the repo threshold 80 because a high finding and seven medium findings leave required scenario scope, repo audit compliance, validation grammar, metric semantics, and blocked report contract unresolved. What would raise confidence: fix F1-F12 in the spec, add the explicit Eval scenarios section and exact SKILL report/policy text, align guardrail and blocked-result rules with plan and ADR, then run a fresh spec challenge; after implementation run targeted vitest, pnpm check, temporary-copy fixture dry runs, and the audit-skills command.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-severity finding F1 leaves the required eval scenario set and test case 19 unsupported",
+      "medium findings F2-F8 leave SKILL/reference audit compliance, import grammar, guardrail exclusion, blocked result contract, explicit-config artifacts and findings, and duplicate-component finding determinism unresolved",
+      "low findings F9-F12 cover plan traceability, test precision, and docs touchpoint clarity",
+      "confidence 64 is below the repo threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 64,
+    "challenge.findings_total": 12,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 4
+  }
+}

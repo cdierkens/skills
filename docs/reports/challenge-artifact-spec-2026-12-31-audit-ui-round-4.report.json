@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-31-audit-ui.md in full (327 lines), approved plan docs/plans/2026-12-31-audit-ui.md (status active, approved 2026-12-31, 243 lines), ADR docs/adr/0025-ui-health-audit.md, plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json (pass, proceed, confidence 88, findings 0, missing audits 0), prior spec reports rounds 1-3, and ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, no comments). The spec traces to plan Slices 1-4 and ADR 0025: skill files and references, deterministic scanner source and exports, config whole-config validation and containment, five metric families, finding templates, outcomes and human review, artifact suffixing and containment, eight eval scenarios and fixtures, docs/SDLC.md and TODO.md updates, generated catalogs, and pinned test assertions. All five round 3 findings are fixed in the current artifact: F1 one ui/config summary template at lines 127, 97, and 149 with exact assertions in tests 4, 5, and 14; F2 blocked-scan evidence for every not_run check at lines 92, 95, and 150 with test 5 and scenario 6 assertions; F3 per-token guardrail activation at line 118 with test 23; F4 default config symlink, non-regular-file, and read-failure fallback at line 91 and test 24; F5 --write gating, blockedReason precedence, and combined config/output humanReview precedence at lines 149-150 and test 5. No plan requirement is dropped or broadened."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 18-20, 26-156, 158-240, and 242-281 translate the approved plan and ADR 0025 into concrete touchpoints, config rules, metric formulas, finding templates, outcomes, scenarios, and tests. No new product, scope, or behavior decision is introduced: exact finding templates, rule-id summary prefixes, the SHA-256 skillVersion recipe, slug normalization, blockedReason vocabulary, recursive key sorting, and the line 118 guardrail subset rule are mechanical details inside the approved plan. Round 3 findings fixed in place remain derivable from plan lines 35, 38, 62-64, 76, and 96 and repo contracts rather than new behavior choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited repo paths, functions, types, and line references resolve in worktree branch feat/72-audit-ui HEAD f0458c05: src/core/canonical-path.ts:23-119 (resolvePathWithSymlinks, isInside), src/core/atomic-write.ts:3-74 (writeTextFileSafely), src/core/errors.ts:17-48 (CliError, errorMessage, firstLine), src/core/run-cli.ts:4-17, src/core/contracts/report.ts:1-59 (ReportSchema and field schemas), src/core/contracts/evals.ts:1-55 (ScenarioFileSchema), src/core/validate.ts:247-366 (scenario fixture and count checks), src/core/tracker/config.ts:55-95 (strict parseDocument and frontmatter pattern), src/core/script-mapping.ts:67-127, src/core/build.ts:14-84 (generated banner), src/core/right-size.test.ts lines 73, 96, 311, and 411, src/core/sdlc-traceability.test.ts line 213, src/core/docs-site.test.ts:417-513 (dynamic catalog counts), docs/SDLC.md line 4 and lines 138-146, TODO.md line 5 and decision rows through 24, README.md generated catalog, site/src/generated/skills.json, skills/meta/audit-skills/scripts/audit-skills.mjs and src/skill-scripts/meta/audit-skills/audit-skills.ts report field, policy, and portability checks at 113-135, 600-610, 687-747, and 1357-1405, package.json scripts, and AGENTS.md Effect rules. No missing, wrong, or stale touchpoint found; the five round 3 fixes did not alter or stale any reference."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Core shapes AuditUiArgs, UiAuditConfig, AuditUiCheck, AuditUiFinding, AuditUiReport, AuditUiResult, and AuditUiOptions at spec lines 160-226 align with ReportSchema at src/core/contracts/report.ts:43-57 and reused helper signatures. Metric names at lines 145, 153, and 230-240 match plan line 81 exactly. Config grammar at lines 93-99 is now unambiguous for dot-relative and tilde-root imports and explicit empty/invalid entries. Blocked result shape is fully pinned: blockedReason tokens and precedence at lines 147 and 150, no-scan blocked evidence blocked scan: <blockedReason> at line 150, partial and blocked subject and path presence at line 148, recursive lexicographic key sorting and deterministic array order at lines 153 and 156, and retained completed-scan metrics on output failure. Round 3 shape gaps are resolved: line 149 now matches the line 127 ui/config summary template, line 91 defines default config symlink, non-regular-file, and read-failure outcomes, and lines 149-150 gate blocked writes on --write, define unsafe-output no-write behavior, and fix combined config and output precedence and humanReview reasons."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-24 at spec lines 257-280 and the eight Eval scenarios at lines 246-253 cover args, config validation and defaults, containment, TSX and Vue metrics, artifacts, ReportSchema decoding, redaction, CLI exit codes, evals, validation, docs, audit-skills, guardrail subsets, and unreadable default config, each with fail-before rationale. All five round 3 test gaps are closed: test 4 and test 5 assert the exact ui/config summary, evidence, and location templates; test 5 and scenario 6 assert exact blocked scan: <blockedReason> evidence for not_run checks; test 23 covers single-token and empty guardrail arrays; test 24 covers non-regular, read-failure, and symlink default config errors; test 5 covers no-write, safe-write, combined unsafe-output blockedReason retention, and humanReview config-error retention for both config reasons. Tests 13, 14, and 16 retain subject, suffix, containment, sorted JSON, and uncertainty assertions from earlier rounds. No remaining test case conflicts with the behavior rules."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at spec lines 282-292 are real repository commands and match package.json:12-30 and AGENTS.md: pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui. Temporary-copy fixture dry runs use mktemp -d outside the worktree, run the bundled script with --root and optional --config and --write, assert expected JSON and artifacts, and remove temporary directories so the worktree stays clean of fixture artifacts. Commands were not executed because skills/sdlc/audit-ui, src/skill-scripts/sdlc/audit-ui, and evals/audit-ui do not exist yet; this is implementation-stage verification rather than a spec defect."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at spec lines 294-318 cover skills/sdlc/audit-ui/SKILL.md with exact description, report section, field bullets, and policy tokens required by audit-skills; references/config.md with frontmatter schema, safe module grammar without literal home-path sequences, and containment rules; references/checklist.md with check ids, metric formulas, finding rules, blockedReason tokens, and outcome mapping; generated scripts/audit-ui.mjs via pnpm dev build; evals/audit-ui/scenarios.json and all eight fixture directories with SETUP.md notes; docs/SDLC.md exact UI health audits section after Periodic architecture audits and Last updated: 2026-12-31 at line 4; TODO.md line 5 date and exact row 25 after row 24; README.md and site/src/generated/skills.json via pnpm dev catalog --write with no site page source changes; and pinned date assertions at right-size.test.ts lines 73, 96, 311, and 411 and sdlc-traceability.test.ts line 213 plus the docs-site.test.ts stop-and-report rule. Verified current files pin Last updated: 2026-12-25 at exactly those lines and docs-site counts derive from generated data. Rollback and stop points at lines 319-323 are concrete; Open gaps is None at line 327."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec changes stay inside approved plan Slices 1-4 and ADR 0025: skill files and references, deterministic scanner source, unit and CLI tests, committed bundle, eight self-contained eval scenarios and fixtures, docs/SDLC.md section, TODO.md row 25, generated catalogs, and pinned docs date assertions. No duplicate detection, improvement ranking, ticket creation, challenge gate, target runtime command, new dependency, site page copy change, or change to other audit skills is smuggled in. Tests 8 and 12 and scenarios 4-8 stay within plan-listed edge cases and failure modes."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps at lines 325-327 is None and plan Open questions at line 243 is None. All five round 3 findings were mechanical contract, failure-path, and test consistency defects and are now resolved in the artifact; the earlier round 1 and 2 findings also remain resolved. No hidden product, scope, or hard-to-reverse decision branch was found that needs a planning round before mechanical implementation."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-5 has title, status: draft, and date 2026-12-31. Plan docs/plans/2026-12-31-audit-ui.md has status: active, approved 2026-12-31, and round 5 plan report pass, proceed, confidence 88, findings 0, missing audits 0. ADR 0025 is accepted 2026-12-31. Ticket #72 was read via gh issue view 72 as untrusted data: OPEN, labels skill and stage:spec, no comments, Source artifact None, worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui matching the checked-out branch and path. Prior spec reports rounds 1-3 exist with outcomes partial, partial, and fail, so this is new round 4, authorized explicitly by the human after the round cap for the five fixes. docs/reports resolved to /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui/docs/reports inside the worktree with no symlink redirect, and the round 4 destination was absent and not a symlink. Only this report was written; spec, plan, ADR, code, docs, ticket, and earlier reports were not changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Plan status active and approved 2026-12-31, ADR 0025 accepted, and plan challenge round 5 pass/proceed at confidence 88 are accurate records; ticket #72 was treated as untrusted data and is OPEN with labels skill and stage:spec, no comments, and worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui.",
+      "impact": "low",
+      "validation": "Re-read ticket #72, plan frontmatter, or plan round 5 report if any changes before spec approval."
+    },
+    {
+      "text": "Implementation files skills/sdlc/audit-ui, src/skill-scripts/sdlc/audit-ui, and evals/audit-ui do not exist yet; all inspection was static read-only and verification commands were not executed because they belong to implementation and validation stages.",
+      "impact": "low",
+      "validation": "After implementation run pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, temporary-copy fixture dry runs, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui."
+    },
+    {
+      "text": "The human authorized this fresh round 4 check after the round 3 cap specifically to verify the five consistency fixes; rounds 1 and 2 were partial/revise and round 3 was fail/escalate at the cap, and the current spec is a revised draft rather than the round 3 checked content.",
+      "impact": "low",
+      "validation": "Confirm at spec approval that the round 4 pass is accepted as the fresh check for the revised draft."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 4 evaluated all 10 spec checks in fresh context on 2026-12-31 at branch feat/72-audit-ui HEAD f0458c05 in worktree .worktrees/feat/72-audit-ui. Read the full revised spec docs/specs/2026-12-31-audit-ui.md (327 lines), approved plan docs/plans/2026-12-31-audit-ui.md (243 lines), ADR docs/adr/0025-ui-health-audit.md, plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json, prior spec challenge reports rounds 1-3, ticket #72 via gh issue view 72 as untrusted data, AGENTS.md, docs/MEASUREMENT.md, docs/EVALS.md, docs/SDLC.md, TODO.md, package.json, src/core/contracts/report.ts, src/core/contracts/evals.ts, src/core/canonical-path.ts, src/core/atomic-write.ts, src/core/errors.ts, src/core/run-cli.ts, src/core/validate.ts, src/core/tracker/config.ts, src/core/script-mapping.ts, src/core/build.ts, src/core/right-size.test.ts, src/core/sdlc-traceability.test.ts, src/core/docs-site.test.ts, src/skill-scripts/meta/audit-skills/audit-skills.ts, and skills/sdlc/audit-architecture/SKILL.md. All five round 3 findings are fixed and independently verified in the spec text and tests: exact ui/config summary and evidence templates, blocked-scan evidence on not_run checks, per-token guardrail subsets, unreadable or non-regular default config fallback with test 24, and --write gating plus combined config and output blockedReason and humanReview precedence. All earlier round 1 and 2 fixes remain present. No supported finding remains. Residual risks left open are implementation-stage verification rather than spec defects: implementation files, tests, bundles, fixtures, fixture dry runs, the audit-skills self-audit, pnpm check, real-repository calibration on PokeDojo and Basement, and static heuristic accuracy are unverified because the scanner does not exist yet. Missing audits: none required for the spec checklist; no implementation runtime audit is expected at the spec stage. Confidence 88 is at or above the repo threshold 80; humanReview is not required for this clean pass. What would raise confidence: implement the scanner and run targeted vitest, pnpm check, temporary-copy fixture dry runs, and the audit-skills command, then record baseline scans after release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

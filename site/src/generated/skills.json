@@ -45,6 +45,13 @@
     },
     {
       "bucket": "sdlc",
+      "description": "Audit one repository's UI health with deterministic static metrics for primitive reuse, story and state coverage, token and style drift, override surface, and guardrail counts, and write a dated audit and ReportSchema report.",
+      "id": "audit-ui",
+      "invocation": "user-invoked",
+      "path": "skills/sdlc/audit-ui/SKILL.md"
+    },
+    {
+      "bucket": "sdlc",
       "description": "Run an independent adversarial check on a discovery, plan, spec, audit, or release readiness before its human gate or next stage. Returns findings, a verdict, and a confidence score with tested evidence and missing audits. Use in a fresh context. Not for code review, fixing the artifact, or authorizing writes.",
       "id": "challenge-artifact",
       "invocation": "model-invoked",
