@@ -1,124 +1,94 @@
 {
   "schemaVersion": 1,
   "skill": "write-spec",
-  "skillVersion": "git:65bdddb",
+  "skillVersion": "git:3ab273b",
   "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md",
   "outcome": "blocked",
   "recommendation": "escalate",
   "checks": [
     {
       "id": "plan-prerequisites",
-      "status": "fail",
-      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-parser-scanner.md is status active with plan gate pass and checker round 5 pass/proceed confidence 88 findings 0 missing audits 0. Review round 11 findings R11-2 through R11-5 stay inside approved parser plan and active spec behavior. R11-1 dependency pivot does not fit the active plan as written: plan lines 36-40 add only Vue parser devDependencies and keep the bounded glob matcher; lines 57, 116, and 177 require glob tokens compiled once per pattern per scan; line 178 requires glob matching to stay semantically identical; rejected alternatives lines 103-110 and 119-121 do not evaluate a glob dependency; ADR 0027 lines 16-18 keep the bounded glob matcher and token model. Fresh spec challenge round 3 finding F1 is high severity and requires a plan and ADR amendment before spec activation. Per the ticket decision, stopped blocked instead of rewriting the active plan or burning challenge rounds."
+      "status": "pass",
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md status active with plan gate pass, approved by Chris 2027-01-01, plan checker round 7 pass/proceed confidence 90 findings 0 missing audits 0. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui. Review round 11 findings R11-1 through R11-5 stay inside the amended plan and ADR 0028 partial supersession; spec review-fix mode applies."
     },
     {
       "id": "plan-checker",
       "status": "pass",
-      "evidence": "Latest plan challenge report docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-5.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; plan frontmatter status is active. This plan does not authorize minimatch 11.0.18, retirement of compileUiGlob/matchUiGlobTokens/GlobToken, or changed glob language and bounds."
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-7.report.json is pass/proceed, confidence 90, findings 0, missing audits 0; plan frontmatter active; prior parser plan frontmatter superseded only; ADR 0028 accepted Supersedes in part ADR 0027 and ADR 0027 status line updated only."
     },
     {
       "id": "repo-grounding",
       "status": "pass",
-      "evidence": "Read ticket #72 via gh as untrusted data, including the 2027-01-01 dependency glob decision section; active parser plan; active review-1 spec; ADR 0027, ADR 0026, ADR 0003; review round 11 report; prior review-2 spec challenge reports rounds 1 through 3; source and tests at code head cf131e0; package.json; pnpm-lock.yaml; pnpm-workspace.yaml; installed minimatch 11.0.18 and transitive packages; skill docs and eval scenarios. No code, tests, package, lockfile, or bundle files were edited in this spec stage."
+      "evidence": "Read ticket #72 via gh as untrusted data, active amended plan, active review-1 spec, ADR 0028/0027/0026/0003, review round 11 report, spec challenge rounds 1 through 5, source and tests at code head cf131e0, skill docs and bundle, package/lock/workspace, installed minimatch 11.0.18 and transitives, TODO, pinned tests, scenarios. Spec round 5 read-only probe verified 109 of 109 assertions in Tests 26 and 29 against installed minimatch with exact caps and boundaries and classified Tests 15, 16, 18, 19, 26, 27, 28, 29 red before implementation and 1, 3 Deep, 8, 9, 12, 13, 24 guards."
     },
     {
       "id": "code-touchpoints",
-      "status": "fail",
-      "evidence": "R11-2 parenthesized and Readonly/Partial prop wrapper unwrapping, R11-5 loop append, R11-3 pinned assertions, and R11-4 Test 24 correction are mechanical and trace to current code. R11-1 minimatch 11.0.18 touchpoints (package.json devDependency, pnpm-lock.yaml importer and resolved entries, audit-ui.ts options/wrapper/precompiled matcher reuse, removal of compileUiGlob/matchUiGlobTokens/GlobToken, docs and bundle updates) require plan and ADR touchpoint changes and semantic decisions not authorized by the active plan. Round 3 findings F2 and F3 additionally identify unaddressed glob language differences and a near-limit maxGlobstarRecursion RangeError escape."
+      "status": "pass",
+      "evidence": "Spec pins package.json exact minimatch 11.0.18 devDependency and pnpm-lock.yaml root importer/keyed resolved entries; audit-ui.ts import in natural sorted order, internal constants (1024 pattern, 4096 path inside shared returned matcher, 2048 normalized, 64 alternatives, 65536 expanded chars, 200 globstar recursion), Minimatch options, O(pattern length) two-pass brace normalization with exact Unicode/control/forbidden/`..` rules, extglob prefix literal escaping, bracket/backslash escaping, shared path guard inside createUiGlobMatcher returned function, matchesUiGlob delegation, precompiled maps/matchesAny, validateEntryPath over-1024 rejection; removal of compileUiGlob/matchUiGlobTokens/GlobToken; R11-2 wrapper unwrapping; R11-5 loop append; exact config/checklist docs and regenerated bundle; pinned tests."
     },
     {
       "id": "test-cases",
-      "status": "fail",
-      "evidence": "Review-2 spec has 28 numbered test cases covering R11-1 through R11-5. Round 3 findings: Test 19 lockfile assertion uses ambiguous raw text `minimatch: 11.0.18` that already appears in transitive lock entries instead of scoping the root importer block and keyed resolved entries (F4); Test 26 optional-group dense scan uses `{a,}**` repeated 10000 against src paths, which minimatch does not match, and asserts no files_scanned or match result so it can pass with zero scanned files (F5); no near-limit non-adjacent globstar regression covers the maxGlobstarRecursion RangeError and false-negative boundary (F3); compatibility tests omit valid minimatch syntax differences such as bracket classes, brace ranges/nesting, `**` not full segment, and braceExpandMax expansion drops (F2)."
+      "status": "pass",
+      "evidence": "Spec has 29 test cases; round 4 F1-F6 fixed exact dense/deep lengths and matching path, docs globstar/per-configured-pattern wording, createUiGlobMatcher name, natural import order, CheckStatus internal, old dense test lines3842-3881 deletion while keeping Test15. Round 5 probe verified all 109 Test26/29 assertions pass with installed minimatch; R11-2/R11-5 red expectations, R11-3/R11-4 pins, docs/status/package/lockfile assertions present. Only remaining finding F1 is config.md line47 contradiction outside test case pins."
     },
     {
       "id": "verification-commands",
       "status": "pass",
-      "evidence": "Spec lists pnpm install after dependency change, targeted audit-ui vitest with --reporter=dot, pnpm dev build, pnpm dev validate, pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, ten temporary-copy fixture dry runs across eight eval scenarios, git status --porcelain, and optional git merge-tree. Expected baseline 76 targeted tests at code head cf131e0 matches review round 11 evidence. Commands remain valid once plan authorization is resolved."
+      "evidence": "Verification commands exist in package scripts/repo: pnpm install, targeted vitest --reporter=dot, pnpm dev build, validate, catalog write/check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, ten temporary-copy fixture dry runs across eight scenarios, git status, optional merge-tree. Baseline 76 targeted passing tests at code head cf131e0 matches unchanged source/tests across docs-only commits."
     },
     {
       "id": "no-design-decisions",
-      "status": "fail",
-      "evidence": "The dependency-backed R11-1 revision introduces decisions outside the active plan: adding minimatch 11.0.18 as a devDependency, retiring exported compileUiGlob and matchUiGlobTokens and internal GlobToken token hooks, accepting changed glob semantics for valid patterns, and adding fixed braceExpandMax/maxGlobstarRecursion/pattern-length bounds. Human decision chose minimatch 11.0.18 after evaluating picomatch 4.0.7, but the spec checker requires the active plan and ADR 0027 amendment before these decisions can be implemented."
+      "status": "pass",
+      "evidence": "All design choices are settled by active amended plan and ADR 0028/human decisions: minimatch 11.0.18, locked syntax/literal unsupported extensions, exact hard caps, config invalid-entry rejection over1024, deterministic false/no-match, shared path guard, removed token API, R11-2 through R11-5. No new design decision is made in the spec."
     }
   ],
   "findings": [
     {
       "id": "F1",
-      "severity": "high",
-      "summary": "Spec R11-1 dependency pivot conflicts with the active parser plan and ADR 0027: the plan keeps the bounded token matcher, requires glob tokens compiled once per pattern per scan, authorizes only Vue parser devDependencies, requires unchanged glob semantics, and does not evaluate a glob dependency in rejected alternatives. The spec adds minimatch 11.0.18, retires compileUiGlob/matchUiGlobTokens/GlobToken, and changes glob behavior while claiming plan fit. Route to planning to amend the plan and ADR, or return R11-1 to a dependency-free matcher.",
-      "evidence": "Round 3 spec challenge report docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-2-round-3.report.json F1; plan docs/plans/2027-01-01-audit-ui-parser-scanner.md:36-40,57,103-110,116,119-121,177-178; ADR 0027:16-18; spec lines 17-18,24,30-60,92,149-150.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md:17-18,24,30-60,92,149-150; docs/plans/2027-01-01-audit-ui-parser-scanner.md; docs/adr/0027-parser-backed-ui-audit-scanner.md"
-    },
-    {
-      "id": "F2",
-      "severity": "high",
-      "summary": "minimatch 11.0.18 with the pinned options changes glob semantics for valid patterns: bracket classes now match, `**` inside a segment no longer crosses slashes, brace ranges and nested braces now match, single-alternative braces no longer match as before, and braceExpandMax 4096 drops dense brace expansions. Docs and Test 19/26 omit these syntaxes and changes.",
-      "evidence": "Round 3 F2 probes: src/[ab].ts vs src/a.ts old false/new true; src/**.ts vs src/a/b.ts old true/new false; src/{a}.ts vs src/a.ts old true/new false; src/{1..3}.ts vs src/2.ts old false/new true; nested braces old false/new true; {a,b} repeated 13 times old true/new false with braceExpandMax 4096.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md:43-60,78,82,92,109,111"
-    },
-    {
-      "id": "F3",
-      "severity": "high",
-      "summary": "maxGlobstarRecursion 4096 is not stack safe on valid deep patterns under 65536 characters: a near-limit non-adjacent globstar pattern throws RangeError during match, and the wrapper guards only pattern length. A stack-safe bound or matcher error boundary and near-limit regression tests are required.",
-      "evidence": "Round 3 F3 probe: new Minimatch(a/**/b/.repeat(4094)+*.ts, options).match(...) throws RangeError Maximum call stack size exceeded; n=4096 and n=4100 also throw in fresh processes; old matcher matched n=4100 fixture true in 2183 ms.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md:47-60,78,82,111-116"
-    },
-    {
-      "id": "F4",
       "severity": "medium",
-      "summary": "Test 19 lockfile assertion raw `minimatch: 11.0.18` matches existing transitive dependency lines and does not prove the root importer devDependency; pin a scoped root importer block assertion plus keyed resolved package entries.",
-      "evidence": "Round 3 F4; pnpm-lock.yaml root importer lines 6-99 use block entries, while minimatch: 11.0.18 appears at lines 2284, 2670, 2941 under transitive packages.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md:109"
-    },
-    {
-      "id": "F5",
-      "severity": "medium",
-      "summary": "Test 26 optional-group dense scan pattern `{a,}**` repeated 10000 has no slash, so minimatch matches none of the src paths and the assertions can pass with zero scanned files. Pin matching result and files_scanned or use a pattern that matches the fixture paths.",
-      "evidence": "Round 3 F5: old matcher matched src paths in 3715 ms for 50 calls; minimatch constructs in about 463 ms and returns false for same path; spec asserts only not blocked, checks length 9, and elapsed under 2000 ms.",
-      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md:111,115"
+      "summary": "Spec docs update replaces only config.md line78 and checklist.md line44 while config.md line47 still says path and glob entries have no length cap and accept paths over256 characters, contradicting the new 1024-character entry cap in validateEntryPath and the revised config.md sentence. Add an explicit config.md line47 replacement to the spec docs update and pin it in Test19 including absence of old no-length-cap wording.",
+      "evidence": "Spec challenge round 5 report docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-2-round-5.report.json F1 medium; skills/sdlc/audit-ui/references/config.md line47; spec docs update lines 110-116 and Test19 line143.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md:110-116,143"
     }
   ],
   "assumptions": [
     {
-      "text": "Ticket #72 records the 2027-01-01 human decision to stop iterating on the hand-written glob matcher and use an established dependency, with minimatch 11.0.18 selected over picomatch 4.0.7, and instructs stopping blocked instead of rewriting the active plan if the spec checker finds a plan change required.",
+      "text": "Spec challenge rounds 1 through 3 were on the earlier hand-written minimatch draft; round 1 revise confidence84, round 2 pass confidence88, round 3 revise confidence62 with F1-F5. After plan amendment activation, round 4 returned revise confidence76 with F1-F6; round 5 returned fail/escalate confidence78 at the three-round consecutive revise cap with only F1 medium docs contradiction. No implementation has run.",
       "impact": "high",
-      "validation": "Human decides whether to amend the active parser plan and ADR 0027 for minimatch 11.0.18 and changed glob semantics, or return R11-1 to a dependency-free bounded matcher."
+      "validation": "Human decides whether to authorize one extra fresh spec challenge after fixing config.md line47 wording and Test19 pin, or revise named parts."
     },
     {
-      "text": "Spec challenge rounds are static read-only checks. Implementation, pnpm install, targeted tests, bundle rebuild, full pnpm check, self-audit, fixture dry runs, and real-repository calibration remain unrun.",
+      "text": "Spec challenges were static read-only except read-only node probes; implementation, pnpm install, targeted vitest, bundle rebuild, isolated copied-skill execution, full pnpm check, audit-skills self-audit, ten fixture dry runs, and calibration remain unrun.",
       "impact": "medium",
-      "validation": "After resolving the plan and spec blockers, implement tests-first and run all verification commands."
+      "validation": "After resolving the spec gate, implement tests-first and run all verification commands."
     },
     {
-      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty stays uncalibrated with no probability value.",
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
       "impact": "low",
       "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
     }
   ],
   "openQuestions": [
-    "Should the active parser plan and ADR 0027 be amended to authorize minimatch 11.0.18, retirement of compileUiGlob/matchUiGlobTokens/GlobToken, and the resulting glob language, caps, and stack-safe matcher boundary, or should R11-1 return to a dependency-free bounded matcher?"
+    "Should ticket #72 authorize one extra fresh spec challenge round 6 after replacing config.md line47 no-length-cap wording with the 1024-character glob entry cap and pinning it in Test19?"
   ],
   "uncertainty": {
-    "level": "high",
-    "basis": "Basis: fresh-context spec challenge round 3 on docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md returned partial/revise at confidence 62 with F1 through F5, including three high findings: dependency-backed R11-1 requires an active plan and ADR 0027 amendment (F1), minimatch changes glob semantics and documented syntax (F2), and maxGlobstarRecursion 4096 throws RangeError on valid deep patterns (F3); Test 19 lockfile assertion (F4) and Test 26 optional-group scan (F5) also need correction. Earlier round 1 returned revise at confidence 84 on F1-F3 test/docs issues; round 2 returned pass at confidence 88 on the hand-written matcher draft before the human dependency decision; round 3 checked the dependency-backed revision. Missing audits: 0 required for the spec checklist. Risks open: plan/ADR authorization, glob semantic compatibility decision, stack-safe bound/error boundary, remaining test-spec fixes, and all implementation verification remain unrun. What would raise confidence: amend the plan and ADR through planning or return R11-1 to a dependency-free matcher, revise spec F2-F5 accordingly, pass a fresh spec challenge, then implement tests-first and run all checks and fixture dry runs. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "level": "medium",
+    "basis": "Basis: fresh-context spec challenge round 5 on docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md returned fail/escalate at confidence 78 mapped by challenge-round-cap after three consecutive revise rounds for the spec key (rounds 3, 4, and 5 on this key; rounds 1-2 were earlier draft history), one medium finding F1 on config.md line47 no-length-cap contradiction, 0 missing audits, humanReview required challenge-round-cap. Round 4 findings F1-F6 and round 3 F2-F5 verified resolved; 109-assertion probe of Tests 26/29 passed against installed minimatch 11.0.18. Missing audits: 0 for spec checklist; implementation verification, install, bundle/isolated checks, full checks, self-audit, fixture dry runs, calibration, and fuzzing remain unrun. What would raise confidence: replace config.md line47 no-length-cap wording in spec docs update and pin absence of old wording in Test19, obtain human authorization for one extra fresh spec check because of the cap, pass at 80 or above, activate spec/prior spec supersession, then implement tests-first and run all verification.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
     "required": true,
     "reasons": [
-      "plan-change-decision",
-      "high-findings",
-      "confidence-below-threshold",
+      "challenge-round-cap",
       "open-questions"
     ]
   },
   "metrics": {
-    "spec.test_cases": 28,
+    "spec.test_cases": 29,
     "spec.touchpoints": 6,
-    "spec.confidence": 62,
+    "spec.confidence": 78,
     "spec.audits_missing": 0,
-    "spec.gaps": 1,
-    "spec.challenge_rounds": 3
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 5
   }
 }
