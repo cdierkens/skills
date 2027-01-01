@@ -3475,4 +3475,65 @@ describe("audit-ui parser scanner", () => {
     }),
   );
 
+  it.effect("meets parser scaling bounds and template absolute line mapping", () =>
+    Effect.gen(function* () {
+      const tsxRoot = tempRepo("parser-scale-tsx");
+      writeConfig(tsxRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.tsx']\nprimitives:\n  paths: ['src/components/**/*.tsx']"));
+      writeFile(
+        tsxRoot,
+        "src/App.tsx",
+        Array.from({ length: 4000 }, (_, index) => `export const C${index} = () => <button className="bg-[#fff] text-[13px]">Go</button>;`).join("\n") + "\n",
+      );
+      let start = Date.now();
+      const tsx = yield* live(auditUi({ root: tsxRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
+      expect(tsx.metrics["ui.raw_controls"]).toBe(4000);
+      expect(tsx.metrics["ui.raw_color_literals"]).toBe(4000);
+      expect(tsx.metrics["ui.arbitrary_value_classes"]).toBe(8000);
+      expect(Date.now() - start).toBeLessThan(2000);
+
+      const vueRoot = tempRepo("parser-scale-vue");
+      writeConfig(vueRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']\nprimitives:\n  paths: ['src/components/**/*.vue']"));
+      writeFile(
+        vueRoot,
+        "src/Page.vue",
+        `<template>${'<button class="bg-[#fff] text-[13px]">Go</button>'.repeat(1000)}</template>`,
+      );
+      start = Date.now();
+      const vue = yield* live(auditUi({ root: vueRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
+      expect(vue.metrics["ui.raw_controls"]).toBe(1000);
+      expect(vue.metrics["ui.raw_color_literals"]).toBe(1000);
+      expect(vue.metrics["ui.arbitrary_value_classes"]).toBe(2000);
+      expect(Date.now() - start).toBeLessThan(2000);
+
+      const cmpRoot = tempRepo("parser-scale-compare");
+      writeConfig(cmpRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.tsx']"));
+      writeFile(cmpRoot, "src/App.tsx", `const id = <T extends object>(x: T) => x; const w = ${"a < b && ".repeat(16000)}0;\n`);
+      start = Date.now();
+      const cmp = yield* live(auditUi({ root: cmpRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
+      expect(Date.now() - start).toBeLessThan(1000);
+      expect(cmp.metrics["ui.type_assertions"]).toBe(0);
+
+      const malRoot = tempRepo("parser-scale-mal");
+      writeConfig(malRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.tsx']"));
+      writeFile(malRoot, "src/App.tsx", `const z = ${"<a,/>(/*\\'*/".repeat(16000)}\n`);
+      start = Date.now();
+      const mal = yield* live(auditUi({ root: malRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
+      expect(Date.now() - start).toBeLessThan(1000);
+      expect(mal.outcome).not.toBe("blocked");
+
+      const lineRoot = tempRepo("parser-vue-line");
+      writeConfig(lineRoot, configFrontmatter("schemaVersion: 1\nsources: ['src/**/*.vue']"));
+      writeFile(
+        lineRoot,
+        "src/View.vue",
+        `<script lang="ts">\nconst a = 1;\nconst cast = value as Cool;\n</script>\n<template>\n  <button class="bg-[#fff]">Go</button>\n</template>\n`,
+      );
+      const line = yield* live(auditUi({ root: lineRoot, skillVersion: "sha256:test", today: "2026-12-31" }));
+      const assertion = line.findings.find((f) => f.summary.startsWith("ui/type-assertion:"));
+      expect(assertion?.evidence).toBe("src/View.vue:3; count=1");
+      const color = line.findings.find((f) => f.summary.startsWith("ui/token-color:"));
+      expect(color?.evidence).toBe("src/View.vue:6; count=1");
+    }),
+  );
+
 });
