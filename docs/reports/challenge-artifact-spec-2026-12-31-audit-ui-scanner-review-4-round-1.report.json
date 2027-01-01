@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:bda483a",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-4.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Read the full spec, plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json (pass/proceed, confidence 88, findings 0, missing audits 0), review round 8 report docs/reports/review-change-ticket-72-audit-ui-round-8.report.json (fail/revise, confidence 96, accepted R8-1 through R8-7), active review-3 spec, superseded scanner and original specs, implementation report code head e84509b2ed34e19e92445d8d42604faa4df6a2e9, ticket #72 via gh issue view 72 as untrusted data, AGENTS.md, docs/agents/issue-tracker.md, and audit-ui source and tests at HEAD bda483a09e0d4f70f6a90cf752d69633a18018be. R8-1 through R8-7 trace to the accepted round 8 findings and stay inside the approved bounded scanner plan and active review-3 behavior. No required plan scope is dropped; carried-forward scanner rules are named at spec line 31."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. The spec applies accepted round 8 fixes inside unchanged public CLI, result, report, metric keys, finding rules, artifact paths, and outcome and recommendation contracts. R8-1 through R8-3 and R8-5 fix line-map state, token, and masking parity; R8-4 aligns recovery JSX children brace scanning with normal mode and discloses the review-3 wording correction without rewriting the review-3 body; R8-6 and R8-7 bound runtime paths; R8-7 keeps hex color counts unchanged. No new product, scope, dependency, lock, concurrency, site, eval, or hard-to-reverse decision is made, and no gap is decided instead of routed to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. HEAD bda483a source and tests are unchanged from reviewed code head e84509b; git diff covers only two docs/reports files. Verified cited ranges: buildGenericArrowMaskedLine 2380-2777, old lineChars/prefix loop/blank/lookahead 2386-2466, maskJsxTag brace branch 2535-2573, jsxDepth 2581, children JSX branch 2593-2602, code JSX branch 2719-2731, expressionBraceDepths branches 2605-2610 and 2736-2755, prefix loop 2387-2390, recovery loop 3403-3415, countColorLiterals 1327-1368 and condition 1347, test frontmatter block 3740-3788, review-3 block 3769-3778, plan block 3779-3788. Findings F1, F2, and F3 remain: the R8-6 tailArrowAfterClose early returns do not cache -1 and contradict the per-close linear-time claim; R8-6's replacement range overlaps the R8-2 prefix loop and drops the retained blank helper; and the R8-1 and Test 9 line citations are stale or incomplete."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Public CLI arguments, AuditUiResult, AuditUiReport, artifact paths, metric keys, finding rules, outcome policy, blocked reasons, and config fields are unchanged at spec lines 64 and 69. Internal shapes are explicit: precompute tables and caches are line-local with line-local indices; genericArrowLookaheadAt returns absolute close and end positions or undefined; line-map cache keys remain absolute < positions mapping to close + 1 or undefined; jsxReturnModes is an internal stack; recovery scanBraceExpression keeps its { end, value } return and an unclosed child expression ends recovery at index = length; countColorLiterals adds only internal noClosingParen. No storage or compatibility change is required. The F1 defect is in tail cache behavior, not its declared shape."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. audit-ui.test.ts has 68 existing tests (67 it.effect declarations plus the it at line 1591); adding eight tests in describe \"audit-ui review round 8 fixes\" yields 76 total, and -t \"review round 8\" passes 8 with 68 skipped. Test 1 expected metrics match two files with non-primitive controls and primitive props; Test 2 multiline-template and unclosed-backtick metrics and fail-before paths match line-map and recovery behavior; Tests 3, 4, 5, and 8 metrics and fail-before claims match current code; Tests 6 and 7 timing patterns fail before at the stated n values. However F1's shared-close non-paren or trailing-space early-return path is not covered by Tests 6 or 7, so the suite would not catch that remaining quadratic path; F3 also records the stale Test 9 line citation 3749 to 3788 instead of the block starting at 3740. Expected values and the 76-test count themselves are correct."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Spec lines 86-98 list repository commands and expected outcomes: pnpm dev build, targeted audit-ui vitest, review-filtered vitest with -t \"review round 8\", pnpm dev validate, pnpm dev catalog --write and --check, VITEST_MAX_WORKERS=2 pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, git merge-tree --write-tree HEAD origin/main, and eight temporary-copy eval fixture dry runs with decoded reports and cleanup. package.json and the named script paths exist, expected 76 tests equals 68 existing plus 8 new, and outcomes cover bundle regeneration, validate, catalog, checks, self-audit, merge-tree, and fixture dry runs. This was a static read-only check; no commands were executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Spec lines 56-60 and 100-106 schedule review-4 status active and review-3 status superseded after a fresh challenge passes at confidence at or above 80 with no findings and no missing audits, keep the review-3 body unchanged, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build and never hand-edit it, and list write-spec, challenge, and implement reports plus ticket #72 readable gate records and labels. No skill doc, eval scenario, README, site catalog, ADR, TODO, or site page source change is required because public behavior, metric names, and supported syntax rules are unchanged. Review-3 is currently active, review-4 is draft with scalar Supersedes pointing to review-3, and prior scanner and original specs are superseded."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, the review-4 frontmatter status and review-3 frontmatter-only supersession, the regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs bundle, and required reports and ticket readable records. R8-1 through R8-7 are the accepted round 8 findings inside the approved plan and active review-3 behavior. No runtime dependency, lock protocol, concurrent write guarantee, eval scenario, site page source, README, catalog, ADR, TODO, merge, push, PR, or release action is added; Test 9 is an existing metadata guard update only."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Open gaps at spec lines 112-114 states None. R8-1 through R8-7 stay inside the approved bounded scanner plan and active review-3 behavior, and the review-3 wording correction is disclosed in the Change summary, data shapes, and docs sections rather than hidden. Findings F1 through F3 are mechanical touchpoint, test coverage, and citation defects inside approved scope and route back to the write-spec revision loop, not to write-plan as product, scope, or behavior gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-3.md. Current review-3 is active; review-4 is draft before its fresh check; scanner and original specs and review-1 and review-2 remain superseded; no prior dated body was rewritten. Spec lines 20, 58, 102-106, and 110 keep activation conditional on a fresh challenge pass at confidence at or above 80 with findings 0 and missing audits 0 and stop for human decision otherwise, matching write-spec review-fix mode lines 111-115 and 125. Ticket #72 has labels skill and stage:review and readable records through Review round 8; no unrecorded status condition blocks this check. No earlier round 1 report exists for this artifact key."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-4.md:43-44,79-80 (R8-6 tailArrowAfterClose and scaling tests). Trigger: implement tailArrowAfterClose literally so the probe !== '(' branch and the findParenClose undefined branch return -1 before writing tailArrowCache, then scan a line with repeated fake generic openers sharing one close followed by spaces and a non-'(' or unclosed '(', for example 'const z = ' + '(<a,'.repeat(N) + '>' + ' '.repeat(N) + 'x' in normal or recovery mode. Consequence: every < sharing that close misses tailArrowCache, rescans the same N spaces, and calls findParenClose again, producing O(N^2) work for the line. This contradicts spec lines 43 and 44 ('Each distinct close computes the tail once' and no lookahead path may scan forward without using caches), leaves the approved bounded scanner linear-time claim unsupported for untrusted TSX, and Tests 6 and 7 do not cover the shared-close non-paren or trailing-space branch. Fix direction: store -1 under closeLocal in tailArrowCache on every miss exit path (non-'(' after spaces, undefined paren close, and computed arrow result) before returning, and add normal and recovery scaling fixtures with many openers sharing one close followed by trailing spaces plus a non-paren or unclosed paren.",
+      "evidence": "Spec lines 40-44 and 79-80; current audit-ui.ts:2396-2466 per-< lookahead and line cache at 2778-2803; review round 8 R8-6 high finding evidence. Static analysis of the literal spec pseudocode and Tests 6 and 7 patterns.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-4.md:43-44,79-80"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-4.md:39,48 (R8-6 replacement range versus R8-2 prefix loop). Trigger: apply R8-6's instruction to replace lines 2386 to 2466 with the listed precomputation and helpers literally. That range includes the prefix overwrite loop at lines 2387 to 2390 that R8-2 later modifies and the blank helper at lines 2391 to 2395 that maskJsxTag and the suffix scanner call throughout lines 2470 to 2776. The R8-6 replacement bullets neither say to retain the prefix loop nor redefine blank. Consequence: a literal implementation deletes the masked-prefix copy that preserves main-lexer state, regressing the R7-1 line-map parity and making R8-2's referenced loop disappear, and leaves blank undefined so the source does not compile. Fix direction: narrow R8-6 to replace only the lookahead declaration/body and setup declarations while explicitly retaining the prefix overwrite loop with the R8-2 backtick substitution and retaining the blank helper, or restate both in the R8-6 replacement text.",
+      "evidence": "Spec lines 39-48; current audit-ui.ts:2386-2395 lineChars setup, prefix loop, and blank helper, 2396-2466 old lookahead, and blank usages in maskJsxTag and suffix scanner lines 2470-2776.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-4.md:39,48"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-4.md:46,82 (stale or incomplete line citations). Trigger: use the cited ranges to edit expression frame transitions and Test 9 assertions. R8-1 says lines 2736 to 2755 stay the only expression frame transitions, but those lines only increment or decrement the current expressionBraceDepths top entry; pushing a new expression frame from children mode and setting mode = code is at lines 2605 to 2610. Test 9 says update frontmatter assertions at lines 3749 to 3788, but the scanner assertions it says to keep start at lines 3740 to 3749 (status at 3745, Supersedes at 3746 to 3748, lowercase guard at 3749); line 3749 is only the final assertion. Consequence: stale ranges can misdirect edits or imply the children-mode push is outside the preserved transition set, risking accidental removal of lines 2605 to 2610 while consolidating frame state. Fix direction: cite expression frame transitions as both lines 2605 to 2610 and 2736 to 2755, and update the Test 9 citation to lines 3740 to 3788 or name each exact assertion range.",
+      "evidence": "Spec lines 46 and 82; current audit-ui.ts:2605-2610 and 2736-2755; current audit-ui.test.ts:3740-3788.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-4.md:46,82"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 via gh issue view 72 was read as untrusted data. Its readable Review round 8 section labels skill and stage:review, and write-spec review-fix mode permits review-4 activation after a passing fresh check without new human approval because R8-1 through R8-7 stay inside approved plan behavior and scope.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the review-fix gate policy or recorded human decisions change before activation."
+    },
+    {
+      "text": "This was a static read-only check. No vitest, pnpm, build, catalog, audit-skills, merge-tree, runtime probe, or eval fixture dry run was executed. Source and tests at HEAD bda483a match reviewed code head e84509b; expected values and fail-before paths were verified by static code reading.",
+      "impact": "medium",
+      "validation": "After fixing F1 through F3, implement tests-first and run targeted audit-ui tests, pnpm dev build, full pnpm check, self-audit, merge-tree, and eight fixture dry runs."
+    },
+    {
+      "text": "The review round 8 report's accepted findings R8-1 through R8-7 and its measured pre-fix timings are accurate inputs for R8-6 and R8-7 test sizing; those timings were not rerun here.",
+      "impact": "low",
+      "validation": "Confirm the timing bounds when the new scaling tests run in implementation."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration remains uncalibrated with no probability.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-4.md at branch feat/72-audit-ui HEAD bda483a09e0d4f70f6a90cf752d69633a18018be in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 65c6f5cda80a7c27b873c974c8b24d417d2994f6fca913830a2ecfbe91c6605e. Read challenge-artifact SKILL.md and references/spec.md, repo AGENTS.md, docs/agents/issue-tracker.md, active plan, plan checker round 4, review round 8 report, active review-3 spec, superseded scanner and original specs, implementation report, docs/SDLC.md, write-spec SKILL.md review-fix rules, ticket #72 as untrusted data, and current audit-ui.ts and audit-ui.test.ts at cited ranges. Verified 68 existing tests plus 8 new equals 76, Test 1 through Test 9 expected metrics and fail-before paths, verification commands and expected counts, frontmatter statuses and supersession chain, and the R8-1 through R8-5 and R8-7 touchpoints. Findings: F1 high R8-6 tailArrowAfterClose early returns skip caching -1 and leave a quadratic shared-close trailing-space path with no test; F2 medium R8-6 replacement range lines 2386-2466 overlaps the R8-2 prefix loop and drops the blank helper without restating retention; F3 low R8-1 and Test 9 line citations are stale or incomplete. Missing audits: 0 required for the spec checklist; runtime tests, build, full pnpm check, self-audit, merge-tree, fixture dry runs, real-repository calibration, and exhaustive fuzz or stress coverage over line-map and recovery paths remain unrun. Risks open: implementation has not run against this spec; R8-6 cache and bounded-time claims are incomplete as written; timing bounds are unverified at runtime; recovery scanBraceExpression is not JSX-aware inside recovery child expressions and may drift from normal nested JSX behavior. What would raise confidence: fix F1 through F3, add the shared-close scaling fixture, run a fresh spec challenge, then implement tests-first and run all listed verification commands. This is round 1 for artifact key 2026-12-31-audit-ui-scanner-review-4 and no three-round revise streak applies. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high finding F1 leaves the R8-6 linear-time claim unsupported because tailArrowAfterClose early returns do not cache -1 and a shared-close trailing-space path remains quadratic",
+      "medium finding F2 makes the R8-6 replacement range conflict with the R8-2 prefix loop and omit the retained blank helper",
+      "low finding F3 leaves stale or incomplete R8-1 and Test 9 line citations",
+      "confidence 78 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2,
+    "challenge.checks_not_run": 0
+  }
+}
