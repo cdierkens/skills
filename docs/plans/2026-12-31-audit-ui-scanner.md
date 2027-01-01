@@ -1,6 +1,6 @@
 ---
 title: Bounded scanner redesign for audit-ui
-status: draft
+status: active
 date: 2026-12-31
 ---
 
