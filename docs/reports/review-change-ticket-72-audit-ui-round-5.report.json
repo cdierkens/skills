@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:97fdf98f4660d173977458d5085b7a7f856520c1",
+  "subject": "feat/72-audit-ui",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 97fdf98f4660d173977458d5085b7a7f856520c1 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Code head d8aec083adc4cacb153fa32a57c0c184bd8e9921 hardened scanner bounds, locks, and docs across 9 files with 3256 insertions and 797 deletions; 97fdf98 adds the scanner implement report. Merge-base and origin/main are 790994adeac7064c42e43aeb270d69d84b245666 (#73). `git diff origin/main..HEAD` spans 72 files and 11178 insertions. Ticket #72 readable Worktree record names branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, and status active; the ticket is legacy without a hidden stage record (pnpm dev sdlc status reports hasRecord false and warning legacy-ticket), as in rounds 1 to 4. `git merge-tree --write-tree HEAD origin/main` exits 0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before review, after coordinator probes, after full pnpm check, and before this report was written. All lenses, judge, and coordinator probes ran in temporary directories under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode and removed them. No code, tests, docs, skills, or tracker state were changed; only this report file is added."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-scanner-round-7.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-round-3.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Active scanner plan docs/plans/2026-12-31-audit-ui-scanner.md and active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md are approved 2026-12-31; original spec docs/specs/2026-12-31-audit-ui.md is status superseded with all non-scanner sections in force. Implementation report docs/reports/implement-ticket-72-audit-ui-scanner.report.json is pass/proceed confidence 92. Both checkers meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context against HEAD 97fdf98 and rounds 1 to 4: behavior and plan conformance (B5-1 through B5-5), architecture and maintainability (A5-1 through A5-7), tests and edge cases (T5-1 through T5-7), and security and data safety (S5-1 through S5-4). No risk-specific lens was added; the security lens covers untrusted repository content, secret redaction, containment, lock concurrency, and bounded runtime. Coordinator probe notes C5-a through C5-d were supplied separately and verified by the judge. No lens reported a missing audit."
+    },
+    {
+      "id": "round-4-findings",
+      "status": "fail",
+      "evidence": "Not fully resolved: R4-1 remains open for malformed-input rescans and the dead tokens field (R5-1, R5-13); R4-10 remains partial for test coverage gaps (R5-10, R5-11); new residuals remain inside R4-15 lock recovery (R5-2, R5-9) and R4-16 config redaction (R5-3). Resolved for their original triggers: R4-2 alternating-star regex backtracking replaced by DP matcher (new glob tokenizer path captured in R5-1), R4-3 style string exclusion, R4-4 original apostrophe/JSX/unclosed-backtick cases (recovery residual R5-8), R4-6 exact template and dynamic fixtures, R4-7 normal brace-string attribute path, R4-8 Vue multi-script line offsets, R4-9 SKILL and config literal content, R4-11 from import bindings, R4-12 long valid paths, R4-13 blockedResult reason and basis preservation, R4-14 paths-imports prompt, R4-15 zero-byte canonical reservation removal, R4-16 unknown key echo redaction, and R4-17 #73 reconciliation. Partial: R4-5 optional/method/member as keys still count (R5-7)."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Judge confirmed R5-3 through R5-9 with reads and temp-dir probes: YAML alias token leak in config evidence, valid TSX generic arrow masking rest of file, ternary and nested props objects counted as prop declarations, regex literal quote masking, optional and member as keys counted as assertions, unclosed-backtick recovery dropping style attributes, and oversized stale lock permanent block. R5-10 and R5-11 cover missing plan acceptance and spec test coverage."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Judge confirmed R5-1: parseNamed, findNextOpenBrace, findBlockBodyAt, findAngleBodyBounded, and tokenizeGlob still rescan per match and grow quadratically on malformed or adversarial input. R5-12 blockedResult reason drift, R5-13 dead tokens field, and R5-14 inconsistent blockedReason mapping between output directory creation and lock directory creation remain."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Targeted suite passes 46 of 46 tests, but direct test reads confirm missing large-style bounded timing, missing lock failure-mode and crash-window tests, partial scenario schema assertions, weak config/root/CLI/redaction assertions, and no large malformed-input timing tests. Captured in R5-10 and R5-11; the malformed timing test direction is part of R5-1."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Judge reproduced R5-2: a stale-lock trial with 16 concurrent CLI writers produced 4 spurious blocked artifact-write-failed runs and 12 passing writers; S5 observed 12 unique paths from 13 writers, confirming overwrite risk through unconditional stale removal and unowned release. Judge reproduced R5-3 YAML alias token leak into stdout, audit, and report, and R5-9 oversized stale lock blocking writes. No unsafe writes outside the temp roots were observed."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read review-change SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active scanner plan and spec, original spec, ADR 0026, plan checker round 7, spec checker round 3, implement report, rounds 1 to 4 reports, full diff and changed source/tests/docs, all four lens reports, and coordinator probe notes. Judge reported 26 candidates, merged 12 duplicate or overlapping candidates, accepted 14 findings, and rejected 0. Verdict fail/revise at confidence 93 with two high/block findings R5-1 and R5-2, eight medium/fix findings, three low/fix findings, one low/advisory, no critical finding, no missing audit, and the round 4 human fix-cap exception assumed active. Route is write-spec, implement-ticket, and fresh review round 6; humanReview required false."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No candidate was rejected as weak or unsupported. Merged map: R5-1 from A5-1, A5-2, A5-3, A5-4, S5-1, T5-1; R5-2 from A5-5, S5-2; R5-3 from S5-4; R5-4 from B5-1; R5-5 from B5-2; R5-6 from B5-4; R5-7 from B5-3 and C5-a; R5-8 from C5-b; R5-9 from S5-3; R5-10 from T5-2, T5-3, T5-4, T5-7, B5-5; R5-11 from T5-5, T5-6; R5-12 from A5-6; R5-13 from A5-7; R5-14 from C5-c. All candidates had direct code reads plus probe or test evidence; C5-c was accepted at low confidence 0.75 and low impact as advisory."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Judge read-only temp-dir probes verified quadratic timings for unclosed imports, unclosed interface XProps, malformed defineProps<T, bodyless *Props type declarations, Vue bodyless types, nested props: { and }: { patterns, and unclosed-brace glob patterns; TSX generic-arrow masking; ternary and nested props overcount; optional and method as-key counts; regex quote masking; unclosed-backtick recovery style drop; YAML alias token echo; 70001-byte stale lock block; 16-process stale-lock contention; and permission mkdir blockedReason. Coordinator probes independently confirmed the generic-arrow, prop overcount, regex masking, YAML alias, unclosed-backtick recovery, blockedReason partial-scan reason, and stale-lock spurious failure results. Temp dirs were removed."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "At HEAD 97fdf98, `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` passed 46 of 46 tests in one file in 2.59s by judge and 2.62s by coordinator. Coverage and assertion strength remain short of plan acceptance and spec cases, captured in R5-1 test direction, R5-10, and R5-11."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with all 16 checks pass and 0 findings by both judge and coordinator. The parser is loose, so literal SKILL.md and config.md test pinning gaps remain in R5-10."
+    },
+    {
+      "id": "merge-integration",
+      "status": "pass",
+      "evidence": "`git merge-tree --write-tree HEAD origin/main` exited 0 and origin/main 790994a is an ancestor of HEAD. ADR docs/adr/0026-ui-health-audit.md exists, docs/adr/0025-ticket-hosted-sdlc-stage-record.md is preserved for #73, TODO row 26 is present with row 25 preserved, README and site catalog include audit-ui, and pinned date/row tests pass. R4-17 is resolved."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Coordinator reran `pnpm check` twice at HEAD 97fdf98: lint, typecheck, site typecheck, docs build, 40 test files and 489 tests plus 1 eslint rule test, build of 9 bundles, validate 18 skills, catalog current, and generated check all passed. Additional `pnpm exec vitest run src/core` passed 32 files and 377 tests. All eight eval fixture dry runs in temporary copies passed with expected outcomes, metrics, findings, blocked reasons, redirects, and redaction. `pnpm dev catalog --check` and `pnpm dev validate` passed. Tree stayed clean."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "Human granted an exception to the 3-round fix cap in round 4 to keep fixing until pass; round 4 then routed back to plan and a new scanner plan and spec (active, approved, checkers pass at confidence 88) were accepted. This round is not a fix-loop-cap escalation. Accepted findings stay inside the approved scanner plan and spec fix loop and route to write-spec, implement-ticket, and a fresh round 6; humanReview required false."
+    },
+    {
+      "id": "unrun-checks",
+      "status": "not_run",
+      "evidence": "Real-repository calibration on PokeDojo and Basement and a multi-trial multi-process stale-lock stress probe observing duplicate suffix paths were not run. Judge did not rerun full pnpm check, build, catalog, and all eight fixture dry runs; coordinator ran them as recorded in repo-checks. Fixes for R5-1 through R5-14 and post-fix verification remain for later stages."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R5-1",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.99, impact high). Trigger: valid or malformed untrusted sources containing many unclosed import clauses, bodyless *Props or Vue type declarations, malformed defineProps< openers, nested props: { or }: { sequences, or config globs with many unclosed braces. Consequence: per-match rescans run to EOF or across remaining text, so scanner time is quadratic and adversarial repositories can stall scans, violating the plan bounded-runtime contract. Fix direction: bound every construct scan at its semicolon, newline, quote, or balanced terminator, precompute brace and angle matching or index declarations once, avoid rescanning remaining text per match, and tokenize glob groups without indexOf rescans; add malformed-input timing tests.",
+      "evidence": "Code reads confirm parseNamed scans masked.length per import at audit-ui.ts:1321, findAngleBodyBounded/findNextOpenBrace/findBlockBodyAt scan to EOF or limit per regex match, and tokenizeGlob calls pattern.indexOf('}', ...) per brace at audit-ui.ts:3088. Judge CLI probes: unclosed imports 1k 95ms, 2k 135ms, 4k 294ms, 8k 905ms; unclosed interface XProps 1k 104ms, 2k 176ms, 4k 473ms, 8k 1667ms; malformed defineProps<T 1k 102ms, 2k 151ms, 4k 329ms, 8k 1000ms; bodyless PProps TSX 500 126ms, 1k 141ms, 2k 235ms, 4k 569ms; Vue bodyless type 1k 106ms, 2k 168ms, 4k 432ms; nested props: { 1k 121ms, 2k 192ms, 4k 479ms, 8k 1612ms; nested }: { 500 96ms, 1k 109ms, 2k 166ms, 4k 423ms; glob unclosed braces 100k 194ms, 200k 573ms, 400k 2039ms. Coordinator probes on unclosed interface AProps 8k 1.36s, 16k 5.47s, 32k 22.48s and props: { 8k 0.63s, 16k 2.30s, 32k 8.90s. Existing bounded test covers only well-formed as/imports/quotes/props, so this regression passes the suite.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1318-1332,1847-1897,2717-2760,2780-2845,3087-3096"
+    },
+    {
+      "id": "R5-2",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.95, impact high). Trigger: two or more concurrent --write runs on a repository with an existing stale lock file. Consequence: each run lstats and reads the same stale lock, one unconditionally removes the path after the other created a fresh lock, both can proceed and select the same suffix, and atomic rename overwrites the existing artifact pair, breaking never-overwrite and writer mutual exclusion. Release also removes tracked paths without ownership checks. Fix direction: add ownership identity checks and ownership-safe atomic stale removal or quarantine, retry on lost-race NotFound or changed entries instead of returning artifact-write-failed, release only the caller own locks, and add a multi-process stale-recovery test asserting unique suffixes and preserved snapshots.",
+      "evidence": "Code read: acquireLock unconditionally calls fs.remove(absolute) at audit-ui.ts:3140 after stale check and continues; releaseAll removes every acquired path at audit-ui.ts:3256 without identity; writeTextFileSafely renames onto destination and replaces an existing file at src/core/atomic-write.ts:55-57. Judge probe with two 2-hour-old valid locks aged by mtime and 16 concurrent CLI --write processes produced 4 blocked artifact-write-failed runs and 12 pass runs with 12 audit paths. S5 probe observed 13 writers producing only 12 unique audit and report paths in one trial, confirming overwrite. A5 barrier probe produced one blocked artifact-write-failed plus one successful write. Coordinator 8-process stale-lock probe produced 7 unique audit paths and 1 spurious blocked artifact-write-failed.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3124-3142,3253-3257; src/core/atomic-write.ts:55-57"
+    },
+    {
+      "id": "R5-3",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: default or explicit config frontmatter causes a YAML parser error whose message includes an alias, anchor, or token name, for example states: [*sk-live-ALIAS-SECRET]. Consequence: firstLine(yamlError.message) copies parser-controlled token text into config evidence, ui/config finding summary and evidence, stdout, audit markdown, and report JSON, leaking secret-like text despite the never-emit-secrets and evidence-only contract. Fix direction: normalize YAML parser errors to fixed safe text or strip alias, anchor, and token names while retaining at most line or column, and add a redaction test with a secret-like YAML alias.",
+      "evidence": "Direct read at audit-ui.ts:1146 passes firstLine(yamlError.message) into configError. Judge probe with states: [*sk-live-ALIAS-SECRET] returned partial with summary ui/config: Invalid config at docs/agents/ui-audit.md: invalid config YAML: Unresolved alias (the anchor must be set before the alias): sk-live-ALIAS-SECRET. Fix docs/agents/ui-audit.md and rerun., and evidence config=docs/agents/ui-audit.md; error=invalid config YAML: Unresolved alias (the anchor must be set before the alias): sk-live-ALIAS-SECRET. S5 and coordinator probes confirmed the same token in stdout, audit markdown, and report JSON.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1143-1147"
+    },
+    {
+      "id": "R5-4",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.97, impact medium). Trigger: valid TSX generic arrow with identifier constraint such as const id = <T extends unknown>(x: T) => x; followed by top-level code, interface *Props, or import. Consequence: lexer enters a JSX tag and pushes a jsxChildren frame that never closes, masking the rest of the file as JSX text and dropping supported assertions, imports, and props metrics. Fix direction: require a valid tag terminator or detect generic parameter lists in code position without pushing JSX frames, and add regression tests for generic arrows followed by assertion, import, and interface declarations.",
+      "evidence": "Judge probes: two-file .tsx/.ts repository with generic arrow plus assertion returned ui.type_assertions 1 instead of 2 (.ts counted, .tsx masked); generic arrow before interface CProps returned boolean/override/escape 0 instead of 1 each; generic arrow before import from @app/ui returned ui.primitive_imports 0 instead of 1. Coordinator probe confirmed assertions 0 and props 0 after generic arrow. Code shows startTag at audit-ui.ts:2301 called for <T then finishTag pushes jsxChildren.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2285-2304,2083-2088,1960-1967"
+    },
+    {
+      "id": "R5-5",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: primitive component file containing a ternary with two object literals, nested props: { object or type, or type declaration with nested props: { ... }. Consequence: non-declaration objects are parsed as prop declarations, producing false primitive_boolean_props, primitive_override_props, and primitive_class_escape_hatches metrics plus low findings. Fix direction: restrict }: {...} to function or arrow parameter lists and props: {...} to parameter annotations, parse enclosing declaration context, and add ternary and nested-props regression tests.",
+      "evidence": "Judge probes: ternary const x = cond ? { a: 1 } : { className: 'x', showFooter: true } returned override 1 and escape 1 instead of 0; nested const conf = { props: { className: 'x', headerProps: 1 } } returned override 1 and escape 1 instead of 0; type Config = { props: { className?: string; showFooter?: boolean } } returned boolean 1, override 1, escape 1, and 4 findings instead of 0. Coordinator probe on a primitive component with initial props plus ternary and nested props returned override 3 and escape 3. Code applies regexes at audit-ui.ts:2740-2760 to all matches without declaration context.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2740-2760"
+    },
+    {
+      "id": "R5-6",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.90, impact medium). Trigger: valid TS or JS regex literal containing a quote, backtick, or comment-like slash on a line with other code, such as const re = /'/; or s.replace(/'/g, ''). Consequence: lexMarkupCode treats the quote as a string opener and masks the rest of the line or file, dropping supported type-assertion and control/style metrics. Fix direction: add a regex-literal lexer state or safely consume regex tokens without entering quote or comment states, distinguishing division by previous token, and add regression tests.",
+      "evidence": "Judge probe .tsx with const cleaned = s.replace(/'/g, ''); plus const x = y as Foo; plus regex line and button returned ui.type_assertions 1 instead of 2 and raw_controls 0 due to masking. Code at audit-ui.ts:2251 treats quote characters as string starts with no regex state. Coordinator probe with regex /'/ line and replace(/'/g, '') returned ui.type_assertions 0 instead of 2.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2226-2270"
+    },
+    {
+      "id": "R5-7",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.93, impact medium). Trigger: as used as an optional type or interface member key, object method key, class property, or similar member context, for example interface Foo { as?: string } or const o = { as() { return 1; } }. Consequence: non-assertion as keys are counted as type assertions, inflating ui.type_assertions and guardrail metrics and producing false ui/type-assertion findings. Fix direction: exclude as when used as a property or method key or declaration member while retaining real assertions, and add optional-key, method-key, class-property, and mapped-type regression tests.",
+      "evidence": "Judge probes: type T = { as?: string }; const o = { as() { return 1; } }; const real = y as Foo; returned ui.type_assertions 3 instead of 1. export interface Foo { as?: string } returned ui.type_assertions 1 instead of 0. Code at audit-ui.ts:1597-1614 only excludes import/export aliases, as const, next char ':', and previous '.'; it does not exclude '?' or '(' keys. R4-5 object-key requirement remains partial.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1597-1614"
+    },
+    {
+      "id": "R5-8",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.90, impact medium). Trigger: unclosed backtick recovery followed by a tag whose brace attribute expression contains a quoted } and >, such as onClick={() => console.log('} >')} before className='bg-[#fff]'. Consequence: the recovery tag scanner loses the remaining attributes, dropping raw color and arbitrary-value style metrics that the normal path counts, violating malformed recovery and R4-7 brace-string behavior. Fix direction: reuse the same quote-aware brace expression parsing in the recovery scanner and add an unclosed-template regression fixture with quoted brace and angle characters before style attributes.",
+      "evidence": "Judge probes: normal tag <button onClick={() => console.log('} >')} className='bg-[#fff]' /> returned raw_color_literals 1 and arbitrary_value_classes 1; same tag after an unclosed backtick template line returned raw_color_literals 0 and arbitrary_value_classes 0, while a simple tag without the quoted brace expression still returned 1/1. Coordinator C5-b probe returned raw_controls 1 and style metrics 0 in source context. Code read locates the recovery scanner at audit-ui.ts:2297-2489.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2297-2489,2310-2400"
+    },
+    {
+      "id": "R5-9",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: lock file larger than 64 KiB at docs/audits/.locks/<today>-ui-<slug>.md.lock or the report lock path with mtime older than the malformed or valid stale window. Consequence: readLockNoFollow returns undefined above 65536 bytes and acquireLock maps that directly to artifact-write-failed without checking mtime, so an oversized malformed lock never becomes stale and permanently blocks writes until manual deletion. Fix direction: classify oversized locks as malformed or truncated for stale eligibility, remove them through the ownership-safe stale-removal path, and add a >64 KiB stale lock test.",
+      "evidence": "Judge probe planted a 70001-byte lock aged two minutes; --write returned blocked with blockedReason artifact-write-failed and left the lock in place. Code reads confirm total > 65536 returns undefined at audit-ui.ts:3488 and acquireLock returns artifact-write-failed at audit-ui.ts:3132 before stale computation at 3136-3142.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3131-3132,3470-3492"
+    },
+    {
+      "id": "R5-10",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: compare the suite to scanner plan Slice 1 and Slice 2 and spec test cases 9, 13 to 15, and 19: large style fixture bounded timing, live contention timeout, crash-window, no-follow lock open rejection, lock write and read failure, directory lock entry, stale cleanup scope, exact eight scenario prompts and rubric ids and fixture paths, CLI JSON and artifact parse, and partial and blocked redaction are required or named acceptance. Consequence: regressions in these contracts pass the 46-test suite; only well-formed as/imports/quotes/props, stale/symlink/one retry, one scenario prompt, stdout substring CLI checks, and pass redaction are pinned. Fix direction: add bounded large-style fixture, explicit lock failure-mode and crash-window tests, decode all scenario prompts and rubric ids and assert fixture containment, parse CLI JSON and written artifacts and exit codes, and extend redaction to partial and blocked outputs.",
+      "evidence": "Direct test reads: bounded block at audit-ui.test.ts:1344-1421 covers only as, imports, quotes, props; lock tests at 1447-1663 cover stale valid/malformed, one contention retry, symlink locks, create and stale-remove failures, and report write failure, with no timeout at 3144, lock write failure at 3169, lock read failure at 3131, directory lock entry at 3130, or crash-window case; scenario test at 1909-1942 asserts id/title/tags/rubric length/existence and only paths-imports prompt; CLI tests use toContain stdout; redaction test at 761-782 only covers pass result.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1344-1421,1447-1663,1871-2008,1909-1942"
+    },
+    {
+      "id": "R5-11",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.93, impact low). Trigger: regress config validation, args parser defaults, invalid default config check rows or templates, missing-root subject and exact evidence, file-not-directory root blocking, or explicit config path and content --write blocked report assertions while keeping tested fields. Consequence: spec test cases 1, 2, 3, 4, 5, 17, and 24 are only partly pinned; malformed YAML, non-object frontmatter, empty strings, NUL or backslash module entries, --root=, empty --config, and exact check/finding/error assertions can regress silently. Fix direction: add missing invalid config and args cases, assert every check row and exact config and root finding templates and reasons, add file-not-directory root and path-error --write decode tests.",
+      "evidence": "Direct reads: invalid config list at audit-ui.test.ts:190-202 omits malformed YAML, non-object frontmatter, empty string, module NUL and backslash; bad args list at 156-163 omits --config ''; parser test at 142-153 has no defaults or --root=; invalid default config test checks a subset of status, rule, and reasons; missing-root test at 784-800 asserts statuses but not exact subject or check evidence; no file-not-directory root test found.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:142-388,784-800,1792-1833"
+    },
+    {
+      "id": "R5-12",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.90, impact low). Trigger: partial scan such as missing default config followed by --write failure that converts result to blocked, for example unwritable output directory or artifact write failure. Consequence: blockedResult spreads input.humanReview.reasons and only adds blocked-scan, so blocked results can carry partial-scan contrary to spec mapping partial-scan to partial outcomes only; separate builders allow drift. Fix direction: recompute humanReview reasons from final outcome, checks, and effective blocked reason in one shared builder or filter partial-scan when outcome is blocked, and add a precedence test.",
+      "evidence": "Judge probe with missing default config, docs directory mode 0555, and --write returned outcome blocked, blockedReason output-containment-failed, humanReview reasons [blocked-scan, config-missing, partial-scan]. Coordinator probe with missing config and unwritable docs/reports returned outcome blocked, blockedReason artifact-write-failed, reasons [blocked-scan, config-missing, partial-scan]. Code read at audit-ui.ts:1187-1210 shows reasons copied from input plus blocked-scan.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1187-1210"
+    },
+    {
+      "id": "R5-13",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 1.0, impact low). Trigger: code read of extractStyleContexts return value. Consequence: tokens field is always 0 and has no readers, leaving dead cleanup from R4-1 fix direction incomplete. Fix direction: remove tokens from the return type and returned object.",
+      "evidence": "grep over source shows tokens only in extractStyleContexts return type at audit-ui.ts:1693 and tokens: 0 at audit-ui.ts:1759, with no reader. R4-1 fix direction explicitly named deleting the dead tokens field.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1686-1694,1752-1760"
+    },
+    {
+      "id": "R5-14",
+      "severity": "low",
+      "summary": "Disposition: advisory (confidence 0.75, impact low). Trigger: missing docs/audits or docs/reports directories under an unwritable docs directory, for example docs mode 0555 with --write. Consequence: makeDirectory failure maps to output-containment-failed at audit-ui.ts:3220 while analogous lock directory creation failure maps to artifact-write-failed at 3230, despite containment resolution having already succeeded; original R3-9 expected permission-denied output directory failures to map to artifact-write-failed. Fix direction: decide and pin the mapping in spec, then make docs directory permission failures return artifact-write-failed consistently and add a permission test.",
+      "evidence": "Judge probe with docs directory mode 0555 and no docs/audits returned outcome blocked, blockedReason output-containment-failed. Coordinator probe returned the same. Code read shows containment check first at audit-ui.ts:3214-3218, then makeDirectory failure at 3219-3220 returning output-containment-failed, versus lockDirs failure at 3229-3230 returning artifact-write-failed. Active spec does not explicitly pin mkdir permission mapping for docs directories, so confidence is medium.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3219-3220,3229-3230"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record; pnpm dev sdlc status reports hasRecord false and warning legacy-ticket. The readable ticket Worktree record names branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, and status active, and rounds 1 to 4 used the same readable-record path.",
+      "impact": "medium",
+      "validation": "Run the stage-record migration separately if the project wants #72 represented in the hidden stage record before release."
+    },
+    {
+      "text": "The human granted an exception to the 3-round fix cap in round 4 to keep fixing until pass, and round 4 then routed back to plan into the approved scanner plan and spec. The exception remains active for this fix loop.",
+      "impact": "medium",
+      "validation": "Confirm the exception is still intended before routing round 5 findings to write-spec and implement-ticket."
+    },
+    {
+      "text": "The active scanner plan docs/plans/2026-12-31-audit-ui-scanner.md and active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md are approved scope, and all non-scanner sections of the superseded original spec remain in force.",
+      "impact": "low",
+      "validation": "Re-read plan and spec frontmatter and checker reports if either artifact changes."
+    },
+    {
+      "text": "The committed bundle skills/sdlc/audit-ui/scripts/audit-ui.mjs corresponds to src/skill-scripts/sdlc/audit-ui/audit-ui.ts at HEAD for the probed defects.",
+      "impact": "low",
+      "validation": "pnpm check build and generated check passed and source and bundle probes agreed on all probed behavior."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 5 review of full 40-character HEAD 97fdf98f4660d173977458d5085b7a7f856520c1 on feat/72-audit-ui with clean tree, code head d8aec08, merge-base and origin/main 790994a (#73), diff 72 files and 11178 insertions, and clean merge-tree. Read skills/sdlc/review-change/SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active scanner plan and spec, original spec, ADR 0026, plan checker round 7, spec checker round 3, implement report, round 1 to 4 reports, full diff and changed source and tests and docs, all four fresh lens reports, and coordinator probes. Four default fresh-context lenses ran. Judge independently reproduced quadratic timings at multiple scanner and glob sites, TSX generic-arrow masking, ternary and nested-props overcount, optional and method as-key counts, regex quote masking, unclosed-backtick recovery style drop, YAML alias secret echo, oversized stale lock blocking, 16-process stale-lock contention with 4 spurious artifact-write-failed blocks, permission mkdir blockedReason, and partial-scan reason retained on blocked result. 26 candidates reported, 14 accepted, 12 merged, 0 rejected. Coordinator ran full pnpm check twice (40 files, 489 tests plus eslint rule), core tests (32 files, 377 tests), targeted audit-ui tests (46 of 46), audit-skills self-audit (ok true, 16 checks, 0 findings), catalog check, validate, all eight fixture dry runs, and merge-tree; tree stayed clean. No missing audits. Residual risks: real-repository calibration on PokeDojo and Basement and a multi-trial multi-process stale-lock stress probe observing duplicate suffix paths were not run; judge did not independently rerun full pnpm check and all fixture dry runs though coordinator did; some findings rely on code read plus single probes rather than exhaustive fuzz. What would raise confidence: apply fixes for R5-1 through R5-14 with malformed-input timing, generic-arrow, prop-context, regex-literal, as-key, recovery, redaction, and ownership-safe lock regression tests, rerun full pnpm check and all eight fixture dry runs, rerun a multi-trial stale-lock stress probe, and run a fresh round 6 review. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.lenses": 4,
+    "review.findings_reported": 26,
+    "review.findings_merged": 12,
+    "review.findings_accepted": 14,
+    "review.findings_rejected": 0,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
