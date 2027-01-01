@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15 (worktree revised draft; committed HEAD c0963cc spec sha256 5aec881273cd4a4a8b3d111511ce1072e00f6f87ae802ce54d5a2c22a45eb79c differs only by the updated Continuation authorization bullet) at HEAD c0963cc1d911c25719faad3f948f66498a573d43 on branch feat/72-audit-ui in worktree .worktrees/feat/72-audit-ui. Read the full revised spec, ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, fourth and fifth spec check authorizations recorded), active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md (active, Supersedes docs/plans/2027-01-01-audit-ui-scanner-simplification.md now superseded), plan checker round 5 report (pass/proceed, confidence 88, findings 0, missing audits 0), ADR 0027, ADR 0026, ADR 0003, active review-4 spec, draft review-5 spec, prior scanner specs, review round 9 report (fail/revise, confidence 96, R9-1 through R9-9), AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts, audit-ui.test.ts, skill docs and references, eval scenarios, TODO.md, and pinned docs tests. Spec traces every approved plan slice: parser devDependencies and self-contained bundle, parse-only TypeScript with exact ScriptKind mapping, Vue SFC parse with compiler-dom wrapper and unique per-call synthetic filename, cause-based structural error classification and combined per-file evidence-gap finding, R9-6 regression guard, R9-8 write ordering, R9-9 precompiled globs, docs and bundle updates, and immutable dated records. Round 4 findings: F1 resolved (line 29 now cites d386303 as baseline commit and notes later docs/reports-only commits; git diff 5b5c6e3..HEAD for audit-ui.ts and audit-ui.test.ts is empty, 4981 and 4195 lines), F2 resolved (Test 8 line 169 adds ScriptJsx.vue fixture and asserts zero raw controls, colors, arbitrary tokens, and inline styles), F3 partially resolved (line 160 moves Test 15 to regression guards, but the required deterministic precompiled-token reuse assertion remains missing, recorded as F1 below), F4 resolved (Test 12 line 173 pins exact fixture set and numeric evidence string unsupported blocks=1). No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Spec implements the approved parser pivot and ADR 0027: parse-only TypeScript compiler API and @vue/compiler-sfc with compiler-dom parser wrapper, parse errors and unsupported Vue blocks mapped to existing ui/evidence-gap medium and partial/revise outcomes, public CLI/config/report/metric/finding/artifact/blocked-reason contracts unchanged, and no type checking, module resolution, target execution, Vue preprocessors/style blocks, ranking, tickets, or release. Schema.TaggedError<AuditUiParserError> with fixed message matches src/core/errors.ts:3-75. Review-5 draft abandoned frontmatter-only disposition is recorded. No new product, scope, or hard-to-reverse decision replaces planning; the remaining finding is a mechanical test-assertion defect inside approved design."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Verified at HEAD c0963cc: audit-ui.ts (4981 lines, sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9) and audit-ui.test.ts (4195 lines, sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b) unchanged from planning baseline 5b5c6e3 through HEAD; package.json has typescript ^6.0.3 and no @vue deps; pnpm-lock.yaml has no compiler-sfc/compiler-dom entries; src/core/build.ts:48-64 matches alwaysBundle/minify/esm/node22 citation; audit-ui.ts verified ranges and exports: constants 19-47, interfaces 49-105, CheckStatus 107, auditUi 241, analyzeFile 1162, entrypointMatches 1010, matchesUiGlob 1022, parseAuditUiArgs 1085, parseUiAuditConfig 1134-1161, parseConfigObject 3900-3981, finalizeFindings 2064-2086, makeFinding 3719-3736, maybeWrite 3758-3869 with makeDirectory loop 3773-3782, metricsForChecks 3871-3886, renderAuditMarkdown 4494-4567, reportFromResult 4568-4585, sortKeysDeep 4742-4753, slugify 4732-4741, skillVersionFor 4708-4725, stripComments 4785-4829, tokenizeGlob 4830-4875, uncertaintyFor 4877-4911, countArbitraryTokens 1309-1326, countColorLiterals 1327-1372, assumption sort 983-990, CLI entrypoint 4950-4981, parseTsProps 4165-4283, matchesAny 3754-3756; removal targets present at cited lines including buildDelimiterIndex 1243, countPrimitiveImports 1373, countRawControls 1521, parseStaticStringLiteral 4057, parseStaticStyleObjectValue 4083; SKILL.md line 39, config.md Supported syntax 68-74, checklist.md heading 38 and body 40-44 match; TODO ends row 26 with Last updated 2026-12-31; right-size.test.ts:95-96 and sdlc-traceability.test.ts:213 pins; 18 skills; git merge-tree HEAD origin/main exits 0."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Public CLI/config/check/metric/finding/blocked-reason shapes unchanged. FileAnalysis, parseAuditSource, and AuditUiParserError internal shapes are specified; TypeScript 6.0.3 probe confirmed sourceFileDiagnostics Reflect.get parseDiagnostics returns the diagnostic array (Bad.tsx 1 diagnostic at line 1), as const is TypeReference typeName Identifier const, satisfies/non-null/angle-bracket differ, and Deep.ts 20000 nesting throws RangeError. Schema.TaggedError<AuditUiParserError>() with message Schema.String matches src/core/errors.ts patterns. Vue parse call index is internal module-level only. Published @vue/compiler-sfc 3.5.49 parse source read over HTTP confirmed filename is part of genParseCacheKey, compiler.parse is called once per parse, cache is LRU max 500, style vars and missing-block errors are unlocated, duplicate block errors are located, and style vars parse does not add other errors. Vue script JSX style scope is pinned to .tsx/.jsx/.js files and Vue template AST attributes only (lines 80-81, 98-102). Remaining gap is the test assertion recorded in F1."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Round 4 F1, F2, and F4 resolved: line 29 baseline citation verified; Test 8 line 169 adds ScriptJsx.vue zero-metric assertions; Test 12 line 173 pins exact four-path fixture set and numeric evidence string skipped symlinks=1; unreadable=1; parse errors=1; unsupported blocks=1, with App.vue template lang pug plus script x=1 yielding unsupported 1 and parse 0. Round 4 F3 classification fixed by line 160 moving Test 15 to contract/regression guards. Remaining F1: Test 15 line 176 still only says scan uses precompiled tokens once per pattern with timing bound and unchanged metrics, with no deterministic assertion of compileUiGlob/matchUiGlobTokens reuse or spies, so the R9-9 precompiled reuse requirement at line 113 is unpinned and an implementation that keeps per-file tokenization passes Test 15. Other tests 1, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20 and regression classification remain exact or adequately pinned; Test 13 and Test 15 are correctly regression guards; Deep.ts and Bad.tsx fixtures verified by TS 6.0.3 probe."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Verification commands exist in package.json and AGENTS.md: pnpm install, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts (76 baseline tests at planning), pnpm dev build, pnpm dev validate (18 skills verified), pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, ten temporary-copy fixture dry runs across eight scenarios with outcomes matching current evals, git status --porcelain, optional git merge-tree HEAD origin/main (origin/main 790994a ancestor, merge-tree exit 0). This was a static read-only check; no pnpm, vitest, build, validate, catalog, audit-skills, or fixture dry-run command was run. Local probes used installed TypeScript 6.0.3 createSourceFile/AST/diagnostic checks and published @vue/compiler-sfc 3.5.49 source read over HTTP as untrusted data."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Docs and generated updates name SKILL.md line 39 recovery sentence, references/config.md Supported syntax lines 68-74, references/checklist.md Static limits and recovery heading line 38 body 40-44, regenerated bundle with banner, TODO row 27 and Last updated 2027-01-01, right-size.test.ts:95-96 pin, conditional sdlc-traceability.test.ts:213, eval rubric wording only with fixtures unchanged, catalog write/check, and pinned docs test updates at audit-ui.test.ts:3869-4163 including TODO/rightSize/traceability assertions 4144-4157. ADR 0027 exists and is accepted; old dated bodies stay immutable; activation updates only review-4 superseded and review-5 abandoned frontmatter. Verified TODO ends row 26, right-size/traceability pins current, scenarios 8 scenarios with 10 fixture cases across default-config and paths-imports pairs, skill docs line counts 83/80/67, 18 skills, review-4 active and review-5 draft with stale Supersedes pointer."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Scope stays within the approved plan and ADR 0027: one scanner source and test file, two direct devDependencies and lockfile, regenerated committed bundle, three skill docs, TODO row 27 and date pins, conditional SDLC traceability pin, eval rubric wording only, catalogs, and report/ticket records. No new metric family, check id, finding rule, blocked reason, report field, runtime dependency, lock protocol, concurrency guarantee, site page source, release, merge, or push is added. Remaining finding stays inside approved plan behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Open gaps says None. The remaining finding is a mechanical test-assertion defect for R9-9 precompiled glob reuse inside approved plan behavior with an evident correction; it requires no new product, scope, or behavior decision and hides no plan gap. No open gap needs routing to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15. Frontmatter has title Parser-backed scanner for audit-ui, status draft, date 2027-01-01, scalar Supersedes docs/specs/2026-12-31-audit-ui-scanner-review-4.md; matches 2027-01-01 parser plan date rule and active review-4. Dated record bodies are not rewritten; review-4 stays active until approval, review-5 stays draft with abandoned frontmatter planned after activation. Existing reports for this key are rounds 1 through 4 (partial/revise, partial/revise, fail/escalate cap, partial/revise), so this is round 5, the human-authorized extra round after the cap; no earlier report is overwritten. Ticket #72 records stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, and the fifth spec check authorization."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner.md:160 and Test 15 at line 176 (with R9-9 touchpoint at line 113). Trigger: round 4 F3 required either a deterministic pre-implementation assertion of precompiled token reuse or moving Test 15 timing/equivalence to regression guards plus a separate red assertion for precompiled-token reuse. Line 160 now classifies Test 15 as a regression guard, which resolves the false red-state claim, but Test 15 still only says scan uses precompiled tokens once per pattern with timing bound and unchanged metrics, with no observable assertion that compileUiGlob/matchUiGlobTokens are used or that matchesUiGlob is not called per file. At HEAD matchesAny at audit-ui.ts:3754-3756 calls matchesUiGlob per path and per pattern, and round 4 timing measured the 40000-character literal pattern across 800 files in 0.39 seconds, under the 1000 ms bound, so all Test 15 assertions pass before the R9-9 fix. Consequence: an implementation that leaves per-file tokenization satisfies every specified test while violating the line 113 precompiled-glob requirement, leaving the high-severity review round 9 R9-9 defect unpinned for implementation and review. Fix direction: add an exact assertion that observes precompiled reuse, for example export or instrument compileUiGlob/matchUiGlobTokens and assert compileUiGlob runs once per configured pattern per scan and matchUiGlobTokens covers each file match, or spy/guard matchesAny and matchesUiGlob to assert matchesUiGlob is not called during a scan; alternatively add a dedicated red test that fails at HEAD and passes only when tokens are compiled once per scan, and reference the exact assertion in Test 15.",
+      "evidence": "Spec lines 113, 160, and 176; audit-ui.ts:1022-1083 and 3754-3756 at HEAD c0963cc; round 4 report evidence line 79 measured 0.39s for the current bundled scanner against an 800-file temporary repo and noted no observable precompiled-token assertion; review round 9 R9-9 high finding notes matchesUiGlob retokenizes every pattern per file.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner.md:176"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It records stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, parser plan approval, plan checker round 5 pass, spec rounds 1 through 4 history, and the authorized fifth spec check round.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if stage state or gate records change before spec approval."
+    },
+    {
+      "text": "The artifact under check is the worktree spec sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15; HEAD c0963cc contains spec sha256 5aec881273cd4a4a8b3d111511ce1072e00f6f87ae802ce54d5a2c22a45eb79c differing only by the updated Continuation authorization bullet. This was a static read-only check except local TypeScript 6.0.3 probes and read-only fetch of published @vue/compiler-sfc 3.5.49 source; no pnpm, vitest, build, validate, catalog, audit-skills, or fixture dry-run command was run, and no spec, code, docs, or tracker file was edited except writing this round 5 report.",
+      "impact": "medium",
+      "validation": "After revising the spec, implement tests-first and run pnpm install, strict pnpm typecheck, targeted vitest, pnpm dev build, full pnpm check, self-audit, and ten fixture dry runs against installed @vue/compiler-sfc 3.5.49."
+    },
+    {
+      "text": "This is round 5 for artifact key 2027-01-01-audit-ui-parser-scanner, a human-authorized extra round after the round 3 cap and round 4 revise. A revise result leaves one low finding open and returns the decision on further fixes or another check to the human.",
+      "impact": "high",
+      "validation": "Confirm the next fix or check authorization with the human."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context human-authorized round 5 spec challenge for docs/specs/2027-01-01-audit-ui-parser-scanner.md worktree artifact sha256 f9d817c93d7fdedc2f375248aee8f597b64136a6126e788208b6959651d67d15 (HEAD c0963cc spec sha256 5aec881273cd4a4a8b3d111511ce1072e00f6f87ae802ce54d5a2c22a45eb79c) at HEAD c0963cc1d911c25719faad3f948f66498a573d43 on branch feat/72-audit-ui in /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data, active approved plan, plan checker round 5 report, ADR 0027, ADR 0026, ADR 0003, active review-4 spec, draft review-5 spec, prior scanner specs, review round 9 report, AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts and audit-ui.test.ts at verified hashes, skill docs and references, evals/audit-ui/scenarios.json and fixtures, TODO.md, pinned docs tests, prior spec challenge reports rounds 1 through 4, installed TypeScript 6.0.3 probe results, and published @vue/compiler-sfc 3.5.49 source read over HTTP. Round 4 findings F1 through F4 verified: F1 resolved by baseline commit d386303 wording with source/tests unchanged through HEAD; F2 resolved by Test 8 ScriptJsx.vue zero-metric assertions; F3 classification resolved by line 160 but precompiled-token reuse assertion remains missing as F1 below; F4 resolved by exact Test 12 fixture set and numeric unsupported blocks=1 count. Finding remaining: F1 low Test 15 lacks a deterministic assertion that R9-9 compiles glob tokens once per scan, and its existing assertions pass at HEAD in the round 4 0.39s timing run. Confidence 79 is below threshold 80. Missing audits: 0 required for the spec checklist; runtime implementation, parser package install and strict typecheck, parser bundling, isolated bundle execution, full pnpm check, build, validate, catalog checks, self-audit, ten fixture dry runs, and real-repository calibration remain unrun. Risks left open are implementation-time parser/typecheck behavior, bundle size and isolated execution, unexecuted fixture checks, unpinned R9-9 precompiled reuse, and calibration. What would raise confidence: add the exact precompiled-token reuse test assertion, run one fresh authorized check in a new context, then implement tests-first and run targeted vitest, pnpm dev build, strict pnpm typecheck, full pnpm check, self-audit, and all ten fixture cases. Calibration uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "confidence 79 is below the repository threshold 80",
+      "low finding F1 leaves Test 15 without a deterministic assertion for R9-9 precompiled glob token reuse, so the high-severity review round 9 R9-9 fix is unpinned",
+      "this was a human-authorized extra round after the round 3 cap and returned revise, so another fix or check round requires a human decision"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.confidence": 79,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 1,
+    "challenge.checks_not_run": 0
+  }
+}
