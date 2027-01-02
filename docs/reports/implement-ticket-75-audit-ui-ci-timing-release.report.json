@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:44c5ccf",
+  "subject": "ticket #75",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active spec docs/specs/2027-01-01-audit-ui-ci-timing-release.md is status active, approved by human on 2027-01-01, with recorded artifact sha256 1abac9add6eaeb344497cc964dd8bc83ab67222653ca1e5ed77b8c7a35cd29bd. Active plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md is status active, approved by human on 2027-01-01, with recorded artifact sha256 134f32b404dee905e8813891f363e23be150c73663d8841ad7ae8d53873097c6. Prior review-3 spec and glob plan are superseded via frontmatter only. Ticket #75 is at stage implement, branch fix/75-audit-ui-ci-timing, worktree .worktrees/fix/75-audit-ui-ci-timing, clean tree at code head 44c5ccf4c2b6cc2a84cb801209228d13c09fe7ec before this report."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed confidence 88 with findings 0 and missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed confidence 90 with findings 0 and missing audits 0. Plan report docs/reports/write-plan-2027-01-01-audit-ui-ci-timing-release.report.json and spec report docs/reports/write-spec-2027-01-01-audit-ui-ci-timing-release.report.json are pass/proceed."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Test-only commit 707deb2 added CPU timing helper, 34 budgets, four split large-input tests, 8-file deep-path scan fixture, exact color-literal edge cases, 8-call 80,000-repeat tier-up regression, installed timing-policy source assertions, and plan/spec status pins before production changes. On supported Node v24.24.0 the tier-up test failed against old source at audit-ui.test.ts:4149 with CPU time 109961.156 ms against the 500 ms budget. On Node v26.5.0 the old source passed 85 of 85 target tests because the Node 24 V8 path was absent. The first code-unit loop with value.charCodeAt still failed on Node v24.24.0 at 98577.695 ms because TypeScript JSX attribute text is a V8 sliced one-byte string; the final cached indexOf token scan with charCodeAt boundary and hex predicates removed the slow path."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Supported Node v24.24.0 targeted `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` passed 85 of 85 tests in repeated runs (8.45s and 8.30s). Node v26.5.0 targeted runs passed 85 of 85 (9.57s, 8.33s, and 8.32s under a concurrent CPU spinner). Fixed-code 8-call 80,000-repeat CPU probes measured 30.51 ms on local Node v24.24.0, 31.474 ms on local Node v26.5.0, and 31.001 ms in Docker node:24-slim (v24.24.0 linux arm64). Exact edge counts, R9-6 TSX/Vue mixed counts, per-thread CPU budgets, status pins, and source policy checks all pass; no Date.now remains in audit-ui.test.ts."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "At code head 44c5ccf4c2b6cc2a84cb801209228d13c09fe7ec: `VITEST_MAX_WORKERS=2 pnpm check` exited 0 on Node v24.24.0 and on Node v26.5.0 with lint, typecheck, site typecheck, docs build, 40 test files and 528 tests, eslint rule test, build of 9 bundles, validate 18 skills 0 draft 4 deprecated, catalog 18 current, and generated freshness. `pnpm dev build` exited 0 and `git diff --exit-code -- skills/sdlc/audit-ui/scripts/audit-ui.mjs` exited 0 after commit. `pnpm dev validate` passed 18 skills; `pnpm dev catalog --check` reported catalog current; `pnpm check:generated` passed; `node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with 16 checks and 0 findings. Isolated copy without node_modules ran bundle 4684398 bytes with only node: imports, no bare parser dependencies, expected exports without removed compileUiGlob/matchUiGlobTokens, TSX parseErrors 0 rawControls 1 arbitrary 1 colors 1, Vue pug parseErrors 0 unsupported 1 firstLine 1, glob matches true/false, and copied CLI exit 0. All ten fixture cases across eight eval scenarios passed in temporary copies with decoded ReportSchema reports, expected outcomes and blocked reasons, secret redaction, unchanged source/config hashes, and cleanup. `git merge-tree --write-tree HEAD origin/main` exited 0."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implementation code head 44c5ccf4c2b6cc2a84cb801209228d13c09fe7ec on branch fix/75-audit-ui-ci-timing includes commits 707deb2 tests-first, 8d7a10d helper sort, and 44c5ccf production scan fix plus regenerated bundle. Tree was clean at that head before writing this report; this report is the only evidence-only docs/reports delta."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Code changes stay within spec touchpoints: src/skill-scripts/sdlc/audit-ui/audit-ui.ts replaces isHexDigit and isWordChar with isHexCode and isWordCode and rewrites countColorLiterals using cached indexOf token pointers plus charCodeAt predicates; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts implements the CPU timing helper, 34 budgets, split/reduced fixtures, 8-file deep-path scan, edge/tier-up tests, source assertions, and status pins; skills/sdlc/audit-ui/scripts/audit-ui.mjs is regenerated. No public CLI, config, metric, finding, artifact, report schema, outcome, blocked reason, human review, parser/glob behavior, production path resolution, dependency, CI, Vitest config, skill reference doc, glossary, or ADR changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The exact spec-pinned charCodeAt loop still triggered the Node v24.24.0 V8 slow path on TypeScript sliced string values at 98577.695 ms over 8 calls, so implementation uses an equivalent cached indexOf token-pointer scan with code-unit predicates inside the approved plan's UTF-16 code-unit and indexOf behavior. Exact color counts, unclosed behavior, boundaries, and metrics are preserved and all existing plus new edge tests pass.",
+      "impact": "medium",
+      "validation": "Differential probes over 20,000 random mixed-token strings including Unicode matched old output; Node v24.24.0 and Node v26.5.0 targeted suites pass 85 of 85; fixed 8-call probe is 30.51 ms CPU on Node v24.24.0."
+    },
+    {
+      "text": "Supported Node 24 verification used official Node v24.24.0 locally and Docker node:24-slim v24.24.0 for a Linux timing probe; local Node v24.8.0 was treated as diagnostic only because it is below the >=24.11.1 engine floor.",
+      "impact": "low",
+      "validation": "Recorded node --version for local Node v24.24.0 and v26.5.0 and Docker linux arm64 v24.24.0; full check exited 0 on both local Node versions."
+    },
+    {
+      "text": "Fresh review, validation, release readiness, successor PR CI on ubuntu-latest Node v24.24.0, merge, deploy, readback, and production follow-up remain unrun and belong to later stages.",
+      "impact": "medium",
+      "validation": "Handoff to fresh review-change with clean head 44c5ccf and this report."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty remains uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: tests-first tier-up regression failed on Node v24.24.0 against old code at 109961.156 ms CPU and passed fixed code at 30.51 ms local and 31.001 ms Linux container; Node v26.5.0 fixed probe measured 31.474 ms. Targeted audit-ui suite passed 85 of 85 on Node v24.24.0 and Node v26.5.0 including repeated and CPU-load runs. Full VITEST_MAX_WORKERS=2 pnpm check exited 0 on both Node v24.24.0 and Node v26.5.0 with 40 test files and 528 tests plus lint, typecheck, site typecheck, docs build, rules, build, validate, catalog, and generated checks. Self-audit returned 16 checks 0 findings; isolated bundle ran without node_modules; all ten fixture cases across eight scenarios passed temporary-copy dry runs with decoded reports and unchanged source; build diff clean; merge-tree exit 0. Missing audits: 0 for implementation; fresh review, validation, release readiness, Node v24.24.0 ubuntu-latest CI, merge, deploy, readback, and follow-up remain unrun. Risks: the implementation code body differs mechanically from the spec-pinned snippet to avoid Node 24.24.0 sliced-string slow path while preserving exact behavior; Linux CI full-check behavior is pending the release PR; #72 and PR #74 disposition remains a follow-up. What would raise confidence: fresh review and validation, successor PR green CI including full Node 24 check, merge and live readback observations.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 85,
+    "implement.files_changed": 3,
+    "implement.fix_round": 0,
+    "implement.confidence": 93,
+    "implement.audits_missing": 0
+  }
+}
