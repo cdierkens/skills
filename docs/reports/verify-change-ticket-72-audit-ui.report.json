@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "sha256:869b6a970fff8ad79451c6e0160d6358177502b899470a366e4bea6a3fc4ce17",
+  "subject": "ticket #72",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated checkout HEAD is 50488c31545cd1279132b887fe686550016d862e on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui with a clean working tree before writing this report. Stage record worktree path .worktrees/feat/72-audit-ui and branch feat/72-audit-ui match. Reviewed head 86b0a17e23bd87758c71b8ccbbfc94c8b2676222 differs only by review round 13 report evidence commit 50488c31545cd1279132b887fe686550016d862e. Implementation code head b8ded6ce311727f3634bf4db4c0f5fe24da3370c changed only src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts for R12-1 through R12-4. Latest review report docs/reports/review-change-ticket-72-audit-ui-round-13.report.json is pass/proceed confidence 92 with missing audits 0. git merge-tree --write-tree HEAD origin/main exited 0; origin/main 790994adeac7064c42e43aeb270d69d84b245666 is an ancestor of HEAD. Worktree stayed clean after all validation checks."
+    },
+    {
+      "id": "review-prerequisite",
+      "status": "pass",
+      "evidence": "Latest review report docs/reports/review-change-ticket-72-audit-ui-round-13.report.json is outcome pass, recommendation proceed, confidence 92, missing audits 0, escalations 0, and one low advisory finding R13-1. Active amended plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-7.report.json is pass/proceed confidence 90 findings 0 missing audits 0. Active review-3 spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-3-round-2.report.json is pass/proceed confidence 91 findings 0 missing audits 0. Implementation report docs/reports/implement-ticket-72-audit-ui-parser-scanner-review-3.report.json is pass/proceed confidence 93."
+    },
+    {
+      "id": "command-pnpm-install",
+      "status": "pass",
+      "evidence": "`pnpm install` exited 0 on Node v26.5.0 and pnpm 11.9.0: 'Already up to date', 'Done in 233ms using pnpm v11.9.0'. No lockfile or tree change."
+    },
+    {
+      "id": "command-targeted-tests",
+      "status": "pass",
+      "evidence": "`pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` exited 0 on a quiet host: 1 test file, 79 passed (79), Duration 12.40s. Covers Tests 1 through 29 including updated Test 19 package/status pins and Test 29 production 400-file deep-path scan, exact timers, discriminating cap cases, guard source pins, 1024-character config acceptance, over-cap finding/config check objects, dense/deep scaling, and R11/R12 regressions."
+    },
+    {
+      "id": "command-dev-build",
+      "status": "pass",
+      "evidence": "`pnpm dev build` exited 0: Built 9 skill script bundle(s). Emitted only expected tsdown warnings for optional @vue/compiler-sfc template preprocessor engines (velocityjs, atpl, liquor, twig, ejs, and so on) that are externalized and never invoked by parse-only paths. `git status --porcelain --untracked-files=all` was empty after build; skills/sdlc/audit-ui/scripts/audit-ui.mjs had no diff."
+    },
+    {
+      "id": "command-dev-validate",
+      "status": "pass",
+      "evidence": "`pnpm dev validate` exited 0: Validated 18 skill(s), 0 draft(s), 4 deprecated."
+    },
+    {
+      "id": "command-catalog-write",
+      "status": "pass",
+      "evidence": "`pnpm dev catalog --write` exited 0: Updated README.md and site/src/generated/skills.json with 18 skill(s). No generated file diff followed."
+    },
+    {
+      "id": "command-catalog-check",
+      "status": "pass",
+      "evidence": "`pnpm dev catalog --check` exited 0: Catalog is up to date (18 skill(s))."
+    },
+    {
+      "id": "command-check",
+      "status": "pass",
+      "evidence": "`VITEST_MAX_WORKERS=2 pnpm check` exited 0 on a quiet host with no concurrent review or probe jobs: eslint, tsc --noEmit, site typecheck, docs build (Vite client and SSR), full vitest suite 40 test files and 522 passed tests in 77.84s, eslint rule test 1 passed, build of 9 skill script bundles, validate 18 skills with 0 draft and 4 deprecated, catalog check 18 current, and generated freshness all passed. Environment caveat: Test 29 has a 3000 ms production-scan wall-clock assertion that review round 13 observed failing at 3970 ms under heavy concurrent CPU load and passing on quiet rerun; this validation was quiet and passed."
+    },
+    {
+      "id": "command-audit-skills",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` exited 0 with ok true, 16 checks, 0 failed checks, 0 not-run checks, 0 findings, repositoryFindings [], and 8 decoded eval scenarios."
+    },
+    {
+      "id": "command-isolated-bundle",
+      "status": "pass",
+      "evidence": "Copied skills/sdlc/audit-ui to a temporary directory with no node_modules. Bundle skills/sdlc/audit-ui/scripts/audit-ui.mjs is 4684055 bytes, starts with the generated banner, and its top-level imports are only node:module, node:os, node:child_process, node:stream, node:crypto, node:fs, node:path, node:url, and node:readline with no bare minimatch, typescript, @vue, or transitive imports. Dynamic import without node_modules exposed exports AuditUiParserError, auditUi, auditUiCheckIds, auditUiFindingRuleIds, auditUiUsage, entrypointMatches, matchesUiGlob, parseAuditSource, parseAuditUiArgs, and parseUiAuditConfig; compileUiGlob and matchUiGlobTokens are absent. parseAuditSource TSX probe returned parseErrors count 0, rawControls count 1, style arbitrary 1 colors 1 inline 1, typeAssertions 1, tryBlocks 1; Vue probe returned parseErrors count 0, imports 1, rawControls 1, style arbitrary 1, typeAssertions 1. matchesUiGlob matched src/App.tsx with **/*.{ts,tsx} true and src/App.vue false. Copied CLI exited 0 on a one-file fixture with no config and decoded partial/revise with files 1 and rawControls 0. Temporary copy removed; repo clean."
+    },
+    {
+      "id": "command-fixture-dry-runs",
+      "status": "pass",
+      "evidence": "All ten fixture cases across eight eval scenarios ran through the committed bundle in temporary copies under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode with source/config SHA-256 tree hashes unchanged before and after, stdout and written reports decoded with ReportSchema via Schema.fromJsonString in Effect, and temp copies plus outside secret directories removed. healthy-tsx-pass: exit 0, pass/proceed, 9 pass checks, 3 files, primitive imports 1, story coverage 100, state coverage 100, raw controls 0, findings 0, audit and report written. drift-tsx-findings: exit 0, pass/proceed, 9 pass checks, raw controls 1, type assertions 1, raw colors 2, arbitrary 1, inline styles 1, style drift 4, override props 2, class escape hatch 1, 10 findings with all nine expected rule prefixes, artifacts written. vue-sfc-scan: exit 0, pass/proceed, raw controls 1, raw colors 2, arbitrary 1, inline styles 1, style drift 4, type assertions 1 with import/export aliases and as const excluded, override props 2, boolean props 3, class escape hatch 1, unresolved UnknownProps assumption, no artifacts without --write. default-config-partial/missing: exit 0, partial/revise, config not_run with exact remediation, primitive checks not_run, inventory/tokens/guardrails pass, dependent metrics 0. default-config-partial/invalid: exit 0, partial/revise, config fail, one ui/config finding, primitive checks not_run, generic checks pass, dependent metrics 0. paths-imports-partial paths-only: exit 0, partial/revise, primitive-imports not_run with import metrics 0, primitives/stories/overrides pass; imports-only: exit 0, partial/revise, primitive-imports pass with 1 import and 1 file, primitives/stories/overrides not_run with zero metrics. explicit-config-blocked: exit 1 with --config bad-config.md --write, blocked/escalate config-content-invalid, config fail, one ui/config finding, other eight checks not_run with exact blocked scan evidence, scan metrics 0, draft audit and blocked report written and decoded. evidence-gap-partial: SETUP followed with outside secret file and escaping src/Escape.ts symlink, exit 0 partial/revise, symlinks_skipped 1, evidence fail with exact skipped symlinks=1 string, one ui/evidence-gap finding, secret absent from stdout and artifacts, report decoded. unsafe-output-blocked: SETUP followed with docs/audits symlink to outside empty directory, exit 1 blocked/escalate output-containment-failed, retained files 1 and raw controls 1, artifact paths absent, humanReview blocked-scan, nothing written inside or outside, no docs/reports directory created."
+    },
+    {
+      "id": "command-git-status",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` exited 0 with empty output after pnpm install, targeted tests, build, validate, catalog write/check, full check, self-audit, isolated bundle execution, and ten fixture dry runs, before this report file was written."
+    },
+    {
+      "id": "command-merge-tree",
+      "status": "pass",
+      "evidence": "`git merge-tree --write-tree HEAD origin/main` exited 0. origin/main is 790994adeac7064c42e43aeb270d69d84b245666 and is an ancestor of HEAD 50488c31545cd1279132b887fe686550016d862e."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Active plan Slice 5 dependency and normalization behavior: package.json declares exact devDependency minimatch 11.0.18 and runtime dependencies are only @effect/platform-node, effect, and yaml; pnpm-lock.yaml root importer and resolved minimatch 11.0.18, @isaacs/nonrecursive-glob-match 1.1.9, brace-expansion 5.1.6, and balanced-match 4.0.4 entries are present. Targeted tests pass 79 of 79 including source guard pins for pattern, brace-alternative, expanded-character, path, normalized-length, and globstar options; review round 13 independently verified normalized hard-capped matcher behavior, literal unsupported syntax, removed compileUiGlob/matchUiGlobTokens/GlobToken API, package devDependency placement, and self-contained bundle. Review-3 was test-only; git diff f469c08..HEAD for audit-ui.ts, audit-ui.mjs, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, SKILL.md, and references is empty."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Active plan Slice 5 acceptance boundary and regression matrix: targeted audit-ui tests pass 79 of 79 in 12.40s covering supported glob syntax equivalence, literal brackets and [id].tsx, all five extglob prefixes, literal ranges/nested/single/empty/unmatched/stray braces and backslash, Unicode brace alternatives, exact 1024/1025 pattern boundary and config rejection with exact ui/config finding/config check, shared 4096/4097 path guard direct and scan callers, 2048 normalized boundary, 64 alternatives and 65536 expanded-character boundaries, near-limit 64-variant 1024-character pattern without truncation, pathological *[ and brace patterns, reachable globstar 200/201 true and 202/204 false with 205 pattern-cap rejection, 1026/1043 prompt false, long-literal bounded matching, 400 dense/deep matcher scaling, 125000-member alias regression, prop wrappers, and Test 24/19 pins. Review round 13 passed all checks at confidence 92 with only R13-1 low timing advisory."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Carried-forward parser plan Slices 1 through 4 and original non-scanner behavior: review round 13 verified parse-only TypeScript and Vue SFC analysis, self-contained bundle with no bare parser or minimatch imports, exact metric families, finding rules, evidence-gap aggregation, config and containment handling, artifact writes, and docs. Validation reran targeted 79 of 79 tests, full VITEST_MAX_WORKERS=2 pnpm check with 40 test files and 522 tests, build, validate, catalog, self-audit, isolated bundle execution without node_modules, and all ten fixture dry runs with decoded reports and unchanged source/config. ADR 0027 is superseded in part by ADR 0028 as recorded and referenced by active plan/spec."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Ticket done deliverables: skills/sdlc/audit-ui/SKILL.md, references/config.md, references/checklist.md, src/skill-scripts/sdlc/audit-ui/audit-ui.ts and audit-ui.test.ts, committed skills/sdlc/audit-ui/scripts/audit-ui.mjs, evals/audit-ui/scenarios.json with eight scenarios and fixtures exist and are current. `pnpm dev validate` validated 18 skills with 0 draft and 4 deprecated; `pnpm dev catalog --check` reports 18 current; `pnpm dev build` left no bundle drift; audit-skills self-audit for audit-ui returned ok true with 16 checks and 0 findings."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "Ticket done fixture criterion: all ten fixture cases across eight scenarios in temporary copies produced valid ReportSchema reports decoded through Schema.fromJsonString, expected pass/partial/blocked outcomes and blocked reasons, expected evidence and findings, secret redaction in evidence-gap, no writes outside containment in unsafe-output-blocked, and unchanged target source and config hashes. Only contained audit and report artifacts were written when --write applied."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "Ticket done repository criterion: `VITEST_MAX_WORKERS=2 pnpm check` exited 0 with lint, typecheck, site typecheck, docs build, 40 test files and 522 tests, eslint rule test, build of 9 bundles, validate 18 skills, catalog 18 current, and generated freshness. `pnpm dev catalog --write` produced no diff and `--check` is current. `git status --porcelain --untracked-files=all` was clean before report write."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Ticket #72 Manual QA checklist has three checked steps with concrete evidence and no unresolved human ask. (1) TSX fixture: healthy-tsx and drift-tsx dry runs confirmed primitive imports 1, story/state coverage 100/100, zero raw controls and findings on healthy, raw controls 1, type assertions 1, style drift 4 (raw colors 2, arbitrary 1, inline 1), override props 2, boolean props 2, class escape hatch 1, and 10 findings with expected rule prefixes on drift. (2) Vue SFC fixture: vue-sfc dry run confirmed the same metric families with raw controls 1, raw colors 2, arbitrary 1, inline styles 1, style drift 4, type assertions 1 with import/export aliases and as const excluded, override props 2, boolean props 3, class escape hatch 1, and unresolved UnknownProps assumption without false positives on script imports or template tags. (3) Fresh session: fresh-context subagent session ses_d2c2501f7ffeR2U7m6mr0EG52O read skills/sdlc/audit-ui/SKILL.md and ran the bundled script on temp copies; healthy-tsx --write exited 0 pass/proceed with only docs/audits and docs/reports artifacts and unchanged source/config hashes; explicit-config-blocked --config bad-config.md --write exited 1 blocked config-content-invalid with config fail, other checks not_run blocked scan evidence, and only draft audit plus blocked report; missing root exited 1 blocked root-missing-or-unreadable with all checks not_run and no files written. Worktree stayed clean at HEAD 50488c3 and temp directories were cleaned."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V-1",
+      "severity": "low",
+      "summary": "Test 29 production 400-file deep-path scan uses a 3000 ms wall-clock assertion that can time out under heavy concurrent host CPU load or cold filtered startup, matching accepted review advisory R13-1.",
+      "evidence": "Quiet validation passed targeted 79 of 79 in 12.40s and VITEST_MAX_WORKERS=2 pnpm check with 522 tests; review round 13 recorded a first loaded full check failing Test 29 at 3970 ms and quiet rerun passing, with quiet production scans at 1742 to 1948 ms. Human timing policy chose 3000 ms with production path resolution unchanged and the spec stop point reruns quietly when the bound fails. If shared-host or CI flakiness appears, route a spec revision to widen the bound or move the wall-clock pin as R13-1 describes.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:4935-4940; docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md:227"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Validation ran on macOS with Node v26.5.0 and pnpm 11.9.0 on 2027-01-01 EST (2027-01-02 UTC). Timing-sensitive targeted and full checks ran on a quiet host without concurrent CPU-heavy review or probe processes.",
+      "impact": "medium",
+      "validation": "Environment caveat recorded with review round 13 concurrent-load timing behavior and low advisory V-1."
+    },
+    {
+      "text": "Ticket #72 Manual QA items are reproducible command-based checks completed by fixture dry runs and a fresh-context subagent session; no subjective human confirmation remains outstanding.",
+      "impact": "low",
+      "validation": "Evidence recorded in the report manual-qa check and ticket Manual QA checklist."
+    },
+    {
+      "text": "Real-repository calibration on PokeDojo and Basement remains an explicit plan non-goal and ticket follow-up, not part of ticket #72 validation scope.",
+      "impact": "medium",
+      "validation": "Run baseline audit-ui scans after release under the ticket #72 follow-up item."
+    },
+    {
+      "text": "Review-3 changed only audit-ui.test.ts plus spec metadata and reports; production audit-ui.ts, generated bundle, package.json, pnpm-lock.yaml, references, and SKILL.md are unchanged from code head f469c08.",
+      "impact": "low",
+      "validation": "git diff f469c08..HEAD for production files is empty; targeted and full checks pass against unchanged production source."
+    },
+    {
+      "text": "No documented calibration exists for this verify-change skill version, model, and harness, so uncertainty stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: clean checkout 50488c31545cd1279132b887fe686550016d862e on feat/72-audit-ui matching stage worktree and branch; reviewed head 86b0a17 differs only by round 13 report commit; latest review report pass/proceed confidence 92 with 0 missing audits. Active glob plan checker pass confidence 90 and review-3 spec checker pass confidence 91. Ran pnpm install exit 0, targeted audit-ui tests 79 of 79 in 12.40s, pnpm dev build exit 0 with expected optional Vue preprocessor warnings and no tree change, pnpm dev validate 18 skills 0 draft 4 deprecated, catalog write and check current 18 skills, VITEST_MAX_WORKERS=2 pnpm check exit 0 with 40 test files and 522 tests plus lint/typecheck/site/docs/rules/build/validate/catalog/generated, audit-skills self-audit ok true 16 checks 0 findings, isolated copied bundle 4684055 bytes with only node: imports and no node_modules running exports and CLI, all ten fixture cases across eight scenarios in temporary copies with ReportSchema decoding, unchanged source/config hashes, expected outcomes and blocked reasons, secret redaction, and cleanup, git status clean, and merge-tree exit 0. All six acceptance criteria pass. Manual QA checklist has three completed evidence-backed steps including fresh-context session ses_d2c2501f7ffeR2U7m6mr0EG52O. Missing audits: 0. Residual risks: R13-1/V-1 Test 29 wall-clock bound sensitivity under heavy concurrent host load or cold standalone startup; real-repository calibration on PokeDojo and Basement unrun and tracked as follow-up; exhaustive parser/template/glob fuzzing beyond tests and review probes unrun; OS permission-denial behavior on Linux and Windows/case-insensitive path behavior unverified; fresh-session report JSON omits top-level blockedReason by ReportSchema contract while stdout and checks carry blocked outcome. What would raise confidence: repeated quiet CI runs of VITEST_MAX_WORKERS=2 pnpm check, a spec revision widening or relocating the Test 29 timing pin if shared-host flakiness appears, and post-release calibration scans. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 12,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 6,
+    "verify.criteria_verified": 6,
+    "verify.manual_qa_required": 3,
+    "verify.confidence": 93,
+    "verify.audits_missing": 0
+  }
+}
