@@ -41,6 +41,10 @@ Use the status JSON `stage`, `gates`, `blocked`, `followUp`, and `nextSkill`/`ne
 
 The `nextSkill` and `nextReason` fields already apply this table. Confirm the route against the gate lines, waiver lines, and blocked state before reporting it.
 
+## Fresh-session handoff
+
+When reporting a route, include a compact next-session block: ticket, next skill, stage, artifact and report paths available from status, one-line state, and first action. Tell the user to run the next skill in a fresh session after a handoff or gate. Do not paste artifact bodies or transcripts.
+
 ## Stops and read-only behavior
 
 Stop for the human on blocked, overdue, malformed, missing-record, or ambiguous cases. An overdue follow-up (`followUp.state` is `overdue`) is a human stop even when the next skill is otherwise clear. A malformed or unreadable state block, tracker error, or missing ticket is a stop with the exact CLI error and remediation.

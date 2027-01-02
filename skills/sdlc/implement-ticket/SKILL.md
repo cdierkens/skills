@@ -7,6 +7,13 @@ description: Implement an approved spec mechanically with TDD. Write failing tes
 
 Apply one approved code-change spec in the current repository with as little thinking as possible. Own code, tests, and local commits. If the spec is missing a decision or conflicts with code, stop and route it back instead of designing in implementation.
 
+## Context budget
+
+- Start this stage in a fresh session from the compact handoff, not the prior transcript. If this session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into another stage or review cycle in this session.
+- Read only the ticket, artifact and report paths, and cited files or line ranges this stage needs. Do not crawl the repo, walk full directories, or load generated, vendor, or dependency trees.
+- Fresh-context subagents receive a compact context packet under about 25k tokens: exact paths with sections or line ranges, changed files and diff hunks, and prior findings. No chat history, producer defense, or pasted report bodies. Subagents never spawn subagents.
+- End every handoff with a `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop so the next stage starts fresh.
+
 ## Human decision overview
 
 For a spec conflict or missing product decision, **What it does** is what implementation was about to change and the blocked slice, and **Check** is the conflicting spec and code evidence.

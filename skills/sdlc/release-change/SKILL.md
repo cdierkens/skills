@@ -7,6 +7,13 @@ description: Release a validated change using the repo release contract. Run the
 
 Perform the repo-specific outward-facing release action for one validated ticket. Own release readiness, the human release approval, and the release action. Leave fixes to `implement-ticket`, review to `review-change`, validation to `verify-change`, and production follow-up to `production-follow-up`.
 
+## Context budget
+
+- Start this stage in a fresh session from the compact handoff, not the prior transcript. If this session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into another stage or review cycle in this session.
+- Read only the ticket, artifact and report paths, and cited files or line ranges this stage needs. Do not crawl the repo, walk full directories, or load generated, vendor, or dependency trees.
+- Fresh-context subagents receive a compact context packet under about 25k tokens: exact paths with sections or line ranges, changed files and diff hunks, and prior findings. No chat history, producer defense, or pasted report bodies. Subagents never spawn subagents.
+- End every handoff with a `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop so the next stage starts fresh.
+
 ## Human decision overview
 
 For release approval, **What it does** is the exact merge, deploy, publish, flag, environment, and rollback effects, and **Check** is the release-readiness coverage.
@@ -88,7 +95,7 @@ Run a fresh `challenge-artifact` run with the `release` checklist. The checker i
 - Follow-up window
 - Exact commands and side effects in the release contract
 
-On `revise`, fix mechanical release gaps and recheck up to 3 rounds; on the third failed round escalate. On `blocked` or low confidence below the repo threshold (default 80) or missing audits, escalate to the human.
+On `revise`, stop with a compact fix handoff naming the finding ids, affected release details, and target checks. Apply the fix and recheck in fresh sessions from that handoff up to 3 rounds; on the third failed round escalate. On `blocked` or low confidence below the repo threshold (default 80) or missing audits, escalate to the human.
 
 ## Stop for release approval
 

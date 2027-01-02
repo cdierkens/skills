@@ -7,6 +7,13 @@ description: Rank evidence-backed candidates for the next unit of work with comp
 
 Turn a goal or open-ended question into a ranked discovery in `docs/discoveries/YYYY-MM-DD-<slug>.md`, then create backlog tickets only after a human selects candidates. Use this stage when you do not know what to work on. If the work is already known, write a ticket directly and skip discovery.
 
+## Context budget
+
+- Start this stage in a fresh session from the compact handoff, not the prior transcript. If this session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into another stage or review cycle in this session.
+- Read only the ticket, artifact and report paths, and cited files or line ranges this stage needs. Do not crawl the repo, walk full directories, or load generated, vendor, or dependency trees.
+- Fresh-context subagents receive a compact context packet under about 25k tokens: exact paths with sections or line ranges, changed files and diff hunks, and prior findings. No chat history, producer defense, or pasted report bodies. Subagents never spawn subagents.
+- End every handoff with a `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop so the next stage starts fresh.
+
 ## Human decision overview
 
 For the selection gate, **What it does** is the top candidate's outcome and evidence, and **Check** is the discovery challenge coverage.
@@ -97,7 +104,7 @@ Pending human selection.
 
 ## Check and present the decision
 
-Run `challenge-artifact` with the `discovery` checklist in a fresh context. The checker returns a verdict and confidence. On `revise`, fix the discovery and request a fresh check; rounds are capped at 3 consecutive `revise` rounds, and the third failed round returns `outcome: "fail"` with `recommendation: "escalate"` and reason `"challenge-round-cap"`. On `blocked`, low confidence below the repo threshold (default 80), or missing audits, stop and escalate to the human with a decision overview so you can plan how to improve confidence through more evidence or pattern matching. Only on `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits, present the selection decision overview. The human can select one ranked candidate, select another, ask for tickets for all candidates, revise the discovery, or park it.
+Run `challenge-artifact` with the `discovery` checklist in a fresh context from the compact context packet. The checker returns a verdict and confidence. On `revise`, stop with a compact fix handoff naming the finding ids, affected discovery sections, and target checks. Apply the fix and recheck in fresh sessions from that handoff; do not loop inside the producing session. Rounds are capped at 3 consecutive `revise` rounds, and the third failed round returns `outcome: "fail"` with `recommendation: "escalate"` and reason `"challenge-round-cap"`. On `blocked`, low confidence below the repo threshold (default 80), or missing audits, stop and escalate to the human with a decision overview so you can plan how to improve confidence through more evidence or pattern matching. Only on `pass` with recommendation `proceed`, confidence at or above the repo threshold (default 80), and no missing audits, present the selection decision overview. The human can select one ranked candidate, select another, ask for tickets for all candidates, revise the discovery, or park it.
 
 ## Capture tickets
 

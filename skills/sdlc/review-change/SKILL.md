@@ -7,6 +7,14 @@ description: Run four default fresh-context review lenses against a change and h
 
 Review a diff, branch, or pull request against its ticket, plan, and spec. Run the default review lenses in fresh contexts, then have a judge adjudicate their findings into one review record with a verdict and confidence. Do not edit code, create branches, push, post PR comments, approve, or merge. Ticket record updates and local commits containing only the review report required below are allowed and required.
 
+## Context budget
+
+- Run each cycle in a fresh context from a compact context packet, never the producer session transcript or defense.
+- The packet carries only the ticket and acceptance-criteria excerpt, artifact paths and sections, changed files and diff hunks, prior report findings, and the exact repo files or line ranges needed for the checks. Keep it under about 25k tokens (roughly 100 KB) and use the harness temp directory when it needs a file.
+- Never include chat history, full repo listings, generated, vendor, or dependency trees, or pasted report bodies. Read only what the packet lists. Do not run broad repo searches, walk directories, or spawn subagents.
+- If a check needs evidence outside the packet, record `not_run` or missing evidence with the exact path and line range needed instead of exploring.
+- End with a compact `Next session` handoff block and stop.
+
 ## Human decision overview
 
 For a review escalation, **What it does** is the review verdict, accepted findings, and fix direction, and **Check** is the lenses run, judge rejections, and confidence coverage.
@@ -53,7 +61,7 @@ Read the ticket, plan, approved spec, repository `AGENTS.md`, full files around 
 
 ## Review lenses
 
-Each lens runs in a fresh context without the implementer's defense. Give each lens the diff, ticket, plan, spec, checker reports, and repo access. Each lens returns findings with location, concrete trigger, consequence, fix direction, evidence, and confidence. A lens returns only supported defects, never style preferences or hypotheticals.
+Build one compact context packet for the review cycle: the diff hunks, ticket and acceptance-criteria excerpt, plan and spec excerpts, checker report paths, prior findings, and the exact files or line ranges each lens needs. Give every lens the same packet, never the implementer transcript or a full repo listing. Each lens runs in a fresh context without the implementer's defense. Each lens returns findings with location, concrete trigger, consequence, fix direction, evidence, and confidence. A lens returns only supported defects, never style preferences or hypotheticals.
 
 Run these four lenses by default:
 
@@ -62,11 +70,11 @@ Run these four lenses by default:
 3. **Tests and edge cases.** Check meaningful assertions, failure paths, boundary cases, tests that would catch a regression, and tests that pass for the wrong reason.
 4. **Security and data safety.** Check input handling, permissions, secrets, unsafe side effects, data integrity, migrations, and concurrency.
 
-Add a risk-specific lens when the change touches a special surface such as payments, auth, public APIs, or cross-repo contracts. Record which lenses ran.
+Add a risk-specific lens when the change touches a special surface such as payments, auth, public APIs, or cross-repo contracts. Record which lenses ran. On a review rerun after a fix, run only the lenses whose findings were fixed or whose surface changed, plus the judge, and record every skipped lens and reason in `lenses-run`. The initial review runs every applicable default lens.
 
 ## Judge the findings
 
-A judge, separate from the lens authors, receives the diff, plan, spec, and every lens report. It:
+A judge, separate from the lens authors, receives the context packet, diff, plan and spec excerpts, and every lens report path. It does not receive the producer transcript and does not crawl the repo beyond the packet. It:
 
 1. Merges duplicates and rejects weak or unsupported findings, recording a one-line reason for each rejection.
 2. Scores each surviving finding on **confidence that it is real** and **impact if true**.
@@ -90,7 +98,7 @@ pnpm dev sdlc record --ticket <n> --stage review --review-report docs/reports/re
 On a non-pass report (revise, partial, fail, blocked, or findings): commit the review report as an evidence-only local commit like a passing report, do not call `record --stage review --review-report` because record rejects non-pass evidence, update the readable ticket gate record with the report link, and hand revise findings to `write-spec` which records the backward transition `pnpm dev sdlc record --ticket <n> --stage spec --reason "<review finding route>"`; for blocked or low confidence stop with the human decision overview and record `pnpm dev sdlc record --ticket <n> --blocked "<reason>"` without changing stage or evidence.
 
 - `pass` with adequate confidence (at or above the repo threshold, default 80) hands off to `verify-change`.
-- `revise` with accepted findings routes to `write-spec` with the finding ids. The spec updates the change plan and test cases, then `implement-ticket` applies the fix and a fresh multi-lens review runs. A finding that changes behavior or scope routes to `write-plan` and the human instead.
+- `revise` with accepted findings routes to `write-spec` with the finding ids. The spec updates the change plan and test cases, then `implement-ticket` applies the fix and a fresh multi-lens review runs in new sessions from compact handoffs. The fix and rerun cycles do not continue in this session. A finding that changes behavior or scope routes to `write-plan` and the human instead.
 - `blocked`, low confidence, missing audits, or the fix cap escalate to the human.
 - Fix-and-check rounds are capped at 3. On the third failed round, write `outcome: "fail"`, `recommendation: "escalate"`, `humanReview.required: true`, and reason `"fix-loop-cap"`.
 
@@ -136,7 +144,7 @@ Report the review report path and round, verdict, confidence, reviewed full comm
 
 - The human decision overview passed the stop test, including the read-depth line.
 - The stage record was updated through `pnpm dev sdlc record` (or `--blocked` on escalation) with stage, review record overview, verdict, confidence, heads, and report link.
-- Every default lens plus any risk-specific lens ran in fresh context.
+- Every required lens plus any risk-specific lens ran in fresh context from the compact context packet, and any skipped lens has a recorded reason.
 - The judge deduped findings, recorded rejected findings with reasons, assigned final severity from confidence and impact, and returned one verdict and confidence.
 - The review report exists at its next round path and follows the report contract; any local commit contains only that report file.
 - No code, git state, or unrelated tracker state changed.

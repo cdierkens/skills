@@ -1,7 +1,7 @@
 # Personal SDLC
 
 Status: accepted
-Last updated: 2026-12-31
+Last updated: 2027-01-02
 
 This is the map for Chris's software development lifecycle. It moves one ticket from discovery to production follow-up through small stages, with periodic architecture audits beside the stage chain. Each stage owns one artifact or state change, adversarial checks sit at the plan, spec, diff, release, and architecture audit gates, and human stops sit only where product judgment, authority, manual QA, or risk acceptance is required.
 
@@ -151,6 +151,19 @@ Release covers the outward-facing action the repo requires: merge, deploy or pub
 `audit-ui` is a recurring static UI health snapshot beside the stage chain. It scans one repository for primitive reuse, story and state coverage, token and style drift, component override and escape-hatch surface, and configurable guardrail counts, then writes `docs/audits/YYYY-MM-DD-ui-<slug>.md` and a `docs/reports/audit-ui-YYYY-MM-DD-ui-<slug>.report.json` report. Optional `docs/agents/ui-audit.md` YAML frontmatter declares sources, primitive paths and imports, stories, ignores, states, and guardrails. A missing or invalid default config runs generic checks with primitive-dependent checks `not_run`; an invalid explicit config, unreadable root, or unsafe output blocks. It does not run target commands, rank improvements, create tickets, or run a fresh challenge gate. Static heuristics have documented limits; rendered verification stays in separate checks.
 
 ## Across every stage
+
+### Context packets and fresh sessions
+
+Token cost is context size multiplied by steps. Keep both small so extra review rounds stay cheap.
+
+- Each stage and each review, challenge, or fix cycle runs in a fresh session. At a gate or handoff, write a compact `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop. If a session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into the next stage or round in the same session, and do not paste the prior transcript into the new one.
+- Fresh context means independent of the producer, not a full repository reload. Every fresh-context subagent receives a compact context packet: the ticket and acceptance-criteria excerpt, artifact paths with section names, changed files and diff hunks, prior findings, and the exact repo files or line ranges each check needs. Keep the packet under about 25k tokens (roughly 100 KB) and store it in the harness temp directory when it needs a file.
+- Never put chat history, producer defense, full repo listings, generated, vendor, or dependency trees, or pasted report bodies in a packet. Reference files by path and line range instead.
+- Subagents read only the packet paths and ranges and return findings only. They do not run broad repo searches, walk directories, load unrelated files, or spawn subagents. If a check needs evidence outside the packet, return missing evidence or `not_run` with the exact path and range needed; the caller can expand only that slice.
+- Share one packet across the lenses of a review cycle. After a fix, start a fresh cycle with a new packet that covers only the changed files and prior findings. Rerun only the lenses whose findings were fixed or whose surface changed, plus the judge, and record skipped lenses and reasons.
+- Keep reports and artifacts compact. Link paths instead of pasting report bodies into chat, prompts, or handoffs.
+
+See [ADR 0029](adr/0029-context-packets-and-fresh-sessions.md).
 
 ### Decision overviews
 

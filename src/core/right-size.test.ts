@@ -70,7 +70,7 @@ describe("personal SDLC map", () => {
       "Planning round questions stay compact",
       "End with the exact question and reply choices",
       "pasted artifact bodies",
-      "Last updated: 2026-12-31",
+      "Last updated: 2027-01-02",
     ]) {
       expect(sdlc).toContain(text);
     }
@@ -308,7 +308,7 @@ describe("personal SDLC map", () => {
     );
 
     const sdlc = read("docs/SDLC.md");
-    expect(sdlc).toContain("Last updated: 2026-12-31");
+    expect(sdlc).toContain("Last updated: 2027-01-02");
     expect(sdlc).toContain(
       "2. Select task-surface planning lenses for UI, API, and data surfaces. Inspect the existing repository inventory, cite reused pieces with paths, map missing shared primitives, contracts, schemas, or stores to early slices, and record `None` with a reason when no lens applies. Record any conflicting existing patterns and ask the human when the conflict is a real architecture or behavior tradeoff.",
     );
@@ -408,7 +408,7 @@ describe("personal SDLC map", () => {
       sentenceA,
       sentenceB,
       sentenceC,
-      "Last updated: 2026-12-31",
+      "Last updated: 2027-01-02",
       "An implementation or doc request authorizes creating or switching to a short-lived branch when on the default branch",
       "making local commits at coherent checkpoints through plan, spec, implementation, and review fixes",
       "Never edit the default branch directly.",

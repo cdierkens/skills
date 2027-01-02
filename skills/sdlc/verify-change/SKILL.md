@@ -7,6 +7,13 @@ description: Validate the built result against the plan acceptance criteria thro
 
 Observe the built result against the plan's acceptance criteria and verification commands. Own validation evidence and manual QA tracking. Leave fixes to `implement-ticket`, diff review to `review-change`, and release to `release-change`.
 
+## Context budget
+
+- Start this stage in a fresh session from the compact handoff, not the prior transcript. If this session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into another stage or review cycle in this session.
+- Read only the ticket, artifact and report paths, and cited files or line ranges this stage needs. Do not crawl the repo, walk full directories, or load generated, vendor, or dependency trees.
+- Fresh-context subagents receive a compact context packet under about 25k tokens: exact paths with sections or line ranges, changed files and diff hunks, and prior findings. No chat history, producer defense, or pasted report bodies. Subagents never spawn subagents.
+- End every handoff with a `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop so the next stage starts fresh.
+
 ## Human decision overview
 
 For manual QA or a validation gap, **What it does** is the validation evidence, failed or unrun criteria, and manual QA steps, and **Check** is the commands and criteria coverage.

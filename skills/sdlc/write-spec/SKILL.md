@@ -7,6 +7,13 @@ description: Turn an approved plan into a mechanical code-change spec with concr
 
 Turn an approved plan in `docs/plans/YYYY-MM-DD-<slug>.md` into a code-change spec in `docs/specs/YYYY-MM-DD-<slug>.md`. Own the mechanical translation from behavior and systems decisions into exact code changes, tests, and verification steps. Make no product, scope, or behavior decisions. Leave planning to `write-plan`, code to `implement-ticket`, and review to `review-change`.
 
+## Context budget
+
+- Start this stage in a fresh session from the compact handoff, not the prior transcript. If this session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into another stage or review cycle in this session.
+- Read only the ticket, artifact and report paths, and cited files or line ranges this stage needs. Do not crawl the repo, walk full directories, or load generated, vendor, or dependency trees.
+- Fresh-context subagents receive a compact context packet under about 25k tokens: exact paths with sections or line ranges, changed files and diff hunks, and prior findings. No chat history, producer defense, or pasted report bodies. Subagents never spawn subagents.
+- End every handoff with a `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop so the next stage starts fresh.
+
 ## Human decision overview
 
 For spec approval, **What it does** is the exact code touchpoints, tests, and verification commands, and **Check** is the spec challenge coverage.
@@ -108,9 +115,7 @@ Keep implementation detail concrete enough that `implement-ticket` makes no desi
 
 ## Review-fix revisions
 
-When `review-change` routes accepted findings back to this skill, work in review-fix mode:
-
-1. Read the review report, accepted finding ids, original spec, approved plan, and code. If any finding changes behavior or scope, do not edit the spec; route it to `write-plan` and the human.
+When `review-change` routes accepted findings back to this skill, work in review-fix mode from a fresh session with a compact context packet: the review report path, accepted finding ids, original spec, approved plan, and only the affected code and test slices. Do not carry the implementation or review transcript. If any finding changes behavior or scope, do not edit the spec; route it to `write-plan` and the human.
 2. Create a new dated revision file `docs/specs/YYYY-MM-DD-<slug>-review-<round>.md` with frontmatter `Supersedes` pointing at the original spec, updated test cases, code touchpoints, and verification commands, and `status: active` only after it passes the spec challenge.
 3. Never rewrite the original active spec body. After the revision passes its check, update only the original spec's frontmatter status to `superseded`, link the revision from the ticket, and hand it to `implement-ticket`. No new human approval is required when the findings stay within the approved plan behavior and scope; escalate on behavior, scope, or low confidence.
 
@@ -118,7 +123,7 @@ When `review-change` routes accepted findings back to this skill, work in review
 
 Run a fresh `challenge-artifact` run with the `spec` checklist against the spec. The checker returns a verdict and confidence with evidence tested, risks, missing audits, and what would raise confidence.
 
-- On `revise`, fix mechanical findings and recheck. The fix-and-check cap is 3 rounds; on the third failed round, escalate to the human.
+- On `revise`, stop with a compact fix handoff naming the finding ids, affected files, and target checks. Apply the fix and recheck in fresh sessions from that handoff; do not loop inside the producing session. The fix-and-check cap is 3 rounds; on the third failed round, escalate to the human.
 - On `blocked`, missing gate prerequisites, or confidence below the repo threshold (default 80) or missing audits, stop and escalate to the human with a decision overview.
 - On `pass` with adequate confidence, stop for spec approval. Present a human decision overview using the Human decision overview section.
 

@@ -7,6 +7,13 @@ description: Plan behavior and systems for one ticket through design-tree grilli
 
 Turn one ticket into an approved behavior and systems plan in `docs/plans/YYYY-MM-DD-<slug>.md`. Own the thinking: problem, scope, decisions, behavior and failure paths, and vertical slices. Leave code-change specs to `write-spec` and code to other stages.
 
+## Context budget
+
+- Start this stage in a fresh session from the compact handoff, not the prior transcript. If this session already contains a prior stage or round, stop with a fresh handoff instead of continuing. Do not continue into another stage or review cycle in this session.
+- Read only the ticket, artifact and report paths, and cited files or line ranges this stage needs. Do not crawl the repo, walk full directories, or load generated, vendor, or dependency trees.
+- Fresh-context subagents receive a compact context packet under about 25k tokens: exact paths with sections or line ranges, changed files and diff hunks, and prior findings. No chat history, producer defense, or pasted report bodies. Subagents never spawn subagents.
+- End every handoff with a `Next session` block (ticket, next skill, artifact and report paths, one-line state, first action) and stop so the next stage starts fresh.
+
 ## Human decision overview
 
 For plan approval, **What it does** is the plan's behavior, slices, and tradeoffs, and **Check** is the plan challenge coverage.
@@ -165,7 +172,7 @@ Keep slices vertical and independently verifiable, usually 1 to 8. Set `status: 
 
 Run a fresh `challenge-artifact` run with the `plan` checklist against the plan. The checker returns a verdict and confidence with tested evidence, risks, missing audits, and what would raise confidence.
 
-- If the checker returns `revise`, fix the plan and request a fresh check. Fix-and-check rounds are capped at 3; on the third failed round, escalate to the human.
+- If the checker returns `revise`, stop with a compact fix handoff naming the finding ids, affected plan sections, and target checks. Apply the fix and recheck in fresh sessions from that handoff; do not loop inside the producing session. Fix-and-check rounds are capped at 3; on the third failed round, escalate to the human.
 - If the checker returns `blocked`, or confidence is below the repo threshold (default 80) or audits are missing, stop and escalate to the human with a decision overview so they can plan how to improve confidence through audits, pattern matching, or more evidence.
 - If the checker returns `pass` with adequate confidence, stop for plan approval. Present a human decision overview using the Human decision overview section; nothing else changes until you answer.
 

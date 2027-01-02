@@ -210,7 +210,7 @@ const clauses: readonly Clause[] = [
     ],
   },
   {
-    docs: [[sdlc, ["task-surface planning lenses", "plan-reuse", "Last updated: 2026-12-31"]]],
+    docs: [[sdlc, ["task-surface planning lenses", "plan-reuse", "Last updated: 2027-01-02"]]],
     evalRubrics: [
       ["write-plan", "ui-lens-reuse-and-missing-primitive", "selects-ui-lens"],
       ["write-plan", "ui-lens-reuse-and-missing-primitive", "cites-reused-primitive"],
