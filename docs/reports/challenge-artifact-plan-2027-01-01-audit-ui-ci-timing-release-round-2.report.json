@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-audit-ui-ci-timing-release.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 fc524c6bac5baea7ba245c7160669c4cec721e1c583683839c6222e9c2d5489a at worktree HEAD 67d10862fd715672e5e22d26b06f45c25963d5ad on branch fix/75-audit-ui-ci-timing. Read ticket #75 via gh issue view 75 as untrusted data, docs/reports/release-change-ticket-72.report.json, and docs/agents/release.md. Plan lines 10-36 match ticket #75 problem, intended outcome, done criteria, constraints, manual QA, and follow-up: successor ticket carries #72 approved behavior through normal SDLC stages, countColorLiterals Node 24 slow path is fixed with a regression test, timing tests move to CPU-time calibrated resource-safe fixtures, bundle and checks and self-audit and fixture dry runs stay current, and a new PR referencing only #75 merges, deploys, and reads back without gate bypass or #72 hidden record edits. Ticket #75 labels bug and stage:plan match plan stage context; none of the ticket outcome or constraints is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 89-112 record a grounded three-part approach: rewrite countColorLiterals (audit-ui.ts:1262) with UTF-16 code-unit and indexOf scanning; replace wall-clock Date.now assertions in audit-ui.test.ts with per-thread CPU time via process.threadCpuUsage and resource-safe fixtures; carry #72 through a successor ticket because release records cannot move backward (docs/SDLC.md:234). Verified process.threadCpuUsage is declared in @types/node process.d.ts as since v23.9.0 and is a function on local Node v26.5.0 and v24.8.0; CI logs show Node v24.24.0 running setup-node@v7 node-version 24 and failing the cited suites. Tradeoffs, rejected alternatives, and constraints are explicit and consistent with ticket #75, the #72 timing-policy decision in docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md:19, and docs/agents/release.md."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material citations resolve. audit-ui.ts countColorLiterals:1262, isHexDigit:1414, isWordChar:1442 with only countColorLiterals uses, countArbitraryTokens:1244, stripComments:1840 with use at 772, callers :2141/:2874/:2886/:2909/:2921. audit-ui.test.ts line 1566 scans large inputs with 80,000 as lines, 200,000 imports, 40,000 escaped quotes, 8,000 prop members; :4005 R9-6 with 160,000 repeats TSX and Vue; :4699 125,000 prop members; :4735 400 files at 200-segment depth, 400-call dense loop, 200/201/202/204 globstar boundaries, :4940 3000 ms assertion. Plan lines 72 and 132 now list 33 expect(Date.now()) assertions starting at 1543 and explicitly identify 1541 as the matching start read; grep confirms 33 assertions at exactly the listed lines. package.json engines.node >=24.11.1, .github/workflows/ci.yml setup-node@v7 node-version 24, CI log cache path /opt/hostedtoolcache/node/24.24.0/x64 and node v24.24.0, vitest.config.ts testTimeout 60000 and no worker limits, prior plans/specs/ADRs statuses (2026-12-31-audit-ui active, glob plan active, simplification and parser plans superseded, review-3 spec active, ADR 0026 accepted, 0027 superseded in part, 0028 accepted), release report fail/escalate confidence 25 finding R-1, review round 13 pass/proceed 92 R13-1, validation pass/proceed 93 V-1, ticket #72 stage release blocked with #74 OPEN MERGEABLE BLOCKED at bb3f9d5, feat/72-audit-ui at 67d1086 two commits ahead, ticket #75 stage plan with branch fix/75-audit-ui-ci-timing, release contract commands and seven-page readback, and CI attempt 2 failures at :1583 2549<1200, :4026 295800<1000, :4940 4398<3000 all verified. Plan line 14 quotes 165865 ms where the release report text shows 165864 and ticket #75 shows 165865, an immaterial one-millisecond difference that matches the ticket and changes no claim, scope, or decision."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 114-122 record the ticket #75 human decision 2027-01-01 to fix for real without bypassing gates, force merge, hidden stage-record edits, no-ticket, or backward movement from #72 release; the carried-forward #72 human timing-policy decision to keep production path resolution unchanged and keep an end-to-end production scan assertion; and routine agent decisions for the countColorLiterals code-unit rewrite, process.threadCpuUsage CPU budgets, fixture splitting and reduction, successor branch lineage from 67d1086, and no new glossary or ADR or skill-reference doc. No decision contradicts a settled answer or accepted ADR 0026-0028, and routine choices are recorded rather than hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Ticket #75 body records human decision 2027-01-01 'Yes fix it' with the gate-bypass and history constraints and follow-up disposition of #72. Ticket #75 hidden state is stage plan, branch fix/75-audit-ui-ci-timing, worktree .worktrees/fix/75-audit-ui-ci-timing. Plan lines 18, 28, 116-117, and 171-172 keep PR #74 closure, release, deploy, and #72 worktree disposition behind later human gates and use the successor route because docs/SDLC.md:234 says release and follow-up records never move backward. Test fixture sizing and CPU-time helper design are routine test-design choices within the human-approved direction and are bounded by stop/rollback clauses; no open branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Plan lines 59-87 describe unchanged scanner behavior and exact countColorLiterals semantics matching audit-ui.ts:1262-1306: hex runs of 3/4/6/8 with end or non-word ASCII boundary and index advance; case-insensitive rgb/rgba/hsl/hsla at index 0 or after non-word char with advance past closing paren; unclosed prefix sets persistent flag blocking later functions while later hex still counts; code-unit rewrite preserves output. Failure and recovery paths cover supported Node 24 slow path, CPU budget failure with measured time and no blind bound raise, threadCpuUsage unavailable or inaccurate stopping instead of wall-clock fallback, SDLC PR gate multi-ticket or stale-head handling, repeated CI failure stop, and partial release recovery. Slice 1 adds exact edge fixtures and the tier-up regression; Slice 2 preserves exact metric and glob boundary assertions."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Plan lines 144-178 define three vertical slices each with value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, depends on, and rollback or stop. Slice 1 delivers the production slow-path fix, regression coverage, and regenerated bundle; Slice 2 delivers the CPU-time timing harness and resource-safe fixtures; Slice 3 carries the work through successor spec, implementation, review, validation, release approval, PR, merge, deploy, readback, completion, cleanup, and follow-up. Ordering Slice 2 after Slice 1 is valid because the production fix removes the Node 24 slow path before CPU budget calibration, and Slice 3 depends on both."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Round 1 finding F1 is fixed across plan lines 33, 93, 102, 131-132, 151-153, and 183-184: the plan names package.json engines >=24.11.1 and the CI-resolved Node 24.24.0 confirmed in run 53226850341 logs, requires the old-code regression failure and fixed timings on supported Node 24.24.0 or matching local install, keeps local v24.8.0 as diagnostic only, and requires targeted vitest on supported Node 24.24.0 and Node 26, repeated runs under concurrent CPU load, VITEST_MAX_WORKERS=2 pnpm check on supported Node 24, pnpm dev build, bundle drift check, self-audit, and ten fixture dry runs. Commands match package.json scripts, skills/meta/audit-skills/scripts/audit-skills.mjs exists, bundle path exists, and release commands match docs/agents/release.md. Round 1 finding F2 is fixed in lines 72 and 132 and verified against the 33 assertion lines in audit-ui.test.ts."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Plan lines 97-103 and 180-188 state risks and bounds: CPU time excludes blocking I/O or scheduling waits, bounded by mostly CPU tests, 60-second Vitest timeout, correctness assertions, and production deep-path scan on a small file set; CPU model and JIT variance bounded by macOS Node 24.24.0 and Node 26 plus Linux CI calibration with recorded headroom and stop rule; Node 24 V8 trigger drift bounded by repeated-call regression verified against old source on supported Node 24.24.0 and CI Node 24 run; deep-path file reduction bounded by retained 400-call dense matcher loop, globstar boundaries, and production NodeServices scan with stop if review or validation finds a gap; immutable #72 lineage and open #72, PR #74, and old worktree disposition tracked for human follow-up. Every slice has rollback or stop and the stop points list covers plan through follow-up."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan lines 122, 153-154, 164-165, and 175-176 require the regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs and successor spec, plan/spec reports, implementation, review, validation, release-readiness, release, and follow-up artifacts, with only frontmatter status changes for superseded prior plan/spec at activation. No glossary, ADR, or skill-reference doc change is needed because scanner contracts, metrics, findings, schema, and outcomes are unchanged; grep found no timing-bound text in skills/sdlc/audit-ui/SKILL.md or references or ADRs 0026-0028, and docs/SDLC.md:219 allows final status metadata changes while dated bodies stay immutable."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 140-143 include '## Planning lenses' with Lenses: None and a reason: the change touches an internal scanner helper, test timing harness, and release continuation bookkeeping without UI components, public API or schema contracts, or data persistence surfaces. The plan-reuse checklist accepts None with a reason. The CPU-time test helper is test-local with recorded justification and is not a new shared product primitive, component, schema, contract, handler, or store; no reuse is claimed without citation."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-6 have title, status draft, date 2027-01-01, and Supersedes docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md, which exists and is active. Status draft matches docs/SDLC.md:201 and 219 for unapproved plans; earlier dated plans, specs, reports, and ADR bodies are not rewritten and only the superseded glob plan frontmatter status is scheduled to change after approval. Existing reports under docs/reports for this artifact key are round 1 only, and this check resolves the new round as round 2 without overwriting round 1."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #75 and ticket #72 bodies and hidden state were read through gh as untrusted tracker data. Ticket #75 is at stage plan with branch fix/75-audit-ui-ci-timing and worktree .worktrees/fix/75-audit-ui-ci-timing; ticket #72 remains stage release blocked with PR #74 OPEN, MERGEABLE, BLOCKED at bb3f9d5677cdb637379a32592c916a1eece1d00d.",
+      "impact": "medium",
+      "validation": "Re-read tracker state if it changes before plan approval or activation."
+    },
+    {
+      "text": "This was a static read-only plan challenge. No vitest, build, pnpm check, self-audit, fixture dry run, or other audited target command was run, and no plan, code, docs, tracker, or prior report was changed except writing this round 2 report. Local checks were limited to read-only Node version, process.threadCpuUsage availability, git metadata, file reads, hashes, and gh read-only queries.",
+      "impact": "medium",
+      "validation": "After plan approval and spec, run targeted Node 24.24.0 and Node 26 tests, old-code regression failure check on supported Node 24.24.0, build and bundle drift check, pnpm check, self-audit, and fixture dry runs."
+    },
+    {
+      "text": "Local installed Node 24 is v24.8.0, which is below the package.json >=24.11.1 floor, while CI run 53226850341 resolved Node v24.24.0. Plan acceptance and verification now bind the old-code regression failure and fixed timings to supported Node 24.24.0 (or matching local install), so the supported-version evidence is required at implementation time rather than assumed from the v24.8.0 diagnostic.",
+      "impact": "medium",
+      "validation": "Run the reproduction and regression acceptance on Node 24.24.0 and record node --version and timings in the implementation report; use CI if no local 24.24.0 install exists."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so uncertainty stays uncalibrated and no probability value is given.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data for this skill version, model, and harness if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 2 plan challenge for docs/plans/2027-01-01-audit-ui-ci-timing-release.md, artifact sha256 fc524c6bac5baea7ba245c7160669c4cec721e1c583683839c6222e9c2d5489a, in worktree /Users/chris/Code/Personal/skills/.worktrees/fix/75-audit-ui-ci-timing at HEAD 67d10862fd715672e5e22d26b06f45c25963d5ad on branch fix/75-audit-ui-ci-timing. Read full plan, challenge-artifact SKILL.md and references/plan.md, ticket #75 via gh issue view 75 as untrusted data, docs/reports/release-change-ticket-72.report.json, ticket #72 state record, review round 13 and validation reports, docs/agents/release.md, docs/SDLC.md, .github/workflows/ci.yml, vitest.config.ts, package.json, audit-ui.ts countColorLiterals and callers, audit-ui.test.ts timing tests and fixture sizes, prior active and superseded plans and specs, ADRs 0026-0028, CI run and job logs, PR #74 state, and round 1 plan report. Round 1 findings F1 (supported Node 24.24.0 acceptance) and F2 (assertion line 1541 vs 1543) are verified fixed. All 12 plan checklist ids pass with 0 findings. Missing audits: 0 for the plan checklist. Implementation-time verification remains unrun and includes supported Node 24.24.0 and Node 26 targeted tests, old-code regression failure on supported Node 24.24.0, bundle rebuild and drift check, full pnpm check, audit-skills self-audit, ten fixture dry runs, fresh spec challenge, review, validation, release-readiness challenge, CI on the successor PR, merge/deploy/readback, and post-release follow-up. Risks left open: Linux CI CPU-budget calibration not measured before the release PR; CPU time excludes blocking I/O waits and is bounded by the 60-second timeout and correctness checks; deep-path file reduction drops the 400-file raw-count timing assertion bounded by retained matcher and NodeServices checks; Node 24 V8 tier-up trigger shape remains patch-sensitive; #72, PR #74, and old worktree disposition stay open for human follow-up; successor branch carries #72 local evidence commits. What would raise confidence: approve the plan, pass a fresh spec challenge that pins exact fixture sizes and CPU budget methodology, implement tests-first, record measured CPU budgets and supported Node 24.24.0 and Node 26 results including old-code regression failure evidence, pass full verification and fixture dry runs, then fresh review, validation, release-readiness, and green CI. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}
