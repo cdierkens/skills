@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:9b4f5e2",
+  "subject": "docs/specs/2027-01-01-audit-ui-ci-timing-release.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md status active, approved by human on 2027-01-01, plan checker round 2 pass/proceed confidence 88 with findings 0 and missing audits 0, plan report docs/reports/write-plan-2027-01-01-audit-ui-ci-timing-release.report.json. Ticket #75 is at stage plan with branch fix/75-audit-ui-ci-timing and worktree .worktrees/fix/75-audit-ui-ci-timing. Prior glob plan is superseded by frontmatter only; ADRs 0026, 0027, and 0028 are unchanged; original audit-ui plan remains active for non-scanner behavior."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed at confidence 88, findings 0, missing audits 0, all 12 plan checks pass. Plan is active with the exact artifact hash recorded in the ticket stage record."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read ticket #75 as untrusted data, active plan, source release report, prior plans/specs/ADRs, AGENTS.md, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, current src/skill-scripts/sdlc/audit-ui/audit-ui.ts and audit-ui.test.ts, package.json engines >=24.11.1, vitest.config.ts, .github/workflows/ci.yml, and CI logs resolving Node v24.24.0. Fresh spec challenge round 1 returned partial/revise at confidence 81 with F1 through F4; all four were fixed. Fresh round 2 passed all 10 spec checks at confidence 90 with findings 0 and missing audits 0."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec pins two source touchpoints plus generated bundle: audit-ui.ts replaces isHexDigit and isWordChar with isHexCode and isWordCode code-unit predicates and replaces countColorLiterals with exact charCodeAt and indexOf scanning at lines 1262 to 1306 while keeping callers 2141, 2874, 2886, 2909, and 2921 unchanged; audit-ui.test.ts adds startCpu, cpuElapsedMs, and cpuBudgetMs after line 113, converts 33 Date.now timing assertions to CPU budgets, splits large inputs into four exact 20,000/50,000/10,000/2,000 fixtures, reduces deep-path scan to 8 files, adds tier-up and color edge tests, and updates pinned status expectations; audit-ui.mjs is regenerated with pnpm dev build. No public signature, CLI, config, report, metric, finding, artifact, or outcome contract changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec defines 10 numbered test cases with exact names, fixtures, expected counts, CPU budgets, and failure behavior: exact hex/function/boundary/unclosed color counts; preserved R9-6 TSX and Vue mixed counts; 8-call 80,000-repeat Node 24 tier-up regression under 500 ms CPU; four split large-input fixtures with exact metric counts and 1000/1500/500/500 ms CPU budgets; style and parser scaling assertions with 1000/500/500/500 ms CPU budgets; Vue local types, round 8 color, parser exception, cssVars, and assumption tests; 125,000-member flat props test with 3000 ms parse and scan CPU budgets; glob cap and boundary tests with 8-file deep-path production scan under 1000 ms CPU; discriminating timing-policy source regex test; and superseded/active status pins. All 34 budget rows map to measured Node 26.5.0 CPU baselines with at least about 10 times headroom."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec verification lists exact commands: node --version, targeted vitest run on audit-ui.test.ts, tier-up filtered run, pnpm dev build, bundle diff check, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, pnpm dev catalog --check, pnpm check:generated, audit-skills self-audit, repeated runs and CPU-load run on supported Node 24.24.0 and Node 26.5.0, ten fixture dry runs, and implementation report recording. All commands exist in package.json or documented repo scripts. Local Node v26.5.0 and Node v24.8.0 are installed, Docker is available, and Node 24.24.0 source tarball availability is checkable during implementation."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec adds no product, scope, or behavior decision. The code-unit color scan, CPU timing policy, 34 exact budgets, fixture sizes, deep-path 8-file count, tier-up call count, and test names mechanically implement approved plan Slices 1 and 2 and recorded plan decisions. No change to public contracts, parser or glob behavior, production path resolution, dependencies, CI, or docs outside the scheduled plan/spec status metadata."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human approval 'yes aproved' on 2027-01-01 applies to docs/specs/2027-01-01-audit-ui-ci-timing-release.md as presented with round 2 pass/proceed at confidence 90.",
+      "impact": "medium",
+      "validation": "Recorded via pnpm dev sdlc record --ticket 75 --stage spec --approve-spec --approved-by Chris."
+    },
+    {
+      "text": "Supported Node 24.24.0 verification can use Docker node:24-slim or a local Node 24.24.0 install; local Node v24.8.0 is below the engine floor and diagnostic only.",
+      "impact": "medium",
+      "validation": "Record exact node --version and old-code failure and fixed timings in the implementation report."
+    },
+    {
+      "text": "Implementation, Node 24.24.0 old-code failure, Linux CPU calibration, bundle regeneration, full checks, self-audit, fixture dry runs, review, validation, release readiness, CI, merge, deploy, and follow-up remain unrun.",
+      "impact": "medium",
+      "validation": "Run tests-first implementation and all verification commands after spec gate recording."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty remains uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh spec challenge round 1 on docs/specs/2027-01-01-audit-ui-ci-timing-release.md returned partial/revise at confidence 81 with F1 escaped-quote expected outcome, F2 self-matching source assertions, F3 duplicate const start names, and F4 missing baseline rows; all four were fixed. Fresh round 2 returned pass/proceed at confidence 90 with findings 0, missing audits 0, and all 10 spec checks pass. Missing audits: 0 for the spec checklist. Implementation verification remains unrun: old-code tier-up failure on supported Node 24.24.0, fixed-code Node 24.24.0 and Node 26.5.0 suites including repeated and CPU-load runs, baseline reproduction, bundle rebuild and drift, full pnpm check, validation, catalog, generated freshness, self-audit, ten fixture dry runs, Linux CI calibration, review, validation, release readiness, PR CI, merge, deploy, readback, and follow-up. What would raise confidence: tests-first implementation with recorded supported Node 24.24.0 and Node 26.5.0 results, all verification commands green, then fresh review and validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "spec-approval"
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 2,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 2
+  }
+}

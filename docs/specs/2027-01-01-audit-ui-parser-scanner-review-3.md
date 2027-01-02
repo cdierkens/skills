@@ -1,6 +1,6 @@
 ---
 title: Parser-backed scanner for audit-ui review round 12 fixes
-status: active
+status: superseded
 date: 2027-01-01
 Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md
 ---
