@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:86b0a17e23bd87758c71b8ccbbfc94c8b2676222",
+  "subject": "feat/72-audit-ui",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 86b0a17e23bd87758c71b8ccbbfc94c8b2676222 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Implementation code head b8ded6ce311727f3634bf4db4c0f5fe24da3370c changed only src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts for R12-1 through R12-4; d5cf451 activated review-3 spec and superseded review-2 frontmatter only; 86b0a17 recorded implementation report. Focus delta 70a6e28..HEAD is 7 files (test file, review-2 spec status line, new review-3 spec, and three reports); git diff f469c08..HEAD for audit-ui.ts, generated bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, skill references, and other production files is empty. Full diff origin/main..HEAD is 173 files over origin/main 790994adeac7064c42e43aeb270d69d84b245666. git status --porcelain --untracked-files=all was empty before review, after targeted tests, build, full checks, isolated bundle check, fixture dry runs, and before this report file was written. git merge-tree --write-tree HEAD origin/main exited 0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "All lens, judge, and coordinator probes ran read-only or in temporary directories under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode or mktemp and removed them. No code, tests, docs, skills, generated bundle, package, lockfile, or unrelated tracker state changed apart from this report file and required ticket record updates. Worktree stayed clean through review."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Active amended plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-7.report.json is pass/proceed, confidence 90, findings 0, missing audits 0. Active spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-3-round-2.report.json is pass/proceed, confidence 91, findings 0, missing audits 0. Implementation report docs/reports/implement-ticket-72-audit-ui-parser-scanner-review-3.report.json is pass/proceed confidence 93 and was treated as claims only until coordinator and judge probes independently verified them. All meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran against HEAD 86b0a17 with ticket, active glob plan and review-3 spec, checker reports, ADR 0027 and 0028, implementation report, prior rounds 1 to 12, full diff, focus delta, changed source, tests, docs, package, lockfile, and bundle: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, security-data-safety, and risk-specific parser-glob-dependency-bundle-performance. Two candidates were reported: one behavior lens report-hash claim and one risk-lens test timing bound finding; tests-edge-cases residual timing observation merged into R13-1. Architecture and security lenses reported no candidates."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh judge read review-change SKILL.md, repo AGENTS.md and SDLC artifact hash rule, ticket #72 as untrusted data, active glob plan and review-3 spec, both checker reports, ADR 0027 and 0028, prior rounds 1 to 12, implementation report, full diff and focus delta, source, tests, docs, package, lockfile, bundle, and all five lens reports. Judge independently checked review-3 artifact hash normalization (793423768c4cb5c14c5edbf797a33692de02d2f4c7a0beb1f3ccaf7880a9b4db via artifactSha256 status-line removal; raw file a25e2a2a740983ebaffe951ac0838cda7aacbfefc15b8502cfe1e4c6ad7c35bc), quiet and loaded production timing evidence, raw Minimatch 11.0.18 cap discrimination, package devDependency placement, and bundle imports. Judge rejected 1 candidate, accepted 1 low advisory finding, and returned pass/proceed at confidence 92 with 0 missing audits and 0 escalations."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected behavior lens finding at docs/reports/implement-ticket-72-audit-ui-parser-scanner-review-3.report.json:12 claiming active spec hash 793423768c4cb5c14c5edbf797a33692de02d2f4c7a0beb1f3ccaf7880a9b4db does not match the committed spec file and proposing raw hash a25e2a2a740983ebaffe951ac0838cda7aacbfefc15b8502cfe1e4c6ad7c35bc. Reason: not a defect; report cites the canonical artifact hash, which excludes the mutable frontmatter status line. Evidence: docs/SDLC.md:225 states hashes exclude the mutable status line; src/core/sdlc-evidence.ts:29-43 artifactSha256 removes the frontmatter status line before hashing; coordinator and judge both recomputed normalized hash 793423768c4cb5c14c5edbf797a33692de02d2f4c7a0beb1f3ccaf7880a9b4db matching the report and sdlc status artifacts.spec.sha256, while raw file sha256 is a25e2a2a740983ebaffe951ac0838cda7aacbfefc15b8502cfe1e4c6ad7c35bc. No other candidate rejected. Merge map: tests lens residual timing observation and risk lens timing finding merged into R13-1 advisory."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "R12-1 through R12-4 conform to approved review-3 spec and human timing/fix-loop decision. Test 29 runs exact 400-file deep-path fixture through production live(auditUi(...)) with ui.files_scanned 400 and under-3000 ms assertion, no liveWithFileSystem/lstat shim/File.Stat/Option/ByteSize in Test 29. R12-2 exact timers brace under 1000 ms, 1026 and 1043 under 200 ms each, 4097 path under 100 ms, plus exact single ui/config finding object and exact config check object for over-cap explicit config. R12-3 discriminating pattern, brace-alternative, and expanded-character negatives, three exact source guard assertions at audit-ui.ts:2504,2649,2683, and accepted exact 1024-character config entries for sources, stories, ignore, and primitives.paths with 1025 rejection for all four keys. R12-4 package.json decoded with Schema.fromJsonString and assertions scoped to devDependencies.minimatch 11.0.18 and runtime dependencies absence. Status metadata pins review-2 superseded and review-3 active with Supersedes. Scope stays inside active plan and spec; production source, bundle, package, lockfile, docs, ADRs, plans, fixtures, and existing tests are unchanged from code head f469c08. Carried-forward Tests 1, 8, 9, 12, 13, 15, 18, 24, 26, 27, and 28 remain aligned."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Test-only revision removes the temporary lstat shim and hand-built Effect File.Stat adapter, retaining production NodeServices path resolution unchanged per human decision. ByteSize and Option imports removed; FileSystem, lstatSync, and liveWithFileSystem remain for legitimate unrelated fault-injection and symlink checks. New guard source assertions match existing production guard lines and follow the suite's existing deliberate source-pin pattern. Package placement, status metadata, reuse of src/core canonical-path/atomic-write/run-cli, and bundling through existing alwaysBundle/minify match repository patterns. No production boundary violation or new coupling introduced."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Targeted suite passes 79 of 79 twice (11.37s and 12.88s). All R12-2 and R12-3 assertions match active spec pins; raw Minimatch 11.0.18 with exact options accepts uncapped \"*\" repeated 1025 against \"a\", \"{a,b}\" repeated 7 against \"a\" repeated 7, and the bracket-bearing 1024-character brace-plus-bracket pattern against the bracket path while capped matchesUiGlob returns false, proving negatives discriminate. Accepted 1024 config entries parse for all four keys and 1025 entries reject with exact key invalid-entry messages. Near-cap length 1024 and product 65536 remains exact accepted boundary. Cold-standalone Test 29 residual timing observation merged into R13-1 advisory; no missing assertion or vacuous cap test remains."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "No active security bypass, secret leak, containment regression, or untrusted-input hang found. Config path validation, default config resolution, walker symlink checks, output directory/destination containment, exclusive no-follow temp writes, and atomic rename remain intact. Config error messages do not echo unknown keys or secrets; parser errors do not emit source text; findings and artifacts carry paths, lines, rules, and counts only. YAML __proto__ probe did not pollute prototypes and was rejected by strict key validation. Cap enforcement bounds untrusted patterns and paths. Package has exact minimatch devDependency with no runtime dependency; bundle has no bare minimatch or parser imports and runs without node_modules. Scanner invokes no target install/build/test/deploy or child-process command."
+    },
+    {
+      "id": "parser-glob-dependency-bundle-performance",
+      "status": "pass",
+      "evidence": "Exact devDependency minimatch 11.0.18 in package.json under devDependencies; runtime dependencies contain only effect, @effect/platform-node, and yaml with no minimatch or picomatch; pnpm-lock.yaml root importer lists minimatch under devDependencies and all four resolved entries minimatch@11.0.18, @isaacs/nonrecursive-glob-match@1.1.9, brace-expansion@5.1.6, balanced-match@4.0.4 exist; workspace unchanged. Bundle 4684055 bytes has generated banner, only node:* static imports, no bare minimatch, minimatch transitive, typescript, or Vue parser imports, and no dynamic imports; isolated copied skill without node_modules imports and runs. All caps enforce deterministically: pattern 1024 accepted 1025 false, path 4096 true 4097 false, normalized 2048 boundary, 64 alternatives accepted 128 false, product 65536 accepted over rejected, globstar 200/201 true and 202/204 false with 205 over pattern cap, 1026/1043/5000 characters false quickly, no throw or nondeterminism. Quiet production in-process exact-fixture scans measured 1742 to 1948 ms; load-sensitive timing advisory R13-1 does not block pass."
+    },
+    {
+      "id": "r12-findings",
+      "status": "pass",
+      "evidence": "R12-1 resolved: lstat shim and hand-built File.Stat removed; production live(auditUi(...)) 400-file deep-path scan passes quiet targeted and full checks with files_scanned 400 and honest measured 3000 ms bound per human timing policy; production path resolution unchanged. R12-2 resolved: exact brace under-1000 ms, 1026/1043 under-200 ms separate, 4097 under-100 ms separate timers and exact over-cap ui/config finding/config check objects added. R12-3 resolved: discriminating pattern, brace-alternative, and expanded-character negatives, three guard source assertions, and accepted exact 1024-character config coverage for all four keys added. R12-4 resolved: Schema.fromJsonString package decode asserts devDependencies.minimatch 11.0.18 and absence under runtime dependencies."
+    },
+    {
+      "id": "production-scan-bound",
+      "status": "pass",
+      "evidence": "Quiet in-process production NodeServices auditUi on exact 400-file deep-path fixture measured 1742, 1841, 1862, 1895, and 1948 ms across five sequential runs, all under the approved 3000 ms bound. Quiet VITEST_MAX_WORKERS=2 pnpm check exited 0 with Test 29 passing and 522 of 522 tests passing. First full check ran concurrently with five lens processes and coordinator timing probes and failed Test 29 at 3970 ms; quiet rerun per spec stop point passed. Load sensitivity is recorded as accepted advisory R13-1, not a production defect or blocking finding."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "Coordinator ran `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot`: 79 of 79 tests passed in 11.37s before full checks, and 79 of 79 passed again in 12.88s after the first full check. Exact test file covers Tests 1 through 29 including updated Test 19 and Test 29."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Quiet coordinator run of `VITEST_MAX_WORKERS=2 pnpm check` exited 0: eslint, tsc --noEmit, site typecheck, docs build, full vitest suite 40 test files and 522 tests, eslint rule test, build of 9 skill script bundles, validate of 18 skills, catalog check 18 current, and generated freshness all passed. First `VITEST_MAX_WORKERS=2 pnpm check` attempt under concurrent review load failed only Test 29 timing at 3970 ms (see R13-1) and quiet rerun passed. `pnpm dev build` exited 0 with only expected tsdown warnings for optional @vue/compiler-sfc template preprocessors not invoked by parse-only paths and left bundle/tree unchanged. `pnpm dev validate` reported 18 skills, 0 draft, 4 deprecated. `pnpm dev catalog --check` reported catalog up to date 18 skills."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` exited 0 with ok true, 16 checks, 0 failed checks, 0 not-run checks, and 0 findings in skill and repository findings."
+    },
+    {
+      "id": "isolated-bundle",
+      "status": "pass",
+      "evidence": "Coordinator copied skills/sdlc/audit-ui to a temp directory with no node_modules. Bundle 4684055 bytes has generated banner, only node:* static imports, and no bare typescript, @vue/compiler-sfc, @vue/compiler-dom, minimatch, @isaacs/nonrecursive-glob-match, brace-expansion, or balanced-match imports. Dynamic import exposes AuditUiParserError, auditUi, auditUiCheckIds, auditUiFindingRuleIds, auditUiUsage, entrypointMatches, matchesUiGlob, parseAuditSource, parseAuditUiArgs, parseUiAuditConfig; compileUiGlob and matchUiGlobTokens absent. matchesUiGlob matched src/App.tsx with **/*.{ts,tsx} true and src/App.vue false. parseAuditSource probes returned TSX parseErrors 0 rawControls 1 arbitrary 1, Vue parseErrors 0 unsupported 0, Pug unsupported 1, malformed TSX parseErrors 1 firstLine 1. Copied CLI ran healthy fixture with exit 0, pass/proceed, 3 files, 0 raw controls."
+    },
+    {
+      "id": "fixture-dry-runs",
+      "status": "pass",
+      "evidence": "Coordinator ran all ten fixture cases across eight eval scenarios in temporary copies with source/config tree hashes unchanged and both direct result and written report decoded against ReportSchema: healthy-tsx pass exit 0 report written; drift-tsx pass with findings and report; vue-sfc pass with raw controls 1, type-assertion finding, and unresolved assumption; default-config-partial missing partial config not_run; invalid partial config fail with one ui/config finding; paths-imports-partial paths-only partial primitive-imports not_run; imports-only partial primitives not_run; explicit-config-blocked exit 1 blocked config-content-invalid report decoded; evidence-gap SETUP outside secret symlink partial symlinks_skipped 1 evidence fail one finding no secret leak report decoded; unsafe-output-blocked SETUP symlink exit 1 blocked output-containment-failed with retained metrics, no artifact paths, and nothing written inside or outside. Temp copies removed."
+    },
+    {
+      "id": "merge-integration",
+      "status": "pass",
+      "evidence": "git merge-tree --write-tree HEAD origin/main exited 0; origin/main 790994adeac7064c42e43aeb270d69d84b245666 is the merge-base and ancestor of HEAD."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Lenses, judge, and coordinator ran read-only or temporary-directory probes and cleaned them. Coordinator confirmed raw Minimatch 11.0.18 with exact uiGlobOptions matches uncapped \"*\" repeated 1025, \"{a,b}\" repeated 7, and the bracket-bearing expanded cap path while capped matchesUiGlob returns false; near-cap 1024 and product 65536 valid; production timing quiet and loaded; artifact hash normalization; package and lockfile entries; isolated bundle and fixtures. Judge independently recomputed artifact hash and confirmed rejection reason, quiet and loaded timing, cap discrimination, package placement, and bundle evidence."
+    },
+    {
+      "id": "routing",
+      "status": "pass",
+      "evidence": "Outcome pass with recommendation proceed, confidence 92, zero missing audits, zero escalations, no block disposition, and only one low advisory finding. Review report qualifies for passing review evidence at stage review and hands off to verify-change."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R13-1",
+      "severity": "low",
+      "summary": "Disposition: advisory (judge scores high likelihood the assertion can time out under heavy concurrent host load, low defect confidence against the explicitly approved human timing policy, and low impact). Trigger: run Test 29 production live(auditUi(...)) 400-file deep-path scan on a host with concurrent CPU-heavy processes, or run Test 29 in a cold filtered process where TypeScript parser initialization falls inside the timed scan. Consequence: the 3000 ms wall-clock assertion can fail without any production or matcher regression, creating flaky-check risk on loaded hosts; quiet required runs pass with about 1.5 to 1.7 times the quiet baseline. Fix direction: keep production path resolution and the production scan assertion unchanged per the recorded human timing policy; if CI or shared-host load proves flaky, route a spec revision to raise the bound to roughly 5000 to 6000 ms or move the wall-clock pin to the matcher-level test while retaining production scan correctness assertions.",
+      "evidence": "Coordinator quiet production in-process auditUi on exact fixture measured 1742, 1841, 1862, 1895, and 1948 ms across five runs with files_scanned 400. First VITEST_MAX_WORKERS=2 pnpm check ran while five lens processes and coordinator timing probes used CPU and failed Test 29 with expected 3970 to be less than 3000 at audit-ui.test.ts:4940, 521 of 522 tests passed; quiet rerun exited 0 with 522 of 522 tests passing. Risk lens reproduced targeted `vitest -t` failure 2 of 3 under load (4258 ms) and loaded scans 2392 to 4147 ms; behavior lens measured 1786 to 2537 ms under high load; tests lens measured cold standalone 3006 and 4050 ms then 2040 to 2066 ms warm. Human decision on ticket #72 chose measured 3000 ms bound with production path resolution unchanged; active spec stop point requires rerun with VITEST_MAX_WORKERS=2 when the bound fails and quiet rerun passed.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:4935-4940; docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md:227,230"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It is open and records the human fix-loop exception for R12-1 through R12-4, the measured-bound timing policy with production path resolution unchanged, review-3 activation, and round 12 implementation. Stage record was moved from implement to stage review before review and labels mirrored stage:review.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 status and labels after recording passing review evidence and verify next skill is verify-change."
+    },
+    {
+      "text": "Active glob plan and review-3 spec are approved with pass checker reports at confidence 90 and 91, findings 0, missing audits 0. Implementation report is pass/proceed confidence 93 and was treated as claims only until coordinator and judge evidence independently verified R12-1 through R12-4 and repository checks.",
+      "impact": "low",
+      "validation": "Re-confirm plan/spec frontmatter, artifact hashes, and checker reports if either artifact changes before validation."
+    },
+    {
+      "text": "Round 13 used the single human-authorized focused fix-loop exception for R12-1 through R12-4. Quiet reruns passed targeted tests twice and full VITEST_MAX_WORKERS=2 pnpm check once; the one full-check failure occurred under concurrent review-generated CPU load and is recorded as accepted low advisory R13-1 rather than a blocking defect.",
+      "impact": "medium",
+      "validation": "Run verify-change on a reasonably quiet host and watch Test 29 timing if shared CI or heavy parallel jobs become typical."
+    },
+    {
+      "text": "The review-3 spec artifact hash in the implementation report and stage record is the canonical status-excluded hash 793423768c4cb5c14c5edbf797a33692de02d2f4c7a0beb1f3ccaf7880a9b4db, not the raw whole-file hash a25e2a2a740983ebaffe951ac0838cda7aacbfefc15b8502cfe1e4c6ad7c35bc. This matches docs/SDLC.md:225 and src/core/sdlc-evidence.ts artifactSha256.",
+      "impact": "low",
+      "validation": "Recompute artifactSha256 through sdlc status if spec metadata changes again."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 13 review of full 40-character HEAD 86b0a17e23bd87758c71b8ccbbfc94c8b2676222 on feat/72-audit-ui with clean tree, code head b8ded6ce311727f3634bf4db4c0f5fe24da3370c, origin/main 790994adeac7064c42e43aeb270d69d84b245666, focus delta 70a6e28..HEAD of 7 files, unchanged production source/bundle/package/lockfile/workspace/references since f469c08, and clean merge-tree. Read review-change SKILL.md, repo AGENTS.md and SDLC, ticket #72 as untrusted data, active glob plan, active review-3 spec, superseded review-2 spec, plan checker round 7, review-3 spec checker round 2, ADR 0027 and 0028, implementation report, prior rounds 1 to 12, full diff, focus delta, source, tests, docs, package, lockfile, bundle. Five fresh lenses reported 2 candidates (1 rejected behavior hash claim, 1 accepted low advisory timing bound; tests residual timing merged); fresh judge independently recomputed artifactSha256 793423... versus raw a25e2a2a... and rejected hash claim, verified quiet and loaded production timing evidence, raw Minimatch cap discrimination, package devDependency placement, and bundle self-containment, returned pass/proceed confidence 92 with 0 missing audits and 0 escalations. Coordinator ran targeted audit-ui tests 79 of 79 twice in 11.37s and 12.88s; quiet VITEST_MAX_WORKERS=2 pnpm check exit 0 with 40 test files and 522 tests plus eslint, tsc, site typecheck, docs build, eslint rule test, build 9 bundles, validate 18 skills 0 draft 4 deprecated, catalog 18 current, generated freshness; pnpm dev build exit 0 with only expected optional Vue preprocessor warnings and no tree change; pnpm dev validate and catalog --check passed; audit-skills self-audit ok true 16 checks 0 failed 0 findings; isolated copied bundle without node_modules 4684055 bytes only node:* static imports, expected exports, removed token exports absent, parse probes and CLI pass; all ten fixture cases across eight scenarios in temporary copies with decoded reports, expected outcomes and blocked reasons, unchanged source/config hashes, secret non-leak, and cleanup; merge-tree exit 0; worktree clean. Quiet in-process production auditUi on exact 400-file fixture measured 1742 to 1948 ms under approved 3000 ms bound. Residual risks: R13-1 test wall-clock sensitivity under concurrent CPU-heavy load (one loaded full check failed at 3970 ms, quiet rerun passed; cold filtered Test 29 standalone observed 3006 and 4050 ms); real-repository calibration on PokeDojo and Basement remains an explicit plan follow-up and unrun; exhaustive parser/template/glob fuzzing beyond lens and judge probes remains unrun; OS permission denial on another platform, Windows/case-insensitive path behavior, and CI repeated-run timing history remain unverified. Missing audits: 0. What would raise confidence: repeated quiet CI runs of full VITEST_MAX_WORKERS=2 pnpm check, or a future spec revision widening or relocating the Test 29 wall-clock pin if shared-host flakiness appears; real-repository baseline scans after release. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 13,
+    "review.lenses": 5,
+    "review.findings_reported": 2,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 1,
+    "review.confidence": 92,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
