@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:c86322e",
+  "subject": "ticket #75",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active spec docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md is status active and was activated after fresh spec challenge round 1 pass/proceed at confidence 92, findings 0, missing audits 0; recorded artifact sha256 516a141689c4bd7a6ce6f8609af0ef40017b84897c31186452851f280300e2d1. Active plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md remains status active, approved by human on 2027-01-01, recorded artifact sha256 134f32b404dee905e8813891f363e23be150c73663d8841ad7ae8d53873097c6. Prior timing spec docs/specs/2027-01-01-audit-ui-ci-timing-release.md is status superseded via frontmatter only with body unchanged. Review round 1 report accepted finding R1-1 low fix inside approved plan and prior spec scope. Ticket #75 branch fix/75-audit-ui-ci-timing and worktree .worktrees/fix/75-audit-ui-ci-timing match checkout, clean tree at code head 1b345df6d94f830e13f1ca3f0c45b4e1065c633e before this report."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed confidence 88 findings 0 missing audits 0. Review-1 spec checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-ci-timing-release-review-1-round-1.report.json is pass/proceed confidence 92 findings 0 missing audits 0 all 10 spec checks pass. Review-1 spec report docs/reports/write-spec-2027-01-01-audit-ui-ci-timing-release-review-1.report.json is pass/proceed."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "This review-fix change is test-only: it strengthens the existing audit-ui frontmatter test and adds the review-1 spec status pins after spec activation. No production implementation follows. The timing plan negative assertion and timing spec status pins passed immediately against the activated frontmatter, as the spec Test 1 and Test 2 state: a pin strengthening has no failing-before production step. The new plan assertion fails if a duplicate or extra lowercase supersedes: line is added; the spec pins fail if either spec status, exact Supersedes scalar, or lowercase policy drifts. Existing test suite baseline was 85 passing tests before and after."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Node v26.5.0 targeted `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` passed 85 of 85 tests in 8.38s. Supported Node v24.24.0 targeted run passed 85 of 85 tests in 8.20s. `VITEST_MAX_WORKERS=2 pnpm check` passed on Node v26.5.0 and Node v24.24.0 with 40 test files and 528 passing tests each."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "At code head 1b345df6d94f830e13f1ca3f0c45b4e1065c633e: `pnpm dev build` exited 0, built 9 bundles, and `git diff --exit-code -- skills/sdlc/audit-ui/scripts/audit-ui.mjs` exited 0 with bundle sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805 and size 4684398 bytes; only expected optional Vue template engine resolution warnings appeared. `VITEST_MAX_WORKERS=2 pnpm check` exited 0 on Node v26.5.0 and Node v24.24.0 (lint, typecheck, site typecheck, docs build, 40 files 528 tests, rule test, build, validate, catalog, generated freshness). `pnpm dev validate` reported 18 skills 0 draft 4 deprecated; `pnpm dev catalog --check` reported current 18; `pnpm check:generated` exited 0. `node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with 16 checks, 0 failed checks, 0 not-run checks, 0 findings, and 8 decoded eval scenarios. Isolated bundle copy without node_modules matched 4684398 bytes, banner, only node: imports (child_process, crypto, fs, module, os, path, readline, stream, url), expected 10 exports with compileUiGlob and matchUiGlobTokens absent, TSX and Vue parse probes as expected, and CLI partial/revise files 1 raw controls 0. All ten fixture cases across eight scenarios passed temporary-copy dry runs with decoded ReportSchema stdout and reports, exact outcomes/metrics/checks/findings, secret non-leakage for evidence-gap, no outside writes for unsafe-output-blocked, unchanged source/config tree hashes, and cleanup. `git merge-tree --write-tree HEAD origin/main` exited 0 with tree 5eee54cc660e705b11714f864fb0de461faa28a6. `git diff --check` clean."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implementation code head 1b345df6d94f830e13f1ca3f0c45b4e1065c633e on branch fix/75-audit-ui-ci-timing includes review-fix spec commit c86322e and test pin commit 1b345df. Tree was clean at that head before writing this report; this report is the only evidence-only docs/reports delta. No production code or bundle change occurred."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Code commit 1b345df changes only src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts (15 insertions, 1 deletion): adds expect(timingPlanFrontmatter).not.toContain(\"supersedes:\") after the timing plan Supersedes assertion, changes the prior timing spec pin to status superseded, and adds the review-1 active spec pin with exact Supersedes and no lowercase supersedes:. Spec commit c86322e changes only review-1 spec, prior timing spec frontmatter status, write-spec report, and challenge report. No production source, bundle, fixture, budget, scanner contract, CLI, config, metric, finding, artifact, report schema, outcome, dependency, CI workflow, Vitest config, skill reference doc, ADR, ticket #72, or PR #74 changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This is a test-only review-fix implementation of accepted finding R1-1; the added negative assertion and updated timing spec status pins pass immediately on current frontmatter and act as regression pins rather than failing-before tests, as the review-1 spec Test 1 and Test 2 explicitly record.",
+      "impact": "low",
+      "validation": "Fresh review-change round 2 reviews the test pin and spec status alignment."
+    },
+    {
+      "text": "Supported Node 24.24.0 verification used the local fnm Node v24.24.0 install on macOS arm64; Node v26.5.0 was the default local Node. GitHub Actions ubuntu-latest Node 24.24.0 CI remains pending for the successor PR.",
+      "impact": "low",
+      "validation": "Successor PR required CI must pass on ubuntu-latest with setup-node Node 24 before merge."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty remains uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: reviewed accepted finding R1-1 against active review-1 spec and committed exact test block in 1b345df at code head 1b345df6d94f830e13f1ca3f0c45b4e1065c633e. Targeted audit-ui suite passed 85 of 85 on Node v26.5.0 and supported Node v24.24.0; full VITEST_MAX_WORKERS=2 pnpm check exited 0 on both Node versions with 40 files 528 tests plus lint, typecheck, site typecheck, docs build, rules, build, validate, catalog, and generated checks. Build left bundle unchanged at 4684398 bytes; self-audit ok true 16 checks 0 findings; isolated bundle without node_modules exported expected API and ran CLI; all ten fixture cases across eight scenarios passed temporary-copy dry runs with decoded reports, secret non-leakage, containment, unchanged hashes, and cleanup; merge-tree exit 0; tree clean. Missing audits: 0. Residual risks: ubuntu-latest Node 24 CI unrun until successor PR; fresh review round 2, validation, release readiness, merge, deploy, readback, and follow-up remain later stages; #72 and PR #74 untouched. What would raise confidence: fresh review round 2 pass, validation, and green successor PR CI on ubuntu-latest Node 24.24.0.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 85,
+    "implement.files_changed": 1,
+    "implement.fix_round": 1,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}
