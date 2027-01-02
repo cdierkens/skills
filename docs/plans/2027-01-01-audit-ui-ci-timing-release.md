@@ -1,6 +1,6 @@
 ---
 title: Stabilize audit-ui CI timing and carry ticket 72 to release
-status: draft
+status: active
 date: 2027-01-01
 Supersedes: docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md
 ---

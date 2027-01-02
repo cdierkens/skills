@@ -1,6 +1,6 @@
 ---
 title: Parser-backed scanner glob matcher dependency amendment
-status: active
+status: superseded
 date: 2027-01-01
 Supersedes: docs/plans/2027-01-01-audit-ui-parser-scanner.md
 ---
