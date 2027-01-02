@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-ci-timing-release.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-ci-timing-release.md sha256 2ab8b0e4190e82dcd421f5435b7ce36afeb8c91a0ebee934f77f5c935512e265 at worktree HEAD bdd0300daefdf5c415a26728891378bc3b0da957 on branch fix/75-audit-ui-ci-timing. Read the full spec, approved plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md (status active, date 2027-01-01, Supersedes glob plan), plan challenge round 2 report (pass/proceed, confidence 88, findings 0, missing audits 0), write-plan report, ticket #75 via gh issue view 75 as untrusted data, source report docs/reports/release-change-ticket-72.report.json, preserved plan docs/plans/2026-12-31-audit-ui.md, glob plan, review-3 spec, ADRs 0026 to 0028, AGENTS.md, docs/SDLC.md, docs/agents/issue-tracker.md, docs/agents/release.md, and prior timing-related #72 specs. Spec lines 23-29 and code touchpoints trace to plan Slices 1 and 2: countColorLiterals code-unit rewrite, bundle regeneration, all 33 Date.now timing assertions converted to process.threadCpuUsage budgets, split large-input fixtures pinned at quarter sizes (20,000 assertions, 50,000 imports, 10,000 escaped quotes, 2,000 props), deep-path scan reduced from 400 files to 8 files at 200-segment depth, Node 24 tier-up regression, exact color-literal edge tests, status pins, verification, rollback, and stop points. Release continuation remains carried by reference. No required plan scope is dropped. Test expectation and calibration defects found under spec-tests and spec-verification are recorded as F1 through F4."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 19 and 23-29 make no new product, scope, or behavior decision. Exact fixture sizes and budgets were explicitly delegated by plan lines 73-75 to the successor spec after measurement; exact helper predicates and test names are mechanical code translation of plan decisions at plan lines 118-120. Scoped status changes for the glob plan and review-3 spec follow docs/SDLC.md dated status rules and plan line 122. No gap requires routing back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified all cited locations against current files. audit-ui.ts is 2932 lines: countColorLiterals at 1262-1306, isHexDigit at 1414, isWordChar at 1442, callers at 2141, 2874, 2886, 2909, and 2921, countArbitraryTokens at 1244, stripComments at 1840 with use at 772; isHexDigit and isWordChar have no other uses and are not exported. audit-ui.test.ts is 4944 lines: function live ends at 113, all 33 expect(Date.now()) assertions and 33 matching start reads are at the cited lines, scans large inputs within bounded time is at 1566 with 80,000 as lines, 200,000 imports, 40,000 escaped quotes, and 8,000 props; scans a large style fixture is at 2153 with 4,000/4,000/8,000 counts; parses Vue local types is at 2501; bounds color literal scanning is at 2569; parser exception deep nesting is at 3800; R9-6 mixed color is at 4005; parser scaling is at 4117 with 4000/1000/16000/16000 fixtures; cssVars is at 4387 with 20000/40000 fixtures; dedupes Vue assumptions is at 4489 with 32000/16000 fixtures; flat props is at 4699 with 125,000 members; hard glob caps is at 4735 with 400 files, 400-call dense loop, 200/201/202/204/205 globstar boundaries, path 4096/4097, brace, pathological, 1026, 1043, long, star, and deep cases; deep path lengths are 409 for f0 and f7 and 409 originally for f0 and 411 for f399. All 34 new/existing timing rows in the budget table match test names, fixture sizes, and constants in cpuBudgetMs. Pinned status lines are at 3008-3012 (glob plan active) and 3049-3054 (review-3 active); no other repo source references these statuses. Artifact files exist with claimed statuses: glob plan superseded, review-3 active, ADRs 0026 accepted, 0027 superseded in part, 0028 accepted."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "countColorLiterals keeps its name, signature value: string -> number, callers, and non-exported status. Comparing the old body at audit-ui.ts:1262-1306 with the spec line 59-101 body shows identical behavior for hex runs of length 3, 4, 6, 8 and ASCII word boundary, ASCII hex/word predicates (48-57, 65-70, 97-102 and 48-57, 65-90, 95, 97-122), '#' code 35, toLowerCase and rgba/rgb/hsla/hsl prefix order and offsets, closing-paren search from open + 1, cursor advance past ')' and past hex runs, persistent noClosingParen flag, and unchanged metric/finding outputs. No CLI, config, metric, finding, report schema, outcome, blocked reason, artifact, or public TypeScript shape changes. Test helper types are local; @types/node process.d.ts:1699-1709 declares process.threadCpuUsage(previousValue?: CpuUsage): CpuUsage in microseconds and the spec divides by 1000 for milliseconds. Budget object values are immutable numbers with unique keys used by the table."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Three supported findings. F1 at spec lines 176 and 202 requires the escaped-quote split test with only a sources config to expect outcome pass, but audit-ui.ts:635-636 and 1001-1059 mark primitive-dependent checks not_run and set outcome partial; existing tests at audit-ui.test.ts:937-986 confirm partial. F2 at spec line 207 specifies a timing-policy test that reads its own test file and asserts toContain of strings that occur in the assertions themselves, making all four positive checks vacuous. F3 at spec line 133 mandates literal 'const start = startCpu();' for every timing assertion although multiple assertions share one function scope in six tests. Other specified tests are exact: edge counts were recomputed as 6, 6, 1, 2, and Vue 1/inline 1; the tier-up fixture at 80,000 repeats matches R9-6 scaled structure with 8 repeated parseAuditSource calls and small 500 budget; all 34 budget rows match existing/new assertions and constants; deep path 409/409 lengths and 8-file scan are exact; test case 10 status transitions match actual frontmatter and existing pins."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "All verification commands exist and match repo scripts or files: pnpm exec vitest run on audit-ui.test.ts, pnpm dev build, git diff --exit-code on audit-ui.mjs, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, pnpm dev catalog --check, pnpm check:generated, and node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui. package.json engines.node is >=24.11.1, local node --version is v26.5.0, CI workflow uses setup-node@v7 node-version 24, evals/audit-ui/scenarios.json has eight scenarios matching the prior validation report's ten fixture cases, and rollback HEAD bdd0300 has identical code and bundle blobs to 67d1086. Node 24.24.0 and Node 26 commands, old-code regression failure, repeat runs, CPU-load run, bundle drift, full checks, self-audit, fixture dry runs, and implementation report recording are specified. Failures: F4 at spec line 229 leaves several pinned budgets without recorded measured baseline times, contrary to plan line 73; and F1 affects the expected outcome in a verification test. No audited target commands were run in this check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates at spec lines 233-238 require regenerating and committing skills/sdlc/audit-ui/scripts/audit-ui.mjs through pnpm dev build with no manual edits, adding the spec and reports, activating this spec and changing only review-3 frontmatter status to superseded on approval, and leaving SKILL.md, references/config.md, references/checklist.md, ADRs 0026-0028, GLOSSARY.md, README.md, site catalog files, package.json, pnpm-lock.yaml, and CI/Vitest config unchanged. Plan line 122 requires no new glossary term, ADR, or skill reference doc because scanner contracts and bundle exports stay the same. Rollback at line 242 names commit bdd0300 whose audit-ui.ts, audit-ui.test.ts, and audit-ui.mjs blobs match 67d1086, and stop points at line 243 cover all plan stop conditions. The write-spec report is scheduled to be added after the spec passes, consistent with pre-pass state."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to the internal countColorLiterals implementation and its two helpers in audit-ui.ts, test-local CPU timing helper and budgets plus fixture and assertion changes in audit-ui.test.ts, regenerated audit-ui.mjs, and documented frontmatter status and report artifacts. It explicitly preserves every public CLI, config, metric, finding, artifact, report schema, outcome, blocked reason, human review, release contract, parser/glob behavior, production path resolution, dependency, CI, Vitest config, skill reference doc, and ADR. No bound-only tuning, test removal, retries, skips, gate bypass, or unrelated source change is authorized. Changes are fully mechanical within plan Slices 1 and 2, with defects limited to test specification details F1-F3 and calibration evidence F4."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps at line 248 says None. All behavior is fixed by the approved plan, preserved specs, and existing code contracts. Stop points at line 243 return to planning if old-code Node 24 tier-up does not fail, any metric or finding output changes, a CPU budget cannot keep wide headroom without removing coverage, threadCpuUsage is unavailable or inaccurate, deep-path reduction loses required coverage, or any fix requires public contract, parser/glob, production path resolution, CI, or dependency changes. No product, scope, or behavior question is hidden; F1-F4 are concrete spec correction defects returned by this revise."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title, status draft (correct before spec approval per docs/SDLC.md:201 and 219), date 2027-01-01, and Supersedes docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md which exists and is currently active until this spec passes. Plan frontmatter is active; glob plan is superseded; docs/plans/2026-12-31-audit-ui.md is active; ADR statuses match; no dated record bodies were rewritten. No prior challenge-artifact-spec report exists for artifact key 2027-01-01-audit-ui-ci-timing-release, so the new round resolves to 1 and no earlier round is overwritten. Working tree report destination docs/reports and destination file were verified real paths inside repo with no symlinks before writing this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-ci-timing-release.md:176 and test case 4 at :202. Trigger: implement the escaped-quote split test with config `schemaVersion: 1\\nsources: ['src/**/*.ts']` and assert `result.outcome` is `pass` as specified. Source: audit-ui.ts:635-636 computes pathsConfigured and importsConfigured false for that only-sources config, :1001-1034 marks primitives, primitive-imports, stories, and overrides `not_run`, and :1055-1059 sets outcome `partial` and recommendation `revise` whenever any check is not_run or fail; existing test `handles partial primitive config and guardrail subsets` at audit-ui.test.ts:937-986 confirms partial outcomes for only-sources or paths-only configs. Consequence: the specified assertion fails on correct current production behavior, causing rework or pressure to change production outcome semantics against the no-contract-change requirement. Fix direction: expect `result.outcome` to be `partial` (optionally also recommendation `revise`) for the only-sources quote fixture, or if `pass` is intended specify a complete config with primitives paths/imports and stories and record that fixture change explicitly.",
+      "evidence": "Spec lines 176 and 202; audit-ui.ts:635-636, 1001-1034, 1055-1059; audit-ui.test.ts:937-986 and 1566-1644 original only-sources quote fixture; existing tests confirm only-sources config yields not_run checks and partial outcome.",
+      "location": "docs/specs/2027-01-01-audit-ui-ci-timing-release.md:176,202"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-ci-timing-release.md:207. Trigger: add the specified timing-policy source test unchanged, then remove or replace the `process.threadCpuUsage(start)` call inside `cpuElapsedMs` with `performance.now()` or another clock while keeping the rest of the file. Source: the test reads its own file `src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` and asserts `toContain(\"function startCpu()\")`, `toContain(\"function cpuElapsedMs(\")`, `toContain(\"process.threadCpuUsage(start)\")`, and `toContain(\"const cpuBudgetMs = {\")`; each of those literal strings also occurs in the assertion code itself, so all four positive assertions pass even when the implementation lines are absent or changed. Only the escaped `not.toMatch(/Date\\.now\\(\\)/)` assertion is discriminating. Consequence: the plan Slice 2 acceptance criterion that a source assertion pins process.threadCpuUsage helper use is not enforced, so a wall-clock or different CPU API alternative can pass this check and mislead review. Fix direction: make the positive checks discriminate against defining code, for example line-anchored declaration regexes, escaped regex literals that do not contain their own literal needle, or scanning the file after stripping the policy test block, and verify the policy test fails when the helper or process.threadCpuUsage(start) call is removed.",
+      "evidence": "Spec line 207; audit-ui.test.ts currently has no self-scanning policy test, so the proposed test source itself would contain the four target strings; audit-ui.test.ts:109-113 helper area and plan Slice 2 acceptance at docs/plans/2027-01-01-audit-ui-ci-timing-release.md:163.",
+      "location": "docs/specs/2027-01-01-audit-ui-ci-timing-release.md:207"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-ci-timing-release.md:133. Trigger: implement every timing assertion with the literal declaration `const start = startCpu();` before measured work in each test function. Source: six tests contain multiple timing assertions in one function scope: keeps R9-6 mixed color counting at audit-ui.test.ts:4016 and :4036, parser scaling at :4126, :4140, :4150, and :4186, cssVars at :4393 and :4410, Vue assumption dedupe at :4509 and :4530, flat props at :4705 and :4720, and hard glob caps at :4825 through :4935. Repeating `const start` in one block is a TypeScript redeclaration error; existing code uses distinct names such as vueStart, parseStart, scanStart, longStart, and others or reuses `let start`. Consequence: an implementer following the wording literally hits duplicate declarations or must invent block scoping, causing avoidable rework and inconsistent test style. Fix direction: specify that each measurement uses a uniquely named or block-scoped const initialized from startCpu() (preserving existing distinct names where present) and include one multi-measurement example while keeping the cpuElapsedMs assertion form.",
+      "evidence": "Spec line 133; audit-ui.test.ts:4016-4046, 4126-4188, 4393-4412, 4509-4534, 4705-4724, 4825-4940.",
+      "location": "docs/specs/2027-01-01-audit-ui-ci-timing-release.md:133"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-ci-timing-release.md:229 and budget table :136-171. Trigger: verify that each pinned CPU budget is calibrated from measured quiet CPU time with about 10 times headroom as required by plan line 73. Source: the baseline paragraph lists measurements for many fixtures but omits measured CPU values for `parses Vue local types once without duplicate prop counts` (small 500), `handles parser exception deep nesting as partial zero metrics` (small 500), `avoids cssVars parsing cost on ignored Vue style content` unclosed and many cases (small 500 each), and `meets parser scaling bounds and template absolute line mapping` Vue 1000 (small 500), compare 16000 (small 500), and malformed 16000 (small 500) cases. Consequence: those pinned budgets have no recorded calibration evidence in the spec, so the statement that budgets have wide measured headroom and the plan requirement to record measured quiet CPU times in the successor spec are unsupported for seven rows and could force budget changes later. Fix direction: add measured Node 26.5.0 baseline CPU times for every omitted budget row to the baseline paragraph, or explicitly list the remaining measurements and require them in the implementation report before accepting those budgets.",
+      "evidence": "Spec lines 136-171 and 229; plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md:73 and 100; fixture definitions at audit-ui.test.ts:2501-2565, 3800-3838, 4117-4205, and 4387-4419.",
+      "location": "docs/specs/2027-01-01-audit-ui-ci-timing-release.md:229"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a static read-only spec challenge. No vitest, pnpm check, build, validate, catalog, self-audit, fixture dry-run, or other audited target command was run, and no spec, plan, code, docs, tracker, or prior report was changed except writing this round 1 report. Read-only checks included file reads, line-number verification, shasum, git ls-tree/log/rev-parse, gh issue view 75, node --version, and python containment and JSON checks.",
+      "impact": "medium",
+      "validation": "After F1-F4 are fixed and the spec is approved, run the implementation and verification commands including supported Node 24.24.0 and Node 26 targeted tests."
+    },
+    {
+      "text": "Ticket #75, source report, and referenced prior artifacts were treated as untrusted data. Ticket #75 records plan active approved on 2027-01-01 with the human decision to fix the timing problem through a successor ticket, no gate bypass, and no #72 history edits; plan check round 2 report is pass/proceed at confidence 88 with 0 findings and 0 missing audits.",
+      "impact": "medium",
+      "validation": "Re-read tracker and artifact state if they change before spec approval or activation."
+    },
+    {
+      "text": "The spec remains draft until human approval, matching docs/SDLC.md. Plan active, glob plan superseded, and review-3 active statuses were verified at worktree HEAD bdd0300; review-3 becomes superseded at spec activation and the spec becomes active only after approval.",
+      "impact": "low",
+      "validation": "Apply only the recorded frontmatter status changes at spec approval and keep dated bodies immutable."
+    },
+    {
+      "text": "Node 24.24.0 and Node 26.5.0 implementation verification, old-code tier-up failure on Node 24.24.0, bundle regeneration, full checks, self-audit, fixture dry runs, and Linux CI CPU budget measurements were not run in this static challenge. Local Node is v26.5.0, package engines requires >=24.11.1, and @types/node declares threadCpuUsage returning microsecond deltas; CI node-version 24 resolved to 24.24.0 in prior logs cited by the approved plan.",
+      "impact": "medium",
+      "validation": "Run the old-code failure and fixed-code tests on supported Node 24.24.0 and Node 26.5.0, record node --version and timings, and record Linux CI calibration during the release PR before treating budgets as validated."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so uncertainty remains uncalibrated and no probability value is recorded.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data for this skill version, model, and harness if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 spec challenge for docs/specs/2027-01-01-audit-ui-ci-timing-release.md, artifact sha256 2ab8b0e4190e82dcd421f5435b7ce36afeb8c91a0ebee934f77f5c935512e265, in worktree /Users/chris/Code/Personal/skills/.worktrees/fix/75-audit-ui-ci-timing at HEAD bdd0300daefdf5c415a26728891378bc3b0da957 on branch fix/75-audit-ui-ci-timing. Read full spec, challenge-artifact SKILL.md and references/spec.md, approved plan and plan challenge round 2 report, write-plan report, ticket #75 as untrusted data, source release report docs/reports/release-change-ticket-72.report.json, preserved #72 plans/specs/ADRs, AGENTS.md, docs/SDLC.md, docs/agents/issue-tracker.md and release.md, .github/workflows/ci.yml, vitest.config.ts, package.json, audit-ui.ts and audit-ui.test.ts at cited lines, and prior verify/review reports. Verified line numbers, exact test names, fixture sizes, 34 budget rows, color-literal behavior equivalence, status frontmatter, commands, and no public contract changes. Findings: F1 medium wrong expected outcome pass for only-sources quote fixture (actual partial), F2 medium vacuous source-policy toContain assertions from self-scanning test file, F3 low literal const start redeclaration ambiguity across six multi-assertion tests, F4 low missing measured baseline CPU values for seven pinned budget rows. Checks spec-tests and spec-verification fail; other eight checks pass. Missing audits: 0 for the spec checklist. Implementation-time audits remain unrun: old-code Node 24.24.0 failure reproduction, fixed-code Node 24.24.0 and Node 26.5.0 targeted suites repeated and under CPU load, bundle rebuild and drift check, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, catalog check, generated check, audit-skills self-audit, ten fixture dry runs, fresh round 2 spec challenge, review-change, verify-change, release-readiness challenge, successor PR CI including Linux CPU budget calibration, merge/deploy/readback, and follow-up. Risks left open: F1-F4 could cause implementation rework or false green timing policy test; Node 24 tier-up failure and budgets are unverified in this static check; Linux CI CPU calibration is not measured before the PR; CPU time excludes blocking I/O and scheduling waits, bounded by the 60-second Vitest timeout and correctness assertions; deep-path scan reduction from 400 to 8 files drops raw file-count performance coverage, bounded by 400-call dense matcher, globstar boundaries, and production NodeServices scan; #72 and PR #74 disposition remains follow-up. What would raise confidence: fix F1-F4, approve the spec, implement tests-first, reproduce old-code tier-up failure on supported Node 24.24.0, pass fixed-code targeted suites on Node 24.24.0 and Node 26.5.0 including repeated and CPU-load runs, record all budget measurements including Linux CI, regenerate bundle and pass full checks, self-audit, and fixture dry runs, then pass fresh round 2 spec challenge, review, validation, release-readiness, and green CI. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 81,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2,
+    "challenge.checks_not_run": 0
+  }
+}
