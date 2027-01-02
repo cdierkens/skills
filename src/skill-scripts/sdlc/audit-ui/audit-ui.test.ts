@@ -3149,7 +3149,7 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(siteSkill?.path).toBe("skills/sdlc/audit-ui/SKILL.md");
 
       const sdlc = readFileSync(join(process.cwd(), "docs/SDLC.md"), "utf8");
-      expect(sdlc).toContain("Last updated: 2026-12-31");
+      expect(sdlc).toContain("Last updated: 2027-01-02");
       expect(sdlc).toContain("## UI health audits");
       const todo = readFileSync(join(process.cwd(), "TODO.md"), "utf8");
       expect(todo).toContain("Last updated: 2027-01-01");
@@ -3188,12 +3188,13 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(excludeBlock).not.toContain("minimatch");
       expect(excludeBlock).not.toContain("@isaacs");
       const rightSize = readFileSync(join(process.cwd(), "src/core/right-size.test.ts"), "utf8");
+      expect(rightSize).toContain('"Last updated: 2027-01-02"');
       expect(rightSize).toContain('"Last updated: 2027-01-01"');
       const traceability = readFileSync(
         join(process.cwd(), "src/core/sdlc-traceability.test.ts"),
         "utf8",
       );
-      expect(traceability).toContain('"Last updated: 2026-12-31"');
+      expect(traceability).toContain('"Last updated: 2027-01-02"');
 
       const validation = yield* live(validateRepo(process.cwd()));
       expect(validation.ok).toBe(true);
