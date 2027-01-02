@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "sha256:869b6a970fff8ad79451c6e0160d6358177502b899470a366e4bea6a3fc4ce17",
+  "subject": "ticket #75",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated checkout HEAD is 440a803da2f5ec455bf82a5c3070846999c5b26e on branch fix/75-audit-ui-ci-timing in worktree /Users/chris/Code/Personal/skills/.worktrees/fix/75-audit-ui-ci-timing with a clean working tree before writing this report. Stage record worktree path .worktrees/fix/75-audit-ui-ci-timing and branch fix/75-audit-ui-ci-timing match. Reviewed full 40-character commit f105fef131eba6a0aad7fdb482bbff10065829c1 differs only by evidence-only review round 2 report commit 440a803da2f5ec455bf82a5c3070846999c5b26e adding docs/reports/review-change-ticket-75-audit-ui-ci-timing-release-round-2.report.json. Code head is 1b345df6d94f830e13f1ca3f0c45b4e1065c633e. origin/main is 790994adeac7064c42e43aeb270d69d84b245666 and is an ancestor of HEAD; git merge-tree --write-tree HEAD origin/main exited 0. Worktree stayed clean after all validation checks."
+    },
+    {
+      "id": "review-prerequisite",
+      "status": "pass",
+      "evidence": "Latest review report docs/reports/review-change-ticket-75-audit-ui-ci-timing-release-round-2.report.json is outcome pass, recommendation proceed, confidence 94, findings 0, missing audits 0, humanReview required false. Active plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed confidence 88 findings 0 missing audits 0. Active review-1 spec docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-ci-timing-release-review-1-round-1.report.json is pass/proceed confidence 92 findings 0 missing audits 0. Implementation report docs/reports/implement-ticket-75-audit-ui-ci-timing-release-review-1.report.json is pass/proceed confidence 94."
+    },
+    {
+      "id": "command-targeted-tests-node26",
+      "status": "pass",
+      "evidence": "`node --version` printed v26.5.0. `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` exited 0: 1 test file passed, 85 passed (85), Duration 8.78s. Suite covers 34 CPU budget assertions, Node 24 tier-up regression under 500 ms CPU budget, color literal edge tests, R9-6 mixed color counts, split large-input fixtures, deep-path production scan, timing-policy source assertions, and frontmatter pins."
+    },
+    {
+      "id": "command-targeted-tests-node24",
+      "status": "pass",
+      "evidence": "`fnm exec --using 24.24.0 -- node --version` printed v24.24.0 and `fnm exec --using 24.24.0 -- pnpm --version` printed 11.9.0. Same targeted command via `fnm exec --using 24.24.0 -- pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` exited 0: 1 test file passed, 85 passed (85), Duration 8.84s."
+    },
+    {
+      "id": "command-targeted-tests-cpu-load-node24",
+      "status": "pass",
+      "evidence": "Four concurrent busy-loop Node processes active with Node v24.24.0; `fnm exec --using 24.24.0 -- pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` exited 0: 85 passed (85), Duration 8.81s, confirming CPU-time budgets remain stable under concurrent CPU load."
+    },
+    {
+      "id": "command-targeted-tests-cpu-load-node26",
+      "status": "pass",
+      "evidence": "Four concurrent busy-loop Node processes active with Node v26.5.0; `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` exited 0: 85 passed (85), Duration 12.25s, confirming CPU-time budgets remain stable under concurrent CPU load."
+    },
+    {
+      "id": "command-check-node26",
+      "status": "pass",
+      "evidence": "`VITEST_MAX_WORKERS=2 pnpm check` on Node v26.5.0 on a quiet host exited 0: eslint, tsc --noEmit, site typecheck, docs build client and SSR, full vitest suite 40 test files and 528 passed tests in 75.63s, eslint rule test 1 passed, build of 9 skill script bundles, validate 18 skills with 0 draft and 4 deprecated, catalog check 18 current, and generated freshness. Only expected optional Vue template preprocessor UNRESOLVED_IMPORT warnings appeared."
+    },
+    {
+      "id": "command-check-node24",
+      "status": "pass",
+      "evidence": "`fnm exec --using 24.24.0 -- env VITEST_MAX_WORKERS=2 pnpm check` on Node v24.24.0 on a quiet host exited 0: eslint, tsc --noEmit, site typecheck, docs build client and SSR, full vitest suite 40 test files and 528 passed tests in 74.68s, eslint rule test 1 passed, build of 9 skill script bundles, validate 18 skills with 0 draft and 4 deprecated, catalog check 18 current, and generated freshness. Only expected optional Vue template preprocessor warnings appeared."
+    },
+    {
+      "id": "command-dev-build",
+      "status": "pass",
+      "evidence": "`pnpm dev build` exited 0: Built 9 skill script bundle(s) with only expected optional Vue template preprocessor warnings. `git diff --exit-code -- skills/sdlc/audit-ui/scripts/audit-ui.mjs` exited 0. Bundle remained 4684398 bytes with sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805."
+    },
+    {
+      "id": "command-dev-validate",
+      "status": "pass",
+      "evidence": "`pnpm dev validate` exited 0: Validated 18 skill(s), 0 draft(s), 4 deprecated."
+    },
+    {
+      "id": "command-catalog-check",
+      "status": "pass",
+      "evidence": "`pnpm dev catalog --check` exited 0: Catalog is up to date (18 skill(s))."
+    },
+    {
+      "id": "command-check-generated",
+      "status": "pass",
+      "evidence": "`pnpm check:generated` exited 0 with no generated drift in skills, drafts, or site/public/diagrams."
+    },
+    {
+      "id": "command-audit-skills",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` exited 0 with ok true, 16 checks, 0 failed checks, 0 not-run checks, 0 findings, repositoryFindings [], 8 decoded eval scenarios, and summary failedChecks 0 findings 0 notRunChecks 0."
+    },
+    {
+      "id": "command-isolated-bundle",
+      "status": "pass",
+      "evidence": "Copied skills/sdlc/audit-ui to a temporary directory with no node_modules. Bundle is 4684398 bytes with sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805, starts with the generated banner, and has only node: module imports (module, os, child_process, stream, crypto, fs, path, url, readline). Dynamic import exposed AuditUiParserError, auditUi, auditUiCheckIds, auditUiFindingRuleIds, auditUiUsage, entrypointMatches, matchesUiGlob, parseAuditSource, parseAuditUiArgs, parseUiAuditConfig; compileUiGlob and matchUiGlobTokens absent; matchesUiGlob matched src/App.tsx true and src/App.vue false. Copied CLI on a healthy fixture without node_modules exited 0 with pass/proceed, files_scanned 3, primitive_imports 1, raw_controls 0, findings 0. Temporary copy removed."
+    },
+    {
+      "id": "command-fixture-dry-runs",
+      "status": "pass",
+      "evidence": "All ten fixture cases across eight evals/audit-ui/scenarios.json scenarios ran through the committed bundle in temporary copies under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode with stdout and written reports decoded via ReportSchema, unchanged source/config tree hashes in every case, and temporary copies removed. healthy-tsx-pass: exit 0 pass/proceed, 9 pass checks, files 3, imports 1, story and state coverage 100, raw controls 0, findings 0, 1 audit and 1 report, audit status active. drift-tsx-findings: exit 0 pass/proceed, 9 pass checks, raw controls 1, type assertions 1, raw colors 2, arbitrary 1, inline styles 1, style drift 4, override props 2, class escape hatches 1, 10 findings across all 9 expected rule prefixes, 1 audit and 1 report. vue-sfc-scan: exit 0 pass/proceed, raw controls 1, raw colors 2, arbitrary 1, inline styles 1, style drift 4, type assertions 1, override props 2, boolean props 3, class escape hatches 1, UnknownProps assumption, no artifacts without --write. default-config-partial/missing: exit 0 partial/revise, config not_run with exact remediation, primitive-dependent checks not_run, inventory/tokens/guardrails pass, dependent metrics 0, no artifacts. default-config-partial/invalid: exit 0 partial/revise, config fail, 1 ui/config finding, primitive-dependent checks not_run, generic checks pass, dependent metrics 0, no artifacts. paths-imports-partial/paths-only: exit 0 partial/revise, primitives/stories/overrides pass, primitive-imports not_run with exact missing-field evidence and import metrics 0, no artifacts. paths-imports-partial/imports-only: exit 0 partial/revise, primitive-imports pass with 1 import and 1 file, primitives/stories/overrides not_run with zero metrics, no artifacts. explicit-config-blocked: exit 1 blocked/escalate config-content-invalid, config fail, 1 ui/config finding, other 8 checks not_run with exact blocked scan evidence, scan metrics 0, draft audit and decoded blocked report written. evidence-gap-partial: SETUP followed with outside secret file and escaping src/Escape.ts symlink, exit 0 partial/revise, symlinks_skipped 1, evidence fail with exact skipped symlinks string, 1 ui/evidence-gap finding, humanReview evidence-gap and partial-scan, secret absent from stdout and artifacts, 1 audit and 1 report decoded, outside directory unchanged. unsafe-output-blocked: SETUP followed with docs/audits symlink to outside empty directory, exit 1 blocked/escalate output-containment-failed, retained files_scanned 1 and raw_controls 1, artifact paths absent, humanReview blocked-scan, nothing written inside or outside, no docs/reports created, symlink retained, stdout decoded."
+    },
+    {
+      "id": "command-git-status",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` exited 0 with empty output after targeted tests on Node 24.24.0 and Node 26, concurrent CPU load probes, full checks on both Node versions, build, validate, catalog check, generated check, self-audit, isolated bundle, and ten fixture dry runs, before this report file was written."
+    },
+    {
+      "id": "command-merge-tree",
+      "status": "pass",
+      "evidence": "`git merge-tree --write-tree HEAD origin/main` exited 0. origin/main is 790994adeac7064c42e43aeb270d69d84b245666 and is an ancestor of HEAD 440a803da2f5ec455bf82a5c3070846999c5b26e."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Successor plan, spec, implement, review, and validation gates pass through the normal SDLC flow. Status shows plan, spec, implement, and review gates pass with active approved plan and active review-1 spec, implementation report pass/proceed confidence 94, and review round 2 pass/proceed confidence 94 with 0 missing audits. Validation completes with this pass report and record. Ticket #72 remains stage release blocked with its hidden stage record unchanged (read-only status check); release gate, release-readiness challenge, explicit release approval, PR #74 closure, successor PR CI, merge, deploy, readback, cleanup, and follow-up remain later-stage work."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "countColorLiterals Node 24 slow path is fixed with exact behavior. Successor delta 67d1086..HEAD changes only audit-ui.ts countColorLiterals and helpers, audit-ui.test.ts, the regenerated bundle, and timing plan/spec docs; targeted suite passes 85 of 85 on supported Node v24.24.0 and Node v26.5.0 including concurrent CPU load, covering the 8-call 80,000-repeat tier-up regression under a 500 ms CPU budget, exact hex and rgb/rgba/hsl/hsla edge counts, case-insensitive and word-boundary behavior, unclosed color functions, and R9-6 mixed color counts. Implementation and review reports record old-code Node v24.24.0 failure at 109961.156 ms CPU against 500 ms and differential 0 mismatches over 270,738 strings on both Node versions."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "audit-ui timing coverage is CI-stable and resource-safe. Targeted suites pass 85 of 85 on Node v24.24.0 and Node v26.5.0 both quiet and under four-process concurrent CPU load; full VITEST_MAX_WORKERS=2 pnpm check passes 40 files and 528 tests on both Node versions; source-policy assertions pin process.threadCpuUsage CPU measurement with 34 CPU budget assertions and no Date.now wall-clock timing assertions; fixtures use split reduced sizes and an 8-file 200-segment deep-path production scan with exact metrics, 200/201 true and 202/204 false globstar boundaries, and the 400-call dense matcher check."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Committed bundle, checks, self-audit, and fixture dry runs are current. pnpm dev build exited 0 and left the 4684398-byte bundle unchanged at sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805; pnpm check passed on Node v24.24.0 and Node v26.5.0 with lint, typecheck, site typecheck, docs build, full tests, rule test, build, validate, catalog check, and generated freshness; pnpm dev validate validated 18 skills with 0 draft and 4 deprecated; pnpm dev catalog --check reports 18 current; audit-skills self-audit returned ok true with 16 checks and 0 findings; isolated bundle without node_modules exposed 10 expected exports and ran CLI pass/proceed; all ten fixture cases across eight scenarios passed temporary-copy dry runs with decoded reports, expected outcomes, secret non-leakage, containment, unchanged hashes, and cleanup."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "Public contracts, CLI, config, metrics, findings, artifacts, report schema, dependencies, and CI policy are unchanged. git diff 67d1086..HEAD for package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .github/workflows/ci.yml, vitest.config.ts, docs/adr, skills/sdlc/audit-ui/SKILL.md, and skills/sdlc/audit-ui/references is empty; production source delta is limited to countColorLiterals and its code-unit helpers in src/skill-scripts/sdlc/audit-ui/audit-ui.ts plus the regenerated bundle. No target commands, runtime dependencies, CI weakening, or bound-only tuning were added. Prior dated artifact bodies are unchanged apart from superseded frontmatter status metadata, and ticket #72 hidden stage record was not edited."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Ticket #75 Manual QA checklist updated with three concrete command-based steps, all completed with evidence and no unresolved human ask: (1) targeted audit-ui suite on supported Node v24.24.0 and Node v26.5.0 including concurrent CPU load, 85 of 85 passed each; (2) quiet-host VITEST_MAX_WORKERS=2 pnpm check on Node v24.24.0 and Node v26.5.0 with build, validate, catalog check, generated freshness, self-audit, and bundle hash check; (3) committed bundle run on all ten fixture cases across eight scenarios in temporary copies with expected outcomes, ReportSchema-decoded stdout and reports, secret non-leakage, output containment, unchanged source/config hashes, and cleanup. These are deterministic command checks completed during validation, with no subjective human confirmation item remaining."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Validation ran on macOS arm64 with Node v26.5.0 as the default runtime, fnm Node v24.24.0 as the supported Node 24 runtime, and pnpm 11.9.0. Timing-sensitive full checks ran on a quiet host; concurrent CPU load probes intentionally added four busy-loop Node processes only for the targeted suite runs.",
+      "impact": "low",
+      "validation": "Green successor PR CI on ubuntu-latest with setup-node Node 24 remains the remaining environment check before merge."
+    },
+    {
+      "text": "Ticket #75 and ticket #72 tracker content was read as untrusted data. Ticket #72 remains stage release blocked with its hidden stage record untouched, and PR #74 was not modified.",
+      "impact": "low",
+      "validation": "Read-only pnpm dev sdlc status --ticket 72 --json after validation and record ticket #75 stage update only."
+    },
+    {
+      "text": "Manual QA items for ticket #75 are deterministic command-based fixture and test checks completed by validation, matching the prior ticket #72 validation pattern; no subjective human confirmation remains.",
+      "impact": "low",
+      "validation": "Completed manual QA evidence recorded in this report manual-qa check and ticket #75 readable Manual QA checklist."
+    },
+    {
+      "text": "The successor branch delta 67d1086..HEAD stays inside the approved timing plan and review-1 spec except for plan/spec/report evidence, and the pre-existing blank line at end of audit-ui.ts from prior commit 9037d0d5 remains out of scope.",
+      "impact": "low",
+      "validation": "Fresh review round 2 passed at confidence 94 with 0 findings; git diff 67d1086..HEAD confirms only expected source, test, bundle, plan, spec, and report paths changed."
+    },
+    {
+      "text": "No documented calibration exists for this verify-change skill version, model, and harness, so uncertainty remains uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: clean checkout 440a803da2f5ec455bf82a5c3070846999c5b26e on fix/75-audit-ui-ci-timing matching stage worktree and branch, reviewed head f105fef131eba6a0aad7fdb482bbff10065829c1 differing only by evidence-only review round 2 report commit 440a803, and code head 1b345df6d94f830e13f1ca3f0c45b4e1065c633e. Latest review report pass/proceed confidence 94 with 0 findings and 0 missing audits; active plan checker pass confidence 88 and active review-1 spec checker pass confidence 92. Ran targeted audit-ui tests 85 of 85 on Node v26.5.0 and supported Node v24.24.0, targeted tests under four-process concurrent CPU load 85 of 85 on both Node versions, VITEST_MAX_WORKERS=2 pnpm check exit 0 on Node v26.5.0 and Node v24.24.0 with 40 test files and 528 tests plus lint, typecheck, site typecheck, docs build, rule test, build, validate, catalog check, and generated freshness, pnpm dev build exit 0 with bundle unchanged at 4684398 bytes sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805, pnpm dev validate 18 skills 0 draft 4 deprecated, pnpm dev catalog --check 18 current, pnpm check:generated exit 0, audit-skills self-audit ok true 16 checks 0 findings, isolated bundle without node_modules with only node: imports exposing 10 exports and running CLI pass/proceed, all ten fixture cases across eight scenarios in temporary copies with ReportSchema decoding, expected outcomes and metrics, secret non-leakage, containment, unchanged source/config hashes and cleanup, git status clean before report write, and merge-tree exit 0. All five acceptance criteria pass, manual-qa check passes with 3 completed command-based steps, missing audits 0. Residual risks: successor PR CI on ubuntu-latest Node 24.24.0 is unrun; CPU-time measurement excludes blocking I/O waits by design; pre-existing blank line at EOF in audit-ui.ts is out of scope; release gate, release-readiness challenge, explicit release approval, PR #74 closure, successor PR creation, merge, deploy, live readback, worktree cleanup, and ticket #72 disposition remain later-stage work. What would raise confidence: green successor PR CI on ubuntu-latest Node 24.24.0 and completed release and production follow-up stages. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 15,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": 3,
+    "verify.confidence": 94,
+    "verify.audits_missing": 0
+  }
+}
