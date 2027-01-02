@@ -3094,16 +3094,30 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
       expect(timingPlanFrontmatter).toContain(
         "Supersedes: docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md",
       );
+      expect(timingPlanFrontmatter).not.toContain("supersedes:");
       const timingSpec = readFileSync(
         join(process.cwd(), "docs/specs/2027-01-01-audit-ui-ci-timing-release.md"),
         "utf8",
       );
       const timingSpecFrontmatter = timingSpec.split("---")[1] ?? "";
-      expect(timingSpecFrontmatter).toContain("status: active");
+      expect(timingSpecFrontmatter).toContain("status: superseded");
       expect(timingSpecFrontmatter).toContain(
         "Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md",
       );
       expect(timingSpecFrontmatter).not.toContain("supersedes:");
+      const timingReview1Spec = readFileSync(
+        join(
+          process.cwd(),
+          "docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md",
+        ),
+        "utf8",
+      );
+      const timingReview1Frontmatter = timingReview1Spec.split("---")[1] ?? "";
+      expect(timingReview1Frontmatter).toContain("status: active");
+      expect(timingReview1Frontmatter).toContain(
+        "Supersedes: docs/specs/2027-01-01-audit-ui-ci-timing-release.md",
+      );
+      expect(timingReview1Frontmatter).not.toContain("supersedes:");
       const adr0028 = readFileSync(
         join(process.cwd(), "docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md"),
         "utf8",
