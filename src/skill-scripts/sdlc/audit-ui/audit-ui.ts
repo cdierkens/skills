@@ -1260,47 +1260,68 @@ function countArbitraryTokens(value: string): number {
 }
 
 function countColorLiterals(value: string): number {
-  let count = 0;
   const lower = value.toLowerCase();
+  let count = 0;
   let noClosingParen = false;
   let index = 0;
+  let nextHash = value.indexOf("#", index);
+  let nextRgba = lower.indexOf("rgba(", index);
+  let nextRgb = lower.indexOf("rgb(", index);
+  let nextHsla = lower.indexOf("hsla(", index);
+  let nextHsl = lower.indexOf("hsl(", index);
   while (index < value.length) {
-    const char = value[index] ?? "";
-    if (char === "#") {
-      let end = index + 1;
-      while (end < value.length && isHexDigit(value[end] ?? "")) end += 1;
-      const run = end - index - 1;
-      const next = value[end] ?? "";
+    if (nextHash !== -1 && nextHash < index) nextHash = value.indexOf("#", index);
+    if (nextRgba !== -1 && nextRgba < index) nextRgba = lower.indexOf("rgba(", index);
+    if (nextRgb !== -1 && nextRgb < index) nextRgb = lower.indexOf("rgb(", index);
+    if (nextHsla !== -1 && nextHsla < index) nextHsla = lower.indexOf("hsla(", index);
+    if (nextHsl !== -1 && nextHsl < index) nextHsl = lower.indexOf("hsl(", index);
+
+    let pos = nextHash;
+    let prefixLength = 0;
+    if (!noClosingParen) {
+      if (nextRgba >= 0 && (pos < 0 || nextRgba < pos)) {
+        pos = nextRgba;
+        prefixLength = 5;
+      }
+      if (nextRgb >= 0 && (pos < 0 || nextRgb < pos)) {
+        pos = nextRgb;
+        prefixLength = 4;
+      }
+      if (nextHsla >= 0 && (pos < 0 || nextHsla < pos)) {
+        pos = nextHsla;
+        prefixLength = 5;
+      }
+      if (nextHsl >= 0 && (pos < 0 || nextHsl < pos)) {
+        pos = nextHsl;
+        prefixLength = 4;
+      }
+    }
+    if (pos < 0 || pos >= value.length) break;
+
+    if (prefixLength === 0) {
+      let end = pos + 1;
+      while (end < value.length && isHexCode(value.charCodeAt(end))) end += 1;
+      const run = end - pos - 1;
       if (
         (run === 3 || run === 4 || run === 6 || run === 8) &&
-        (end >= value.length || !isWordChar(next))
+        (end >= value.length || !isWordCode(value.charCodeAt(end)))
       ) {
         count += 1;
       }
-      index = end > index + 1 ? end : index + 1;
-      continue;
-    }
-    if (
-      !noClosingParen &&
-      (index === 0 ||
-        !isWordChar(value[index - 1] ?? ""))
-    ) {
-      let open = -1;
-      if (lower.startsWith("rgba(", index)) open = index + 4;
-      else if (lower.startsWith("rgb(", index)) open = index + 3;
-      else if (lower.startsWith("hsla(", index)) open = index + 4;
-      else if (lower.startsWith("hsl(", index)) open = index + 3;
-      if (open >= 0) {
-        const close = value.indexOf(")", open + 1);
-        if (close >= 0) {
-          count += 1;
-          index = close + 1;
-          continue;
-        }
+      index = end > pos + 1 ? end : pos + 1;
+    } else if (pos === 0 || !isWordCode(value.charCodeAt(pos - 1))) {
+      const open = pos + prefixLength - 1;
+      const close = value.indexOf(")", open + 1);
+      if (close >= 0) {
+        count += 1;
+        index = close + 1;
+      } else {
         noClosingParen = true;
+        index = pos + 1;
       }
+    } else {
+      index = pos + 1;
     }
-    index += 1;
   }
   return count;
 }
@@ -1411,11 +1432,11 @@ function isClassEscapeHatch(name: string): boolean {
   );
 }
 
-function isHexDigit(char: string): boolean {
+function isHexCode(code: number): boolean {
   return (
-    (char >= "0" && char <= "9") ||
-    (char >= "a" && char <= "f") ||
-    (char >= "A" && char <= "F")
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 70) ||
+    (code >= 97 && code <= 102)
   );
 }
 
@@ -1439,8 +1460,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 
-function isWordChar(char: string): boolean {
-  return /[A-Za-z0-9_]/.test(char);
+function isWordCode(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    code === 95 ||
+    (code >= 97 && code <= 122)
+  );
 }
 
 
