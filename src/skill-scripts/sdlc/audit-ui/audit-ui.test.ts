@@ -45,6 +45,8 @@ afterEach(() => {
   }
 });
 
+type CpuStart = ReturnType<typeof process.threadCpuUsage>;
+
 function componentWithStory(root: string, name = "Button"): void {
   writeFile(
     root,
@@ -112,8 +114,6 @@ function live<A, E>(
   return Effect.provide(effect, NodeServices.layer);
 }
 
-type CpuStart = ReturnType<typeof process.threadCpuUsage>;
-
 const cpuBudgetMs = {
   heavy: 1500,
   large: 3000,
@@ -122,10 +122,6 @@ const cpuBudgetMs = {
   small: 500,
   tiny: 100,
 } as const;
-
-function startCpu(): CpuStart {
-  return process.threadCpuUsage();
-}
 
 function cpuElapsedMs(start: CpuStart): number {
   const usage = process.threadCpuUsage(start);
@@ -140,6 +136,10 @@ function readJsonReport(relativePath: string) {
   return Schema.decodeUnknownEffect(
     Schema.fromJsonString(ReportSchema),
   )(readFileSync(relativePath, "utf8"));
+}
+
+function startCpu(): CpuStart {
+  return process.threadCpuUsage();
 }
 
 function tempFilesUnder(root: string): string[] {
