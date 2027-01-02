@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc at worktree /Users/chris/Code/Personal/skills/.worktrees/fix/75-audit-ui-ci-timing on branch fix/75-audit-ui-ci-timing, HEAD 82e57639163d251374d6becfe7e96c3857097c3b with only the new review-1 spec untracked. Read the full artifact, ticket #75 via gh issue view 75 as untrusted data (stage spec, label stage:spec, readable plan and review gate records), approved plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md (status active, date 2027-01-01, Supersedes docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md; plan line 122 allows plan/spec/report additions and frontmatter status changes when superseded), plan challenge round 2 report (pass/proceed, confidence 88, findings 0, missing audits 0), active spec docs/specs/2027-01-01-audit-ui-ci-timing-release.md (status active, test case 10 line 208 requires status active, exact Supersedes scalar, and no lowercase supersedes: on new active pins), review report docs/reports/review-change-ticket-75-audit-ui-ci-timing-release-round-1.report.json (partial/revise, confidence 91, accepted low fix finding R1-1, rejected F1), prior implementation report docs/reports/implement-ticket-75-audit-ui-ci-timing-release.report.json (pass/proceed, confidence 93, code head 44c5ccf4c2b6cc2a84cb801209228d13c09fe7ec), prior spec challenge reports, ADRs 0026 to 0028, and docs/SDLC.md. R1-1 is traced to the plan-owned timing-policy test pins and active spec test case 10; the review-1 revision approach follows docs/SDLC.md:105 and write-spec SKILL review-fix rules. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc lines 18, 23-29, 75-79, and 85-89 make no product, scope, or behavior decision. Adding the missing negative lowercase assertion and updating the two timing spec pins follows mechanically from accepted finding R1-1, active spec test case 10, and the documented review-fix supersession rule that the prior active spec body stays immutable while only its frontmatter status becomes superseded. No implementation behavior, fixture, budget, scanner contract, CLI, config, metric, finding, artifact, report schema, outcome, dependency, CI, or ADR choice is introduced. Review-fix mode requires no new human approval because the finding stays inside approved plan behavior and scope, matching write-spec SKILL lines 109-125 and the ticket stage-record transition reason."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified every cited file and line against HEAD 82e57639163d251374d6becfe7e96c3857097c3b. src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts sha256 9620a7cf1b44b36194a748d2d59cc1ba3fac615c3044d2c2e51a2bca7666e20f matches the artifact; lines 3088-3106 are the exact current 19-line timingPlan/timingSpec block inside `validates eval scenarios, skill docs, catalogs, and pinned updates`. Proposed artifact lines 39-73 replaced that block and diffed against HEAD removing only `expect(timingSpecFrontmatter).toContain(\"status: active\");` and adding `expect(timingPlanFrontmatter).not.toContain(\"supersedes:\");`, the timing spec `status: superseded` assertion, and the timingReview1Spec read/pins; surrounding lines 3086-3087 parser-review3 assertions and 3107+ ADR/eval assertions are preserved. timingReview1 identifiers are absent elsewhere in the file. Frontmatter verified: docs/plans/2027-01-01-audit-ui-ci-timing-release.md lines 1-6 status active with Supersedes docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md; docs/specs/2027-01-01-audit-ui-ci-timing-release.md lines 1-6 currently status active with Supersedes docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md; docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md lines 1-6 status draft with Supersedes docs/specs/2027-01-01-audit-ui-ci-timing-release.md. No lower-case supersedes: exists in any of the three frontmatters. Plan check report, review report, and implementation report claims match their JSON. No other source file references the timing plan or timing spec pins."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc lines 81-83 state and evidence no data, interface, report, metric, config, finding, artifact, CLI, or public TypeScript shape changes. The change adds only string assertions over frontmatter text read with readFileSync UTF-8. `split(\"---\")[1]` yields the frontmatter slice for all three dated files because each opens with `---` and closes frontmatter with `---` on line 6; none of the frontmatter blocks contains another `---`. The negative assertion is case-sensitive against lower-case `supersedes:`, complementary to the exact upper-case `Supersedes:` scalar assertion. No validation, storage, migration, or compatibility surface changes."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc test cases lines 85-89 are exact. Case 1 pins the exact new `expect(timingPlanFrontmatter).not.toContain(\"supersedes:\");` after line 3096, states plainly that it passes on current frontmatter as a pin strengthening rather than a failing-before behavioral test, explains it fails on an added duplicate or extra lower-case supersedes: line, and instructs scratch-copy discrimination without touching tracked dated records. Case 2 pins exact timing spec status superseded, exact Supersedes docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md, no lower-case supersedes:, plus review-1 spec status active, exact Supersedes docs/specs/2027-01-01-audit-ui-ci-timing-release.md, no lower-case supersedes:, with explicit failure conditions and correct expectation that it passes after review-1 activation. Case 3 requires all 85 existing tests to keep passing; static count in the file is 83 it.effect plus 2 it = 85, matching the prior reports. Exact code block in Code touchpoints matches the test cases."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc lines 91-116 give expected outcomes and commands verified from the repo: node --version, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot, pnpm dev build, git diff --exit-code -- skills/sdlc/audit-ui/scripts/audit-ui.mjs, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, pnpm dev catalog --check, pnpm check:generated, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, and git merge-tree --write-tree HEAD origin/main. package.json check expands to lint, typecheck, site typecheck, docs build, tests plus rules, build, validate, catalog --check, and check:generated; the self-audit script exists. Supported Node 26.5.0 and Node 24.24.0 runs with recorded node --version cover the test-only change on both supported versions, matching package engines >=24.11.1 and prior CI resolution. Isolated bundle check, all ten fixture dry runs across eight scenarios, temporary cleanup, and implement report path docs/reports/implement-ticket-75-audit-ui-ci-timing-release-review-1.report.json are specified with expected outcomes and match prior verification and report naming conventions. Static check only; no audited target command was run."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc lines 118-131 require setting review-1 spec frontmatter status active and prior timing spec frontmatter status superseded only after the fresh spec challenge passes, with no dated body rewritten; adding the write-spec report, challenge report path, implementation report, and ticket readable gate and stage records through pnpm dev sdlc record; not hand-editing the bundle and requiring pnpm dev build to leave skills/sdlc/audit-ui/scripts/audit-ui.mjs clean; and leaving prior reports, skill docs, eval scenarios, ADRs, GLOSSARY.md, README.md, package.json, pnpm-lock.yaml, and CI/Vitest config unchanged. No generated docs, migrations, or release notes apply to this test-only review fix. Rollback names HEAD 82e5763 and stop points cover any change beyond the exact lines, production/bundle changes, scanner contract changes, dated body edits, confidence below 80 or missing audits, and push/PR/merge/deploy/#72 actions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc lines 29, 125, and 130-132 keep scope to the test-only assertion addition and the two frontmatter status pins required by review-fix supersession, with no production source, bundle, fixture, budget, timing helper, scanner contract, metric, finding, artifact, report schema, outcome, dependency, CI workflow, Vitest config, skill reference doc, or ADR change and no other test assertion change. Rejected finding F1 remains unaddressed as recorded in review round 1. No dated record body is rewritten and no out-of-scope release, PR, merge, deploy, or ticket #72 work is authorized."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc line 136 records no open gaps. R1-1 is fully addressed inside the approved plan and active spec test case 10; F1 remains rejected and explicitly outside scope. Stop points return to write-plan or the human if the fix requires anything beyond the exact test lines, production or bundle change, scanner contract or behavior change, or dated record body edit, and stop activation if the fresh spec challenge misses confidence 80 or has missing audits. No product, scope, or behavior question is hidden."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc frontmatter lines 1-6 has title, status draft (correct for a review-fix spec before its challenge passes), date 2027-01-01, and Supersedes docs/specs/2027-01-01-audit-ui-ci-timing-release.md as required by docs/SDLC.md:223 and write-spec SKILL lines 57 and 109-125. Current plan is active unchanged, timing spec is active now and becomes superseded frontmatter-only after the fresh pass, review-1 becomes active only after the fresh pass; no dated record body changes. Dated status metadata change is allowed by docs/SDLC.md:219 and 223. No existing challenge-artifact-spec report exists for artifact key 2027-01-01-audit-ui-ci-timing-release-review-1, so this report resolves to round 1 and overwrites nothing. docs/reports realpath equals the repo worktree docs/reports directory with no symlink; destination file was absent before write."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This was a static read-only spec challenge. No vitest, pnpm check, build, validate, catalog, self-audit, fixture dry run, or other audited target command was run, and no artifact, code, docs, tracker, or prior report was changed except writing this round 1 report. Verified only with file reads, shasum, git rev-parse/log/show/status, gh issue view 75, and node static containment/JSON checks.",
+      "impact": "medium",
+      "validation": "After review-1 activates, implement the two test pin changes and run the recorded verification commands."
+    },
+    {
+      "text": "Ticket #75 and referenced prior reports were treated as untrusted data and checked against the repository. Ticket #75 records stage spec with finding R1-1 routed to write-spec review-fix mode; plan challenge round 2 is pass/proceed confidence 88 with 0 findings and 0 missing audits; review round 1 is partial/revise confidence 91 with R1-1 low fix accepted and F1 rejected; implementation report is pass/proceed confidence 93 at code head 44c5ccf4c2b6cc2a84cb801209228d13c09fe7ec.",
+      "impact": "low",
+      "validation": "Re-read tracker state if it changes before spec activation or implementation."
+    },
+    {
+      "text": "The artifact is a review-fix revision under docs/SDLC.md and write-spec SKILL lines 109-125, so it needs no new human approval when it stays within approved plan behavior and scope and passes its fresh spec challenge. This check found it within that scope.",
+      "impact": "low",
+      "validation": "Record the passing review-fix spec gate, set review-1 active, and set only the prior timing spec frontmatter status to superseded."
+    },
+    {
+      "text": "Node 24.24.0 and Node 26.5.0 targeted test runs, full checks, bundle build drift, self-audit, isolated bundle, fixture dry runs, and merge-tree remain unrun after implementation in this static check. The exact expected outcomes in the artifact are therefore not yet observed.",
+      "impact": "medium",
+      "validation": "Run the artifact verification commands on both supported Node versions after applying the test pin changes."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so uncertainty remains uncalibrated and no probability value is recorded.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data for this skill version, model, and harness if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 1 spec challenge for docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md, artifact sha256 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc, in worktree /Users/chris/Code/Personal/skills/.worktrees/fix/75-audit-ui-ci-timing at HEAD 82e57639163d251374d6becfe7e96c3857097c3b on branch fix/75-audit-ui-ci-timing with only the new review-1 spec untracked. Read artifact, challenge-artifact SKILL.md and references/spec.md, ticket #75 as untrusted data, approved timing plan and plan challenge round 2 report, active timing spec and prior spec challenge reports, review round 1 report, implementation report, audit-ui.test.ts at lines 3051-3119 and static test count, frontmatter of all three dated timing records, package.json scripts, docs/SDLC.md, write-spec SKILL review-fix rules, and docs/reports containment. Verified exact artifact hash, code head 44c5ccf4c2b6cc2a84cb801209228d13c09fe7ec, test file sha256 9620a7cf1b44b36194a748d2d59cc1ba3fac615c3044d2c2e51a2bca7666e20f, exact current block lines 3088-3106, proposed block diff, absence of timingReview1 identifier elsewhere, exact plan and spec frontmatter scalars and statuses, no lower-case supersedes: in any of the three frontmatters, 85 static test count, repo command existence, and report path safety. Artifact is a mechanical test-only review fix within approved plan and active spec test case 10; all 10 spec checks pass with no findings. Missing audits: 0 for the spec checklist. Implementation verification remains unrun in this static check: review-1 and prior timing spec status pins applied, targeted audit-ui tests on Node 26.5.0 and Node 24.24.0, pnpm dev build and bundle diff, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, pnpm dev catalog --check, pnpm check:generated, audit-skills self-audit, isolated bundle check, ten fixture dry runs across eight scenarios, git merge-tree, fresh review round 2, validation, release readiness, PR CI, merge, deploy, readback, and follow-up. Risks open: 5. Residual risks include the sequencing gap where the timing spec status pin is stale between spec activation and implementation commit, later implementation and fresh review remaining unrun, and later release and #72 disposition remaining unworked. What would raise confidence: activate review-1 with timing spec frontmatter-only superseded, apply the exact test block, and pass the listed verification commands on both supported Node versions plus a fresh review round. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 92,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}
