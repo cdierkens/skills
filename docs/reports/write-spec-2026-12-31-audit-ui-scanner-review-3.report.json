@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:2c579cd",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md is active and approved with plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json pass/proceed, confidence 88, findings 0, missing audits 0. Ticket #72 is a legacy open ticket at branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui matching the checkout. Review round 7 report accepted R7-1 through R7-6 inside the active plan and review-2 spec behavior and scope; write-spec review-fix mode applies with no new human approval required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active plan status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 7 report, ticket #72 via gh as untrusted data, active simplification plan, review-2 spec and prior specs, prior implementation report, challenge reports for review-3 rounds 1 and 2, audit-ui.ts (4482 lines) and audit-ui.test.ts (3634 lines) at HEAD 2c579cd, skill docs, evals/audit-ui/scenarios.json, and package.json. Baseline targeted tests passed 62 of 62. No code or test file was edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Review-3 spec pins R7-1 masked-line buildGenericArrowLineMap with unchanged relative prefix and arrow passes, absolute angle, paren, and probe replacements, main lexer prefix plus token-aware suffix masking with regex/comment/JSX rules and looksLikeGenericArrowAt; R7-2 nested brace close token updates in normal code mode and scanBraceExpression; R7-3 recovery template token initialization and backtick update plus recovery JSX children text depth; R7-4 dead no-op and stale comment removal; R7-5 recovery index length advance on failed brace expression; and R7-6 Vue local type parse-once member storage and per-block emitted local type set. Round 2 spec challenge passed all 10 checks with confidence 88, findings 0, missing audits 0."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Review-3 spec defines 7 numbered test cases with exact assertions: three fixtures across non-primitive App and primitive C files in normal and recovery modes for regex, comment, and JSX text quotes; nested brace close division parity; recovery template token parity; source absence assertions for dead default config strings; repeated incomplete recovery brace timing at 1000 and 8000; Vue duplicate count fixture expecting 5 boolean props and 1000 by 4000 scaling fixture expecting 1000 props under 1000 ms; and updated frontmatter assertions at test lines 3524 to 3562 for review-2 superseded and review-3 active. Round 2 challenge verified all tests fail before implementation as described and establish 68 total tests."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands list repo commands pnpm dev build before targeted tests, targeted audit-ui vitest, review round 7 filtered vitest, pnpm dev validate, catalog write and check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, git merge-tree, and eight temporary-copy fixture dry runs. Round 2 challenge passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec mechanically applies accepted round 7 fixes inside approved bounded scanner behavior and unchanged public contract shapes. R7-6 once-per-type-per-block prop emission is disclosed and traces to the round 7 fix direction for duplicate counts. No new product, scope, dependency, or hard-to-reverse decision is introduced. Round 2 challenge returned pass/proceed at confidence 88 with findings 0 and missing audits 0."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and remains open; readable gate records and labels are updated without fabricating a hidden state block.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after implementation records are appended."
+    },
+    {
+      "text": "Write-spec review-fix mode allows activating review-3 after a passing fresh spec challenge without new human approval because R7-1 through R7-6 stay inside approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "Confirm the round 2 pass report and review-2 superseded frontmatter before handoff if an audit trail is required."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context spec challenge rounds 1 and 2 on docs/specs/2026-12-31-audit-ui-scanner-review-3.md at HEAD 2c579cd. Round 1 returned partial/revise at confidence 70 with findings F1 through F6; all six were fixed in the spec revision. Round 2 returned pass/proceed at confidence 88, findings 0, missing audits 0, with artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522 before status activation. Implementation, tests-first failure run, full pnpm check, build, catalog checks, audit-skills self-audit, fixture dry runs, timing bounds, real-repository calibration, and review round 8 remain unverified until later stages. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 7,
+    "spec.touchpoints": 6,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 2
+  }
+}

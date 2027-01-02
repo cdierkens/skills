@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Read the full artifact, ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, fourth spec check authorization recorded), active plan docs/plans/2027-01-01-audit-ui-parser-scanner.md, plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-5.report.json (pass/proceed, confidence 88, findings 0, missing audits 0), superseded active spec docs/specs/2027-01-01-audit-ui-parser-scanner.md, review round 10 report docs/reports/review-change-ticket-72-audit-ui-round-10.report.json (fail/revise, confidence 96, R10-1 through R10-14), ADR 0027, ADR 0026, ADR 0003, and cited repo files at current worktree HEAD 9d60154a3d2f42f0d389bc4c130a7c7f2cfb1ca7 with source and tests unchanged from baseline 1c57b1c5f2938b5d31ade4d5cca1997cabff599e and review report commit 857a1183a414a7690e49111b7ed93babfaad5d6b. Every R10-1 through R10-14 maps to a mechanical fix inside approved parser plan slices and active spec behavior: style innerLoc truncation (R10-1), globstarSlash collapse plus slash-position jumps (R10-2), iterative walkers (R10-3), Set dedupe (R10-4), addCount unsupported firstLine (R10-5), one accepted template AST walk (R10-6), restored 1200/2000/1200/1200 ms bounds (R10-7), intersection TypeLiteral collection (R10-8), pinned test/doc/ADR assertions (R10-9), primitive-scoped unresolved prop assumptions with all-file skipped-src assumptions (R10-10), computed-key ignore (R10-11), exact config/checklist/SKILL text (R10-12), blocked-write Test 14 cases A-D (R10-13), and pnpm-workspace Vue release-age touchpoints and rollback (R10-14). Prior round 1 findings F1-F4, round 2 findings F1-F3, and round 3 finding F1 wording were fixed. No plan change or plan scope drop is needed."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. The spec makes no new product, scope, or behavior decision and leaves public CLI, config, report, metric, finding, artifact, outcome, and blocked-reason contracts unchanged. Each fix is mechanical within approved parser plan and active spec behavior: R10-1 avoids parsing ignored style content inside the existing compiler-dom wrapper; R10-2 preserves glob semantics; R10-3 preserves preorder and metric semantics; R10-4 preserves first-seen order; R10-5 applies the existing addCount rule; R10-6 restores old template ownership parity; R10-7 restores approved pre-parser bounds; R10-8 restores old intersection alias metrics; R10-9 completes pinned assertions; R10-10 restores old assumption scoping; R10-11 implements the active spec computed-key ignore rule; R10-12 adds required exact evidence docs; R10-13 adds blocked-write coverage; R10-14 documents existing workspace exclusions. No gap needs routing to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Verified at current worktree HEAD 9d60154a3d2f42f0d389bc4c130a7c7f2cfb1ca7 with source and tests unchanged from review baseline 1c57b1c and code head 5dd7808: audit-ui.ts is 2790 lines and audit-ui.test.ts is 3539 lines with 70 test definitions; cited lines and names match: FileAnalysis 190, AuditUiParserError 224, auditUi 230, compiled globs 497-500, assumption aggregation 621-630, primitiveFiles/pathsConfigured 676-678, evidence fail string 961-1031, entrypointMatches 1069, matchesUiGlob 1082, parseAuditUiArgs 1087, parseUiAuditConfig 1136, matchesAny 1449, maybeWrite 1454, large-input test 1537 with 4000 ms bounds at 1554/1573/1589/1612, emptyAnalysis 1974, VueBlockInfo 2007, compileUiGlob 2015, matchUiGlobTokens 2062, parseAuditSource 2122, addUnsupportedBlock 2180, addVueAssumption 2199, analyzeScriptSource 2205, type-alias direct TypeLiteral check 2263, analyzeVueSource 2394, containsBooleanKeyword 2514, containsIdentifier 2523, jsxStaticStyleValues 2559, staticExpression 2608, typeLiteralMembers 2638, vueElementBlock 2665, walkVueTemplate 2704, docs test 2660. package.json has @vue/compiler-sfc ^3.5.49, @vue/compiler-dom ^3.5.49, typescript ^6.0.3; pnpm-lock.yaml resolves all five Vue 3.5.49 entries; pnpm-workspace.yaml lines 7-11 have the five Vue minimumReleaseAgeExclude entries alongside rolldown-plugin-dts and tsdown; all 25 removed declarations are absent; ADR 0027, ADR 0026, ADR 0003 exist accepted; SKILL.md 83 lines, config.md 82, checklist.md 67; TODO row 27 and Last updated 2027-01-01, right-size 2027-01-01 pin, SDLC/traceability 2026-12-31 pins, eight scenarios and ten fixture cases exist. However finding F1: artifact lines 28 and 185 say current worktree HEAD is 857a118 and that it adds only the round 10 review report, while actual current HEAD is 9d60154 and 9d60154 adds the draft review-1 spec and rounds 1-3 reports. Source and test line numbers remain unchanged."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Data and interface shapes stay exact and compatible: public AuditUiArgs, AuditUiOptions, AuditUiResult, AuditUiReport, AuditUiCheck, AuditUiFinding, and UiAuditConfig unchanged; check ids and statuses, metric keys, finding rule ids and severities, blocked reasons and precedence, and report key order unchanged. Internal FileAnalysis adds props.assumptionTexts: Set<string> initialized by emptyAnalysis and never serialized; VueBlockInfo adds children as readonly Record<string, unknown>[] captured from top-level element node; AuditUiParserError keeps fixed message parser failed and is never emitted. Committed bundle 4647116 bytes keeps generated banner, exports AuditUiParserError, auditUi, auditUiCheckIds, auditUiFindingRuleIds, auditUiUsage, compileUiGlob, entrypointMatches, matchesUiGlob, matchUiGlobTokens, parseAuditSource, parseAuditUiArgs, parseUiAuditConfig, and has no bare typescript or @vue import specifiers. package, lock, and workspace entries are devDependency and install-policy entries only. Read-only probes with installed TypeScript 6.0.3 and @vue/compiler-sfc 3.5.49 confirmed innerLoc start/start truncation leaves style inner length 0, preserves style block line 2 and unlocated style vars error, and cuts unclosed 20000 v-bind style parse from 4335 ms to 0.72 ms; TypeScript diagnostics counts match 4 for .ts button fixture and 1 for Bad.tsx; Deep.ts throws RangeError; computed-key TSX and Vue probes return colors 1 (red for expected 0); duplicate template returns raw/arbitrary/colors 2 (red for expected 1) and pug-first returns 0 (red for expected 1); intersection TSX alias returns empty props (red for expected 1/1/1); unsupported line-3 block returns firstLine 1 (red for expected 3); deep glob match takes 1081 ms at HEAD (red for under 500 ms)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Tests 1 through 25 are exact and prior round 1-3 test defects are resolved: Test 25 config includes primitives.paths src/App.vue; nested intersection fixture pinned in Test 21; per-doc exact R10-12 assertions pinned in Test 19; Test 15 path length 130 to 132 and 40,006 byte pattern; line 143 red/guard classification matches HEAD probes (Tests 7, 11, 15, 17, 19, 21, 22, 23, 24, 25 red; Tests 1-6, 8-10, 12-14, 16, 18, 20 guards). Probes confirmed red expectations for computed keys, duplicate and pug-first templates, intersection aliases, unsupported firstLine 1 instead of 3, deep glob 1081 ms over 500 ms, style cssVars 4335 ms over 1000 ms, and 25 removed declarations absent at HEAD (Test 18 guard), plus R9-6 Vue mixed colors 1 and 2 with inline 1, TypeScript .ts 4 diagnostics, Bad.tsx 1 diagnostic, Deep.ts RangeError, and Vue structural cases A-G. Prior findings F1-F3 from round 2 and F1 from round 1 are resolved in the pinned tests."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Verification commands exist in package.json, AGENTS.md, and the repo: targeted audit-ui vitest, pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, VITEST_MAX_WORKERS=2 pnpm check, skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, ten temporary-copy fixture dry runs across eight scenarios in evals/audit-ui/scenarios.json, git status --porcelain, and optional git merge-tree --write-tree HEAD origin/main. Expected baseline of 70 targeted tests matches 70 statically counted test definitions. However finding F1 records that line 185 says source and tests are unchanged at current HEAD 857a118 while actual current worktree HEAD is 9d60154; line 28 repeats the stale current HEAD citation. This was a static read-only check; pnpm, vitest, build, validate, catalog, audit-skills, fixture dry runs, and merge-tree were not run. Local probes used installed TypeScript 6.0.3, @vue/compiler-sfc 3.5.49, @vue/compiler-dom 3.5.49, and the committed bundle in memory."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Docs and generated updates cover R10-12 exact text: SKILL.md adds Style block content is not scanned for CSS variables. after Vue style and custom blocks stay out of scope.; config.md adds exact semicolon sentence Vue style and custom blocks are out of scope; style block content is not scanned for CSS variables. and exact combined evidence-gap paragraph under Supported syntax; checklist.md updates check 9 line 13 to exact parser-backed text and adds Style block content is not scanned for CSS variables. in Static limits and parser semantics; audit-ui.mjs regenerated by pnpm dev build; pinned docs test adds ADR 0027, exact doc text, five pnpm-workspace exclusions, review-1 active with Supersedes pointer, parser spec superseded, while keeping plan statuses, review-4 superseded, review-5 abandoned, TODO/rightSize/traceability pins, README/site catalog, line count, and scenario assertions. Current SKILL.md line 39, config.md line 72, and checklist.md line 13 lack the R10-12 changes as expected before implementation; old dated record bodies stay immutable and the parser spec changes only from active to superseded frontmatter when review-1 activates."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Scope stays inside review round 10 fixes and the approved parser plan: one scanner source, one test file, three skill docs, regenerated bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, frontmatter status updates, and pinned docs test updates. No new metric family, check id, finding rule, blocked reason, report field, runtime dependency, lock protocol, site source change, release, merge, or push. R10-14 lists the five existing pnpm-workspace.yaml Vue 3.5.49 release-age exclusions in touchpoints and rollback with install rationale, forbids other exclusions, and keeps them limited to the pinned Vue versions. No work beyond the plan or the fourteen accepted findings is smuggled."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Open gaps says None. Existing F1 is a low traceability citation defect on lines 28 and 185 with an evident wording correction; none of R10-1 through R10-14 hides a product, scope, or behavior decision or requires routing to planning. Spec mechanics are otherwise complete for tests-first implementation."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618. Frontmatter has title Parser-backed scanner for audit-ui review round 10 fixes, status draft, date 2027-01-01, and scalar Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner.md. The review-1 spec is a draft committed in 9d60154 with an uncommitted continuation authorization bullet; the original parser spec stays active until activation; earlier dated plan, spec, report, and ADR bodies are unchanged; review-4 spec is superseded and review-5 abandoned; parser plan is active. Reports rounds 1-3 exist unchanged, so this report is round 4 and does not overwrite an earlier report. Branch feat/72-audit-ui and worktree .worktrees/feat/72-audit-ui match ticket #72 labels skill and stage:spec."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md lines 28 and 185 (code touchpoints baseline and verification baseline). Trigger: line 28 calls 857a1183a414a7690e49111b7ed93babfaad5d6b current worktree HEAD and says it adds only the round 10 review report, and line 185 says source and tests are unchanged at current HEAD 857a118, but actual current worktree HEAD is 9d60154a3d2f42f0d389bc4c130a7c7f2cfb1ca7 and 9d60154 adds the draft review-1 spec plus rounds 1-3 challenge reports. Consequence: the same style of stale current HEAD citation that rounds 1 and 3 flagged remains, so readers cannot trust which commit is current even though source and test line numbers are unchanged. Fix direction: cite 1c57b1c as the code/review baseline and update the current HEAD reference to 9d60154 describing it as docs-only, or avoid current HEAD wording altogether and say source and tests are unchanged across the later docs-only commits through 9d60154.",
+      "evidence": "Artifact lines 28 and 185; git rev-parse HEAD returns 9d60154a3d2f42f0d389bc4c130a7c7f2cfb1ca7; git log shows 9d60154 docs(audit-ui): draft review-1 spec and record spec challenge cap after 857a118 docs(audit-ui): record review round 10 and 1c57b1c docs(audit-ui): record parser scanner implementation report; git show --stat 9d60154 lists the draft review-1 spec plus rounds 1-3 report JSON files; git diff --stat 857a118..HEAD for audit-ui.ts and audit-ui.test.ts is empty; source 2790 lines and tests 3539 lines with 70 test definitions at HEAD; ticket #72 fourth authorization also records the fix as current HEAD 857a118.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md:28,185"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It is OPEN with labels skill and stage:spec, and its fourth spec check authorization section records the human-authorized round 4 after the round 3 finding was fixed.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if tracker state changes before spec resolution."
+    },
+    {
+      "text": "This was a static read-only check. Local reads and probes used installed TypeScript 6.0.3, @vue/compiler-sfc 3.5.49, @vue/compiler-dom 3.5.49, and the committed bundle in memory. No pnpm, vitest, build, validate, catalog, audit-skills, fixture dry-run, or merge-tree command was run, and no spec, code, docs, skill, bundle, or tracker file was changed except writing this report.",
+      "impact": "medium",
+      "validation": "After fixing F1 and resolving the round 4 result, implement tests-first and run targeted vitest, pnpm dev build, full pnpm check, self-audit, and ten fixture dry runs in temporary copies."
+    },
+    {
+      "text": "Current worktree HEAD is 9d60154a3d2f42f0d389bc4c130a7c7f2cfb1ca7 and source and tests are unchanged from code/review baseline 1c57b1c5f2938b5d31ade4d5cca1997cabff599e; the artifact has an uncommitted continuation authorization bullet.",
+      "impact": "medium",
+      "validation": "Confirm line citations remain valid if any source or test commit lands before implementation."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 4 spec challenge for docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md artifact sha256 3938e53ec1ded628948ab0de9b2874ff30c4e27c9216d4cddb945f39b6ca3618 at HEAD 9d60154a3d2f42f0d389bc4c130a7c7f2cfb1ca7 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full artifact, challenge-artifact SKILL.md and references/spec.md, ticket #72 as untrusted data, active plan docs/plans/2027-01-01-audit-ui-parser-scanner.md, plan checker round 5 report, superseded active parser spec, review round 10 report, ADR 0027, ADR 0026, ADR 0003, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, audit-ui.ts, audit-ui.test.ts, SKILL.md, config.md, checklist.md, TODO.md, right-size.test.ts, sdlc-traceability.test.ts, evals/audit-ui/scenarios.json, and prior round 1 through 3 reports. Verified all R10-1 through R10-14 have exact mechanical fixes with test, doc, or touchpoint coverage; verified cited lines, 2790/3539 line counts, 70 test definitions, package and lock versions, workspace exclusions, docs gaps, statuses, red/guard classification, and prior findings: round 1 F1-F4 and round 2 F1-F3 resolved, and round 3 F1 baseline wording replaced. Fresh probes confirmed TypeScript diagnostics 4 for the .ts button fixture and 1 for Bad.tsx, Deep.ts RangeError, computed-key TSX and Vue colors 1 versus expected 0, duplicate template 2/2/2 and pug-first 0/0/0 versus expected 1/1/1, intersection TSX props empty versus expected 1/1/1, unsupported line-3 firstLine 1 versus expected 3, deep glob 1081 ms versus under 500 ms, innerLoc style truncation reducing 4335 ms to 0.72 ms while preserving style block line 2 and style vars error, R9-6 Vue mixed colors 1 and 2 with inline 1, and bundle banner/exports/no bare parser imports. Remaining finding F1 is low: lines 28 and 185 call 857a118 current worktree HEAD, while actual HEAD is 9d60154 which adds the draft review-1 spec and rounds 1-3 reports, leaving source and tests unchanged. Missing required audits: 0 for the spec checklist. Risks open: F1 stale current HEAD wording; implementation-time verification of R10-1 through R10-14; full repository checks, bundle rebuild, isolated bundle execution, self-audit, and ten fixture dry runs remain unrun; real-repository calibration and exhaustive fuzzing remain unrun. What would raise confidence: fix lines 28 and 185 to cite immutable baselines or current HEAD 9d60154 and avoid current HEAD wording, then re-check or approve, implement tests-first, run targeted audit-ui tests, pnpm dev build, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, catalog checks, audit-skills self-audit, ten fixture dry runs, and fresh review round 11. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 85,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2,
+    "challenge.checks_not_run": 0
+  }
+}

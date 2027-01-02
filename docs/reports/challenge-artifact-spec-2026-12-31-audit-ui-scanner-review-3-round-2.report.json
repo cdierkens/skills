@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:2c579cd",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Read the full spec, repo AGENTS.md, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json (pass/proceed, confidence 88, findings 0, missing audits 0), review round 7 report docs/reports/review-change-ticket-72-audit-ui-round-7.report.json (fail/revise, confidence 96, accepted R7-1 through R7-6), prior active review-2 spec, review-2 implementation report code head bde2254, write-spec SKILL.md review-fix rules, ticket #72 via gh issue view 72 as untrusted data, and current source and tests at HEAD 2c579cd. R7-1 through R7-6 trace to the accepted round 7 findings and the active plan bounded scanner, prop declaration, metric, and recovery rules. R7-6 once-per-type-per-block prop emission is disclosed in lines 25, 29, 58, and 75. Prior round 1 findings F1 through F6 are resolved on current text: F1 line 52 initializes recoveryLastToken to template; F2 lines 80 to 84 split Test 1 into non-primitive src/App.tsx and primitive src/components/C.tsx; F3 line 37 keeps prefix and backward relative passes unchanged and limits line indexing to absolute loops and probes; F4 lines 39 to 48 specify bounded JSX tag and children suffix rules and lines 83 to 84 add the jsx-text-quote normal and recovery fixture; F5 line 20, lines 66 and 98, and lines 118 to 126 remove the unrecorded ticket #72 instruction condition and rely on write-spec review-fix mode for findings within approved plan behavior and scope; F6 line 58 cites parseVueProps 3799 to 3966 and line 98 cites Test 7 lines 3524 to 3562."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. The spec applies accepted round 7 fixes inside the approved bounded scanner and leaves public CLI arguments, AuditUiResult, AuditUiReport, metric keys, finding rules, artifact paths, and outcome and recommendation contracts unchanged. R7-1, R7-2, and R7-3 fix lexer token and masking parity, R7-4 removes dead default-config code, R7-5 bounds failed recovery brace scanning, and R7-6 parses Vue local type bodies once and emits named local type props once per script block. The R7-6 duplicate-count behavior is explicit in lines 25, 29, 58, and 75 and follows the review R7-6 fix direction for duplicate prop counts. No new product, scope, dependency, site, eval, lock, concurrency, or hard-to-reverse decision is introduced, and no gap is decided instead of routed to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Current HEAD 2c579cdcb6871f42c7945bf90a4de05f616f4af7 has audit-ui.ts blob 4ee14332e9990d6389f1744a69b5f8a7e2358ae4 and audit-ui.test.ts blob f2c89df386d05b8bb2b2045bbc40cfdaf1728e12, matching reviewed code head bde2254. Verified cited ranges and behavior: buildGenericArrowLineMap 2216 to 2346 with local slice at 2223 and length at 2222, comma and extends prefix 2226 to 2241, angle pass 2243 to 2263 with loop 2245 to 2263, parenthesis pass 2264 to 2305 with loop 2267 to 2304, backward arrow pass 2306 to 2313, probe loop 2314 to 2344 with source reads at probe positions 2328 and 2332; genericArrowEndAt 2386 to 2411 and call sites 2949 and 3098; scanBraceExpression nested close 2602 to 2609 and normal attrBraceDepth close 2852 to 2857; normal template token at 2928 and recovery loop 3006 to 3013; default config branch 504 to 508 with the exact no-op and three stale comments; recovery attribute brace failure 3184 to 3186; parseVueProps 3799 to 3966 with localTypes 3814, declaration loop 3818 to 3840, and named local branch 3870 to 3882; existing Test 7 frontmatter block 3524 to 3562 with scanner 3524 to 3533, review-1 3534 to 3542, review-2 3543 to 3552, and plans 3553 to 3562. The R7-1 suffix scanner rules are line bounded and consistent with the angle and parenthesis passes: prefix overwrite uses already masked chars, code mode preserves quote and backtick delimiters, JSX tags and children are masked without treating JSX text apostrophes as strings, and the cache remains keyed by line start with absolute map keys. R7-2, R7-3, R7-4, R7-5, and R7-6 rules match current control flow."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Public CLI arguments, AuditUiResult, AuditUiReport, artifact paths, metric keys, finding rules, outcome and recommendation policy, blocked reasons, and config fields remain unchanged at lines 72 to 76. genericArrowEndAt(at, token) is internal to lexMarkupCode, and the generic arrow line cache maps absolute opening positions to close + 1 or undefined. The masked line has the same length as the source slice, preserves code-mode quote and backtick delimiters, blanks code comments, regex literals, and JSX markup and text per the line rules, and never contains characters outside the queried line. Recovery failed brace expressions end at index = length with no new result field. Vue local type records are internal parsed member arrays of boolean, line, and name; repeated named local type references contribute props once per script block; single references, inline generic object forms, array forms, and unresolved-type assumptions keep existing behavior. No storage or compatibility change is required."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. audit-ui.test.ts has 62 existing tests (61 it.effect declarations plus the it at line 1591), so six new tests plus the updated existing test yield 68 total. Test 1 lines 80 to 84 uses two files per fixture with sources src/**/*.tsx and primitives.paths src/components/**/*.tsx: App.tsx contributes the button control, color literal, arbitrary class, and raw as Foo assertion, while primitive C.tsx contributes one boolean prop; div is not a raw control, so files 2, source files 2, primitive files 1, type assertions 1, boolean props 1, raw controls 1, color literals 1, and arbitrary classes 1 match static code behavior. Normal runs fail before implementation because the regex, comment, or JSX text quote breaks the current parenthesis pass and returns no generic arrow, and the jsx-text fixture also places the apostrophe before a later generic arrow in both files and modes. Test 2 line 86 matches two buttons and one div style in non-primitive App.tsx and fails before because nested close leaves token brace and the slash starts a regex through a closing tag slash. Test 3 line 88 expects one type assertion in normal and recovery; it fails before because recovery starts with an empty token, the slash opens a regex, and the trailing quote masks the assertion. Test 4 line 90 checks absence of all four strings found at lines 504 to 507 and retention of the push at line 508. Test 5 line 92 uses fresh temp repos at n 1000 and 8000 with non-matching primitive paths, primitive_files 0, raw_controls 0, and a 1000 ms bound; it fails before because each repeated tag rescans to end of file from the unchanged brace index. Test 6 lines 94 to 96 small fixture expects 5 boolean props versus 15 before, and scaling fixture expects 1000 props under 1000 ms versus 4,000,000 props and quadratic time before; parse-once storage and emittedLocalTypes produce this result, and the existing Vue test with one named reference keeps its count. Test 7 line 98 expectations match current scanner, review-1, review-2, and plan frontmatter, and the metadata pass updates review-3 active and review-2 superseded frontmatter only before implementation starts, so the guard passes at implementation start and reruns in pnpm check."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Verification commands at spec lines 102 to 112 are repository commands and paths: pnpm dev build, targeted audit-ui vitest, review-filtered vitest with -t \"review round 7\" matching the proposed describe block, pnpm dev validate, catalog write and check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, and git merge-tree --write-tree HEAD origin/main. package.json defines dev, build, validate, catalog, check, and test with the listed lint, typecheck, site typecheck, docs build, test, build, validate, catalog, and generated freshness stages; skills/meta/audit-skills/scripts/audit-skills.mjs, skills/sdlc/audit-ui/scripts/audit-ui.mjs, and evals/audit-ui/scenarios.json exist. Expected 68 tests equals 62 existing plus 6 new; expected outcomes cover bundle regeneration, all tests, validate, catalog, pnpm check, self-audit ok true with zero findings, merge-tree exit 0, and eight temporary-copy eval fixture dry runs with decoded reports and cleanup. This was a static read-only check and no commands were executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Lines 66 to 68 and 116 to 122 schedule frontmatter-only review-3 active and review-2 superseded transitions after a fresh challenge pass at confidence at or above 80 with no findings and no missing audits, keep the review-2 body unchanged, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build, and list write-spec, challenge, and implementation reports plus ticket #72 readable gate records and labels. No skill doc, eval scenario, README, site catalog, ADR, TODO, or site page source update is required because public behavior, metric names, and supported syntax rules are unchanged. Current skill references describe regex literals with quotes, single-line generic arrows, JSX text masking, and Vue prop forms without contradiction."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-3 and review-2 frontmatter status metadata, the regenerated bundle, and required reports and ticket records. R7-1 through R7-6 are the accepted round 7 findings inside the approved scanner plan and active review-2 behavior. No runtime dependency, lock protocol, concurrent write guarantee, eval scenario, site page source, README, catalog, ADR, TODO, merge, push, PR, or release action is added. Test 7 is a frontmatter regression guard and not new behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Open gaps at spec lines 128 to 130 states None. R7-1 through R7-6 stay inside the approved bounded scanner plan and active review-2 behavior, and R7-6 once-per-block prop emission is disclosed in lines 25, 29, 58, and 75 rather than hidden. The round 1 findings F1 through F6 are mechanical touchpoint, test, and status defects fixed inside approved scope and routed through the write-spec revision loop, not product, scope, or behavior gaps needing write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Frontmatter lines 1 to 6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-2.md. Current review-2 remains active, scanner and original specs remain superseded, review-1 remains superseded, and no prior dated body was rewritten. Ticket #72 via gh issue view 72 ends at the Review round 7 open question and has no review-3 approval section, but the current spec no longer cites such an instruction; line 20 removes the unrecorded condition and relies on write-spec review-fix mode, whose lines 111 to 115 and 125 allow activation after a passing review-fix check without new human approval when findings stay within approved plan behavior and scope. Lines 66, 98, and 118 to 126 keep activation conditional on the fresh pass and stop for human decision otherwise. No earlier round 2 report exists for this artifact key, so this report does not overwrite prior rounds."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. Its body ends at the Review round 7 open question and has no review-3 approval record; write-spec review-fix mode allows a review-fix revision within approved plan behavior and scope to activate after a passing fresh check without new human approval.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the human gate policy for review-fix revisions changes before activation."
+    },
+    {
+      "text": "This was a static read-only check. No vitest, pnpm, build, catalog, audit-skills, merge-tree, or eval fixture dry run was executed. Source and test blobs at HEAD 2c579cd match reviewed code head bde2254, and test expectations and fail-before behavior were verified by static code reading.",
+      "impact": "medium",
+      "validation": "Run targeted audit-ui tests, pnpm dev build, full pnpm check, audit-skills self-audit, merge-tree, and eight fixture dry runs during implementation verification."
+    },
+    {
+      "text": "Review round 7 accepted R7-1 through R7-6 within the approved scanner plan and active review-2 spec, and R7-6 once-per-type-per-block prop emission is the intended resolution of duplicate prop counts.",
+      "impact": "low",
+      "validation": "Reconfirm with the human if duplicate defineProps semantics are questioned before implementation."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration remains uncalibrated with no probability.",
+      "impact": "low",
+      "validation": "Collect outcome data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 2 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-3.md at branch feat/72-audit-ui HEAD 2c579cdcb6871f42c7945bf90a4de05f616f4af7 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 d9e0464eac73d5fa1fed961a6067105acc951a9442d4282c392aa738ff9fb522. Read repo AGENTS.md, challenge-artifact SKILL.md and references/spec.md, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4, prior active review-2 spec, superseded scanner and original specs, review round 7 report, prior implementation report, write-spec SKILL.md, ticket #72 as untrusted data, round 1 report, and current audit-ui.ts and audit-ui.test.ts at cited ranges and functions. Verified round 1 findings F1 through F6 resolved on current text: R7-3 recoveryLastToken initializes to template at spec line 52 and keeps branch updates; Test 1 uses two files with non-primitive controls and primitive props and adds the JSX text quote fixture; R7-1 line map instructions preserve relative prefix and backward passes and update only absolute loops and probes; R7-1 suffix rules define bounded JSX tag and children masking consistent with line map passes; status wording relies on write-spec review-fix mode without an unrecorded ticket condition; parseVueProps and Test 7 citations are exact. Verified all cited source and test line ranges at HEAD 2c579cd, 62 existing tests plus 6 new tests equals 68, test assertions and fail-before paths for Tests 1 through 6 and the Test 7 metadata guard, R7-2 nested close token updates, R7-3 recovery template and JSX depth parity, R7-4 removed strings, R7-5 index = length recovery exit, R7-6 parse-once and once-per-block emission, verification commands against package.json, and frontmatter statuses. Missing audits: 0 required for the spec checklist; runtime tests, build, full checks, self-audit, merge-tree, fixture dry runs, real-repository calibration, and exhaustive fuzzing remain unrun. Open risks: implementation has not run against this spec; timing bounds for R7-5 and R7-6 are unverified; the new R7-1 suffix scanner rules are untested runtime behavior; real-repository calibration and exhaustive recovery path fuzzing remain unrun. What would raise confidence: implement tests-first, run targeted tests, build, full checks, self-audit, all eight fixture dry runs, verify the timing bounds, and pass a fresh review round 8. This is round 2 for artifact key 2026-12-31-audit-ui-scanner-review-3, and round 1 was partial/revise, so this is not a third consecutive revise and no round cap applies. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}

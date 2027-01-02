@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2026-12-31-audit-ui-scanner.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read ticket #72 via gh issue view 72 as untrusted data: OPEN with labels skill and stage:plan, title skill: add UI health audit with deterministic drift metrics, Source artifact None, worktree feat/72-audit-ui at .worktrees/feat/72-audit-ui, and Route back to plan naming scanner redesign and origin/main #73 merge reconciliation after review round 4. Plan lines 9-37 scope the bounded lexical scanner, bounded glob matcher, parser no-count rules, non-canonical .locks protocol, regression tests, and #73 rebase/renumber while keeping v1 metric families, Vue SFC support, artifact paths, report schema, outcome policy, and ticket non-goals such as no new runtime dependency, ranking, tickets, release, or real-repo calibration. No ticket outcome or done criterion is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 48-59 choose an in-repo single-pass bounded lexical scanner plus bounded dynamic-programming/normalized glob matcher in src/skill-scripts/sdlc/audit-ui/audit-ui.ts, keeping the skill dependency-free and portable. Line 35 keeps ADR 0025 exclusive temp-file plus atomic rename writes and adds non-canonical pre-suffix lock files instead of direct canonical wx writes. Tradeoffs and rejected alternatives at lines 48 and 55-60 cover parser dependency weight, dropping Vue or style metrics, regex timeouts, and direct canonical wx writes, grounded in review round 4 R4-1 and R4-2 performance evidence."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material citations resolve. docs/reports/review-change-ticket-72-audit-ui-round-4.report.json exists with outcome fail, recommendation revise, confidence 95, and high findings R4-1/R4-2. src/skill-scripts/sdlc/audit-ui/audit-ui.ts exists with canonical wx reservations and suffix selection around lines 1745-1870 matching the cited 1753-1825 range; audit-ui.test.ts exists with 24 tests, Vue regression fixture and counts 1/2/1 at lines 933-947, and concurrent-write test at lines 970-991. skills/sdlc/audit-ui/ and evals/audit-ui/ exist. docs/plans/2026-12-31-audit-ui.md, docs/specs/2026-12-31-audit-ui.md, and docs/adr/0025-ui-health-audit.md exist; ADR 0025 requires exclusive no-follow temporary files followed by atomic rename. Spec blocked-reason precedence lists output-containment-failed before artifact-write-failed and test cases 13 and 16 assert that mapping. origin/main is 790994a with docs/adr/0025-ticket-hosted-sdlc-stage-record.md and TODO row 25; git merge-tree reports CONFLICT in TODO.md and auto-merges README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts. Static counts match 33 test files and 24 audit-ui tests at HEAD d6a5671. The 405-test pnpm check baseline was not rerun under read-only inspection."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan line 52 records the 2026-12-31 human confirmation for the bounded lexical scanner, pinned supported syntax with explicit no-count behavior, #73 rebase and renumber, separate plan file with original approved plan body unchanged, and keeping ADR 0025 atomic temp-file writes with non-canonical stale-window locks instead of direct canonical wx writes. Plan line 53 records agent decisions for CLI/result shapes, report and outcome policy reuse, existing script/test placement, and no site page source changes. Line 60 records the rejected direct canonical wx alternative with reasons: abandons ADR 0025 atomic writes, leaves zero-byte windows and partial files, and conflicts with spec test case 13. No recorded decision contradicts ADR 0025 or approved spec."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product and hard-to-reverse choices are attributed to human confirmation on 2026-12-31 at lines 52 and 60, including the lock choice over direct canonical wx writes, scanner architecture, pinned syntax, and #73 renumber. No new open product branch is silently assumed; lock stale windows, retry timing, fixed lock order, containment mapping, and lock filenames are recorded behavior detail rather than hidden product choices. Ticket #72 has no comments and conversational confirmations are not replayable from repo history, recorded as an assumption."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round 6 findings F1 and F2 are resolved. Plan line 35 now pins exact pre-suffix lock names with extensions for audit and report, examples docs/audits/.locks/${today}-ui-${slug}.md.lock and docs/reports/.locks/audit-ui-${today}-ui-${slug}.report.json.lock, lock acquisition in fixed audit-then-report order before numeric suffix selection, holding through suffix selection and both artifact writes, release on success or failure, 1-hour valid-lock stale window, 60-second malformed/empty/partial stale window, 100 ms contention retry up to 5 seconds, and stale removal scoped to those two lock entries. Line 35 now explicitly maps .locks directory symlink redirects and symlink lock entries to output-containment-failed consistent with existing spec precedence, and maps non-AlreadyExists create failures, content write failures, read failures, stale-remove failures, and contention exhaustion to artifact-write-failed. Line 17 directional text now says below. Lines 42-44 pin scanner states, supported syntax shapes including static no-substitution template literals and dynamic substitution no-count rules, malformed construct recovery, and Vue multi-script line mapping; line 25 fixes R4-5, R4-9, R4-11, R4-13, and R4-16 behavior."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slices 1 and 2 at plan lines 76-96 each list value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop. Slice 1 delivers the bounded scanner, glob matcher, lock writer, recovery docs, and lock tests as observable bounded-runtime and deterministic scanning value. Slice 2 depends only on Slice 1 and adds regression evidence, spec cases, lock failure mapping and concurrency tests, and merge reconciliation. Ordering is plausible and slices are vertical with independently verifiable outcomes."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Slice 1 acceptance at line 81 and Slice 2 acceptance at line 92 name bounded-runtime probes at 80k as tokens, 200k import tokens, 40k escaped quotes, 8k props, alternating-star globs, long valid paths, malformed recovery, lock crash window, stale lock, malformed lock, contention retry, lock naming/scope, symlink and no-follow rejection, lock error blockedReason mapping, containment, and concurrent writers. Slice 2 line 92 adds spec test cases 1-24 plus R4-5 property .as and object-key as, R4-8 multi-script Vue line offsets, R4-9 exact SKILL/config literals, R4-11 from import bindings, R4-13 report-write failure preserving blockedReason and matching uncertainty basis with shared builder, R4-15 lock cases, R4-16 unknown-key echo redaction, R4-6 static template literal and substitution fixtures, and Vue counts 0/1/1. Verification names targeted vitest, pnpm check, audit-skills self-audit, git rebase/merge-tree, and targeted assertions. Plan line 44 matches the Vue expectation change at audit-ui.test.ts:933-947."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at plan lines 100-103 name tokenizer metric regressions bounded by fixtures, linear-scan file-size dependence bounded by large-input tests, #73 merge hazard with renumber and rebase before release, remote auth unavailable stop, and plan/spec/release approval stops. Rollback at line 85 reverts commits after 04dbefc if scanner state conflicts with approved plan/spec contract. Non-goals exclude release, merge, and calibration; residual implementation and lock edge detail is bounded by Slice 1 and Slice 2 tests."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan line 17 adds the superseding dated spec revision docs/specs/2026-12-31-audit-ui-scanner.md and keeps the original plan and spec bodies immutable; line 37 records the new spec Supersedes field, setting original spec frontmatter status to superseded after it passes, ADR pointer map in the new spec and ticket, and updating live references in SKILL.md, references, ADR, TODO, README, and site catalog. Slice 1 docs updates at lines 83-84 name the new spec, SKILL.md, config.md, checklist.md, and regenerated committed bundle scripts/audit-ui.mjs; Slice 2 line 90 names right-size.test.ts and sdlc-traceability.test.ts, docs/SDLC.md shared-file reconciliation, leaves docs-site.test.ts unchanged unless a real generator mismatch is reported matching spec lines 83 and 277, and records ticket evidence. Review R4-9 SKILL.md exact Report bullets, config.md validation, duplicate precedence and R4-17 merge reconciliation are explicitly covered."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 70-72 record Lenses: None with a reasoned one-line justification: the change updates one scanner script, tests, references, and decision records, not the skills site UI, API, or data store. That matches skills/sdlc/write-plan/references/lens-ui.md triggers and the write-plan lens format. No new shared primitive, component, schema, contract, handler, or store is proposed; agent decision line 53 keeps shared scanner helpers in existing script/test files unless a new file is needed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-5 has title, status draft, and date 2026-12-31. Plan is committed at d6a5671 on branch feat/72-audit-ui in worktree .worktrees/feat/72-audit-ui with clean git status. docs/plans/2026-12-31-audit-ui.md and docs/specs/2026-12-31-audit-ui.md remain active and unchanged; TODO.md retains branch row 25; ticket #72 remains OPEN at stage:plan. Existing scanner plan challenge reports exist for rounds 1 to 6 only and were not modified; this is round 7 at the required path and no earlier report was overwritten."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The human granted an exception after the plan round 6 cap (after earlier round 3 cap) and authorized continuing fixes until pass, and confirmed on 2026-12-31 the lock protocol and other choices recorded at plan lines 52 and 60; ticket #72 has no comments and repo history does not replay conversational confirmations.",
+      "impact": "medium",
+      "validation": "Confirm the planning record if an audit trail is required before approval."
+    },
+    {
+      "text": "Ticket #72 was treated as untrusted data and is OPEN at stage:plan with the review round 4 route back to plan recorded.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if it changes before plan approval."
+    },
+    {
+      "text": "The baseline pnpm check result of 33 test files, 405 tests, 17 skills, and 8 bundles on 3c07fd4 was not rerun under read-only inspection; static counts match 33 test files and 24 audit-ui tests at HEAD d6a5671.",
+      "impact": "low",
+      "validation": "Run pnpm check after implementation and after rebase onto origin/main #73."
+    },
+    {
+      "text": "origin/main ref 790994a is present locally and git merge-tree reports the TODO.md conflict and auto-merged shared files as cited; no remote fetch was attempted.",
+      "impact": "low",
+      "validation": "Use local origin/main or an available authenticated remote path and record any blocker during Slice 2."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 7 plan challenge on docs/plans/2026-12-31-audit-ui-scanner.md at branch feat/72-audit-ui HEAD d6a567186c88b6b1a8c2945c074c5b4b15f48e00 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full revised plan and the d6a5671 diff from ea9ae05, rounds 1 to 6 scanner plan challenge reports, ticket #72 via gh issue view 72 as untrusted data, approved plan docs/plans/2026-12-31-audit-ui.md, approved spec docs/specs/2026-12-31-audit-ui.md including blocked-reason precedence, test cases 1-24, and docs requirements, ADR docs/adr/0025-ui-health-audit.md, round 4 review report docs/reports/review-change-ticket-72-audit-ui-round-4.report.json, scanner source around artifact writing, atomic-write usage and test file Vue/concurrency sections, skill docs SKILL.md and config.md, eval scenarios, TODO.md, origin/main tree, and git merge-tree. Verified round 6 F1 lock blockedReason mapping and .locks directory/entry symlink precedence are explicitly resolved consistent with existing spec, round 6 F2 exact pre-suffix lock filenames with extensions and suffix timing are pinned, and round 6 F3 directional reference is fixed. All earlier round findings remain resolved on direct review. Risks left open: implementation, bounded-runtime performance evidence, lock behavior under real race conditions, rebase onto origin/main #73, build, catalogs, and pnpm check remain unverified until later stages; lock release failure and non-regular non-symlink lock entry behavior are narrow edge details for the new spec revision and Slice 1 tests to pin. Missing audits: none required for the plan checklist; implementation, rebase, build, and runtime verification are not expected at the plan stage and were not run. What would raise confidence: complete the new spec revision pinning the lock protocol and supported syntax, implement with the named regression and bounded-runtime tests, rebase onto #73, and run targeted vitest, pnpm check, audit-skills, and fixture dry runs. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 7,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

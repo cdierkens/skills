@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2026-12-31-audit-ui-scanner.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read ticket #72 via gh issue view 72 as untrusted data: OPEN with labels skill and stage:plan, worktree feat/72-audit-ui at .worktrees/feat/72-audit-ui, plan/spec gates approved, review rounds 1 to 4 recorded, and route back to plan section. Plan lines 9-37 scope scanner redesign and #73 merge reconciliation after review round 4 and keep v1 metric families, Vue SFC support, report and artifact contracts, and ticket non-goals such as no new dependency, ranking, tickets, release, or real-repo calibration. The plan does not drop or broaden the ticket outcome."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 46-59 choose an in-repo single-pass bounded lexical scanner plus bounded glob matcher in src/skill-scripts/sdlc/audit-ui/audit-ui.ts with shared state helpers and regression fixtures, keeping the skill dependency-free and portable. Tradeoffs and rejected alternatives cover parser dependency weight, dropping Vue or style metrics, and regex timeouts; grounded in review round 4 R4-1 and R4-2. The R4-15 artifact-writer conflict is recorded under plan-decisions, plan-behavior-paths, plan-slices, plan-risk, and plan-docs."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material citations resolve. docs/reports/review-change-ticket-72-audit-ui-round-4.report.json exists with outcome fail, recommendation revise, confidence 95, and high findings R4-1 and R4-2. src/skill-scripts/sdlc/audit-ui/audit-ui.ts and audit-ui.test.ts exist with 24 tests, skills/sdlc/audit-ui/ and evals/audit-ui/ exist, docs/plans/2026-12-31-audit-ui.md and docs/specs/2026-12-31-audit-ui.md are active and approved, and docs/adr/0025-ui-health-audit.md is accepted. origin/main is 790994a with docs/adr/0025-ticket-hosted-sdlc-stage-record.md and TODO row 25; git merge-tree reports a TODO.md conflict and auto-merges README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts. git ls-remote origin reproduces the local signing-agent failure. Static counts match 33 test files, 17 skills, 8 bundles, and 24 audit-ui tests; the 405-test pnpm check baseline was not rerun under static inspection."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Supported finding F1. Plan line 35 chooses a direct exclusive wx write at the canonical destination and explicitly removes the separate reservation step, which abandons the accepted ADR 0025 decision to write through exclusive no-follow temporary files followed by atomic rename, approved plan line 99, and spec line 155 writeTextFileSafely contract. Plan line 44 says existing artifact contracts stay unchanged, line 17 lists only scanner/parser/dynamic/Vue behavior as superseded, and line 25 scopes artifact behavior to paths, schema, outcome policy, and blocked-reason precedence. No human decision at line 52 authorizes changing the artifact write contract."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "fail",
+      "evidence": "Supported finding F1. The only recorded human confirmation at plan line 52 covers the bounded lexical scanner, pinned supported syntax and no-count behavior, #73 rebase and renumber, and separate plan with original body unchanged; it does not cover replacing atomic temp-file rename with direct canonical writes or leaving partial canonical artifacts on crash. That artifact-writing tradeoff contradicts accepted ADR 0025 and is decided silently rather than brought to the human or reconciled with the accepted decision."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported finding F1. Plan line 35 states crash behavior only for the direct-write claim: a process death mid-write leaves a partial canonical audit or report file that the next run treats as occupied and skips without cleanup. It does not define how both destinations with a shared suffix are kept paired when the first write completes and the process dies before the second, nor how a write failure mid-content is cleaned up, and it replaces the atomic rename behavior from ADR 0025 and spec line 155. Earlier round 2 malformed-syntax ambiguity is improved at line 44 with terminator recovery and files ending on unclosed quotes or braces."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Supported finding F1. Slice 1 at lines 75-84 says to keep existing artifact contracts and lists only scanner, glob matcher, docs, and bundle work; Slice 2 at lines 86-95 assigns a R4-15 crash-window test and scanner failure paths but neither slice names the artifact-writer replacement, pair-failure semantics, or the docs surface for the recovery rule. The required writer change has no slice scope or docs owner even though Slice 2 acceptance requires its test."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Plan line 80 and line 91 now bind bounded-runtime probes (80k as tokens, 200k imports, 40k escaped quotes, 8k props, alternating-star globs, valid path over 256 characters, large style files), exact Vue regression counts 0/1/1 at audit-ui.test.ts:933-947, and explicit assertions for R4-5, R4-8, R4-9, R4-11, R4-13, R4-15, and R4-16. Verification names targeted vitest, pnpm check, audit-skills self-audit, git rebase/merge-tree, and targeted assertions. Existing test lines 933-947 match the plan's cited fixture and old counts."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Supported finding F1. Risks and stop points at lines 97-102 do not name loss of atomic rename, partial canonical audit or report files left as valid-looking snapshots after a crash, or the contract conflict with ADR 0025 and spec test case 13. Rollback at line 84 reverts commits after 04dbefc only if scanner state conflicts with the approved plan/spec contract; it does not identify the chosen artifact writer as entering that conflict."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Supported finding F1. Plan lines 17 and 37 add a superseding spec revision, supersede the original spec status, record the ADR pointer map, and update live references, resolving round 2 F2. However docs updates at lines 82 and 93 do not update or supersede the accepted ADR 0025 atomic write rule, original plan line 99, spec line 155 writeTextFileSafely rule, or spec test case 13, and line 35's recovery rule has no named doc location. The new spec revision description covers scanner behavior, supported syntax, dynamic no-count rules, and the Vue expectation only, leaving artifact writing contradictory."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 69-71 record Lenses: None with a one-line reason: the change updates one scanner script, tests, references, and decision records, not the skills site UI, API, or data store. That matches repo lens triggers and the write-plan lens format. No new shared primitive, component, schema, contract, handler, or store is proposed; agent decision line 53 keeps shared scanner helpers in existing script and test files unless a new file is needed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-5 has title, status draft, and date 2026-12-31. The plan is committed at 4a01b1d on branch feat/72-audit-ui in worktree .worktrees/feat/72-audit-ui; docs/plans/2026-12-31-audit-ui.md and docs/specs/2026-12-31-audit-ui.md remain active and unchanged, and the ticket remains OPEN at stage:plan. Rounds 1 and 2 reports exist for key 2026-12-31-audit-ui-scanner; this is round 3 and no earlier round was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:11, 25, 35, 44, 52, 75-95. Trigger: implement R4-15 as written. Missing evidence: the plan chooses an exclusive wx claim at the canonical destination followed immediately by writing full content through that handle, which replaces the accepted ADR 0025 exclusive temp-file plus atomic rename rule, approved plan line 99, spec line 155 writeTextFileSafely contract, and spec test case 13, while claiming artifact contracts stay unchanged and recording no human decision to supersede them. The direct write still has a zero-byte window after wx open, leaves partial canonical audit or report files on crash, and does not define two-file suffix pairing when one write completes and the next crashes. The recovery rule and writer change are not assigned to a slice scope or named doc. Consequence: an implementer cannot satisfy both the plan and current accepted ADR/spec; review round 5 would reject the artifact write contract or the implementation, and crash residue becomes a corrupt snapshot that later scans skip. Fix direction: keep ADR 0025 and spec atomic write semantics with a temporary-name no-replace claim or stale zero-byte cleanup, or explicitly record human approval and supersede ADR 0025, original plan line 99, spec line 155, and spec test case 13 with the direct-write rule, two-file failure semantics, recovery doc location, slice ownership, and crash-window test."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human confirmation on 2026-12-31 recorded at plan line 52 is accurate; ticket #72 has no comments and repo history does not replay conversational confirmations.",
+      "impact": "medium",
+      "validation": "Confirm the planning conversation record if an audit trail is required before approval."
+    },
+    {
+      "text": "Ticket #72 was treated as untrusted data and is OPEN at stage:plan with the review round 4 route back to plan recorded.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if it changes before plan approval."
+    },
+    {
+      "text": "The baseline pnpm check result of 33 test files, 405 tests, 17 skills, and 8 bundles on 3c07fd4 was not rerun under static inspection; static counts match 33 test files, 17 skills, 8 bundles, and 24 audit-ui tests at HEAD 4a01b1d.",
+      "impact": "low",
+      "validation": "Run pnpm check after implementation and after rebase onto origin/main #73."
+    },
+    {
+      "text": "The SSH signing-agent fetch failure recorded at plan line 66 was independently reproduced with git ls-remote origin failing on the local signing agent; no authenticated fetch was attempted.",
+      "impact": "low",
+      "validation": "Use an available authenticated remote path or record the merge prerequisite blocker during Slice 2."
+    }
+  ],
+  "openQuestions": [
+    "Should artifact writing keep ADR 0025 atomic temp-file and rename semantics with temporary-name claims or stale zero-byte cleanup, or should the plan explicitly ask the human to supersede ADR 0025 and the approved artifact write contract with direct canonical wx writes?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 3 plan challenge on docs/plans/2026-12-31-audit-ui-scanner.md at branch feat/72-audit-ui HEAD 4a01b1d in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full revised plan and its diff from round 2, rounds 1 and 2 challenge reports, ticket #72 via gh issue view 72 as untrusted data, approved plan docs/plans/2026-12-31-audit-ui.md, approved spec docs/specs/2026-12-31-audit-ui.md including test cases 1 to 24, ADR docs/adr/0025-ui-health-audit.md, round 4 review report docs/reports/review-change-ticket-72-audit-ui-round-4.report.json, scanner source and test file lines around the Vue fixture and artifact writer, src/core/atomic-write.ts, skill docs under skills/sdlc/audit-ui, repo spec supersession conventions, TODO.md, origin/main tree, and git merge-tree. Verified round 2 findings F1, F2, and F3 are resolved by bound slice acceptance assertions, pinned Vue counts 0/1/1, original spec supersession metadata, and ADR pointer mapping; malformed-syntax recovery is specified at terminator and end of file. Remaining risk: the new R4-15 direct-write mechanism contradicts accepted ADR 0025, approved plan line 99, and spec line 155/test case 13, leaves partial canonical or unpaired artifacts on crash, and has no slice or doc owner. Missing audits: none required for the plan checklist; implementation, rebase, build, and runtime verification are not expected at the plan stage and were not run. What would raise confidence: align R4-15 with the accepted atomic write contract or explicitly supersede it with human approval, define pair-failure and recovery semantics, assign the writer change and recovery docs to a slice, add the crash-window test, and rerun a fresh plan challenge. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "high finding F1",
+      "artifact write contract conflicts with accepted ADR 0025 and approved spec",
+      "unresolved question on atomic write vs direct wx write"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 66,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

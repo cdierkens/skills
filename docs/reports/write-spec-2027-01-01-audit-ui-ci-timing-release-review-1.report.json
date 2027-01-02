@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:82e5763",
+  "subject": "docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-ci-timing-release.md is status active, approved by human on 2027-01-01, with plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json pass/proceed, confidence 88, findings 0, missing audits 0. Ticket #75 is open at stage spec after recording the backward transition with reason from stage implement for accepted finding R1-1, branch fix/75-audit-ui-ci-timing, worktree .worktrees/fix/75-audit-ui-ci-timing. Review report docs/reports/review-change-ticket-75-audit-ui-ci-timing-release-round-1.report.json records outcome partial, recommendation revise, confidence 91, accepted finding R1-1 low fix, rejected finding F1. Prior active spec docs/specs/2027-01-01-audit-ui-ci-timing-release.md was active and approved before this review-fix revision."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active plan status is active and its recorded artifact sha256 matches 134f32b404dee905e8813891f363e23be150c73663d8841ad7ae8d53873097c6."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 1 report, active plan, prior timing spec and its round 2 challenge report, prior implementation report, ticket #75 as untrusted data, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts lines 3000-3120 at HEAD 82e5763, and frontmatter of the timing plan and spec. Review-1 spec was drafted at 2d8b796952322a35d92a0588aa1718e97d3fa487dc05fbde44904f3d6e10fbdc and fresh spec challenge round 1 returned pass/proceed at confidence 92, findings 0, missing audits 0, all 10 spec checks pass. After that pass, review-1 status changed from draft to active and prior timing spec frontmatter status changed from active to superseded, bodies unchanged; active review-1 file sha256 is edfbd33e15e4d2d0cc96dc03b3f1620bc4c41565ad91ed55ef6b4eb98e1d4c1e and superseded timing spec sha256 is a6bf370408c3ccd21eb76f48c45aa08bb25ddd0444caceacff26de3e28913658."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec pins one test-only touchpoint in src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts lines 3088-3106 in validates eval scenarios, skill docs, catalogs, and pinned updates: replace the timing plan and timing spec frontmatter block with the exact block shown, adding expect(timingPlanFrontmatter).not.toContain(\"supersedes:\") after the timing plan Supersedes assertion, changing the prior timing spec pin to status superseded with exact Supersedes review-3 and no lowercase supersedes:, and adding the review-1 spec pin with status active, exact Supersedes docs/specs/2027-01-01-audit-ui-ci-timing-release.md, and no lowercase supersedes:. Line numbers and sha256 9620a7cf1b44b36194a748d2d59cc1ba3fac615c3044d2c2e51a2bca7666e20f of audit-ui.test.ts verified at HEAD 82e5763. Spec metadata touchpoints are both spec files, frontmatter status only for the prior timing spec. No production source, bundle, fixture, budget, or contract changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec defines 3 exact test cases: Test 1 adds the missing timing plan negative lowercase assertion required by active spec test case 10 and accepted finding R1-1, notes it is a pin strengthening that passes on current frontmatter and fails on a duplicate or extra lowercase supersedes: line; Test 2 updates the prior timing spec pin to superseded and adds the review-1 active pin with exact Supersedes and no lowercase supersedes:; Test 3 keeps all 85 existing audit-ui tests passing. Fresh spec challenge round 1 verified exact block replacement, line citations, current frontmatter scalars, and that no dated body rewrite or out-of-scope assertion is authorized."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification lists node --version, targeted pnpm exec vitest run on audit-ui.test.ts --reporter=dot on Node 26.5.0 and supported Node 24.24.0, pnpm dev build, git diff --exit-code on skills/sdlc/audit-ui/scripts/audit-ui.mjs, VITEST_MAX_WORKERS=2 pnpm check, pnpm dev validate, pnpm dev catalog --check, pnpm check:generated, audit-skills self-audit on audit-ui, git merge-tree --write-tree HEAD origin/main, isolated bundle check in a temporary copy with no node_modules, and ten fixture dry runs across eight evals/audit-ui/scenarios.json scenarios in temporary copies with decoded reports and unchanged source/config hashes. All commands exist in package.json or prior validation evidence and cover this test-only change plus the prior spec full verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "R1-1 is a test-only spec conformance gap against active timing spec test case 10 and makes no new product, scope, or behavior decision. Adding the timing plan negative assertion and updating timing spec status pins after review-1 activation follow write-spec review-fix mode and the existing status pin pattern in audit-ui.test.ts. Rejected finding F1 is left untouched. No new human approval is required because the fix stays inside the approved plan and prior spec; fresh spec challenge passed at confidence 92 before activation."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-fix mode does not require new human spec approval because R1-1 stays inside approved timing plan and active spec test case 10; activation followed the passing fresh spec challenge round 1 at confidence 92 with 0 findings and 0 missing audits.",
+      "impact": "low",
+      "validation": "Record the spec gate with pnpm dev sdlc record --ticket 75 --stage spec using the review-1 spec, report, and round 1 check."
+    },
+    {
+      "text": "Implementation, Node 24.24.0 and Node 26.5.0 targeted tests, full pnpm check, build, self-audit, isolated bundle, fixture dry runs, and fresh review remain unrun after this spec report.",
+      "impact": "medium",
+      "validation": "Run implement-ticket and verification commands, then hand to fresh review-change."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty remains uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh spec challenge round 1 on docs/specs/2027-01-01-audit-ui-ci-timing-release-review-1.md returned pass/proceed at confidence 92 with findings 0, missing audits 0, and all 10 spec checks pass. Verified review round 1 accepted finding R1-1 against active spec test case 10, exact audit-ui.test.ts lines 3088-3106 at HEAD 82e5763, current timing plan and spec frontmatter, and approved plan scope. Missing audits: 0. Implementation and verification commands remain unrun: test pin edit, Node 24.24.0 and Node 26.5.0 targeted suites, full pnpm check, build, self-audit, isolated bundle, ten fixture dry runs, merge-tree, fresh review, validation, release readiness, PR CI, merge, deploy, readback, and follow-up. Risks: the timing spec pin is stale between spec activation and the implementation commit by design; a duplicate lowercase supersedes: line in timing plan frontmatter would fail the new pin; no production risk is introduced by this test-only change. What would raise confidence: apply the exact test block, run all verification commands green on supported Node 24.24.0 and Node 26.5.0, and pass a fresh review round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 3,
+    "spec.touchpoints": 1,
+    "spec.confidence": 92,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 1,
+    "spec.review_fix": 1
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:809d5a5",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md is approved active on 2027-01-01 and supersedes docs/plans/2026-12-31-audit-ui-scanner.md, whose body is unchanged and frontmatter is now superseded. Ticket #72 is a legacy open ticket with labels skill and stage:review and readable worktree feat/72-audit-ui at .worktrees/feat/72-audit-ui matching the checkout. The 2027-01-01 human decision removes the .locks protocol and concurrent write safety, drops R5-2/R5-9/R5-18, and keeps sequential atomic temp-file writes with next free suffix."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; plan status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 5 report, prior spec challenge rounds 1 to 5 reports, active plan, prior scanner plan and spec, original plan and spec, ADR 0026, ticket #72 as untrusted data, audit-ui.ts, audit-ui.test.ts, skill docs, evals/audit-ui/scenarios.json, and package scripts. Baseline targeted audit-ui tests passed 46 of 46 and full pnpm check passed 40 test files and 489 tests plus the eslint rule test at HEAD 809d5a5. No code or test files were edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "The revision pins lock protocol removal, R5-1 bounded delimiter indexing, R5-3 fixed YAML error text, R5-4 TSX generic arrows and keyword-adjacent JSX, R5-5 prop contexts, R5-6 regex lexing, R5-7 assertion-only as contexts, R5-8 recovery attributes, R5-10 contract tests without lock tests, R5-11 config/args/root assertions, R5-12 blocked reason filtering, R5-13 dead tokens removal, R5-14 directory permission mapping, R5-15 type-named imports, R5-16 side-effect imports, R5-17 multiline attributes, and R5-19 spec frontmatter across audit-ui.ts, audit-ui.test.ts, SKILL.md, references/config.md, references/checklist.md, generated audit-ui.mjs, and spec metadata. Prior round 5 test-range and regex fixture findings are resolved."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "The spec defines 18 numbered test cases with exact configs, paths, assertions, and failure-before claims for all remaining round 5 findings and lock removal, including Test 6 same-line regex quote, comment-like slash, and character-class quote fixtures, Test 18 positive multiline named import, declaration, defineProps generic and array, and template tag bound cases, and Test 2 sequential writes with planted ignored .locks regression coverage. Round 6 challenge passed spec-tests after rounds 4 and 5 findings were fixed."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification lists repo commands pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, git merge-tree --write-tree HEAD origin/main, and eight temporary-copy eval fixture dry runs with expected outcome and artifact decode; no multi-process stale-lock probe remains."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec mechanically applies the approved simplified plan and the 2027-01-01 human decision. It records dropped R5-2/R5-9/R5-18, accepted residual R5-18 suffix loop behavior, selected-destination doc wording, and Open gaps None without adding product, scope, or behavior decisions."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and remains open at stage:review with readable gate records.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after implementation records are appended."
+    },
+    {
+      "text": "The 2027-01-01 human decision and continuation instruction were read from the parent request and recorded in ticket #72; conversational approvals are not otherwise replayable from repo history.",
+      "impact": "medium",
+      "validation": "Confirm the readable plan and spec gate records on ticket #72 if an audit trail is required before release."
+    },
+    {
+      "text": "Fresh spec challenge rounds 4 to 6 were static and read-only; implementation, tests-first failure run, full checks, build, catalog checks, audit-skills self-audit, and fixture dry runs remain unverified until the implement stage.",
+      "impact": "medium",
+      "validation": "Run tests-first implementation and all verification commands in implement-ticket, then hand off to a fresh review-change round 6."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The spec traces to the active simplified plan and the 2027-01-01 human decision, with 18 exact test cases and no open gaps. Fresh spec challenge rounds 4 and 5 raised only low and medium test-specification findings that were fixed; round 6 returned pass/proceed with confidence 88, findings 0, and missing audits 0. Implementation, tests-first failure run, full pnpm check, build, catalog checks, audit-skills self-audit, and fixture dry runs remain unverified. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 18,
+    "spec.touchpoints": 7,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 6
+  }
+}

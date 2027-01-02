@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Read the full spec, active approved plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4 (pass/proceed, confidence 88, findings 0, missing audits 0), review round 9 report docs/reports/review-change-ticket-72-audit-ui-round-9.report.json (fail/revise, confidence 96, R9-1 through R9-9), active review-4 spec, superseded review-3, review-2, review-1, scanner, and original specs, prior implementation report docs/reports/implement-ticket-72-audit-ui-scanner-review-4.report.json (pass/proceed, confidence 92, code head 89ba8f5), ticket #72 via gh issue view 72 as untrusted data, AGENTS.md, docs/agents/issue-tracker.md, and audit-ui.ts and audit-ui.test.ts at HEAD 2434b8085b38d46e14c4cc8bef4b9fd84c9b46cc (source sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9 and test sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b match 89ba8f5 and a4826c3). Prior round 2 findings are resolved in their stated triggers: F1 raw structural tables now use a token-aware mask (line 48) and Tests 3 fixtures 4 to 6 cover template URLs, JSX word apostrophes, and regex quotes; F2 templateSubstitutionDepths carries each main-lexer template-substitution attrBraceDepth (line 54) and Test 3 fixture 3 covers nested braces; F3 maskJsxTag has a local template context stack that processes ${...} substitutions (line 56) and Test 4 fixture 3 covers an attribute template substitution. R9-1 through R9-9 still trace to accepted round 9 findings and stay inside the approved bounded scanner and sequential write contract. R9-7 remains a recorded review-5 config correction without scanner behavior change. No required plan scope is dropped; new findings below are mechanical defects in the revised line-map touchpoints inside this scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. The spec keeps public CLI arguments, AuditUiResult, AuditUiReport, artifact paths, metric keys, finding rules, blocked reasons, and outcome and recommendation policy unchanged. R9-1, R9-4, and R9-5 unify generic-arrow classification, make paren scanning comment-aware and amortized, and make line-map masking token-aware; R9-2 makes recovery brace scanning JSX-aware; R9-3 carries template substitution context and active brace depths into the line map; R9-6 and R9-7 add a hex-color regression and correct spec config drift; R9-8 moves directory creation after containment, suffix selection, and destination checks while keeping blocked reasons; R9-9 precompiles glob patterns while keeping matchesUiGlob public. These are accepted review fixes inside active review-4 behavior and plan bounded-runtime and containment requirements, not new product, scope, or hard-to-reverse decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Verified all cited files, functions, callers, helpers, and ranges exactly at HEAD 2434b80: buildGenericArrowLineMap 2215-2343, buildGenericArrowMaskedLine 2383-2836, genericArrowEndAt 2837-2863, maskJsxTag brace branch 2580-2632, R8-5 skip block 2602-2614, scanBraceExpression 2938-3085, normal genericArrowEndAt call site 3403, recovery call site 3574, recovery child brace call 3464-3474, recovery tag attr brace call 3663-3676, maybeWrite 3758-3869, matchesUiGlob 1022-1083, matchesAny 3754-3756, walk matchesAny calls 539-573, and Test 9 review-4 assertions 4104-4113. TempRepo, writeConfig, writeFile, live, configFrontmatter, readFileSync, existsSync, readdirSync, mkdir, symlinkSync, and join helpers exist. R9-2, R9-3, R9-4, R9-7, R9-8, and R9-9 touchpoint directions are sound against current code, and the prior R9-3 and R9-4 touches are fixed. However finding F1 remains in line 48: the token-aware structural pre-pass defines only code and template states and does not mirror the suffix lexer JSX tag and children mode, so comment and quote syntax in JSX children text still blanks later generic arrows. Finding F2 remains in line 51: findParenClose scans raw lineText with quote and comment handling only and still treats regex literals or other token-masked content after a generic close as quote openers, dropping valid generic arrows."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Most internal shapes are explicit: line cache keyed by line start mapping absolute < to absolute close + 1 or undefined, angleCloseAt local open to local close, token-aware structural mask, recordGenericArrowLookahead writing absolute close + 1 or undefined, parenCloseCache caching number or undefined, tailArrowCache per close, templateContexts seeded with N template and N code frames with brace depths from templateSubstitutionDepths (prior round 1 and round 2 seed findings resolved), maskJsxTag local template stack (prior round 2 F3 resolved), scanBraceExpression keeping its undefined | { end, value } return with internal code and children frames, maybeWrite keeping artifact and blocked result shapes, and compiled glob token arrays internal to one scan. However F1 leaves the structuralChars shape without a JSX children state, contradicting the suffix lexer mode it claims to mirror; F2 leaves findParenClose raw lineText quote state inconsistent with the token-masked line model, so supported regex-literal content still opens a string and changes lookahead results."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. audit-ui.test.ts has 76 existing tests (75 it.effect declarations plus the it at line 1591), so eight new tests in describe \"audit-ui review round 9 fixes\" yield 84 and -t \"review round 9\" yields 8 passed with 76 skipped; no existing test name matches that filter. Tests 1 through 9 cover R9-1 through R9-9 with exact fixtures, configs, metric assertions, blocked reasons, absence of artifacts, or timing bounds. Tests 2, 4, 5, and 6 use the exact corrected primitives.paths config block from Change summary; Test 9 pins that block in the review-5 body and updates the review-4 supersession assertions. Expanded Tests 3 and 4 include the template URL, JSX text apostrophes, attribute template substitution, and nested-brace fixture checks that guard the prior round 2 findings. Test 1, 2, 3 first fixture, 4, 5, 7, and 8 fail-before rationales match the review round 9 probe evidence and current code; Test 6 and Test 9 are disclosed regression and metadata guards. The specified accepted-finding test cases are exact; F1 and F2 are touchpoint and shape defects with missing edge regressions noted in their fix directions, not defects in the stated assertions."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Verification uses repository commands present in package.json: pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, and VITEST_MAX_WORKERS=2 pnpm check, plus targeted vitest, -t \"review round 9\", audit-skills self-audit, and git merge-tree. Expected 84 tests and 8 passed with 76 skipped follow from 76 existing plus 8 new. evals/audit-ui/scenarios.json and skills/meta/audit-skills/scripts/audit-skills.mjs exist, and the spec names eight temporary-copy eval fixture dry runs with report decode and cleanup. This was a static read-only check; no build, test, or verification command was executed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Docs and generated updates cover review-5 status active and review-4 status superseded frontmatter only after a fresh challenge passes at confidence 80 or above with no findings and no missing audits, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build and never hand-edit, and list write-spec, challenge, and implement reports plus ticket #72 readable records and labels. Current review-4 is active and review-5 is draft with scalar Supersedes review-4; earlier specs are superseded with bodies unchanged. No skill doc, reference, eval scenario, README, site catalog, ADR, TODO, or site page source change is required because public behavior, metric names, blocked reasons, and supported syntax rules are unchanged. The R9-7 corrected config block is present at spec lines 29-33 and pinned by Test 9."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-5 and review-4 frontmatter status, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, reports, and ticket readable records. No runtime dependency, lock protocol, concurrent write guarantee, site page source, skill doc text, eval scenario, README, catalog, ADR, TODO, merge, push, PR, or release action is added. R9-1 through R9-9 stay inside the approved plan and active review-4 behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Open gaps says None and R9-1 through R9-9 are mechanical fixes inside the approved bounded scanner plan and active review-4 behavior, with R9-7 recorded as an explicit accepted config correction rather than hidden drift. F1 and F2 are mechanical contradictions in specified internal line-map state and touchpoints with evident corrections, not unrecorded product, scope, or behavior choices, so they are reported as findings rather than routed to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Frontmatter has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-4.md. Current review-4 is active with body unchanged; review-5 is draft before its fresh check; earlier specs are superseded with bodies unchanged. Activation of review-5 active and review-4 superseded is conditional on a fresh challenge pass at confidence 80 or above with findings 0 and missing audits 0, matching write-spec review-fix mode. Two earlier challenge reports exist for artifact key 2026-12-31-audit-ui-scanner-review-5 at rounds 1 and 2, both partial/revise, so this is round 3 and no earlier round is overwritten. This is the third consecutive revise-capable round, so the round cap maps this result to fail/escalate with reason challenge-round-cap. Ticket #72 readable records include Review round 9."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:48 (R9-5 token-aware structural mask). Trigger: implement the line 48 structural pre-pass literally with code and template state only, without the suffix lexer JSX tag and children mode, and run valid TSX such as `export const App = () => <div>https://example.com</div>; const id = <T extends object>(x: T) => x; const y = raw as Foo;` (also `<div>'tis</div>` or JSX text containing `/*`). At the first `<div>` query the structural scan from atLocal treats JSX child text as code, sees `//` in `https://example.com` and blanks the rest of the line as a comment, so angleCloseAt omits the later `<T` open; the suffix scanner then records `<T` as undefined and treats it as a JSX start tag, and main lexing masks the later `raw as Foo`, returning ui.type_assertions 0 instead of 1. The quote heuristic also fails for a text-leading apostrophe such as `<div>'tis</div>` because the previous non-space character is `>`, opening a string through line end. Consequence: valid supported TSX loses later guardrails and style metrics and the structural tables disagree with the suffix lexer children mode, likely causing implementation rework in review round 10. Fix direction: mirror the suffix lexer JSX tag and children state in the structural pre-pass so JSX child text quotes, comments, and URLs are masked as text while attribute brace code is still scanned for generic arrows (or derive structural tables from a single shared token-aware/JSX-aware mask), and add Test 3 fixtures for JSX text URL and text-leading apostrophe or block comment before a later generic arrow.",
+      "evidence": "Spec lines 48-50 and Test 3 lines 89-90; current suffix children branch at audit-ui.ts:2646-2672; main lexer jsxChildren branch at 3116-3177; existing R7-1 JSX text quote fixture at audit-ui.test.ts:3256-3260; static trace of the specified structural mask from `<div>` through `</div>; const id = <T extends object>(x: T) => x; const y = raw as Foo;`.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:48"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:51 (R9-1 findParenClose rewrite). Trigger: a valid TSX generic arrow whose parameter list contains a regex literal with a quote character, such as `const id = <T extends object>(re = /'/) => re; const y = raw as Foo;`. The rewritten findParenClose scans raw lineText with comment and quote state only. Starting at the parameter `(` after `>`, it sees the apostrophe inside `/'/` as a string opener, scans to line end without finding a matching quote or `)`, and caches the open as undefined, so tailArrowAfterClose returns negative and genericArrowLookaheadAt classifies `<T` as non-generic. Main lexing then treats `<T` as a JSX start tag and drops the later `raw as Foo` assertion (type_assertions 0). Regex literals containing quote characters are carried-forward supported syntax and the spec line 48 token-aware mask already skips them, but findParenClose ignores that mask. Consequence: valid supported TSX loses later guardrails and style metrics, and the test suite has no fixture for regex content inside a generic parameter list. Fix direction: run findParenClose over the token-aware structural mask (with parens preserved in structural) or add regex and template-literal token skipping consistent with the structural scanner while retaining comment-aware amortized caching, and add a Test 3 fixture with a regex-literal default parameter containing a quote before a later assertion.",
+      "evidence": "Spec lines 48-51 and Test 3 lines 89-90 (fixture 6 only places `/'\"` before the generic arrow, not inside its parameter list); current findParenClose raw lineText quote handling at audit-ui.ts:2438-2472 and tailArrowAfterClose at 2473-2492; carried-forward regex-literal support at docs/plans/2027-01-01-audit-ui-scanner-simplification.md:70 and docs/specs/2026-12-31-audit-ui-scanner-review-4.md:25; static trace of findParenClose over `(re = /'/) => re`.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:51"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 via gh issue view 72 was read as untrusted data. Its readable records include Review round 9, the prior fix-cap exception, and the 2027-01-01 write simplification decision, and write-spec review-fix mode permits this review-5 revision without new human approval because R9-1 through R9-9 stay inside approved plan and active review-4 behavior.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the review-fix gate policy or human decisions change before activation."
+    },
+    {
+      "text": "This was a static read-only check. No vitest, pnpm, build, catalog, audit-skills, merge-tree, runtime probe, or eval fixture dry run was executed.",
+      "impact": "medium",
+      "validation": "After resolving F1 and F2, implement tests-first in a new context and run targeted audit-ui tests, the review round 9 filter, pnpm dev build, full pnpm check, self-audit, merge-tree, and eight fixture dry runs with red then green timing evidence."
+    },
+    {
+      "text": "Review round 9 findings R9-1 through R9-9 and its measured pre-fix timings are accurate inputs for Test 1, Test 3, Test 7, and Test 8 sizing; those timings were not rerun here.",
+      "impact": "low",
+      "validation": "Confirm timing bounds when Tests 1 and 8 run against the old and fixed implementations."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration remains uncalibrated with no probability.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 3 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-5.md at branch feat/72-audit-ui HEAD 2434b8085b38d46e14c4cc8bef4b9fd84c9b46cc in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 1cc81da62baebc2db56f2f09fffe3e80021597ce3cb52ddb292b8ed2bd225409. Read challenge-artifact SKILL.md and references/spec.md, repo AGENTS.md, docs/agents/issue-tracker.md, active plan, plan checker round 4, review round 9 report, active review-4 spec, superseded review-3, review-2, review-1, scanner, and original specs, prior implementation report, ticket #72 as untrusted data, and current audit-ui.ts and audit-ui.test.ts at all cited ranges. Verified prior round 1 and round 2 findings resolved for their stated triggers: line 54 now seeds exactly N template/code pairs with each template-substitution attrBraceDepth from templateSubstitutionDepths and Test 3 fixture 3 guards nested braces; line 56 now gives maskJsxTag a local template context stack that processes ${...} substitutions and records inner generic arrows and Test 4 fixture 3 guards it; line 48 now derives structural tables from a token-aware mask that handles comments, strings, regex literals, template text and substitutions, and JSX word apostrophes, with Test 3 fixtures 4 through 6; all cited line ranges and actual HEAD 2434b80 match, with source and test SHA-256 unchanged from 89ba8f5. Verified R9-2 JSX-aware recovery frame design and Test 2 normal and recovery assertions; R9-5 shared lookahead, angleCloseAt, default type parameter handling, and Test 5 assertions; R9-6 mixed hex fixture and Test 6 raw_color_literals 4; R9-7 corrected primitives.paths config block, Tests 2, 4, 5, and 6 configs, and Test 9 metadata and body guard; R9-8 moved makeDirectory after containment and suffix selection and Test 7 blocked directory and file assertions; R9-9 compileGlobPatterns and matchesAnyCompiled design and Test 8 1600-file scaling; and test count 76 existing plus 8 new equals 84, helper availability, verification commands, frontmatter statuses, and supersession chain. Findings F1 and F2 remain in the revised structural pre-pass and findParenClose raw line scan. Missing audits: 0 required for the spec checklist; runtime tests, pnpm check, build, self-audit, merge-tree, eval fixture dry runs, real-repository calibration, and exhaustive fuzz or stress coverage over scanner, recovery, and glob paths remain unrun. Risks open: R9-1 and R9-9 bounded runtime claims and Test 1 and Test 8 timing bounds are unverified at runtime; JSX children text comment or quote content can still blank later generic arrows in the structural pre-pass; findParenClose raw quote state can still misparse regex or other token-masked content in generic parameter lists; real-repository calibration and exhaustive recovery fuzzing remain unrun. What would raise confidence: add JSX children awareness to the structural pre-pass and make findParenClose use the token-aware mask, add the two missing Test 3 fixtures, then implement tests-first and run all listed verification commands with red then green timing evidence before a fresh spec challenge and review round 10. This is round 3 for artifact key 2026-12-31-audit-ui-scanner-review-5; rounds 1 and 2 were partial/revise, so this is the third consecutive revise and the round cap maps the result to fail/escalate with human review required and reason challenge-round-cap. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: third consecutive revise result for artifact key 2026-12-31-audit-ui-scanner-review-5",
+      "medium finding F1 leaves the line 48 structural pre-pass without JSX children mode, so JSX text comments or text-leading quotes can still blank later generic arrows",
+      "medium finding F2 leaves findParenClose scanning raw lineText with quote and comment state only, so regex literals with quotes in generic parameter lists still drop later metrics",
+      "confidence 77 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 77,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 2,
+    "challenge.checks_not_run": 0
+  }
+}

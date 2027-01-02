@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2026-12-31-audit-ui.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket #72 was read with gh issue view 72 as untrusted data. It is OPEN with labels skill and stage:plan, no comments, and Source artifact None. Plan lines 9-24 mirror the problem, intended outcome, and all four done criteria, and line 24 records branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui matching the active worktree. Plan lines 28-50 preserve one-repository scope, static read-only TS/TSX/JS/JSX/Vue support, no new runtime dependency, no duplicate detection, no ranking, tickets, or fresh challenge gate, and no site workflow copy changes. Lines 35-38 and 185-227 cover skill files, references, source, tests, committed bundle, at least three self-contained eval scenarios and fixtures, fixture dry runs, catalogs, and pnpm check. The explicit config contradiction is recorded under plan-decisions and plan-behavior-paths rather than as a ticket mismatch."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 108-125 choose one focused sdlc skill with a deterministic TypeScript/Effect scanner, existing report and containment contracts, optional YAML config, lightweight source scanning, and JSON stdout, with the script owning reads, metrics, ordering, and rendering. Tradeoffs at lines 119-125 name parser imprecision, missing-config partial runs, reduced assurance without a challenge gate, dated snapshot collisions, and whole-config strictness. Rejected alternatives at lines 153-164 cover extending audit-architecture, requiring config, auto-detecting primitives, target commands, duplicate detection, outcome as a health gate, parser dependencies, prose artifact writing, partial config, and site workflow copy. Grounded in verified repo contracts including src/core/contracts/report.ts:43-57, src/core/run-cli.ts:4-17, src/core/script-mapping.ts:67-127, src/core/build.ts, docs/MEASUREMENT.md:14-48, and docs/SDLC.md:138-146."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material citations resolve in the worktree. Verified skills/sdlc/audit-architecture/SKILL.md:1-11,66,76-81; references/five-axis-checklist.md:19-22 with architecture.shared at line 21; write-plan/references/lens-ui.md:1-19; audit-skills/SKILL.md:9-11,21-99; audit-skills.ts:1484-1511; report.ts:3-57; docs/MEASUREMENT.md:14-48; docs/EVALS.md:12-64; canonical-path.ts:23-138; tracker/config.ts:55-124; frontmatter.ts:6-10,24-95; script-mapping.ts:67-127; build.ts; validate.ts:260-295; run-cli.ts:4-17; package.json:12-30; docs/SDLC.md:138-146; README.md:61; site/src/pages/skills.ts; workflow.ts:131; docs-site.test.ts:417-480,532-595; right-size.test.ts:73,96,311,411; TODO.md decision rows 39-65 and Last updated at line 5; and ADR 0023, 0024, and 0025. Static counts match 16 shipped skills, 0 drafts, 4 deprecated, 7 committed bundles, and 32 test files. The claimed 389-test pnpm check baseline was not rerun under static inspection. The missed pinned test at sdlc-traceability.test.ts:213 is a planned doc-update contradiction recorded under plan-docs."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Plan lines 129-140 separate human decisions with reasons from recorded agent decisions, and ADR 0025 exists as accepted. Supported finding F1 remains: plan lines 60-62 and 88 make a readable explicit --config file with malformed YAML, wrong schemaVersion, unknown keys, or invalid entries a whole-config validation failure that fails config and runs generic checks with a partial outcome, while ADR 0025 line 16 says an invalid explicit --config path or file blocks the scan and Slice 1 line 189 repeats that invalid explicit config path or file blocks. The plan contradicts its accepted ADR and itself on the same decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Plan lines 129-140 attribute product, scope, behavior, and hard-to-reverse choices to 2026-12-31 planning rounds: sdlc placement, standalone no-ranking or ticket or challenge behavior, static read-only v1, five signal families with duplicate detection deferred, dated audit plus ReportSchema report with never-overwrite suffixing, one repository per run, optional docs/agents/ui-audit.md with not_run fallback, completeness-based outcome, the post-round-1 outcome clarification, and ADR 0025 plus TODO decision row 25. Ticket #72 corroborates most choices; conversational confirmations are not replayable from repo history and are recorded as an assumption. Lines 142-151 record routine agent choices and Open questions is None at line 241. The explicit config contradiction is a decisions and failure-path defect, not an unrecorded product branch."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Plan lines 52-106 define config resolution, whole-config validation, static walk, five metric families, check statuses, outcomes, human review, uncertainty, CLI, artifacts, and skill behavior. Supported findings remain: F1 leaves explicit --config content validation returning partial with generic checks in lines 60-62 and 88 while line 189 and ADR 0025 say it blocks; F2 line 74 omits common Vue 3 prop declaration forms such as defineProps<Props> with a local interface, withDefaults wrappers, and array-form defineProps; F4 lines 63, 71, 80, and 88 leave the primitives check status and metric values undefined when only one of primitives.paths and primitives.imports is present. Prior round-1 and round-2 findings are otherwise addressed: evidence check semantics at line 76 and Slice 1 acceptance line 190, type assertion exclusions at line 75, story matching and prop classification at lines 72-74, whole-config validation at line 62, and stats reuse removal."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slices 1-4 at lines 185-227 each list value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop. They are vertical and ordered from scanner shell through signal families to final docs and verification. Slice 1 scope at line 188, acceptance at line 190, and verification at line 191 require at least three scenarios and fixtures that decode with ScenarioFileSchema and pass validate, matching src/core/validate.ts:260-295. Slice 4 line 221 expands to the six listed scenarios covering healthy TSX, drift TSX, Vue SFC, missing or invalid config partial, evidence-gap partial, and unsafe output blocked. The missing pinned test update belongs to plan-docs."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Every slice has verification commands and acceptance criteria with pnpm check. Slice 1 lines 188-190 require path safety, config validation, inventory, artifact writing, ReportSchema decoding of generated reports, and a secret-bearing fixture asserting the secret literal does not appear in stdout JSON, audit markdown, or report JSON. Line 99 keeps test outputs in temporary directories. Slice 4 lines 221 and 224 run fixture dry runs in temporary copies outside the worktree with cleanup and assert the worktree stays clean. Tests cover import and export aliases, as const, unmatched and ambiguous stories, Vue script blocks, and exact drift and prop metrics across Slice 2 and Slice 3. The pinned docs assertion failure is a missing docs-update item recorded in F3 under plan-docs; the explicit config fixture gap is part of F1."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at lines 231-237 name static heuristic false positives and misses, path traversal and symlink redirects and output collisions, secret or private source leakage through evidence, fixture dry runs dirtying the worktree, reduced independent assurance without a challenge gate, and docs date and catalog test drift. Mitigations cite masking, explicit TSX and Vue fixtures, ignores, bounded path-line-rule-count evidence, canonical helpers, exclusive no-follow temp writes, temporary copies, tests, dry runs, repo gates, and named pinned tests. Each slice has a rollback or stop line at 194, 205, 216, and 227, and plan-level stop points cover plan approval, product changes, and containment or schema conflicts. Risks are bounded and not understated."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "ADR 0025 exists with Status: accepted, Date: 2026-12-31, context, decision, and consequences matching plan scope, config, paths, check policy, and low or medium findings. Plan lines 26, 151, and 221 record TODO.md decision log row 25 and Last updated 2026-12-31 for docs/SDLC.md and TODO.md with the docs slice. Plan line 177 names right-size.test.ts date assertions and docs-site.test.ts workflow copy. Supported finding F3 remains: docs/SDLC.md Last updated changes to 2026-12-31 in Slice 4 line 221, but src/core/sdlc-traceability.test.ts:213 asserts docs/SDLC.md contains Last updated: 2026-12-25, while plan lines 177 and 221 say sdlc-traceability.test.ts should change only if deterministic traceability coverage is added. Slice 4 pnpm check will fail unless that pinned assertion is updated."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Planning lenses at lines 179-181 record Lenses None with a reason: the work adds a skill, scanner, and documentation, does not change site UI surfaces, API routes, or data stores, and updates generated catalog data through the existing generator. That matches the lens-ui.md:3 trigger list now that workflow copy is out of scope. The new dedicated config schema is justified at lines 115, 146, and 172 because src/core/frontmatter.ts:6-10,24-95 is hard-coded to skill frontmatter. Reuse citations resolve: report contract line 171, canonical path helpers and tracker parseDocument pattern line 172, script mapping and build pipeline line 173, and audit-skills script pattern line 170. Round-2 stats helper reuse claim is removed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter at lines 1-5 has title, status draft, and date 2026-12-31. The plan is a new file in the worktree with no earlier dated version rewritten. Ticket #72 is OPEN with stage:plan and its Worktree section matches the active worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui. Only rounds 1 and 2 existed for this artifact and key, so this is new round 3 at the required path and no earlier report was overwritten. This challenge wrote only this report and changed no plan, code, docs, ADR, ticket, or earlier report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/plans/2026-12-31-audit-ui.md Scope and config lines 60-62, Checks and outcomes line 88, Decisions line 137, and Slice 1 line 189 versus docs/adr/0025-ui-health-audit.md line 16",
+      "summary": "Location: plan lines 60-62, 88, 137, and 189 and ADR 0025 line 16. Trigger: a run receives an explicit --config file that exists, is readable, and stays inside the root, but contains malformed YAML, a missing delimiter, wrong schemaVersion, an unknown key, wrong types, or an invalid entry. Plan lines 61-62 make any whole-config validation failure fail config, mark config-dependent checks not_run, and run generic checks with defaults; line 88 maps only an unsafe or unreadable explicit config path to blocked, which produces a partial outcome with generic checks instead of blocked. ADR 0025 line 16 says an invalid explicit --config path or file blocks the scan, and Slice 1 line 189 says the same. Consequence: an implementer can return partial with generic metrics and recommendation revise when the accepted ADR requires blocked and escalate, or the plan and ADR tests can disagree on outcome, config check status, and whether generic checks run. Fix direction: state the default-versus-explicit split explicitly in lines 60-62 and 88 so content validation failure on an explicit --config blocks with no config fields and no generic checks, matching ADR 0025, or amend ADR 0025 if fallback is intended; add a Slice 1 fixture for a malformed explicit config that pins blocked outcome, check statuses, and safe blocked report behavior.",
+      "evidence": "docs/plans/2026-12-31-audit-ui.md:60-62,88,137,189; docs/adr/0025-ui-health-audit.md:16"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-31-audit-ui.md Override and escape-hatch surface line 74 and Slice 3 lines 210-212",
+      "summary": "Location: plan line 74 and Slice 3 lines 210-212. Trigger: a configured Vue primitive uses common Vue 3 script-setup prop forms such as a local interface Props plus defineProps<Props>(), withDefaults(defineProps<Props>(), defaults), or array-form defineProps([\"className\", \"showFooter\"]). The rule only names defineProps object keys and defineProps<{ ... }> type properties, and does not say how a named interface or type reference is resolved or whether array form is counted. Consequence: override, boolean, and escape-hatch metrics can report zero or undercount on common Vue primitives, weakening a v1 signal family and the planned Vue and Basement comparisons while the plan claims to inspect explicit prop declarations. Fix direction: pin support for named interface and type references, withDefaults wrappers, and array-form defineProps, or explicitly document those forms as unsupported static limits with fixture expectations; add a Vue fixture for each chosen behavior in Slice 3.",
+      "evidence": "docs/plans/2026-12-31-audit-ui.md:74,199,210-212; ticket #72 Intended outcome and Constraints requiring Vue SFC support and override surface metrics"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-31-audit-ui.md Repo facts line 177 and Slice 4 line 221 versus src/core/sdlc-traceability.test.ts line 213",
+      "summary": "Location: plan lines 177 and 221 and src/core/sdlc-traceability.test.ts:213. Trigger: Slice 4 line 221 changes docs/SDLC.md Last updated to 2026-12-31, while src/core/sdlc-traceability.test.ts:213 asserts docs/SDLC.md contains Last updated: 2026-12-25. Plan line 177 lists right-size.test.ts date assertions and says sdlc-traceability.test.ts should change only if deterministic traceability coverage is added, and line 221 repeats that limit. Consequence: Slice 4 full pnpm check, which includes pnpm test, fails on the pinned date assertion unless the implementer edits an unplanned test, so the slice acceptance cannot pass as written. Fix direction: name src/core/sdlc-traceability.test.ts:213 in Slice 4 docs and test updates and change its expected Last updated date to 2026-12-31 alongside docs/SDLC.md, or remove the date assertion only if the spec records that change.",
+      "evidence": "docs/plans/2026-12-31-audit-ui.md:177,221; src/core/sdlc-traceability.test.ts:213; docs/SDLC.md:4"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/plans/2026-12-31-audit-ui.md Defaults line 63, Primitive reuse line 71, Metric names line 80, and Checks and outcomes line 88",
+      "summary": "Location: plan lines 63, 71, 80, and 88. Trigger: a readable valid config supplies only one primitives subfield, for example primitives.paths without primitives.imports, or primitives.imports without primitives.paths. The single check id primitives combines raw controls, which depends on primitive paths, with primitive import metrics, which depend on configured imports; line 63 says primitive checks require primitives.paths and primitive import metrics require primitives.imports, but the plan never states whether primitives is pass, not_run, or partial when one field is missing, nor what numeric value ui.primitive_imports or ui.primitive_imports_files take when imports is absent, while line 80 requires the metric names at minimum. Consequence: two implementers can produce different check statuses, outcome pass versus partial, and metric values from the same valid config, undermining deterministic comparability and exact-count fixtures. Fix direction: specify check status and metric values for every combination of primitives.paths and primitives.imports presence, decide whether import metrics can run without paths, and add fixture cases for paths-only and imports-only configs.",
+      "evidence": "docs/plans/2026-12-31-audit-ui.md:62-63,71,80,88,212"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-31 planning-round decisions recorded at plan lines 129-140, including the accepted ADR 0025, are accurate and have in-round human confirmation.",
+      "impact": "low",
+      "validation": "Check any external planning conversation record if an audit trail is required; repo history does not replay conversational confirmations."
+    },
+    {
+      "text": "Ticket #72 was treated as untrusted data, has no comments, and its problem, intended outcome, constraints, done criteria, Manual QA, and worktree record match the plan scope.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 with gh issue view 72 if the ticket is edited before the next check."
+    },
+    {
+      "text": "The claimed pnpm check baseline of 32 test files and 389 tests was not rerun under static inspection; static counts match 16 shipped skills, 0 drafts, 4 deprecated, 7 bundles, and 32 test files, and the sdlc-traceability date assertion failure was verified by static read.",
+      "impact": "low",
+      "validation": "Run pnpm check during implementation and after plan fixes to confirm the baseline and new tests."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 3 evaluated all 12 plan checks in fresh context against the full revised plan, ticket #72 read via gh issue view 72 as untrusted data with no comments, ADR 0025, prior round 1 and round 2 reports, AGENTS.md, docs/PLAN.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/EVALS.md, docs/RISKS.md, TODO.md, README.md, site/src/pages/skills.ts and workflow.ts, audit-architecture and audit-skills skills and references, write-plan SKILL and lens-ui, audit-skills script entrypoint, report contract, canonical path, tracker config, frontmatter, script mapping, build, validate, run-cli, catalog, right-size, docs-site, and sdlc-traceability tests, plus the active worktree branch. Round-1 and round-2 findings F1-F10 and round-2 F1-F2 are addressed except that new inconsistencies remain: F1 explicit --config content validation contradicts ADR 0025 and Slice 1 and changes blocked versus partial behavior; F2 common Vue prop forms are under-specified; F3 Slice 4 misses the pinned SDLC Last updated assertion in sdlc-traceability.test.ts:213; F4 partial primitives config check and metric behavior is undefined. Because round 3 is the third consecutive revise result and findings remain, the result maps to fail and escalate under challenge-round-cap. No required audit is missing for the plan gate. Risks left open: implementation could choose the wrong explicit-config outcome, produce misleading Vue override metrics, fail pnpm check on the pinned date, or diverge on partial primitives config. What would raise confidence: align explicit config content validation with ADR 0025 and pin a fixture, pin or explicitly limit Vue prop forms, name and update sdlc-traceability.test.ts:213, define primitives.paths and primitives.imports status combinations, then run a fresh plan check and later run fixture dry runs and full pnpm check.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "high-severity finding",
+      "medium-severity findings",
+      "confidence below threshold"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 58,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 3
+  }
+}

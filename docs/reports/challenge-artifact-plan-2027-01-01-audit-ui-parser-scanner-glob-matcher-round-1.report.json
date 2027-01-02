@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b at worktree HEAD caa6259a3fb6fbdba939327cbc97283dc19c53eb with code head cf131e035009d75b46b84ccce5657743d10540eb; git diff cf131e0..HEAD showed source, tests, package, lockfile, and skill files unchanged, only docs/reports additions and the pending spec. Read ticket #72 via gh issue view 72 as untrusted data: OPEN with labels skill and stage:plan; hidden stage record stage plan, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, lastTransitionReason human-authorized parser plan amendment for minimatch 11.0.18 glob dependency. Read the sections Parser-backed review-2 spec dependency glob decision (2027-01-01), Parser-backed review-2 spec dependency glob decision blocked (2027-01-01), and Parser-backed plan glob dependency amendment authorization (2027-01-01). The authorization covers the tightly scoped compact plan revision or superseding plan changing only the glob matcher decision, minimatch 11.0.18 devDependency bundled into the script, removal of compileUiGlob, matchUiGlobTokens, and GlobToken, explicit glob semantics, stack-safe and complexity bounds, preservation of all parser decisions and slices, ADR partial supersession with only the old ADR status line changed, review-2 spec revision for round 3 findings F2 through F5, fresh plan and spec checks, plan and spec activation, R11-1 through R11-5 tests-first implementation, verification, reports, and ticket updates without push or PR. Plan lines 12-20, 24-40, 93-103, and 121-143 match that authorization and preserve R11-2 through R11-5 at line 129. The active parser plan body and original 2026-12-31 plan body are unchanged."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b; ADR 0028 sha256 13a811425f02f8b4e2b1a9366a977780f3bd9d894d8d5eecee80d767f7b02579. Plan lines 20, 27-29, 46-66, 70-83, and 127-141 choose minimatch 11.0.18 with exact options and claim deterministic bounded, ReDoS-resistant, millisecond matching for untrusted dense patterns; ADR 0028 line 24 claims untrusted dense and deep patterns are handled in milliseconds. The choice is grounded in verified installed minimatch 11.0.18 exports and options, picomatch 4.0.7 timeout probes, and lockfile presence. F1 remains: a valid dense config pattern made of repeated `*[` tokens under the 65536 cap passes validateEntryPath (audit-ui.ts:1909-1925) but new Minimatch construction is superlinear on unclosed bracket scans in minimatch src/index.ts:549-602. Fresh-process probes with the exact pinned options took 1.42 s for pattern length 4000 and exceeded 5 s at length 10000 and 100 s at length 43690, so the approach and its main tradeoff omit a measured worst-case construction bound and guard. See F1."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Verified current repo facts against HEAD caa6259 and code head cf131e0: audit-ui.ts 2890 lines, audit-ui.test.ts 4368 lines and 76 test definitions; GlobToken 217-223, glob compile maps 498-501, matchesUiGlob 1091-1093, matchesAny 1458-1460, compileUiGlob 2025-2073, matchUiGlobTokens 2075-2145, parseAuditSource 2147, typeMembersFromTypeNode 2729-2749 with spread push at 2740, FileAnalysis.props 190-198; package.json has no direct minimatch, picomatch, or glob dependency; pnpm-lock.yaml has resolved entries minimatch@11.0.18, @isaacs/nonrecursive-glob-match@1.1.9, brace-expansion@5.1.6, and balanced-match@4.0.4; node_modules/.pnpm has those installed; pnpm-workspace.yaml has seven entries (five Vue 3.5.49 exclusions plus rolldown-plugin-dts and tsdown) and no minimatch exclusion; minimatch 11.0.18 exports Minimatch and MinimatchOptions, README documents all seven options, MAX_PATTERN_LENGTH is 64*1024 in assert-valid-pattern.js, and minified ESM is 35339 bytes; config.md is 84 lines with glob sentence at line 78, checklist.md is 67 lines with glob sentence at line 44, SKILL.md is 83 lines with no glob time bound; src/core/build.ts:48-64 uses alwaysBundle [/.*/] and minify; TODO row 27 and Last updated 2027-01-01, right-size 2027-01-01 pin, sdlc-traceability 2026-12-31 pin, eight scenarios and ten fixture cases across eight fixture directories; review round 11 fail/revise confidence 95 R11-1 through R11-5; review-2 spec challenge round 3 partial/revise confidence 62 F1 through F5; ADR 0027 and 0026 statuses at HEAD and ADR 0028/0027 partial supersession diff only line 3; partial supersession examples 0020/0011, 0022/0019, 0023/0024. Probes confirmed minimatch semantics for globstar, * and ?, braces, nested braces, numeric and alphabetic ranges, bracket classes, literal extglobs, leading ! and #, dotfiles, multiple slashes, escapes, long-pattern guard, brace cap, and near-limit 1000/over-limit stack-safe boolean false behavior. F2 remains: plan line 74 states picomatch 4.0.7 is about 94 KB JavaScript, but JS files total 62434 bytes and 93759 bytes is the whole package including README; see F2. The F1 millisecond and bounded claims are not supported for valid bracket-heavy patterns."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Plan lines 93-99 align with ADR 0028 and the 2027-01-01 human authorization: dependency route with minimatch 11.0.18 exact devDependency, retired token API, kept matchesUiGlob compiling on demand, one Minimatch per configured pattern per scan, explicit options dot, noext, nonegate, nocomment, preserveMultipleSlashes, braceExpandMax 4096, maxGlobstarRecursion 1000, and 65536 length guard, standard minimatch syntax adopted and old quirks rejected, parser decisions and Slices 1 through 4 carried forward, and ADR partial supersession. No routine choice is hidden; exact package and option values are recorded as agent decisions. F1 and F2 concern the approach claim and evidence accuracy rather than a contradiction with a settled authorization decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. The 2027-01-01 ticket #72 authorization explicitly covers amending the active parser plan and ADR for the dependency route, choosing minimatch 11.0.18, removing compileUiGlob, matchUiGlobTokens, and GlobToken, keeping matchesUiGlob on demand, adopting standard glob syntax with safe caps, replacing throws and RangeErrors with deterministic bounded behavior, revising the review-2 spec for F2 through F5, running fresh plan and spec checks, activating the plan and review-2 spec, implementing R11-1 through R11-5 tests-first, and local reports and ticket updates without push or PR. Plan lines 18, 20, 28-34, 95, and 143 record the human decision and leave plan activation, spec activation, code, push, PR, and merge gated. The exact option values and 1000 recursion bound are recorded agent decisions within the human-authorized complexity-bound direction. No new product, scope, or hard-to-reverse decision is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Plan lines 42-66 and 123-134 define one-time matcher compilation per configured pattern, on-demand compilation for matchesUiGlob, standard minimatch globstar, star, qmark, brace, bracket, dotfile, negation, comment, multiple slash, and escape behavior, deterministic false for patterns longer than 65536 characters, for expansions dropped by braceExpandMax 4096, and for non-adjacent globstar recursion beyond the stack-safe bound, unchanged config validation and error text, and unchanged parser, walker, artifact, report, and outcome behavior. Carried parser failure paths and R11-2 through R11-5 stay in force. Probes verified the stated behavior for globstar, segment stars, dotfiles, literal leading ! and #, literal extglobs, brace alternatives and caps, character classes, multiple slashes, long patterns, and near-limit stack safety with maxGlobstarRecursion 1000 (n=1000 and 1001 returned true, n=1002 and 4094 returned false without throws in fresh processes; n=4094 with 4096 threw RangeError). F1 concerns unmeasured construction time, not the defined boolean result path."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Plan lines 123-134 carry forward Slices 1 through 4 of the active parser plan unchanged and add Slice 5, a vertical outcome that replaces the hand-written glob matcher with bundled minimatch 11.0.18 and retires the custom token API. Slice 5 has value, scope, behavior and failure paths, acceptance criteria, verification commands, docs updates, dependencies, and rollback or stop criteria; it depends on Slices 1 through 4 and is ordered after the parser migration. Acceptance names compatibility, dense and deep timings, near-limit stack safety, package and lockfile assertions, bundle dependency checks, isolated copied-skill execution, R11-2 through R11-5 regressions, full checks, self-audit, and ten fixture dry runs. F1 shows a missing bracket-heavy construction guard and test but does not make the slice non-vertical or impossibly ordered."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Slice 5 verification commands exist in package.json and the repo: targeted vitest with --reporter=dot, pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit at skills/meta/audit-skills/scripts/audit-skills.mjs, ten fixture dry runs across eight scenarios, git status --porcelain, and optional git merge-tree. Planned tests cover compatibility, brace cap, long pattern false, dense alternating, deep globstar, repeated star, near-limit and over-limit globstar no-throw, package and lockfile, bundle dependency, isolated execution, removed API, and R11-2 through R11-5. F1 remains: no test or verification covers a valid pattern with repeated `*[` or similar unclosed bracket runs under 65536 characters, and no acceptance or verification asserts bounded Minimatch construction time, so the plan's bounded matching promise is not verified."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Plan lines 77-83 and 136-143 record syntax semantic changes, intentional false negatives at brace, globstar, and length bounds, bundle growth, the 4096 stack-unsafe observation, stopped rollout points, and rollback. Risks remain understated because F1 is missing: minimatch construction on valid bracket-heavy patterns under the 65536 cap can stall the scan synchronously for seconds to minutes, and neither the risk list nor stop points catch slow construction because the planned tests use only the enumerated dense, deep, star, and near-limit patterns. Rollback of package, source, tests, docs, ADR, and bundle is concrete and reversible in git."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Plan lines 30, 32, 98-99, 128-132, and 140-142 cover exact config.md line 78 and checklist.md line 44 glob wording, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, new ADR 0028, ADR 0027 Status line only, plan frontmatter and statuses, review-2 spec and reports, and README, site, and TODO only if generated output changes. SKILL.md has no glob time bound and is correctly left unchanged. NO glossary term is needed. ADR 0027 status line is the only diff in that file, and ADR 0028 declares Supersedes in part: [0027](0027-parser-backed-ui-audit-scanner.md). Current config and checklist still contain the superseded bounded linear-time wording, which the plan scopes for update. F1 will also require corrected boundedness wording in ADR 0028 and the plan, tracked under plan-approach, plan-verification, and plan-risk."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Plan lines 117-119 include ## Planning lenses with **Lenses:** None and a concrete reason: the amendment changes one scanner source file, tests, skill reference docs, package and lockfile, committed bundle, plan, spec, ADR, and reports without changing skills site UI, API, or data store. Reused pieces resolve: src/core/build.ts:48-64 alwaysBundle and minify, package.json and pnpm-lock.yaml existing minimatch 11.0.18 plus transitive resolved entries, existing matchesUiGlob export, existing parser plan Slices 1 through 4, and existing verification commands. The new minimatch devDependency is justified in Approach, Decisions, and ADR 0028 with installed and lockfile evidence rather than an uncited new shared primitive."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b. Frontmatter lines 1-6 have title Parser-backed scanner glob matcher dependency amendment, status draft, date 2027-01-01, and scalar Supersedes: docs/plans/2027-01-01-audit-ui-parser-scanner.md. The parser plan remains active with body unchanged; original 2026-12-31-audit-ui.md remains active; scanner simplification and scanner plans remain superseded; review-2 spec remains draft and review-1 spec remains active; ADR 0027 has only line 3 changed to Status: superseded in part by [0028](0028-ui-audit-scanner-glob-matcher-dependency.md); ADR 0028 is a new untracked file with Supersedes in part: [0027](0027-parser-backed-ui-audit-scanner.md). No earlier dated record body was rewritten. No matching challenge report exists yet for this new plan key, so this round 1 report does not overwrite an earlier round."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:20,27-29,46-66,70-83,127-141 and docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md:17-24. Trigger: a valid config glob pattern made of repeated `*[` tokens under the 65536 cap, for example \"*[\".repeat(5000) (length 10000), which validateEntryPath accepts because it has no empty, dot, or dot-dot segment, no backslash, no NUL, no absolute or drive prefix, and parseUiAuditConfig passes to createUiGlobMatcher and new Minimatch. Consequence: minimatch 11.0.18 construction scans unclosed bracket classes superlinearly through classEnd and literal; fresh-process probes with the exact pinned uiGlobOptions took 1.42 s at pattern length 4000, exceeded 5 s at length 10000, and exceeded 100 s at length 43690, stalling the scan synchronously during the one-time per-pattern compile. This contradicts the plan's bounded, ReDoS-resistant, millisecond matching claims for untrusted dense patterns and ADR 0028 line 24's milliseconds consequence, and leaves an R11-1-class untrusted config stall under the declared length bound. Fix direction: measure minimatch construction worst case across pattern syntax classes under the chosen cap, add a deterministic pre-compile guard or structural cap for pathological bracket-heavy patterns (for example lower uiGlobMaxPatternLength from measured worst case or return a never-matching matcher for pathological unclosed-class runs before constructing Minimatch), add bracket-heavy valid-pattern construction-time regression tests to Slice 5 acceptance and verification, and correct the plan and ADR boundedness claims and docs wording to match the tested bound.",
+      "evidence": "validateEntryPath at src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1909-1925 rejects only trim-empty, NUL, backslash, leading slash, drive slash regex, and empty, dot, or dot-dot path segments; each of \"*[\".repeat(5000), \"[\".repeat(65535), and \"{a,}**\".repeat(10000) passed an exact replica of that predicate. Fresh node probes importing installed node_modules/.pnpm/minimatch@11.0.18/node_modules/minimatch/dist/esm/index.js with options braceExpandMax 4096, dot true, maxGlobstarRecursion 1000, nocomment true, noext true, nonegate true, preserveMultipleSlashes true: \"*[\".repeat(2000) length 4000 construct 1420.8 ms; \"*[\".repeat(5000) length 10000 exceeded 5 s in a fresh child process; \"*[\".repeat(21845) length 43690 exceeded 100 s; \"[\".repeat(65535) length 65535 construct 3736.7 ms. minimatch src/index.ts:549-560 classEnd scans to the end for each unclosed '[' and src/index.ts:566-602 literal calls it at each '['; pattern length 10000 is well below the plan's 65536 cap. Plan lines 20, 127 claim bounded ReDoS-resistant matching; ADR 0028 line 24 claims patterns are handled in milliseconds; Slice 5 acceptance lines 130-131 and risks lines 138-141 omit any construction-time bound or bracket-heavy test.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:20,27-29,46-66,70-83,127-141; docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md:17-24"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:74. Trigger: compare the picomatch 4.0.7 evaluation fact 'about 94 KB JavaScript' against the installed node_modules/.pnpm/picomatch@4.0.7 package. Consequence: the JavaScript files total 62434 bytes (about 61 KiB); 93759 bytes is the whole unpacked package including the 28319-byte README, LICENSE, and package metadata, so the size comparison against minimatch 11.0.18's 35339-byte minified ESM is inaccurate, though it does not change the dependency decision. Fix direction: state the actual JavaScript size or label about 94 KB as unpacked package size including README and metadata, or drop the size figure.",
+      "evidence": "find node_modules/.pnpm/picomatch@4.0.7/node_modules/picomatch -name '*.js' -exec cat {} + | wc -c printed 62434; cat of all files printed 93759. File sizes: README.md 28319, lib/parse.js 35144, lib/picomatch.js 10722, lib/scan.js 9483, lib/constants.js 4552, lib/utils.js 1994, index.js 479, LICENSE 1091, package.json 1915. picomatch one-file timing probes still timed out past 9 s on pattern '**/a/'.repeat(50)+'*.ts' and '*a'.repeat(100)+'b', so the timing rationale stands.",
+      "location": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md:74"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It is OPEN with labels skill and stage:plan and records the 2027-01-01 human authorization to amend the active parser plan and ADR, revise the review-2 spec for round 3 findings F2 through F5, run fresh checks, activate the plan and spec, implement R11-1 through R11-5 tests-first, and update reports and the ticket without push or PR.",
+      "impact": "high",
+      "validation": "Re-read ticket #72 if tracker state or the authorization text changes before plan approval."
+    },
+    {
+      "text": "This was a static read-only plan challenge. No pnpm install, vitest, build, validate, catalog, audit-skills, fixture dry run, merge-tree, or target repository command was run, and the plan, ADR, spec, code, tests, docs, or tracker were not changed apart from writing this report. Read-only node probes imported installed minimatch 11.0.18 and picomatch 4.0.7, and git inspection used read-only metadata and diff commands.",
+      "impact": "medium",
+      "validation": "After revising the plan, run fresh plan check, then implement tests-first and run pnpm install, targeted vitest, pnpm dev build, full pnpm check, self-audit, isolated bundle execution, and ten fixture dry runs."
+    },
+    {
+      "text": "Worktree HEAD is caa6259a3fb6fbdba939327cbc97283dc19c53eb with code head cf131e035009d75b46b84ccce5657743d10540eb; source and tests are unchanged from cf131e0. The working tree adds untracked plan 2027-01-01-audit-ui-parser-scanner-glob-matcher.md and ADR 0028 and modifies only ADR 0027 line 3. The pending review-2 spec still carries the older 4096 recursion value and wording, which plan scope line 34 assigns to the spec revision after this plan check.",
+      "impact": "medium",
+      "validation": "Confirm repo line numbers, lockfile entries, and ADR statuses remain valid when implementation starts."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 plan challenge for docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md with artifact sha256 f73f8b699c79dd051d4d406dff6cb551312e7735d3e11a50e20ba776d3ef4d4b and ADR 0028 sha256 13a811425f02f8b4e2b1a9366a977780f3bd9d894d8d5eecee80d767f7b02579 at worktree HEAD caa6259a3fb6fbdba939327cbc97283dc19c53eb on branch feat/72-audit-ui. Read the full plan, ADR 0028, ADR 0027, ADR 0026, ADR 0003, partial-supersession examples, challenge-artifact SKILL.md and references/plan.md, ticket #72 as untrusted data, active parser plan, plan checker round 5, original audit-ui plan, review round 11 report, review-2 spec challenge round 3 report, pending review-2 spec, active review-1 spec, audit-ui.ts and audit-ui.test.ts, skill docs and references, bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, installed minimatch 11.0.18 and transitive packages, picomatch 4.0.7, TODO.md, docs/SDLC.md, eval scenarios, pinned docs tests, and git state. Verified all citation lines, line counts, test definition count 76, lockfile entries, workspace entries, docs line positions, statuses, partial-supersession convention, and all 12 plan checklist ids. Verified options semantics, brace cap behavior, long-pattern guard, and fresh-process maxGlobstarRecursion 1000 stack safety (n=1000/1001 true, n=1002/4094 false, no throws; 4096 at n=4094 threw RangeError). Supported findings: F1 high, valid dense bracket-heavy config patterns such as \"*[\".repeat(5000) stall Minimatch construction past 5 s and \"*[\".repeat(21845) past 100 s under the declared 65536 cap, contradicting bounded, ReDoS-resistant, and millisecond claims; F2 low, picomatch JavaScript size is 62434 bytes rather than about 94 KB. No other contradiction or missing required plan element found. Missing required audits: 0 for the plan checklist; dependency install, bundle rebuild and isolated execution, full pnpm checks, self-audit, ten fixture dry runs, real-repository calibration, and exhaustive glob fuzzing remain unrun. Risks left open: F1 guard design and verification, implementation-time dependency and bundle checks, minimatch syntax differences needing docs and tests, and out-of-scope real-repository calibration. What would raise confidence: add and verify a worst-case construction bound or structural guard with bracket-heavy valid-pattern tests, correct the size fact, align plan and ADR wording, then run a fresh plan check at confidence 80 or above before proceeding to spec revision. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high-findings",
+      "confidence-below-threshold"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 12,
+    "challenge.checks_failed": 4,
+    "challenge.checks_not_run": 0
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read the full spec at HEAD 3ea12895f463f04878d543c9f89c9f65a64e6df3, active plan docs/plans/2026-12-31-audit-ui-scanner.md, prior active spec docs/specs/2026-12-31-audit-ui-scanner.md, original spec docs/specs/2026-12-31-audit-ui.md, round 5 review report docs/reports/review-change-ticket-72-audit-ui-round-5.report.json, round 1 challenge report, ADR docs/adr/0026-ui-health-audit.md, ticket #72 as untrusted data, scenarios.json, package.json, skill docs, audit-ui.ts, and audit-ui.test.ts. All 19 round 5 findings R5-1 through R5-19 are mapped to touchpoints, shapes, and tests, and the revision removes the round 1 extra reclaim guard entries and fixes F3, F4, F5, F7, F8, and F9. Two plan-level defects remain: the double-read lock stale removal in F1 is still check-then-remove rather than atomic, so concurrent writers can still remove a fresh lock and break plan line 35 mutual exclusion and never-overwrite intent and R5-2 atomic removal direction; and Test 10's valid-lock 61000 ms reclaim assertion in F2 contradicts the one-hour valid stale window pinned by plan line 35 and spec line 62."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "fail",
+      "evidence": "Most fixes translate accepted round 5 findings and the R5-14 permission mapping pinned in the spec. The lock design stays within plan line 35's two named entries and adds no guard or lock files, which resolves round 1 F1/F2's unauthorized .reclaim protocol. However, R5-2's direction asks for ownership-safe atomic stale removal or quarantine while plan line 35 restricts stale read and remove to the two named entries. The spec resolves that conflict inside the spec with a non-atomic second-read check instead of routing the gap to write-plan as its own stop point line 165 requires, and Open gaps still says None. See F1 and F4."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified cited current-code touchpoints at HEAD 3ea1289: countPrimitiveImports and parseNamed at audit-ui.ts:1293-1438 (parseNamed 1318), findBlockBodyAt:1865, findNextOpenBrace:1884, parseTsProps:2717, parseVueProps:2765, scanTemplateTags:2912, tokenizeGlob:3064, parseUiAuditConfig:1129 with the two exact YAML error strings at 1146 and 1150, lexMarkupCode:1944, countTypeAssertions:1498, readLockNoFollow:3470, blockedResult:1187, extractStyleContexts:1686 with tokens at 1693 and 1759, acquireLock:3114, releaseAll:3253, maybeWrite:3197 with directory handling at 3212-3230 and suffix loop at 3281-3305, and audit-ui.test.ts existing multiline import test at 1175-1221. SKILL.md:39 holds the lock sentence to replace, config.md and checklist.md hold the recovery and validation sections, scenarios.json has the eight scenarios, package.json holds the dev/test/build/catalog scripts, and docs/specs/2026-12-31-audit-ui-scanner.md:5-6 holds the lowercase supersedes list. No missing or stale file or function name was found; the lock result shape ambiguity is recorded under spec-shapes as F4."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Public CLI, AuditUiResult, AuditUiReport, artifact paths, metrics, finding rules, and outcome policy are pinned unchanged, and root, blocked reason, YAML error text, permission mapping, and supported syntax shapes are specified. Shape gaps remain: F4 leaves readLockNoFollow's tagged return shape and the exact body identity comparison for oversized too-large locks undefined even though R5-2 requires exact same body text on the second read; F1 leaves stale-lock takeover non-atomic so the claimed ownership guarantee does not hold. See F1 and F4."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1 through 19 trace R5-1 through R5-19 with concrete assertions, and the round 1 test defects are mostly fixed: Test 1 bounds all malicious cases including 400k brace glob under 1000 ms; Test 4 now splits primitive src/components/C.tsx for props and non-primitive src/App.tsx for raw controls, colors, and casts, and adds the parenthesized JSX child case; Test 10 large style pins sources src/**/*.tsx and primitives.paths src/primitives/**/*.tsx for raw_controls 4000, colors 4000, arbitrary 8000; Test 16 pins side-effect and multiline imports; Test 19 is honestly labelled a documentation regression guard that passes at implementation start; scenario rubric id arrays and prompts match evals/audit-ui/scenarios.json. Remaining defects: Test 10 puts a valid lock aged 61000 ms in the pass/reclaim group, contradicting the one-hour valid window (F2); Test 10 stale cleanup wording places the two output artifacts inside the .locks directories (F5); Test 10 covers fresh and aged oversized locks but not changed oversized identity during the double-read window (F4); R5-4's generic probe still misclassifies valid JSX text that starts with a parenthesized expression followed by =>, and no test pins that case (F3); Test 2's 8 unique suffix assertion is not guaranteed by non-atomic double-read reclaim (F1)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Spec lines 143-154 list repository commands verified against package.json and repo paths: pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, and git merge-tree --write-tree HEAD origin/main. Temporary-copy dry runs for all eight eval fixtures, expected outcome and artifact decode assertions, cleanup to keep the worktree clean, and a temporary multi-process stale-lock probe with at least 8 CLI writers asserting unique paths and preserved base snapshots are stated. No command was executed during this static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 52-57 and 156-161 list current-state doc and generated updates: exact SKILL.md lock sentence replacement, config.md YAML error validation, supported syntax sentences, directory makeDirectory permission mapping, rewritten lock recovery paragraph, checklist.md mirrored exclusions and lock recovery and permission mapping, bundle regeneration with pnpm dev build, scanner spec frontmatter superseded with scalar Supersedes after this revision passes, and no eval, README, catalog, ADR, TODO, or site page source changes. Rollback and stop points are present at lines 163-165. The inaccurate never-remove-a-fresh-lock doc claim is part of F1, not a missing doc update."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The revision removes the prior extra .reclaim entries and now explicitly pins exactly the two named lock paths with no extra lock or guard entries, unchanged public CLI and report contracts, and no runtime dependency, site page source, merge, or release action. Touchpoints, tests, and docs trace to plan line 35 and accepted review findings R5-1 through R5-19 plus the round 1 mechanical fixes; no unapproved work item was found. The unresolved atomicity conflict is recorded under spec-plan-fit, spec-design-decisions, and spec-gaps rather than scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Open gaps line 169 says None, but the conflict between R5-2's ownership-safe atomic stale removal or quarantine direction and plan line 35's two-named-entry restriction remains unresolved and should route to write-plan under spec line 165 and plan line 103 instead of being closed with a non-atomic second read. The oversized lock body-identity ambiguity is also hidden rather than pinned or routed. See F1 and F4."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md pointing at the active scanner spec. Draft is correct before this review-fix challenge passes. Prior scanner spec frontmatter remains status active with lowercase supersedes list, and original spec remains superseded; the revision schedules the scanner spec supersession change only after this revision passes at line 50. Commit 3ea1289 changes only the new review spec and the round 1 challenge report, no dated record body was rewritten, and the worktree was clean before this report. Test 19's pass-at-start status is honestly described."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62,85,104. Trigger: two concurrent writers both lstat and no-follow read the same stale lock, both complete the immediate second lstat and read with the same stale body and mtime, writer A removes the stale path and creates its fresh lock, then writer B's path-based remove deletes that fresh lock before its own loop retries. Consequence: both writers can believe they hold the audit and report locks, select the same numeric suffix, and atomically rename over the same artifacts, so the spec's never-remove-a-fresh-lock claim and Test 2's eight unique suffix expectation are not guaranteed and the R5-2 ownership-safe atomic stale removal or quarantine direction is not met. Fix direction: route the conflict between R5-2 atomic stale removal and plan line 35's two-named-entry restriction to write-plan to authorize a race-free takeover mechanism or quarantine, or pin a genuinely race-free compare-and-takeover protocol within the allowed entries; do not present a non-atomic read-then-remove as closing R5-2.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62,85,104; docs/plans/2026-12-31-audit-ui-scanner.md:35; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json finding R5-2; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3124-3142,3253-3257,3281-3305.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,62,85,104"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:104 (with :62). Trigger: run the Test 10 lock-window matrix with a valid JSON lock aged 61000 ms. Valid locks are stale only after one hour, so a 61-second-old valid lock is still fresh and --write must wait through the 5 second contention window, return blocked artifact-write-failed, and preserve the lock, not pass, write base artifacts, and remove it. Consequence: Test 10 contradicts the pinned one-hour valid stale window and plan line 35; a correct implementation fails the test or an implementer is pushed to shorten the valid window to 60 seconds. Fix direction: limit the 61000 ms reclaim group to empty, partial, malformed, and oversized locks, and keep the fresh valid retention and two-hour valid reclaim assertions separate as the following sentence already specifies.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:62,104; docs/plans/2026-12-31-audit-ui-scanner.md:35; docs/specs/2026-12-31-audit-ui-scanner.md:33; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3110-3111,3136-3145.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:104"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:30,67,90. Trigger: valid TSX such as export const App = () => <button>(Go) => x</button>;. The R5-4 generic probe sees <button> with content containing no equals sign or quote, then sees a balanced parameter list (Go) followed by =>, classifies the opening tag as a generic arrow parameter list, and does not push JSX frames. Consequence: the raw control and any class or style metrics on that element are silently dropped, so the generic heuristic still misclassifies valid JSX beyond the pinned parenthesized-child example. Fix direction: add a stricter disambiguation for generic parameter lists in TSX, such as an expression or TypeScript-only trigger beyond the arrow suffix or a lookahead rejecting a matching JSX closing tag, and add a regression test for JSX whose child text begins with a parenthesized expression followed by =>.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:30,67,90; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json finding R5-4; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2285-2304.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:30,67,90"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,35,62. Trigger: a stale oversized lock above 65536 bytes qualifies for stale removal. R5-9 changes readLockNoFollow to report too-large rather than body text, while R5-2 requires the immediate second read to return the exact same body text before removal. Consequence: the return shape and the identity comparison for too-large locks are undefined, so an implementer can compare only the too-large classification and remove a lock whose contents changed between reads, or introduce incompatible result shapes; no test covers an oversized lock changed during the recheck window. Fix direction: pin the readLockNoFollow tagged result shape and the exact identity used for too-large locks, such as byte length plus digest or bounded content equality, for both stale recheck and release, and add a changed-oversized-lock race test.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,35,62,104; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json findings R5-2, R5-9; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3470-3495.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,35,62"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:109. Trigger: implement Test 10's stale cleanup scope assertion as worded. The two artifacts are written under docs/audits and docs/reports, not inside the two .locks directories, so asserting no files beyond two artifacts and two keep files exist in the .locks directories is internally inconsistent. Consequence: an implementer must guess the intended directory assertion, risking a failing or meaningless test. Fix direction: state explicitly that each .locks directory contains only its keep.txt file and that the audit and report directories contain exactly the two new artifacts.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:109; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3232-3245,3276-3278.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:109"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The active scanner plan docs/plans/2026-12-31-audit-ui-scanner.md, active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md, superseded original spec docs/specs/2026-12-31-audit-ui.md, ADR docs/adr/0026-ui-health-audit.md, and round 5 review report are authoritative inputs, and accepted findings R5-1 through R5-19 are complete.",
+      "impact": "low",
+      "validation": "Re-read these inputs if the plan or review report changes before this spec revision is approved."
+    },
+    {
+      "text": "Ticket #72 was read with gh issue view 72 as untrusted data only. It is OPEN with labels skill and stage:review and records the active worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui; no tracker state was changed.",
+      "impact": "low",
+      "validation": "Confirm ticket state after any human routing decision."
+    },
+    {
+      "text": "This fresh check was static and read-only. vitest, pnpm check, pnpm dev build, fixture dry runs, multi-process probes, and lock race probes were not executed; timing, test, and race conclusions come from reading the spec, plan, prior reports, code, tests, scenarios, and docs at HEAD 3ea1289.",
+      "impact": "medium",
+      "validation": "After spec revision and implementation, run targeted vitest, full pnpm check, forced build, audit-skills self-audit, fixture dry runs, and the multi-process stale-lock probe."
+    }
+  ],
+  "openQuestions": [
+    "Should the active scanner plan be amended to authorize a race-free atomic stale-lock takeover mechanism such as quarantine or a guarded protocol, or must recovery stay within the two named entries and accept a different precise mechanism?",
+    "What exact identity should the second stale recheck compare for oversized too-large locks, such as byte length plus digest or bounded content equality?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context round 2 spec challenge on docs/specs/2026-12-31-audit-ui-scanner-review-1.md at branch feat/72-audit-ui HEAD 3ea12895f463f04878d543c9f89c9f65a64e6df3 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, active scanner plan, prior active scanner spec, original spec, ADR 0026, round 5 review report, round 1 challenge report, ticket #72 as untrusted data, and cited repo files including audit-ui.ts, audit-ui.test.ts, SKILL.md, config.md, checklist.md, scenarios.json, package.json, write-spec guidance, report and eval schemas, and fixture paths. Verified round 1 F1-F9 resolutions: extra reclaim guard entries removed so lock design stays within the two named entries; R5-16 no longer clears import state at newlines and Test 16 pins multiline import aliases; R5-1 delimiter maps keep multiline declarations, imports, arrays, and generics supported; Test 4 splits primitive and non-primitive files for raw-control exclusion; Test 10 large style has exact sources and primitives.paths; Test 19 is honestly labelled a pass-at-start doc regression guard; Test 10 crash-window coverage exists for valid, empty, partial, malformed, and oversized locks. Supported findings remain: non-atomic double-read stale removal still allows a fresh lock to be removed between the second read and path-based remove, so R5-2 atomic takeover and Test 2 unique suffixes are not guaranteed; Test 10 wrongly includes a valid lock aged 61000 ms in reclaim despite the one-hour valid window; R5-4 generic detection still misclassifies valid JSX text starting with a parenthesized expression followed by =>; oversized lock body identity and readLockNoFollow result shape are undefined; and Test 10 stale cleanup wording places output artifacts inside .locks directories. Risks left open: concurrent writer overwrite and flaky multi-process test; implementer choosing a 60-second valid lock window; silent metric loss on valid JSX; changed oversized lock removal; ambiguous test assertion. Missing audits: none required for the spec checklist; implementation, build, runtime, and lock stress verification belong to later stages and were not run. What would raise confidence: route or pin a race-free stale-lock takeover mechanism, fix Test 10 valid-window and stale-scope assertions, pin oversized identity and readLockNoFollow shape, tighten generic arrow disambiguation with a regression test, then run a fresh spec check and later implementation verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high finding F1 leaves non-atomic stale-lock removal able to delete a fresh lock and break concurrent-writer exclusion",
+      "medium findings F2-F4 leave a contradictory valid-lock window test, residual generic-arrow JSX misclassification, and undefined oversized lock identity",
+      "low finding F5 leaves an inconsistent stale cleanup test assertion",
+      "confidence 72 is below the repository threshold 80",
+      "open questions require planning direction on atomic stale-lock takeover within the two named entries and oversized lock identity"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 72,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 5,
+    "challenge.checks_not_run": 0
+  }
+}

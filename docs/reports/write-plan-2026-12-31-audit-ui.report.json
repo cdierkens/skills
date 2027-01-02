@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "sha256:89d2685dcd3d5ef98a4cd4c0e8a1f3ac5d8e0dbb9a1e7a8c3a0c7e6f6b1c9f2a",
+  "subject": "docs/plans/2026-12-31-audit-ui.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Direct ticket #72 is open with labels skill and stage:plan. It contains Problem, Intended outcome, Evidence or reproduction, Constraints and done criteria, Source artifact None, Manual QA, and Follow-up. Ticket worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui were created and recorded on the ticket."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/PLAN.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/EVALS.md, docs/RISKS.md, README.md, TODO.md, ADR 0023, ADR 0024, audit-architecture and audit-skills skills, audit-skills script source, report contract, canonical-path and tracker config parsing, script mapping and build/validate paths, right-size, docs-site, and sdlc-traceability tests. Baseline pnpm check in the ticket worktree on 2026-12-31 passed: 32 test files, 389 tests, 7 skill bundles, 16 validated skills, 0 drafts, 4 deprecated."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Planning rounds 1 to 3 settled the skill identity, standalone lightweight audit shape, static read-only boundary, v1 metric families, dated artifacts and suffix policy, single-repo scope, optional config fallback, outcome and check semantics, and ADR 0025 plus TODO decision log row 25. Open questions are None. The human approved the plan on 2026-12-31; the plan was set to active and the approval was recorded on ticket #72."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "docs/plans/2026-12-31-audit-ui.md has draft frontmatter dated 2026-12-31 and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, four vertical slices with acceptance criteria and verification, Risks and stop points, and Open questions None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "The plan chooses a focused sdlc skill with a deterministic static scanner, strict whole-config validation, pinned metric rules, contained dated artifacts, and uncalibrated reports. Tradeoffs and rejected alternatives cover parser precision, missing config, no challenge gate, snapshot collisions, whole-config strictness, and why site workflow copy is out of scope."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "ADR docs/adr/0025-ui-health-audit.md was written with explicit human confirmation on 2026-12-31. No glossary term is required."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Issue #72 is a direct ticket with Source artifact None, so no discovery or audit challenge report is required.",
+      "impact": "low",
+      "validation": "Ticket body read through gh issue view 72 on 2026-12-31."
+    },
+    {
+      "text": "No required audit is missing for the plan gate; real-repository calibration on PokeDojo and Basement remains a deferred post-release follow-up.",
+      "impact": "medium",
+      "validation": "Tracked in ticket #72 Follow-up and plan risks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The plan is grounded in repo evidence and human grilling, and ADR 0025 is written. Fresh plan challenge round 5 returned pass/proceed with confidence 88, no findings, and no missing audits after rounds 1 to 4 raised and resolved findings. The human approved the plan on 2026-12-31 and the plan was set active. Implementation, fixture dry runs, real-repository calibration, and full pnpm check remain unverified. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 4,
+    "plan.questions": 10,
+    "plan.rounds": 3,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 1
+  }
+}

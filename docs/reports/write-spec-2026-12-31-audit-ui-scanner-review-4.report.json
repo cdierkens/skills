@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:bda483a",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-4.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md is active and approved with plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json pass/proceed, confidence 88, findings 0, missing audits 0. Ticket #72 is a legacy open ticket at branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui matching the checkout. Review round 8 report accepted R8-1 through R8-7 inside the active plan and review-3 spec behavior and scope; write-spec review-fix mode applies with no new human approval required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active plan status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 8 report, prior review rounds 1 through 7, ticket #72 via gh as untrusted data, active simplification plan, review-3 spec and prior specs, prior implementation report, challenge reports for review-4 rounds 1 through 3, audit-ui.ts (4910 lines) and audit-ui.test.ts (3860 lines) at HEAD bda483a, skill docs, evals/audit-ui/scenarios.json, and package.json. Baseline targeted tests are recorded as 68 passing tests in the round 8 report. No code or test file was edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Review-4 spec pins R8-6 linear generic arrow lookahead with line-local comma and extends prefixes, nearest greater-than and semicolon tables, next-arrow table, lazy amortized paren close cache, and tail cache that writes -1 on every miss path, while retaining the prefix overwrite loop and blank helper; R8-5 brace-expression generic arrow preservation through genericArrowLookaheadAt end; R8-1 jsxReturnModes stack with closing tags not touching expressionBraceDepths; R8-3 currentToken jsx after maskJsxTag; R8-2 prefix backtick substitution without changing masked template delimiter output for assertion counting; R8-4 recovery brace expression scan using scanBraceExpression bounded at EOF with review-3 line 52 wording correction recorded; and R8-7 noClosingParen flag in countColorLiterals preserving hex counting. Round 3 spec challenge passed all 10 checks with confidence 88, findings 0, missing audits 0."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Review-4 spec defines 9 numbered test cases with exact assertions: nested JSX inside a JSX expression before a generic arrow with both non-primitive assertion and primitive prop files; multiline-template normal and unclosed-backtick recovery template delimiter parity across two files; JSX self-closing and closing tags followed by division with later generic arrow and assertion; recovery JSX child brace expression parity against normal mode; generic arrows in two JSX attribute brace expression variants preserving raw controls, color literal, arbitrary class, and assertion counts; normal and recovery R8-6 scaling tests with five patterns including shared-close trailing-space non-paren and unclosed-paren patterns inside JSX attribute brace expressions with exact n values and 1000 ms bounds; R8-7 scaling test for rgb and hsl prefixes in style and className values at 160000 repeats with 1000 ms bound; and updated Test 9 frontmatter assertions at lines 3740 to 3788 for review-3 superseded and review-4 active. Eight new tests plus 68 existing tests equal 76."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands list repository commands pnpm dev build before targeted tests, targeted audit-ui vitest, review round 8 filtered vitest, pnpm dev validate, catalog write and check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, git merge-tree, and eight temporary-copy fixture dry runs with decoded reports and cleanup. Round 3 challenge passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec mechanically applies accepted round 8 fixes inside approved bounded scanner behavior and unchanged public contract shapes. R8-4 discloses the review-3 line 52 wording correction without rewriting the review-3 body. No new product, scope, dependency, or hard-to-reverse decision is introduced. Round 3 challenge returned pass/proceed at confidence 88 with findings 0 and missing audits 0."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and remains open; readable gate records and labels are updated without fabricating a hidden state block.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after implementation records are appended."
+    },
+    {
+      "text": "Write-spec review-fix mode allows activating review-4 after a passing fresh spec challenge without new human approval because R8-1 through R8-7 stay inside approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "Confirm the round 3 pass report and review-3 superseded frontmatter before handoff if an audit trail is required."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context spec challenge rounds 1 through 3 on docs/specs/2026-12-31-audit-ui-scanner-review-4.md at HEAD bda483a. Round 1 returned partial/revise at confidence 78 with findings F1 through F3; round 2 returned partial/revise at confidence 82 with one remaining test-probing finding; all findings were fixed in the spec revision. Round 3 returned pass/proceed at confidence 88, findings 0, missing audits 0, with artifact sha256 f17b77bbd2be8e3542529d3340d60ca9a7d1616d36fb389bcd8a2295dc20359d before status activation. Implementation, tests-first failure run, timing bounds, full pnpm check, build, catalog checks, audit-skills self-audit, fixture dry runs, real-repository calibration, and review round 9 remain unverified until later stages. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 9,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 3
+  }
+}

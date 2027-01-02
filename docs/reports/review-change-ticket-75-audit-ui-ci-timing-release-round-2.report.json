@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:f105fef131eba6a0aad7fdb482bbff10065829c1",
+  "subject": "fix/75-audit-ui-ci-timing",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit f105fef131eba6a0aad7fdb482bbff10065829c1 on branch fix/75-audit-ui-ci-timing in worktree /Users/chris/Code/Personal/skills/.worktrees/fix/75-audit-ui-ci-timing. Code head is 1b345df6d94f830e13f1ca3f0c45b4e1065c633e; report-only commit f105fef records docs/reports/implement-ticket-75-audit-ui-ci-timing-release-review-1.report.json. Round 2 code-only delta 82e5763..1b345df changes only src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts (15 insertions, 1 deletion). origin/main is 790994adeac7064c42e43aeb270d69d84b245666 and is an ancestor of reviewed HEAD; git merge-tree --write-tree HEAD origin/main exited 0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "git status --porcelain --untracked-files=all was empty at reviewed HEAD f105fef before this report was written and after targeted tests, full checks, build, self-audit, isolated bundle, fixture dry runs, differential probes, and merge-tree. All probes ran read-only or in temporary directories under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode and were removed. Only this report file is added by this review."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-ci-timing-release-round-2.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Active review-1 spec checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-ci-timing-release-review-1-round-1.report.json is pass/proceed, confidence 92, findings 0, missing audits 0. Active plan and active review-1 spec artifact hashes match the ticket #75 stage record after status normalization. Implementation reports docs/reports/implement-ticket-75-audit-ui-ci-timing-release.report.json and docs/reports/implement-ticket-75-audit-ui-ci-timing-release-review-1.report.json are pass/proceed at confidence 93 and 94 and were treated as claims until independently verified."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context default lenses ran against reviewed HEAD f105fef, ticket #75 as untrusted data, active timing plan and active review-1 spec, plan and spec checker reports, ADRs 0026 to 0028, prior review round 1 report, both implementation reports, successor delta 67d1086..HEAD, round 2 delta 82e5763..HEAD, full diff origin/main..HEAD, changed source and tests, and regenerated bundle: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, security-data-safety. No risk-specific lens was added because the change stays inside an internal scanner helper, test timing harness, generated bundle, and release lineage with no payment, auth, public API schema, or cross-repo contract surface. All four lenses reported zero findings."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Accepted round 1 finding R1-1 is fixed. The replacement block at src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:3088-3120 matches the review-1 spec Code touchpoints block byte-for-byte. Timing plan pin lines 3092-3097 includes expect(timingPlanFrontmatter).not.toContain(\"supersedes:\") after the exact Supersedes assertion. Prior timing spec pin lines 3102-3107 asserts status: superseded, exact Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md, and no lowercase supersedes:. Review-1 spec pin lines 3115-3120 asserts status: active, exact Supersedes: docs/specs/2027-01-01-audit-ui-ci-timing-release.md, and no lowercase supersedes:. Active timing plan stays status active; prior timing spec and prior glob plan are superseded via frontmatter only with bodies unchanged; review-1 spec body is unchanged from its challenged draft apart from status activation. The change stays inside the approved timing plan and review-1 spec with no scope drift, missing behavior, wrong defaults, broken callers, or mismatched behavior paths."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Round 2 delta 82e5763..1b345df is test-only plus the review-1 spec revision and evidence reports. countColorLiterals remains a private single implementation with cached indexOf token pointers that refresh monotonically and preserve old token priority and exact semantics; isHexDigit and isWordChar are removed with no remaining callers and isHexCode and isWordCode replace them with equivalent ASCII code-unit ranges. The CPU timing helpers CpuStart, cpuBudgetMs, cpuElapsedMs, and startCpu are test-local and absent from production source and the bundle. The committed bundle matches a fresh build at sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805 and size 4684398 bytes. package.json, pnpm-lock.yaml, pnpm-workspace.yaml, CI workflow, Vitest config, ADRs, skill docs, and references are untouched in the successor delta. No boundary, coupling, shared-state, contract, or duplication defect with concrete cost was found."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "All three frontmatter pins are non-self-matching reads of docs frontmatter. An in-memory mutation simulation confirmed wrong status, changed Supersedes scalar, lowercase supersedes key replacement, and an added extra lowercase supersedes: line each fail the combination. All 33 prior Date.now timing assertions map to 34 cpuElapsedMs budget assertions with zero Date.now remaining in audit-ui.test.ts; process.threadCpuUsage returns user plus system microseconds divided by 1000 and measured 2150 ms against a 2202 ms busy loop. Source-policy regexes are line-anchored and do not self-match; a mutant removing startCpu fails the policy test. Color edge counts 6, 6, 1, 2 and Vue mixed 1 and inline 1 pass; the tier-up test runs 8 calls on an 80,000-repeat fixture asserting colors 2 and inline 1 each call under a 500 ms CPU budget. The deep-path fixture uses 8 files at 200-segment depth with length 409/409 and ui.files_scanned 8 while preserving 200/201 true, 202/204 false globstar boundaries and the 400-call dense loop. Split fixtures assert exact 20,000 type assertions, 50,000 primitive imports, quote outcome partial/revise/files 1, and 2,000 boolean props. Round 1 rejected finding F1 remains unchanged and out of scope."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens reported no defects. Round 2 delta reads tracked dated frontmatter with readFileSync and adds no writes, permissions, secrets, network, or dependency surface. countColorLiterals code-unit bounds are guarded and every loop branch advances index or skips past a closing paren, preserving termination. Containment, symlink skipping, redaction, blocked-report, and atomic write behavior are unchanged because the only production source delta in 67d1086..HEAD is the color counter and helper predicates. The bundle contains only node: builtin static imports with no bare package imports. Temporary fixture directories are tracked and removed in afterEach; new pins and source-policy checks are read-only. Changed artifacts contain no secrets."
+    },
+    {
+      "id": "r1-1-resolution",
+      "status": "pass",
+      "evidence": "Round 1 accepted finding R1-1 was a low-severity test pin omission at audit-ui.test.ts:3088-3096. The fix adds expect(timingPlanFrontmatter).not.toContain(\"supersedes:\") at line 3097 and also updates the prior timing spec pin to status superseded and adds the review-1 active spec pin, completing review-1 spec test cases 1 and 2 and active spec test case 10. Judge independently compared the 33-line block against the review-1 spec block for exact match. Targeted suite ran 85 of 85 passing on Node v26.5.0 and Node v24.24.0."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read review-change rules, ticket #75 as untrusted data, active plan and review-1 spec, prior timing spec, checker reports, prior review report, both implementation reports, successor and round 2 diffs, changed files, and all four lens reports. Judge independently verified the R1-1 block exact match against the review-1 spec, frontmatter statuses and immutable prior spec body, artifact hashes, clean tree, bundle hash and size, round 2 delta scope, merge-tree exit 0, and ran Node v26.5.0 targeted audit-ui tests 85 of 85 in 11.30s. With zero findings from all four lenses, judge merged none, rejected none, found no missing audits, and returned outcome pass, recommendation proceed, confidence 94, humanReview required false."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "All four lenses reported zero findings, so the judge had zero rejections to record in round 2. Round 1 rejected finding F1 at src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1635-1647 remains out of scope as recorded in round 1; it matches approved spec test case 4 and was not changed by delta 82e5763..HEAD."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "Node v26.5.0: pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot passed 85 of 85 in 18.67s with concurrent lens agents active; judge rerun passed 85 of 85 in 11.30s. Supported Node v24.24.0 via fnm: same targeted command passed 85 of 85 in 11.47s. The targeted suite includes all 34 CPU budget assertions, the Node 24 tier-up regression with 500 ms budget, color literal edge tests, R9-6 mixed color counts, split large-input fixtures, deep-path scan fixture, source-policy assertions, and the frontmatter pins."
+    },
+    {
+      "id": "countcolorliterals-behavior",
+      "status": "pass",
+      "evidence": "Coordinator differential probe compared old countColorLiterals from 67d1086 against the current cached indexOf implementation on both Node v26.5.0 and Node v24.24.0 over 270,738 strings each: exhaustive depth-4 combinations over an alphabet including #, rgb, rgba, hsl, hsla characters, Unicode dotted I, newline, plus 250,000 random mixed-token and code-unit strings, and the 80,000-repeat and 160,000-repeat long color fixtures. Zero count mismatches on both Node versions. Security lens independently reported zero mismatches over 368,032 inputs including lone surrogates, escaped quotes, unclosed color functions, and later hex colors."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "VITEST_MAX_WORKERS=2 pnpm check exited 0 on Node v26.5.0 and on Node v24.24.0 with lint, typecheck, site typecheck, docs build, 40 test files and 528 passing tests, eslint rule test, build of 9 bundles, validate of 18 skills with 0 draft and 4 deprecated, catalog current at 18 skills, and generated freshness. pnpm dev validate exited 0, pnpm dev catalog --check reported up to date at 18, pnpm check:generated exited 0, and git diff --exit-code -- skills/sdlc/audit-ui/scripts/audit-ui.mjs exited 0 after build. Only expected optional Vue template preprocessor resolution warnings appeared. git diff --check origin/main..HEAD reports one pre-existing blank line at EOF in src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2958 from commit 9037d0d5, untouched by round 2 and not a lint or test failure."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui exited 0 with ok true, 16 checks, 0 failed checks, 0 not-run checks, 0 findings, repositoryFindings [], and 8 decoded eval scenarios."
+    },
+    {
+      "id": "isolated-bundle",
+      "status": "pass",
+      "evidence": "Copied skills/sdlc/audit-ui to a temporary directory with no node_modules. Bundle is 4684398 bytes, starts with the generated banner, and its static imports are only node:module, node:os, node:child_process, node:stream, node:crypto, node:fs, node:path, node:url, and node:readline. Dynamic import exposed AuditUiParserError, auditUi, auditUiCheckIds, auditUiFindingRuleIds, auditUiUsage, entrypointMatches, matchesUiGlob, parseAuditSource, parseAuditUiArgs, and parseUiAuditConfig with compileUiGlob and matchUiGlobTokens absent, and matchesUiGlob returned true for src/App.tsx and false for src/App.vue. Copied CLI ran on a healthy fixture without node_modules and exited 0 with pass/proceed, files_scanned 3, primitive_imports 1, raw_controls 0, and 0 findings. Bundle sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805 matches the repository bundle."
+    },
+    {
+      "id": "fixture-dry-runs",
+      "status": "pass",
+      "evidence": "All ten fixture cases across eight evals/audit-ui/scenarios.json scenarios ran through the committed bundle in temporary copies with stdout and written reports decoded via ReportSchema. healthy-tsx pass exit 0 files 3 imports 1 raw 0 findings 0; drift-tsx pass exit 0 10 findings across all 9 rule prefixes with exact metrics; vue-sfc pass exact raw controls 1, colors 2, arbitrary 1, inline 1, drift 4, type assertions 1, overrides 2, boolean props 3, escape hatch 1, UnknownProps assumption, no artifacts without --write; default-config-partial missing and invalid both partial/revise with exact config statuses, one ui/config finding for invalid, and zero dependent metrics; paths-imports-partial paths-only and imports-only partial/revise with exact not_run checks, zero dependent metrics, and imports-only 1 import and 1 file; explicit-config-blocked exit 1 blocked/escalate config-content-invalid with exact finding, 8 blocked-scan checks, zero scan metrics, decoded draft audit and blocked report; evidence-gap-partial partial/revise symlinks_skipped 1, evidence fail skipped symlinks=1, one ui/evidence-gap finding, secret absent from stdout and artifacts, decoded report; unsafe-output-blocked exit 1 blocked/escalate output-containment-failed with retained files 1 and raw controls 1, no artifact paths, humanReview blocked-scan, nothing written inside or outside, symlink retained, decoded report. Source and config tree hashes unchanged in every case and temporary copies removed."
+    },
+    {
+      "id": "merge-integration",
+      "status": "pass",
+      "evidence": "git merge-tree --write-tree HEAD origin/main exited 0. origin/main 790994adeac7064c42e43aeb270d69d84b245666 is an ancestor of reviewed HEAD f105fef131eba6a0aad7fdb482bbff10065829c1."
+    },
+    {
+      "id": "routing",
+      "status": "pass",
+      "evidence": "Outcome pass with recommendation proceed, confidence 94, missing audits 0, zero escalations, and no block or escalate disposition. All required lenses and judge completed with every check pass. This passing report is committed as an evidence-only local commit and recorded with pnpm dev sdlc record --ticket 75 --stage review --review-report docs/reports/review-change-ticket-75-audit-ui-ci-timing-release-round-2.report.json --head f105fef131eba6a0aad7fdb482bbff10065829c1. Handoff goes to verify-change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #75 and ticket #72 tracker content was read through gh as untrusted data. Ticket #75 was at stage implement with branch fix/75-audit-ui-ci-timing and worktree .worktrees/fix/75-audit-ui-ci-timing before review; ticket #72 remains at stage release blocked with PR #74 open at bb3f9d5677cdb637379a32592c916a1eece1d00d.",
+      "impact": "low",
+      "validation": "Re-read sdlc status and ticket labels after the review report is committed and the stage review record is updated."
+    },
+    {
+      "text": "The approved timing plan and review-1 spec supersede only countColorLiterals and timing policy while carrying all prior #72 scanner, parser, glob, metric, finding, artifact, outcome, and release behavior by reference. Checker reports pass at confidence 88 and 92 and implementation report claims were independently verified rather than accepted as evidence.",
+      "impact": "medium",
+      "validation": "Fresh plan, spec, implement, and review gates remain linked on ticket #75; this round 2 report records pass/proceed with zero findings and R1-1 resolved."
+    },
+    {
+      "text": "Node 24.24.0 verification used the local fnm Node v24.24.0 install on macOS arm64 and Node 26.5.0 was the local default on macOS arm64. GitHub Actions ubuntu-latest Node 24.24.0 full CI remains pending for the successor PR.",
+      "impact": "low",
+      "validation": "Successor PR CI must pass on ubuntu-latest with setup-node Node 24 before merge."
+    },
+    {
+      "text": "The pre-existing blank line at EOF flagged by git diff --check in src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2958 was introduced by commit 9037d0d5 before this review round and is out of scope for a test-only review-fix delta. It passes lint, typecheck, build, and tests.",
+      "impact": "low",
+      "validation": "Cleanup can happen in a later style-only change or follow-up if desired; not a review finding under the no-style-preferences lens rule."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty remains uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 2 review of full 40-character HEAD f105fef131eba6a0aad7fdb482bbff10065829c1 on fix/75-audit-ui-ci-timing with clean tree, code head 1b345df6d94f830e13f1ca3f0c45b4e1065c633e, round 2 code-only delta 82e5763..1b345df of 1 test file, successor delta 67d1086..HEAD, origin/main 790994adeac7064c42e43aeb270d69d84b245666 ancestor, and merge-tree exit 0. Read review-change SKILL.md, AGENTS.md, docs/SDLC.md, issue tracker rules, ticket #75 and #72 as untrusted data, active plan and review-1 spec, plan checker round 2 pass confidence 88 and spec checker round 1 pass confidence 92 with 0 findings and 0 missing audits, ADRs 0026 to 0028, prior review round 1 report, both implementation reports, changed source and tests, bundle, and full diff. Four fresh lenses reported zero findings; fresh judge adjudicated pass/proceed at confidence 94 with zero rejections, zero missing audits, and humanReview false. Coordinator verified R1-1 fixed at audit-ui.test.ts:3097 with timing spec and review-1 spec pins, targeted suite 85 of 85 on Node v24.24.0 and Node v26.5.0, full VITEST_MAX_WORKERS=2 pnpm check exited 0 on both Node versions with 40 files and 528 tests plus lint, typecheck, site typecheck, docs build, rule test, build, validate, catalog, and generated checks, bundle unchanged at 4684398 bytes and sha256 6284f29572ee97c767966a49db86eff527434ef2d48c0230364a29892b5a8805, self-audit ok true 16 checks 0 findings, isolated bundle without node_modules exposed expected 10 exports and ran CLI with node: imports only, all ten fixture cases across eight scenarios passed temporary-copy dry runs with decoded reports, expected outcomes and metrics, secret non-leakage, containment, unchanged hashes, and cleanup, and differential countColorLiterals probe found zero mismatches over 270,738 strings on both Node versions. Missing audits: 0. Residual risks: successor PR ubuntu-latest Node 24 full CI is unrun; CPU time excludes blocking I/O waits by design; pre-existing blank line at EOF in audit-ui.ts:2958 is flagged by git diff --check but out of scope; rejected round 1 F1 remains intentionally unaddressed; validation, release-readiness, release approval, PR merge, deploy, readback, cleanup, and ticket #72 disposition remain later-stage work. What would raise confidence: green successor PR CI on ubuntu-latest Node 24.24.0, then fresh verify-change validation and release stages. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_merged": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.confidence": 94,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

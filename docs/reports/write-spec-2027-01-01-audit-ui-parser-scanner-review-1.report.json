@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:0df490f",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner.md status active with plan gate pass, approved by Chris 2027-01-01, plan checker round 5 pass/proceed confidence 88 findings 0 missing audits 0. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui. Review round 10 findings R10-1 through R10-14 stay inside approved parser plan and active spec behavior; write-spec review-fix mode applies with no plan change required. Human authorized fresh spec challenge rounds 4 and 5 after the round 3 and round 4 findings were fixed; authorizations are recorded in the spec Continuation authorization bullet and on ticket #72."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-5.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; plan frontmatter status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read ticket #72 via gh as untrusted data, active plan, active parser spec, ADR 0027, ADR 0026, ADR 0003, review round 10 report, prior review reports 1 through 9, implementation report, audit-ui.ts 2790 lines, audit-ui.test.ts 3539 lines, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, skill docs, eval scenarios, TODO.md, right-size/traceability pins at code/review baseline HEAD 1c57b1c and docs-only commits through 0df490f. No code, tests, bundle, or docs were edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Review-1 spec pins R10-1 style innerLoc truncation in the compiler-dom parse wrapper, R10-2 consecutive globstarSlash collapse and slash-position jumps, R10-3 explicit-stack iterative TS and Vue template walkers plus contains helpers, R10-4 Set-based file-local and global assumption dedupe, R10-5 unsupportedBlocks firstLine via addCount, R10-6 single first-accepted template block walk from captured root children, R10-7 restored 1200/2000/1200/1200 timing bounds, R10-8 iterative intersection type alias prop member collection, R10-9 pinned test and docs assertions, R10-10 primitive-file unresolved assumption scoping, R10-11 computed style key ignore, R10-12 exact config/checklist/skill doc text, R10-13 blocked-write Test 14 cases A-D, and R10-14 pnpm-workspace.yaml Vue release-age exclusion touchpoints and rollback. Fresh round 5 passed all 10 checks at confidence 88 with findings 0 and missing audits 0."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec has 25 numbered tests with exact fixtures, assertions, expected evidence templates/counts/lines, style cssVars scaling, dense/deep glob scaling, deep valid AST/template traversal, assumption dedupe scaling, intersection alias parity, assumption scoping, duplicate/unsupported template ownership, blocked-write side-effect cases A-D, isolated bundle import and parseAuditSource, all 25 removed scanner declarations, docs/ADR/status pins, and restored timing bounds. Round 5 verified red and guard classifications, TypeScript diagnostics, Deep.ts RangeError, Vue structural cases, computed-key colors, duplicate and pug-first templates, intersection alias props, unsupported block lines, deep glob timing, style innerLoc truncation, R9-6 Vue colors, and bundle exports."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification lists targeted audit-ui vitest, pnpm dev build, pnpm dev validate, pnpm dev catalog --write/--check, VITEST_MAX_WORKERS=2 pnpm check with exact command recording, audit-skills self-audit, ten temporary-copy fixture dry runs across eight scenarios, git status, and optional git merge-tree, all present in repo commands or plan. Baseline wording cites code/review baseline 1c57b1c and says source and tests are unchanged across docs-only spec commits after it."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec mechanically applies accepted review round 10 findings R10-1 through R10-14 inside approved parser plan and active spec behavior with no new product, scope, dependency, metric, finding, artifact, outcome, or blocked-reason contract decisions. R10-14 documents the existing pnpm-workspace.yaml Vue release-age exclusions in touchpoints and rollback."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh and treated as untrusted data. The approved active parser plan and plan checker round 5 report are authoritative.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if plan approval or stage state changes before implementation."
+    },
+    {
+      "text": "Spec challenge rounds are static read-only checks. Runtime implementation, tests-first failure runs, full pnpm check, build, isolated bundle execution, self-audit, ten fixture dry runs, and real-repository calibration remain unrun until implementation and validation.",
+      "impact": "medium",
+      "validation": "Implement tests-first and run all verification commands and ten fixture cases."
+    },
+    {
+      "text": "Write-spec review-fix mode allows activating review-1 after a passing fresh spec challenge round 5 without a new human spec approval because R10-1 through R10-14 stay inside approved plan behavior and scope.",
+      "impact": "low",
+      "validation": "Confirm the round 5 pass report and prior parser spec superseded frontmatter if audit evidence is required."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context spec challenge rounds 1 through 5 on docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md at branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 74 with F1 through F4; round 2 returned partial/revise at confidence 82 with F1 through F3; round 3 returned fail/escalate at confidence 84 under challenge-round-cap with one low finding F1; human-authorized round 4 returned partial/revise at confidence 85 with one low finding F1 on stale current HEAD citations; human-authorized round 5 returned pass/proceed at confidence 88 with all 10 spec checks pass, findings 0, and missing audits 0 at artifact sha256 9af941f9de0456388276c9dd7a70da3e827d9deed0c31155f10f6248ba0f727d. Missing audits: 0 required for the spec checklist; runtime implementation, targeted tests, full checks, build, isolated bundle execution, self-audit, ten fixture dry runs, and real-repository calibration remain unrun. Risks open: implementation-time verification of R10-1 through R10-14, bundle rebuild, isolated execution, fixture dry runs, and calibration. Implementing tests-first and running the listed verification commands and ten fixture cases would raise confidence.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 25,
+    "spec.touchpoints": 5,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 5
+  }
+}

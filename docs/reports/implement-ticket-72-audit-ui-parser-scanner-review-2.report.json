@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:4ea99f6",
+  "subject": "ticket #72",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md status active, approved after fresh spec challenge round 6 pass/proceed confidence 91 findings 0 missing audits 0 artifact sha256 3b85ad0a18aaed3a99a51c3291966cb101deb79e07690be7b151ce0e833d4692. Prior review-1 spec status superseded frontmatter only. Active amended plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md status active approved 2027-01-01 with plan checker round 7 pass/proceed confidence 90 findings 0 missing audits 0; prior parser plan superseded frontmatter only; ADR 0028 accepted partial supersession and ADR 0027 status line updated. Ticket #72 stage implement, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-7.report.json is pass/proceed confidence 90 findings 0 missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-2-round-6.report.json is pass/proceed confidence 91 findings 0 missing audits 0. Earlier plan/spec challenge findings F1-F6 were resolved before these passes."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated audit-ui.test.ts from active review-2 spec before source edits and ran `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot`: after resolving a local duplicate variable declaration introduced during test editing, baseline old source failed 8 of 79 tests (71 passed) in tests 15, 16, 18, 19, 26, 27, 28, and 29 for removed API/source assertions, docs/status/package/lock pins, literal minimatch semantics, parenthesized props, 125000-member alias spread, bundle dependency checks, and hard-cap boundaries. All failures matched intended tests-first red reasons."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementing R11-1 through R11-5, `pnpm install` added direct devDependency minimatch 11.0.18 and updated pnpm-lock.yaml root importer; `pnpm dev build` regenerated 9 bundles; targeted `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` passed 79 of 79 tests in 10.13s. Target tests cover minimatch normalization/literal syntax/Unicode braces/extglob prefixes/braces regions, hard caps pattern1024/path4096/normalized2048/alternatives64/expanded65536/globstar200 boundary, long-literal matching, dense/deep scaling, R11-2 prop wrappers, R11-3 pins, R11-4 Test24 alignment, R11-5 125000 alias, bundle dependency checks, docs/status/package/lockfile pins."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "At code head f469c082ea0732ab83655af441b8251d6ca28f17: `VITEST_MAX_WORKERS=2 pnpm check` exited 0 with lint, tsc --noEmit, site typecheck, docs build, full vitest suite, eslint rule test, build of 9 skill script bundles, validate 18 skills, catalog check 18 current, and generated freshness. `pnpm dev validate` validated 18 skill(s), 0 draft(s), 4 deprecated. `pnpm dev catalog --write` and `--check` report catalog up to date. `node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true, 16 checks, 0 failed/not-run, 0 findings. Isolated copied skill without node_modules imported bundle with generated banner and no bare parser/minimatch imports, exported matchesUiGlob and parseAuditSource, returned TSX parseErrors0/raw1/arbitrary1/colors1 and Vue pug parseErrors0/unsupported1/firstLine1, reported compileUiGlob/matchUiGlobTokens absent, and copied CLI ran fixture exit0 pass raw_controls2. All ten fixture cases across eight eval scenarios passed in temporary copies with decoded ReportSchema reports, expected outcomes/blocked reasons, secret redaction, unchanged source/config, and cleanup. `git merge-tree --write-tree HEAD origin/main` exited 0. Worktree clean before report commit."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implementation code head f469c082ea0732ab83655af441b8251d6ca28f17 on branch feat/72-audit-ui includes package.json/pnpm-lock.yaml minimatch 11.0.18, audit-ui.ts normalized minimatch matcher/hard caps/shared path guard/removed token API/prop wrapper unwrapping/loop append, audit-ui.test.ts updates and Tests 26-29, config.md/checklist.md exact glob/entry wording, and regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs. Spec activation and prior spec supersession were committed in 4ea99f6 before code commit f469c08; this implement report is an evidence-only docs/reports delta."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only package.json, pnpm-lock.yaml, src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, skills/sdlc/audit-ui/references/config.md, references/checklist.md, and regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs in code commit f469c08. Implemented R11-1 normalized bundled minimatch 11.0.18 with exact options/caps and literal syntax handling, R11-2 parenthesized/Readonly/Partial prop unwrapping, R11-3 assertions, R11-4 Test24 config alignment, and R11-5 spread-free member loop. No runtime dependency, workspace change, site source change, push, PR, or merge."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The ten temporary-copy fixture dry runs used scenario SETUP steps for evidence-gap and unsafe-output-blocked, decoded stdout and written reports with ReportSchema, and ran through the committed bundle. The dense 400-file nested-path scan test wraps lstat in the test to remove repeated Effect runtime overhead for the same directory components while production walker/containment logic remains unchanged; production scan still passed all correctness assertions.",
+      "impact": "low",
+      "validation": "Fresh review round 12 can inspect the test wrapper and real-filesystem behavior; production walker was not modified."
+    },
+    {
+      "text": "Bundle build emits only expected tsdown warnings for optional @vue/compiler-sfc template preprocessor engines not invoked by parse-only paths; isolated copied-skill run without node_modules succeeded.",
+      "impact": "low",
+      "validation": "Keep preprocessors out of scope; rerun isolated bundle check after future parser changes."
+    },
+    {
+      "text": "VITEST_MAX_WORKERS=2 pnpm check was used to bound concurrency on this host; all stages passed with that exact command. Real-repository calibration remains a plan follow-up and exhaustive glob/parser fuzzing remains unrun.",
+      "impact": "medium",
+      "validation": "Rerun plain pnpm check on a quiet host if needed; run baseline audit-ui scans after release."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty stays uncalibrated.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: active review-2 spec passed fresh spec challenge round 6 confidence 91 findings 0 missing audits 0 and active amended plan passed plan challenge round 7 confidence 90 findings 0 missing audits 0. Tests-first red baseline failed 8 of 79 for specified reasons; final targeted tests passed 79 of 79; VITEST_MAX_WORKERS=2 pnpm check exited 0; pnpm dev validate and catalog checks passed; audit-skills self-audit ok true with 16 checks and 0 findings; isolated copied bundle ran with no node_modules and no bare parser/minimatch imports; all ten fixture cases across eight scenarios passed in temporary copies with decoded reports and unchanged source; merge-tree exited 0. Real-repository calibration and exhaustive fuzzing remain unrun. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 8,
+    "implement.tests_passed": 79,
+    "implement.files_changed": 7,
+    "implement.fix_round": 11,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

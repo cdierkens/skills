@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "sha256:89d2685dcd3d5ef98a4cd4c0e8a1f3ac5d8e0dbb9a1e7a8c3a0c7e6f6b1c9f2a",
+  "subject": "docs/specs/2026-12-31-audit-ui.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #72 Worktree record branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui matching the current checkout. Plan docs/plans/2026-12-31-audit-ui.md is status active and was approved by the human on 2026-12-31. ADR 0025 is accepted. Ticket #72 stage label was set to stage:spec. Spec approved by human on 2026-12-31; spec set active."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 at docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json returned outcome pass, recommendation proceed, confidence 88, no findings, and no missing audits. Plan has no blocking open questions."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read docs/PLAN.md, docs/SDLC.md, docs/MEASUREMENT.md, docs/EVALS.md, docs/RISKS.md, ADR 0023, ADR 0024, ADR 0025, README.md, TODO.md, audit-skills implementation and checklists, report and eval contracts, canonical-path, atomic-write, errors, run-cli, script-mapping, validate, right-size, docs-site, and sdlc-traceability tests, plus package and ESLint config. Baseline pnpm check passed in the ticket worktree on 2026-12-31: 32 test files, 389 tests, 7 skill bundles, 16 skills, 0 drafts, 4 deprecated."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact skill, reference, bundle, scanner, test, eval scenario/fixture, docs, catalog, and test files with exact behavior rules, config grammar, metric formulas, finding templates, blocked reasons, and artifact path rules. Rounds 1 to 4 closed their findings."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec has 24 numbered test cases with exact assertions and failure-before claims, including config edge cases, explicit-config blocks, guardrail subsets, unreadable default config, evidence gaps, secret redaction, report decoding, recursion-sorted JSON, artifact containment, eval scenarios, catalog, docs date assertions, and audit-skills self-audit."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists targeted vitest, pnpm dev build, pnpm dev validate, pnpm dev catalog --write/--check, pnpm check, audit-skills self-audit, and temporary-copy fixture dry runs with cleanup."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translates the approved plan and ADR 0025 into exact mechanical rules, tests, docs text, and verification commands without adding product, scope, or behavior decisions; open gaps are None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The spec is mechanically complete for the approved plan and the five round 3 findings were fixed after the check.",
+      "impact": "low",
+      "validation": "A fresh spec challenge should verify the edits before human spec approval."
+    },
+    {
+      "text": "Implementation, fixture dry runs, real-repository calibration, and audit-skills self-audit have not been executed because audit-ui files do not exist yet.",
+      "impact": "medium",
+      "validation": "Run targeted vitest, pnpm check, temporary-copy fixture dry runs, and audit-skills after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "The spec traces to the active approved plan and ADR 0025. Spec challenge rounds 1 to 3 returned findings that were fixed; round 4 passed all 10 checks with confidence 88, no findings, and no missing audits. Implementation, fixture dry runs, real-repository calibration, and the audit-skills self-audit remain unverified. No documented calibration exists for this skill version, model, and harness. The human approved the spec on 2026-12-31 and the spec was set active.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 24,
+    "spec.touchpoints": 14,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

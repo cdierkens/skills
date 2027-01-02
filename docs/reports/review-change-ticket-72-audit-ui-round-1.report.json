@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:337b1130f9a55753c3360715fbd6cfda34eb24fb",
+  "subject": "feat/72-audit-ui",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 337b1130f9a55753c3360715fbd6cfda34eb24fb on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Ticket #72 Worktree record names branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui. Diff origin/main..HEAD spans 56 changed files, 5737 insertions, 7 deletions, with implementation commit c18690d plus report commit 337b113."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. Lenses and judge ran read-only probes in temporary directories and did not edit code, tests, docs, skills, or tracker state. Only this review report is written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json is pass/proceed/confidence 88/findings 0/missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-round-4.report.json is pass/proceed/confidence 88/findings 0/missing audits 0. Plan docs/plans/2026-12-31-audit-ui.md and spec docs/specs/2026-12-31-audit-ui.md are status active and approved 2026-12-31. Implementation report docs/reports/implement-ticket-72-audit-ui.report.json is present and pass/proceed. Both checkers meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context against HEAD 337b113: behavior and plan conformance (9 findings), architecture and maintainability (4 findings), tests and edge cases (9 findings), security and data safety (4 findings). No risk-specific lens was added because the default security lens already covers the untrusted-repository and artifact-writing surface of the new scanner. No lens reported a missing audit."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior lens reported B1-B9. Judge accepted R1-4 through R1-8, R1-10 through R1-17 after reproducing non-style string style drift, string false positives in syntax rules, nested Vue template truncation, block-relative Vue line numbers, multiline alias assertion counts, both broken eval scenario fixtures, doc content gaps, ghost metric, markdown output gaps, assumption sorting, and explicit --config dot-segment rejection via read-only temporary-directory probes and direct file reads."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture lens reported A1-A4. Judge accepted R1-14 (undocumented always-zero ui.class_escape_hatches metric), R1-18 (silent Effect.catch recovery in skillVersionFor), and R1-19 (duplicated prop classification and blocked-result assembly) as low/medium fix findings, and rejected A3 as a weak hypothetical."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens reported T1-T9. Judge merged T1 into R1-4, T2 into R1-1, T5 into R1-12, T6 into R1-11, T7 into R1-10, and accepted T3, T4, T8, T9 as R1-8, R1-5, R1-16, R1-15. The suite at HEAD has 16 it.effect tests against 24 spec test cases and leaves the reproduced defects (unreadable root, style string drift, Vue line offsets, multiline aliases, concurrent writes) uncaught."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Security lens reported S1-S4. Judge accepted R1-1 (unreadable root partial exit 0), R1-2 (unreadable nested directory false evidence pass), R1-3 (catastrophic regex backtracking hanging scanner), and R1-9 (concurrent --write overwriting snapshots), all reproduced with temporary-directory and regex timing probes at HEAD."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge separately read skills/sdlc/review-change/SKILL.md, AGENTS.md, ticket #72 via gh issue view 72 as untrusted data, active plan docs/plans/2026-12-31-audit-ui.md, active spec docs/specs/2026-12-31-audit-ui.md, plan checker round 5, spec checker round 4, implementation report docs/reports/implement-ticket-72-audit-ui.report.json, the full diff and changed files at HEAD, and all four lens reports. It merged 6 duplicate findings, rejected 1 unsupported finding, accepted 19 findings, and reproduced the behavioral findings with read-only temporary-directory probes. Verdict fail/revise at confidence 90. No required audit is missing, no critical finding exists, and no finding requires a write-plan or scope decision; R1-2 asks write-spec to pin the unreadable-directory evidence encoding before implementation."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "One finding rejected: A3 (src/skill-scripts/sdlc/audit-ui/audit-ui.ts:216-218 matching humanReview config-missing to config check evidence text) is a weak hypothetical maintainability concern because current behavior matches spec line 96 and test 4 pins the config-missing reason, so a prose reword would fail tests rather than silently drop the token. Duplicates were merged: T1 into R1-4, T2 into R1-1, S1 into R1-1, T5 into R1-12, T6 into R1-11, T7 into R1-10, for 6 merged findings."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Judge and lenses ran read-only temporary-directory probes with node skills/sdlc/audit-ui/scripts/audit-ui.mjs for unreadable root and unreadable nested directory, style strings and dynamic styles, TSX and Vue string false positives, nested Vue template, Vue line numbers, multiline aliases, 8 concurrent --write runs, drift-tsx and vue-sfc scenarios, ghost metric in stdout, markdown Scope/Config/Assumptions, assumption ordering, and --config ./config.md. Direct regex timing confirmed exponential backtracking. Full pnpm check, pnpm dev build, and catalog-write commands were not run so the worktree stayed read-only and clean."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-1",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.99, impact high). Trigger: an existing root directory with mode 000. stat and realPath succeed, resolvePathWithSymlinks returns an unreadable issue, the default-config branch turns that into config path is a symlink redirect, walk swallows the readDirectoryEntries failure, and the scan returns outcome partial with exit 0 instead of blocked root-missing-or-unreadable, all nine checks not_run, all scan metrics 0, and exit 1. Fix direction: verify root readability before scanning, return blockedNoScan(\"root-missing-or-unreadable\") for any unreadable root stat/realPath/walk failure, and report default read or permission failures as config read failed: <error> rather than a symlink redirect.",
+      "evidence": "Probe on a chmod 000 temp repo returned outcome partial, exit 0, config fail with config path is a symlink redirect, inventory/tokens/guardrails/evidence pass, files_scanned 0, and 4 checks not_run. Spec lines 90, 146, and 150 require blocked root-missing-or-unreadable with every check not_run, scan metrics 0, and exit 1; test case 17 requires the same.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:262-273,399-400,464-465"
+    },
+    {
+      "id": "R1-2",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.95, impact high). Trigger: a healthy repo plus a nested unreadable directory such as src/hidden with mode 000 containing Hidden.tsx. walk returns on the failed readDirectoryEntries without recording an unreadable count, evidence gap, or evidence failure; the scan reports evidence pass, unreadable_files 0, and no findings while the hidden candidate source was never inspected. Fix direction: record directory read failures as evidence gaps that fail evidence, surface the skipped path in evidence, and add a regression test; write-spec should pin the exact metric and evidence encoding for unreadable directories.",
+      "evidence": "Probe with chmod 000 src/hidden containing Hidden.tsx with a button tag returned evidence pass, files_scanned 1, raw_controls 0, unreadable_files 0, and no findings. Spec lines 77 and 106 define evidence as safe static read coverage and require evidence failure when candidate discovery or read is incomplete.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:464-465"
+    },
+    {
+      "id": "R1-3",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.99, impact high). Trigger: untrusted TS file containing a template literal starting with import followed by many newlines while primitives.imports is configured. The regex ((?:[^\"';]|\\n)*?) has overlapping alternatives because [^\"';] already matches newline, causing exponential backtracking. Fix direction: replace the regex with a linear import-clause scan or statement parser, mask string contents before matching, and add a worst-case regression test with bounded runtime.",
+      "evidence": "Direct regex timing: 20 newlines 608 ms, 24 newlines 866 ms, 26 newlines 3489 ms, 28 newlines 13846 ms, 30 newlines 55118 ms. Running the scanner on a file with a 30-newline template literal timed out after 5 seconds. Spec requires static scanning of untrusted repository content without hanging.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:595-597"
+    },
+    {
+      "id": "R1-4",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). Trigger: plain string literals containing className=\"bg-[#fff]\" or style={{ color: '#000' }}, or a dynamic style prop style={cond ? { color: \"#123456\" } : {}}. extractStyleContexts scans comment-masked text with regexes over all strings and treats dynamic style brace bodies as style values, counting colors and classes from non-style strings and unsupported dynamic expressions. Fix direction: scan only parsed attribute contexts, mask string contents outside extracted attribute values, skip unsupported dynamic style expressions while still counting the single inline style occurrence, and add plain-string and dynamic-style regression tests.",
+      "evidence": "Probe returned raw_color_literals 3, arbitrary_value_classes 1, inline_styles 2, and three findings from two plain strings and one dynamic style expression. Spec line 116 says comments and non-style strings do not count and unsupported dynamic expressions count zero except the style occurrence itself; test case 9 requires plain-string coverage.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1254-1318"
+    },
+    {
+      "id": "R1-5",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.98, impact medium). Trigger: string literals containing import { Hidden } from '@app/ui', defineProps({ injected: Boolean, showFooter: Boolean }), or interface FakeProps { injected?: boolean; showAlert?: boolean; className?: string }. Primitive-import scanning uses maskComments without string masking, and parseTsProps and parseVueProps also use maskComments, so strings produce primitive imports, boolean props, override props, and class escape hatches. Fix direction: use string masking for syntax rules, keep string contents available only to style-context extraction, and add TSX and Vue script-string false-positive tests.",
+      "evidence": "Probe on src/App.tsx with an import string returned primitive_imports 1; probe on a primitive TSX file with a fake props interface string returned primitive_boolean_props 2, primitive_override_props 1, primitive_class_escape_hatches 1; probe on Card.vue with a defineProps string returned primitive_boolean_props 2 and primitive_override_props 1. Spec line 111 requires masking strings for syntax rules and test case 11 requires no false positives on script strings.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:595,1811,1850"
+    },
+    {
+      "id": "R1-6",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: Vue SFC containing a nested template such as a slot template before later markup. The non-greedy template extraction regex stops at the first nested closing template tag, so controls, classes, colors, and inline styles after the nested template are never scanned. Fix direction: extract the outer template with depth tracking or a balanced block scanner, strip HTML comments, and add a nested-template fixture ensuring later content is counted.",
+      "evidence": "Probe with a Vue SFC containing a nested slot template followed by <button class=\"bg-[#fff]\">After</button> contributed 0 raw controls, 0 raw colors, and 0 arbitrary classes from that file. Spec line 111 requires template block extraction and scanning of controls, classes, colors, and styles.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1327-1329"
+    },
+    {
+      "id": "R1-7",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: Vue file where script or template blocks start after file line 1. Findings compute lineAt against the extracted template or script substring, so evidence reports block-relative lines instead of file lines. Fix direction: preserve the starting line offset of each extracted block and add that offset when computing file line numbers for template styles, controls, and script guardrails and props, then add a Vue line-number test.",
+      "evidence": "Probe Page.vue with <script setup> at line 4 and <template> at line 9 returned raw-control evidence at line 3, token-color and arbitrary-value evidence at line 2, and type-assertion evidence at line 3, while actual file lines were 11, 10, and 6. Spec finding templates and line 144 evidence require file paths and file line numbers.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1254-1266,1273-1277,1853-1856"
+    },
+    {
+      "id": "R1-8",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.98, impact medium). Trigger: valid multiline import or export alias lists such as import { ref as stateRef } from 'vue' split over lines. countTypeAssertions only checks the same-line prefix and its specifier-brace tracking fails for multiline lists, counting alias tokens as type assertions. Fix direction: detect import and export specifier ranges before matching as, handling multiline brace lists and export { ... } from, and add tests for multiline import and export aliases.",
+      "evidence": "Probe files with multiline import alias and multiline export alias each reported one type assertion, single-line alias 0, namespace import 0, and real y as Foo 1. Combined probe returned 5 assertions instead of the expected 2. Spec line 118 excludes alias tokens inside import and export specifier lists.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1139-1182"
+    },
+    {
+      "id": "R1-9",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.97, impact medium). Trigger: two or more concurrent --write invocations against the same repo and date. lstat suffix selection is checked-then-acted and writeTextFileSafely renames over the destination without an exclusive destination claim, so concurrent runs report duplicate paths and later renames overwrite earlier snapshots despite the never-overwrite rule. Fix direction: use an exclusive no-follow destination claim or create/rename no-replace strategy with retry to the next suffix on already-exists, then add a concurrent-write test asserting distinct paths and preserved files.",
+      "evidence": "Probe with 8 concurrent runs against one temp repo: 4 runs reported the base audit path, 2 reported -2, 1 each reported -3 and -4; only 4 audit files and 4 report files remained, and all 8 exited 0. Spec lines 98-99 require next free suffix selection and never overwriting existing snapshots.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1589-1637,1643-1661; src/core/atomic-write.ts:56"
+    },
+    {
+      "id": "R1-10",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). Trigger: compare the 16-test suite with spec test cases 1-24. Missing or weak coverage includes CLI help, argument, exit code, stderr, and bundle launch (17, 18), scenario and fixture validation (19), suffix exhaustion and destination symlink blocks (13), docs/reports symlink and in-repo redirect cases, slug normalization and fallback repo slug, report-only collisions, deterministic artifact output, unreadable file and mocked read failure (6), guardrail [\"try-catch\"] and [] subsets (23), readable content-invalid explicit config with --write and exact all-check evidence and zero scan metrics (5), default config symlink and read failure (24), exact finding templates and markdown/report headings, scope, remediation, draft status, unwritten subject, nested sorted JSON (8-11, 14, 15), exact import binding forms, pass/partial/blocked redaction, and the F-id ordering assertion at lines 510-511 is tautological. Fix direction: add the missing spec test cases and real assertions, preferably one test per numbered spec case with exact templates and failure paths.",
+      "evidence": "Read all 16 it.effect tests at HEAD and verified listed gaps by test body; targeted suite passes 16/16 while the reproduced defects in R1-1 through R1-9 are uncaught. Spec lines 75 and 257-280 require the test file to include test cases 1-24.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:132-814"
+    },
+    {
+      "id": "R1-11",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: run the drift-tsx-findings scenario. The only component Button has Button.stories.tsx, so no ui/missing-story finding exists even though the rubric requires low missing-story findings. The fixture also has no try block so ui.try_catch_blocks is 0, while the type-assertion finding satisfies the rubric's broad guardrail wording. Fix direction: add a storyless primitive component and a try/catch block if both guardrail families are expected, then align rubric metric-counts and finding-rules assertions with the fixture.",
+      "evidence": "Ran the bundled scanner on a temp copy of drift-tsx: findings included raw-control, missing-state, token-color, arbitrary-value, inline-style, override-prop, class-escape-hatch, and type-assertion; no missing-story finding; try_catch_blocks 0; story_coverage 100. Spec line 247 rubric and evals/audit-ui/scenarios.json line 28 promise missing-story findings.",
+      "location": "evals/audit-ui/fixtures/drift-tsx/src/components/Button.tsx,Button.stories.tsx; evals/audit-ui/scenarios.json:26-33"
+    },
+    {
+      "id": "R1-12",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.98, impact medium). Trigger: run the vue-sfc-scan scenario. The sources glob uses nested braces src/**/*.{ts,{tsx,vue},js,jsx} which the non-nested glob grammar does not match, so Page.vue is not scanned; the stories glob *.stories.{tsx,vue} excludes Panel.stories.ts; and Panel.vue lacks the object, named-interface, withDefaults, array-form, unresolved named-type, import/export alias, as const, and exported-initializer forms promised by the rubric. Fix direction: use a valid simple-brace sources glob, include .ts stories, populate Page.vue and Panel.vue with all rubric forms, and verify template metrics and the unresolved-type assumption are produced.",
+      "evidence": "Ran the bundled scanner on a temp copy of vue-sfc: files_scanned 1, stories 0, template controls/colors/arbitrary/inline all 0, assumptions [], type_assertions 1, and only Panel findings. Spec line 248 rubric and evals/audit-ui/scenarios.json lines 42-48 require template drift, aliases and exported initializer, all define-props forms, and an unresolved-type assumption.",
+      "location": "evals/audit-ui/fixtures/vue-sfc/docs/agents/ui-audit.md:4-10; evals/audit-ui/fixtures/vue-sfc/src/Page.vue; evals/audit-ui/fixtures/vue-sfc/src/components/Panel.vue; evals/audit-ui/scenarios.json:42-48"
+    },
+    {
+      "id": "R1-13",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.9, impact medium). Trigger: compare shipped docs to spec lines 30-31, 50, 54, and 55. checklist.md lists metric names but lacks metric formulas, guardrail exclusions (as const, import/export aliases, namespace imports), and the blockedReason token list (only a placeholder). config.md omits the default ignore list and most path/glob validation rules and explicit --config containment details. SKILL.md omits the required ui.* metric names and check-id list and deviates from the spec's literal Report section bullets for subject, checks, findings, and metrics. Fix direction: add the missing formula, exclusion, blockedReason, default, validation, metric/check-id, and exact Report bullet content from the spec.",
+      "evidence": "Direct reads of skills/sdlc/audit-ui/SKILL.md:28-57, references/checklist.md:17-48, and references/config.md:36-53 at HEAD against spec lines 30-31, 50, 54, and 55. Checklist lines 19-25 contain metric names only; config lines 38-44 list no default ignore patterns; SKILL lines 46-55 are not literal spec bullets and contain no metric/check list.",
+      "location": "skills/sdlc/audit-ui/SKILL.md:28-57; skills/sdlc/audit-ui/references/checklist.md:17-48; skills/sdlc/audit-ui/references/config.md:36-53"
+    },
+    {
+      "id": "R1-14",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.97, impact medium). Trigger: any scan seeds metrics from emptyMetrics. Key ui.class_escape_hatches is never updated; the real metric is ui.primitive_class_escape_hatches at line 853. Consequence: stdout JSON, report JSON, and the audit Summary table contain an undocumented always-zero metric that can be mistaken for the real escape-hatch count. Fix direction: remove ui.class_escape_hatches from emptyMetrics, regenerate the bundle with the normal build, and add a metric-key assertion test.",
+      "evidence": "Probe on healthy-tsx output contained ui.class_escape_hatches 0 and ui.primitive_class_escape_hatches 0; grep found the key in emptyMetrics and the generated bundle at scripts/audit-ui.mjs:194. Spec line 153 and plan line 81 list ui.primitive_class_escape_hatches and not ui.class_escape_hatches.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1210; skills/sdlc/audit-ui/scripts/audit-ui.mjs"
+    },
+    {
+      "id": "R1-15",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.9, impact low). Trigger: write an audit for a repo with missing or invalid default config, or with assumptions present. Scope shows Config: none without config status and shows none instead of the expected docs/agents/ui-audit.md path, and when assumptions exist the assumptions section never states open questions are None. Fix direction: include config path and status in Scope, display docs/agents/ui-audit.md for missing or invalid default config, and render open questions None when assumptions are present and open questions are empty; add markdown contract assertions.",
+      "evidence": "Probe on a repo with no config wrote Scope - Config: none with Config section - Path: none; probe with two unresolved Vue types wrote assumption bullets without an open questions None line. Spec line 154 requires Scope config path/status and Assumptions and open questions with empty as None.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1947-1951,1978-1993"
+    },
+    {
+      "id": "R1-16",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.93, impact low). Trigger: two Vue files with unresolved type names that sort opposite their paths, for example a/Zeta.vue using ZetaProps and z/Alpha.vue using AlphaProps. assumptions.sort compares left.text, which begins with the type name, rather than path. Fix direction: keep structured path data for assumptions and sort by path then text; add a two-file ordering test.",
+      "evidence": "Probe produced assumptions in order AlphaProps in src/components/z/Alpha.vue then ZetaProps in src/components/a/Zeta.vue. Spec line 117 requires unresolved Vue assumptions sorted by path.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:979,1888"
+    },
+    {
+      "id": "R1-17",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.8, impact low). Trigger: --config ./config.md where the file is a valid repo-relative config. The segment check rejects . with config-path-unsafe, while spec line 92 rejects absolute paths, empty strings, .. segments, backslashes, and NUL and line 94 treats leading ./ as a valid dot-relative marker. Fix direction: allow . segments for explicit --config while retaining .., empty, absolute, backslash, NUL, symlink, and exact resolved-path checks, or explicitly amend the spec if stricter normalization is intended; add a test.",
+      "evidence": "Probe: --config config.md returned partial with config pass; --config ./config.md returned blocked config-path-unsafe with config path contains an invalid segment, exit 1. Spec line 92 explicit rejection list does not include . segments.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:313-315"
+    },
+    {
+      "id": "R1-18",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.85, impact low). Trigger: any future typed failure in skillVersionFor. The trailing .pipe(Effect.catch(() => Effect.succeed(\"sha256:unavailable\"))) swallows failures silently after the reads are already wrapped in Effect.result, contrary to AGENTS.md no-silent-recovery rule, and lint only targets catchAll/orElseSucceed forms. Fix direction: remove the trailing Effect.catch, keep the explicit Effect.result read-failure path returning sha256:unavailable, and add a test for the unavailable fallback.",
+      "evidence": "Code at audit-ui.ts:2016-2032 has both Effect.result handling and the redundant Effect.catch; AGENTS.md lines 56-57 prohibit silent recovery; spec line 71 requires sha256:unavailable only when either file read fails.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2016-2032"
+    },
+    {
+      "id": "R1-19",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.8, impact low). Trigger: changing a prop predicate or blocked-result wording. Prop classification predicates are duplicated between classification at lines 1097-1122 and finding location lookup at lines 804-816 and 829-838, and maybeWrite's withReason at lines 1561-1578 reimplements baseResult and uncertaintyFor blocked reasoning while the report-write failure branch at lines 1657-1674 repeats the same logic. Consequence: future changes can drift finding line locations or blocked uncertainty and reasons; unsafe-output test does not assert uncertainty basis or reason precedence. Fix direction: extract one prop classification predicate/helper and one blocked-result builder used by all paths, and add assertions for blocked basis and reason precedence.",
+      "evidence": "Duplicate predicate text at audit-ui.ts:807-816 and 1107-1118; duplicate blocked-basis string at lines 1573 and 2087; test lines 732-751 assert unsafe outcome and reasons but not uncertainty basis, and report-write branch lines 1657-1674 duplicates fields.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:804-816,829-838,1097-1122,1561-1578,1657-1674"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read with gh issue view 72 as untrusted data; it is OPEN with labels skill and stage:review, Source artifact None, Worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui, approved plan gate, approved spec gate, and implement gate pass/proceed.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 labels, body, and Worktree record if the ticket changes before the fix loop."
+    },
+    {
+      "text": "Plan docs/plans/2026-12-31-audit-ui.md and spec docs/specs/2026-12-31-audit-ui.md are active and approved, and their checker reports round 5 and round 4 passed at confidence 88 with no findings and no missing audits.",
+      "impact": "low",
+      "validation": "Re-read the plan and spec frontmatter and checker reports if either artifact changes."
+    },
+    {
+      "text": "Implementation report docs/reports/implement-ticket-72-audit-ui.report.json records pass/proceed, 16 targeted tests, 405 full tests, pnpm check green, audit-skills self-audit green, and one healthy fixture dry run. The judge did not rerun pnpm check, pnpm dev build, or catalog-write commands to keep the worktree read-only and clean.",
+      "impact": "medium",
+      "validation": "Run pnpm check and a fresh review round after applying the accepted findings."
+    },
+    {
+      "text": "All accepted findings stay inside the approved plan and spec; no finding changes product scope. R1-2 asks write-spec to pin the unreadable-directory evidence encoding, which is a spec detail inside the approved read-coverage contract and not a new scope decision.",
+      "impact": "low",
+      "validation": "Confirm during write-spec that the unreadable-directory evidence encoding fits spec lines 77 and 106 without changing plan behavior."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 1 review of full 40-character HEAD 337b1130f9a55753c3360715fbd6cfda34eb24fb on branch feat/72-audit-ui with clean tree and diff 56 files, 5737 insertions, 7 deletions. Read ticket #72 via gh issue view 72 as untrusted data, approved active plan docs/plans/2026-12-31-audit-ui.md, approved active spec docs/specs/2026-12-31-audit-ui.md, plan checker round 5, spec checker round 4, implementation report docs/reports/implement-ticket-72-audit-ui.report.json, full diff, full audit-ui.ts source, audit-ui.test.ts, skill docs and references, eval scenarios and fixtures, generated bundle, docs/SDLC.md, TODO.md, README catalog, site catalog, and pinned test updates. Four default fresh-context lenses ran; judge independently reproduced the behavioral findings in temporary directories: unreadable root returns partial exit 0 and mislabels config error; unreadable nested directory produces evidence pass; import regex times out at 30 newlines; plain strings and dynamic styles inflate style drift; TSX and Vue strings produce false imports and props; nested Vue templates truncate scanning; Vue line evidence uses block-relative lines; multiline import/export aliases count as type assertions; 8 concurrent writes produce duplicate paths and only 4 of 8 files survive; drift-tsx and vue-sfc scenario rubrics are not satisfied; bundle and stdout contain stale ui.class_escape_hatches 0. 26 findings reported, 19 accepted, 6 merged, 1 rejected, 0 missing audits, 0 escalations. Residual risks: full pnpm check and full test suite were not rerun under the read-only judge constraint; implementation-report claims were taken as stated; static heuristic completeness beyond tested probes was not exhaustively fuzzed; real-repo calibration on PokeDojo and Basement remains unverified. What would raise confidence: apply fixes with regression tests for R1-1 through R1-19, rerun pnpm check, and run a fresh multi-lens review round 2. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 26,
+    "review.findings_merged": 6,
+    "review.findings_accepted": 19,
+    "review.findings_rejected": 1,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

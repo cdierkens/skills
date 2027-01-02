@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:a29dfb1",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #72 is open with labels skill and stage:plan. Source artifact is None. Ticket records the 2027-01-01 human decision to replace the hand-written glob matcher with minimatch 11.0.18, the plan amendment and ADR partial supersession authorization, stricter and smaller hard cap decisions, blocked records, and the round 6 low findings authorization for fresh plan challenge round 7. Worktree branch feat/72-audit-ui and path .worktrees/feat/72-audit-ui match."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/SDLC.md, ticket #72, active parser plan and checker round 5, original audit-ui plan, review round 11, spec challenge round 3, pending review-2 spec, active review-1 spec, ADR 0026, ADR 0027, ADR 0028, ADR 0003, partial-supersession examples, source/tests at code head cf131e0, skill docs and bundle, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, installed minimatch 11.0.18 and transitive packages, brace-expansion 5.1.6, picomatch 4.0.7, TODO.md, pinned tests, and scenarios. Source and tests are unchanged from cf131e0 across docs-only commits; baseline 76 targeted tests pass at cf131e0."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Fresh human-authorized plan challenge round 7 returned pass/proceed at confidence 90, findings 0, missing audits 0, all 12 plan checklist checks pass. Rounds 1 through 6 findings resolved: bracket stall/size, slash/brace bypass, aggregate caps, hard caps, reachable globstar boundary 200/201 true and 202..204 false under 1024 cap with 205 rejection and source/option assertion, shared 4096 path guard inside returned matcher, no stale HEAD citation, stop point generic, exact Unicode brace alternative and Minimatch expansion wording aligned across plan and ADR."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md is a compact superseding plan with frontmatter title, status active after human approval, date 2027-01-01, scalar Supersedes to docs/plans/2027-01-01-audit-ui-parser-scanner.md, and all required sections including Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, Slices, Risks and stop points, Open questions None. Slices 1 through 4 are carried forward unchanged and Slice 5 covers the glob matcher amendment."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Chosen approach uses minimatch 11.0.18 with precompiled per-pattern reuse, locked syntax **/, **, *, ?, and simple non-nested {a,b,...}, literal unsupported extensions, exact linear two-pass stack brace normalization, pattern cap 1024, path cap 4096 inside returned matcher, normalized cap 2048, brace alternatives 64, expanded chars 65536, maxGlobstarRecursion 200 with reachable pinned boundary, config invalid-entry rejection for over-1024 glob entries, and deterministic false/no-match fail-closed behavior. Round 7 probes verified boundaries, pathological patterns, long-literal bound, 1026/1043 prompt false, literal brackets/extglobs/all five prefixes/braces, Unicode braces, brace truncation avoidance, and no throws. Round 7 confidence 90, findings 0."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term needed. ADR 0028 docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md declares Status accepted, Date 2027-01-01, Supersedes in part [0027](0027-parser-backed-ui-audit-scanner.md), matching repo partial-supersession examples. ADR 0027 changed only its Status line to superseded in part by [0028]. All parser decisions and other ADR 0027 decisions remain in force. Old plan, spec, report, and ADR bodies unchanged except metadata status lines after activation."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is treated as untrusted data. The 2027-01-01 human decisions and round 7 authorization are recorded on ticket #72 and plan continuation context.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if stage state changes before implementation."
+    },
+    {
+      "text": "Plan challenge round 7 was static read-only. Implementation, pnpm install, targeted tests, bundle rebuild, isolated copied-skill execution, full pnpm check, self-audit, fixture dry runs, and real-repository calibration remain unrun.",
+      "impact": "medium",
+      "validation": "Run tests-first implementation and all verification commands after spec approval and activation."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context human-authorized plan challenge round 7 on docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md returned pass/proceed at confidence 90 with findings 0, missing audits 0, and all 12 plan checks pass. Rounds 1 through 6 returned revise or cap outcomes with findings that were fixed: bracket stalls, slash/brace guard bypasses, aggregate/work-budget complexity, 1026/1043 cases, brace-expansion truncation, long-literal matching, brace wording ambiguity, extglob prefixes, globstar boundary reachability, shared path guard placement, and stale citation/wording fixes. Missing audits: 0 for plan checklist; implementation verification, dependency install, bundle/isolated checks, full checks, self-audit, fixture dry runs, calibration, and fuzzing remain unrun. What would raise confidence: fresh passing spec check, tests-first implementation, full verification, isolated bundle check, and fresh review round 12.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "plan.slices": 5,
+    "plan.questions": 0,
+    "plan.rounds": 7,
+    "plan.confidence": 90,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 1
+  }
+}

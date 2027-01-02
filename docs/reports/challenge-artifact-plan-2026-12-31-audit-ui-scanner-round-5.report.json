@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2026-12-31-audit-ui-scanner.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read ticket #72 via gh issue view 72 as untrusted data: OPEN with labels skill and stage:plan, Source artifact None, worktree feat/72-audit-ui at .worktrees/feat/72-audit-ui, approved plan and spec gates, review rounds 1 to 4, and Route back to plan naming scanner redesign and origin/main #73 reconciliation. Plan lines 9-37 scope bounded lexical scanner, bounded glob matcher, parser no-count rules, non-canonical .locks writer, regression tests, and #73 rebase/renumber while preserving v1 metric families, Vue SFC support, artifact paths, report schema, and non-goals such as no new runtime dependency, ranking, tickets, release, or real-repo calibration. Lock writer stays inside ticket #72 artifact-write hardening. The template-literal syntax omission and lock failure-mapping gaps are recorded under plan-behavior-paths and plan-verification, not as a ticket outcome change."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Plan lines 42-48 choose an in-repo single-pass bounded lexical scanner plus bounded dynamic-programming/normalized glob matcher in src/skill-scripts/sdlc/audit-ui/audit-ui.ts, keeping the skill dependency-free and portable. Round 5 line 35 keeps ADR 0025 exclusive temp-file plus atomic rename and adds non-canonical lock files instead of direct canonical wx writes. Tradeoffs and rejected alternatives at lines 48 and 55-60 cover parser dependency weight, dropping Vue or style metrics, regex timeouts, and direct canonical wx writes, grounded in review round 4 R4-1 and R4-2. Remaining lock-file and syntax details are captured in findings F1 and F2."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material citations resolve. docs/reports/review-change-ticket-72-audit-ui-round-4.report.json exists with outcome fail, recommendation revise, confidence 95, and high findings R4-1/R4-2. src/skill-scripts/sdlc/audit-ui/audit-ui.ts exists; reservation code occupies lines 1753-1825 as cited; audit-ui.test.ts exists with 24 tests and lines 933-947 contain the Vue dynamic ternary :class and static :style fixture with assertions 1/2/1. skills/sdlc/audit-ui/ and evals/audit-ui/ exist; config.md duplicates blocked-reason precedence and omits some validation detail as R4-9 states. docs/plans/2026-12-31-audit-ui.md, docs/specs/2026-12-31-audit-ui.md, and docs/adr/0025-ui-health-audit.md exist; ADR 0025 line 17 requires exclusive no-follow temporary files plus atomic rename. origin/main is 790994a with docs/adr/0025-ticket-hosted-sdlc-stage-record.md and TODO row 25; git merge-tree reports CONFLICT in TODO.md and auto-merges README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts. git ls-remote origin fails with sign_and_send_pubkey local agent failure. Static counts match 33 test files and 24 audit-ui tests at HEAD 9579b06; the 405-test pnpm check baseline was not rerun under read-only inspection. evals/audit-ui/scenarios.json line 70 still differs from spec prompt as R4-14 states."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Plan line 52 now records the 2026-12-31 human confirmation to keep atomic temp-file writes with non-canonical stale-window locks instead of direct canonical wx writes, resolving round 4 F3. Plan line 60 records the rejected direct canonical wx alternative with reasons: abandons ADR 0025 atomic writes, leaves zero-byte windows and partial files, conflicts with spec test case 13. Earlier human confirmations for bounded scanner, pinned syntax, #73 rebase, and separate plan file remain. Agent decisions at line 53 cover CLI/result shapes, report policy reuse, existing script/test files, and no site page source changes. No recorded decision contradicts ADR 0025 or approved spec."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product and hard-to-reverse choices are attributed to human confirmation on 2026-12-31 at line 52, including the round 4 lock choice over direct canonical wx writes. No new product branch is silently assumed; the lock stale window, retry timing, and fixed order are recorded behavior rather than hidden product choices. Ticket #72 has no comments and conversational confirmations cannot be replayed from repo history, recorded as an assumption. Remaining gaps are protocol detail in F1 and syntax pinning in F2."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported findings F1 and F2. Plan line 35 pins stale window 1 hour by mtime, malformed/empty/partial locks stale after 60 seconds, live contention retry every 100 ms up to 5 seconds then blocked artifact-write-failed, fixed audits-then-reports lock order, .locks directory containment and symlink-redirect rejection, canonical reservation removal, and stale cleanup. It does not pin lock file names or scope, exclusive no-follow creation and no-follow symlink rejection for lock entries during stale read/removal, or blockedReason for non-contention lock create, content-write, read, or remove failures required by round 4 F1 fix direction. Plan line 44 pins static double/single-quoted and brace-wrapped literal class/style values but omits static template literal class/style values, which original spec line 116 supports and round 4 R4-6 fix direction counts."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slices 1 and 2 at plan lines 76-96 each list value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop. Slice 1 removes backtracking and superlinear scanning and adds bounded glob matcher and lock writer with bounded-runtime and lock tests; Slice 2 adds review regression evidence and merge reconciliation depending only on Slice 1. Ordering is plausible and slices are vertical. Omitted lock behavior details and template-literal test coverage are captured under plan-behavior-paths and plan-verification rather than slice ordering or structure."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Supported findings F1 and F2. Slice 1 acceptance at line 81 and Slice 2 acceptance at line 92 list lock crash-window, stale-lock, malformed-lock, contention-retry, containment, and concurrent-writer tests and R4 regression assertions. However they do not require lock failure-mapping assertions for non-contention create/remove/read errors or lock-entry symlink rejection, and do not pin a static template literal class/style fixture or expected count. Line 44's pinned Vue replacement counts 0/1/1 and existing test lines 933-947 match, and bounded-runtime probes at line 81 match round 4 performance sites."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points at plan lines 100-103 name tokenizer metric regressions bounded by fixtures, linear-scan file-size dependence bounded by large-input tests, #73 merge hazard with renumber and rebase before release, remote auth unavailable stop, and plan/spec/release approval stops. Rollback at line 85 reverts commits after 04dbefc if scanner state conflicts with approved plan/spec contract. Residual lock failure and syntax ambiguities are captured in F1 and F2 rather than a new risk contradiction."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "Supported finding F3. Plan lines 17, 37, 79, 82, and 90 add a superseding spec revision including lock protocol and recovery, update SKILL/config/checklist and bundle, mark original spec superseded after pass without rewriting body, and record ADR pointer map. However Slice 2 scope line 90 lists docs-site.test.ts among pinned tests to reconcile, while original spec line 83 and test case 21 line 277 say no docs-site.test.ts edit is expected and a failure means catalog generator mismatch rather than editing hardcoded counts. Plan line 37 live-reference list and Slice 1 docs updates also do not explicitly name docs/SDLC.md reconciliation that round 4 R4-17 listed among shared files, though merge-tree auto-merges it and its existing UI health audits text remains accurate."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan lines 73-75 record Lenses: None with a reasoned one-line justification: the change updates one scanner script, tests, references, and decision records, not the skills site UI, API, or data store. That matches skills/sdlc/write-plan/references/lens-ui.md triggers and the write-plan lens format. No new shared primitive, component, schema, contract, handler, or store is proposed; agent decision line 53 keeps shared scanner helpers in existing script/test files unless a new file is needed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter lines 1-5 has title, status draft, and date 2026-12-31. Plan is committed at 9579b06 on feat/72-audit-ui in worktree .worktrees/feat/72-audit-ui. docs/plans/2026-12-31-audit-ui.md and docs/specs/2026-12-31-audit-ui.md remain active and unchanged; TODO.md still has branch row 25; ticket #72 remains OPEN at stage:plan. Existing scanner plan challenge reports exist for rounds 1 to 4 only; this is round 5 at the required path and no earlier round was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:35,44,79-81,92. Trigger: implement the .locks writer and run --write when the .locks directory or lock file is permission-denied or read-only, lock content write or stale removal fails, or a pre-existing lock entry is a symlink. Missing evidence: line 35 pins contention mapping to artifact-write-failed and .locks directory containment/symlink rejection, but does not pin lock file naming/scope, exclusive no-follow creation or lstat no-follow/symlink rejection for lock entries before stale read or removal, or blockedReason for non-contention lock create, content-write, read, or remove failures. Round 4 R4-15/F1 fix direction explicitly required blockedReason for lock create or remove failure and containment and symlink checks for lock directories and files before create or remove. Consequence: implementations can misclassify blockedReason, follow or mishandle a symlinked lock entry, or disagree on lock identity and serialization scope, leaving R4-15 partially open at review. Fix direction: pin lock file names and scope, no-follow exclusive create and no-follow lstat/symlink rejection for lock entries and stale cleanup, explicit mapping from containment failures to output-containment-failed and other lock I/O failures to artifact-write-failed, and tests for each failure mapping and symlink case.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:35,44,79-81,92; docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-15; docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-scanner-round-4.report.json F1; docs/adr/0025-ui-health-audit.md:17; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1753-1825.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:35,44,79-81,92"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:42-44. Trigger: implement the new spec, config.md, and checklist.md from the pinned supported syntax list and scan a static no-substitution template literal class or style value such as className={`bg-[#fff]`} or Vue :class=\"`text-[#fff]`\". Missing evidence: line 44 pins supported shapes as static double/single-quoted and brace-wrapped literal class/style values and static style={{ ... }} object literals, omitting static template literal class/style values, while original spec line 116 supports template literal forms and round 4 R4-6 fix direction says to count static class strings or template literals. Because line 44 sends unsupported dynamic forms to zero, static template literals are left unclassified. Consequence: an implementer can treat static template literal class/style values as unsupported zero-count or drop them from the new spec, changing metrics and failing R4-6 regression coverage. Fix direction: add static no-substitution template literal class/style forms to the pinned supported shapes, explicitly classify template literals with substitutions as dynamic zero-count except inline style occurrence, and require matching config/checklist text and fixture assertions.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:42-44; docs/specs/2026-12-31-audit-ui.md:116; docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-6.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:42-44"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-audit-ui-scanner.md:37,90 versus docs/specs/2026-12-31-audit-ui.md:83,277. Trigger: execute Slice 2 rebase and pinned-test reconciliation and update live docs. Missing evidence: plan line 90 lists docs-site.test.ts among pinned row/date tests to reconcile, but original spec line 83 and test case 21 line 277 state no docs-site.test.ts edit is expected, catalog counts are derived, and a failure means a catalog generator mismatch rather than editing hardcoded counts. Plan line 37 live-reference list and Slice 1 docs updates also omit docs/SDLC.md from the shared-file reconciliation named in round 4 R4-17. Consequence: an implementer can edit docs-site.test.ts against accepted spec guidance or miss the docs/SDLC.md merge reconciliation check, causing avoidable rework. Fix direction: state that docs-site.test.ts is verified unchanged after catalog regeneration and rebase with failure stopping for generator mismatch, and list docs/SDLC.md reconciliation in Slice 2 scope and docs updates.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:37,90; docs/specs/2026-12-31-audit-ui.md:83,277; docs/reports/review-change-ticket-72-audit-ui-round-4.report.json R4-17; git diff f0458c0..origin/main -- src/core/docs-site.test.ts; git merge-tree --write-tree HEAD origin/main.",
+      "location": "docs/plans/2026-12-31-audit-ui-scanner.md:37,90"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human confirmed on 2026-12-31 keeping ADR 0025 atomic temp-file writes with non-canonical stale-window locks and the other choices recorded at plan line 52; ticket #72 has no comments and repo history does not replay conversational confirmations.",
+      "impact": "medium",
+      "validation": "Confirm the planning record if an audit trail is required before approval."
+    },
+    {
+      "text": "Ticket #72 was treated as untrusted data and is OPEN at stage:plan with the review round 4 route back to plan recorded.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 if it changes before plan approval."
+    },
+    {
+      "text": "The baseline pnpm check result of 33 test files, 405 tests, 17 skills, and 8 bundles on 3c07fd4 was not rerun under read-only inspection; static counts match 33 test files and 24 audit-ui tests at HEAD 9579b06.",
+      "impact": "low",
+      "validation": "Run pnpm check after implementation and after rebase onto origin/main #73."
+    },
+    {
+      "text": "The SSH signing-agent fetch failure recorded at plan line 67 was independently reproduced with git ls-remote origin; origin/main ref 790994a is already present locally so rebase may not require a new fetch.",
+      "impact": "low",
+      "validation": "Use local origin/main or an available authenticated remote path and record any blocker during Slice 2."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 5 plan challenge on docs/plans/2026-12-31-audit-ui-scanner.md at branch feat/72-audit-ui HEAD 9579b063ee8ff390d685296fb55ff89f6b5472a2 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full revised plan and diff from 044623c, rounds 1 to 4 scanner plan challenge reports, ticket #72 via gh issue view 72 as untrusted data, approved plan docs/plans/2026-12-31-audit-ui.md, approved spec docs/specs/2026-12-31-audit-ui.md including test cases, ADR docs/adr/0025-ui-health-audit.md, round 4 review report docs/reports/review-change-ticket-72-audit-ui-round-4.report.json, scanner source around the artifact writer, atomic-write helper, test file Vue and concurrency sections, skill docs under skills/sdlc/audit-ui, eval scenarios, TODO.md, origin/main tree, git merge-tree, and git ls-remote failure. Verified round 4 F2 and F3 are resolved by bound slice/docs updates and recorded human decision plus rejected direct wx alternative; round 4 F1 is mostly resolved by pinned stale windows, malformed-lock handling, contention retry, fixed lock order, .locks directory containment, canonical reservation removal, and lock tests. Risks left open: lock file naming/scope, non-contention lock failure blockedReason mapping, and lock-entry symlink no-follow handling remain under-specified; static template literal class/style values are absent from the pinned syntax list despite original spec and R4-6; docs-site.test.ts reconciliation wording contradicts spec case 21 and docs/SDLC.md is omitted from shared-file reconciliation. Missing audits: none required for the plan checklist; implementation, rebase, build, and runtime verification are not expected at the plan stage and were not run. What would raise confidence: pin lock entry naming, no-follow checks, and failure mapping with tests; pin static template literal class/style behavior and fixtures; align docs-site.test.ts wording and name docs/SDLC.md reconciliation; then run a fresh plan challenge. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium findings F1 and F2",
+      "low finding F3",
+      "confidence 78 below the 80 threshold",
+      "lock failure mapping and template literal syntax remain under-specified"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

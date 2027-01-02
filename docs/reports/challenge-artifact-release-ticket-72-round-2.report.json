@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #72",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md in the worktree. Release action is deploy the docs site and merge approved changes to main; environments are Cloudflare production for site/ at https://skills.dierkens.dev and main; commands are pnpm check, pnpm exec alchemy deploy --stage prod --yes, pnpm exec alchemy destroy --stage prod --yes after explicit approval, pnpm dev sdlc record --ticket <n> --stage follow-up --release-report <path> --release-commit <sha>, and pnpm dev worktree --remove <branch> --merged-head <heads.cleanup>; feature flags are none; rollback, observability, seven-page post-release checks, and immediate plus one-business-day follow-up window are documented. Ticket #72 ## Release plan matches merge, deploy, rollback, seven-page readback, read-only workflow-strip.svg baseline check, completion record, cleanup, and follow-up structure. alchemy.run.ts and site/src/deploy-config.ts are unchanged and define the Cloudflare Website stack for site/ at skills.dierkens.dev; .github/workflows/ci.yml triggers on push main and pull_request with the Sdlc gate step only on pull_request. No contract field is missing or stale for this change."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Latest review report docs/reports/review-change-ticket-72-audit-ui-round-13.report.json is pass/proceed, confidence 92, missing audits 0, escalations 0, with only low advisory R13-1, and its file sha256 is 491ab6f063998f904a2545d5dc77886b32afc6b0d4f7452bca8bfd3bd10ac068 matching ticket state. Latest validation report docs/reports/verify-change-ticket-72-audit-ui.report.json is pass/proceed, confidence 93, missing audits 0, 6 of 6 criteria verified, manual-qa pass, no unresolved manual QA, and its file sha256 is 1188a9d9c47da1b345178d0d1871b42f80fbae6623ce7e03ce5595ee1413c2f9 matching ticket state. Active plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md checker round 7 is pass/proceed confidence 90 findings 0 missing audits 0; active spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md checker round 2 is pass/proceed confidence 91 findings 0 missing audits 0; implementation report is pass/proceed. Ticket #72 Manual QA has all three checklist items checked with concrete evidence. pnpm dev sdlc status --ticket 72 --json reports stage release, plan/spec/implement/review/validate gates pass, release-readiness failing only on missing release approval, and worktree branch feat/72-audit-ui at HEAD 4cce6336974f133ac5b03e9e8c59bb4e472a7f49 with a clean tree. Diff 50488c3..HEAD only adds docs/reports/challenge-artifact-release-ticket-72-round-1.report.json, an allowed evidence-only docs/reports delta after validated head 50488c3."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status origin/main...HEAD has 168 added and 8 modified paths and contains no migrations, SQL, schema, or data changes. It adds ADRs, plans, specs, reports, audit-ui skill source/tests/bundle/references, eval fixtures, site catalog data, devDependencies, lockfile, and workspace exclusions. Release plan states no migrations or data changes; no dry run or rollback migration is needed."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch package.json adds only devDependencies @vue/compiler-dom ^3.5.49, @vue/compiler-sfc ^3.5.49, and minimatch 11.0.18 with pnpm-lock.yaml importer/resolved entries and pnpm-workspace.yaml release-age exclusions; runtime dependencies remain @effect/platform-node, effect, and yaml. No environment variables, secrets, permissions, feature flags, Cloudflare config, alchemy.run.ts, site/src/deploy-config.ts, or .github/workflows changes are in the branch diff. Plan states no new environment variables, secrets, permissions, migrations, or data changes. Merge and sync now runs pnpm install --frozen-lockfile after ff-only main sync to install the new devDependencies, and the rollback path repeats pnpm install --frozen-lockfile after reverting and syncing so node_modules matches the reverted lockfile. Deploy uses the existing credentialed Alchemy Cloudflare profile on the prod stage."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Contract feature flags and rollout are none. Plan orders human approval and readiness record, git push -u origin feat/72-audit-ui, gh pr create with Ticket: #72 and no closing keywords, gh pr checks --watch, PR head confirmation via gh pr view --json headRefOid, squash merge with --match-head-commit <pr-head-sha>, main fetch and ff-only merge, pnpm install --frozen-lockfile, NODE_OPTIONS=--max-old-space-size=8192 pnpm check, seven-page baseline capture, pnpm exec alchemy deploy --stage prod --yes, post-deploy readback, release completion record, worktree cleanup, and follow-up. Whole-site static deploy has no flags to enable; disable path is the documented rollback revert PR and redeploy, with destroy only as last resort. Branch includes origin/main 790994adeac7064c42e43aeb270d69d84b245666 as ancestor with clean merge-tree."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback branches from main, reverts the offending commit, pushes, opens a PR labeled no-ticket with no ticket reference so the Sdlc gate skips (gh label list confirms no-ticket exists; src/core/sdlc-command.ts returns the no-ticket skip before ticket-reference parsing), waits for strict check, merges using the verified PR head SHA, fast-forwards local main, runs pnpm install --frozen-lockfile, verifies the source commit, runs NODE_OPTIONS=--max-old-space-size=8192 pnpm check, redeploys with pnpm exec alchemy deploy --stage prod --yes after release approval and credentials, reruns seven-page and workflow-strip diagram readback recording restored content, and uses pnpm exec alchemy destroy --stage prod --yes only as a last resort after explicit approval and plan review. This matches the contract revert, check, redeploy, seven-page and diagram readback, and destroy guards. Static site revert has no data-loss path. Rollback was not drilled in this read-only check."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan captures pre-deploy live baseline text and normalized hashes for all seven pages /, /getting-started, /skills, /workflow, /reference, /faq, and /privacy, normalizing shared content-hashed CSS hrefs. Current site/dist build references only /assets/index-C3PT5HF9.css across all seven HTML pages and has no hashed JS assets. Source catalog on origin/main has 17 skills and deprecatedCount 4; branch has 18 skills and deprecatedCount 4 adding only audit-ui. Built HTML on branch shows / changing only in skill-count copy (Browse the 18 skills and Browse all 18 shipped skills), /getting-started changing in local development counts (reports 18 current, Validated 18 skill(s), Catalog is up to date (18 skill(s))), /faq changing 18-skill counts, and /skills including audit-ui with its UI health description; workflow, reference, and privacy pages do not import generated catalog and remain unchanged after normalization. This ticket changes no diagrams (no diff under site/scripts or site/public; only site/src/generated/skills.json under site/), so checking /diagrams/workflow-strip.svg read-only for HTTP 200 image/svg+xml and byte-identical baseline content is correct. Plan records Cloudflare deploy result, PR check watch, merged-main pnpm check, and live readback. Outward readback remains unexecuted in this read-only check."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Current-state docs are updated in the branch: README.md catalog adds the audit-ui row; site/src/generated/skills.json adds the audit-ui entry with its UI health description and 18 total skills; docs/SDLC.md adds the UI health audits section; TODO.md updates Last updated to 2027-01-01 and adds decision rows 26 and 27; ADRs 0026, 0027, and 0028 exist with ADR 0027 status superseded in part by 0028; active glob plan and review-3 spec plus dated records/reports are present; skills/sdlc/audit-ui SKILL.md, references/config.md, references/checklist.md, source, tests, and bundle are present and references document the minimatch syntax and hard caps. The repo has no separate changelog requirement; the deployed /skills catalog is the user-facing release note for the new skill. Validation report recorded catalog --check 18 current and audit-skills self-audit 0 findings."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Plan commands and order match repository contracts: pnpm dev sdlc record --ticket 72 --stage release --readiness-report docs/reports/challenge-artifact-release-ticket-72-round-2.report.json --approve-release --approved-by Chris --follow-up-due 2027-01-04T17:00:00Z uses valid flags (src/core/sdlc-command.ts:339-499,1710-1775), and round 2 is the next and highest readiness round once this passing report is committed as an evidence-only docs/reports commit. Push and PR commands are git push -u origin feat/72-audit-ui and gh pr create with Ticket: #72 and no closing keywords; gh pr checks --watch, gh pr view --json headRefOid -q .headRefOid, and gh pr merge --squash --delete-branch --match-head-commit <pr-head-sha> are valid in gh 2.103.2. CI runs the Sdlc gate only on pull_request and issue-only record updates do not retrigger CI, matching the rerun or evidence-only commit remediation. Main checkout /Users/chris/Code/Personal/skills is on main at 790994a with no tracked changes; its 139 untracked docs/reports files have zero overlap with the 168 branch-added paths or this round-2 report path. Main node_modules currently lacks @vue and minimatch, and the plan now runs pnpm install --frozen-lockfile after ff-only main sync, resolving prior finding F1; it also runs NODE_OPTIONS=--max-old-space-size=8192 pnpm check with a clean-unused-worktrees alternative, resolving prior finding F2. Deploy and destroy commands include --stage prod --yes; completion record and worktree --remove feat/72-audit-ui --merged-head <heads.cleanup> match the contract. Follow-up due timestamp is a valid future ISO timestamp at current 2027-01-02T00:55Z and the plan includes a refresh instruction if approval slips. No stale paths or command errors found."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Contract requires immediate post-deploy check plus one business-day health check, including rollback readback when rollback is used. Plan matches: immediate post-deploy seven-page and workflow-strip readback, one-business-day health check due 2027-01-04T17:00:00Z (Monday next business day after Friday 2027-01-01 and later than current 2027-01-02T00:55Z), refresh instruction to one business day after approval if approval slips, and rollback readback when rollback is used. Ticket follow-up items remain recorded: a separate stack-practices router skill, duplicate and near-duplicate component detection after calibration, and baseline audit-ui scans on PokeDojo and Basement after release. The fixed due timestamp is recorded as an assumption to refresh at execution if delayed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Release approval is a separate human gate after this passing readiness check; this report authorizes no push, PR, merge, deploy, destroy, label change, or tracker edit.",
+      "impact": "high",
+      "validation": "skills/sdlc/release-change/SKILL.md requires explicit human release approval after readiness pass; pnpm dev sdlc status --ticket 72 --json shows approvals.release null and release-readiness failing only on missing release approval."
+    },
+    {
+      "text": "The release plan was checked against current ticket #72 state at worktree HEAD 4cce6336974f133ac5b03e9e8c59bb4e472a7f49 and clean main checkout /Users/chris/Code/Personal/skills at origin/main 790994adeac7064c42e43aeb270d69d84b245666 with untracked docs/reports files non-overlapping with branch-added paths.",
+      "impact": "low",
+      "validation": "Re-read gh issue view 72 and pnpm dev sdlc status --ticket 72 --json; compared branch-added paths with main untracked paths and verified round-2 path absent there."
+    },
+    {
+      "text": "The fixed follow-up due timestamp 2027-01-04T17:00:00Z is valid only while approval occurs before it; if approval slips, refresh --follow-up-due to one business day after approval as the plan states.",
+      "impact": "medium",
+      "validation": "src/core/sdlc-command.ts rejects a follow-up due not later than approval time; current UTC time 2027-01-02T00:55Z is earlier than the due timestamp; refresh at execution if delayed."
+    },
+    {
+      "text": "Push, PR CI gate, squash merge, main sync, deploy, live readback, rollback drill, and business-day follow-up were not executed in this read-only check; their commands and preconditions were verified statically against CLI code, workflow, site source, built site output, and checkout state.",
+      "impact": "medium",
+      "validation": "Execute only after explicit human release approval and record actual results in the release-change report and follow-up."
+    },
+    {
+      "text": "No documented calibration exists for this challenge-artifact skill version, model, and harness, so uncertainty stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context read-only release readiness check at worktree HEAD 4cce6336974f133ac5b03e9e8c59bb4e472a7f49 on feat/72-audit-ui against origin/main 790994adeac7064c42e43aeb270d69d84b245666. Read docs/agents/release.md, ticket #72 current body including ## Release plan and ## Release readiness round 1 plus all readable records, active glob plan, active review-3 spec, ADRs 0027 and 0028, review round 13 pass/recommendation proceed/confidence 92/missing audits 0 with low advisory R13-1, validation pass/recommendation proceed/confidence 93/missing audits 0 with 6 of 6 criteria and completed manual QA, previous readiness round 1 report, release-change and challenge-artifact skills, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, alchemy.run.ts, site deploy config, site source and built site/dist HTML/CSS asset references, generated catalog 17 to 18 skills, branch diff and clean status, main checkout state and untracked report paths, gh label list and auth, CLI record/worktree/PR gate source, and CI workflow. Prior round 1 findings are resolved: F1 adds pnpm install --frozen-lockfile after main ff-only sync and in rollback, and F2 adds NODE_OPTIONS=--max-old-space-size=8192 pnpm check with a clean-worktrees alternative. Page deltas match source and built output, paths are current, commands and flags are valid, rollback path covers revert PR no-ticket skip, install, check, redeploy, readback, and destroy guard, and follow-up window matches immediate plus one business day with a valid future due timestamp. Missing audits: 0. Risks open: outward push, PR CI gate, merge, deploy, and live readback remain unexecuted in this read-only check; rollback was not drilled; review R13-1 and validation V-1 note Test 29 3000 ms wall-clock sensitivity under heavy host load; the fixed follow-up due timestamp must be refreshed if approval delays beyond it; real-repository calibration on PokeDojo and Basement remains a ticket follow-up and unrun. What would raise confidence: execute the approved release and record PR CI, merged-main check, deploy result, seven-page and workflow-strip readback, and cleanup result; keep timing-sensitive checks on a quiet host; refresh the due timestamp if delayed; run post-release calibration scans. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 90,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0
+  }
+}

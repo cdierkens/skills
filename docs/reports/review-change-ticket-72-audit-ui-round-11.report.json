@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:8faf4e460665306fbf631fe2a1af84d0eb669661",
+  "subject": "feat/72-audit-ui",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 8faf4e460665306fbf631fe2a1af84d0eb669661 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Implementation code head cf131e035009d75b46b84ccce5657743d10540eb changed parser source, tests, docs, and bundle for review round 10 findings; a1c9f2e activated review-1 spec and superseded prior parser spec; 8faf4e4 recorded implementation report. Focus delta 1c57b1c..HEAD is 16 files, 2280 insertions, 117 deletions; diff origin/main..HEAD is 147 files and 22613 insertions over origin/main 790994adeac7064c42e43aeb270d69d84b245666. Ticket #72 stage record reports implement gate pass and implemented head cf131e0; record moved to stage review before review. git status --porcelain --untracked-files=all was empty before review, after targeted tests, after full checks, after fixture dry runs, after isolated bundle checks, and before this report file was written. git merge-tree --write-tree HEAD origin/main exited 0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "All lens, judge, and coordinator probes ran in temporary directories under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode or mktemp and removed them. No code, tests, docs, skills, generated bundle, or unrelated tracker state were changed apart from this report file and required ticket record updates. The worktree stayed clean throughout review."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-parser-scanner.md checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-round-5.report.json is pass/proceed, confidence 88, findings 0, audits missing 0, 12 checks with 0 failed and 0 not-run. Active spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-1-round-5.report.json is pass/proceed, confidence 88, findings 0, audits missing 0, 10 checks with 0 failed and 0 not-run. Recorded artifact status-stripped sha256 values match current files: plan b0e5d118ba69e9cc96208d20352653e2f9725bd916eea5ad3380b4c203031867 and spec f103ce30ffe1356f4557a4cff1096c12cc634d5cf73a0b8a51959877f6309855. Implementation report docs/reports/implement-ticket-72-audit-ui-parser-scanner-review-1.report.json is pass/proceed confidence 92 and was treated as claims only. All meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran against HEAD 8faf4e4 with the ticket, active parser plan and review-1 spec, checker reports, ADR 0027, ADR 0026, implementation report, prior review rounds 1 to 10, full diff, focus delta 1c57b1c..HEAD, changed source, tests, docs, and bundle: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, security-data-safety, and risk-specific parser-dependency-bundle-performance. Thirteen candidates were reported (4 + 3 + 4 + 1 + 1). Every lens also listed checked areas with no defect and residual missing audits."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh judge read review-change SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active parser plan and review-1 spec, checker reports, ADR 0027, ADR 0026, prior review rounds 1 to 10, implementation report, full diff and focus delta, changed source, tests, docs, bundle, and all five lens reports; ran read-only bundle, CLI, old be38b4d comparison, glob timing, large-type, and Test 24 probes; merged 13 candidates into 5 accepted findings, rejected 1 with a reason, and returned fail/revise at confidence 95 with humanReview required false and audits missing 0. Judge found 1 high/block (R11-1), 2 medium/fix (R11-2, R11-5), and 2 low/fix (R11-3, R11-4)."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected R-J1 (FileAnalysis.props.assumptionTexts Set exposed on parseAuditSource result) at src/skill-scripts/sdlc/audit-ui/audit-ui.ts:195,1987,2221-2223 with reason: active review-1 spec lines 41 and 138 explicitly require adding props.assumptionTexts to FileAnalysis and keeping parseAuditSource returning FileAnalysis, no CLI audit or report serialization includes it, and direct JSON.stringify of the test/export surface showing an empty object is spec-mandated shape rather than an implementation deviation. Evidence: grep assumptionTexts matches only internal shape and dedupe; CLI report JSON contains no assumptionTexts key. Merge map: architecture F-A, parser F1, security SEC11-1, and behavior 2 to R11-1; architecture F-B and tests 3 to R11-2; tests 1, tests 2, and behavior 4 to R11-3; tests 4 and behavior 3 to R11-4; behavior 1 to R11-5."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "R11-1 violates plan line 178 linear glob scaling and the documented bounded linear-time matching claim. R11-2 silently drops parenthesized prop type metrics versus old be38b4d 1/1/1 output. R11-5 misclassifies a valid large flat *Props type alias as unparseable and drops metrics. R10-1, R10-3 through R10-7, R10-10 through R10-14 normal behavior matches plan and spec."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "R11-1 leaves per-token full suffix state expansion in matchUiGlobTokens for non-adjacent dense tokens while docs claim bounded linear-time matching. R11-2 typeMembersFromTypeNode does not unwrap parenthesized type nodes. R11-5 spread push in the iterative collector overflows argument limits on large flat type literals. R10-1 innerLoc truncation, iterative walkers, Set dedupe, template ownership, and assumption scoping fit existing patterns."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "R11-3: active spec R10-9 assertions remain missing or weaker in Tests 1, 3 Deep, 8, 9, 12, 13, and 19. R11-4: active spec Test 24 pins a config that contradicts raw_controls semantics and the implementation test uses a different primitives path. R11-2 and R11-5 lack regression tests for parenthesized wrappers and large flat type aliases. Restored timing bounds 1200/2000/1200/1200 ms are exact and pass, targeted suite passes 76 of 76."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "R11-1 allows valid untrusted config patterns with dense non-adjacent globstars, zero-width optional groups, or repeated star tokens to stall scans for seconds (judge {a,}** 3600 tokens 8845ms for 400 calls; behavior star pattern 63281ms; coordinator CLI alternating n=250 4588ms and n=400 9058ms). Secret redaction, containment, blocked-write side effects, symlink handling, style cssVars bounds, assumption dedupe bounds, and deep AST error mapping passed probes."
+    },
+    {
+      "id": "parser-dependency-bundle-performance",
+      "status": "fail",
+      "evidence": "R11-1 is a remaining parser/bundle runtime bound defect in the glob matcher. Dependency and packaging checks pass: devDependencies @vue/compiler-sfc and @vue/compiler-dom ^3.5.49 plus existing typescript ^6.0.3, pnpm list resolves 3.5.49/3.5.49/6.0.3, no runtime dependencies, lockfile integrity entries present, workspace has five Vue minimumReleaseAgeExclude entries. Bundle 4646039 bytes has generated banner, no bare parser imports, and isolated copied skill without node_modules imports exports and runs parseAuditSource and CLI."
+    },
+    {
+      "id": "parse-error-partial-semantics",
+      "status": "fail",
+      "evidence": "R11-5: valid TSX with 125000 or 130000 flat ButtonProps members parses with zero TypeScript diagnostics but current bundle throws AuditUiParserError via spread push, producing false partial outcome with ui/evidence-gap Unparseable source and zero prop metrics. R10-1 style truncation preserved style vars line 2; Bad.tsx, Deep.ts 20000 parentheses, malformed Vue, duplicate template, unsupported blocks, combined templates, and combined evidence string matched spec in probes and tests."
+    },
+    {
+      "id": "metric-parity",
+      "status": "fail",
+      "evidence": "Normal TS/TSX/JS/JSX and Vue fixtures matched old 1c57b1c and earlier baseline behavior for imports, controls, styles, guardrails, assumptions scoping, and computed keys. Deviations: R11-2 parenthesized prop wrappers return 0/0/0 versus old be38b4d 1/1/1; R11-5 large flat type alias returns zero props with false parse gap; R11-4 Test 24 pinned config yields raw_controls 0."
+    },
+    {
+      "id": "scaling-bounds",
+      "status": "fail",
+      "evidence": "R10-1 style cssVars now 0 to 5ms on 70KB to 1.17MB inputs; R10-3 deep valid TSX/Vue depth 2000 zero errors; R10-4 assumptions 4000/8000/16000/32000 parsed in 21.5/36.9/60.6/84.4ms; restored large-input bounds pass; dense consecutive globstarSlash and deep path spec cases pass in 4ms and 0ms. R11-1 alternating non-adjacent dense patterns remain superlinear: in-process depth 300 9ms per match, 400 calls 1616.7ms, {a,}** 3600 tokens 8845.2ms for 400 calls, *a repeated 2000 tokens 452.6ms, alternating CLI n=250 4588ms and n=400 9058ms versus 277ms control."
+    },
+    {
+      "id": "timing-bound-relaxations",
+      "status": "pass",
+      "evidence": "R10-7 restored the existing large-input timing bounds to exact 1200/2000/1200/1200 ms at audit-ui.test.ts lines 1584, 1603, 1619, and 1642. Filtered test scans large inputs within bounded time passed in 3.03s; filtered parser scaling bounds test passed in 1.13s; full targeted suite passed 76 of 76 in 8.36s."
+    },
+    {
+      "id": "round-10-findings",
+      "status": "fail",
+      "evidence": "Resolved original triggers: R10-1 style cssVars timings 0 to 3ms and style vars line preserved; R10-3 deep TSX/Vue parse 0 errors real metrics and Deep.ts typed partial; R10-4 Set dedupe linear and first-seen order; R10-5 unsupported firstLine line 3 and line 5 and combined min lines; R10-6 duplicate, pug-first, accepted-then-pug, and src-first template ownership metrics and errors; R10-7 restored bounds; R10-9 docs and many test assertions added but incomplete per R11-3; R10-10 primitive assumption scoping and all-file skipped-src assumptions; R10-11 computed style keys ignored in TSX and Vue; R10-12 exact docs text; R10-13 blocked-write cases A-D; R10-14 workspace touchpoints. R10-2 pinned dense case fixed but residual superlinear patterns remain R11-1; R10-8 unparenthesized intersections work but parenthesized wrappers R11-2 and large flat alias spread overflow R11-5 remain."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "Coordinator ran pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot at HEAD 8faf4e4: 76 of 76 tests passed in 8.36s. Filtered scans large inputs within bounded time passed in 3.03s and filtered parser scaling test passed in 1.13s. R9-6 mixed color TSX and Vue regression tests pass."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Coordinator ran VITEST_MAX_WORKERS=2 pnpm check at HEAD 8faf4e4: exit 0, eslint, tsc --noEmit, site typecheck, docs build, 40 test files and 519 tests, eslint rule test, build of 9 skill script bundles, validate of 18 skills, catalog check 18 current, and generated freshness all passed. Build emitted only expected tsdown warnings for optional @vue/compiler-sfc preprocessor engines not invoked by parse-only paths. Tree stayed clean."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui returned ok true with 16 checks, 0 failed checks, 0 not-run checks, and 0 findings."
+    },
+    {
+      "id": "fixture-dry-runs",
+      "status": "pass",
+      "evidence": "Coordinator ran all ten fixture cases across eight eval scenarios in temporary copies: healthy-tsx --write pass with artifacts and unchanged source, drift-tsx --write pass with findings and unchanged source, vue-sfc pass with findings, default-config-partial missing partial config not_run, invalid partial config fail, paths-imports-partial paths-only partial primitives pass primitive-imports not_run, imports-only partial primitive-imports pass primitives not_run, explicit-config-blocked exit1 blocked config-content-invalid with decoded blocked report, evidence-gap SETUP symlink partial symlinks1 with no outside secret leak, unsafe-output-blocked SETUP symlink exit1 blocked output-containment-failed with completed metrics, empty outside directory, no artifacts written outside, docs symlink untouched. Temp copies removed."
+    },
+    {
+      "id": "isolated-bundle",
+      "status": "pass",
+      "evidence": "Coordinator copied skills/sdlc/audit-ui to a temp directory with no node_modules; bundle 4646039 bytes has generated banner and no bare typescript or @vue parser import specifiers. Dynamic import exported AuditUiParserError, auditUi, compileUiGlob, matchUiGlobTokens, parseAuditSource and other public exports; parseAuditSource returned TSX parseErrors0/raw1/arbitrary1/colors1, Vue pug parseErrors0/unsupported1/firstLine1, malformed TSX parseErrors1; copied bundle CLI exited 0 and decoded a schema version 1 report. Targeted Test 16 bundle import and CLI passed inside the 76-test suite."
+    },
+    {
+      "id": "merge-integration",
+      "status": "pass",
+      "evidence": "git merge-tree --write-tree HEAD origin/main exited 0; origin/main 790994a is an ancestor of HEAD."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Five lenses, judge, and coordinator ran read-only probes in temp dirs and removed them. Coordinator confirmed R10-1 timings 0 to 3ms, R10-3 deep TSX/Vue parse 0 and Deep.ts typed error, R10-5 unsupported firstLine 3/5, R10-6 duplicate and pug-first metrics 1/1/1, R10-8 TSX/Vue props 3 and Vue assumptions 0, R10-11 computed colors 0 and mixed colors 1, Test 1 .ts button parseErrors count4 firstLine1 zero metrics, old 1c57b1c vs HEAD large flat alias 125000/130000 succeeds old and throws HEAD, parenthesized wrapper old be38b4d 1/1/1 vs current 0/0/0, glob alternating CLI n=250 4588ms and n=400 9058ms vs 277ms control, dense {a,} and star timings from lenses and judge, old vs new parse parity on 20 fixtures."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "Round 11 is the second review of the parser-backed implementation after the 2027-01-01 parser pivot plan and spec, so the three-round fix cap is not reached. Prior scanner fix-cap exception remains in earlier records. R11-1 through R11-5 stay inside approved parser plan behavior and active spec contracts and route to write-spec, implement-ticket, and fresh review round 12. No critical finding, no low-confidence finding, no required missing audit, and no open question, so humanReview.required is false."
+    },
+    {
+      "id": "routing",
+      "status": "pass",
+      "evidence": "All accepted findings are defects against approved parser plan and active spec behavior or documented docs wording and route to the write-spec fix loop, then implement-ticket and fresh review round 12. R11-1 is high/block within approved plan behavior for internal glob matcher semantics unchanged and docs wording; R11-2 and R11-5 are medium/fix; R11-3 and R11-4 are low/fix. No scope or product change requiring write-plan and human is needed. Report outcome is fail/revise and record evidence must not be recorded as a passing review gate."
+    },
+    {
+      "id": "unrun-checks",
+      "status": "not_run",
+      "evidence": "Real-repository calibration on PokeDojo and Basement remains an explicit plan non-goal and unrun; exhaustive fuzz and stress coverage over arbitrary glob patterns, parser inputs, and compiler-dom template shapes remains unrun; actual OS permission-denial paths, Windows/case-insensitive behavior, and a test for a src-bearing first template followed by accepted template remain unrun. Judge did not rerun targeted vitest, full pnpm check, build, self-audit, fixture dry runs, or merge-tree; coordinator ran them as recorded. Fixes for R11-1 through R11-5 and post-fix verification remain for later stages."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R11-1",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.97, impact high). Trigger: a valid config glob with dense non-adjacent tokens such as alternating `**/a/` repeated tokens, `{a,}**` repeated tokens or optional empty groups after `**`, or repeated `*a` tokens, applied to paths with matching repeated segments or long lengths. Consequence: compileUiGlob collapses only adjacent globstarSlash tokens, and matchUiGlobTokens still expands path state per token for alternating globstarSlash, optional group, and star/doubleStar tokens, so valid untrusted config content stalls scans for seconds to minutes while config.md line 78 and checklist.md line 44 claim bounded linear-time matching. Fix direction: make matching genuinely bounded for dense and deep valid patterns by collapsing equivalent idempotent chains including optional empty groups and avoiding per-token full path state expansion, add dense/deep regression tests for alternating `**/a/`, `{a,}**`, `**/a`, and repeated `*a` patterns, and align docs wording with the actual bound.",
+      "evidence": "Coordinator bundle CLI probes on 400 tiny TS files in matching deep trees: pattern `\"**/a/\".repeat(250) + \"*.ts\"` (1254 bytes) and 505-byte relative paths took 4588ms; n=400 (2004-byte pattern, 805-byte paths) took 9058ms; n=100 took 1598ms; control `x/*.ts` took 277ms. Judge probes: `**/a/`.repeat(300)+`*.ts` on matching path 9.0ms per call and 1616.7ms for 400 calls, scaling 50/150/300 tokens 0.5/3.3/9.0ms; `{a,}**`.repeat(3600) (21600 bytes, accepted by parseUiAuditConfig) 23.8ms per call over 129-char path and 8845.2ms for 400 calls; `*a`.repeat(500/1000/2000)+`b` over `\"a\".repeat(2n)` 20.9/97.7/452.6ms; collapsed control `**/`.repeat(13334)+`*.ts` 0.1ms. Security lens confirmed `**` + `{a,}` x2500 (10002 bytes) 4133ms in-process and 4446ms CLI scan status 0 partial 400 files, x10000 16172ms, and `**` + `{,}` x13334 25257ms. Behavior lens confirmed the docs claims: config.md:78 and checklist.md:44 state bounded linear-time matching with no path length cap.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2025-2145; skills/sdlc/audit-ui/references/config.md:78; skills/sdlc/audit-ui/references/checklist.md:44"
+    },
+    {
+      "id": "R11-2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Trigger: valid prop type declarations wrapped in parentheses, such as TSX `type ButtonProps = (Base & { disabled?: boolean; headerProps?: string; className?: string })` or Vue local `type Props = Base & ({ disabled?: boolean }); defineProps<Props>()`. Consequence: typeMembersFromTypeNode handles only TypeLiteralNode and IntersectionTypeNode and ignores ParenthesizedTypeNode, so valid components report zero boolean, override, and class escape-hatch props and omit override and class escape-hatch findings with no parse error and no assumption, regressing old baseline be38b4d 1/1/1 output. Fix direction: unwrap ParenthesizedTypeNode iteratively in typeMembersFromTypeNode for both TSX *Props aliases and Vue same-block local types, and add TSX and Vue parenthesized intersection regression tests.",
+      "evidence": "Current bundle parseAuditSource: plain TSX Base & {...} returns 3 props; parenthesized (Base & {...}) returns 0 props with parseErrors count 0. Vue plain returns 3 props; Vue parenthesized returns 0 props and no Unresolved Vue prop type assumption. Old be38b4d bundle CLI on parenthesized TSX fixture returned ui.primitive_boolean_props 1, ui.primitive_override_props 1, ui.primitive_class_escape_hatches 1; current bundle returned 0/0/0. Old vs current on parenthesized Vue likewise 1/1/1 old vs 0/0/0 current. Coordinator also observed Readonly<{...}> and Partial<{...}> literal wrappers old 1/1/1 vs new 0/0/0.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2729-2754"
+    },
+    {
+      "id": "R11-3",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.98, impact low). Trigger: compare audit-ui.test.ts with active review-1 spec Tests 1, 3 Deep, 8, 9, 12, 13, and 19. Consequence: active spec R10-9 assertions remain missing or weaker: Test 1 never uses the pinned .ts button fixture and never asserts parseErrors count 4, firstLine 1, or style colors and inline for extensions; Test 8 does not assert imports, assertions, try blocks, and props for each Vue script lang; Test 9 second scan checks only gap count and locations, not exact evidence and summary; Test 12 checks only the combined evidence string, not per-path finding templates, locations, and counts; Test 13 omits style.inline 1 for mixed TSX color fixture; Test 3 Deep omits ui.raw_controls 0; Test 19 checks workspace entries with bare toContain rather than under minimumReleaseAgeExclude. Fix direction: add the exact pinned assertions and .ts button fixture from spec Tests 1, 3, 8, 9, 12, 13, and 19 while keeping behavior green.",
+      "evidence": "Read audit-ui.test.ts lines 3072-3090, 3633-3669, 3723-3760, 3357-3412, 3774-3796, 3798-3811, 3016-3023 against active spec lines 145-169. Behavior probes confirmed current implementation already returns the missing expectations: .ts button source returns parseErrors count 4, firstLine 1, rawControls 0, style arbitrary/colors/inline 0/0/0; all four Vue script langs return parseErrors 0, imports 1, boolean prop 1, type assertion 1, try block 1. Targeted suite still passes 76 of 76, showing coverage gaps rather than active failures.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:3072-3091,3633-3669,3723-3760,3357-3412,3774-3796,3798-3811,3016-3023"
+    },
+    {
+      "id": "R11-4",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.98, impact low). Trigger: compare active spec Test 24 with audit-ui.test.ts and raw_controls semantics. Consequence: active spec Test 24 pins primitives.paths src/components/**/*.vue with fixtures under src/components and expects ui.raw_controls 1, but raw_controls skips only files not matching configured primitive paths so the pinned config yields 0; the implementation test silently uses src/primitives/**/*.vue to produce 1, leaving the approved spec inconsistent and the pinned config untested. Fix direction: correct active spec Test 24 fixture and config expectation to match documented raw_controls semantics or adjust expected primitive metrics, then make the test match the corrected spec exactly without changing public raw_controls semantics.",
+      "evidence": "Bundle CLI probe with pinned spec config sources src/**/*.vue and primitives.paths src/components/**/*.vue on Duplicate.vue returned ui.raw_controls 0, ui.raw_color_literals 1, ui.arbitrary_value_classes 1, ui.primitive_files 1, and parse gap path=src/components/Duplicate.vue; kind=parse; count=1; line=2. Current audit-ui.test.ts lines 4251-4263 uses primitives.paths src/primitives/**/*.vue and expects raw_controls 1. Implementation report assumption at docs/reports/implement-ticket-72-audit-ui-parser-scanner-review-1.report.json:48-51 discloses the fixture config mismatch.",
+      "location": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md:168; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:4244-4315"
+    },
+    {
+      "id": "R11-5",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). Trigger: a valid TSX file with a very large flat *Props type alias containing about 125000 or 130000 `pN?: boolean;` members, which TypeScript 6.0.3 parses with zero diagnostics. Consequence: R10-8 introduced members.push(...typeLiteralMembers(...)) in the iterative intersection collector; V8 spread argument limits throw RangeError Maximum call stack size exceeded, parseAuditSource maps it to AuditUiParserError, and auditUi reports the valid file as partial with false ui/evidence-gap Unparseable source and zero prop metrics. Fix direction: append members with a loop or concat without argument spread, and add a large flat *Props alias regression test.",
+      "evidence": "Bundle parseAuditSource: n=120000 members succeeds in 280ms with 120000 props; n=125000 fails AuditUiParserError parser failed. Coordinator old 1c57b1c vs HEAD probe: 125000 and 130000 members succeeded old in 224/236ms with full props, current throws AuditUiParserError in 138/133ms. Judge CLI probe on 125000-member src/components/Big.tsx: outcome partial, recommendation revise, ui.primitive_boolean_props 0, evidence gap path=src/components/Big.tsx; kind=parse; count=1; line=1. Baseline 1c57b1c assigned typeLiteralMembers directly without spread, so this is a regression from the R10-8 fix.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2729-2743"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The bundle build emits tsdown warnings for optional @vue/compiler-sfc template preprocessor engines that are not installed. Parse-only execution never invokes them, and the isolated copied skill runs without node_modules.",
+      "impact": "low",
+      "validation": "Keep preprocessors out of scope; rerun isolated bundle check on future parser updates."
+    },
+    {
+      "text": "The active spec mandates FileAnalysis.props.assumptionTexts as an internal dedupe Set and keeps parseAuditSource returning FileAnalysis. Direct serialization of parseAuditSource results in tests exposes an empty object field, but CLI, audit, and report output never serialize it.",
+      "impact": "low",
+      "validation": "Reject R-J1 as spec-mandated shape; tighten spec wording only if the helper export is later treated as a stable serialized contract."
+    },
+    {
+      "text": "Round 11 is the second review of the parser-backed implementation under the 2027-01-01 parser pivot, so the three-round fix cap is not reached and the prior scanner fix-cap exception remains in earlier records.",
+      "impact": "medium",
+      "validation": "Route R11-1 through R11-5 to write-spec and a fresh review round 12; count this as fix round two."
+    },
+    {
+      "text": "Real-repository calibration on PokeDojo and Basement, exhaustive glob/parser/template fuzzing, actual OS permission-denial paths, Windows/case-insensitive behavior, and a src-first template test remain unrun.",
+      "impact": "medium",
+      "validation": "Run baseline scans after release and fuzz glob matching and parser boundaries in validation or later follow-up."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty stays uncalibrated.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 11 review of full 40-character HEAD 8faf4e460665306fbf631fe2a1af84d0eb669661 on feat/72-audit-ui with clean tree, code head cf131e035009d75b46b84ccce5657743d10540eb, pre-parser baseline be38b4d, round 10 baseline 1c57b1c, origin/main 790994a, diff 147 files and 22613 insertions from origin/main, focus delta 16 files and 2280 insertions/117 deletions, and clean merge-tree. Read review-change SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active parser plan and review-1 spec, plan checker round 5, spec review-1 checker round 5, ADR 0027, ADR 0026, implementation report, prior review rounds 1 to 10, full diff, changed source, tests, docs, package files, and bundle. Five fresh lenses ran and reported 13 candidates; fresh judge independently reproduced high-impact R11-1, medium R11-2 and R11-5, and low R11-3 and R11-4 with read-only probes and old be38b4d and 1c57b1c comparisons, merged duplicates, rejected R-J1 with a reason, and returned fail/revise at confidence 95 with humanReview required false and audits missing 0. Coordinator ran targeted audit-ui tests 76 of 76 pass in 8.36s, filtered large-input timing test pass 3.03s, filtered parser scaling test pass 1.13s, VITEST_MAX_WORKERS=2 pnpm check exit 0 with 40 test files and 519 tests plus lint typecheck site typecheck docs build eslint rule build of 9 bundles validate 18 skills catalog current generated freshness, audit-skills self-audit ok true 16 checks 0 findings, ten fixture cases across eight scenarios in temporary copies with expected outcomes and decoded reports, isolated copied bundle without node_modules for parseAuditSource and CLI, merge-tree exit 0, and clean tree. Coordinator independently confirmed R10-1, R10-3, R10-4, R10-5, R10-6, R10-8 unparenthesized, R10-10, R10-11, restored bounds, R11-1 alternating glob timings, R11-2 parenthesized prop parity loss, and R11-5 large flat alias spread regression. Missing audits: 0. Residual risks: real-repository calibration and exhaustive glob/parser/template fuzzing remain unrun; parser package version drift; 4.65 MB bundle with optional preprocessor warnings; fixes and fresh round 12 remain unverified; src-first template ordering and combined skipped-src plus unresolved assumption ordering lack tests. What would raise confidence: make glob matching bounded for dense non-adjacent tokens, unwrap parenthesized prop type nodes, remove spread argument push in type property collection, complete pinned test assertions and correct spec Test 24, rerun full checks and fixture dry runs, and run fresh review round 12. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 11,
+    "review.lenses": 5,
+    "review.findings_reported": 13,
+    "review.findings_merged": 7,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 1,
+    "review.confidence": 95,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

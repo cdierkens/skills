@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:8316123",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md is active and approved with plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json pass/proceed, confidence 88, findings 0, missing audits 0. Ticket #72 is a legacy open ticket at branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui matching the checkout. Review round 6 report accepted R6-1 through R6-11 inside the active plan and review-1 spec. Human approval for review-2 activation and implementation is recorded in ticket #72 on 2027-01-01, and the human authorized one additional fresh spec challenge round 4 after the round 3 challenge cap; the authorization is recorded in ticket #72 and in the spec Source continuation authorization."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0; active plan status is active."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review round 6 report, ticket #72 via gh as untrusted data including the 2027-01-01 review-fix approval and fourth spec check authorization, active simplification plan, review-1 spec, superseded scanner and original specs, prior challenge reports rounds 1 to 4, implementation report, audit-ui.ts (4182 lines), audit-ui.test.ts (3238 lines), skill docs, evals/audit-ui/scenarios.json, and package.json at HEAD 148fc54. Baseline targeted tests passed 58 of 58. No code or test file was edited in this spec stage."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Review-2 spec pins R6-1 bounded consumed spans for countPrimitiveImports, parseTsProps, and parseVueProps including constructEnd initialization and every definePropsConsumedUntil exit; R6-2 per-kind opener depth stacks in enclosingKindsAt; R6-3 length-preserving asciiLower and single-pass script, comment, and template scanners with missing opening-tag > stop branch; R6-4 per-line generic arrow cache; R6-5 shared consumeRegexLiteral helper, regexEndMarker, recovery token tracking including closing </...> tags, and scanBraceExpression parity; R6-6 member/contextual identifiers, non-counting as operands, regex marker, and postfix ! expression ending; R6-7 else and do regex keywords; and R6-11 parenPairs removal with active plan line 62 wording replacement recorded. Round 4 spec challenge passed spec-touchpoints at confidence 88 with findings 0."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Review-2 spec defines 9 numbered test cases with exact assertions covering malformed scan result assertions, balanced nested and mismatched delimiter timing fixtures, recovery regex and closing-tag parity, assertion contexts expected 14 with current baseline 5, else/do regex, sequential snapshot preservation, explicit config nine-row auditUiCheckIds order and zero scan metrics, dead parenPairs source and bundle assertions with build-before-tests ordering, and spec metadata statuses. Round 4 challenge verified Test 9 now expects the superseded scanner spec frontmatter to contain Supersedes: docs/specs/2026-12-31-audit-ui.md and no lowercase supersedes key, matching scanner spec line 5 and existing test lines 3143 to 3147, with the superseded scanner spec unchanged. Round 4 passed spec-tests with no findings."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands list repo commands pnpm dev build before targeted tests, pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, filtered review tests, pnpm dev validate, catalog write and check, pnpm check, audit-skills self-audit, git merge-tree, and eight temporary-copy fixture dry runs. Round 4 challenge passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "The spec mechanically applies accepted round 6 fixes inside approved bounded scanner behavior and unchanged public contracts. It records the R6-11 plan line 62 wording replacement explicitly at spec lines 30 to 32, 40, 85, and 88 without adding a product, scope, dependency, or hard-to-reverse decision. The continuation authorization is recorded in ticket #72 and in the spec Source section. Round 4 challenge passed all 10 checks with outcome pass, recommendation proceed, confidence 88, findings 0, missing audits 0."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record and remains open; readable gate records and labels are updated without fabricating a hidden state block.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 after implementation records are appended."
+    },
+    {
+      "text": "The human authorization for one additional fresh spec challenge round 4 is recorded in ticket #72 and in the review-2 spec Source continuation authorization; review-2 activated and review-1 marked superseded after the round 4 pass.",
+      "impact": "medium",
+      "validation": "Confirm the readable authorization and spec gate records on ticket #72 before release if an audit trail is required."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context spec challenge rounds 1 through 4 on docs/specs/2026-12-31-audit-ui-scanner-review-2.md at HEAD 148fc54. Rounds 1 and 2 returned partial/revise at confidence 76 and resolved findings F1 through F6 and F1 through F4; round 3 returned fail/escalate at confidence 76 with challenge-round-cap and one mechanical Test 9 expected-value finding; the human authorized one additional round 4 after correcting Test 9; round 4 returned pass/proceed at confidence 88, findings 0, missing audits 0. Implementation, tests-first failure run, full pnpm check, build, catalog checks, audit-skills self-audit, fixture dry runs, and review round 7 remain unverified until later stages. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 6,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 4
+  }
+}

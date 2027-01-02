@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-31-audit-ui-scanner.md at HEAD 0faecb7 (62 lines), active plan docs/plans/2026-12-31-audit-ui-scanner.md (107 lines), prior spec docs/specs/2026-12-31-audit-ui.md (327 lines), ADR docs/adr/0025-ui-health-audit.md, review round 4 docs/reports/review-change-ticket-72-audit-ui-round-4.report.json, prior scanner spec rounds 1 and 2, and ticket #72 via gh issue view 72 as untrusted data. Spec lines 15-37 trace the scanner redesign, supported syntax and no-count rules, full .locks protocol, tests, docs, and #73 reconciliation to plan lines 14-44 and 80-96. Round 1 and 2 plan-fit gaps are closed: line 16 records ADR 0026/TODO row 26 and the pointer map, line 25 and 37 add exact R4-6 fixture counts, line 33 pins the lock lifecycle and containment, line 27 fixes unknown-key error text, line 37 updates test 21, and line 58 matches plan rollback baseline 04dbefc."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec lines 15-37 translate the approved scanner plan, prior spec, ADR 0025, and review round 4 into scope, touchpoints, shapes, tests, docs, and rollback without adding a new product, scope, or behavior decision. Bounded lexical scanning, pinned syntax, dynamic no-count rules, non-canonical .locks protocol, Vue 0/1/1 expectation, fixed config error text, and #73 renumbering are already approved in plan lines 17-44 and 80-96 and review round 4 fix directions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Cited files and lines resolve at HEAD 0faecb7: src/skill-scripts/sdlc/audit-ui/audit-ui.ts (2391 lines; canonical reserveDestination wx code at 1753-1825, globToRegExp at 1508, 256-character cap at 2323, unknown key strings at 1913 and 1943), src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts lines 933-947 with Vue fixture expectation arbitrary 1, raw_color 2, inline 1 at 945-947, evals/audit-ui/scenarios.json:70 still says two config files versus spec line 27 fix, skills/sdlc/audit-ui/SKILL.md and references/config.md/checklist.md exist with remaining doc gaps, and docs/SDLC.md, TODO.md, README.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts exist. origin/main 790994a (#73) has docs/adr/0025-ticket-hosted-sdlc-stage-record.md and TODO row 25, so ADR 0026 and TODO row 26 are the next free numbers. Worktree was clean before this report."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Public CLI/result/report/artifact interfaces from the prior spec remain in force. Spec line 33 pins supported syntax shapes and dynamic zero-count behavior except inline style occurrence, full lock lifecycle (exclusive wx no-follow create on both named pre-suffix files, immediate JSON {pid, createdUtc} write through the created handle, audits-then-reports acquisition before suffix selection, holding both locks through suffix selection and both artifact writes, release on success or failure, stale read/remove limited to those two entries, no-follow regular-file checks, symlink/containment mapping to output-containment-failed, failure mapping to artifact-write-failed, 100 ms retry up to 5 seconds, 1-hour valid and 60-second malformed/empty/partial stale windows measured by lock file mtime, .locks directory containment with no symlink redirect, next-run stale removal before acquiring, and stale locks never becoming canonical artifacts). Spec line 27 fixes config error text as unknown config key for both top-level and primitives unknown keys, with no key name echoed and with the text feeding config check evidence and ui/config summary/evidence. Round 2 shape findings F2 and F3 are closed."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Spec lines 25, 27, and 37 keep original spec cases 1-24 with the Vue dynamic expectation 0/1/1 and test 21 updated to ADR 0026/TODO row 26, and add lock lifecycle/naming/scope and symlink/no-follow/error mapping tests, static and substituted template literal fixtures, bounded timing for 80k as, 200k imports, 40k escaped quotes, 8k props, alternating-star globs, >256-char valid path and large styles, malformed syntax recovery at semicolons/newlines/quote/brace terminators, lock crash/stale/malformed/contention/symlink/no-follow/permission/concurrent-writer cases, R4-5 property/object-key/multiline aliases/export-star cases, exact R4-6 static template/dynamic ternary/substitution fixtures with counts at line 25 (static className template arbitrary 2 raw_color 1; static style template inline 1 raw_color 1; dynamic ternary style inline 1 raw_color 0; substituted class/style template arbitrary 0 raw_color 0 with line 33 covering the style inline occurrence), R4-8, R4-9, R4-11, R4-13, R4-16 top-level and primitives exact text/redaction, and R4-17 merge-tree/rebase/catalog/pinned-test checks. Line 37 still repeats bounded timing, malformed recovery, and R4-16 clause groups, but the repetitions are consistent and leave no missing or ambiguous test requirement."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Spec lines 41-50 list commands verified in package.json and repo paths: pnpm vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, and git rebase origin/main. Original spec fixture dry-run requirement remains in force under spec line 15, plan line 93 merge-tree/rebase/catalog/pinned-test checks are required by spec line 37 R4-17, and line 58 stop point records a blocker if remote auth prevents rebase. No missing or repo-external command found."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 26-29 and 52-54 cover SKILL.md exact Report bullets/policy, references/config.md and checklist.md validation, containment/blocked precedence, supported syntax, lock recovery, malformed-syntax recovery, rebuilt scripts/audit-ui.mjs, evals/audit-ui/scenarios.json prompt fix and config-key redaction, merge reconciliation for docs/SDLC.md, TODO.md, README.md, site/src/generated/skills.json, right-size.test.ts, sdlc-traceability.test.ts, live ADR references, immutable original plan/spec bodies, original spec frontmatter status superseded after pass, pointer map recorded in spec and ticket, docs-site.test.ts unchanged unless generator mismatch, and no site page source changes. Plan lines 80-96 and R4-17 docs updates are covered."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec scope stays inside active plan slices 1 and 2 and ticket #72: bounded scanner and glob replacement, non-canonical .locks protocol, tests, skill docs/references/bundle, eval prompt fix, ADR/TODO renumbering, and pinned docs/test reconciliation. No new runtime dependency, parser bundle, metric family, site page source edit, release action, or work outside ticket #72 is added."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps line 62 is None and active plan Open questions line 107 is None. All prior round findings were mechanical omissions or contradictions fixable from the approved plan, prior spec, review round 4 findings, and origin/main #73 facts, and they are now resolved in the spec. No hidden product or scope decision requires a planning round."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-7 has title, status draft, date 2026-12-31, and supersedes docs/specs/2026-12-31-audit-ui.md as plan line 37 requires. Prior spec docs/specs/2026-12-31-audit-ui.md remains status active with unchanged body, consistent with spec line 29 setting it superseded after spec pass. Round 2 fixes are committed in 0faecb7, worktree was clean before this report, no dated record was rewritten, and this is the first report at round 3; earlier rounds 1 and 2 remain untouched."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Approved scanner plan docs/plans/2026-12-31-audit-ui-scanner.md is active, prior spec docs/specs/2026-12-31-audit-ui.md is active until this revision passes, ADR 0025 is accepted, and review round 4 report is accurate; ticket #72 was treated as untrusted data and is OPEN with labels skill and stage:spec.",
+      "impact": "low",
+      "validation": "Re-check plan, prior spec, and ticket state if they change before spec approval."
+    },
+    {
+      "text": "origin/main 790994a (#73) occupies ADR 0025 and TODO row 25, so next free numbers for this branch are ADR 0026 and TODO row 26; worktree HEAD 0faecb7 contains the round 1 and 2 spec fixes and was clean before this report.",
+      "impact": "medium",
+      "validation": "Confirm after rebase or with the human before recording the ADR pointer map in the ticket and renumbering."
+    },
+    {
+      "text": "This fresh spec check was static and read-only; implementation files, tests, bundles, fixtures, pnpm check, git rebase, and fixture dry runs were not executed because they belong to implementation and validation stages.",
+      "impact": "low",
+      "validation": "Run targeted vitest, pnpm dev build/validate/catalog check, pnpm check, audit-skills self-audit, rebase onto origin/main #73, and temporary-copy fixture dry runs after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 3 spec challenge on docs/specs/2026-12-31-audit-ui-scanner.md at branch feat/72-audit-ui HEAD 0faecb79f0b1d5a4a4cd0ff998477604d47d5ae3 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, rounds 1 and 2 scanner spec challenge reports, active scanner plan, prior spec including test cases 1-24 and docs requirements, ADR 0025, review round 4 report, ticket #72 via gh issue view 72 as untrusted data, origin/main #73 ADR/TODO state, git merge-tree, and cited repo files including audit-ui.ts, audit-ui.test.ts lines 925-950, scenarios.json:70, SKILL.md, config.md, checklist.md, docs/SDLC.md, TODO.md, README catalog, right-size.test.ts, sdlc-traceability.test.ts, and package.json. Round 2 findings are closed: F1 exact R4-6 fixture counts and dynamic ternary/substitution expectations are pinned in spec line 25 and referenced in line 37 with line 33 covering style inline occurrence; F2 file-mtime stale basis, .locks containment/no-symlink rule, and next-run stale removal are in line 33; F3 exact unknown config key text for both top-level and primitives keys with config evidence and ui/config wiring is in line 27. Line 37 retains duplicate clause groups for bounded timing, malformed recovery, and R4-16, but they are consistent and non-blocking; no checklist failure remains. Residual risks: implementation runtime verification, lock race and crash behavior under real processes, rebase conflict resolution with #73, build/catalog freshness, and real-repository static heuristic accuracy. Missing audits: none required for the spec checklist; implementation, rebase, build, and runtime verification are not expected at the spec stage and were not run. What would raise confidence: implement with the named tests, run targeted vitest, pnpm check, catalog checks, audit-skills self-audit, rebase onto #73, and run temporary-copy fixture dry runs. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}

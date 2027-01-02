@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:22055937cf1e14714e9d80eefe8c5300ac4835a8",
+  "subject": "feat/72-audit-ui",
+  "outcome": "fail",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 22055937cf1e14714e9d80eefe8c5300ac4835a8 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Implementation code head bde225436200dce1153750f4a1bea7d1b6413ea2 changed audit-ui.ts, audit-ui.test.ts, and the regenerated bundle; 67a6b0b activated review-2 spec and marked review-1 superseded; 2205593 recorded the implementation report. The focus delta e8f9797..bde2254 is 11 files and 1883 insertions. `git diff origin/main..HEAD` spans 96 files and 16617 insertions over origin/main 790994adeac7064c42e43aeb270d69d84b245666. The current checkout matches the ticket readable Worktree record: branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, status active. Ticket #72 is a legacy ticket without a hidden stage record (pnpm dev sdlc status reports hasRecord false and warning legacy-ticket), as in rounds 1 to 6. `git merge-tree --write-tree HEAD origin/main` exits 0."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before review, after coordinator tests, after full pnpm check, after fixture dry runs, and before this report was written. All lenses, judge, and coordinator probes ran in temporary directories under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode and removed them. No code, tests, docs, skills, or tracker state were changed; only this report file is added."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Active review-2 spec docs/specs/2026-12-31-audit-ui-scanner-review-2.md checker docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-scanner-review-2-round-4.report.json is pass/proceed, confidence 88, findings 0, missing audits 0. Implementation report docs/reports/implement-ticket-72-audit-ui-scanner-review-2.report.json is pass/proceed, confidence 92. Both checkers meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context against HEAD 2205593 with the ticket, active simplified plan, active review-2 spec, checker reports, prior rounds 1 to 6, implementation report, and diff: behavior and plan conformance (B7-1), architecture and maintainability (A7-1 through A7-4), tests and edge cases (none), and security and data safety (S7-1 and S7-2). The security lens covers untrusted input, secret redaction, containment, writes, and bounded runtime; no additional risk-specific lens was needed. Seven candidates were reported and no lens reported a missing audit."
+    },
+    {
+      "id": "round-6-findings",
+      "status": "fail",
+      "evidence": "R6-1 through R6-4 fixed their specified balanced-nested, mismatched-closer, unclosed Vue, and repeated generic-opener fixtures, and all 9 spec test cases are present with 62 of 62 targeted tests passing. However, round 6 fixes introduced or left defects: the R6-4 generic arrow line cache regresses valid regex or comment quotes before generic arrows (R7-1), R6-5 recovery parity still drops nested brace closes and template token state (R7-2, R7-3), and two quadratic untrusted-input paths remain unaddressed for repeated incomplete recovery brace attributes and repeated Vue local type references (R7-5, R7-6). R6-11 parenPairs removal is complete in source and bundle. The R5-2, R5-9, and R5-18 lock and suffix items remain dropped by the 2027-01-01 human decision and were not re-raised."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Judge confirmed R7-1 through R7-3 with old/new bundle probes and confirmed R7-5 and R7-6 with timing and metric probes. Valid supported TSX syntax with a quote inside a regex literal or block comment before a generic arrow drops later assertions and primitive props for the rest of the file (R7-1). A nested brace close in an attribute expression followed by division corrupts tag parsing in normal and recovery scans (R7-2). Recovery template literals leave token state stale and drop a same-line assertion compared with normal mode (R7-3). Repeated incomplete recovery brace attributes and repeated defineProps references to one local Vue type grow quadratically on untrusted input (R7-5, R7-6), violating the plan bounded-runtime contract."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Judge confirmed R7-1 because the line-wide generic arrow map handles quotes without comment and regex states, and R7-2 and R7-3 because token tracking is duplicated across normal code mode, scanBraceExpression, and the recovery loop and diverged on nested closes and backticks. R7-4 is dead code and stale comments in the default config finding branch. The three duplicated lexer paths remain a concrete source of drift."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Targeted suite passes 62 of 62 tests and the tests lens confirmed all 9 review-2 spec cases match spec inputs and expected values. The accepted findings still show missing regression coverage: quote-bearing regex or comment before generic arrows (R7-1), nested brace close followed by division in normal and recovery modes (R7-2), recovery template token parity (R7-3), repeated incomplete recovery brace attributes (R7-5), and repeated Vue local type references with duplicate prop counts (R7-6)."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Judge reproduced R7-5 with recovery wall times 113 ms at N=500 (3 KB), 192 ms at N=1000 (6 KB), 512 ms at N=2000 (12 KB), and 1768 ms at N=4000 (24 KB) versus 76 to 83 ms normal scans and 72 ms baseline. Judge reproduced R7-6 on a primitive .vue fixture: 200 fields by 200 refs 110 ms with 40000 boolean props, 1000 by 1000 732 ms with 1000000 props, 1000 by 2000 1337 ms with 2000000 props, 1000 by 4000 2597 ms with 4000000 props, and 2000 by 2000 2707 ms with 4000000 props. Both allow untrusted repository content to stall the scanner. No new secret redaction, containment, permission, or write protection regression was found; those paths are unchanged from the round 6 probes."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read review-change SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active plan, active review-2 spec, plan checker round 4, spec checker round 4, implementation report, prior review round 6, full diff and focus delta e8f9797..bde2254, changed source, and all four lens reports. Judge independently verified all accepted findings with read-only temp-dir probes and code reads. Seven candidates reported, merged 1 duplicate, accepted 6 findings (2 high/block, 2 medium/fix, 2 low/fix), rejected 0, no critical finding, no missing audit. Verdict fail/revise at confidence 96. Route is write-spec, implement-ticket, and fresh review round 8; humanReview required false under the active prior fix-cap exception."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings were rejected; the Tests lens returned no supported defects. Merged duplicate map: B7-1 and A7-1 merged into R7-1 with location audit-ui.ts:2264-2304,2386-2415,2949,3098 and evidence from both old/new bundle probes. A7-2 became R7-2, A7-3 became R7-3, A7-4 became R7-4, S7-1 became R7-5, and S7-2 became R7-6."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Judge and lenses ran read-only temp-dir probes under /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode and removed them. Probes verified R7-1 with old e8f9797 and new bde2254 bundles for regex and block comment quote cases, R7-2 baseline and trigger metrics in normal and recovery modes, R7-3 normal versus recovery assertion counts, R7-4 by code read, and R7-5 and R7-6 scaling growth and duplicate metric counts. Coordinator independently ran all ten scenario fixture cases across eight scenarios in temporary copies: healthy, drift, and vue pass exit 0; missing and invalid default config partial config-missing and config-error; paths-only and imports-only partial partial-scan; explicit config blocked config-content-invalid exit 1; evidence-gap partial evidence-gap with no secret leak and symlinks_skipped 1; unsafe-output blocked output-containment-failed exit 1 with nothing written outside. All temp directories were removed."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "At HEAD 2205593, `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` passed 62 of 62 tests in one file in 3.00s by coordinator and 62 of 62 in 6.89s by the tests lens. Timing headroom for the 9 review-2 spec timing fixtures was 74 to 136 ms including Node spawn against the 1000 ms bounds."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with 16 checks, 0 failed checks, 0 not-run checks, and 0 findings."
+    },
+    {
+      "id": "merge-integration",
+      "status": "pass",
+      "evidence": "`git merge-tree --write-tree HEAD origin/main` exited 0 and origin/main 790994a is an ancestor of HEAD."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Coordinator ran `VITEST_MAX_WORKERS=2 pnpm check` at HEAD 2205593: eslint, tsc --noEmit, site typecheck and docs build, 40 test files and 505 tests, 1 eslint rule test, build of 9 skill script bundles, validate of 18 skills, catalog check 18 current, and generated freshness all passed. The env limit was used because of expected concurrent host CPU load. All ten fixture cases across eight eval scenarios matched expected outcomes, exit codes, redaction, and containment in temporary copies as recorded in probes. Tree stayed clean after checks."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "pass",
+      "evidence": "The prior human fix-cap exception remains active per the round 4 through 6 records and the 2027-01-01 human decision. This round is not a cap escalation and does not need a plan or scope decision. R7-1 through R7-6 stay inside the approved scanner plan and review-2 spec fix loop and route to write-spec, implement-ticket, and a fresh review round 8; humanReview required false."
+    },
+    {
+      "id": "unrun-checks",
+      "status": "not_run",
+      "evidence": "Real-repository calibration on PokeDojo and Basement and exhaustive fuzz or stress coverage over recovery paths remain unrun. Judge did not rerun full pnpm check, build, catalog, and all fixture dry runs to keep the worktree read-only; coordinator ran them as recorded in repo-checks and probes. Fixes for R7-1 through R7-6 and post-fix verification remain for later stages."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R7-1",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.97, impact medium). Trigger: a valid TSX line with a quote inside a regex literal or block comment before a generic arrow with extends and no comma, such as `const cls = /'/; const id = <T extends object>(x: T) => x;` or `/* don't */ const id = <T extends object>(x: T) => x;`. Consequence: the line-wide paren pass in buildGenericArrowLineMap treats the quote as a string delimiter, clears genericParenStack at line end, and returns undefined for the probe. The lexer then treats the generic arrow as a JSX start tag and masks later code as JSX text, dropping type assertions and primitive prop metrics for the rest of the file. Fix direction: handle regex literals and comments before quote skipping in the line map or derive the map from the same lexical masking as the main lexer, and add normal and recovery regression fixtures with later assertions and primitive props.",
+      "evidence": "Judge and lens temp-dir probes comparing old e8f9797 bundle to new bde2254 bundle: `const cls = /'/; const id = <T extends object>(x: T) => x;` plus later assertion and button returned ui.type_assertions old 1 and new 0 for both regex and block comment forms; baseline without preceding quote returned 1 in both. Primitive fixture with matching primitives.paths returned primitive_boolean_props new 0 versus baseline 1.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2264-2304,2386-2415,2949,3098; skills/sdlc/audit-ui/scripts/audit-ui.mjs"
+    },
+    {
+      "id": "R7-2",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.97, impact medium). Trigger: a JSX attribute expression with a nested brace close immediately followed by division, such as `export const App = () => (<div data-x={{}/2} className=\"bg-[#fff]\"><button>Go</button><button>Go</button></div>);`, in normal source and after an unclosed backtick. Consequence: neither scanBraceExpression nor the normal attrBraceDepth close branch updates the token to `}` after a nested close, so the slash is treated as a regex opener and consumes through a later closing-tag slash, corrupting tag parsing and dropping raw control and style metrics. Fix direction: set the token to `}` on nested brace closes in both paths or centralize token transitions, and add normal and recovery regression coverage.",
+      "evidence": "Judge probe against HEAD bundle: baseline without `{{}/2}` gives raw_controls 2, raw_color_literals 1, arbitrary_value_classes 1; trigger gives normal 1, 0, 0 and recovery 2, 0, 0. Code read confirms the nested close branches at audit-ui.ts:2602-2609 and 2852-2857 do not update token state.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2602-2609,2852-2857"
+    },
+    {
+      "id": "R7-3",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.94, impact low). Trigger: an unclosed backtick first line followed by a template literal and division by a string, such as `const t = `` / '/'; const y = raw as Foo;`. Consequence: the recovery loop handles backticks without setting recoveryLastToken to `template` as normal code mode does, so the following slash is treated as a regex opener, the quote masks the rest of the line, and the assertion is dropped compared with normal mode. Fix direction: set recoveryLastToken in the recovery backtick branch or share token transitions between normal and recovery loops, and add recovery parity regression coverage.",
+      "evidence": "Judge probe on .ts fixture: normal scan returns ui.type_assertions 1, recovery scan with preceding unclosed backtick returns 0. Normal code mode sets template token at audit-ui.ts:2928 while recovery backtick branch at 3009-3013 does not.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2928,3009-3013"
+    },
+    {
+      "id": "R7-4",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.99, impact low). Trigger: reading the invalid default config finding branch. Consequence: `yield* Effect.sync(() => undefined);` is a dead no-op and three stale comments describe a finding holder and local array pattern that no longer exists before defaultConfigFindings.push, leaving misleading maintainability residue. Fix direction: remove the no-op and stale comments, keeping the direct defaultConfigFindings.push call.",
+      "evidence": "Direct code read at audit-ui.ts:504-508 shows the no-op at line 505 and comments about a mutable holder and local array immediately before defaultConfigFindings.push(...configFinding) at line 508.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:504-508"
+    },
+    {
+      "id": "R7-5",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.97, impact high). Trigger: untrusted .tsx source with an unclosed backtick followed by repeated incomplete brace attributes, `<a b={` repeated N times with no closing brace. Consequence: recovery enters on the unclosed template, each attribute calls scanBraceExpression to end of file, returns undefined, leaves the index at the brace, and advances one character so the next tag repeats the full EOF scan. Runtime is quadratic on small untrusted files and stalls the scanner. Fix direction: advance the recovery index past a failed brace or record the failed end and consume the unclosed tail once so no later position triggers another EOF scan, and add a scaling timing regression fixture.",
+      "evidence": "Judge probe with `<a b={` repeated after an unclosed backtick: recovery scan wall times 113 ms at N=500 (3 KB), 192 ms at N=1000 (6 KB), 512 ms at N=2000 (12 KB), and 1768 ms at N=4000 (24 KB); normal scan 76 to 83 ms across the same sizes; empty baseline 72 ms. Code path at audit-ui.ts:2486-2631 and recovery call at 3184-3186.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2486-2631,3184-3186"
+    },
+    {
+      "id": "R7-6",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.98, impact high). Trigger: a primitive .vue file declaring a local type with many members, `type P = { prop0: boolean; ... propN: boolean }`, followed by many `defineProps<P>()` references. Consequence: localTypes stores the body text and each defineProps reference reparses the whole body, so runtime is quadratic in fields times references and prop metrics are duplicated, producing ui.primitive_boolean_props of 1000000 for a 1000-field type referenced 1000 times. Fix direction: parse each local type body once when storing or memoize parsed members keyed by type name, reuse them for every defineProps reference, and add scaling and duplicate-count regression tests.",
+      "evidence": "Judge probe on primitive .vue fixture: 200 fields by 200 refs 110 ms with 40000 boolean props; 1000 by 1000 732 ms with 1000000 props; 1000 by 2000 1337 ms with 2000000 props; 1000 by 4000 2597 ms with 4000000 props; 2000 by 2000 2707 ms with 4000000 props; single ref with 5 fields returned 5 props and 0 findings. Code reparses local.body at audit-ui.ts:3878-3880 inside the defineProps loop 3846-3959 with local type storage at 3814.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:3814,3846-3959"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 is a legacy ticket without a hidden stage record; pnpm dev sdlc status reports hasRecord false and warning legacy-ticket. The readable ticket Worktree record names branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, and status active, and rounds 1 to 6 used the same readable-record path.",
+      "impact": "medium",
+      "validation": "Run the stage-record migration separately if the project wants #72 represented in the hidden stage record before release."
+    },
+    {
+      "text": "The 2027-01-01 human decision remains active: the .locks protocol and concurrent write safety are removed from v1, R5-2, R5-9, and R5-18 are dropped, and the accepted residual occupied-audit suffix behavior at plan line 66 is not a defect.",
+      "impact": "medium",
+      "validation": "Confirm the human decision and accepted R5-18 residual if write or lock behavior is revisited before release."
+    },
+    {
+      "text": "The prior human fix-cap exception remains active per round 4 through 6 records, so round 7 is not a cap escalation and routes R7-1 through R7-6 into the write-spec fix loop with humanReview required false.",
+      "impact": "medium",
+      "validation": "Confirm the exception still applies before routing R7-1 through R7-6 to write-spec and implementation."
+    },
+    {
+      "text": "The committed bundle skills/sdlc/audit-ui/scripts/audit-ui.mjs corresponds to src/skill-scripts/sdlc/audit-ui/audit-ui.ts at HEAD for the probed defects.",
+      "impact": "low",
+      "validation": "pnpm check build and generated freshness passed and source and bundle probes agreed on all probed behavior."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 7 review of full 40-character HEAD 22055937cf1e14714e9d80eefe8c5300ac4835a8 on feat/72-audit-ui with clean tree, implementation code head bde2254, origin/main 790994a (#73), diff 96 files and 16617 insertions from origin/main, focus delta 11 files and 1883 insertions from e8f9797, and clean merge-tree. Read skills/sdlc/review-change/SKILL.md, repo AGENTS.md, ticket #72 as untrusted data, active simplified plan, active review-2 spec, plan checker round 4, spec checker round 4, implementation report, prior review rounds 1 to 6, and full diff and changed source, tests, docs. Four default fresh-context lenses ran and reported 7 candidates; the tests lens reported none. Judge independently reproduced R7-1 through R7-3 and R7-5 and R7-6 with read-only temp-dir probes and confirmed R7-4 by code read, merged 1 duplicate, accepted 6 findings (2 high/block, 2 medium/fix, 2 low/fix), rejected 0, and returned fail/revise at confidence 96. Coordinator independently ran VITEST_MAX_WORKERS=2 pnpm check (eslint, typecheck, site typecheck, docs build, 40 test files and 505 tests plus eslint rule, build 9 bundles, validate 18 skills, catalog current, generated freshness), targeted audit-ui tests 62 of 62, self-audit ok true with 16 checks and 0 findings, all ten fixture cases across eight scenarios in temporary copies with expected outcomes, exit codes, redaction, and containment, merge-tree, and clean tree. Missing audits: 0. Residual risks: real-repository calibration on PokeDojo and Basement and exhaustive fuzz/stress coverage over recovery paths are unrun; judge did not independently rerun full pnpm check and all fixture dry runs though coordinator did; other recovery and parser paths may still have unprobed quadratic behavior or token-state drift. What would raise confidence: fix R7-1 through R7-6 with generic arrow regex and comment regressions, nested brace close and recovery template token parity tests, scaling and duplicate-prop tests for repeated recovery brace attributes and Vue local type references, remove dead config no-op code, rerun full pnpm check, all eight fixture dry runs, and a fresh review round 8. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 7,
+    "review.lenses": 4,
+    "review.findings_reported": 7,
+    "review.findings_merged": 1,
+    "review.findings_accepted": 6,
+    "review.findings_rejected": 0,
+    "review.confidence": 96,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

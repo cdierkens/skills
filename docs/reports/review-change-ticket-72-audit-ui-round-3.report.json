@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "git:20328dd12ebde92f6f42b159b6a69696714941f0",
+  "subject": "feat/72-audit-ui",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full 40-character commit 20328dd12ebde92f6f42b159b6a69696714941f0 on branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Ticket #72 Worktree record names branch feat/72-audit-ui, path .worktrees/feat/72-audit-ui, and status active. Branch merge-base with origin/main is f0458c05e55a9af107255a4cdbef014b967b097f. Branch changes are `git diff origin/main...HEAD` spanning 59 files, 6528 insertions, 7 deletions. New commits since round 2 HEAD e4aa65bb74dd36951ac32012c0a71c064bc08307 are e749b8f, 1404418, 9884a78, and 20328dd. origin/main is 790994adeac7064c42e43aeb270d69d84b245666 (#73 merged), so the branch remains behind main; #73 files are not branch edits."
+    },
+    {
+      "id": "clean-tree",
+      "status": "pass",
+      "evidence": "`git status --porcelain --untracked-files=all` was empty before this report was written. Lenses and judge ran read-only probes in temporary directories and did not edit code, tests, docs, skills, or tracker state. Only this review report is written."
+    },
+    {
+      "id": "checker-reports",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2026-12-31-audit-ui-round-5.report.json is pass/proceed/confidence 88/findings 0/missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2026-12-31-audit-ui-round-4.report.json is pass/proceed/confidence 88/findings 0/missing audits 0. Plan docs/plans/2026-12-31-audit-ui.md and spec docs/specs/2026-12-31-audit-ui.md are status active and approved 2026-12-31. Implementation report docs/reports/implement-ticket-72-audit-ui.report.json is pass/proceed. Both checkers meet the 80 threshold."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh context against HEAD 20328dd and round 1 and round 2 reports: behavior and plan conformance (11 candidates: B3-1 through B3-11), architecture and maintainability (11 candidates plus merge hazard), tests and edge cases (7 candidates: T3-1 through T3-7), security and data safety (7 candidates: S3-1 through S3-7). No risk-specific lens was added; the default security lens covers the untrusted-repository and artifact-writing surface. No lens reported a missing audit."
+    },
+    {
+      "id": "round-2-findings",
+      "status": "fail",
+      "evidence": "Round 2 findings resolved at HEAD: R2-2, R2-3, R2-5, R2-7, R2-8, R2-11, and R2-14 behavior (8 concurrent CLI writes produced 8 unique audit and report files, no blockers). R2-1 is partial (R3-7), R2-4 unresolved residual off by one (R3-8), R2-6 partial docs (R3-12), R2-9 partial (R3-6), R2-10 unresolved (R3-1, plus new R3-2), R2-12 partial residual (R3-4), R2-13 unresolved (R3-10), R2-15 partial (R3-14), R2-16 partial (R3-11), and R2-17 unresolved advisory (R3-16)."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior lens reported B3-1 through B3-11. Judge accepted R3-3, R3-5, R3-6, R3-7, R3-8, R3-10, R3-12, R3-13, and R3-14 after probes and exact file/spec comparisons. Verified resolved: Vue script string props, template decoys, Panel forms and assumption, markdown config path and open questions, Vue :class and :style bindings, long-comment alias, single-line export * as ns, concurrency behavior, all eight scenario dry runs, docs/SDLC.md UI section, and TODO.md row 25."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture lens reported A3-1 through A3-11 and merge hazard. Judge accepted R3-1, R3-2, R3-11, R3-16, and R3-9 after reproducing timing, style, import, permission, and merge probes. Prop predicate deduplication is verified fixed with isClassEscapeHatch and isOverridePropName; blocked-result assembly and report-write precedence remain duplicated. Bundles contain the new fix hunks."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens reported T3-1 through T3-7. Judge ran `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts`: 22 tests passed in one file. Suite still falls short of spec test cases 1-24 with missing CLI, scenario schema, docs, guardrail subset, suffix, redaction, and exact template assertions, and weak F-id, Vue line, markdown, key-order, and concurrency assertions, accepted as R3-14."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Security lens reported S3-1 through S3-7. Judge accepted R3-1 (superlinear type-assertion, import, style, unclosed-style scanning), R3-2 (catastrophic glob backtracking), R3-6 (quote masking regression), R3-9 (permission errors misclassified as suffix exhaustion), and R3-15 (crash leaves zero-byte artifact reservations). Judge probe with 8 concurrent CLI writes confirmed unique paths and files. No secret leakage or path containment regression found."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge read skills/sdlc/review-change/SKILL.md, AGENTS.md, ticket #72 via gh issue view 72 as untrusted data, approved active plan and spec, plan checker round 5, spec checker round 4, implementation report, round 1 and round 2 reports, full source around candidate locations, skill docs, eval scenarios and fixtures, test file, and merge-tree. Reported 37 candidates, merged 21 duplicates, accepted 16, rejected 0. Judge reproduced 13 findings dynamically and confirmed R3-11 and R3-15 by code inspection. Verdict fail/escalate at confidence 95 with humanReview required true and reason fix-loop-cap because round 3 still requires fixes and the 3-round cap is exhausted."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens candidate was rejected in round 3: all 37 candidates were supported by code read or probes, and 21 duplicates were merged into accepted finding ids. Merge map: R3-1 from B3-6, A3-1, A3-11, T3-4, S3-1, S3-2, S3-3; R3-2 from S3-4; R3-3 from B3-7, A3-2, A3-3; R3-4 from A3-9, A3-10; R3-5 from B3-2, A3-5; R3-6 from B3-3, A3-4, S3-5; R3-7 from B3-1, T3-2; R3-8 from B3-4; R3-9 from B3-8, A3-7, S3-6; R3-10 from B3-5, T3-3; R3-11 from B3-11, A3-6; R3-12 from B3-9, A3-8, T3-7; R3-13 from B3-10; R3-14 from T3-1, T3-5, T3-6; R3-15 from S3-7; R3-16 from the round 2 merge hazard."
+    },
+    {
+      "id": "probes",
+      "status": "pass",
+      "evidence": "Judge ran read-only temporary-directory probes for dynamic style, tag `>` attributes, apostrophe and keyword-adjacent text, Vue multi-script lines, assumption path sorting, import statement variants, default plus namespace, same-line assertion, export type namespace, 0555 output dirs, 8 concurrent CLI writes, type-assertion and import timing, class-attribute timing, unclosed style timing, glob backtracking timing, targeted tests, and audit-skills. All temporary directories were removed and the worktree stayed clean."
+    },
+    {
+      "id": "targeted-tests",
+      "status": "pass",
+      "evidence": "At reviewed HEAD 20328dd, `pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts` passed 22 of 22 tests in 1 file. Suite coverage and assertion strength remain short of spec test cases 1-24, captured as R3-14."
+    },
+    {
+      "id": "self-audit",
+      "status": "pass",
+      "evidence": "`node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true with no findings. The script checks field names and policy tokens loosely, so the literal spec content gaps in R3-12 remain."
+    },
+    {
+      "id": "merge-integration",
+      "status": "fail",
+      "evidence": "origin/main is 790994adeac7064c42e43aeb270d69d84b245666 (#73 merged); branch merge-base is f0458c05e55a9af107255a4cdbef014b967b097f. `git merge-tree --write-tree HEAD origin/main` reports CONFLICT (content) in TODO.md. Both branches add ADR 0025 (0025-ui-health-audit.md versus 0025-ticket-hosted-sdlc-stage-record.md) and TODO row 25. Shared README.md, docs/SDLC.md, site/src/generated/skills.json, src/core/right-size.test.ts, and src/core/sdlc-traceability.test.ts need post-rebase reconciliation. Captured as advisory R3-16; #73 files are not branch edits."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "fail",
+      "evidence": "Rounds 1, 2, and 3 each returned accepted findings requiring fixes. Round 3 accepted 16 findings including two high/block findings R3-1 and R3-2, so the 3-round fix cap in skills/sdlc/review-change/SKILL.md is exhausted. Per the skill, this report records outcome fail, recommendation escalate, humanReview.required true, and reason fix-loop-cap."
+    },
+    {
+      "id": "unrun-checks",
+      "status": "not_run",
+      "evidence": "Full pnpm check, pnpm dev build, and catalog-write commands were not run by the judge to keep the worktree read-only and clean. Implementation-report claims were not re-verified for the new commits."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-1",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.99, impact high). Prior R2-10 unresolved. Trigger: untrusted source with a single line of many as tokens, repeated import tokens followed by from x, many class/style attributes, or many unclosed style={{ sequences. Consequence: scanner time grows quadratically or worse and can stall scans on untrusted content. Judge probes: 5k as tokens 0.27s, 10k 0.88s, 20k 3.32s; repeated imports 700 KB 6.78s and 1.4 MB 13.38s; class attributes 1k 0.11s, 2k 0.21s, 4k 0.57s; unclosed styles 10k 0.57s, 20k 1.99s. Fix direction: replace per-token linePrefix slices, lastIndexOf and lineAt calls from the start of text, specifierStack.some(Boolean), and nested non-greedy regex scans with linear single-pass scanners and incremental line offsets, then add bounded-runtime regression tests.",
+      "evidence": "Judge temporary-directory probes at HEAD reproduced all four scaling sites; lens probes reached 12k class attributes at 16.3s and 40k as tokens at about 7s. Spec line 116 and plan line 233 require static scanning of untrusted repository content with bounded behavior.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:601-663,1147-1185,1257-1288,1303-1318,1502-1508"
+    },
+    {
+      "id": "R3-2",
+      "severity": "high",
+      "summary": "Disposition: block (confidence 0.99, impact high). New finding. Trigger: valid config sources glob such as *a*a*a*a*a*a*a*a*a*a*b against a root file named with many a characters. Consequence: globToRegExp produces repeated [^/]* groups and matchesUiGlob hangs the walker. Judge timing: 10 stars against 26 a characters took 3786 ms; 12 stars against 28 a characters exceeded a 5s timeout. Fix direction: compile globs to a linear matcher or bounded segment matcher, reject or cap pathological star repetitions, and add a bounded-runtime glob test.",
+      "evidence": "Direct Node timing using the exact globToRegExp expansion; config validation accepts the pattern and walk calls matchesAny for source files. Spec line 112 defines glob matching over validated config patterns and plan requires static scanning of untrusted targets without unsafe runtime cost.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1425-1463,1031,485-503"
+    },
+    {
+      "id": "R3-3",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). New finding from the round 2 import scanner rewrite. Trigger and observed results: import \"@app/ui\"; before a static import gave 2 bindings instead of 1; import \"./styles.css\"; before a static import gave 2 instead of 1; side-effect import plus const s = \"from\" plus a real import gave 0 instead of 1; import.meta.url plus \"from\" plus a real import gave 0 instead of 1; dynamic import(\"./lazy\") before a static import gave 3 instead of 2; the same on one line gave 2 instead of 1; import Def, * as ns from \"@app/ui\"; gave 1 instead of 2. Fix direction: parse import declarations from masked syntax with statement boundaries, support side-effect, dynamic, import.meta, type-only, and default plus namespace clauses, and do not let an unrelated \"from\" string retarget the statement. Add regression tests.",
+      "evidence": "Judge temporary-directory probes reproduced every count above at HEAD. Spec line 114 requires side-effect imports to count zero, dynamic imports not to become primitive bindings, and named/default/namespace bindings to count independently.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:600-663"
+    },
+    {
+      "id": "R3-4",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). New A3-9 and R2-12 residual A3-10. Trigger: `import { x } from \"pkg\"; use(x as Foo);` gave ui.type_assertions 0 instead of 1 because the line contains import and no equals sign; `export type * as ns from \"pkg\";` and multiline `export\\n* as ns from \"pkg\";` each gave 1 instead of 0. The original single-line export * as ns case is fixed. Fix direction: mask import and export specifier clauses by parsed range instead of line prefix text, count as tokens outside those ranges, and add same-line import plus assertion, export type *, and multiline export tests.",
+      "evidence": "Judge probes returned the exact counts above; code checks linePrefix against /\\bimport\\b/ and /\\bexport\\s+\\*/ at lines 1177-1178. Spec line 118 excludes import and export alias clauses.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1147-1185, especially 1177-1179"
+    },
+    {
+      "id": "R3-5",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). New regression from the R2-1/R2-9 fix. Trigger: a > before className or style in the same opening tag, such as <button onClick={() => go()} className=\"bg-[#fff]\" style={{ color: \"#abc\" }}>x</button> or <div data-x=\"a > b\" className=\"bg-[#fff]\" style=\"color: #abc\" />. Consequence: rawSource.lastIndexOf(\">\", matchIndex) finds the > inside the attribute or arrow expression, so every style attribute is rejected as text and color, arbitrary class, and inline style counts return 0. Fix direction: determine whether a match sits inside an opening tag with a proper tag scanner or region map instead of lastIndexOf on raw text, and add regression fixtures for arrow expressions and quoted > values.",
+      "evidence": "Judge probes for both triggers returned ui.raw_color_literals 0, ui.arbitrary_value_classes 0, ui.inline_styles 0. Spec line 116 requires style extraction from JSX and Vue class/style contexts.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1268,1283"
+    },
+    {
+      "id": "R3-6",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). R2-9 residual and new regression. Trigger: <p>'Tis fine</p> or an unterminated quote in text before a styled element makes the quote start a string and mask the rest of the file, producing zero style metrics, while the existing Don't test passes. Trigger: return'defineProps({ ... })' in Vue script or return'<div className=\"bg-[#fff]\" /> as Foo'; in TSX makes the quote after an alphanumeric keyword not start a string, so string contents are scanned as code and fabricate props, colors, and assertions, then the closing quote masks later code. Fix direction: replace the character-class quote guard with region-based masking that masks JS strings only in script and attribute-expression regions and handles JSX/template text separately. Add regression tests.",
+      "evidence": "Judge temporary-directory probes at HEAD confirmed <p>'Tis fine</p> returned zero style metrics in TSX and Vue; return'defineProps({ fake: { type: Boolean } })' fabricated a boolean prop and dropped a real assertion; the TSX variant counted a color and assertion inside the string. Spec lines 111 and 116 require string masking for syntax rules and no color or style counts from non-style text or strings.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1558-1563,601-606,880,1257-1258,1937"
+    },
+    {
+      "id": "R3-7",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). Prior R2-1 partial. Trigger: style={cond ? { color: \"#123456\" } : {}}. Consequence: ui.raw_color_literals 1 and a ui/token-color finding are emitted; spec line 116 expects zero colors for unsupported dynamic expressions and one inline style occurrence. Fix direction: count colors only from static style string or object literal values; for dynamic style expressions count the inline style occurrence once and ignore nested expression values. Add a dynamic style regression test.",
+      "evidence": "Judge probe returned raw_color_literals 1, inline_styles 1, and both token-color and inline-style findings. Spec line 116 requires unsupported dynamic expressions to count zero except the style occurrence itself.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1275-1288,1311-1318"
+    },
+    {
+      "id": "R3-8",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.98, impact medium). Prior R2-4 unresolved. Trigger: Vue SFC with two script setup blocks where an assertion appears on file line 6 is reported at line 7. Consequence: finding evidence cites the wrong file line because each block gets a newline prefix and blocks are joined with another newline. Fix direction: preserve exact per-block start offsets and join without adding a line, or map block-relative lines to file lines directly; add a two-script line-number assertion.",
+      "evidence": "Judge probe with blocks on lines 1 to 7 placed `export const thing = raw as Config;` on file line 6 and returned evidence src/components/Multi.vue:7; count=1. Spec line 144 requires file path and line evidence.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1331-1343"
+    },
+    {
+      "id": "R3-9",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.99, impact low). New regression from the R2-14 reservation logic. Trigger: docs/audits or docs/reports with mode 0555 on a valid repo with write mode. Consequence: every open with exclusive create fails with permission denied, reserveDestination treats any failure as an occupied suffix, walks all 100 suffixes, and returns blockedReason artifact-suffix-exhausted instead of artifact-write-failed. No files leaked in the probe. Fix direction: distinguish AlreadyExists from permission and other open failures, map non-exists create failures to artifact-write-failed immediately, and add a permission-denied output test.",
+      "evidence": "Judge probes with 0555 docs/audits and 0555 docs/reports both returned blocked/artifact-suffix-exhausted with exit 1 and no files. Spec lines 147 and 155 define output and write failure reasons.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1649-1657,1689-1693,1711"
+    },
+    {
+      "id": "R3-10",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.99, impact low). Prior R2-13 unresolved. Trigger: unresolved Vue types in src/components/a in z/One.vue and src/components/b/Two.vue. Consequence: lastIndexOf(\" in \") parses the wrong path and sorts TwoProps before OneProps despite path order. Fix direction: keep structured path data on assumptions or parse after the fixed \"Unresolved Vue prop type <Name> in \" prefix, sort by path then text, and add a path containing \" in \" test.",
+      "evidence": "Judge probe returned assumptions ordered TwoProps in src/components/b/Two.vue before OneProps in src/components/a in z/One.vue. Spec line 117 requires unresolved Vue assumptions sorted by path.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:995-999"
+    },
+    {
+      "id": "R3-11",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.90, impact low). Prior R2-16 partial. Trigger: an explicit config blocked with config-content-invalid or config-path-unsafe plus write mode where the audit write succeeds and the report write fails. Consequence: the branch spreads input then hardcodes blockedReason artifact-write-failed and a hardcoded uncertainty basis, overriding the earlier config reason contrary to spec line 150 precedence. Prop predicate deduplication is fixed; the blocked-result builder remains duplicated between maybeWrite withReason and this branch. Fix direction: extract one blocked-result builder that preserves an existing input.blockedReason first and reuse it in all failure branches, then add precedence assertions including report-write failure.",
+      "evidence": "Direct read of audit-ui.ts:1741-1760 against audit-ui.ts:1620-1637; spec line 150 gives config reasons higher precedence than artifact-write-failed.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1741-1760,1620-1637"
+    },
+    {
+      "id": "R3-12",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.95, impact medium). Prior R2-6 partial. Trigger: compare SKILL.md Report bullets at lines 46, 49, 50, and 55 to spec lines 41, 44, 45, and 50. subject, checks, findings, and metrics differ from the required literal text. config.md omits the path and glob validation rules and the explicit --config containment rules (repo-relative POSIX path, no absolute, .., backslash, or NUL, symlink-aware resolution, readable regular file inside root, path errors set config to not_run). audit-skills still returns ok true because parsing is loose. Fix direction: copy the required literal Report bullets and missing validation and containment rules from the spec, then assert them in docs tests.",
+      "evidence": "Direct reads of SKILL.md:39-57 and config.md:1-54; judge ran audit-skills --root . --skill audit-ui and got ok true with no findings. Spec lines 30-31, 50, 54, and 55 define the exact required content.",
+      "location": "skills/sdlc/audit-ui/SKILL.md:46,49,50,55; skills/sdlc/audit-ui/references/config.md:5,38-54"
+    },
+    {
+      "id": "R3-13",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.95, impact low). New finding. Trigger: compare evals/audit-ui/scenarios.json prompts with exact spec text required by test case 19. default-config-partial actual prompt names explicit /missing and /invalid paths while spec line 249 says missing and invalid default config cases; paths-imports-partial actual prompt says two config files while spec line 250 says two configs. Titles, tags, fixtures, and rubric ids match. Fix direction: align both prompts literally with spec lines 249-250 and add a scenario schema and spec-text test.",
+      "evidence": "Direct comparison of evals/audit-ui/scenarios.json:55,70 with spec lines 249-250 and test case 19 line 275. Lens B3-10 described the two prompt strings in reverse order; the mismatch itself is real.",
+      "location": "evals/audit-ui/scenarios.json:55,70"
+    },
+    {
+      "id": "R3-14",
+      "severity": "medium",
+      "summary": "Disposition: fix (confidence 0.99, impact medium). Prior R2-15 partial and R2-14 test residual. Trigger: compare test names and bodies to spec lines 257-280. The suite improved from 16 to 22 passing tests but still misses or weakly asserts spec cases: CLI exit, stderr, help, and bundle launch (17, 18), exact scenario schema and prompts (19), skill validation and catalog (20), docs and pinned test updates (21), self-audit (22), guardrail subsets other than type-assertions (23), default symlink redirect and mocked read failure (24), suffix exhaustion, report-only collision, and destination symlink (13), partial and blocked secret redaction (15), and exact finding templates and line numbers across cases. Weak assertions: F-ids check [\"F1\",\"F2\",\"F3\"] count only, Vue regression counts only without checking line 4, markdown test checks only active and No findings, key-order test checks only two top-level indexOf calls on unsorted output, unsafe-output tests do not assert uncertainty basis or reason precedence, test 5 does not assert audit Config remediation, and the concurrency test runs only two in-process effects and checks only auditPath base and -2, not reportPath, file existence, content, preservation, or cross-process CLI. Fix direction: add explicit tests for cases 1-24 with exact assertions, bounded-runtime regression tests for R3-1 and R3-2, strong finding and markdown assertions, and concurrent-write tests that verify unique audit and report pairs and preserved content.",
+      "evidence": "Judge ran pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts: 22 passed in one file. Direct test-file read confirms 22 it.effect tests and the weak assertions above.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:133-991"
+    },
+    {
+      "id": "R3-15",
+      "severity": "low",
+      "summary": "Disposition: fix (confidence 0.85, impact low). New residual from the R2-14 reservation fix. Trigger: process killed after the exclusive open reservation creates a destination file and before the final write and rename. Consequence: empty audit or report files remain at docs/audits or docs/reports, and later scans skip to the next suffix; normal error cleanup paths do remove temporary files. Fix direction: reserve candidates without leaving canonical placeholders (claim with a temporary name and no-replace rename, or clean stale zero-byte reservations) and add a crash-window cleanup strategy or documented recovery. This is not blocking on its own.",
+      "evidence": "Direct read of audit-ui.ts:1649-1660,1688-1706,1722-1740; reserveDestination creates files with flag wx and Effect.scoped closes the handle before writeTextFileSafely writes and renames.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1649-1660,1688-1706,1722-1740"
+    },
+    {
+      "id": "R3-16",
+      "severity": "low",
+      "summary": "Disposition: advisory (confidence 0.99, impact low). Prior R2-17 unresolved merge hazard. Trigger: merge or rebase onto origin/main at 790994adeac7064c42e43aeb270d69d84b245666 (#73). Consequence: merge-base is f0458c05e55a9af107255a4cdbef014b967b097f; both branches add ADR 0025 (0025-ui-health-audit.md versus 0025-ticket-hosted-sdlc-stage-record.md) and TODO row 25; git merge-tree --write-tree HEAD origin/main reports a content conflict in TODO.md. Shared README, docs/SDLC.md, generated catalog, and pinned test files also need reconciliation. Fix direction: rebase after #73, renumber the branch ADR and TODO row with references, regenerate catalogs, and rerun pnpm check before release.",
+      "evidence": "Judge ran git merge-tree --write-tree HEAD origin/main and verified duplicate ADR 0025, branch TODO row 25 versus origin/main row 25, and merge-base f0458c0.",
+      "location": "docs/adr/0025-ui-health-audit.md; TODO.md:66; origin/main files are not branch edits"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data; it is OPEN with labels skill and stage:review, approved plan gate, approved spec gate, implement gate pass/proceed, and review round 1 and round 2 records.",
+      "impact": "low",
+      "validation": "Re-read ticket #72 labels, body, and Worktree record if the ticket changes before the human decision."
+    },
+    {
+      "text": "Plan docs/plans/2026-12-31-audit-ui.md and spec docs/specs/2026-12-31-audit-ui.md are active and approved, and their checker reports round 5 and round 4 passed at confidence 88 with no findings and no missing audits.",
+      "impact": "low",
+      "validation": "Re-read plan and spec frontmatter and checker reports if either artifact changes."
+    },
+    {
+      "text": "All accepted round 3 findings stay inside the approved plan and spec; no finding requires a write-plan decision unless the human chooses a different parsing design for the remaining scanner defects.",
+      "impact": "medium",
+      "validation": "Confirm with the human whether to grant a one-round fix-cap exception, send remaining scanner behavior to write-plan, accept risk and defer, or reject specific finding ids."
+    },
+    {
+      "text": "Full pnpm check, pnpm dev build, and catalog-write commands were not rerun in round 3 to preserve the read-only worktree; implementation-report claims were not re-verified for the new commits.",
+      "impact": "medium",
+      "validation": "Run pnpm check, pnpm dev build, catalog checks, audit-skills, and all eight scenario dry runs after resolving the human decision."
+    }
+  ],
+  "openQuestions": [
+    "Do you want to grant a one-round exception to the 3-round fix cap for R3-1 through R3-16, send the remaining scanner behavior back to write-plan, accept the risk and defer, or reject specific finding ids?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 3 review of full 40-character HEAD 20328dd12ebde92f6f42b159b6a69696714941f0 on feat/72-audit-ui with clean tree, merge-base diff 59 files / 6528 insertions / 7 deletions, fix diff since e4aa65b spanning 7 files, and branch behind origin/main by #73 at 790994a. Read skills/sdlc/review-change/SKILL.md, repo AGENTS.md, ticket #72 via gh issue view 72 as untrusted data, approved plan and spec, plan checker round 5, spec checker round 4, implementation report, round 1 and round 2 reports, full source around candidate locations, skill docs, eval scenarios and fixtures, test file, and merge-tree. Four default fresh-context lenses ran. Judge reproduced 13 findings dynamically and confirmed R3-11 and R3-15 by code inspection. 37 candidates reported, 16 accepted, 21 merged, 0 rejected. Round 2 status: R2-2, R2-3, R2-5, R2-7, R2-8, R2-11, and R2-14 behavior resolved; R2-1, R2-6, R2-9, R2-12, R2-15, R2-16 partial; R2-4 residual unresolved; R2-10 and R2-13 unresolved; R2-17 unresolved advisory. No missing audits. Residual risks: full pnpm check, build, and catalog writes were not rerun under the read-only judge constraint; implementation-report claims were not re-verified for the new commits; real-repository calibration on PokeDojo and Basement remains unverified; static heuristic completeness beyond tested probes was not exhaustively fuzzed. What would raise confidence: apply fixes for R3-1 through R3-16 with bounded-runtime regression tests and explicit tests for spec cases 1-24, reconcile the branch after rebase onto #73, rerun pnpm check, build, catalog check, audit-skills, and all eight scenario dry runs, then run a fresh review under a human-granted exception. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap",
+      "Three review rounds each returned accepted findings requiring fixes. Round 3 accepted 16 findings including high/block findings R3-1 and R3-2, so the 3-round fix cap is exhausted. Human decision needed before another fix round, planning rethink, risk acceptance, or finding rejection."
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 37,
+    "review.findings_merged": 21,
+    "review.findings_accepted": 16,
+    "review.findings_rejected": 0,
+    "review.confidence": 95,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

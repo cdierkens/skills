@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read the spec at HEAD ff9744d836323a1dd809915567d5e2f07739ecf4, active plan docs/plans/2026-12-31-audit-ui-scanner.md, prior active spec docs/specs/2026-12-31-audit-ui-scanner.md, original spec docs/specs/2026-12-31-audit-ui.md, round 5 review report docs/reports/review-change-ticket-72-audit-ui-round-5.report.json, ADR docs/adr/0026-ui-health-audit.md, ticket #72 as untrusted data, and cited repo files including audit-ui.ts, audit-ui.test.ts, skill docs, scenarios.json, and package.json. All 19 round 5 findings R5-1 through R5-19 appear in touchpoints or test cases. However the spec drops or contradicts plan-required behavior: the `.reclaim` guard adds lock entries and stale read/remove scope beyond the two named entries pinned by plan line 35, R5-16 newline clearing breaks existing multiline import tests and plan R4-5 behavior, newline bounds drop valid multiline supported syntax, and the required 60-second crash-window test is missing. See F1, F3, F5, F6."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "fail",
+      "evidence": "Most fixes translate accepted round 5 findings and plan behavior, including the R5-14 permission mapping that the review asked the spec to decide and pin. The R5-2 fix instead adds a new transient `${lockPath}.reclaim` guard protocol, new files under both `.locks` directories, and guard stale-takeover semantics that the active plan does not authorize and that contradict plan line 35 (stale read/remove touches only the two named lock entries). The spec's own rollback and stop point at line 165 requires routing to write-plan when the lock guard conflicts with the active plan, and Open gaps line 169 claims None. The newline bounds also narrow supported multiline shapes without routing. See F1, F2, F5."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified at HEAD ff9744d: all named functions and files exist in src/skill-scripts/sdlc/audit-ui/audit-ui.ts (parseNamed at 1318, findNextOpenBrace at 1884, findBlockBodyAt at 1865, parseTsProps at 2717, parseVueProps at 2765, scanTemplateTags at 2912, tokenizeGlob at 3064, acquireLock at 3114, releaseAll at 3253, maybeWrite at 3197, readLockNoFollow at 3470, blockedResult at 1187, extractStyleContexts at 1686, countTypeAssertions at 1498, lexMarkupCode at 1944, parseUiAuditConfig at 1129), cited exact YAML error strings at 1146 and 1150, current lock sentence at SKILL.md:39, config.md and checklist.md, scenarios.json, package.json commands, and scanner spec lowercase supersedes frontmatter at lines 5-6. Touchpoints still specify wrong or incomplete behavior: R5-16 clearing at newline conflicts with existing multiline import test behavior, R5-1 newline bounds reject valid multiline interface and defineProps arrays, R5-4 references a precomputed angle map in lexMarkupCode that R5-1 never defines, and R5-2 leaves reclaim guard ownership, staleness, symlink, and error paths unpinned. See F2, F3, F5, F7."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Public CLI, AuditUiResult, AuditUiReport, artifact paths, metrics, finding rules, and outcome policy are explicitly unchanged, and root, blocked reason, YAML error text, and permission mapping shapes are pinned. Shape gaps remain: the new reclaim guard has no defined stale window, guard identity check, guard symlink or non-regular file mapping, or guard failure mapping; it conflicts with the plan's two-entry lock shape (F1, F2). Test 4 expects raw controls from a primitive-path file even though prior spec line 113 and current code at audit-ui.ts:622-642 exclude primitive-path files from raw controls (F4). Newline bounds silently narrow supported multiline shapes without specifying that limitation (F5). See F1, F2, F4, F5."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1 through 19 trace R5-1 through R5-19 and most assertions are concrete: timing thresholds 1000 ms in Test 1, 2000 ms in Test 10 large style, and at least 4000 ms for the 5 second contention timeout are plausible after linearization; scenarios rubric arrays and fixture paths match evals/audit-ui/scenarios.json; CLI decode, config rejection, root, blocked precedence, permission, type-named import, multiline attribute, and suffix tests are exact enough to fail before implementation. Defects remain: Test 16's newline clearing breaks existing tests at audit-ui.test.ts:1175-1221 (F3); Test 4's raw_controls 1 is impossible for a primitive-path file (F4); Test 10 mislabels valid-lock timeout as crash window and never tests the 60 second empty, partial, malformed, or oversized window (F6); Test 4 omits JSX followed by parenthesis regression (F7); Test 10 large style omits the primitives.paths config needed for raw_controls 4000 (F8); Test 19 already passes before implementation once the pre-implementation frontmatter update runs (F9); and multiline interface and defineProps array tests are missing (F5)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Spec lines 143-154 list repo commands verified in package.json and repo paths: pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, pnpm dev build, pnpm dev validate, pnpm dev catalog --write, pnpm dev catalog --check, pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, and git merge-tree --write-tree HEAD origin/main. The eight temporary-copy eval fixture dry runs, expected outcome and artifact decode assertions, cleanup to keep the worktree clean, and the temporary 8-writer stale-lock probe are stated. No missing or repo-external verification command found. These commands were not executed during this static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec lines 52-57 and 156-161 list updates for skills/sdlc/audit-ui/SKILL.md exact lock sentence, references/config.md validation, supported syntax, permission mapping, and lock recovery, references/checklist.md mirror, regenerated scripts/audit-ui.mjs through pnpm dev build, scanner spec frontmatter superseded with scalar Supersedes after pass, and no eval, README, catalog, ADR, TODO, or site page source changes. Rollback and stop points exist at lines 163-165. All required doc and generated updates are named. The correctness problem that the docs describe the unapproved reclaim guard is recorded in F1 and F2, not as a missing doc update."
+    },
+    {
+      "id": "spec-scope",
+      "status": "fail",
+      "evidence": "The spec claims no public contract changes and stays inside scanner tests, skill docs, and bundle updates for most findings. The transient `.reclaim` guard files, their `.locks` directory paths, their docs, and their test assertions add a new lock protocol and filesystem surface not in the approved plan's two named lock entries (plan line 35). The newline bounds also narrow previously supported multiline syntax without routing the behavior change to planning. See F1, F5."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Open gaps line 169 says None, but the lock guard design conflict with plan line 35 and the guard race and lifecycle gaps are unresolved and should route to write-plan under spec line 165 and plan line 103. The multiline declaration and array syntax narrowing and the crash-window test omission are also hidden gaps rather than routed questions. See F1, F2, F5, F6."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner.md pointing at the active scanner spec. Draft is correct before this review-fix challenge passes. Prior scanner spec frontmatter remains status active with lowercase supersedes list, and original spec remains superseded; the spec schedules the scanner spec supersession change only after this revision passes at line 50. Commit ff9744d adds only the new spec file, no dated record body was rewritten, and the worktree was clean except for this report. The test 19 red-state ordering issue is a test defect recorded in F9, not a frontmatter status error."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,55,62,85,107,160,165. Trigger: implement R5-2 by adding `${lockPath}.reclaim` guard files under docs/audits/.locks and docs/reports/.locks. The active scanner plan line 35 pins exactly two named lock entries and says stale read/remove touches only those two named lock entries; it does not authorize a third transient path, guard naming scheme, or guard lifecycle. The spec makes that lock-protocol decision itself and writes it into SKILL.md, config.md, checklist.md, tests, and rollback wording instead of stopping and routing the gap to write-plan as its own stop point line 165 and plan line 103 require. Consequence: acceptance authorizes a new filesystem protocol and transient files in target repositories outside the approved plan, and docs and tests would enforce an unapproved contract. Fix direction: route the stale-lock ownership design to write-plan to amend the lock contract or choose an in-plan mechanism, or revise the spec to stay within the two named lock entries and restate the doc and test changes.",
+      "evidence": "docs/plans/2026-12-31-audit-ui-scanner.md:35,103; docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54-55,62,85,107,160,165; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json finding R5-2.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,54,55,62,85,107,160,165"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,35,62,85,107. Trigger: a crashed process leaves a stale `${lockPath}.reclaim` guard, a guard path is a symlink or non-regular file, or two writers concurrently recover that stale guard. The spec says to delete stale guards through the same recheck but never pins the guard stale window, exact guard body identity, guard symlink or containment mapping, or guard create, read, and remove error mapping, and its lock recheck compares only malformed versus valid classification rather than exact body identity. Two writers can both decide a guard is stale, one can remove the other's fresh guard between recheck and remove, and both then act as guard holders and race on stale-lock removal, reopening the duplicate suffix and overwrite hazard R5-2 is meant to close. Test 2 plants stale locks only, not stale guards, and Test 10 covers only fs.open options, so the crash path is untested. Fix direction: after planning authorization, pin race-free guard takeover with exact ownership identity, guard stale window and classification, guard symlink and non-regular file mapping, guard I/O error mappings, and add stale-guard and concurrent stale-guard recovery tests; otherwise replace the guard design.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,35,62,85,107; docs/plans/2026-12-31-audit-ui-scanner.md:35; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1447-1663.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:28,35,62,85,107"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:40,133. Trigger: apply R5-16 literally by clearing import-binding state at any newline with zero brace depth. Valid multiline imports that put the newline immediately after import, including the existing test fixture at audit-ui.test.ts:1199-1201 (import, newline, brace keep as kept, newline, from '@app/ui';), clear the import state before the binding brace opens, so the as in keep as kept is counted as a type assertion. Existing test audit-ui.test.ts:1175-1221 expects ui.type_assertions 2 and would become 3, contradicting plan R4-5 and prior behavior that alias tokens inside import and export clauses count zero. Consequence: the existing test fails or implementation must deviate from the written rule. Fix direction: scope newline clearing to a completed import clause or drop it when side-effect imports never enter state, preserve multiline import clauses with a newline after import or before from, and add multiline import alias regression coverage.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:40,133; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1175-1221; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:1505-1526,1584-1596; docs/plans/2026-12-31-audit-ui-scanner.md:30,44.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:40,133"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:90 (Test case 4). Trigger: implement Test 4 as written with one primitive .tsx file that matches configured primitives.paths and contains `<button className=\"bg-[#fff]\">Go</button>`. Raw-control counting skips every source file whose path matches primitives.paths at audit-ui.ts:624-626, prior spec line 113 defines raw controls only for files not matching primitives.paths, and parseTsProps runs only for primitiveFiles at audit-ui.ts:811-815. Consequence: one file cannot yield both ui.primitive_boolean_props 1 and ui.raw_controls 1; the stated expectation is impossible and the test fails after implementation or pushes an implementer to break the raw-control contract. Fix direction: split the fixture into a primitive file for props, imports, and assertions and a non-primitive file for the button, or expect ui.raw_controls 0, and state the exact file split.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:90; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:622-642,811-815; docs/specs/2026-12-31-audit-ui.md:113.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:90"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:27,67. Trigger: run the new newline bounds on valid multiline formatting such as an interface declaration with a newline before its opening brace or `defineProps([` followed by newline and quoted prop names. One spec sentence bounds findNextOpenBrace at newline or semicolon and bounds defineProps array scans at ], newline, or semicolon; those bounds reject the newline before the opening brace or first array item, so the named type is unresolved and array-form props contribute zero. Plan line 44 and prior spec line 117 support named interface and type declarations and array-form defineProps with no single-line restriction, and existing tests only cover single-line forms so the regression is unpinned. Consequence: valid Vue and TS prop declarations silently lose metrics and create false unresolved-type assumptions. Fix direction: bound only unclosed searches while allowing newlines inside valid brace and bracket constructs using the precomputed pair maps, or explicitly pin single-line-only support and route that behavior change to planning; add multiline declaration and defineProps array tests.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:27,67; docs/plans/2026-12-31-audit-ui-scanner.md:44; docs/specs/2026-12-31-audit-ui.md:117; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2731,2783,2829-2841.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:27"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:62,100,104. Trigger: run the new lock tests against the 60-second stale window for empty, partial, malformed, and oversized locks. Test 9 ages oversized locks 2 minutes, and Test 10, labelled live contention timeout and crash window, uses a fresh valid lock for the timeout then ages that valid lock 2 hours. Neither test covers fresh empty, partial, malformed, or oversized locks younger than 60 seconds or recovery just past 60 seconds, and existing stale-lock tests at audit-ui.test.ts:1447-1493 only age malformed locks 2 minutes. Plan line 35 and acceptance line 81 require a crash-window test and the 60-second malformed, empty, or partial window, and R5-10 asked for crash-window coverage. Consequence: an implementation that treats malformed or oversized locks as immediately stale, or never expires them, still passes the described tests. Fix direction: add explicit crash-window tests for fresh and aged empty, partial, malformed, and oversized locks that assert retention or timeout while fresh and ownership-safe reclaim after 60 seconds, and stop labelling the valid-lock timeout a crash-window test.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:62,100,104; docs/plans/2026-12-31-audit-ui-scanner.md:35,81; src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1447-1493; docs/reports/review-change-ticket-72-audit-ui-round-5.report.json finding R5-10.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:62,100,104"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:27,30,90. Trigger: valid TSX such as `<button className=\"bg-[#fff]\">(Go)</button>` where an element's first JSX child text starts with `(`, or any `<identifier...>` followed immediately by `(`. R5-4 says to treat any `<identifier` whose matching `>` is followed by `(` as a generic parameter list and not push JSX or children frames. That condition also matches ordinary JSX tags followed by parenthesized text, so the tag is not counted as a raw control and its class or style attributes can be dropped. The spec also says to look up a precomputed angle pair in lexMarkupCode without defining that map in R5-1, which only names parseTsProps and parseVueProps. Test 4 covers a generic arrow and return<button> but not JSX followed by `(`. Consequence: valid JSX silently loses raw-control and style metrics. Fix direction: restrict generic detection to type-parameter syntax and compiler context, define linear bounded angle-map construction for lexMarkupCode, and add a JSX-followed-by-parenthesis regression test.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:27,30,90; docs/plans/2026-12-31-audit-ui-scanner.md:44; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:2285-2304.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:27,30,90"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:103 (Test case 10 large style timing). Trigger: implement the large style test with the config style used by neighboring tests, sources only and no primitives.paths. Raw controls are counted only inside the pathsConfigured branch at audit-ui.ts:622-642, so ui.raw_controls is 0 when primitives.paths is absent or empty; the stated ui.raw_controls 4000 requires a non-empty primitives.paths pattern that does not match the test file. Consequence: an implementer following the test description literally gets a failing expectation or must infer the missing config. Fix direction: state the exact config for the test, including sources matching src/App.tsx and a non-matching non-empty primitives.paths entry such as src/primitives/**/*.tsx, with the 4000 raw controls expectation.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:103; src/skill-scripts/sdlc/audit-ui/audit-ui.ts:622-642.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:103"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-1.md:50,55,139,160. Trigger: run Test 19 at the red step before implementation. Test 19 asserts the scanner spec frontmatter is already superseded with scalar Supersedes and the review spec is active, and claims it fails before implementation because the scanner spec still uses the lowercase list. Spec lines 50, 55, and 160 schedule the scanner spec frontmatter change and supersession immediately after this revision check passes, before implement-ticket starts, and write-spec also sets the review spec active at that point. Consequence: Test 19 already passes before any implementation work and does not verify implementation, unlike every other test case red-state claim. Fix direction: move the frontmatter assertion into the write-spec post-pass doc verification or explicitly keep the frontmatter edit in implementation scope and update lines 50, 55, and 160 and the red-state claim to match.",
+      "evidence": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:50,55,139,160; docs/specs/2026-12-31-audit-ui-scanner.md:5-6; skills/sdlc/write-spec/SKILL.md:57,114-115,125.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-1.md:50,55,139,160"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The active scanner plan docs/plans/2026-12-31-audit-ui-scanner.md, active scanner spec docs/specs/2026-12-31-audit-ui-scanner.md, superseded original spec docs/specs/2026-12-31-audit-ui.md, ADR docs/adr/0026-ui-health-audit.md, and round 5 review report are authoritative inputs, and accepted findings R5-1 through R5-19 are complete.",
+      "impact": "low",
+      "validation": "Re-read these inputs if the plan or review report changes before this spec revision is approved."
+    },
+    {
+      "text": "Ticket #72 was read with gh issue view 72 as untrusted data only. It is OPEN with labels skill and stage:review and records the active worktree branch feat/72-audit-ui at .worktrees/feat/72-audit-ui; no tracker state was changed.",
+      "impact": "low",
+      "validation": "Confirm ticket state after any human routing decision."
+    },
+    {
+      "text": "This fresh check was static and read-only. vitest, pnpm check, pnpm dev build, fixture dry runs, multi-process probes, and lock race probes were not executed; timing, test, and race conclusions come from reading the spec, plan, prior reports, code, tests, scenarios, and docs at HEAD ff9744d.",
+      "impact": "medium",
+      "validation": "After spec revision and implementation, run targeted vitest, full pnpm check, forced build, audit-skills self-audit, fixture dry runs, and the multi-process stale-lock probe."
+    }
+  ],
+  "openQuestions": [
+    "Should the active scanner plan be amended to authorize companion reclaim guard files under .locks, or must stale-lock recovery remain within the two named lock entries?",
+    "Must multiline interface and type declarations and multiline array-form defineProps remain supported, or is a single-line-only limitation an accepted behavior change requiring plan approval?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context round 1 spec challenge on docs/specs/2026-12-31-audit-ui-scanner-review-1.md at branch feat/72-audit-ui HEAD ff9744d836323a1dd809915567d5e2f07739ecf4 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Read the full spec, active scanner plan, prior active scanner spec, original spec, ADR 0026, round 5 review report, ticket #72 as untrusted data, and cited repo files including audit-ui.ts, audit-ui.test.ts, SKILL.md, config.md, checklist.md, scenarios.json, package.json, and write-spec workflow guidance. Strong supported findings remain: the new reclaim guard conflicts with plan line 35 and is not routed to planning; its stale-guard takeover is racy and unpinned; R5-16 newline clearing breaks existing multiline import test at audit-ui.test.ts:1175-1221; Test 4 raw controls expectation contradicts current code and prior spec; newline bounds drop valid multiline supported syntax; crash-window coverage is missing; R5-4 generic detection overmatches JSX followed by parenthesis; and two low test exactness and red-state defects remain. Risks left open: lock ownership correctness under crash and concurrent stale-guard recovery, scanner regressions on valid multiline syntax, existing test suite breakage, and missing crash-window and redaction and CLI verification evidence. Missing audits: none required for the spec checklist; implementation, build, runtime, and lock stress verification belong to later stages and were not run. What would raise confidence: route the guard design to write-plan or revise within the two-entry lock contract, fix the R5-16 newline rule, correct Test 4 and Test 10, pin crash-window and multiline tests, define the lexMarkupCode angle map and JSX parenthesis test, then run a fresh spec check and later implementation verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "high findings F1-F3 leave the reclaim guard outside the approved lock plan, guard stale takeover racy, and R5-16 newline clearing breaking existing multiline import tests",
+      "medium findings F4-F7 leave contradictory or missing test assertions and unspecified multiline and JSX behavior",
+      "low findings F8-F9 leave test config and red-state traceability defects",
+      "confidence 32 is below the repository threshold 80",
+      "open questions require planning direction on the reclaim guard and multiline syntax"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 32,
+    "challenge.findings_total": 9,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 7,
+    "challenge.checks_not_run": 0
+  }
+}

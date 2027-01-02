@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Read the full spec, ticket #72 via gh issue view 72 as untrusted data (OPEN, labels skill and stage:spec, section 'Review round 12 fix-loop exception and timing-policy decision (2027-01-01)' grants one focused fix-loop exception for R12-1 through R12-4, keeps production path resolution unchanged, removes the Test 29 lstat shim, pins honest measured production scan timing, and records 3000 ms for the in-process end-to-end assertion), active plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md (status active, date 2027-01-01, Supersedes parser plan), plan checker round 7 report (pass/proceed, confidence 90, findings 0, missing audits 0), active review-2 spec, review round 12 report (fail/escalate, confidence 95, accepted findings R12-1 through R12-4), and current source and tests. Spec lines 13-34 and 36-229 trace every change to that human decision and the accepted findings: R12-1 production live auditUi 400-file deep-path scan with 400 scanned files and under-3000 ms bound; R12-2 exact Test 29 timers plus exact over-cap ui/config finding and config check objects; R12-3 discriminating cap assertions, three guard source pins, and accepted exact 1024-character config coverage for four keys; R12-4 package.json Schema decode scoped to devDependencies with runtime dependency absence. No required plan scope is dropped or changed."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Every behavior and scope choice is already fixed by the ticket human decision, review round 12 findings R12-1 through R12-4, active glob plan, and existing product contracts: keep production path resolution unchanged, remove the test-only lstat shim, pin the measured 3000 ms in-process bound, use exact existing timer bounds and existing ui/config finding/check text, make the three cap negatives discriminating, pin existing source guard strings, add accepted exact 1024-character config coverage, and scope package assertions to devDependencies. The Schema decode choice is a mechanical repo-lint-compliant test implementation matching existing code, not a new product or behavior decision. No gap requires routing to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Verified worktree HEAD 70a6e28523dc76123a0d97c016d29f8643e4f6c6 on feat/72-audit-ui and code head f469c082ea0732ab83655af441b8251d6ca28f17; git diff f469c08..HEAD for audit-ui.ts and audit-ui.test.ts is empty. Line counts match: audit-ui.test.ts 4906 lines, audit-ui.ts 2932 lines; 79 top-level audit-ui tests exist. Cited locations match current code: test import line 3, Test 19 at 2688 with package block 2903-2910 and review-2 block 3030-3038, Test 29 at 4719 with source assertions 4721-4730, pattern/config section 4732-4766, brace section 4777-4784, globstar 4786-4801, pathological 4803-4813, long literal 4815-4822, dense/deep 4824-4848, and lstat shim 4867-4902. ByteSize and Option occur only at import line 3 and shim lines 4882-4895; lstatSync remains used elsewhere at 2834, 3613, 3679 and liveWithFileSystem at 1716, 1802, 1917, 1996, 2270, 3701. UiAuditConfig is exported at audit-ui.ts:103. Exact source guard strings match audit-ui.ts:2504, 2649, 2683. Explicit over-cap config finding and check shapes match audit-ui.ts:413-430, makeFinding, finalizeFindings, and makeCheck. audit-ui.ts and other files are correctly listed as unchanged."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). No public or internal runtime shape changes; production contracts, CLI/config/report/metric/finding/artifact/outcome/blocked-reason shapes, package.json, pnpm-lock.yaml, and bundle stay unchanged. The only test-side type reference is the existing exported UiAuditConfig interface added to the test import list for accepted-config accessors. Package assertions read existing dependencies and devDependencies string maps through Schema.Struct with two Schema.Record(Schema.String, Schema.String) fields, matching the compiling and lint-passing pattern in src/core/docs-site.test.ts:175-181 and 198-205, with no JSON.parse or type assertion. Expected over-cap finding object { evidence, id: F1, location: bad.md, severity: medium, summary } and config check object { evidence, id: config, status: fail } match current code output exactly. Status metadata changes are limited to review-3 draft-to-active and review-2 active-to-superseded frontmatter after the passing check."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Prior round 1 finding F1 resolved: the Test 19 package block now uses yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Struct({ dependencies: Schema.Record(Schema.String, Schema.String), devDependencies: Schema.Record(Schema.String, Schema.String) })))(packageText) and asserts packageJson.devDependencies.minimatch === '11.0.18' plus Object.keys(packageJson.dependencies) contains neither minimatch nor picomatch. eslint.config.js applies consistent-type-assertions assertionStyle never and JSON.parse restriction to **/*.ts including tests; the snippet contains neither banned construct, uses the same decode pattern as src/core/docs-site.test.ts, and property access on Record<string,string> under noUncheckedIndexedAccess type-checks with vitest toBe. Prior round 1 finding F2 resolved: line 21 no longer claims a write-spec report exists and says the decision is carried into the write-spec report after this revision passes; docs section lists committing that report post-pass. All R12-1 through R12-4 test changes verified mechanical and exact: production live(auditUi(...)) NodeServices scan replaces liveWithFileSystem lstat shim and Effect File.Stat adapter, removes only ByteSize and Option imports, and asserts 400 scanned files under 3000 ms; brace-cap group timed under 1000 ms; 1026 and 1043 rejections timed separately under 200 ms with exact lengths 1026 and 1043; 4097 path rejection timed separately under 100 ms; over-cap explicit config asserts exactly one finding equal to the exact ui/config object and config check equal to exact fail object; accepted exact 1024-character config coverage for sources, stories, ignore, and primitives.paths via parseUiAuditConfig and UiAuditConfig accessors; three source guard assertions match existing source; discriminating assertions verified by in-memory raw Minimatch 11.0.18 probes with uiGlobOptions: '*'.repeat(1025) matches 'a' true, '{a,b}'.repeat(7) matches 'a'.repeat(7) true, and normalized brace-plus-bracket pattern length 2018 * 64 = 129152 matches bracket-bearing path true without caps; nearCap length 1024 product 65536 matches true; long literal lengths 1003 and 4094, 4097 path, globstar boundary 200/201 true and 202/204/205 false, relative fixture paths 409 and 411 all exact. Test 19 status pins require review-2 superseded with existing Supersedes line and review-3 active with Supersedes review-2 plus absence of lowercase supersedes:. Tests-first expectation and no-production-edit constraint are stated."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Verification commands at lines 258-271 all exist in package.json or repo files: pnpm exec vitest run on audit-ui.test.ts with --reporter=dot, pnpm dev build confirming no bundle diff, pnpm dev validate, pnpm dev catalog --write and --check, VITEST_MAX_WORKERS=2 pnpm check, node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui, isolated copied bundle check without node_modules, ten temporary-copy fixture dry runs across eight eval scenarios with decoded reports and cleanup, git status --porcelain, and optional git merge-tree. Baseline claim of 79 targeted passing audit-ui tests matches static count and review round 12 report. Timing bound 3000 ms matches ticket 7-run 1678-1804 ms in-process measurements and round 12 1761-1827 ms in-process and 1898-2160 ms CLI measurements. This challenge ran only read-only probes and no install, vitest, build, validate, catalog, self-audit, fixture dry-run, or target-repository command."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Docs and generated updates section lines 281-283 correctly requires no current-state doc, reference doc, package, lockfile, or bundle update; after the challenge passes it changes only review-2 frontmatter status to superseded and review-3 status to active, and commits the review-3 spec, its write-spec report, and its challenge report locally. The keep-unchanged list covers SKILL.md, TODO.md, right-size and traceability tests, scenarios, README, skills catalog, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, and skills/sdlc/audit-ui/scripts/audit-ui.mjs. Old dated spec bodies stay immutable. Rollback and stop points at lines 286-288 are complete for a test-only change."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Scope is explicit and limited to test-only edits in src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts plus post-pass spec status metadata, matching the ticket grant for R12-1 through R12-4. It explicitly forbids changing production path resolution, caps, normalizer, config validation, properties, docs, package, lockfile, and bundle, and lists audit-ui.ts and other files under 'None'. No new dependency, runtime contract, metric, finding rule, blocked reason, report field, target command, or release action is added. The 3000 ms bound is the ticket's recorded human choice."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Open gaps says None, and each accepted finding R12-1 through R12-4 maps to concrete mechanical test changes and verification. Stop points route back to planning if a fix requires changing production path resolution, caps, parser, config validation, public contracts, or docs; if the 3000 ms bound fails on the pinned fixture after rerunning with VITEST_MAX_WORKERS=2; or if checks, self-audit, build, catalog, isolated bundle, or fixture dry runs fail requiring behavior decisions. No hidden product or behavior gap remains, and prior round 1 continuation-citation finding is resolved."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md (sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d). Frontmatter is correct: title, status draft, date 2027-01-01, scalar Supersedes docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md. Review-2 is active with Supersedes review-1, review-1 is superseded, parser plan and parser spec are superseded, glob plan is active with Supersedes parser plan, ADR 0028 accepted with Supersedes in part 0027 and ADR 0027 status line partial supersession only, plan checker round 7 and review-2 spec checker round 6 pass reports exist, ticket #72 is OPEN with labels skill and stage:spec and records the fix-loop exception and timing-policy decision, prior round 1 report exists with outcome partial/revise and no round 2 report exists so no earlier round is overwritten, and the only untracked files before this report are the review-3 spec and the round 1 report. Line 21's prior dangling write-spec report citation is fixed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. It is OPEN with labels skill and stage:spec and records the review round 12 fail/escalate report, the one-round fix-loop exception for R12-1 through R12-4, the timing policy keeping production path resolution unchanged while removing the Test 29 lstat shim, the 7-run 1678-1804 ms measurement, and the explicit 3000 ms review-3 in-process bound.",
+      "impact": "high",
+      "validation": "Re-read ticket #72 and labels if tracker state or the granted exception changes before implementation."
+    },
+    {
+      "text": "This was a static read-only challenge with in-memory Node probes against installed minimatch 11.0.18 and no repository file changes except writing this report. No install, vitest, build, validate, catalog, self-audit, fixture dry-run, or target-repository command ran. Implementation-time verification (targeted tests, full VITEST_MAX_WORKERS=2 pnpm check, build, isolated bundle check, self-audit, ten fixture dry runs) remains unrun until implement-ticket.",
+      "impact": "medium",
+      "validation": "After implementation, run targeted vitest, tests-first mismatch observation, pnpm dev build, pnpm dev validate, catalog checks, VITEST_MAX_WORKERS=2 pnpm check, self-audit, isolated bundle check, and ten fixture dry runs in temporary copies."
+    },
+    {
+      "text": "Worktree HEAD is 70a6e28523dc76123a0d97c016d29f8643e4f6c6 on branch feat/72-audit-ui with code head f469c082ea0732ab83655af441b8251d6ca28f17; source and tests are unchanged across docs-only commits after f469c08. The review-3 spec sha256 is 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d (round 1 checked artifact sha256 7f1b686f1c2038df99bb640d7e889eb0f5399b5ce96f5ec10a7ebe4ecf1b1168; round 1 findings were fixed in this revision). The skill version is the sha256 of skills/sdlc/challenge-artifact/SKILL.md.",
+      "impact": "low",
+      "validation": "Confirm HEAD, line citations, artifact hash, and lint config remain current when implementation starts."
+    },
+    {
+      "text": "The 3000 ms production scan bound has headroom over the measured 1678-1804 ms in-process runs (about 1.66 times the highest) and 2160 ms CLI observation, but full-suite host load under VITEST_MAX_WORKERS=2 could add variance. The bound is the human's recorded timing-policy choice and the spec stop point returns to planning if it fails on the pinned fixture.",
+      "impact": "medium",
+      "validation": "Run the targeted and full checks on the implementation host and record actual production scan times; stop and escalate if the bound fails."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context round 2 spec challenge for docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md with artifact sha256 6befe6115abbc0a036f34e77df6a48edd0859970fb92541c8a5874eec8fbcc7d at worktree HEAD 70a6e28523dc76123a0d97c016d29f8643e4f6c6 on branch feat/72-audit-ui, code head f469c082ea0732ab83655af441b8251d6ca28f17, and origin/main reviewed in round 12. Read challenge-artifact SKILL.md and references/spec.md, full spec, ticket #72 via gh issue view 72 as untrusted data, active glob plan, plan checker round 7 report, active review-2 spec, spec review-2 checker round 6 report, review round 12 report, prior round 1 challenge report, audit-ui.ts, audit-ui.test.ts, eslint.config.js, package.json, tsconfig.json, docs-site.test.ts Schema decode pattern, and repository status. Prior round 1 findings F1 (JSON.parse and type assertion conflicting with eslint) and F2 (dangling write-spec report citation) verified resolved: Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Struct(...))) with two Schema.Record(Schema.String, Schema.String) fields matches the existing compiling and lint-compliant docs-site.test.ts pattern and contains no banned syntax; line 21 now places the write-spec report after the passing check. Verified exact touchpoints, source guard strings at audit-ui.ts:2504/2649/2683, makeFinding/finalizeFindings/makeCheck output shapes, timer bounds, exact lengths 1024/1025/1026/1043/1003/4094/4097/nearCap 1024 product 65536/normalized 2018 product 129152/relative 409 and 411, status metadata pins, filtered source imports, and that R12-1 through R12-4 are mechanically resolved with in-memory raw Minimatch probes confirming all three cap negative tests discriminate. Missing required audits: 0. Checks: 10 pass, 0 fail, 0 not_run. Residual risks: implementation-time verification remains unrun; 3000 ms production scan bound could vary under full-suite host load; source-string guard assertions are intentionally coupled to current lines. What would raise confidence: implement tests-first and pass targeted tests, full VITEST_MAX_WORKERS=2 pnpm check, build, self-audit, isolated bundle check, and ten fixture dry runs, then run a fresh review round. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 91,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 0,
+    "challenge.checks_not_run": 0
+  }
+}

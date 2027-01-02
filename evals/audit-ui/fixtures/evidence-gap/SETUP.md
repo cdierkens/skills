@@ -1,0 +1,1 @@
+Copy this fixture to a temporary directory, create a file outside the copy with secret-like text, symlink it as src/Escape.ts, then run audit-ui with --root <temp-copy> --write. Confirm the symlink is skipped, evidence fails with ui/evidence-gap, and the outside content is never reported.

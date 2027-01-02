@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "skillVersion": "git:bb3f9d5677cdb637379a32592c916a1eece1d00d",
+  "subject": "ticket #72",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md at worktree HEAD bb3f9d5677cdb637379a32592c916a1eece1d00d. Release action is deploy the docs site and merge approved changes to main; environments are Cloudflare production for site/ at https://skills.dierkens.dev and main; commands are pnpm check, pnpm exec alchemy deploy --stage prod --yes, destroy only after explicit approval, sdlc record release completion before cleanup, and pnpm dev worktree --remove with heads.cleanup; feature flags none; rollback, observability, post-release readback, and follow-up window present. Ticket #72 Release plan matched the contract."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md active with plan checker round 7 pass/proceed confidence 90; spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md active with spec checker round 2 pass/proceed confidence 91; latest review round 13 pass/proceed confidence 92 with 0 missing audits and low advisory R13-1; validation report pass/proceed confidence 93 with 0 missing audits, 6 of 6 criteria, manual-qa pass, no unresolved manual QA; ADR 0027 and 0028 present. Branch head bb3f9d5677cdb637379a32592c916a1eece1d00d had clean worktree before release."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "Fresh round 2 challenge-artifact report docs/reports/challenge-artifact-release-ticket-72-round-2.report.json is outcome pass, recommendation proceed, confidence 90, findings 0, missing audits 0, all 10 release checks pass, subject exact 'Release readiness for ticket #72', round 2 for key ticket-72. Round 1 partial/revise findings F1 and F2 were fixed before round 2; round 2 report committed locally at bb3f9d5 and recorded on ticket #72 stage release with approval."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Human explicitly approved releasing ticket #72 in direct response to the release approval overview with 'approve!'. Recorded via pnpm dev sdlc record --ticket 72 --stage release --readiness-report docs/reports/challenge-artifact-release-ticket-72-round-2.report.json --approve-release --approved-by Chris --follow-up-due 2027-01-04T17:00:00Z. sdlc status reported approvals.release approvedAt 2027-01-02T01:03:09.304Z approvedBy Chris, followUp dueAt 2027-01-04T17:00:00Z, release-readiness gate pass, stage release. Human then explicitly approved one retry of the failed CI job with 'sure, retry it'."
+    },
+    {
+      "id": "release-action",
+      "status": "fail",
+      "evidence": "Executed approved actions: pushed feat/72-audit-ui at bb3f9d5677cdb637379a32592c916a1eece1d00d, created PR #74 https://github.com/cdierkens/skills/pull/74 with Ticket: #72 and no closing keywords, and watched CI run 53226850341 https://github.com/cdierkens/skills/actions/runs/53226850341. Attempt 1 at bb3f9d5 created 2027-01-02T01:03:30Z and failed 2027-01-02T01:07:41Z on two audit-ui.test.ts assertions: line 1583 scans large inputs within bounded time expected 1293 to be less than 1200, and line 4026 keeps R9-6 mixed color counting after unclosed color functions expected 165864 to be less than 1000; 39 of 40 files and 520 of 522 tests passed. After explicit human approval, reran the failed job once with gh run rerun 53226850341 --failed at 2027-01-02T01:11:24Z and watched to completion. Attempt 2 job 164833204292 https://github.com/cdierkens/skills/actions/runs/53226850341/job/164833204292 started 2027-01-02T01:11:27Z and failed 2027-01-02T01:17:42Z with three audit-ui.test.ts timing assertions: line 1583 expected 2549 to be less than 1200; line 4026 expected 295800 to be less than 1000; line 4940 enforces hard glob caps, boundaries, and dense/deep scaling expected 4398 to be less than 3000; 39 of 40 files passed and test duration 317.66s. Because CI failed both attempts before merge, stopped release per skill and no further retry was run: no merge, no main sync, no pnpm install on main, no main check, no deploy, no readback, no release completion record, no worktree cleanup. PR #74 remains open at bb3f9d5; mergeable MERGEABLE, mergeStateStatus BLOCKED."
+    },
+    {
+      "id": "release-result",
+      "status": "not_run",
+      "evidence": "No merge, deployment, or live readback ran because the required PR CI check failed on both attempt 1 and the approved single retry attempt 2. Cloudflare production at https://skills.dierkens.dev was not changed by this release attempt. Merge, deploy, seven-page and diagram readback, release completion record, and worktree cleanup remain pending and not verified. Ticket stage remains release with release-readiness gate pass, approvals.release recorded, followUp dueAt 2027-01-04T17:00:00Z, blocked state recorded, and no releaseCompletion gate."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R-1",
+      "severity": "high",
+      "summary": "Location: PR #74 CI check run 53226850341 attempts 1 and 2, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts lines 1583, 4026, and 4940. Trigger: push bb3f9d5677cdb637379a32592c916a1eece1d00d and run the required pull_request check, then rerun the failed job once after human approval. Both attempts failed wall-clock timing assertions, and the retry failed three pins with worse times: 2549 ms against 1200 ms on line 1583, 295800 ms against 1000 ms on line 4026, and 4398 ms against 3000 ms on line 4940. Consequence: required check is red and reproducible on GitHub Actions, PR #74 cannot merge through branch protection, and release stopped before merge, deploy, and readback. Fix direction: do not retry again without a new human decision; route a spec revision and implementation to investigate the extreme unclosed color function slowdown and make the wall-clock pins deterministic or move them off GitHub Actions shared runners, then rerun review and validation before retrying release.",
+      "evidence": "gh pr checks 74 reported check FAILURE; attempt 1 failed 2027-01-02T01:07:41Z with expected 1293 < 1200 at audit-ui.test.ts:1583 and expected 165864 < 1000 at audit-ui.test.ts:4026 (39 of 40 files, 520 of 522 tests). Approved gh run rerun 53226850341 --failed triggered at 2027-01-02T01:11:24Z; attempt 2 job 164833204292 failed 2027-01-02T01:17:42Z with expected 2549 < 1200 at audit-ui.test.ts:1583, expected 295800 < 1000 at audit-ui.test.ts:4026, and expected 4398 < 3000 at audit-ui.test.ts:4940; test duration 317.66s. Validation on a quiet host had passed targeted 79 of 79 and VITEST_MAX_WORKERS=2 pnpm check; review R13-1 and validation V-1 already recorded timing sensitivity under host load.",
+      "location": "src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts:1583,4026,4940; PR #74 CI run 53226850341 attempts 1 and 2"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The release stopped before any merge, deploy, or live readback on both attempts, so production at https://skills.dierkens.dev and origin/main remain unchanged from the prior release.",
+      "impact": "high",
+      "validation": "gh pr view 74 showed OPEN, MERGEABLE, mergeStateStatus BLOCKED, headRefOid bb3f9d5677cdb637379a32592c916a1eece1d00d; no gh pr merge, pnpm install, pnpm check, alchemy deploy, or curl readback command was run."
+    },
+    {
+      "text": "The repeated CI timing failures, including a 295 second R9-6 color fixture scan, show a reproducible runner timing problem rather than a single transient flake, but the root cause between test environment and production scanning cost is not yet identified.",
+      "impact": "medium",
+      "validation": "Attempt 1 and approved retry attempt 2 both failed the same two tests and retry also failed Test 29; reproduce line 4026 on a quiet host and CI and inspect the color scanning path in write-spec/implement before deciding whether to fix code or relocate or stabilize timing pins."
+    },
+    {
+      "text": "The recorded follow-up due timestamp 2027-01-04T17:00:00Z remains valid only if the release completes before it; if a future retry is delayed past it, refresh --follow-up-due at approval or follow-up handling.",
+      "impact": "medium",
+      "validation": "Current time at retry failure was 2027-01-02T01:17Z; refresh if future action slips past 2027-01-04T17:00:00Z."
+    },
+    {
+      "text": "Local release report and ticket readable failure record are evidence-only; the PR branch on origin remains at bb3f9d5 without the failed report commits unless a human chooses to push them.",
+      "impact": "low",
+      "validation": "This report is committed locally on feat/72-audit-ui; no push was performed after either failure to avoid retriggering CI blindly."
+    },
+    {
+      "text": "No documented calibration exists for this release-change skill version, model, and harness, so uncertainty stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Use uncalibrated basis; collect outcome calibration data if required later."
+    }
+  ],
+  "openQuestions": [
+    "Should the two unstable timing pins and the R9-6 color fixture slowdown be routed to a spec revision and implementation with fresh review and validation before retrying release?",
+    "Should wall-clock pins be made deterministic or moved off shared GitHub Actions runners, or should the scanner path be optimized based on reproduction evidence?",
+    "Should PR #74 remain open at head bb3f9d5 while the fix is prepared, or be closed until a fixed branch is ready?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: release approval was recorded at 2027-01-02T01:03:09.304Z; branch pushed at bb3f9d5677cdb637379a32592c916a1eece1d00d; PR #74 opened; CI run 53226850341 attempt 1 failed at 2027-01-02T01:07:41Z, and approved retry attempt 2 failed at 2027-01-02T01:17:42Z. Attempt 1 failed two audit-ui timing assertions (1293 ms vs 1200 ms; 165864 ms vs 1000 ms); attempt 2 failed three (2549 ms vs 1200 ms; 295800 ms vs 1000 ms; 4398 ms vs 3000 ms). Missing audits: 0. Release actions after CI failure were not executed: merge, main sync, main install/check, Cloudflare deploy, seven-page and diagram readback, release completion record, and worktree cleanup. Risks: CI timing failures are reproducible on the shared runner; root cause between runner load and scanner cost is unverified; release is blocked with PR #74 open; production remains unchanged. What would raise confidence: reproduce and diagnose the R9-6 slowdown and timing pins, fix through spec/implementation/review/validation, then rerun PR check, merge, deploy, and complete live readback. No documented calibration exists for this release-change skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "failed-release-action",
+      "ci-check-failure",
+      "retry-failed",
+      "needs-spec-fix-or-stop-decision"
+    ]
+  },
+  "metrics": {
+    "release.confidence": 25,
+    "release.audits_missing": 0,
+    "release.actions": 2,
+    "release.flags_enabled": 0,
+    "release.success": 0
+  }
+}

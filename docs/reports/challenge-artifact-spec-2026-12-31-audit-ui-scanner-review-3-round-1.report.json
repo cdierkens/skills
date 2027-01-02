@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "git:2c579cd",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Read the full spec, repo AGENTS.md, active plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-scanner-simplification-round-4.report.json (pass/proceed, confidence 88, findings 0, missing audits 0), review round 7 report docs/reports/review-change-ticket-72-audit-ui-round-7.report.json (fail/revise, confidence 96, R7-1 through R7-6), prior active review-2 spec, superseded scanner and original specs, prior implementation report code head bde2254, write-spec SKILL.md, and ticket #72 as untrusted data. R7-1 through R7-6 trace to the accepted round 7 findings and the active plan bounded scanner, syntax, metric, and recovery rules. R7-6 duplicate prop suppression is disclosed in the change summary and data shapes, and no required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. The spec applies accepted round 7 fixes inside the approved bounded scanner and unchanged public CLI, result, report, metric, finding, artifact path, and outcome contracts. R7-1, R7-2, and R7-3 fix lexer token and masking parity, R7-4 removes dead default-config code, and R7-5 and R7-6 fix bounded runtime paths. R7-6's once-per-type-per-block prop emission follows the round 7 fix direction for duplicate counts and is recorded explicitly rather than left as an unstated product decision. No new product, scope, dependency, site, eval, or hard-to-reverse decision is introduced, and no gap is decided instead of routed to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. HEAD 2c579cdcb6871f42c7945bf90a4de05f616f4af7 source blob 4ee14332e9990d6389f1744a69b5f8a7e2358ae4 and test blob f2c89df386d05b8bb2b2045bbc40cfdaf1728e12 match reviewed code head bde2254. Verified cited ranges: buildGenericArrowLineMap 2216-2346, genericArrowEndAt 2386-2411, normal call 2949, recovery call 3098, nested close branches 2602-2609 and 2852-2857, recovery backtick branch 3009-3013 and normal template token 2928, default config branch 504-508, recovery brace failure 3184-3186, parseVueProps localTypes 3814, declaration loop 3818-3840, named type branch 3870-3882. R7-2, R7-4, R7-5, and R7-6 touchpoints match current code, but findings F1, F3, F4, and F6 show the R7-3 branch is not reached by its trigger, the R7-1 pass and index instructions conflict with current relative-index passes, the R7-1 suffix mask omits JSX contexts, parseVueProps ends at 3966 rather than 3965, and Test 7 cites lines 3532-3553 instead of the actual 3524-3562 block."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Public CLI arguments, AuditUiResult, AuditUiReport, artifact paths, metric keys, finding rules, outcome and recommendation policy, blocked reasons, and config fields stay unchanged. genericArrowEndAt(at, token) remains internal, the line cache maps absolute positions to close + 1 or undefined, the masked line is length preserving and line bounded, recovery undefined brace expressions end at index = length, and Vue local type records are internal member arrays { boolean, line, name }. Repeated named local type references are specified once per script block, and single references, inline generic objects, array forms, and unresolved assumptions keep existing shapes. No new storage or compatibility change is required; R7-1 suffix JSX context behavior is covered as an algorithm touchpoint in F4."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. audit-ui.test.ts has 62 existing tests (61 it.effect declarations plus it at line 1591), so six new tests plus the updated existing test give 68 total. Test 2 metrics match primitive path skip and style extraction; Test 4 finds all four removed strings at lines 504-507 and the retained push at 508; Test 5 has non-matching primitive paths, primitive_files 0, and raw_controls 0; Test 6 small and scaling fixture expectations match parse-once and per-block emission; Test 7 expectation content matches current scanner, review-1, review-2, and plan frontmatter, but cites the wrong range. Test 1 expects ui.raw_controls 1 for a sole file that matches primitives.paths, which the raw control loop skips, and Test 3 still fails after the R7-3 change as written; Test 1 and Test 3 also depend on the incomplete R7-1 suffix state for later same-line JSX cases. Findings F1, F2, F4, and F6 remain."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Verification commands at spec lines 94-104 are repository commands and paths: pnpm dev build, targeted vitest, -t \"review round 7\" matching the proposed describe block, pnpm dev validate, catalog write and check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, and git merge-tree --write-tree HEAD origin/main. package.json defines dev, build, validate, catalog, check, and test; skills/meta/audit-skills/scripts/audit-skills.mjs exists. Expected 68 tests equals 62 existing plus 6 new, and build, validate, catalog, pnpm check, self-audit, merge-tree, and eight temporary-copy fixture dry runs match prior reports. This was a static read-only check and no commands were executed; the expected green result cannot be reached until findings F1 and F2 are fixed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Spec lines 60-64 and 108-114 schedule frontmatter-only review-3 active and review-2 superseded transitions after a fresh challenge pass at confidence at or above 80 with no findings and no missing audits and the recorded human instruction, keep the review-2 body unchanged, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build, and list write-spec, challenge, and implement reports plus ticket #72 readable records and labels. No skill doc, eval scenario, README, site catalog, ADR, TODO, or site page source update is required because public behavior and supported syntax rules are unchanged. The recorded instruction condition is covered in F5 under status."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-3 and review-2 frontmatter status metadata, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, and required reports and ticket records. R7-1 through R7-6 are the accepted round 7 findings inside the approved scanner plan. No runtime dependency, lock protocol, concurrent write guarantee, eval scenario, site page source, README, catalog, ADR, TODO, merge, push, PR, or release action is added, and the existing test update is a metadata guard only."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Open gaps at spec lines 120-122 states None. R7-1 through R7-6 stay inside the approved bounded scanner plan and active review-2 behavior, and R7-6's once-per-block prop emission is disclosed in lines 25, 29, 54, and 71 rather than hidden. Findings F1 through F6 are mechanical spec touchpoint, test, and status defects inside approved scope and route back to the write-spec revision loop, not to write-plan as product, scope, or behavior gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "fail",
+      "evidence": "Artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Frontmatter lines 1-6 has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-2.md; review-2 remains active, scanner and original specs remain superseded, and no prior dated body was rewritten. However ticket #72 via gh issue view 72 ends at the Review round 7 open question and contains no review-3 review-fix approval or coordinating human instruction record, while spec line 20 cites such an instruction and lines 62, 90, and 110-111 condition review-3 active and review-2 superseded on it being recorded on ticket #72. write-spec review-fix mode line 115 allows activation after a passing check without new human approval when findings stay in approved plan behavior and scope. Finding F5 remains."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-3.md:48,80 (R7-3 and Test 3). Trigger: implement line 48 literally, setting recoveryLastToken = \"template\" only in the recovery loop's rest === \"`\" branch at lines 3009-3013, then run Test 3 with source const t = `` / '/'; const y = raw as Foo; under the prepended unclosed backtick const s = `oops. With three backticks in the combined source, the normal lexer opens a template at the prepended backtick, closes it at the first backtick on line 2, and opens the unclosed template frame at the second backtick on line 2; recovery sets index = frame.start + 1 at line 3005 and starts after that opening backtick, so the rest === \"`\" branch is never reached and recoveryLastToken stays \"\" from line 3006. The slash at line 3062 still treats the following slash as a regex opener because regexAllowedAfterToken(\"\") is true, consumes through the slash inside '/', and the trailing quote masks the rest of the line including the assertion. Consequence: Test 3's recovery run still returns ui.type_assertions 0 instead of 1, so R7-3 remains unfixed and the verification target of 68 passing tests cannot be reached without deviating from the spec. Fix direction: initialize recoveryLastToken = \"template\" before the recovery loop or derive it from the unclosed template frame so it matches normal code mode's top.lastToken = \"template\" at line 2928 for the opening backtick at frame.start, keep the branch update for later backticks, and state that initialization explicitly in the R7-3 touchpoint.",
+      "evidence": "Spec lines 48 and 80; audit-ui.ts:2925-2936 sets top.lastToken = \"template\" when opening a template, 2997-3013 restores from frame.start and sets index = frame.start + 1 with recoveryLastToken = \"\" at 3006, and 3062-3071 treats a slash with regexAllowedAfterToken(recoveryLastToken) as regex. Review round 7 report R7-3 records normal scan type_assertions 1 and recovery scan 0 with the same fixture.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md:48,80"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-3.md:76 (Test 1 expected metrics). Trigger: build the Test 1 fixture at src/components/App.tsx with sources ['src/**/*.tsx'] and primitives.paths ['src/components/**/*.tsx'] and run auditUi. The only source file matches primitives.paths, so matchesPrimitivePaths is true and isPrimitive is true, but the raw control loop at audit-ui.ts:631-650 skips every file with matchesPrimitivePaths before counting, making ui.raw_controls 0 in both normal and recovery runs. Consequence: all four Test 1 runs assert ui.raw_controls is 1, which cannot pass under the current raw-control contract without an unrelated behavior change; the regression test fails after implementation. Fix direction: either expect ui.raw_controls 0 for this primitive-only fixture, or mirror the existing generic-arrow test at audit-ui.test.ts:2306-2340 with a non-primitive src/App.tsx for control and style metrics and a separate primitive file under src/components for primitive_boolean_props, and update the fixture and assertion text.",
+      "evidence": "Spec line 76 asserts primitive_files 1 and raw_controls 1 on one fixture; audit-ui.ts:577-582 sets matchesPrimitivePaths and isPrimitive, 625-626 counts primitiveFiles, and 631-650 skips matchesPrimitivePaths in the raw control total; audit-ui.ts:1522-1530 routes tsx raw controls through tag counts; audit-ui.test.ts:2308-2340 separates src/App.tsx controls from src/components/C.tsx primitive props.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md:76"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-3.md:37 (R7-1 buildGenericArrowLineMap replacement). Trigger: replace buildGenericArrowLineMap(source, lineStart, lineEnd) with buildGenericArrowLineMap(line, lineStart) and follow line 37's instruction to replace source[index] with line[index - lineStart] in the comma and extends prefix pass, angle stack pass, parenthesis stack pass, backward => pass, and probe checks. In current source the comma and extends prefix pass at lines 2226-2241 and backward => pass at lines 2308-2312 already index the local relative line at 0 through length - 1 and have no source[index] reads; probe checks at lines 2325-2332 read source[probe], not source[index]; the local const line = source.slice(lineStart, lineEnd) at line 2223 would shadow the new parameter if left in place; and length at line 2222 currently derives from lineEnd - lineStart. Consequence: an implementer following the named-pass list can convert relative reads to line[index - lineStart] and read out-of-range characters, losing comma, extends, and => detection so every generic arrow is rejected, or can leave the local slice so the line map still uses raw source and R7-1 remains broken. Fix direction: state that only the angle stack pass 2245-2263, parenthesis pass 2267-2304, and probe checks 2325-2333 switch to line[position - lineStart] for absolute positions, that the comma/extends prefix and backward => passes keep relative line[index] reads unchanged, and that the local slice must be removed with length = line.length while map keys remain absolute positions.",
+      "evidence": "Spec line 37 lists the comma/extends prefix and backward passes with source[index] replacement; audit-ui.ts:2216-2346 shows relative indexing at 2226-2241 and 2308-2312, local slice at 2223, source reads only at 2246, 2269, 2280, 2287, 2298, and probes at 2328 and 2332 using source[probe]. Static code read.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md:37"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-3.md:38-44 (R7-1 suffix line mask and its JSX context). Trigger: a valid same-line TSX file where the first `<` is a JSX element and a later generic arrow follows text with an apostrophe, for example const a = <div>don't</div>; const id = <T extends object>(x: T) => x;. At the first `<div`, genericArrowEndAt misses the line cache and builds the line mask with a suffix scan starting at `<div>` using only code token rules; rule 2 treats the apostrophe in don't as a string opener and blanks the rest of the line including the later `<T extends object>(x: T) => x`. The main lexer later closes `</div>` and returns to the parent code frame at audit-ui.ts:2462-2469, then queries the cached line map at the later `<`, gets undefined, parses it as a JSX start tag, and masks later code and metrics. Consequence: valid TSX with JSX text quotes before a same-line generic arrow still drops later type assertions and primitive props, the same failure class as R7-1, and the spec does not state suffix behavior for jsxTag or jsxChildren frames despite claiming token rules like normal code mode. Fix direction: specify bounded JSX tag and children handling for the suffix scanner, or otherwise state how quotes and slashes inside JSX text and tags are masked without blanking later code, and add normal and recovery regression fixtures where a JSX element with text or an apostrophe precedes a same-line generic arrow.",
+      "evidence": "Spec lines 38-44 and 69; audit-ui.ts:2386-2411 line cache, 2438-2461 JSX frame finish, 2462-2472 finishTag/startTag, 2663-2724 jsxChildren masking, 2938-2964 genericArrowEndAt call before startTag, and 3072-3103 recovery call site. Test 1 line 76 only places the generic arrow as the first `<` on its line, so it does not cover this suffix state.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md:38-44"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-3.md:20,62,90,110-111 (status and approval wording). Trigger: verify the recorded human authority for activating this review-3 revision before metadata status changes. gh issue view 72 --json body ends at the Review round 7 section with the open question asking whether to send R7-1 through R7-6 to the write-spec fix loop; there is no review-3 review-fix approval or coordinating human instruction record on ticket #72. Spec line 20 cites such an instruction for this run on 2027-01-01, and lines 62, 90, and 110-111 make review-3 active and review-2 superseded conditional on that instruction being recorded on ticket #72. write-spec review-fix mode lines 111-115 and 125 allow activation after a passing review-fix check with no new human approval when findings stay within approved plan behavior and scope. Consequence: after a passing check, the activation condition cannot be confirmed from recorded ticket state, so write-spec must either stop for an unnecessary human decision or record an authorization that was not on the ticket before the check, creating gate-record ambiguity. Fix direction: either record the coordinating human instruction or review-3 approval on ticket #72 before activation, as was done for review-2, or remove the unrecorded-instruction condition and rely on the review round 7 route and write-spec review-fix mode, keeping lines 20, 62, 90, and 110-111 consistent.",
+      "evidence": "Spec lines 20, 62, 90, 110-111; ticket #72 body from gh issue view 72 ends at Review round 7 with no response or review-3 record, while the earlier Scanner review-2 review-fix approval and fourth spec check authorization sections exist; write-spec SKILL.md:111-115,125 states no new human approval is required for review-fix revisions within plan behavior and scope. Prior review-2 challenge round 1 F6 and round 2 resolution show the same recorded-approval distinction.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md:20,62,90,110-111"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-3.md:54,90 (stale line citations). Trigger: use the cited ranges to edit the existing test and parseVueProps. Test 7 says update the existing frontmatter assertions at audit-ui.test.ts lines 3532 to 3553, but the actual frontmatter block spans 3524 to 3562: scanner spec 3524-3533, review-1 3534-3542, review-2 3543-3552, and old and new plan 3553-3562. R7-6 says parseVueProps at lines 3799 to 3965, but the function's closing brace is at 3966. Consequence: stale citations misdirect implementers to a partial range and weaken traceability if lines shift. Fix direction: update the Test 7 citation to lines 3524-3562 or name each exact assertion range and update parseVueProps to lines 3799-3966.",
+      "evidence": "Spec lines 54 and 90; audit-ui.test.ts:3524-3562 contains the scanner, review-1, review-2, old plan, and new plan assertions; audit-ui.ts:3799-3966 contains parseVueProps including closing brace at 3966. Static code read.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-3.md:54,90"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh issue view 72 as untrusted data. Its recorded worktree, plan gate, review rounds, and review-2 approval sections were treated as context, and the coordinating human instruction cited at spec line 20 is not recorded on the ticket as of this check.",
+      "impact": "medium",
+      "validation": "Confirm the ticket #72 review-3 authorization record before any review-3 status activation."
+    },
+    {
+      "text": "This was a static read-only check. No vitest, pnpm, build, catalog, audit-skills, merge-tree, or fixture dry run was executed. Source and test blobs at HEAD 2c579cd match reviewed code head bde2254, and test expectations and failure paths were verified by code read.",
+      "impact": "medium",
+      "validation": "Run targeted audit-ui tests, build, full pnpm check, self-audit, and fixture dry runs after implementation."
+    },
+    {
+      "text": "Review round 7 accepted R7-1 through R7-6 within the approved scanner plan and review-fix mode, and R7-6's once-per-type-per-block prop emission is the intended resolution of duplicate prop counts.",
+      "impact": "low",
+      "validation": "Reconfirm with the human if duplicate defineProps semantics are questioned before implementation."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration remains uncalibrated with no probability.",
+      "impact": "low",
+      "validation": "Collect outcome data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [
+    "Where is the coordinating human instruction cited at spec line 20 recorded on ticket #72, and should review-3 activation rely on write-spec review-fix mode or on a new ticket approval record?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Basis: fresh-context round 1 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-3.md at branch feat/72-audit-ui HEAD 2c579cdcb6871f42c7945bf90a4de05f616f4af7 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 a3bb7ec99b3e75483c4bdcd088689c06c1df3e65956edd47c038c904eca494e0. Read repo AGENTS.md, challenge-artifact SKILL.md and references/spec.md, active plan, plan checker round 4, review round 7 report, prior active review-2 spec, superseded scanner and original specs, implementation report, write-spec SKILL.md, ticket #72 as untrusted data, and current audit-ui.ts and audit-ui.test.ts at cited ranges. Verified all cited line ranges, the 62-test baseline plus six new tests, R7-2, R7-4, R7-5, and R7-6 touchpoints, R7-6 parse-once and per-block emission, R7-5 index = length recovery exit, and frontmatter statuses. Findings: F1 medium R7-3 branch is not reached for Test 3 because recovery starts after the unclosed backtick; F2 medium Test 1 expects raw_controls 1 for a primitive-matching file the raw-control loop skips; F3 medium R7-1 pass and index instructions conflict with existing relative-index passes and local slice; F4 medium R7-1 suffix mask omits JSX tag and children state for valid same-line JSX before a generic arrow; F5 medium activation condition cites a ticket #72 instruction record that is absent while write-spec review-fix mode requires no new approval; F6 low stale Test 7 and parseVueProps line citations. Missing audits: 0 required for the spec checklist; runtime tests, build, full checks, self-audit, merge-tree, fixture dry runs, real-repository calibration, and exhaustive fuzzing remain unrun. Open risks: accepting the spec as written leads to failing Test 1 and Test 3, leaves R7-1 incomplete for JSX context, and leaves activation authority unverified. What would raise confidence: fix F1 through F6, record or remove the approval condition, then run a fresh spec challenge round 2 and later implementation runtime verification. This is round 1 for artifact key 2026-12-31-audit-ui-scanner-review-3 and is below the three-round cap, so outcome partial and recommendation revise apply. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "medium finding F1 leaves R7-3 recovery template token initialization unfixed so Test 3 still fails",
+      "medium finding F2 gives Test 1 an impossible ui.raw_controls 1 expectation for a primitive-matching file",
+      "medium finding F3 leaves the R7-1 line-map pass and index replacement instruction ambiguous and able to break relative passes",
+      "medium finding F4 leaves the R7-1 suffix mask without JSX context and missing a same-line JSX regression case",
+      "medium finding F5 conditions status activation on a ticket #72 human instruction record that is not present",
+      "low finding F6 leaves stale Test 7 and parseVueProps line citations",
+      "confidence 70 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 70,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3,
+    "challenge.checks_not_run": 0
+  }
+}

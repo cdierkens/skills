@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "git:8934299",
+  "subject": "docs/plans/2027-01-01-audit-ui-parser-scanner.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #72 is open with labels skill and stage:plan and a stage record at plan, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui, Source artifact None. The 2027-01-01 human parser-pivot decision and the authorized fourth and fifth plan challenge rounds are recorded on ticket #72 and in the plan Continuation authorization section."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/agents/issue-tracker.md, docs/SDLC.md, ADR 0026, ADR 0027, ADR 0003, prior plans and specs, review round 9 report, review-5 challenge reports rounds 1 through 5, package.json, pnpm-lock.yaml, src/core/build.ts, audit-ui.ts (4981 lines), audit-ui.test.ts (4195 lines, 76 passing tests at baseline), skill docs, eval scenarios (eight scenarios, ten fixture cases), TODO.md, and pinned docs tests at planning baseline 5b5c6e3 and later plan-only commits."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "The 2027-01-01 human decision settled the parser pivot to TypeScript compiler API and @vue/compiler-sfc. Remaining parser, package, bundling, metric-mapping, failure-semantics, slice, and docs choices are recorded as agent decisions in the draft plan. No human-owned product question remains open; plan approval is the pending human gate."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "docs/plans/2027-01-01-audit-ui-parser-scanner.md has frontmatter title, status draft, date 2027-01-01, and scalar Supersedes to docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plus Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses None, four vertical slices with acceptance and verification, Risks and stop points, and Open questions None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "The plan chooses parse-only TypeScript createSourceFile and one @vue/compiler-sfc parse call with a @vue/compiler-dom parser wrapper and unique per-call synthetic filename, bundles parser packages into the self-contained skill script, keeps public contracts unchanged, maps metrics from ASTs, defines combined per-file evidence-gap findings and cause-based structural error classification, carries R9-6 and fixes R9-8/R9-9, and records rejected alternatives and tradeoffs."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term is needed. ADR docs/adr/0027-parser-backed-ui-audit-scanner.md records the human parser-pivot decision and its consequences; the human decision on ticket #72 confirms the hard-to-reverse parser dependency and bundle change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 was read via gh and treated as untrusted data. The 2027-01-01 human parser-pivot decision and the authorized extra plan challenge rounds 4 and 5 recorded in ticket #72 and the plan Continuation authorization section are authoritative.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the human decision changes before plan approval."
+    },
+    {
+      "text": "Fresh plan challenges are static read-only checks. Runtime implementation, parser bundling and isolated execution, pnpm check, build, validate, catalog checks, self-audit, fixture dry runs, and real-repository calibration remain unrun.",
+      "impact": "medium",
+      "validation": "After plan approval, write the parser-backed spec tests-first and run targeted tests, build, full checks, self-audit, and ten fixture cases."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context plan challenges for docs/plans/2027-01-01-audit-ui-parser-scanner.md at branch feat/72-audit-ui in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui. Round 1 returned partial/revise at confidence 72 with F1 through F7; round 2 returned partial/revise at confidence 78 with F1 through F6; round 3 returned fail/escalate at confidence 76 under challenge-round-cap with F1 through F5; the human authorized round 4, which returned partial/revise at confidence 78 with F1 through F4; the human then authorized fixing F1 through F4 and round 5, which returned pass/proceed at confidence 88 with all 12 plan checks pass, findings 0, and missing audits 0. Missing audits: 0 required for the plan checklist; runtime implementation, parser bundling and isolated execution, full checks, self-audit, ten fixture cases, and real-repository calibration remain unrun. Risks open: parser bundle and runtime behavior unverified, Vue src/lang/error-collection behavior unverified in implementation, and malformed-file outcome change. Implementing tests-first and running targeted tests, build, full checks, self-audit, and ten fixture cases would raise confidence.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "plan approval gate",
+      "plan remains draft until explicit human approval"
+    ]
+  },
+  "metrics": {
+    "plan.slices": 4,
+    "plan.questions": 0,
+    "plan.rounds": 5,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 1
+  }
+}

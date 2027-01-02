@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Read the full spec, ticket #72 via gh issue view 72 as untrusted data including the Scanner review-5 fifth spec check authorization, active approved plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md, plan checker round 4 report (pass/proceed, confidence 88, findings 0, missing audits 0), review round 9 report docs/reports/review-change-ticket-72-audit-ui-round-9.report.json (fail/revise, confidence 96, R9-1 through R9-9), active review-4 spec, prior challenge reports rounds 1 through 4, prior implementation report docs/reports/implement-ticket-72-audit-ui-scanner-review-4.report.json (pass/proceed, code head 89ba8f5), AGENTS.md, docs/agents/issue-tracker.md, and audit-ui.ts and audit-ui.test.ts at HEAD 22f5bb94a330549cd457238ae31f2cdd3c419743 (source sha256 5a8f2446f05de9c6fe81587c33829cf82d2c986b36b54a48eda6dd05968b39d9 and test sha256 541d7272c81ac7416e7936101668354bedb846c993ef93e56af45fe932550e5b, unchanged from 2434b80 and 89ba8f5). R9-1 through R9-9 still trace to accepted round 9 findings inside the approved bounded scanner and sequential write contract, and R9-7 is a recorded review-4 config correction with no scanner behavior change. Prior round 4 findings F1, F2, and F3 are resolved for their stated triggers: lines 51 and 52 replace per-open findParenClose suffix scans with one line-wide parenCloseByOpen map read by tailArrowAfterClose, line 58 specifies code-frame nested brace decrement-and-continue with Test 2 fixture (b), and lines 44 and 48 settle genericArrowEndAt as cached wrapper with HEAD 22f5bb9 and matching source and test hashes. New findings below are defects in the revised paren pass and classification walk inside R9-1 scope, plus a stale shape sentence, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. The spec keeps public CLI arguments, AuditUiResult, AuditUiReport, artifact paths, metric keys, finding rules, blocked reasons, and outcome and recommendation policy unchanged. R9-1, R9-3, R9-4, and R9-5 unify generic-arrow classification and line scanning and add a line-wide paren map; R9-2 makes recovery brace scanning JSX aware; R9-6 and R9-7 add a hex-color regression and correct review-4 config drift; R9-8 orders directory creation after containment, suffix selection, and destination checks while keeping blocked reasons; R9-9 precompiles glob patterns while keeping matchesUiGlob public. These are accepted review fixes inside active review-4 behavior and plan bounded-runtime and containment requirements, not new product, scope, or hard-to-reverse decisions. No product question is decided instead of routed."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Verified cited files, functions, callers, helpers, and ranges against current source and tests at HEAD 22f5bb9: top-level buildGenericArrowLineMap 2215-2343, buildGenericArrowMaskedLine 2383-2836, genericArrowEndAt 2837-2863, maskJsxTag brace branch 2580-2632, R8-5 skip block 2602-2614, scanBraceExpression 2938-3085, normal call site 3403, recovery call site 3574, recovery child brace call 3464-3474, recovery tag attr brace call 3663-3676, maybeWrite 3758-3869, matchesUiGlob 1022-1083, matchesAny 3754-3756, walk matchesAny calls 539-573, Test 9 review-4 assertions 4104-4113, 76 existing tests, and all cited helpers. R9-2 JSX-aware recovery frames with explicit braceDepth decrement, R9-3 templateSubstitutionDepths and active attrBraceDepth seeding, R9-4 attribute brace quote/comment/template handling, R9-6 mixed hex fixture, R9-7 corrected config block used by Tests 2, 4, 5, and 6, R9-8 directory ordering, and R9-9 compiled glob reuse are sound. Prior F3 wrapper wording and HEAD citation are resolved. However finding F1 shows line 50 calls classifyGenericArrowAt on every code-state < while line 52 scans forward to close, top-level semicolon, or line end with no amortization or gating, leaving a new quadratic path on non-tag comparison <. Finding F2 shows line 51 paren-pass provisional generic-span check can misclassify JSX opening tags whose attribute expressions contain a top-level comma or extends, skipping JSX children and letting children text quotes corrupt the paren map. Finding F3 leaves line 77's parenCloseCache shape stale against the line-wide parenCloseByOpen design."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Most internal shapes are explicit: line cache keyed by line start mapping absolute < to absolute close + 1 or undefined, parenCloseByOpen Int32Array mapping local open to local close or -1, tailArrowCache per local close, templateContexts seeded with N template/code pairs carrying main-lexer attrBraceDepth, maskJsxTag local template stack, scanBraceExpression keeping undefined or end/value with code and children frames, maybeWrite keeping blocked result and artifact shapes, and compiled glob token arrays internal to one scan. However F1 leaves the classification walk without any O(1) rejection or memoization for non-generic < so repeated comparison operators rescan line suffixes; F2 leaves the paren pass candidate check without a brace/paren depth shape to exclude commas and extends inside JSX attribute expressions, and without a safe fallback once provisional classification skips children; F3 leaves the Data and interface shapes line 77 describing a parenCloseCache keyed by local open that the revised algorithm no longer has, instead of parenCloseByOpen. These are concrete internal shape defects that cause rework and test failures."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. audit-ui.test.ts has 76 existing tests, so eight new tests in describe \"audit-ui review round 9 fixes\" yield 84 and -t \"review round 9\" yields 8 passed with 76 skipped; no existing test name matches that filter. Tests 1 through 9 cover R9-1 through R9-9 with exact fixtures, corrected configs, metric assertions, blocked reasons, absence of artifacts, or timing bounds; Test 2 fixture (b) now pins the nested brace recovery decrement; Tests 2, 4, 5, and 6 use the exact corrected primitives.paths config; Test 9 pins that block in review-5 body and updates review-4 supersession assertions. However no test covers the new line 50 to 52 quadratic path on repeated non-tag comparison < in normal or recovery mode, and no Test 3 fixture combines a JSX opening tag attribute expression containing a comma or extends with children text apostrophe or comment before a later generic arrow, so neither F1 nor F2 would fail before implementation. Test 1's fail-before rationale still matches the old findParenClose quadratic behavior."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Verification lists repository commands present in package.json: pnpm dev build, pnpm dev validate, pnpm dev catalog --write and --check, VITEST_MAX_WORKERS=2 pnpm check, targeted vitest, -t \"review round 9\", audit-skills self-audit, and git merge-tree. Expected 84 tests and 8 passed with 76 skipped follow from 76 existing plus 8 new. evals/audit-ui/scenarios.json and skills/meta/audit-skills/scripts/audit-skills.mjs exist, and the spec names eight temporary-copy eval fixture dry runs with report decode and cleanup. This was a static read-only check; no project build, test, verify, audit, or fixture command was executed. F1 additionally shows the specified algorithm would exceed the bounded-runtime contract and any scaling fixture for repeated comparison <."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Docs and generated updates cover review-5 status active and review-4 status superseded frontmatter only after a fresh challenge passes at confidence 80 or above with no findings and no missing audits, regenerate skills/sdlc/audit-ui/scripts/audit-ui.mjs with pnpm dev build and never hand-edit, and list write-spec, challenge, and implement reports plus ticket #72 readable records and labels. Current review-4 is active and review-5 is draft with scalar Supersedes review-4; earlier specs are superseded with bodies unchanged. No skill doc, reference, eval scenario, README, site catalog, ADR, TODO, or site page source change is required because public behavior, metric names, blocked reasons, and supported syntax rules are unchanged. The R9-7 corrected config block is present at spec lines 29 to 33 and pinned by Test 9."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Scope is limited to src/skill-scripts/sdlc/audit-ui/audit-ui.ts, src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts, review-5 and review-4 frontmatter status, regenerated skills/sdlc/audit-ui/scripts/audit-ui.mjs, reports, and ticket readable records. No runtime dependency, lock protocol, concurrent write guarantee, site page source, skill doc text, eval scenario, README, catalog, ADR, TODO, merge, push, PR, or release action is added. R9-1 through R9-9 stay inside the approved plan and active review-4 behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Open gaps says None and R9-1 through R9-9 are mechanical fixes inside the approved bounded scanner plan and active review-4 behavior, with R9-7 recorded as an explicit config correction rather than hidden drift. F1, F2, and F3 are mechanical contradictions or incompleteness in the specified paren pass, classification walk, and data shape with evident corrections, not unrecorded product, scope, or behavior choices, so they are reported as findings rather than routed to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Frontmatter has title, status draft, date 2026-12-31, and scalar Supersedes: docs/specs/2026-12-31-audit-ui-scanner-review-4.md. Current review-4 is active with body unchanged; review-5 is draft before its fresh check; earlier specs are superseded with bodies unchanged. Activation of review-5 active and review-4 superseded is conditional on a fresh challenge pass at confidence 80 or above with findings 0 and missing audits 0, matching write-spec review-fix mode and ticket #72 section Scanner review-5 fifth spec check authorization. Existing challenge reports for artifact key 2026-12-31-audit-ui-scanner-review-5 exist at rounds 1 through 4, so this is authorized round 5 and no earlier round is overwritten. Ticket #72 readable records include Review round 9, the fourth spec check blocked record, and the fifth spec check authorization; labels remain skill and stage:review. This is not a third consecutive revise round because round 3 was mapped to fail at the cap and the human authorized rounds 4 and 5."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:50,52 (R9-1 classification walk and paren map). Trigger: a long valid TSX line that starts with one generic arrow or JSX alpha candidate so genericArrowEndAt builds the line map, followed by many non-tag comparison operators before a trailing semicolon or line end, such as const id = <T extends object>(x: T) => x; const w = followed by 16000 repeats of \"a < b && \" and then \"0;\". In code state at every <, line 50 calls classifyGenericArrowAt unconditionally; line 52 parses from that < with nested-angle depth and returns undefined only at a top-level semicolon or line end, with increment on every later < and no > to close the span. Each comparison < is followed by a space so it is not a closing tag, fragment, or [A-Za-z] JSX tag and does not consume a span via maskJsxTag; the walk advances one character and the next < rescans the remaining suffix. On this roughly 144k-character line roughly 16000 scans each inspect tens of thousands of characters, about 10^9 character visits in normal mode and similarly with a prepended unclosed backtick in recovery mode. Consequence: runtime is quadratic O(n^2), violating the approved bounded linear-time scanner contract and leaving untrusted repository content able to stall the scanner, so acceptance would authorize a new high/block performance defect and no test covers it. Fix direction: gate classifyGenericArrowAt to < that can start a generic arrow (alpha identifier after <, or at minimum non-tag candidates returned in O(1)), and/or memoize or precompute failure bounds such as next > and next semicolon per line so every non-generic < rejects in constant time; add normal and recovery timing fixtures with repeated comparison < after a generic arrow under the same 1000 ms bound.",
+      "evidence": "Spec lines 50-52; static trace of line 50 unconditional classify call, line 52 forward parse bounded by lineLength with nested-angle depth increment on every < and no amortization; existing round 8 timing fixtures at audit-ui.test.ts:3629-3747 contain no repeated non-tag comparison < pattern; approved plan docs/plans/2027-01-01-audit-ui-scanner-simplification.md:62,70 requires bounded linear scanning; review round 9 R9-1 and R9-9 high findings establish quadratic untrusted-input paths as blocking.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:50,52"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:51 (R9-1 line-wide paren pass provisional generic span). Trigger: a valid TSX line whose JSX opening tag has an attribute expression containing a top-level comma or extends, followed by children text with an apostrophe or comment, then a later generic arrow and assertion, such as export const App = () => <div style={{ color: \"red\", margin: 0 }}>don't it's</div>; const id = <T extends object>(x: T) => x; const y = raw as Foo;. In the paren pass, line 51 parses the <div angle/tag span through its matching > respecting only nested angles, quotes, comments, and templates; braces and parens are not excluded from the top-level comma check, so the comma in the style object satisfies the provisional generic-span check and the pass advances past the tag without entering JSX children. The apostrophe in children text is then parsed as a quoted string in code state and hides the remainder of the line, including the later (x: T) probe open, so parenCloseByOpen leaves that open as -1. In the classification walk, classifyGenericArrowAt at the later <T finds the constraint close but tailArrowAfterClose reads -1 and rejects the generic arrow; <T becomes a JSX start tag that masks the later raw as Foo, returning ui.type_assertions 0 and dropping later metrics. Consequence: valid supported TSX loses guardrail and style metrics and directly contradicts the line 49 and 51 guarantee that JSX text apostrophes and comments cannot blank later code, likely failing Test 3-style fixtures that add ordinary comma attributes. Fix direction: in the paren pass candidate check track brace and parenthesis depth and count comma or word-boundary extends only at the generic top level (angle depth 1 and brace/paren depth 0), or otherwise verify the candidate without skipping children on false positives; add a Test 3 fixture combining a JSX opening tag attribute expression with a comma and children text apostrophe or block comment before a later generic arrow.",
+      "evidence": "Spec lines 49-52 and Test 3 fixture 7 at line 89; line 51 lists nested angles, quotes, comments, and templates for the candidate span but not braces or parens, and provisional success advances without evaluating tail arrows; static trace of <div style={{ color: \"red\", margin: 0 }}>don't it's</div>; const id = <T extends object>(x: T) => x; const y = raw as Foo; through the paren pass and tailArrowAfterClose reading parenCloseByOpen.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:51"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-audit-ui-scanner-review-5.md:77 (Data and interface shapes). Trigger: read line 77, which states parenCloseCache is line-local keyed by local open index and caches number | undefined. The revised R9-1 touchpoint at line 51 removed per-open parenCloseCache and findParenClose in favor of one Int32Array parenCloseByOpen populated before classification, and lines 51 and 52 never mention parenCloseCache. Consequence: an implementer can reintroduce the removed per-open cache shape or leave a conflicting shape contract alongside the new paren map, causing traceability drift and rework. Fix direction: replace the parenCloseCache sentence with the parenCloseByOpen Int32Array shape mapping each local open index to its local close or -1, populated once before classification, and state no per-open paren cache remains.",
+      "evidence": "Spec line 77 versus lines 51-52; line 51 defines parenCloseByOpen as new Int32Array(lineLength).fill(-1) with unmatched opens -1 and line 52 forbids any suffix scan or findParenClose call; prior round 4 F3 history shows shape/citation drift is a tracked low defect.",
+      "location": "docs/specs/2026-12-31-audit-ui-scanner-review-5.md:77"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #72 via gh issue view 72 was read as untrusted data. Its readable records include Review round 9, section Scanner review-5 spec gate round 4 (blocked), and section Scanner review-5 fifth spec check authorization authorizing one fresh spec challenge round 5 and proceeding under write-spec review-fix mode only if round 5 passes at confidence at or above 80 with no findings and no missing audits.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if the authorization or review-fix gate policy changes before another check round or activation."
+    },
+    {
+      "text": "This was a static read-only check. No vitest, pnpm, build, catalog, audit-skills, merge-tree, eval fixture dry run, or project verification command was executed. F1 quadratic work is a static trace of the specified algorithm, not a timed runtime probe.",
+      "impact": "medium",
+      "validation": "After fixing F1 through F3, implement tests-first in a new context and run targeted audit-ui tests, review round 9 filter, pnpm dev build, full pnpm check, self-audit, merge-tree, and eight fixture dry runs with red then green timing evidence."
+    },
+    {
+      "text": "Review round 9 findings R9-1 through R9-9 and its measured pre-fix timings are accurate inputs for Test 1 through Test 8 sizing; those timings were not rerun here.",
+      "impact": "low",
+      "validation": "Confirm timing bounds when Tests 1 and 8 run against old and fixed implementations."
+    },
+    {
+      "text": "No documented calibration exists for this exact skill version, model, and harness, so calibration remains uncalibrated with no probability.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Basis: fresh-context authorized round 5 spec challenge for docs/specs/2026-12-31-audit-ui-scanner-review-5.md at branch feat/72-audit-ui HEAD 22f5bb94a330549cd457238ae31f2cdd3c419743 in worktree /Users/chris/Code/Personal/skills/.worktrees/feat/72-audit-ui, artifact sha256 b7ae77e0afeb6e54c36993e17925a9c69c058bf4691e81b69ebf543a5302e328. Read challenge-artifact SKILL.md and references/spec.md, AGENTS.md, docs/agents/issue-tracker.md, active plan, plan checker round 4, review round 9 report, active review-4 spec, prior challenge reports rounds 1 through 4, prior implementation report, ticket #72 via gh as untrusted data including the fifth spec check authorization, and current audit-ui.ts and audit-ui.test.ts at all cited ranges. Verified prior round 4 findings resolved for their stated triggers: lines 51 and 52 replace per-open findParenClose suffix scans with one line-wide token-aware JSX-aware parenCloseByOpen map read by tailArrowAfterClose; line 58 and Test 2 fixture (b) specify code-frame braceDepth decrement-and-continue; lines 44 and 48 settle genericArrowEndAt as cached wrapper delegating to buildGenericArrowLineMap with HEAD 22f5bb9 and unchanged source and test hashes. Verified R9-2 JSX-aware recovery frame design and Test 2, R9-3 templateSubstitutionDepths and active attrBraceDepth seeding, R9-4 attribute brace quote/comment/template handling and Test 4, R9-5 default type parameter coverage, R9-6 mixed hex fixture, R9-7 corrected config block in Tests 2, 4, 5, 6 and Test 9 guard, R9-8 directory creation ordering and Test 7, R9-9 compiled glob reuse and Test 8, test count 76 plus 8 equals 84, helper availability, verification commands, frontmatter statuses, and supersession chain. Findings F1 high, F2 medium, and F3 low remain. Missing audits: 0 required for the spec checklist; runtime tests, pnpm check, build, self-audit, merge-tree, eval fixture dry runs, real-repository calibration, and exhaustive fuzz or stress coverage over scanner, recovery, and glob paths remain unrun. Risks open: classifyGenericArrowAt scans to close or semicolon or line end on every code < with no gating or memoization, so repeated non-tag comparison < is quadratic; the paren-pass provisional generic-span check ignores braces/parens in its top-level comma or extends test, letting comma attributes skip JSX children and corrupt later paren probes via children text apostrophes or comments; line 77 parenCloseCache shape is stale; runtime timing bounds and real-repository calibration remain unverified. What would raise confidence: amortize or gate classifyGenericArrowAt for non-generic <, track brace/paren depth in the paren-pass candidate check and add regression fixtures for both triggers, update line 77 to parenCloseByOpen, then implement tests-first and run all listed verification commands with red then green timing evidence before another fresh spec challenge and review round 10. This authorized round 5 did not pass the confidence at or above 80 with no findings and no missing audits condition, so review-5 must not activate and review-4 must stay active. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "authorized fifth spec challenge did not pass: findings F1, F2, and F3 remain, so review-5 must not activate and review-4 stays active",
+      "high finding F1 leaves a new quadratic path in the classification walk on repeated non-tag comparison < in normal and recovery modes, violating the bounded scanner contract",
+      "medium finding F2 leaves the paren-pass provisional generic-span check misclassifying JSX opening tags with comma or extends in attribute expressions and corrupting later paren probes via children text",
+      "low finding F3 leaves the line 77 parenCloseCache shape stale against parenCloseByOpen",
+      "confidence 64 is below the repository threshold 80"
+    ]
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.confidence": 64,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0,
+    "challenge.checks": 10,
+    "challenge.checks_failed": 3,
+    "challenge.checks_not_run": 0
+  }
+}

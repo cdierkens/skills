@@ -93,7 +93,7 @@ describe("personal SDLC map", () => {
     );
 
     const todo = read("TODO.md");
-    expect(todo).toContain("Last updated: 2026-12-31");
+    expect(todo).toContain("Last updated: 2027-01-01");
     expect(todo).toContain("| 23 | Substantive decision overviews at human gates | accepted 2026-12-25 |");
     expect(todo).toContain("See ADR 0022. |");
   });
