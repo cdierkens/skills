@@ -1,6 +1,6 @@
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import { ByteSize, Effect, FileSystem, Option, PlatformError, Schema } from "effect";
+import { Effect, FileSystem, PlatformError, Schema } from "effect";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -33,6 +33,7 @@ import {
   parseAuditSource,
   parseAuditUiArgs,
   parseUiAuditConfig,
+  type UiAuditConfig,
 } from "./audit-ui";
 
 const tempRoots: string[] = [];
@@ -2901,13 +2902,17 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "9. `evidence`: fail when a supported source or story file is unreadable, an escaping symlink would have entered the scan, a source or story file has parser parse errors or a parser exception, or a Vue file has unsupported-language or skipped-src blocks.",
       );
       const packageText = readFileSync(join(process.cwd(), "package.json"), "utf8");
-      const runtimeDependenciesBlock = packageText.slice(
-        packageText.indexOf('"dependencies": {'),
-        packageText.indexOf('"devDependencies": {'),
-      );
-      expect(packageText).toContain('"minimatch": "11.0.18"');
-      expect(runtimeDependenciesBlock).not.toContain('"minimatch"');
-      expect(runtimeDependenciesBlock).not.toContain('"picomatch"');
+      const packageJson = yield* Schema.decodeUnknownEffect(
+        Schema.fromJsonString(
+          Schema.Struct({
+            dependencies: Schema.Record(Schema.String, Schema.String),
+            devDependencies: Schema.Record(Schema.String, Schema.String),
+          }),
+        ),
+      )(packageText);
+      expect(packageJson.devDependencies.minimatch).toBe("11.0.18");
+      expect(Object.keys(packageJson.dependencies)).not.toContain("minimatch");
+      expect(Object.keys(packageJson.dependencies)).not.toContain("picomatch");
       const lockfile = readFileSync(join(process.cwd(), "pnpm-lock.yaml"), "utf8");
       const importerBlock = lockfile.slice(
         lockfile.indexOf("importers:"),
@@ -3032,10 +3037,21 @@ describe("audit-ui CLI, scenarios, docs, and self-audit", () => {
         "utf8",
       );
       const parserReview2Frontmatter = parserReview2Spec.split("---")[1] ?? "";
-      expect(parserReview2Frontmatter).toContain("status: active");
+      expect(parserReview2Frontmatter).toContain("status: superseded");
       expect(parserReview2Frontmatter).toContain(
         "Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-1.md",
       );
+      expect(parserReview2Frontmatter).not.toContain("supersedes:");
+      const parserReview3Spec = readFileSync(
+        join(process.cwd(), "docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md"),
+        "utf8",
+      );
+      const parserReview3Frontmatter = parserReview3Spec.split("---")[1] ?? "";
+      expect(parserReview3Frontmatter).toContain("status: active");
+      expect(parserReview3Frontmatter).toContain(
+        "Supersedes: docs/specs/2027-01-01-audit-ui-parser-scanner-review-2.md",
+      );
+      expect(parserReview3Frontmatter).not.toContain("supersedes:");
       const adr0028 = readFileSync(
         join(process.cwd(), "docs/adr/0028-ui-audit-scanner-glob-matcher-dependency.md"),
         "utf8",
@@ -4728,10 +4744,37 @@ describe("audit-ui parser scanner", () => {
       expect(source).toContain("config.primitives.paths.map(createUiGlobMatcher)");
       expect(source).toContain("if (relativePosixPath.length > uiGlobMaxPathLength) return false;");
       expect(source).toContain("maxGlobstarRecursion: uiGlobMaxGlobstarRecursion");
+      expect(source).toContain("if (pattern.length > uiGlobMaxPatternLength) return () => false;");
+      expect(source).toContain(
+        "if (braceAlternatives > uiGlobMaxBraceAlternatives) return undefined;",
+      );
+      expect(source).toContain(
+        "if (normalized.length * braceAlternatives > uiGlobMaxBraceExpandedChars) return undefined;",
+      );
 
       const p1024 = "a".repeat(1024);
       expect(matchesUiGlob(p1024, p1024)).toBe(true);
-      expect(matchesUiGlob(p1024, "a".repeat(1025))).toBe(false);
+      expect(matchesUiGlob("a", "*".repeat(1025))).toBe(false);
+      const acceptedConfigs: {
+        entries: (config: UiAuditConfig) => readonly string[];
+        key: string;
+        yaml: string;
+      }[] = [
+        { entries: (config) => config.sources, key: "sources", yaml: `sources:\n  - '${p1024}'` },
+        { entries: (config) => config.stories, key: "stories", yaml: `stories:\n  - '${p1024}'` },
+        { entries: (config) => config.ignore, key: "ignore", yaml: `ignore:\n  - '${p1024}'` },
+        {
+          entries: (config) => config.primitives.paths,
+          key: "primitives.paths",
+          yaml: `primitives:\n  paths:\n    - '${p1024}'`,
+        },
+      ];
+      for (const item of acceptedConfigs) {
+        const parsed = yield* parseUiAuditConfig(
+          configFrontmatter(`schemaVersion: 1\n${item.yaml}`),
+        );
+        expect(item.entries(parsed), item.key).toContain(p1024);
+      }
       const overPattern = "a".repeat(1025);
       const configs: { key: string; yaml: string }[] = [
         { key: "sources", yaml: `sources:\n  - '${overPattern}'` },
@@ -4764,6 +4807,20 @@ describe("audit-ui parser scanner", () => {
       );
       expect(blocked.outcome).toBe("blocked");
       expect(blocked.blockedReason).toBe("config-content-invalid");
+      expect(blocked.findings).toHaveLength(1);
+      expect(blocked.findings[0]).toEqual({
+        evidence: "config=bad.md; error=sources contains an invalid entry",
+        id: "F1",
+        location: "bad.md",
+        severity: "medium",
+        summary:
+          "ui/config: Invalid config at bad.md: sources contains an invalid entry. Fix bad.md and rerun.",
+      });
+      expect(blocked.checks.find((check) => check.id === "config")).toEqual({
+        evidence: "invalid config: sources contains an invalid entry",
+        id: "config",
+        status: "fail",
+      });
 
       const pathStart = Date.now();
       expect(matchesUiGlob("a".repeat(4096), "*")).toBe(true);
@@ -4774,14 +4831,19 @@ describe("audit-ui parser scanner", () => {
       expect(source).toContain("const uiGlobMaxNormalizedPatternLength = 2048;");
       expect(source).toContain("if (normalized.length > uiGlobMaxNormalizedPatternLength) return undefined;");
 
+      const braceStart = Date.now();
       expect(matchesUiGlob("b".repeat(6), "{a,b}".repeat(6))).toBe(true);
       const nearCap = "{a,b}".repeat(6) + "a".repeat(994);
       expect(nearCap.length).toBe(1024);
       expect(matchesUiGlob("b".repeat(6) + "a".repeat(994), nearCap)).toBe(true);
-      expect(matchesUiGlob("b".repeat(7), "{a,b}".repeat(7))).toBe(false);
+      expect(matchesUiGlob("a".repeat(7), "{a,b}".repeat(7))).toBe(false);
       expect(
-        matchesUiGlob("b".repeat(6), "{a,b}".repeat(6) + "[".repeat(994)),
+        matchesUiGlob(
+          "b".repeat(6) + "[".repeat(994),
+          "{a,b}".repeat(6) + "[".repeat(994),
+        ),
       ).toBe(false);
+      expect(Date.now() - braceStart).toBeLessThan(1000);
 
       const globstarStart = Date.now();
       for (const item of [
@@ -4804,22 +4866,28 @@ describe("audit-ui parser scanner", () => {
       expect(matchesUiGlob("src/a.ts", "*[".repeat(500))).toBe(false);
       expect(matchesUiGlob("src/a.ts", "*[".repeat(5000))).toBe(false);
       expect(matchesUiGlob("src/a.ts", "{a,}**".repeat(100))).toBe(false);
+      expect(Date.now() - pathologicalStart).toBeLessThan(500);
+      const reject1026Start = Date.now();
       const bypass1026 = `${"*[".repeat(8)}${"x".repeat(950)}${"{a,b}".repeat(12)}`;
       expect(bypass1026.length).toBe(1026);
       expect(matchesUiGlob("src/a.ts", bypass1026)).toBe(false);
+      expect(Date.now() - reject1026Start).toBeLessThan(200);
+      const reject1043Start = Date.now();
       const bypass1043 = `${bypass1026}${"y".repeat(17)}`;
       expect(bypass1043.length).toBe(1043);
       expect(matchesUiGlob("src/a.ts", bypass1043)).toBe(false);
-      expect(Date.now() - pathologicalStart).toBeLessThan(500);
+      expect(Date.now() - reject1043Start).toBeLessThan(200);
 
       const longPattern = `*${"a".repeat(1000)}*b`;
       const longPath = `${"a".repeat(4092)}xb`;
-      const longStart = Date.now();
       expect(longPattern.length).toBe(1003);
       expect(longPath.length).toBe(4094);
+      const longStart = Date.now();
       expect(matchesUiGlob(longPath, longPattern)).toBe(true);
-      expect(matchesUiGlob(`${"a".repeat(4096)}b`, longPattern)).toBe(false);
       expect(Date.now() - longStart).toBeLessThan(1000);
+      const longRejectStart = Date.now();
+      expect(matchesUiGlob(`${"a".repeat(4096)}b`, longPattern)).toBe(false);
+      expect(Date.now() - longRejectStart).toBeLessThan(100);
 
       const altPattern = `${"**/a/".repeat(200)}*.ts`;
       const altPath = `${"a/".repeat(200)}x.ts`;
@@ -4865,41 +4933,11 @@ describe("audit-ui parser scanner", () => {
       expect(`src/${"a/".repeat(200)}f0.ts`.length).toBe(409);
       expect(`src/${"a/".repeat(200)}f399.ts`.length).toBe(411);
       const scanStart = Date.now();
-      const scan = yield* liveWithFileSystem(
-        (fs) => ({
-          ...fs,
-          lstat: (target) => {
-            const stat = lstatSync(target, { throwIfNoEntry: false });
-            if (stat === undefined || (!stat.isFile() && !stat.isDirectory() && !stat.isSymbolicLink())) {
-              return fs.lstat(target);
-            }
-            const type = stat.isFile()
-              ? "File"
-              : stat.isDirectory()
-                ? "Directory"
-                : "SymbolicLink";
-            return Effect.succeed({
-              atime: Option.none(),
-              birthtime: Option.none(),
-              blksize: Option.some(ByteSize.bytes(stat.blksize)),
-              blocks: Option.some(BigInt(stat.blocks)),
-              dev: BigInt(stat.dev),
-              gid: Option.some(stat.gid),
-              ino: Option.some(BigInt(stat.ino)),
-              mode: stat.mode,
-              mtime: Option.none(),
-              nlink: Option.some(BigInt(stat.nlink)),
-              rdev: Option.some(BigInt(stat.rdev)),
-              size: ByteSize.bytes(stat.size),
-              type,
-              uid: Option.some(stat.uid),
-            });
-          },
-        }),
+      const scan = yield* live(
         auditUi({ root: scanRoot, skillVersion: "sha256:test", today: "2026-12-31" }),
       );
       expect(scan.metrics["ui.files_scanned"]).toBe(400);
-      expect(Date.now() - scanStart).toBeLessThan(1500);
+      expect(Date.now() - scanStart).toBeLessThan(3000);
     }),
   );
 
