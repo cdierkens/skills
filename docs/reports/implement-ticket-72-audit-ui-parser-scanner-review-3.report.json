@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "git:d5cf451",
+  "subject": "ticket #72",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active spec docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md status active, approved after fresh review-fix spec challenge round 2 pass/proceed confidence 91 findings 0 missing audits 0 artifact sha256 793423768c4cb5c14c5edbf797a33692de02d2f4c7a0beb1f3ccaf7880a9b4db. Review-2 spec status superseded frontmatter only. Human decision recorded on ticket #72 grants one focused fix-loop exception for review round 12 findings R12-1 through R12-4 and chooses measured production timing bound 3000 ms with production path resolution unchanged. Active amended plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md status active approved 2027-01-01 with plan checker round 7 pass/proceed confidence 90 findings 0 missing audits 0. Ticket #72 stage implement, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan checker docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-7.report.json is pass/proceed confidence 90 findings 0 missing audits 0. Spec checker docs/reports/challenge-artifact-spec-2027-01-01-audit-ui-parser-scanner-review-3-round-2.report.json is pass/proceed confidence 91 findings 0 missing audits 0. Spec challenge round 1 returned revise confidence 86 with F1 lint-incompatible JSON.parse/type assertion and F2 dangling report citation; both resolved and verified in round 2. Write-spec report docs/reports/write-spec-2027-01-01-audit-ui-parser-scanner-review-3.report.json is pass/proceed confidence 91."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Review-3 is a test-only revision with no production source edits. Before updating tests, production NodeServices auditUi on the exact 400-file deep-path fixture measured 1678 to 1804 ms across seven fresh runs, confirming the review-2 under-1500 ms pin failed in production while the new under-3000 ms end-to-end bound passes on unchanged source. Updated Test 29 to remove the liveWithFileSystem lstat shim, run production live(auditUi(...)), add exact timers, discriminating cap cases, guard assertions, accepted 1024-character config coverage, and exact over-cap finding/config check assertions. Updated Test 19 to Schema-decode package.json scoped to devDependencies and status pins. The test edits passed targeted tests against unchanged production source; lint initially flagged named import order for UiAuditConfig and was fixed with eslint --fix before full checks."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "`pnpm exec vitest run src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts --reporter=dot` passed 79 of 79 tests in 11.37s after implementation. Target tests cover Test 19 Schema-decoded package devDependencies.minimatch 11.0.18 with no minimatch or picomatch under runtime dependencies and review-3 active/review-2 superseded pins; Test 29 production 400-file deep-path scan through NodeServices under 3000 ms with files_scanned 400 and no lstat override, source guard assertions, discriminating pattern \"*\".repeat(1025), brace \"{a,b}\".repeat(7), and bracket-bearing expanded-character cap cases, accepted 1024-character config entries for all four keys, rejected 1025-character entries, exact over-cap ui/config finding and config check, exact brace under-1000 ms, 1026/1043 under-200 ms, and 4097 under-100 ms timers, and existing globstar/dense/deep/long-literal assertions."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "At code head b8ded6ce311727f3634bf4db4c0f5fe24da3370c: `VITEST_MAX_WORKERS=2 pnpm check` exited 0 with eslint, tsc --noEmit, site typecheck, docs build, full vitest suite 40 test files and 522 tests, eslint rule test, build of 9 skill script bundles, validate of 18 skills, catalog check 18 current, and generated freshness. `pnpm dev build` exited 0 with only expected tsdown warnings for optional @vue/compiler-sfc template preprocessors and left the bundle unchanged. `pnpm dev validate` reported 18 skills, 0 draft, 4 deprecated. `pnpm dev catalog --write` and `--check` report catalog current. `node skills/meta/audit-skills/scripts/audit-skills.mjs --root . --skill audit-ui` returned ok true, 16 checks, 0 failed, 0 findings. Isolated copied skill without node_modules imported bundle with generated banner and no bare parser/minimatch imports, exported matchesUiGlob and parseAuditSource, returned TSX parseErrors0/raw1/arbitrary1/colors1 and Vue pug parseErrors0/unsupported1/firstLine1, reported compileUiGlob/matchUiGlobTokens absent, and copied CLI ran fixture exit0 pass raw_controls2. All ten fixture cases across eight eval scenarios passed temporary-copy dry runs with decoded ReportSchema reports, expected outcomes/blocked reasons, secret redaction, unchanged source/config, and cleanup. Worktree clean before report commit."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Implementation code head b8ded6ce311727f3634bf4db4c0f5fe24da3370c on branch feat/72-audit-ui changes only src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts for R12-1 through R12-4. Prior commit d5cf451 activated review-3 spec, recorded the write-spec and challenge reports, and marked review-2 superseded frontmatter only. Production source audit-ui.ts, generated audit-ui.mjs, package.json, pnpm-lock.yaml, reference docs, and all other files are unchanged from review-2 code head f469c08."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts in code commit b8ded6c, plus spec/report metadata commits. Implemented R12-1 by removing the test-only lstat shim and using production NodeServices auditUi with a justified 3000 ms end-to-end bound and unchanged production path resolution; R12-2 by adding exact Test 29 timers and exact over-cap config finding/config check assertions; R12-3 by making pattern-length, brace-alternative, and expanded-character negative tests discriminating, adding guard source assertions, and adding accepted exact 1024-character config coverage; R12-4 by Schema-decoding package.json and scoping package assertions to devDependencies. No runtime dependency, workspace change, production source, bundle, site source change, push, PR, or merge."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 3000 ms production scan bound is based on fresh host timings of 1678 to 1804 ms in-process across seven runs and round 12 CLI observations of 1898 to 2160 ms. Host load can shift timings, but the bound leaves headroom while remaining an end-to-end production timing assertion.",
+      "impact": "low",
+      "validation": "Rerun targeted tests on a quiet host or under VITEST_MAX_WORKERS=2 if host load changes; review can measure production timing independently."
+    },
+    {
+      "text": "Review-3 is test-only and production source is unchanged, so R12-3 discriminating assertions and R12-2 pins pass against already-correct implementation while failing if targeted guards or behaviors regress. Read-only probes and raw Minimatch checks confirmed each negative case would match without its guard.",
+      "impact": "low",
+      "validation": "Fresh review can remove or probe guards and inspect the pinned assertions and exact timers."
+    },
+    {
+      "text": "Bundle build emits only expected tsdown warnings for optional @vue/compiler-sfc template preprocessor engines not invoked by parse-only paths; isolated copied-skill run without node_modules succeeded.",
+      "impact": "low",
+      "validation": "Keep preprocessors out of scope; rerun isolated bundle check after future parser changes."
+    },
+    {
+      "text": "VITEST_MAX_WORKERS=2 pnpm check was used to bound concurrency on this host; all stages passed with that exact command. Real-repository calibration remains a plan follow-up and exhaustive glob/parser fuzzing remains unrun.",
+      "impact": "medium",
+      "validation": "Rerun plain pnpm check on a quiet host if needed; run baseline audit-ui scans after release."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so uncertainty stays uncalibrated.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: active review-3 spec passed fresh spec challenge round 2 confidence 91 findings 0 missing audits 0 and active amended plan passed plan challenge round 7 confidence 90 findings 0 missing audits 0. Human decision granted one focused fix-loop exception for R12-1 through R12-4 and set the timing policy to keep production path resolution unchanged and pin a measured production bound. Targeted tests passed 79 of 79; VITEST_MAX_WORKERS=2 pnpm check exited 0 with 40 test files and 522 tests; pnpm dev validate and catalog checks passed; audit-skills self-audit ok true with 16 checks and 0 findings; isolated copied bundle ran with no node_modules; all ten fixture cases across eight scenarios passed in temporary copies with decoded reports and unchanged source; production source and bundle unchanged. Real-repository calibration and exhaustive fuzzing remain unrun. No documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 79,
+    "implement.files_changed": 1,
+    "implement.fix_round": 12,
+    "implement.confidence": 93,
+    "implement.audits_missing": 0
+  }
+}
