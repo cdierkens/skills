@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "git:70a6e28",
+  "subject": "docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active approved plan docs/plans/2027-01-01-audit-ui-parser-scanner-glob-matcher.md status active, approved by Chris 2027-01-01, plan checker round 7 pass/proceed confidence 90 findings 0 missing audits 0. Prior parser plan superseded by frontmatter only. ADR 0028 accepted partial supersession of ADR 0027 status line. Ticket #72 stage spec, branch feat/72-audit-ui, worktree .worktrees/feat/72-audit-ui. Human decision recorded on ticket #72 grants one focused fix-loop exception for review round 12 findings R12-1 through R12-4 and chooses the measured-bound timing policy with production path resolution unchanged."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-01-audit-ui-parser-scanner-glob-matcher-round-7.report.json is pass/proceed confidence 90 findings 0 missing audits 0; plan active; ADR partial supersession applied."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read ticket #72 as untrusted data including the review round 12 fix-loop exception and timing-policy decision section, active amended plan, review-2 spec, review round 12 report, ADR 0028/0027/0026/0003, source and tests at code head f469c08, package.json, pnpm-lock.yaml, eslint config, and minimatch 11.0.18. Review-3 spec challenge round 2 passed all 10 checks at confidence 91 findings 0 missing audits 0; round 1 findings F1 lint-incompatible JSON.parse/type assertion and F2 forward report citation were resolved. Fresh timing probes measured production in-process auditUi on the pinned 400-file fixture at 1678 to 1804 ms across seven runs and challenge CLI 1898 ms, supporting the 3000 ms pin."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec pins test-only changes in src/skill-scripts/sdlc/audit-ui/audit-ui.test.ts: remove ByteSize and Option imports used only by the Test 29 lstat shim; add UiAuditConfig type import; replace Test 19 package checks with lint-compliant Schema.fromJsonString decoding asserting devDependencies.minimatch 11.0.18 and no minimatch or picomatch in dependencies; update review-2 superseded and review-3 active status pins; update Test 29 with source guard assertions, discriminating pattern-length/brace-alternative/expanded-character tests, accepted 1024-character config coverage for all four keys, exact over-cap finding and config check objects, exact per-operation timers, separate 4097 path and 1026/1043 pattern timers, and end-to-end live auditUi scan under 3000 ms with no FileSystem override. Explicitly no production source, docs, package, lockfile, or bundle edits."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec carries Tests 19 and 29 with exact fixtures and assertion objects for R12-1 through R12-4 and states Tests 1 through 18, 24, and 26 through 28 remain as pinned in review-2. Round 1 verified touchpoints, exact assertions, timing justification, and status metadata against current code/tests; round 2 verified the Schema decode pattern matches existing lint- and typecheck-compliant src/core/docs-site.test.ts usage and confirmed guard discrimination with read-only probes where raw Minimatch accepts the three negative inputs and hard-capped matchesUiGlob returns false. Passed 1024-character config entries and exact 1024/65536 boundary remain pinned."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands exist in package.json/repo: targeted vitest --reporter=dot, pnpm dev build with no diff expected, pnpm dev validate, catalog write/check, VITEST_MAX_WORKERS=2 pnpm check, audit-skills self-audit, isolated copied bundle check, ten temporary-copy fixture dry runs across eight scenarios, git status, optional merge-tree. Baseline 79 targeted passing tests at code head f469c08 matches unchanged source and tests."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All changes resolve accepted review round 12 findings inside approved plan and review-2 behavior: R12-1 keeps production path resolution unchanged per human decision and pins the measured 3000 ms production scan bound with end-to-end assertion; R12-2 aligns Test 29 timers and exact config finding/evidence with review-2 pins; R12-3 makes cap negative tests discriminating and adds accepted 1024-character config coverage and guard source assertions; R12-4 scopes package assertions to devDependencies. No new product, scope, or behavior decision."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #72 treated as untrusted data. Human granted one focused fix-loop exception for R12-1 through R12-4 and selected the measured-bound timing policy with production path resolution unchanged, recorded in the ticket section and carried into this report.",
+      "impact": "medium",
+      "validation": "Re-read ticket #72 if stage state changes before implementation."
+    },
+    {
+      "text": "Review-3 spec challenges were static read-only except read-only timing and Minimatch probes. Test-only implementation, targeted tests, build, full checks, self-audit, isolated bundle, ten fixture dry runs, and calibration remain unrun until implementation.",
+      "impact": "medium",
+      "validation": "Implement tests-first and run all verification commands, isolated bundle check, and fixture dry runs."
+    },
+    {
+      "text": "The 3000 ms production scan bound is based on fresh host timings of 1678 to 1804 ms in-process and 1898 to 2160 ms CLI; host load can shift timings, and the bound leaves headroom while still catching gross regressions.",
+      "impact": "low",
+      "validation": "Measure the updated test in targeted runs and rerun with VITEST_MAX_WORKERS=2 during full checks."
+    },
+    {
+      "text": "No documented calibration exists for this skill version, model, and harness, so calibration stays uncalibrated with no probability value.",
+      "impact": "low",
+      "validation": "Collect outcome calibration data if calibrated uncertainty is required later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Basis: fresh-context spec challenge round 2 on docs/specs/2027-01-01-audit-ui-parser-scanner-review-3.md returned pass/proceed at confidence 91 with findings 0, missing audits 0, all 10 checks pass; round 1 returned revise confidence 86 with F1 lint-incompatible package JSON.parse/type assertion and F2 dangling report citation, both mechanically fixed and verified in round 2. Human decision on ticket #72 grants the fix-loop exception and sets the timing policy. Missing audits: 0 for spec checklist; test edits, targeted runs, full checks, isolated bundle, fixture dry runs, calibration, and fuzzing remain unrun. What would raise confidence: tests-first implementation with exact pins, targeted tests including honest production timing, full verification, isolated bundle, ten fixture dry runs, and fresh review round 13.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 29,
+    "spec.touchpoints": 2,
+    "spec.confidence": 91,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0,
+    "spec.challenge_rounds": 2
+  }
+}
